@@ -1405,7 +1405,7 @@ export default function Treatments() {
                               navigate(`/patients/${g.patientId}`)
                             }}
                             title="مشاهده پرونده با این شماره"
-                            className="text-[10px] text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
+                            className="patient-file-badge text-[10px] text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
                           >
                             {p.file_number}
                           </button>

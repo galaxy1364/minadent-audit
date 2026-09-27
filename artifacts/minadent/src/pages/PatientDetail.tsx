@@ -5578,7 +5578,7 @@ export default function PatientDetail() {
       >
         <div className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
           {/* File number badge */}
-          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
+          <div className="patient-file-badge flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
             <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold">
               <FileText size={20} />
             </div>

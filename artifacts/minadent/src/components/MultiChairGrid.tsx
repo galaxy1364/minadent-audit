@@ -274,7 +274,7 @@ export function MultiChairGrid({
                                         {patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'}
                                       </button>
                                       {patient?.file_number && (
-                                        <span className="text-[9px] font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
+                                        <span className="patient-file-badge text-[9px] font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
                                           {toPersianDigits(patient.file_number)}
                                         </span>
                                       )}

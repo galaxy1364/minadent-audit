@@ -292,7 +292,7 @@ export function MobilePatientsDemo({
                     <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
                       {patient.first_name} {patient.last_name}
                     </p>
-                    <p className="text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-md px-1.5 py-0.5 mt-0.5">
+                    <p className="patient-file-badge text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-md px-1.5 py-0.5 mt-0.5">
                       #{toPersianDigits(patient.file_number || '')} · {privacyMode ? maskPhoneNumber(patient.phone || '') : toPersianDigits(patient.phone || '')}
                     </p>
                   </div>

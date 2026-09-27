@@ -1701,3 +1701,137 @@ input, textarea, select { font-size: 16px !important; }
   background: var(--module-color, #0d9488);
 }
 
+/* Production surface pass: inherited module pigment, not bare paper. */
+:where(#root) :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *) {
+  background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
+}
+:where(#root) :is([class*="bg-white/"], [class*="bg-slate-50/"]):not(.dark *) {
+  background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
+}
+:where(#root) :is(.bg-slate-900, .bg-black):not(.dark *) {
+  background-color: color-mix(in srgb, var(--module-color, #0d9488) 23%, #d8e5e4);
+}
+
+/* All UI controls and their strips have a distinct contact shadow and lit edge.
+   Form fields remain legible; chart canvases/SVG artwork are left untouched. */
+#root :is(button, [role="button"], a, input, select, textarea, [role="tab"]):not(:disabled):not(.tab-bar) {
+  box-shadow: 0 6px 12px -8px rgba(22, 48, 62, .42), inset 0 1px 0 rgba(255,255,255,.67);
+}
+#root :is(button, [role="button"], a, [role="tab"]):not(:disabled):hover {
+  box-shadow: 0 11px 18px -10px rgba(22, 48, 62, .55), inset 0 1px 0 rgba(255,255,255,.82);
+}
+#root :is(button, [role="button"], a, [role="tab"]):not(:disabled):active {
+  box-shadow: 0 2px 5px -3px rgba(22,48,62,.45), inset 0 2px 3px rgba(22,48,62,.1);
+}
+#root :is(input, select, textarea):not(.dark *) {
+  background-color: color-mix(in srgb, var(--module-color, #0d9488) 11%, #f9f8f3);
+  border-color: color-mix(in srgb, var(--module-color, #0d9488) 25%, #d8e3e1);
+}
+#root :is(header, nav, [role="toolbar"], [role="tablist"], .tab-bar, .tabs-scroll-container):not(.dark *) {
+  background-color: color-mix(in srgb, var(--module-color, #0d9488) 15%, #f6f5f1);
+  box-shadow: 0 12px 25px -17px rgba(18,52,65,.46), inset 0 1px 0 rgba(255,255,255,.82);
+}
+#root :is(.rounded, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full):is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *) {
+  background-image: linear-gradient(145deg, color-mix(in srgb, var(--module-color, #0d9488) 10%, transparent), transparent 80%);
+  box-shadow: 0 11px 20px -13px rgba(27,49,72,.33), inset 0 1px 0 rgba(255,255,255,.75);
+}
+/* Raised glyph chips on every actionable icon, including both docks. */
+#root :is(button, a, [role="button"], [role="tab"]) svg.lucide:not(svg svg),
+#root :is(button, a, [role="button"], [role="tab"]) > svg:not(svg svg) {
+  flex-shrink: 0;
+  overflow: visible;
+  padding: 2px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 19%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.64), 0 3px 5px -2px color-mix(in srgb, currentColor 43%, transparent);
+}
+/* Status, heading and empty-state glyphs are icons too, not exceptions. */
+#root svg.lucide:not(svg svg) {
+  overflow: visible;
+  padding: 2px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 17%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 3px 6px -3px color-mix(in srgb, currentColor 52%, transparent);
+}
+#root .dock-icon-badge {
+  min-width: 37px;
+  min-height: 35px;
+  box-shadow: 0 7px 13px -5px color-mix(in srgb, currentColor 45%, transparent), inset 0 2px 0 rgba(255,255,255,.9) !important;
+}
+#root header button:has(> svg:not(.lucide)) {
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--module-color, #0d9488) 16%, #f7f7f3);
+  border: 1px solid color-mix(in srgb, var(--module-color, #0d9488) 30%, transparent);
+  box-shadow: 0 7px 14px -7px rgba(26,58,68,.46), inset 0 1px 0 rgba(255,255,255,.84);
+}
+/* One rose file-number capsule, regardless of its original utility colors. */
+#root :is([title="شماره پرونده بیمار"], [title="شماره پرونده بالینی بیمار"], [title="مشاهده پرونده با این شماره"], .patient-file-badge) {
+  background: linear-gradient(145deg, #ffe2eb, #f8bdd1) !important;
+  color: #8d244d !important;
+  border: 1px solid #e995b4 !important;
+  border-radius: 9px;
+  padding: 3px 7px;
+  box-shadow: 0 6px 12px -6px rgba(180,54,103,.48), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+#root :is([title="شماره پرونده بیمار"], [title="شماره پرونده بالینی بیمار"], [title="مشاهده پرونده با این شماره"], .patient-file-badge) svg {
+  color: #aa3260 !important;
+}
+.dark #root :is([title="شماره پرونده بیمار"], [title="شماره پرونده بالینی بیمار"], [title="مشاهده پرونده با این شماره"], .patient-file-badge) {
+  background: linear-gradient(145deg, #71304f, #48243d) !important;
+  color: #ffe0eb !important;
+  border-color: #b8688c !important;
+}
+/* Ambient shimmer is composited on a pseudo-layer: only opacity/transform
+   animate, avoiding background repaints while making the breathing visible. */
+:is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow)::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 5%, color-mix(in srgb, var(--glow-color, var(--module-color, #0d9488)) 44%, transparent) 48%, transparent 93%);
+  opacity: .2;
+  transform: translate3d(-18%, 0, 0);
+  animation: signature-shimmer 6.4s ease-in-out infinite;
+}
+@keyframes signature-shimmer {
+  0%, 100% { opacity: .16; transform: translate3d(-18%, 0, 0); }
+  50% { opacity: .82; transform: translate3d(18%, 0, 0); }
+}
+.breathing-surface { animation: none; }
+.appointment-primary, .breathing-surface:has(.lucide-calendar) { --glow-color: #38bdf8; }
+.file-action { --glow-color: #c4b5fd; }
+.breathing-surface:has(.lucide-plus) { --glow-color: #6ee7b7; }
+#root .patient-file-badge { display: inline-flex; align-items: center; }
+/* High-visibility actions and the live appointment count share the same aura. */
+#root :is(button, [role="button"]):has(> .lucide-plus),
+#root :is(button, [role="button"]):has(> .lucide-folder-open) {
+  position: relative;
+  isolation: isolate;
+}
+#root :is(button, [role="button"]):has(> .lucide-plus)::before,
+#root :is(button, [role="button"]):has(> .lucide-folder-open)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 8%, color-mix(in srgb, var(--module-color, #0d9488) 35%, transparent), transparent 92%);
+  opacity: .2;
+  animation: signature-shimmer 6.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow)::before {
+    animation: none;
+    opacity: .38;
+    transform: none;
+  }
+  #root :is(button, [role="button"]):has(> .lucide-plus)::before,
+  #root :is(button, [role="button"]):has(> .lucide-folder-open)::before { animation: none; opacity: .38; }
+}
+

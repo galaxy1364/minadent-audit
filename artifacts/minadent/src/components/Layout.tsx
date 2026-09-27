@@ -600,7 +600,7 @@ function BottomTabBar() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
+      <nav className="raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
         <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
           {visiblePrimary.map((item: ModuleIdentity) => {
             const Icon = item.icon
@@ -608,14 +608,19 @@ function BottomTabBar() {
             return (
               <button
                 key={item.path}
-                onClick={() => { h.select(); navigate(item.path) }}
+                onClick={() => {
+                  h.select()
+                  // Always return to the module index, including when this tab is
+                  // already active on a detail route. Replace avoids a back-loop.
+                  navigate(item.path, { replace: active && location.pathname !== item.path })
+                }}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 style={{ color: item.color }}
               >
                 <div
-                  className={`relative transition-all duration-300 flex flex-col items-center justify-center ${
+                  className={`dock-icon-badge relative transition-all duration-300 flex flex-col items-center justify-center ${
                     active
                       ? 'p-1.5 px-3 rounded-2xl scale-105'
                       : 'p-1 px-2 rounded-xl hover:scale-105'
@@ -628,7 +633,9 @@ function BottomTabBar() {
                           boxShadow: `0 4px 16px color-mix(in srgb, ${item.color} 35%, transparent), 0 1px 3px rgba(0,0,0,0.06)`,
                         }
                       : {
-                          backgroundColor: `color-mix(in srgb, ${item.color} 6%, transparent)`,
+                          backgroundColor: `color-mix(in srgb, ${item.color} 18%, #f8f7f3)`,
+                          border: `1px solid color-mix(in srgb, ${item.color} 38%, transparent)`,
+                          boxShadow: `0 6px 11px -4px color-mix(in srgb, ${item.color} 42%, transparent), inset 0 1px 0 rgba(255,255,255,.9)`,
                         }
                   }
                 >
@@ -670,7 +677,7 @@ function BottomTabBar() {
                 style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }}
               >
                 <div
-                  className={`transition-all duration-300 flex flex-col items-center justify-center ${
+                  className={`dock-icon-badge transition-all duration-300 flex flex-col items-center justify-center ${
                     isMoreActive
                       ? 'p-1.5 px-3 rounded-2xl scale-105'
                       : 'p-1 px-2 rounded-xl hover:scale-105'
@@ -683,7 +690,9 @@ function BottomTabBar() {
                           boxShadow: `0 4px 16px color-mix(in srgb, ${currentMod?.color || moreColor} 35%, transparent)`,
                         }
                       : {
-                          backgroundColor: `color-mix(in srgb, ${moreColor} 6%, transparent)`,
+                          backgroundColor: `color-mix(in srgb, ${moreColor} 18%, #f8f7f3)`,
+                          border: `1px solid color-mix(in srgb, ${moreColor} 38%, transparent)`,
+                          boxShadow: `0 6px 11px -4px color-mix(in srgb, ${moreColor} 42%, transparent), inset 0 1px 0 rgba(255,255,255,.9)`,
                         }
                   }
                 >
@@ -849,7 +858,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
         <div className="module-page-blob module-page-blob-3" />
         <div className="module-page-blob module-page-blob-4" />
       </div>
-      <header className="sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-all-smooth" role="banner">
+      <header className="raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-all-smooth" role="banner">
         <div className="flex items-center justify-between px-3.5 h-[60px] sm:h-[64px] max-w-7xl mx-auto w-full">
           {isPatientDetailRoute ? (
             <button

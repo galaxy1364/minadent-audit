@@ -1782,7 +1782,7 @@ export default function Billing() {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <p className="text-sm font-bold text-slate-800">{getPatientName(b.patientId)}</p>
                       {patientMap.get(b.patientId)?.file_number && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
+                        <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
                           <FileText size={9} className="text-primary-400" />
                           <span>{toPersianDigits(patientMap.get(b.patientId)!.file_number!)}</span>
                         </span>

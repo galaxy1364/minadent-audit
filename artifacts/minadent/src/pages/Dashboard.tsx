@@ -413,7 +413,7 @@ function PatientRow({ patient, index, onClick }: { patient: Patient; index: numb
         <div className="flex items-center gap-1.5 flex-wrap">
           <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{patient.first_name} {patient.last_name}</p>
           {patient.file_number && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
+            <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
               <FileText size={9} className="text-primary-400" />
               <span>{toPersianDigits(patient.file_number)}</span>
             </span>
@@ -1334,7 +1334,7 @@ export default function Dashboard() {
             <div>
               <div className="flex items-center gap-1.5">
                 <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">نوبت‌های امروز</h2>
-                <span className="text-xs font-bold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/40 border border-primary-200 dark:border-primary-800 rounded-full px-2 py-0.5">
+                <span className="signature-glow text-xs font-bold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/40 border border-primary-200 dark:border-primary-800 rounded-full px-2 py-0.5">
                   {toPersianDigits(todayAppointments.length)} نوبت
                 </span>
               </div>
@@ -1736,7 +1736,7 @@ export default function Dashboard() {
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">{r.title}</p>
                                     {r.patient.file_number && (
-                                      <span className="text-[9px] font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
+                                      <span className="patient-file-badge text-[9px] font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
                                         {toPersianDigits(r.patient.file_number)}
                                       </span>
                                     )}

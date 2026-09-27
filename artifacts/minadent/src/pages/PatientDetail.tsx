@@ -1646,7 +1646,7 @@ export default function PatientDetail() {
                   </h1>
                   {patient.file_number ? (
                     <span
-                      className={`inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-xl ${theme.capsuleBg} ${theme.capsuleText} border ${theme.capsuleBorder} shadow-xs tracking-wider backdrop-blur-md`}
+                      className={`raised-surface inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-xl ${theme.capsuleBg} ${theme.capsuleText} border ${theme.capsuleBorder} tracking-wider backdrop-blur-md`}
                       dir="ltr"
                       title="شماره پرونده بالینی بیمار"
                     >
@@ -1683,14 +1683,14 @@ export default function PatientDetail() {
                     </span>
                   )}
                   {patient.phone && (
-                    <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 shadow-xs text-xs">
+                    <div className="raised-surface inline-flex items-center gap-1.5 p-1 rounded-xl bg-teal-50 dark:bg-slate-800/90 border border-teal-200/80 dark:border-slate-700 text-xs">
                       <span className="font-mono font-bold text-slate-800 dark:text-slate-200 px-1.5" dir="ltr">
                         {privacyMode ? maskPhoneNumber(patient.phone) : toPersianDigits(patient.phone)}
                       </span>
                       <a
                         href={`tel:${patient.phone}`}
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 text-[11px] font-bold transition-all press-scale"
+                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 text-[11px] font-bold press-scale"
                         title="تماس تلفنی مستقیم با بیمار"
                       >
                         <PhoneCall size={11} className="text-teal-600" />
@@ -1699,7 +1699,7 @@ export default function PatientDetail() {
                       <a
                         href={`sms:${patient.phone}`}
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-[11px] font-bold transition-all press-scale"
+                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-[11px] font-bold press-scale"
                         title="ارسال پیامک به بیمار"
                       >
                         <MessageSquare size={11} className="text-sky-600" />
@@ -1710,7 +1710,7 @@ export default function PatientDetail() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-[11px] font-bold transition-all press-scale"
+                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-[11px] font-bold press-scale"
                         title="گفتگو در واتساپ"
                       >
                         <MessageCircle size={11} className="text-emerald-600" />
@@ -1731,7 +1731,7 @@ export default function PatientDetail() {
                     h.tap()
                     switchTab('payments')
                   }}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 transition-colors press-scale"
+                  className="raised-surface icon-blink flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 press-scale"
                   title="مشاهده چک‌ها"
                 >
                   <FileSignature size={13} className="text-amber-600" />
@@ -1740,7 +1740,7 @@ export default function PatientDetail() {
               )}
 
               {patientBalance.balance > 0 ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs">
+                <div className="raised-surface flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs">
                   <CreditCard size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                   <div>
                     <span className="text-[10px] text-rose-500 block leading-none">بدهی بیمار</span>
@@ -1752,7 +1752,7 @@ export default function PatientDetail() {
                       h.tap()
                       handleOpenPaymentModal()
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition-colors press-scale shadow-xs"
+                    className="raised-surface px-2.5 py-1 min-h-[44px] rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-[11px] press-scale"
                   >
                     تسویه
                   </button>
@@ -1862,7 +1862,7 @@ export default function PatientDetail() {
                     },
                   })
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-xs press-scale min-h-[48px]"
+                className="appointment-primary icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold press-scale min-h-[72px]"
               >
                 <patientConcepts.appointments.icon size={19} className="shrink-0" /> <span className="truncate">نوبت جدید</span>
               </button>
@@ -1875,7 +1875,7 @@ export default function PatientDetail() {
                   setScannerInitialCategory('paper_record')
                   setScannerModalOpen(true)
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white shadow-xs press-scale min-h-[48px]"
+                className="raised-surface icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 text-white press-scale min-h-[48px]"
                 title="عکس‌برداری با دوربین گوشی و اسکن پرونده کاغذی، اسناد یا رادیولوژی"
               >
                 <Camera size={15} className="shrink-0" /> <span className="truncate">اسکن مدارک / رادیولوژی</span>
@@ -1912,7 +1912,7 @@ export default function PatientDetail() {
                   h.tap()
                   handleOpenPaymentModal()
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 press-scale shadow-xs min-h-[48px]"
+                className="raised-surface icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 press-scale min-h-[48px]"
               >
                 <patientConcepts.plans.icon size={19} className="text-amber-700 shrink-0" /> <span className="truncate">دریافت وجه</span>
               </button>
@@ -3181,7 +3181,7 @@ export default function PatientDetail() {
             title="نوبتی ثبت نشده"
             description="برای این بیمار هنوز نوبتی ثبت نشده است"
             action={
-              <Button size="sm" variant="primary" onClick={handleNewAppointment} className="flex items-center gap-1.5 mt-2">
+              <Button size="sm" variant="primary" onClick={handleNewAppointment} className="appointment-primary flex items-center gap-1.5 mt-2">
                 <Calendar size={14} /> ثبت اولین نوبت
               </Button>
             }
@@ -3200,7 +3200,7 @@ export default function PatientDetail() {
             size="sm"
             variant="primary"
             onClick={handleNewAppointment}
-            className="flex items-center gap-1.5 text-xs"
+            className="appointment-primary flex items-center gap-1.5 text-xs"
           >
             <Calendar size={14} /> نوبت جدید برای این بیمار
           </Button>
@@ -4828,14 +4828,10 @@ export default function PatientDetail() {
               setMainTab(t.id)
               setSubView(null)
             }}
-            className={`min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-[11px] sm:text-sm font-bold transition-all min-h-[68px] ${
-              mainTab === t.id 
-                ? `patient-tile ${patientConcepts[t.concept].color}`
-                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-            }`}
+            className={`patient-tile min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-[11px] sm:text-sm font-bold min-h-[76px] ${patientConcepts[t.concept].color} ${mainTab === t.id ? 'ring-2 ring-current ring-offset-2' : 'opacity-85'}`}
             aria-label={t.label}
           >
-            <Icon size={22} />
+            <span className="concept-icon icon-blink w-9 h-9 rounded-xl flex items-center justify-center"><Icon size={20} /></span>
             <span>{t.label}</span>
           </button>
         )})}
@@ -4860,7 +4856,7 @@ export default function PatientDetail() {
             aria-label={item.label}
             className="patient-tile w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-3 min-h-[84px] rounded-2xl group"
           >
-            <div className={`w-10 h-10 rounded-2xl bg-white/75 dark:bg-slate-800/75 flex items-center justify-center shrink-0 ${patientConcepts[concept].color} transition-transform group-active:scale-90`}>
+            <div className={`concept-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${patientConcepts[concept].color} transition-transform group-active:scale-90`}>
               <Icon size={22} strokeWidth={2} />
             </div>
             <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">
@@ -4914,7 +4910,7 @@ export default function PatientDetail() {
       {/* Header */}
       {renderHeader()}
 
-      <div className="bg-white/95 dark:bg-slate-900/95 sm:bg-white/80 sm:dark:bg-slate-900/80 sm:backdrop-blur-xl rounded-3xl shadow-sm border border-slate-200/50 dark:border-slate-800/50 overflow-hidden min-h-[500px]">
+      <div className="module-surface sm:backdrop-blur-xl rounded-3xl overflow-hidden min-h-[500px]">
         {subView ? (
            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky top-[calc(60px+env(safe-area-inset-top,0px))] sm:top-[calc(64px+env(safe-area-inset-top,0px))] z-30 shadow-md backdrop-blur-xl">
              <button

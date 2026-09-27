@@ -11,7 +11,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { usePrivacyMode } from '../lib/privacyMask'
 import { Patient, Treatment, Payment, ImplantCase, Cheque } from '../types'
-import { patientConcepts, conceptStyle, type PatientConcept } from './patientConcepts'
+import { patientConcepts, conceptStyle, patientRecordStyle, type PatientConcept } from './patientConcepts'
 
 interface MobilePatientsDemoProps {
   patients: Patient[]
@@ -155,7 +155,7 @@ export function MobilePatientsDemo({
           {/* Quick Create Patient button */}
           <button
             onClick={() => { h.pop(); onOpenCreate() }}
-            className="flex items-center gap-1 px-3 min-h-[40px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white text-xs font-black shadow-xs press-scale"
+            className="raised-surface breathing-surface flex items-center gap-1 px-3 min-h-[40px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white text-xs font-black press-scale"
           >
             <Plus size={16} strokeWidth={2.5} />
             <span>پذیرش</span>
@@ -164,7 +164,7 @@ export function MobilePatientsDemo({
       </div>
 
       {/* ── TOP ESSENTIAL HORIZONTAL DOCK-SCROLL CHIP RAIL (چپ و راست روان با ۱ لمس) ── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-2 px-2 py-1">
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-2 px-2 py-1">
         <button
           onClick={() => { h.select(); setActiveFullScreen('directory') }}
           className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-600 text-white text-xs font-bold shrink-0 press-scale shadow-xs"
@@ -186,7 +186,7 @@ export function MobilePatientsDemo({
             h.select()
             navigate('/appointments')
           }}
-          className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-900 text-xs font-bold shrink-0 press-scale shadow-xs"
+          className="raised-surface breathing-surface flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-900 text-xs font-bold shrink-0 press-scale"
         >
           <Calendar size={14} />
           <span>نوبت‌های امروز</span>
@@ -234,13 +234,13 @@ export function MobilePatientsDemo({
               }
             }}
             style={conceptStyle(card.concept)}
-            className="patient-tile p-3.5 sm:p-5 rounded-[22px] cursor-pointer flex flex-col justify-between min-h-[116px] sm:min-h-[150px] text-right group"
+            className={`patient-tile p-3.5 sm:p-5 rounded-[22px] cursor-pointer flex flex-col justify-between min-h-[116px] sm:min-h-[150px] text-right group ${card.concept === 'intake' ? 'breathing-surface' : ''}`}
           >
             <div className="flex items-center justify-between">
-              <div className={`p-2.5 sm:p-3 rounded-2xl bg-white/75 dark:bg-slate-900/70 shadow-sm ${patientConcepts[card.concept].color}`}>
+              <div className={`concept-icon p-2.5 sm:p-3 rounded-2xl ${patientConcepts[card.concept].color}`}>
                 <Icon size={25} />
               </div>
-              <span className={`text-[10px] sm:text-xs font-black px-2 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 ${patientConcepts[card.concept].color}`}>
+              <span className={`concept-icon text-[10px] sm:text-xs font-black px-2 py-1 rounded-xl ${patientConcepts[card.concept].color}`}>
                 {card.badge}
               </span>
             </div>
@@ -280,8 +280,9 @@ export function MobilePatientsDemo({
             return (
               <div
                 key={patient.id}
+                style={patientRecordStyle(patient.id)}
                 onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
-                className="flex items-center justify-between p-3 rounded-2xl bg-white/85 dark:bg-slate-900 border border-teal-100 dark:border-slate-800 shadow-sm active:scale-[0.985] cursor-pointer"
+                className="patient-tile flex items-center justify-between p-3 rounded-2xl active:scale-[0.985] cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
@@ -308,13 +309,13 @@ export function MobilePatientsDemo({
                     </span>
                   )}
 
-                  {(patientLabOrdersMap.get(patient.id) || 0) > 0 && <button title="سفارش‌های لابراتوار" aria-label="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile w-9 h-9 rounded-xl flex items-center justify-center text-cyan-700"><patientConcepts.lab.icon size={16} /></button>}
-                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile w-9 h-9 rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={17} /></button>}
+                  {(patientLabOrdersMap.get(patient.id) || 0) > 0 && <button title="سفارش‌های لابراتوار" aria-label="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-cyan-700"><patientConcepts.lab.icon size={16} /></button>}
+                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={17} /></button>}
                   {patient.phone && (
                     <a
                       href={`tel:${patient.phone}`}
                       onClick={() => { h.tap(); chimes.playPop() }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
+                      className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
                     >
                       <PhoneCall size={15} />
                     </a>
@@ -322,7 +323,7 @@ export function MobilePatientsDemo({
                   <button
                     onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
                     aria-label="باز کردن پرونده بیمار"
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs flex items-center justify-center press-scale"
+                    className="file-action breathing-surface w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center press-scale"
                   >
                     <FileSearch size={16} />
                     <ChevronLeft size={12} />
@@ -396,8 +397,9 @@ export function MobilePatientsDemo({
                 return (
                   <div
                     key={p.id}
+                    style={patientRecordStyle(p.id)}
                     onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
-                    className="p-4 rounded-[22px] bg-white/95 dark:bg-slate-900 border border-teal-100 dark:border-slate-700 shadow-[0_10px_28px_-18px_rgba(15,70,75,.5)] flex flex-col space-y-3 cursor-pointer"
+                    className="patient-tile p-4 rounded-[22px] flex flex-col space-y-3 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
@@ -415,8 +417,8 @@ export function MobilePatientsDemo({
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      {(patientLabOrdersMap.get(p.id) || 0) > 0 && <button aria-label="نمایش سفارش‌های لابراتوار" title="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${p.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile w-8 h-8 rounded-xl text-cyan-700 flex items-center justify-center"><patientConcepts.lab.icon size={17}/></button>}
-                      {(patientImplantsMap.get(p.id) || 0) > 0 && <button aria-label="نمایش پرونده ایمپلنت" title="پرونده ایمپلنت" onClick={() => navigate(`/patients/${p.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile w-8 h-8 rounded-xl text-indigo-700 flex items-center justify-center"><patientConcepts.implants.icon size={17}/></button>}
+                      {(patientLabOrdersMap.get(p.id) || 0) > 0 && <button aria-label="نمایش سفارش‌های لابراتوار" title="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${p.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile icon-blink w-8 h-8 rounded-xl text-cyan-700 flex items-center justify-center"><patientConcepts.lab.icon size={17}/></button>}
+                      {(patientImplantsMap.get(p.id) || 0) > 0 && <button aria-label="نمایش پرونده ایمپلنت" title="پرونده ایمپلنت" onClick={() => navigate(`/patients/${p.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile icon-blink w-8 h-8 rounded-xl text-indigo-700 flex items-center justify-center"><patientConcepts.implants.icon size={17}/></button>}
                       {isDebtor ? (
                         <span className="text-[11px] font-black px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
                           بدهی: {formatCurrency(fin.balance)}
@@ -437,7 +439,7 @@ export function MobilePatientsDemo({
                             <a
                               href={`tel:${p.phone}`}
                               onClick={() => { h.tap(); chimes.playPop() }}
-                              className="px-3 min-h-[38px] rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-xs font-bold"
+                              className="raised-surface icon-blink px-3 min-h-[44px] rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-xs font-bold"
                             >
                               <PhoneCall size={14} />
                               <span>تماس</span>
@@ -445,7 +447,7 @@ export function MobilePatientsDemo({
                             <a
                               href={`sms:${p.phone}`}
                               onClick={() => { h.tap(); chimes.playPop() }}
-                              className="px-3 min-h-[38px] rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1 text-xs font-bold"
+                              className="raised-surface icon-blink px-3 min-h-[44px] rounded-xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center gap-1 text-xs font-bold"
                             >
                               <MessageSquare size={14} />
                               <span>پیامک</span>
@@ -459,7 +461,7 @@ export function MobilePatientsDemo({
                               state: { quickStartPatientId: p.id, quickStartDoctorId: p.primary_doctor_id, openWizard: true }
                             })
                           }}
-                          className="px-3 min-h-[38px] rounded-xl bg-teal-50 text-teal-800 border border-teal-200 flex items-center gap-1 text-xs font-bold"
+                          className="appointment-primary raised-surface icon-blink px-4 min-h-[44px] rounded-xl flex items-center gap-1 text-xs font-bold"
                         >
                           <Calendar size={14} />
                           <span>+ نوبت</span>
@@ -468,7 +470,7 @@ export function MobilePatientsDemo({
 
                       <button
                         onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
-                         className="px-3 min-h-[38px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs flex items-center gap-1 text-xs font-bold press-scale"
+                         className="file-action breathing-surface px-3 min-h-[44px] rounded-xl flex items-center gap-1 text-xs font-bold press-scale"
                       >
                          <FileSearch size={14} />
                         <span>پرونده</span>

@@ -1,5 +1,5 @@
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
@@ -84,6 +84,7 @@ export default function Billing() {
   const [chartsOpen, setChartsOpen] = useState(false)
   const [financeOverviewPatientId, setFinanceOverviewPatientId] = useState<string | null>(null)
   const location = useLocation()
+  const returnPatientRef = useRef<string | null>(null)
 
   const [payments, setPayments] = useState<Payment[]>([])
   const [encounters, setEncounters] = useState<Encounter[]>([])
@@ -281,6 +282,7 @@ export default function Billing() {
   useEffect(() => {
     const state = location.state as { openPaymentForPatientId?: string; suggestedAmount?: number; fromEncounterId?: string } | null
     if (!state?.openPaymentForPatientId) return
+    returnPatientRef.current = state.openPaymentForPatientId
     setPaymentForm((p) => ({
       ...p,
       patient_id: state.openPaymentForPatientId!,
@@ -483,6 +485,11 @@ export default function Billing() {
           showToast('success', 'پرداخت ثبت شد')
           setPaymentModalOpen(false)
           await loadData()
+          if (returnPatientRef.current && paymentForm.patient_id === returnPatientRef.current) {
+            const originId = returnPatientRef.current
+            returnPatientRef.current = null
+            navigate(`/patients/${originId}`, { state: { initialTab: 'payments' } })
+          }
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ثبت')

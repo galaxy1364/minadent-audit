@@ -1,5 +1,5 @@
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { VitaShadePicker } from '../components/VitaShadePicker'
 import { formatSurfaces } from '../lib/toothSurfaces'
@@ -131,6 +131,7 @@ export default function Laboratory() {
   // Order modal
   const [orderModalOpen, setOrderModalOpen] = useState(false)
   const location = useLocation()
+  const returnPatientRef = useRef<string | null>(null)
   /** MOD-FEAT-041: the implant case waiting for this order's id. */
   const [pendingImplantCaseId, setPendingImplantCaseId] = useState<string | null>(null)
   const appointmentNav = useNavigate()
@@ -229,6 +230,7 @@ export default function Laboratory() {
     if (!s) return
     const handoff = readChartHandoff(s)
     const patientId = handoff?.patientId || (typeof s.quickStartPatientId === 'string' ? s.quickStartPatientId : '')
+    if (typeof s.quickStartPatientId === 'string') returnPatientRef.current = s.quickStartPatientId
     const toothNumber = handoff?.toothNumber || (typeof s.quickStartToothNumber === 'string' ? s.quickStartToothNumber : '')
     const doctorId = handoff?.doctorId || (typeof s.quickStartDoctorId === 'string' ? s.quickStartDoctorId : '')
     const surface = handoff?.surface || (typeof s.quickStartToothSurface === 'string' ? s.quickStartToothSurface : '')
@@ -618,6 +620,11 @@ export default function Laboratory() {
           }
           setOrderModalOpen(false)
           await loadData()
+          if (!editingOrder && returnPatientRef.current && orderForm.patient_id === returnPatientRef.current && !pendingImplantCaseId) {
+            const originId = returnPatientRef.current
+            returnPatientRef.current = null
+            appointmentNav(`/patients/${originId}`, { state: { initialTab: 'labOrders' } })
+          }
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ذخیره')

@@ -11,7 +11,7 @@ export function Spinner({ size = 24 }: { size?: number }) {
 }
 
 export function Card({ children, className = '', style, onClick }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; onClick?: () => void }) {
-  return <div style={style} onClick={onClick} className={`gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 shadow-sm transition-all duration-200 ${className}`}>{children}</div>
+  return <div style={style} onClick={onClick} className={`module-surface gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 ${className}`}>{children}</div>
 }
 
 export function StatCard({ icon, title, value, color = 'primary', subtitle }: { icon: React.ReactNode; title: string; value: string | number; color?: string; subtitle?: string }) {
@@ -26,7 +26,7 @@ export function StatCard({ icon, title, value, color = 'primary', subtitle }: { 
   return (
     <Card className="p-4 md:p-5 card-tactile-3d">
       <div className="flex items-center gap-3">
-        <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${colorMap[color] || colorMap.primary} flex items-center justify-center text-white flex-shrink-0 shadow-sm`}>
+        <div className={`icon-blink raised-surface w-12 h-12 rounded-2xl bg-gradient-to-br ${colorMap[color] || colorMap.primary} flex items-center justify-center text-white flex-shrink-0`}>
           {icon}
         </div>
         <div className="min-w-0">

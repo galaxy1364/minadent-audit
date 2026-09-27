@@ -1,5 +1,5 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { ImplantCostItemsEditor, type EditableCostItem } from '../components/ImplantCostItemsEditor'
 import { suggestOpgDate, caseTotal, costKindMeta, describeItem, lineTotal, deriveLabOrderFromImplant } from '../lib/implantCosting'
 import { clinicMilestones, nextClinicAction } from '../lib/labClinicMilestones'
@@ -111,6 +111,7 @@ export default function Implants() {
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
   const navigate = useNavigate()
   const location = useLocation()
+  const returnPatientRef = useRef<string | null>(null)
 
   const [cases, setCases] = useState<ImplantCaseWithRelations[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
@@ -235,6 +236,7 @@ export default function Implants() {
     const handoff = readChartHandoff(location.state)
     const state = location.state as { quickStartPatientId?: string; quickStartDoctorId?: string } | null
     if (!state?.quickStartPatientId) return
+    returnPatientRef.current = state.quickStartPatientId
     setEditingCase(null)
     setCaseWizardStep(0)
     setCaseForm({
@@ -606,6 +608,11 @@ export default function Implants() {
           chimes.playSuccess()
           showToast('success', editingCase ? 'ویرایش شد' : 'ایجاد شد')
           setCaseModalOpen(false); await loadData()
+          if (!editingCase && returnPatientRef.current && caseForm.patient_id === returnPatientRef.current) {
+            const originId = returnPatientRef.current
+            returnPatientRef.current = null
+            navigate(`/patients/${originId}`, { state: { initialTab: 'implants' } })
+          }
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ذخیره')

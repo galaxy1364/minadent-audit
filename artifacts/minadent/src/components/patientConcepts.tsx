@@ -27,3 +27,10 @@ export type PatientConcept = keyof typeof patientConcepts
 export function conceptStyle(concept: PatientConcept): CSSProperties {
   return { '--tile-rgb': patientConcepts[concept].rgb } as CSSProperties
 }
+/** Stable, curated record tints; never depend on list ordering or session state. */
+const recordPalette = ['79, 70, 229', '8, 145, 178', '180, 83, 9', '147, 51, 234', '5, 150, 105', '190, 61, 106', '37, 99, 235'] as const
+export function patientRecordStyle(id: string): CSSProperties {
+  let hash = 0
+  for (const char of id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0
+  return { '--tile-rgb': recordPalette[(hash >>> 0) % recordPalette.length] } as CSSProperties
+}

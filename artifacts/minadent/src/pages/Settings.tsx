@@ -2195,22 +2195,19 @@ function UpdatesTab() {
             </div>
           </a>
 
-          <a
-            href={result?.ipaUrl || '/downloads/minadent.ipa'}
-            download="minadent.ipa"
-            onClick={() => { h.tap(); chimes.playPop() }}
-            className="flex items-center justify-between p-3.5 rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 hover:bg-sky-100/60 dark:hover:bg-sky-900/40 transition-all hover:scale-[1.02] active:scale-98 group cursor-pointer shadow-xs"
+          <div
+            className="flex items-center justify-between p-3.5 rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 shadow-xs"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm">
-                <Download size={20} />
+                <Smartphone size={20} />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">بسته نصبی آیفون/آیپد (IPA)</p>
-                <p className="text-[10px] text-sky-700 dark:text-sky-400">پروفایل سازمانی iOS و دستگاه‌های اپل</p>
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">نصب روی آیفون/آیپد</p>
+                <p className="text-[10px] text-sky-700 dark:text-sky-400">اپل اجازه توزیع IPA خارج از App Store را نمی‌دهد؛ در Safari دکمه اشتراک‌گذاری را بزنید و «Add to Home Screen» را انتخاب کنید</p>
               </div>
             </div>
-          </a>
+          </div>
         </div>
       </Card>
     </div>

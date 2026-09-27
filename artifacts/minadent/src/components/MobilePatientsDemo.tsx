@@ -4,7 +4,7 @@ import {
   Search, Plus, Phone, MessageSquare, Calendar, ChevronLeft,
   ChevronRight, Filter, Eye, EyeOff, FileText, Sparkles, Check, AlertCircle,
   X, CreditCard, Users, Banknote, FlaskConical, Clock, ShieldAlert,
-  ArrowRight, HeartHandshake, PhoneCall
+  ArrowRight, HeartHandshake, PhoneCall, FileSearch, Award
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -278,7 +278,8 @@ export function MobilePatientsDemo({
           onClick={() => { h.select(); setActiveFullScreen('vip') }}
           className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900 text-xs font-bold shrink-0 press-scale shadow-xs"
         >
-          <span>⭐ VIP</span>
+          <Award size={14} />
+          <span>VIP</span>
         </button>
       </div>
 
@@ -353,7 +354,7 @@ export function MobilePatientsDemo({
                     <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
                       {patient.first_name} {patient.last_name}
                     </p>
-                    <p className="text-[10px] text-slate-500 font-mono">
+                    <p className="text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-md px-1.5 py-0.5 mt-0.5">
                       #{toPersianDigits(patient.file_number || '')} · {privacyMode ? maskPhoneNumber(patient.phone || '') : toPersianDigits(patient.phone || '')}
                     </p>
                   </div>
@@ -376,14 +377,16 @@ export function MobilePatientsDemo({
                       onClick={() => { h.tap(); chimes.playPop() }}
                       className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
                     >
-                      <Phone size={15} />
+                      <PhoneCall size={15} />
                     </a>
                   )}
                   <button
                     onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 flex items-center justify-center press-scale"
+                    aria-label="باز کردن پرونده بیمار"
+                    className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs flex items-center justify-center press-scale"
                   >
-                    <ChevronLeft size={16} />
+                    <FileSearch size={16} />
+                    <ChevronLeft size={12} className="animate-pulse" />
                   </button>
                 </div>
               </div>
@@ -454,7 +457,7 @@ export function MobilePatientsDemo({
                   <div
                     key={p.id}
                     onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col space-y-2 cursor-pointer"
+                    className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-sm flex flex-col space-y-2 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
@@ -465,7 +468,7 @@ export function MobilePatientsDemo({
                           <p className="text-xs font-black text-slate-900 dark:text-slate-100">
                             {p.first_name} {p.last_name}
                           </p>
-                          <p className="text-[10px] text-slate-500 font-mono">
+                          <p className="inline-block text-[10px] font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-0.5 mt-1 font-mono">
                             پرونده #{toPersianDigits(p.file_number || '')} · {privacyMode ? maskPhoneNumber(p.phone || '') : toPersianDigits(p.phone || '')}
                           </p>
                         </div>
@@ -492,7 +495,7 @@ export function MobilePatientsDemo({
                               onClick={() => { h.tap(); chimes.playPop() }}
                               className="px-3 min-h-[38px] rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-xs font-bold"
                             >
-                              <Phone size={14} />
+                              <PhoneCall size={14} />
                               <span>تماس</span>
                             </a>
                             <a
@@ -521,10 +524,11 @@ export function MobilePatientsDemo({
 
                       <button
                         onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
-                        className="px-3 min-h-[38px] rounded-xl bg-slate-900 text-white flex items-center gap-1 text-xs font-bold"
+                         className="px-3 min-h-[38px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs flex items-center gap-1 text-xs font-bold press-scale"
                       >
+                         <FileSearch size={14} />
                         <span>پرونده</span>
-                        <ChevronLeft size={15} />
+                         <ChevronLeft size={15} className="animate-pulse" />
                       </button>
                     </div>
                   </div>

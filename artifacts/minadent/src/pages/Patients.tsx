@@ -25,9 +25,9 @@ import { MobilePatientsDemo } from '../components/MobilePatientsDemo'
 
 const vipLevels: { value: number; label: string; color: string; icon: string }[] = [
   { value: 0, label: 'عادی', color: 'slate', icon: '' },
-  { value: 1, label: 'نقره‌ای', color: 'secondary', icon: '🥈' },
-  { value: 2, label: 'طلایی', color: 'warning', icon: '🥇' },
-  { value: 3, label: 'پلاتین', color: 'accent', icon: '💎' },
+  { value: 1, label: 'نقره‌ای', color: 'secondary', icon: '' },
+  { value: 2, label: 'طلایی', color: 'warning', icon: '' },
+  { value: 3, label: 'پلاتین', color: 'accent', icon: '' },
 ]
 
 const bloodTypes = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
@@ -378,7 +378,7 @@ export default function Patients() {
     // National ID duplicates are already blocked above (return, never
     // reach here) — only phone can still legitimately reach this point.
     if (dupPhone) {
-      fields.push({ label: '⚠ شماره تلفن مشترک', value: `این شماره برای بیمار «${dupPhone.first_name} ${dupPhone.last_name}» هم ثبت شده — اگر عضو خانواده‌ی دیگری‌ست، مشکلی نیست` })
+      fields.push({ label: 'شماره تلفن مشترک', value: `این شماره برای بیمار «${dupPhone.first_name} ${dupPhone.last_name}» هم ثبت شده — اگر عضو خانواده‌ی دیگری‌ست، مشکلی نیست` })
     }
 
     confirmAction({
@@ -530,7 +530,7 @@ export default function Patients() {
           title="تغییر نمای نمایش بین حالت بهینه موبایل و نمای کامل دسکتاپ"
         >
           <Sparkles size={14} className={mobileDemoMode ? 'animate-pulse text-amber-300' : 'text-teal-600'} />
-          <span>{mobileDemoMode ? '📱 نمای مخصوص موبایل' : '💻 نمای دسکتاپ'}</span>
+          <span>{mobileDemoMode ? 'نمای مخصوص موبایل' : 'نمای دسکتاپ'}</span>
         </button>
       </div>
 

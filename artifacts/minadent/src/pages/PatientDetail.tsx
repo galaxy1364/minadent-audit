@@ -11,7 +11,7 @@ import { buildDoctorLedger } from '../lib/doctorLedger'
 import { phasePlanProgress, phaseSchedule, validatePhase, nextPhaseNumber, comparePhaseCostToTreatments } from '../lib/phases'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowRight, Edit2, Phone, PhoneCall, MessageSquare, MessageCircle, Mail, MapPin, Calendar, CreditCard, Activity, FileText, Image as ImageIcon, Shield, Pill, Smile, Award, AlertCircle, Clock, CheckCircle2, Layers, Plus, Trash2, FileSignature, Printer, Bone, FlaskConical, Stethoscope, Archive as ArchiveIcon, RotateCcw, Sparkles, AlertTriangle, HeartPulse, Users, UserPlus, Link2, Download, CheckSquare, Square, Tags, FileHeart, Camera, ChevronLeft, ChevronRight, User } from 'lucide-react'
+import { ArrowRight, Edit2, Phone, PhoneCall, MessageSquare, MessageCircle, Mail, MapPin, Calendar, CreditCard, Activity, FileText, Image as ImageIcon, Shield, Pill, Smile, Award, AlertCircle, Clock, CheckCircle2, Layers, Plus, Trash2, FileSignature, Printer, Bone, FlaskConical, Stethoscope, Archive as ArchiveIcon, RotateCcw, Sparkles, AlertTriangle, HeartPulse, Users, UserPlus, Link2, Download, CheckSquare, Square, Tags, FileHeart, Camera, ChevronLeft, ChevronRight, User, Search } from 'lucide-react'
 import { tileThemes, getHashColor } from '../lib/colors'
 import { fetchPatient, updatePatient, fetchTimeline, fetchTreatments, fetchAppointments, fetchPayments, createPayment, fetchToothRecords, createToothRecord, updateToothRecord, fetchPrescriptions, fetchRadiologyImages, updateRadiologyImage, fetchEncounters, fetchDoctors, fetchImplantCases, fetchTreatmentPhases, createTreatmentPhase, updateTreatmentPhase, fetchConsentForms, createConsentForm, updateConsentForm, fetchLabOrders, updateTreatment, fetchCheques, createCheque, updateCheque, fetchPaymentPlans, createPaymentPlan, updatePaymentPlan, fetchAllInstallments, updateInstallment, fetchPerioExams, createPerioExam, updatePerioExam, fetchOrthoExams, createOrthoExam, updateOrthoExam, fetchPatients } from '../lib/api'
 import { toJalaliString, toJalaliStringPretty, formatCurrency, toPersianDigits, formatTime, toEnglishDigits } from '../lib/persianDate'
@@ -155,6 +155,29 @@ function getVipLabel(level: number | null): { label: string; color: string } {
   if (v === 2) return { label: 'طلایی', color: 'warning' }
   if (v === 1) return { label: 'نقره‌ای', color: 'secondary' }
   return { label: 'عادی', color: 'slate' }
+}
+
+function OverviewAccordion({ title, icon, accent, children, className = '' }: {
+  title: string
+  icon: React.ReactNode
+  accent: string
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <details className={`group rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden ${className}`}>
+      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-3 px-5 py-3.5 min-h-[60px] text-sm font-bold text-slate-800 dark:text-slate-100 select-none">
+        <span className="flex items-center gap-2 min-w-0">
+          <span className={`p-2 rounded-xl shrink-0 ${accent}`}>{icon}</span>
+          <span>{title}</span>
+        </span>
+        <ChevronLeft size={17} className="text-slate-400 shrink-0 transition-transform group-open:-rotate-90" />
+      </summary>
+      <div className="px-5 pb-5 pt-1 border-t border-slate-100 dark:border-slate-800">
+        {children}
+      </div>
+    </details>
+  )
 }
 
 // ============================================================================
@@ -1575,23 +1598,7 @@ export default function PatientDetail() {
     const hasMedications = patient.medications && patient.medications.trim().length > 0
 
     return (
-      <div className="space-y-2.5">
-        {/* Top Navigation Bar: Clean iOS 27 Back Button */}
-        <div className="flex items-center justify-between gap-2 px-1">
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              navigate('/patients')
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-800/95 hover:bg-slate-100 dark:hover:bg-slate-700 text-primary-700 dark:text-primary-300 border border-primary-200/80 dark:border-primary-800/80 text-xs font-black transition-all shadow-md press-scale btn-tactile-3d min-h-[48px]"
-            title="بازگشت به فهرست بیماران"
-          >
-            <ChevronRight size={18} strokeWidth={2.5} />
-            <span>بازگشت به فهرست بیماران</span>
-          </button>
-        </div>
-
+      <div>
         <div className={`rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-2 ${theme.border} p-4 sm:p-5 shadow-lg transition-all space-y-3`}>
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
@@ -1840,7 +1847,7 @@ export default function PatientDetail() {
 
           {/* ═══ Tier 3: One-Stop All Clinical & Administrative Actions (Structured Bento Grid) ═══ */}
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+            <div className="grid grid-cols-4 gap-2 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[62px] [&>button]:px-1.5 [&>button]:shadow-xs [&>button]:flex-col sm:[&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
               {/* New Appointment */}
               <button
                 type="button"
@@ -2062,14 +2069,8 @@ export default function PatientDetail() {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {/* Personal Info */}
-        <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400">
-                <FileText size={16} />
-              </span>
-              <span>اطلاعات شخصی بیمار</span>
-            </h3>
+        <OverviewAccordion title="اطلاعات شخصی بیمار" icon={<FileText size={16} />} accent="bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400">
+          <div className="flex items-center justify-end gap-2 mb-3">
             <button
               type="button"
               onClick={() => {
@@ -2090,17 +2091,11 @@ export default function PatientDetail() {
             <InfoRow label="جنسیت" value={patient.gender === 'male' ? 'آقا' : patient.gender === 'female' ? 'خانم' : '-'} />
             <InfoRow label="گروه خونی" value={patient.blood_type || '-'} />
           </div>
-        </div>
+        </OverviewAccordion>
 
         {/* Contact */}
-        <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400">
-                <Phone size={16} />
-              </span>
-              <span>اطلاعات تماس و ارتباطی</span>
-            </h3>
+        <OverviewAccordion title="اطلاعات تماس و ارتباطی" icon={<Phone size={16} />} accent="bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400">
+          <div className="flex items-center justify-end gap-2 mb-3">
             {patient.phone && (
               <a
                 href={`tel:${patient.phone}`}
@@ -2121,17 +2116,11 @@ export default function PatientDetail() {
             <InfoRow label="آدرس سکونت" value={patient.address || '-'} icon={<MapPin size={12} />} />
             <InfoRow label="کد پستی" value={patient.postal_code ? toPersianDigits(patient.postal_code) : '-'} dir="ltr" />
           </div>
-        </div>
+        </OverviewAccordion>
 
         {/* Medical History */}
-        <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
-                <Activity size={16} />
-              </span>
-              <span>سوابق پزشکی و غربالگری سلامت</span>
-            </h3>
+        <OverviewAccordion title="سوابق پزشکی و غربالگری سلامت" icon={<Activity size={16} />} accent="bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+          <div className="flex items-center justify-end gap-2 mb-3">
             <button
               type="button"
               onClick={() => {
@@ -2224,17 +2213,11 @@ export default function PatientDetail() {
               />
             )}
           </div>
-        </div>
+        </OverviewAccordion>
 
         {/* Insurance & Summary */}
-        <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
-                <Shield size={16} />
-              </span>
-              <span>بیمه و خلاصه پرونده</span>
-            </h3>
+        <OverviewAccordion title="بیمه و خلاصه پرونده" icon={<Shield size={16} />} accent="bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
+          <div className="flex items-center justify-end gap-2 mb-3">
             <Badge color={getVipLabel(patient.vip_level).color}>{getVipLabel(patient.vip_level).label}</Badge>
           </div>
           <div className="space-y-1">
@@ -2256,24 +2239,20 @@ export default function PatientDetail() {
               </div>
             </div>
           </div>
-        </div>
+        </OverviewAccordion>
 
         {/* Family & Household Linkage Card */}
         {(() => {
           const fam = resolveFamilyHousehold(patient, allPatients)
           return (
-            <Card className="p-4 lg:col-span-2">
+            <OverviewAccordion title="اعضای خانواده و پرونده‌های متصل" icon={<Users size={16} />} accent="bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400" className="lg:col-span-2">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400">
-                    <Users size={18} />
-                  </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                      اعضای خانواده و پرونده‌های متصل
                       {fam.members.length > 0 && (
                         <Badge color={fam.isHead ? 'accent' : 'primary'}>
-                          {fam.isHead ? '👑 سرپرست خانواده' : `وابسته (${toPersianDigits(fam.members.length)} عضو مرتبط)`}
+                          {fam.isHead ? 'سرپرست خانواده' : `وابسته (${toPersianDigits(fam.members.length)} عضو مرتبط)`}
                         </Badge>
                       )}
                     </h3>
@@ -2360,24 +2339,22 @@ export default function PatientDetail() {
                   ))}
                 </div>
               )}
-            </Card>
+            </OverviewAccordion>
           )
         })()}
 
         {/* Notes */}
         {patient.notes && (
-          <Card className="p-4 lg:col-span-2">
-            <h3 className="text-sm font-bold text-slate-700 mb-2">یادداشت‌ها</h3>
+          <OverviewAccordion title="یادداشت‌ها" icon={<FileText size={16} />} accent="bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" className="lg:col-span-2">
             <p className="text-sm text-slate-600 whitespace-pre-wrap">{patient.notes}</p>
-          </Card>
+          </OverviewAccordion>
         )}
 
         {/* Record change history — accountability trail (who edited
             THIS patient's own record, not clinical/care events) */}
         {recordHistory.length > 0 && (
-          <Card className="p-4 lg:col-span-2">
+          <OverviewAccordion title="تغییرات پرونده" icon={<Clock size={16} />} accent="bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" className="lg:col-span-2">
             <h3 className="text-sm font-bold text-slate-700 mb-3">
-              تغییرات پرونده
               <span className="text-xs font-normal text-slate-400 mr-1.5">({toPersianDigits(recordHistory.length)})</span>
             </h3>
             <div className="space-y-2">
@@ -2399,7 +2376,7 @@ export default function PatientDetail() {
                 {showAllHistory ? 'نمایش کمتر' : `نمایش همه‌ی ${toPersianDigits(recordHistory.length)} مورد`}
               </button>
             )}
-          </Card>
+          </OverviewAccordion>
         )}
       </div>
     )
@@ -3046,7 +3023,7 @@ export default function PatientDetail() {
 
         {selectedPlanOption !== 'compare' && displayedPhases.length > 0 && !costCheck.ok && (
           <p className="text-xs text-amber-700">
-            ⚠ {costCheck.message} ({formatCurrency(Math.abs(costCheck.difference))} ت اختلاف)
+            <AlertTriangle size={13} className="inline-block ml-1" /> {costCheck.message} ({formatCurrency(Math.abs(costCheck.difference))} ت اختلاف)
           </p>
         )}
 
@@ -3382,7 +3359,7 @@ export default function PatientDetail() {
           // cannot be tied to a doctor, and spreading it across them
           // would produce a table that balances and is wrong.
           <p className="mt-3 text-xs text-amber-700">
-            ⚠ بخشی از پرداخت‌ها به هیچ ویزیتی وصل نیست، پس قابل انتساب به پزشک نبود و در ردیف «نامشخص» آمده.
+            <AlertTriangle size={13} className="inline-block ml-1" /> بخشی از پرداخت‌ها به هیچ ویزیتی وصل نیست، پس قابل انتساب به پزشک نبود و در ردیف «نامشخص» آمده.
           </p>
         )}
       </Card>
@@ -4038,7 +4015,7 @@ export default function PatientDetail() {
                       <ImageIcon size={32} className="text-slate-300" />
                     )}
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
-                      بررسی تشخیصی 🔍
+                      بررسی تشخیصی <Search size={14} className="mr-1" />
                     </div>
                   </div>
                   <div className="space-y-1">
@@ -4295,20 +4272,20 @@ export default function PatientDetail() {
     const getDocCategoryMeta = (type: string | null) => {
       switch (type) {
         case 'paper_record':
-          return { label: 'پرونده کاغذی', icon: '📄', color: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800' }
+          return { label: 'پرونده کاغذی', icon: <FileText size={14} />, color: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800' }
         case 'radiology':
         case 'periapical':
         case 'opg':
         case 'cbct':
-          return { label: 'رادیولوژی', icon: '🩻', color: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800' }
+          return { label: 'رادیولوژی', icon: <ImageIcon size={14} />, color: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800' }
         case 'consent':
-          return { label: 'رضایت‌نامه دستی', icon: '✍️', color: 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800' }
+          return { label: 'رضایت‌نامه دستی', icon: <FileSignature size={14} />, color: 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800' }
         case 'lab_report':
-          return { label: 'آزمایش / لابراتوار', icon: '🧪', color: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' }
+          return { label: 'آزمایش / لابراتوار', icon: <FlaskConical size={14} />, color: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' }
         case 'clinical_photo':
-          return { label: 'فتوگرافی بالینی', icon: '📸', color: 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800' }
+          return { label: 'فتوگرافی بالینی', icon: <Camera size={14} />, color: 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800' }
         default:
-          return { label: 'سند بالینی', icon: '📋', color: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' }
+          return { label: 'سند بالینی', icon: <FileText size={14} />, color: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' }
       }
     }
 
@@ -4821,45 +4798,6 @@ export default function PatientDetail() {
   // Render: Mobile-First Architecture Helpers
   // ===========================================================================
 
-  const renderQuickActions = () => (
-    <div
-      className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 hide-scrollbar snap-x px-1"
-      role="toolbar"
-      aria-label="اقدامات سریع"
-    >
-      {[
-        { id: 'appointment', label: 'نوبت جدید', icon: Calendar, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-900/50', border: 'border-blue-200 dark:border-blue-800' },
-        { id: 'treatment', label: 'ثبت درمان', icon: Stethoscope, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/50', border: 'border-emerald-200 dark:border-emerald-800' },
-        { id: 'payment', label: 'دریافت وجه', icon: CreditCard, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/50', border: 'border-amber-200 dark:border-amber-800' },
-        { id: 'scan', label: 'اسکن مدارک', icon: Camera, color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-100 dark:bg-sky-900/50', border: 'border-sky-200 dark:border-sky-800' },
-        { id: 'cheque', label: 'چک صیادی', icon: FileSignature, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/50', border: 'border-orange-200 dark:border-orange-800' },
-        { id: 'prescription', label: 'صدور نسخه', icon: Pill, color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-900/50', border: 'border-purple-200 dark:border-purple-800' },
-        { id: 'print', label: 'چاپ پرونده', icon: Printer, color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-100 dark:bg-indigo-900/50', border: 'border-indigo-200 dark:border-indigo-800' },
-      ].map(action => (
-        <button
-          key={action.id}
-          className={`flex flex-col items-center gap-1.5 snap-start shrink-0 min-w-[66px] min-h-[74px] pt-2.5 pb-2 px-1 rounded-2xl border ${action.border} ${action.bg} transition-all active:scale-95 press-scale btn-tactile-3d`}
-          onClick={() => {
-            h.tap()
-            if (action.id === 'appointment') { navigate('/appointments', { state: { quickStartPatientId: patient?.id, quickStartDoctorId: patient?.primary_doctor_id, openWizard: true } }) }
-            else if (action.id === 'treatment') { switchTab('treatments') }
-            else if (action.id === 'payment') { handleOpenPaymentModal() }
-            else if (action.id === 'scan') { setScannerInitialCategory('paper_record'); setScannerModalOpen(true) }
-            else if (action.id === 'cheque') { handleOpenChequeModal() }
-            else if (action.id === 'prescription') { switchTab('prescriptions') }
-            else if (action.id === 'print') { handlePrintFullChart() }
-          }}
-          aria-label={action.label}
-        >
-          <action.icon className={action.color} size={22} strokeWidth={2} />
-          <span className={`text-[10px] font-black ${action.color} whitespace-nowrap leading-tight text-center`}>
-            {action.label}
-          </span>
-        </button>
-      ))}
-    </div>
-  )
-
   const renderMainMenu = () => {
     const mainTabs = [
       { id: 'overview', label: 'نمای کلی', icon: User },
@@ -4895,7 +4833,7 @@ export default function PatientDetail() {
 
   const renderNestedMenu = (items: { id: string, label: string, icon: any, color: string, bg: string }[]) => {
     return (
-      <div className="rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="grid grid-cols-2 gap-2.5" dir="rtl">
         {items.map((item) => (
           <button
             key={item.id}
@@ -4904,15 +4842,15 @@ export default function PatientDetail() {
               setSubView(item.id)
             }}
             aria-label={item.label}
-            className="w-full flex items-center gap-3.5 px-4 py-0 min-h-[58px] bg-white dark:bg-slate-900 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors active:bg-slate-100 dark:active:bg-slate-800 group"
+            className="w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 min-h-[72px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs hover:shadow-sm hover:border-primary-200 dark:hover:border-primary-800 transition-all active:scale-[0.98] group"
           >
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${item.bg} transition-transform group-active:scale-90`}>
               <item.icon className={item.color} size={19} strokeWidth={2.2} />
             </div>
-            <span className="flex-1 text-right text-sm font-bold text-slate-800 dark:text-slate-200 leading-tight">
+            <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">
               {item.label}
             </span>
-            <ChevronLeft size={18} className="text-slate-300 dark:text-slate-600 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+            <ChevronLeft size={16} className="text-slate-400 dark:text-slate-500 shrink-0 transition-transform group-hover:-translate-x-0.5" />
           </button>
         ))}
       </div>
@@ -4960,8 +4898,6 @@ export default function PatientDetail() {
       {/* Header */}
       {renderHeader()}
 
-      {renderQuickActions()}
-
       <div className="bg-white/95 dark:bg-slate-900/95 sm:bg-white/80 sm:dark:bg-slate-900/80 sm:backdrop-blur-xl rounded-3xl shadow-sm border border-slate-200/50 dark:border-slate-800/50 overflow-hidden min-h-[500px]">
         {subView ? (
            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky top-[calc(60px+env(safe-area-inset-top,0px))] sm:top-[calc(64px+env(safe-area-inset-top,0px))] z-30 shadow-md backdrop-blur-xl">
@@ -4994,11 +4930,11 @@ export default function PatientDetail() {
           {!subView && mainTab === 'appointments' && renderAppointments()}
           
           {!subView && mainTab === 'clinical' && renderNestedMenu([
-            { id: 'teeth', label: 'چارت دندان پزشکی (FDI)', icon: Smile, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-900/30' },
+            { id: 'teeth', label: 'چارت دندان‌پزشکی', icon: Smile, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-900/30' },
             { id: 'treatments', label: 'درمان‌ها و رویه‌های بالینی', icon: Activity, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
             { id: 'implants', label: 'پرونده ایمپلنت و جراحی', icon: Bone, color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-100 dark:bg-sky-900/30' },
-            { id: 'perio', label: 'چارت پریودنتال (پروبینگ PPD)', icon: HeartPulse, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-900/30' },
-            { id: 'ortho', label: 'آنالیز ارتودنسی (آنگل و IOTN)', icon: Sparkles, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-100 dark:bg-pink-900/30' },
+            { id: 'perio', label: 'چارت پریودنتال', icon: HeartPulse, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-900/30' },
+            { id: 'ortho', label: 'آنالیز ارتودنسی', icon: Sparkles, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-100 dark:bg-pink-900/30' },
             { id: 'phases', label: 'طرح درمان مرحله‌ای و فازبندی', icon: Layers, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/30' },
           ])}
 

@@ -43,16 +43,42 @@ export interface SyncResult {
 
 const BATCH_SIZE = 500
 
+// patient_timeline has no updated_at column server-side — it is append-only,
+// so created_at is the correct (and only available) incremental cursor.
+// Every other synced table is mutable and tracks updated_at.
+const INCREMENTAL_COLUMN: Partial<Record<TableName, 'updated_at' | 'created_at'>> = {
+  patient_timeline: 'created_at',
+}
+
+// Tables confirmed absent server-side get skipped for a cooldown window
+// instead of being re-queried on every 30s sync tick. Without this, a
+// table that genuinely doesn't exist yet produces a fresh 404 every tick
+// for as long as the tab stays open.
+const MISSING_TABLE_RECHECK_MS = 10 * 60 * 1000
+const missingTableUntil = new Map<string, number>()
+
+// perio_exams and ortho_exams are confirmed absent on the live Supabase
+// project (querying them returns PGRST205 "Could not find the table").
+// They stay fully local-only (Dexie) until the server migration that
+// creates them is actually applied there — remove this guard once it is.
+const CONFIRMED_ABSENT_SERVER_SIDE = new Set<string>(['perio_exams', 'ortho_exams'])
+
 async function pullTable(tableName: TableName): Promise<number> {
+  if (CONFIRMED_ABSENT_SERVER_SIDE.has(tableName)) return 0
+  const skipUntil = missingTableUntil.get(tableName)
+  if (skipUntil && Date.now() < skipUntil) return 0
+
   const meta = await db.sync_meta.get(tableName)
   const lastSync = meta?.last_sync_at
+  const cursorColumn = INCREMENTAL_COLUMN[tableName] || 'updated_at'
   let query = supabase.from(tableName).select('*').eq('clinic_id', CLINIC_ID)
   if (lastSync) {
-    query = query.gt('updated_at', lastSync)
+    query = query.gt(cursorColumn, lastSync)
   }
   const { data, error } = await query.limit(BATCH_SIZE)
   if (error) {
     if (isMissingTableError(error)) {
+      missingTableUntil.set(tableName, Date.now() + MISSING_TABLE_RECHECK_MS)
       console.warn(`[sync] skipping ${tableName}: not present server-side yet`)
       return 0
     }
@@ -62,12 +88,13 @@ async function pullTable(tableName: TableName): Promise<number> {
   if (!data || data.length === 0) return 0
   const table = (db as any)[tableName]
   await table.bulkPut(data)
-  // Advance last_sync_at even when batch is full — use max updated_at from data
-  const maxUpdatedAt = data.reduce((max: string, row: any) => {
-    const ua = row.updated_at || row.created_at || ''
-    return ua > max ? ua : max
+  // Advance the cursor even when the batch is full — use the max cursor
+  // column value seen in this page.
+  const maxCursor = data.reduce((max: string, row: any) => {
+    const value = row[cursorColumn] || row.created_at || ''
+    return value > max ? value : max
   }, lastSync || '')
-  await db.sync_meta.put({ table_name: tableName, last_sync_at: maxUpdatedAt || new Date().toISOString() })
+  await db.sync_meta.put({ table_name: tableName, last_sync_at: maxCursor || new Date().toISOString() })
 
   // Trigger immediate UI refresh on this machine
   notifyDataChanged(tableName, 'update')
@@ -81,6 +108,12 @@ async function pushQueue(): Promise<number> {
 
   let pushedCount = 0
   for (const entry of entries) {
+    if (CONFIRMED_ABSENT_SERVER_SIDE.has(entry.table_name)) {
+      if (entry.id) await db.sync_queue.delete(entry.id)
+      continue
+    }
+    const skipUntil = missingTableUntil.get(entry.table_name)
+    if (skipUntil && Date.now() < skipUntil) continue
     try {
       let payload = entry.data
       if (payload && typeof payload === 'object') {
@@ -103,6 +136,7 @@ async function pushQueue(): Promise<number> {
     } catch (err: any) {
       if (isMissingTableError(err)) {
         // Table not present in cloud database — remove from push queue so it does not block sync
+        missingTableUntil.set(entry.table_name, Date.now() + MISSING_TABLE_RECHECK_MS)
         if (entry.id) await db.sync_queue.delete(entry.id)
         continue
       }

@@ -46,6 +46,7 @@ import { usePrivacyMode } from '../lib/privacyMask'
 import { getClinicSetting } from '../lib/clinicSettings'
 import { buildChartHandoff } from '../lib/chartHandoff'
 import { DocumentScannerModal } from '../components/DocumentScannerModal'
+import { patientConcepts, conceptStyle, type PatientConcept } from '../components/patientConcepts'
 
 // ============================================================================
 // Constants
@@ -1629,7 +1630,7 @@ export default function PatientDetail() {
           )}
 
           {/* ═══ Tier 1: Identity & Financial Bento Row ═══ */}
-          <div className="flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
+          <div className="flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap [&>*:last-child]:mt-1.5 sm:[&>*:last-child]:mt-0">
             {/* Patient Profile & Demographics */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
               <div
@@ -1847,7 +1848,7 @@ export default function PatientDetail() {
 
           {/* ═══ Tier 3: One-Stop All Clinical & Administrative Actions (Structured Bento Grid) ═══ */}
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
-            <div className="grid grid-cols-4 gap-2 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[62px] [&>button]:px-1.5 [&>button]:shadow-xs [&>button]:flex-col sm:[&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
+            <div className="patient-action-grid grid grid-cols-4 gap-2.5 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[72px] [&>button]:px-1.5 [&>button]:flex-col sm:[&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
               {/* New Appointment */}
               <button
                 type="button"
@@ -1863,7 +1864,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-xs press-scale min-h-[48px]"
               >
-                <Calendar size={15} className="shrink-0" /> <span className="truncate">نوبت جدید</span>
+                <patientConcepts.appointments.icon size={19} className="shrink-0" /> <span className="truncate">نوبت جدید</span>
               </button>
 
               {/* Document & Paper Chart Camera Scanner */}
@@ -1901,7 +1902,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <Smile size={15} className="text-teal-600 shrink-0" /> <span className="truncate">چارت دندان</span>
+                <patientConcepts.directory.icon size={19} className="text-teal-700 shrink-0" /> <span className="truncate">چارت دندان</span>
               </button>
 
               {/* Payment */}
@@ -1913,7 +1914,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <CreditCard size={15} className="text-emerald-600 shrink-0" /> <span className="truncate">دریافت وجه</span>
+                <patientConcepts.plans.icon size={19} className="text-amber-700 shrink-0" /> <span className="truncate">دریافت وجه</span>
               </button>
 
               {/* Sayad Cheque */}
@@ -1925,7 +1926,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <FileSignature size={15} className="text-amber-600 shrink-0" /> <span className="truncate">ثبت چک صیادی</span>
+                <patientConcepts.plans.icon size={19} className="text-amber-700 shrink-0" /> <span className="truncate">ثبت چک صیادی</span>
               </button>
 
               {/* Prescription */}
@@ -1955,7 +1956,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <FlaskConical size={15} className="text-cyan-600 shrink-0" /> <span className="truncate">سفارش لابراتوار</span>
+                <patientConcepts.lab.icon size={19} className="text-cyan-700 shrink-0" /> <span className="truncate">سفارش لابراتوار</span>
               </button>
 
               {/* Implant Case */}
@@ -1967,7 +1968,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <Bone size={15} className="text-blue-600 shrink-0" /> <span className="truncate">پرونده ایمپلنت</span>
+                <patientConcepts.implants.icon size={19} className="text-indigo-700 shrink-0" /> <span className="truncate">پرونده ایمپلنت</span>
               </button>
 
               {/* Print Record */}
@@ -3383,6 +3384,14 @@ export default function PatientDetail() {
   const renderPayments = () => {
     return (
       <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <button onClick={() => paymentPlans.length ? document.getElementById('section-payment-plans')?.scrollIntoView({ behavior: 'smooth' }) : handleOpenPlanModal()} style={conceptStyle('plans')} className="patient-tile rounded-2xl p-4 text-right flex items-center gap-3 text-amber-800 dark:text-amber-300">
+            <patientConcepts.plans.icon size={24} /><span className="font-black text-sm">اقساط و طرح‌های پرداخت<br/><small className="font-medium">{toPersianDigits(paymentPlans.length)} طرح</small></span>
+          </button>
+          <button onClick={() => cheques.length ? document.getElementById('section-cheques')?.scrollIntoView({ behavior: 'smooth' }) : handleOpenChequeModal()} style={conceptStyle('plans')} className="patient-tile rounded-2xl p-4 text-right flex items-center gap-3 text-amber-800 dark:text-amber-300">
+            <patientConcepts.plans.icon size={24} /><span className="font-black text-sm">چک‌های صیادی<br/><small className="font-medium">{toPersianDigits(cheques.length)} چک</small></span>
+          </button>
+        </div>
         {renderDoctorLedger()}
         <Card className="p-4">
           <PatientFinanceOverview
@@ -4800,33 +4809,36 @@ export default function PatientDetail() {
 
   const renderMainMenu = () => {
     const mainTabs = [
-      { id: 'overview', label: 'نمای کلی', icon: User },
-      { id: 'clinical', label: 'بالینی', icon: Stethoscope },
-      { id: 'appointments', label: 'نوبت‌ها', icon: Calendar },
-      { id: 'finance_docs', label: 'مالی', icon: CreditCard },
+      { id: 'overview', label: 'نمای کلی', concept: 'directory' },
+      { id: 'clinical', label: 'بالینی', concept: 'clinical' },
+      { id: 'appointments', label: 'نوبت‌ها', concept: 'appointments' },
+      { id: 'finance_docs', label: 'مالی', concept: 'plans' },
     ] as const
 
     return (
-      <div className="flex w-full border-b border-slate-200/80 dark:border-slate-800/80 overflow-x-auto hide-scrollbar whitespace-nowrap scroll-smooth bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
-        {mainTabs.map(t => (
+      <div className="grid grid-cols-4 gap-1.5 p-2 border-b border-slate-200/80 dark:border-slate-800/80 bg-teal-50/30 dark:bg-slate-900/80" dir="rtl">
+        {mainTabs.map(t => {
+          const Icon = patientConcepts[t.concept].icon
+          return (
           <button
             key={t.id}
+            style={conceptStyle(t.concept)}
             onClick={() => {
               h.tap()
               setMainTab(t.id)
               setSubView(null)
             }}
-            className={`flex-1 min-w-[72px] py-2.5 flex flex-col items-center gap-1 text-[11px] font-bold border-b-2 transition-all min-h-[52px] ${
+            className={`min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-[11px] sm:text-sm font-bold transition-all min-h-[68px] ${
               mainTab === t.id 
-                ? 'border-primary-500 text-primary-700 dark:text-primary-400 bg-primary-50/60 dark:bg-primary-950/20' 
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                ? `patient-tile ${patientConcepts[t.concept].color}`
+                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
             }`}
             aria-label={t.label}
           >
-            <t.icon size={17} strokeWidth={mainTab === t.id ? 2.5 : 2} />
+            <Icon size={22} />
             <span>{t.label}</span>
           </button>
-        ))}
+        )})}
       </div>
     )
   }
@@ -4834,25 +4846,29 @@ export default function PatientDetail() {
   const renderNestedMenu = (items: { id: string, label: string, icon: any, color: string, bg: string }[]) => {
     return (
       <div className="grid grid-cols-2 gap-2.5" dir="rtl">
-        {items.map((item) => (
+        {items.map((item) => {
+          const concept: PatientConcept = item.id === 'teeth' ? 'directory' : item.id === 'implants' ? 'implants' : item.id === 'labOrders' ? 'lab' : item.id === 'payments' ? 'plans' : item.id === 'perio' ? 'perio' : 'clinical'
+          const Icon = ['teeth', 'implants', 'labOrders', 'payments', 'perio'].includes(item.id) ? patientConcepts[concept].icon : item.icon
+          return (
           <button
             key={item.id}
+            style={conceptStyle(concept)}
             onClick={() => {
               h.tap()
               setSubView(item.id)
             }}
             aria-label={item.label}
-            className="w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 min-h-[72px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs hover:shadow-sm hover:border-primary-200 dark:hover:border-primary-800 transition-all active:scale-[0.98] group"
+            className="patient-tile w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-3 min-h-[84px] rounded-2xl group"
           >
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${item.bg} transition-transform group-active:scale-90`}>
-              <item.icon className={item.color} size={19} strokeWidth={2.2} />
+            <div className={`w-10 h-10 rounded-2xl bg-white/75 dark:bg-slate-800/75 flex items-center justify-center shrink-0 ${patientConcepts[concept].color} transition-transform group-active:scale-90`}>
+              <Icon size={22} strokeWidth={2} />
             </div>
             <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">
               {item.label}
             </span>
             <ChevronLeft size={16} className="text-slate-400 dark:text-slate-500 shrink-0 transition-transform group-hover:-translate-x-0.5" />
           </button>
-        ))}
+        )})}
       </div>
     )
   }
@@ -4932,7 +4948,7 @@ export default function PatientDetail() {
           {!subView && mainTab === 'clinical' && renderNestedMenu([
             { id: 'teeth', label: 'چارت دندان‌پزشکی', icon: Smile, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-900/30' },
             { id: 'treatments', label: 'درمان‌ها و رویه‌های بالینی', icon: Activity, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
-            { id: 'implants', label: 'پرونده ایمپلنت و جراحی', icon: Bone, color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-100 dark:bg-sky-900/30' },
+            { id: 'implants', label: 'پرونده ایمپلنت و جراحی', icon: patientConcepts.implants.icon, color: patientConcepts.implants.color, bg: 'bg-indigo-100 dark:bg-indigo-900/30' },
             { id: 'perio', label: 'چارت پریودنتال', icon: HeartPulse, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-900/30' },
             { id: 'ortho', label: 'آنالیز ارتودنسی', icon: Sparkles, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-100 dark:bg-pink-900/30' },
             { id: 'phases', label: 'طرح درمان مرحله‌ای و فازبندی', icon: Layers, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/30' },
@@ -4943,7 +4959,7 @@ export default function PatientDetail() {
             { id: 'documents', label: 'اسناد و مدارک پرونده', icon: ArchiveIcon, color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-100 dark:bg-violet-900/30' },
             { id: 'radiology', label: 'رادیولوژی و تصاویر بالینی', icon: ImageIcon, color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-100 dark:bg-cyan-900/30' },
             { id: 'prescriptions', label: 'نسخه‌های دارویی صادرشده', icon: Pill, color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-100 dark:bg-indigo-900/30' },
-            { id: 'labOrders', label: 'سفارشات لابراتوار', icon: FlaskConical, color: 'text-fuchsia-600 dark:text-fuchsia-400', bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/30' },
+            { id: 'labOrders', label: 'سفارشات لابراتوار', icon: patientConcepts.lab.icon, color: patientConcepts.lab.color, bg: 'bg-cyan-100 dark:bg-cyan-900/30' },
             { id: 'consent', label: 'فرم‌های رضایت‌نامه آگاهانه', icon: FileSignature, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-900/30' },
             { id: 'insurance', label: 'بیمه درمانی', icon: Shield, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-200 dark:bg-slate-700/40' },
             { id: 'timeline', label: 'تایم‌لاین بالینی بیمار', icon: Clock, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-200 dark:bg-slate-700/40' },

@@ -106,6 +106,7 @@ export default function Appointments() {
 
   // Wizard state
   const [wizardOpen, setWizardOpen] = useState(false)
+  const [returnToPatientId, setReturnToPatientId] = useState<string | null>(null)
   const [wizardStep, setWizardStep] = useState(0)
   const [patientSearch, setPatientSearch] = useState('')
   const [debouncedPatientSearch, setDebouncedPatientSearch] = useState('')
@@ -135,6 +136,8 @@ export default function Appointments() {
       labOrderId?: string; implantCaseId?: string; implantStep?: string
     } | null
     if (!st) return
+    // Capture the origin before replaceState consumes the one-shot navigation payload.
+    setReturnToPatientId(st.quickStartPatientId ?? null)
 
     if (st.quickStartDate) {
       setSelectedCalDate(st.quickStartDate)
@@ -337,6 +340,7 @@ export default function Appointments() {
 
   // ── Wizard ─────────────────────────────────────────────
   const openWizard = (appt?: AppointmentWithRelations | null, prefill?: any) => {
+    setReturnToPatientId(null)
     if (appt) {
       setEditingAppt(appt)
       // If the stored type isn't one of the predefined values, it was
@@ -384,6 +388,7 @@ export default function Appointments() {
   // with the phone the visitor gave) and confirm the doctor/date/time,
   // reusing the exact same booking flow rather than a separate one.
   const openWizardFromRequest = (req: any) => {
+    setReturnToPatientId(null)
     setReqModalOpen(null)
     setEditingAppt(null)
     setWizardData({
@@ -588,6 +593,10 @@ export default function Appointments() {
         // after creating it, regardless of which date was picked.
         if (!editingAppt && wizardData.date !== todayStr) setActiveFilter('all')
         await loadData()
+        if (!editingAppt && !isRecurring && returnToPatientId && wizardData.patient_id === returnToPatientId) {
+          setReturnToPatientId(null)
+          navigate(`/patients/${returnToPatientId}`, { state: { initialTab: 'appointments' } })
+        }
       },
     })
   }
@@ -1438,7 +1447,7 @@ export default function Appointments() {
 
       {/* ── 4-Step Wizard ── */}
       {wizardOpen && (
-        <Modal open={wizardOpen} onClose={() => setWizardOpen(false)} title={editingAppt ? 'ویرایش نوبت' : 'نوبت جدید'} size="full">
+        <Modal open={wizardOpen} onClose={() => { setWizardOpen(false); setReturnToPatientId(null) }} title={editingAppt ? 'ویرایش نوبت' : 'نوبت جدید'} size="full">
           <div className="space-y-5">
             {/* Progress bar */}
             <div className="flex items-center gap-2">

@@ -296,6 +296,60 @@ input, textarea, select { font-size: 16px !important; }
 .press-scale-lg { transition: transform var(--duration-instant) var(--ease-standard); }
 .press-scale-lg:active { transform: scale(0.92); }
 
+/* Patients: one tactile, corner-lit language across hub, records and finance. */
+.patient-tile {
+  --tile-rgb: 13, 148, 136;
+  background: radial-gradient(ellipse 125% 145% at 100% 0%, rgba(var(--tile-rgb), .34) 0%, rgba(var(--tile-rgb), .16) 35%, rgba(var(--tile-rgb), .035) 74%, transparent 100%), #f8faf9;
+  border: 1px solid rgba(var(--tile-rgb), .27);
+  box-shadow: 0 13px 23px -13px rgba(var(--tile-rgb), .32), 0 6px 12px -7px rgba(25, 45, 62, .19), inset 0 1.5px 0 rgba(255,255,255,.95), inset 1px 0 0 rgba(255,255,255,.55);
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease;
+}
+.patient-tile:is(button, [role="button"]):hover { transform: translateY(-2px); }
+.patient-tile:is(button, [role="button"]):active {
+  transform: translateY(2px) scale(.975);
+  box-shadow: 0 2px 4px rgba(var(--tile-rgb), .14), inset 0 2px 5px rgba(var(--tile-rgb), .12);
+}
+.dark .patient-tile {
+  background: radial-gradient(ellipse 125% 145% at 100% 0%, rgba(var(--tile-rgb), .32), rgba(var(--tile-rgb), .10) 58%, transparent), #192535;
+  border-color: rgba(var(--tile-rgb), .4);
+  box-shadow: 0 12px 22px -12px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.patient-action-grid > button {
+  --tile-rgb: 5, 150, 105;
+  background: radial-gradient(ellipse 135% 150% at 100% 0%, rgba(var(--tile-rgb),.29), rgba(var(--tile-rgb),.09) 60%, #f8faf9);
+  border: 1px solid rgba(var(--tile-rgb), .25);
+  box-shadow: 0 10px 16px -11px rgba(var(--tile-rgb),.52), 0 5px 9px -7px rgba(25,45,62,.32), inset 0 1px 0 rgba(255,255,255,.96);
+  color: rgb(var(--tile-rgb));
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.patient-action-grid > button:is(:hover, :focus-visible) { transform: translateY(-2px); }
+.patient-action-grid > button:active { transform: scale(.97) translateY(2px); box-shadow: 0 2px 4px rgba(var(--tile-rgb),.2), inset 0 2px 5px rgba(var(--tile-rgb),.1); }
+.patient-action-grid > button:nth-child(1) { --tile-rgb: 37, 99, 235; }
+.patient-action-grid > button:nth-child(2) { --tile-rgb: 8, 145, 178; }
+.patient-action-grid > button:nth-child(4) { --tile-rgb: 13, 148, 136; }
+.patient-action-grid > button:nth-child(5), .patient-action-grid > button:nth-child(6) { --tile-rgb: 217, 119, 6; }
+.patient-action-grid > button:nth-child(7) { --tile-rgb: 147, 51, 234; }
+.patient-action-grid > button:nth-child(8) { --tile-rgb: 8, 145, 178; }
+.patient-action-grid > button:nth-child(9) { --tile-rgb: 79, 70, 229; }
+.dark .patient-action-grid > button { background: radial-gradient(ellipse at 100% 0%, rgba(var(--tile-rgb),.3), rgba(var(--tile-rgb),.08) 70%), #192535; color: rgb(var(--tile-rgb)); }
+@keyframes patient-chevron-trail {
+  0%, 10% { opacity: .15; transform: translateX(6px); }
+  30%, 55% { opacity: 1; transform: translateX(0); }
+  75%, 100% { opacity: .15; transform: translateX(-3px); }
+}
+.patient-chevron-trail > * { animation: patient-chevron-trail 2.6s ease-in-out infinite; }
+.patient-chevron-trail > :nth-child(2) { animation-delay: .17s; }
+.patient-chevron-trail > :nth-child(3) { animation-delay: .34s; }
+@keyframes patient-chevron-anchor {
+  0%, 15% { opacity: .25; transform: translateX(6px); }
+  45%, 100% { opacity: 1; transform: translateX(0); }
+}
+.patient-chevron-trail > :last-child { animation: patient-chevron-anchor 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .patient-chevron-trail > * { animation: none; opacity: 1; }
+  .patient-tile { transition: none; }
+}
+
 /* ── Scrollable rows (no bar) ───────────────────────── */
 .dock-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
 .dock-scroll::-webkit-scrollbar { display: none; }

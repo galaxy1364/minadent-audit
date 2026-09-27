@@ -23,6 +23,7 @@ import { PatientDebtBar } from './PatientDebtBar'
 import { calculateHouseholdBalance, generateHouseholdStatementHtml } from '../lib/familyBilling'
 import { showToast } from './ui'
 import { h } from '../lib/haptics'
+import { patientConcepts, conceptStyle } from './patientConcepts'
 import { chimes } from '../lib/chimes'
 import { useOptionalAuth } from '../lib/auth'
 import { canEditFinancialPrice } from '../lib/permissions'
@@ -252,9 +253,10 @@ export function PatientFinanceOverview({
               h.tap()
               onAddCheque()
             }}
-            className="flex-1 flex justify-center items-center gap-1.5 px-4 py-3 rounded-2xl bg-amber-100 text-amber-800 hover:bg-amber-200 active:bg-amber-300 font-bold transition-all shadow-sm"
+            style={conceptStyle('plans')}
+            className="patient-tile flex-1 flex justify-center items-center gap-1.5 px-4 py-3 rounded-2xl text-amber-800 font-bold"
           >
-            <Banknote size={16} />
+            <patientConcepts.plans.icon size={18} />
             <span>ثبت چک</span>
           </button>
         )}
@@ -265,10 +267,11 @@ export function PatientFinanceOverview({
               h.tap()
               onAddPlan()
             }}
-            className="flex-1 flex justify-center items-center gap-1.5 px-4 py-3 rounded-2xl bg-violet-100 text-violet-800 hover:bg-violet-200 active:bg-violet-300 font-bold transition-all shadow-sm"
+            style={conceptStyle('plans')}
+            className="patient-tile flex-1 flex justify-center items-center gap-1.5 px-4 py-3 rounded-2xl text-amber-800 font-bold"
           >
-            <CalendarClock size={16} />
-            <span>طرح اقساط</span>
+            <patientConcepts.plans.icon size={18} />
+            <span>ایجاد طرح اقساط</span>
           </button>
         )}
       </div>
@@ -332,7 +335,7 @@ export function PatientFinanceOverview({
       {(activeChip === 'all' || activeChip === 'installments') && myPlans.length > 0 && (
         <section id="section-payment-plans" className="space-y-2.5">
           <h4 className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <CalendarClock size={14} className="text-violet-500" />
+            <patientConcepts.plans.icon size={17} className="text-amber-700" />
             <span>طرح‌های اقساط فعال ({toPersianDigits(myPlans.length)})</span>
           </h4>
 
@@ -346,7 +349,8 @@ export function PatientFinanceOverview({
             return (
               <div
                 key={plan.id}
-                className="p-3.5 rounded-2xl border border-violet-100 dark:border-violet-900/40 bg-violet-50/30 dark:bg-violet-950/20 space-y-3"
+                style={conceptStyle('plans')}
+                className="patient-tile p-4 rounded-2xl space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -358,7 +362,7 @@ export function PatientFinanceOverview({
                         className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                           isAllPaid
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
-                            : 'bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
                         }`}
                       >
                         {isAllPaid ? 'تسویه کامل' : 'در حال پرداخت'}
@@ -370,7 +374,7 @@ export function PatientFinanceOverview({
                   </div>
 
                   <div className="text-left">
-                    <span className="text-xs font-bold text-violet-700 dark:text-violet-300">
+                    <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
                       {toPersianDigits(paidCount)} از {toPersianDigits(totalCount)} قسط
                     </span>
                     <p className="text-[10px] text-slate-400">({toPersianDigits(percentPaid)}٪ پرداخت شده)</p>
@@ -380,7 +384,7 @@ export function PatientFinanceOverview({
                 {/* Progress bar */}
                 <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                   <div
-                    className="bg-violet-500 h-full rounded-full transition-all duration-500"
+                    className="bg-amber-500 h-full rounded-full transition-all duration-500"
                     style={{ width: `${percentPaid}%` }}
                   />
                 </div>
@@ -464,7 +468,7 @@ export function PatientFinanceOverview({
       {(activeChip === 'all' || activeChip === 'cheques') && myCheques.length > 0 && (
         <section id="section-cheques" className="space-y-2">
           <h4 className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <Banknote size={14} className="text-amber-500" />
+            <patientConcepts.plans.icon size={17} className="text-amber-700" />
             <span>چک‌های بیمار ({toPersianDigits(myCheques.length)})</span>
           </h4>
 
@@ -478,7 +482,8 @@ export function PatientFinanceOverview({
               return (
                 <div
                   key={c.id}
-                  className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-2xl border transition-colors ${
+                  style={conceptStyle('plans')}
+                  className={`patient-tile flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-4 rounded-2xl ${
                     isBounced
                       ? 'bg-red-50/50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50'
                       : isCleared

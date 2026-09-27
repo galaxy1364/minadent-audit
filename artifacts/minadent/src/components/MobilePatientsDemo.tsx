@@ -11,6 +11,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { usePrivacyMode } from '../lib/privacyMask'
 import { Patient, Treatment, Payment, ImplantCase, Cheque } from '../types'
+import { patientConcepts, conceptStyle, type PatientConcept } from './patientConcepts'
 
 interface MobilePatientsDemoProps {
   patients: Patient[]
@@ -18,6 +19,7 @@ interface MobilePatientsDemoProps {
   patientChequesMap: Map<string, number>
   patientPlansMap: Map<string, number>
   patientImplantsMap: Map<string, number>
+  patientLabOrdersMap: Map<string, number>
   onOpenCreate: () => void
   onOpenEdit: (p: Patient) => void
 }
@@ -30,6 +32,7 @@ export function MobilePatientsDemo({
   patientChequesMap,
   patientPlansMap,
   patientImplantsMap,
+  patientLabOrdersMap,
   onOpenCreate,
   onOpenEdit,
 }: MobilePatientsDemoProps) {
@@ -48,6 +51,7 @@ export function MobilePatientsDemo({
     let withPlansCount = 0
     let withChequesCount = 0
     let withImplantsCount = 0
+    let withLabCount = 0
 
     for (const p of patients) {
       if (!p.is_active) continue
@@ -60,6 +64,7 @@ export function MobilePatientsDemo({
       if ((patientPlansMap.get(p.id) || 0) > 0) withPlansCount++
       if ((patientChequesMap.get(p.id) || 0) > 0) withChequesCount++
       if ((patientImplantsMap.get(p.id) || 0) > 0) withImplantsCount++
+      if ((patientLabOrdersMap.get(p.id) || 0) > 0) withLabCount++
     }
 
     return {
@@ -70,8 +75,9 @@ export function MobilePatientsDemo({
       withPlansCount,
       withChequesCount,
       withImplantsCount,
+      withLabCount,
     }
-  }, [patients, patientFinances, patientPlansMap, patientChequesMap, patientImplantsMap])
+  }, [patients, patientFinances, patientPlansMap, patientChequesMap, patientImplantsMap, patientLabOrdersMap])
 
   // Filtered patients for active drill-down
   const activeList = useMemo(() => {
@@ -83,6 +89,8 @@ export function MobilePatientsDemo({
       list = list.filter((p) => (patientPlansMap.get(p.id) || 0) > 0 || (patientChequesMap.get(p.id) || 0) > 0)
     } else if (activeFullScreen === 'implants') {
       list = list.filter((p) => (patientImplantsMap.get(p.id) || 0) > 0)
+    } else if (activeFullScreen === 'lab') {
+      list = list.filter((p) => (patientLabOrdersMap.get(p.id) || 0) > 0)
     } else if (activeFullScreen === 'vip') {
       list = list.filter((p) => (p.vip_level ?? 0) > 0)
     }
@@ -99,91 +107,17 @@ export function MobilePatientsDemo({
     }
 
     return list
-  }, [patients, activeFullScreen, searchQuery, patientFinances, patientPlansMap, patientChequesMap, patientImplantsMap])
+  }, [patients, activeFullScreen, searchQuery, patientFinances, patientPlansMap, patientChequesMap, patientImplantsMap, patientLabOrdersMap])
 
-  // 4-Card Hub Grid definitions (High data density, low margins, iOS 27 Liquid Glass)
-  const hubCards = [
-    {
-      id: 'directory' as FullScreenView,
-      title: 'پرونده بیماران',
-      badge: `${toPersianDigits(metrics.totalPatients)} نفر`,
-      sub: 'جستجوی هوشمند و بیوگرافی',
-      gradient: 'from-teal-600 to-emerald-600',
-      bgLight: 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-200/70 dark:border-teal-800/40 text-teal-900 dark:text-teal-200',
-      icon: <Users size={22} className="text-teal-600 dark:text-teal-400" />,
-      accentColor: 'text-teal-700 dark:text-teal-300',
-    },
-    {
-      id: 'debtors' as FullScreenView,
-      title: 'بدهکاران مالی',
-      badge: `${toPersianDigits(metrics.debtorsCount)} بدهکار`,
-      sub: `${formatCurrency(metrics.totalDebt)} ت`,
-      gradient: 'from-rose-600 to-red-600',
-      bgLight: 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200/70 dark:border-rose-800/40 text-rose-900 dark:text-rose-200',
-      icon: <AlertCircle size={22} className="text-rose-600 dark:text-rose-400" />,
-      accentColor: 'text-rose-700 dark:text-rose-300',
-    },
-    {
-      id: 'plans' as FullScreenView,
-      title: 'اقساط و چک صیاد',
-      badge: `${toPersianDigits(metrics.withPlansCount + metrics.withChequesCount)} مورد`,
-      sub: 'کنترل وصولی و تعهدات',
-      gradient: 'from-amber-600 to-orange-600',
-      bgLight: 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-800/40 text-amber-900 dark:text-amber-200',
-      icon: <CreditCard size={22} className="text-amber-600 dark:text-amber-400" />,
-      accentColor: 'text-amber-700 dark:text-amber-300',
-    },
-    {
-      id: 'implants' as FullScreenView,
-      title: 'ایمپلنت و جراحی',
-      badge: `${toPersianDigits(metrics.withImplantsCount)} پاسپورت`,
-      sub: 'شناسنامه قطعات و جراحی',
-      gradient: 'from-indigo-600 to-sky-600',
-      bgLight: 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-200/70 dark:border-indigo-800/40 text-indigo-900 dark:text-indigo-200',
-      icon: <Sparkles size={22} className="text-indigo-600 dark:text-indigo-400" />,
-      accentColor: 'text-indigo-700 dark:text-indigo-300',
-    },
-    {
-      id: 'lab' as FullScreenView,
-      title: 'کارهای لابراتوار',
-      badge: 'روکش و پروتز',
-      sub: 'ارسال، ساخت و تحویل',
-      gradient: 'from-blue-600 to-cyan-600',
-      bgLight: 'bg-blue-50/70 dark:bg-blue-950/30 border-blue-200/70 dark:border-blue-800/40 text-blue-900 dark:text-blue-200',
-      icon: <FlaskConical size={22} className="text-blue-600 dark:text-blue-400" />,
-      accentColor: 'text-blue-700 dark:text-blue-300',
-    },
-    {
-      id: 'recall' as FullScreenView,
-      title: 'پیگیری و ریکال',
-      badge: 'مراقبت درمان',
-      sub: 'کشیدن بخیه و چکاپ',
-      gradient: 'from-purple-600 to-pink-600',
-      bgLight: 'bg-purple-50/70 dark:bg-purple-950/30 border-purple-200/70 dark:border-purple-800/40 text-purple-900 dark:text-purple-200',
-      icon: <Clock size={22} className="text-purple-600 dark:text-purple-400" />,
-      accentColor: 'text-purple-700 dark:text-purple-300',
-    },
-    {
-      id: 'vip' as FullScreenView,
-      title: 'بیماران ویژه VIP',
-      badge: `${toPersianDigits(metrics.vipCount)} پرونده`,
-      sub: 'طرح درمان‌های جامع',
-      gradient: 'from-yellow-500 to-amber-600',
-      bgLight: 'bg-yellow-50/70 dark:bg-yellow-950/30 border-yellow-200/70 dark:border-yellow-800/40 text-yellow-900 dark:text-yellow-200',
-      icon: <ShieldAlert size={22} className="text-amber-500" />,
-      accentColor: 'text-amber-700 dark:text-amber-300',
-    },
-    {
-      id: 'none' as FullScreenView,
-      title: 'پذیرش بیمار جدید',
-      badge: '+ پذیرش فوری',
-      sub: 'ثبت بدون فوت وقت',
-      gradient: 'from-emerald-600 to-teal-600',
-      bgLight: 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-200',
-      icon: <Plus size={22} className="text-emerald-600 dark:text-emerald-400" />,
-      accentColor: 'text-emerald-700 dark:text-emerald-300',
-      onClickCustom: () => { h.pop(); onOpenCreate() },
-    },
+  const hubCards: { id: FullScreenView; title: string; badge: string; sub: string; concept: PatientConcept; onClickCustom?: () => void }[] = [
+    { id: 'directory', title: 'پرونده بیماران', badge: `${toPersianDigits(metrics.totalPatients)} نفر`, sub: 'همه پرونده‌ها، یک‌جا', concept: 'directory' },
+    { id: 'debtors', title: 'بدهکاران مالی', badge: `${toPersianDigits(metrics.debtorsCount)} بدهکار`, sub: `${formatCurrency(metrics.totalDebt)} تومان مانده`, concept: 'debt' },
+    { id: 'plans', title: 'اقساط و چک صیاد', badge: `${toPersianDigits(metrics.withPlansCount + metrics.withChequesCount)} مورد`, sub: 'وصولی‌ها و تعهدات', concept: 'plans' },
+    { id: 'implants', title: 'ایمپلنت و جراحی', badge: `${toPersianDigits(metrics.withImplantsCount)} پرونده`, sub: 'شناسنامه قطعات و جراحی', concept: 'implants' },
+    { id: 'lab', title: 'کارهای لابراتوار', badge: `${toPersianDigits(metrics.withLabCount)} سفارش`, sub: 'ارسال، ساخت و تحویل', concept: 'lab' },
+    { id: 'recall', title: 'پیگیری و ریکال', badge: 'مراقبت درمان', sub: 'کشیدن بخیه و چکاپ', concept: 'recall' },
+    { id: 'vip', title: 'بیماران ویژه', badge: `${toPersianDigits(metrics.vipCount)} پرونده`, sub: 'طرح درمان‌های جامع', concept: 'vip' },
+    { id: 'none', title: 'پذیرش بیمار جدید', badge: 'پذیرش فوری', sub: 'ایجاد پرونده تازه', concept: 'intake', onClickCustom: () => { h.pop(); onOpenCreate() } },
   ]
 
   // Recent patients list for quick bottom bar
@@ -192,11 +126,11 @@ export function MobilePatientsDemo({
   }, [patients])
 
   return (
-    <div className="w-full flex flex-col space-y-2.5 pb-20 select-none">
+    <div className="w-full flex flex-col gap-5 pb-20 select-none" dir="rtl">
       {/* ── TOP ESSENTIAL BAR: Compact Status + Search + Privacy (Zero Space Wasted) ── */}
       <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+          <h2 className="text-lg sm:text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <span>مرکز جامع بیماران</span>
             <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">
               {toPersianDigits(metrics.totalPatients)}
@@ -270,7 +204,7 @@ export function MobilePatientsDemo({
           onClick={() => { h.select(); setActiveFullScreen('implants') }}
           className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 text-xs font-bold shrink-0 press-scale shadow-xs"
         >
-          <Sparkles size={14} />
+          <patientConcepts.implants.icon size={14} />
           <span>ایمپلنت‌ها</span>
         </button>
 
@@ -284,10 +218,12 @@ export function MobilePatientsDemo({
       </div>
 
       {/* ── HIGH DENSITY 4-CARD / 2x4 APP LAUNCHER GRID (در نگاه اول بدون اسکرول) ── */}
-      <div className="grid grid-cols-2 gap-2 pt-0.5">
-        {hubCards.map((card) => (
-          <div
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 pt-1">
+        {hubCards.map((card) => {
+          const Icon = patientConcepts[card.concept].icon
+          return <button
             key={card.title}
+            type="button"
             onClick={() => {
               if (card.onClickCustom) {
                 card.onClickCustom()
@@ -297,27 +233,28 @@ export function MobilePatientsDemo({
                 setActiveFullScreen(card.id)
               }
             }}
-            className={`p-3 rounded-2xl border transition-all active:scale-[0.97] cursor-pointer flex flex-col justify-between min-h-[92px] shadow-xs hover:shadow-md ${card.bgLight}`}
+            style={conceptStyle(card.concept)}
+            className="patient-tile p-3.5 sm:p-5 rounded-[22px] cursor-pointer flex flex-col justify-between min-h-[116px] sm:min-h-[150px] text-right group"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/90 shadow-2xs">
-                {card.icon}
+              <div className={`p-2.5 sm:p-3 rounded-2xl bg-white/75 dark:bg-slate-900/70 shadow-sm ${patientConcepts[card.concept].color}`}>
+                <Icon size={25} />
               </div>
-              <span className={`text-[11px] font-black px-2 py-0.5 rounded-lg bg-white/80 dark:bg-slate-900/80 shadow-2xs ${card.accentColor}`}>
+              <span className={`text-[10px] sm:text-xs font-black px-2 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 ${patientConcepts[card.concept].color}`}>
                 {card.badge}
               </span>
             </div>
 
-            <div className="mt-2 text-right">
-              <h3 className="text-xs font-black leading-tight text-slate-900 dark:text-slate-100">
+            <div className="mt-3 text-right">
+              <h3 className="text-sm sm:text-base font-black leading-tight text-slate-900 dark:text-slate-100">
                 {card.title}
               </h3>
-              <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mt-0.5" dir="rtl">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 truncate mt-1" dir="rtl">
                 {card.sub}
               </p>
             </div>
-          </div>
-        ))}
+          </button>
+        })}
       </div>
 
       {/* ── RECENT / QUICK ACCESS PATIENTS (دسترسی فوری به آخرین مراجعین) ── */}
@@ -335,7 +272,7 @@ export function MobilePatientsDemo({
           </button>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5">
           {recentPatients.map((patient) => {
             const fin = patientFinances.get(patient.id) || { balance: 0, paid: 0, totalCost: 0 }
             const isDebtor = fin.balance > 0
@@ -344,7 +281,7 @@ export function MobilePatientsDemo({
               <div
                 key={patient.id}
                 onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
-                className="flex items-center justify-between p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs active:scale-[0.985] cursor-pointer"
+                className="flex items-center justify-between p-3 rounded-2xl bg-white/85 dark:bg-slate-900 border border-teal-100 dark:border-slate-800 shadow-sm active:scale-[0.985] cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
@@ -371,6 +308,8 @@ export function MobilePatientsDemo({
                     </span>
                   )}
 
+                  {(patientLabOrdersMap.get(patient.id) || 0) > 0 && <button title="سفارش‌های لابراتوار" aria-label="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile w-9 h-9 rounded-xl flex items-center justify-center text-cyan-700"><patientConcepts.lab.icon size={16} /></button>}
+                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile w-9 h-9 rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={17} /></button>}
                   {patient.phone && (
                     <a
                       href={`tel:${patient.phone}`}
@@ -386,7 +325,7 @@ export function MobilePatientsDemo({
                     className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs flex items-center justify-center press-scale"
                   >
                     <FileSearch size={16} />
-                    <ChevronLeft size={12} className="animate-pulse" />
+                    <ChevronLeft size={12} />
                   </button>
                 </div>
               </div>
@@ -443,13 +382,14 @@ export function MobilePatientsDemo({
           </div>
 
           {/* Fullscreen Scrollable Content List */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+           <div className="flex-1 overflow-y-auto p-3 sm:p-6">
             {activeList.length === 0 ? (
               <div className="p-12 text-center">
                 <p className="text-sm font-bold text-slate-500">موردی یافت نشد</p>
               </div>
             ) : (
-              activeList.map((p) => {
+              <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 max-w-[1600px] mx-auto">
+              {activeList.map((p) => {
                 const fin = patientFinances.get(p.id) || { balance: 0, paid: 0, totalCost: 0 }
                 const isDebtor = fin.balance > 0
 
@@ -457,7 +397,7 @@ export function MobilePatientsDemo({
                   <div
                     key={p.id}
                     onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-sm flex flex-col space-y-2 cursor-pointer"
+                    className="p-4 rounded-[22px] bg-white/95 dark:bg-slate-900 border border-teal-100 dark:border-slate-700 shadow-[0_10px_28px_-18px_rgba(15,70,75,.5)] flex flex-col space-y-3 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
@@ -474,6 +414,9 @@ export function MobilePatientsDemo({
                         </div>
                       </div>
 
+                      <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      {(patientLabOrdersMap.get(p.id) || 0) > 0 && <button aria-label="نمایش سفارش‌های لابراتوار" title="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${p.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile w-8 h-8 rounded-xl text-cyan-700 flex items-center justify-center"><patientConcepts.lab.icon size={17}/></button>}
+                      {(patientImplantsMap.get(p.id) || 0) > 0 && <button aria-label="نمایش پرونده ایمپلنت" title="پرونده ایمپلنت" onClick={() => navigate(`/patients/${p.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile w-8 h-8 rounded-xl text-indigo-700 flex items-center justify-center"><patientConcepts.implants.icon size={17}/></button>}
                       {isDebtor ? (
                         <span className="text-[11px] font-black px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
                           بدهی: {formatCurrency(fin.balance)}
@@ -483,6 +426,7 @@ export function MobilePatientsDemo({
                           تسویه
                         </span>
                       )}
+                      </div>
                     </div>
 
                     {/* Quick Sterile Touch Actions */}
@@ -528,12 +472,13 @@ export function MobilePatientsDemo({
                       >
                          <FileSearch size={14} />
                         <span>پرونده</span>
-                         <ChevronLeft size={15} className="animate-pulse" />
+                          <span className="patient-chevron-trail inline-flex items-center -space-x-2 text-violet-300" aria-hidden="true"><ChevronLeft size={14}/><ChevronLeft size={14}/><ChevronLeft size={14}/></span>
                       </button>
                     </div>
                   </div>
                 )
-              })
+              })}
+              </div>
             )}
           </div>
         </div>

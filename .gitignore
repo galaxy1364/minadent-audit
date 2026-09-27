@@ -47,3 +47,6 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Android APK signing key — must never be committed
+artifacts/minadent/.apk-signing/

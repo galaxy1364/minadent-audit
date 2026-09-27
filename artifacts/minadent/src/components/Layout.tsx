@@ -510,8 +510,8 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <ModuleIconBadge color={item.color} size={42}>
-                        <Icon size={38} />
+                      <ModuleIconBadge color={item.color} size={46}>
+                        <Icon size={32} strokeWidth={2.2} />
                       </ModuleIconBadge>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
@@ -618,7 +618,7 @@ function BottomTabBar() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
-                style={{ color: item.color }}
+                style={{ color: `color-mix(in srgb, ${item.color} 50%, #183044)` }}
               >
                 <div
                   className={`dock-icon-badge relative transition-all duration-300 flex flex-col items-center justify-center ${
@@ -640,7 +640,7 @@ function BottomTabBar() {
                         }
                   }
                 >
-                  <Icon size={active ? 26 : 23} strokeWidth={active ? 2.5 : 2} />
+                  <Icon size={active ? 29 : 26} strokeWidth={active ? 2.5 : 2.2} />
                   {(() => {
                     const w = openWork[item.path]
                     if (!w || w.count === 0) return null
@@ -657,9 +657,9 @@ function BottomTabBar() {
                 </div>
                 <span
                   className={`tab-bar-label text-[11px] leading-tight tracking-tight transition-all ${
-                    active ? 'font-black scale-105' : 'font-bold opacity-85 group-hover:opacity-100'
+                    active ? 'font-black' : 'font-bold group-hover:opacity-100'
                   }`}
-                  style={{ color: item.color }}
+                  style={{ color: `color-mix(in srgb, ${item.color} 50%, #183044)` }}
                   aria-hidden="true"
                 >
                   {item.label}
@@ -697,11 +697,11 @@ function BottomTabBar() {
                         }
                   }
                 >
-                  <MoreHorizontal size={isMoreActive ? 26 : 23} strokeWidth={isMoreActive ? 2.5 : 2} style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }} />
+                  <MoreHorizontal size={isMoreActive ? 29 : 26} strokeWidth={isMoreActive ? 2.5 : 2.2} style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }} />
                 </div>
                 <span
                   className={`tab-bar-label text-[11px] leading-tight tracking-tight transition-all ${
-                    isMoreActive ? 'font-black scale-105' : 'font-bold opacity-85 group-hover:opacity-100'
+                    isMoreActive ? 'font-black' : 'font-bold group-hover:opacity-100'
                   }`}
                   style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }}
                   aria-hidden="true"
@@ -875,7 +875,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               onClick={() => { h.tap(); navigate('/') }}
               className="flex items-center gap-2 active:opacity-80 transition-opacity press-scale shrink-0"
             >
-              <MinadentLogo size={38} className="shrink-0" />
+              <MinadentLogo size={44} className="shrink-0" />
               <div className="text-right">
                 <p className="text-[14px] font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                   مینادنتال

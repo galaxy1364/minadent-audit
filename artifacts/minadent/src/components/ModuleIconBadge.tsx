@@ -30,17 +30,17 @@ export function ModuleIconBadge({
         width: size,
         height: size,
         background: bgStyle,
-        color: gradient ? '#ffffff' : color,
-        boxShadow: `0 8px 22px -4px ${color}35, 0 2px 6px rgba(0,0,0,0.06)`,
+        color: gradient ? '#ffffff' : `color-mix(in srgb, ${color} 50%, #182c3a)`,
+        boxShadow: `0 10px 17px -7px ${color}70, 0 4px 7px -3px rgba(23,48,68,.28), inset 0 1px 0 rgba(255,255,255,.88)`,
         borderTop: '1.5px solid rgba(255, 255, 255, 0.75)',
         borderBottom: '2px solid rgba(0, 0, 0, 0.1)',
       }}
     >
       {/* Specular Ambient Light Flare */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-40 mix-blend-overlay"
+        className="absolute inset-0 pointer-events-none opacity-30"
         style={{
-          background: 'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.95), transparent 60%)',
+          background: 'radial-gradient(circle at 10% 0%, rgba(255,255,255,.95), transparent 42%)',
         }}
         aria-hidden="true"
       />

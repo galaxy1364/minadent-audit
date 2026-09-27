@@ -6,7 +6,7 @@
 import { APP_VERSION } from '../lib/appVersion'
 
 export function MinadentLogo({ size = 36, className = '' }: { size?: number; className?: string }) {
-  const src = size < 64 ? '/logo-256-crisp.png' : '/logo-256.png'
+  const src = '/logo-256-crisp.png'
   return (
     <div
       className={`relative inline-flex items-center justify-center p-[2px] rounded-[24%] bg-gradient-to-br from-teal-400 via-purple-500 to-violet-700 shadow-md shadow-purple-500/20 shrink-0 select-none ${className}`}
@@ -19,6 +19,7 @@ export function MinadentLogo({ size = 36, className = '' }: { size?: number; cla
         height={size - 4}
         alt="مینادنتال"
         className="w-full h-full object-cover rounded-[20%] block pointer-events-none"
+        style={{ imageRendering: 'auto' }}
       />
     </div>
   )

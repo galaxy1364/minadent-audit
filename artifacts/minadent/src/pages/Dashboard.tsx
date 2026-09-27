@@ -223,13 +223,13 @@ function StatTile({
         <ModuleIconBadge color={theme.solidColor} size={22}>
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 20 }) : icon}
         </ModuleIconBadge>
-        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">{label}</p>
+        <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate">{label}</p>
       </div>
       <div className="relative flex items-baseline gap-1">
         <span className={`text-lg font-extrabold ${theme.text}`}>
           {toPersianDigits(formatNumber(animatedValue))}
         </span>
-        {suffix && <span className="text-[10px] font-medium text-slate-400">{suffix}</span>}
+        {suffix && <span className="text-[10px] font-semibold text-slate-700">{suffix}</span>}
         {trend && (
           <span className={`flex items-center gap-0.5 text-[10px] font-bold mr-auto ${trend.up ? 'text-success-600 dark:text-success-400' : 'text-error-500 dark:text-error-400'}`}>
             {trend.up ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
@@ -249,14 +249,14 @@ function StatTile({
           <div className="h-1 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
             <div className={`h-full rounded-full ${theme.iconBg} transition-all duration-700`} style={{ width: `${goalPct}%` }} />
           </div>
-          <div className="flex items-center justify-between mt-0.5 text-[9px] text-slate-400">
+           <div className="flex items-center justify-between mt-0.5 text-[9px] font-semibold text-slate-700">
             <span>پیشرفت روزانه</span>
             <span>{toPersianDigits(goalPct)}٪</span>
           </div>
         </div>
       )}
       {narrative && (
-        <p className="relative mt-1 text-[10px] text-slate-400 dark:text-slate-500 truncate">{narrative}</p>
+         <p className="relative mt-1 text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate">{narrative}</p>
       )}
     </button>
   )
@@ -298,11 +298,11 @@ function AlertWidget({ icon, label, value, color, onClick, delay }: { icon: Reac
       style={{ animationDelay: `${delay}ms` }}
       className={`tile-in card-lift card-tactile-3d group flex items-center gap-2.5 p-3 rounded-2xl border-t border-t-white/80 dark:border-t-white/10 border ${color} text-right focus:outline-none focus:ring-4 focus:ring-primary-400/20 w-full min-h-[58px] press-scale shadow-md shadow-slate-900/5 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 transition-all-smooth`}
     >
-      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 drop-shadow-sm">
+       <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold opacity-80 truncate">{label}</p>
+         <p className="text-[10px] font-bold truncate">{label}</p>
         <p className="text-sm font-extrabold truncate tabular-nums">{value}</p>
       </div>
       <ChevronLeft size={15} className="opacity-40 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0 mr-auto text-current" />

@@ -3,7 +3,7 @@
 @tailwind components;
 @tailwind utilities;
 
-* { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; box-sizing: border-box; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; box-sizing: border-box; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* ── Living module background ────────────────────────────
    Requested directly: no bare white anywhere, every section tinted with
@@ -204,13 +204,13 @@ input, textarea, select { font-size: 16px !important; }
    Hardcoded blur values (was 40px/20px/60px/50px scattered across
    these rules) made that control impossible, so they're gone. */
 :root {
-  --glass-blur: 28px;
-  --glass-opacity: 0.78;
-  --glass-saturate: 180%;
+  --glass-blur: 10px;
+  --glass-opacity: 0.94;
+  --glass-saturate: 145%;
 }
 
 .glass {
-  background: color-mix(in srgb, var(--module-color, #0d9488) 10%, rgba(255,255,255,var(--glass-opacity)));
+  background: color-mix(in srgb, var(--module-color, #0d9488) 12%, rgba(255,255,255,var(--glass-opacity)));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
@@ -222,15 +222,15 @@ input, textarea, select { font-size: 16px !important; }
 }
 
 .glass-teal {
-  background: rgba(13, 148, 136, 0.08);
+  background: color-mix(in srgb, #0d9488 15%, rgba(255,255,255,var(--glass-opacity)));
   backdrop-filter: blur(calc(var(--glass-blur) * 0.5));
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.5));
 }
 
 .glass-ultra {
-  background: rgba(255,255,255,calc(var(--glass-opacity) - 0.15));
-  backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(calc(var(--glass-saturate) + 40%));
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(calc(var(--glass-saturate) + 40%));
+  background: rgba(255,255,255,var(--glass-opacity));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 /* Specular highlight — the liquid-glass "edge light".
@@ -246,7 +246,7 @@ input, textarea, select { font-size: 16px !important; }
   border-radius: inherit;
   padding: 1px;
   background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.05));
-  opacity: calc((1 - var(--glass-opacity)) * 2.4);
+   opacity: .65;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -277,7 +277,7 @@ input, textarea, select { font-size: 16px !important; }
       color-mix(in srgb, var(--module-color, #0d9488) 5%, #ffffff) 55%,
       #ffffff 100%);
   border-radius: 18px;
-  box-shadow: 0 2px 20px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 14px 27px -13px rgba(27,49,72,.31), 0 4px 9px -4px rgba(27,49,72,.19), inset 0 1px 0 rgba(255,255,255,.9);
 }
 
 .card-shadow  { box-shadow: 0 1px 4px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03); }
@@ -309,9 +309,9 @@ input, textarea, select { font-size: 16px !important; }
 .raised-surface,
 .module-surface,
 .patient-tile {
-  box-shadow: 0 16px 29px -17px rgba(27, 49, 72, .38),
-              0 5px 10px -6px rgba(27, 49, 72, .24),
-              inset 0 1px 0 rgba(255,255,255,.74);
+  box-shadow: 0 17px 27px -13px rgba(27, 49, 72, .42),
+              0 5px 10px -4px rgba(27, 49, 72, .26),
+              inset 0 1px 0 rgba(255,255,255,.92);
   transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease;
 }
 .raised-surface:hover, .module-surface:hover, .patient-tile:hover {
@@ -329,7 +329,7 @@ input, textarea, select { font-size: 16px !important; }
    selector adds elevation without overwriting their own colors or layout. */
 :where(#root) :is(.rounded-2xl, .rounded-xl, .rounded-3xl, .rounded-\[22px\]):is(.bg-white, .bg-white\/80, .bg-white\/85, .bg-white\/90, .bg-white\/95, .bg-slate-50, .shadow-sm, .shadow-md) {
   background-image: linear-gradient(155deg, color-mix(in srgb, var(--module-color-light, #e7f7f5) 64%, transparent), transparent 72%);
-  box-shadow: 0 13px 25px -16px rgba(27,49,72,.36), 0 4px 9px -6px rgba(27,49,72,.23), inset 0 1px 0 rgba(255,255,255,.72);
+  box-shadow: 0 15px 25px -13px rgba(27,49,72,.39), 0 5px 9px -4px rgba(27,49,72,.24), inset 0 1px 0 rgba(255,255,255,.9);
 }
 .concept-icon {
   background: linear-gradient(145deg, rgba(var(--tile-rgb), .24), rgba(var(--tile-rgb), .12));
@@ -341,7 +341,7 @@ input, textarea, select { font-size: 16px !important; }
 .icon-blink > svg, .icon-blink > .lucide, .concept-icon > svg {
   animation: icon-breathe 3.4s ease-in-out infinite;
 }
-@keyframes icon-breathe { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .68; transform: scale(.94); } }
+@keyframes icon-breathe { 0%,100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-1px); } }
 .scroll-rail-affordance {
   -webkit-mask-image: linear-gradient(to left, transparent, #000 24px, #000 calc(100% - 24px), transparent);
   mask-image: linear-gradient(to left, transparent, #000 24px, #000 calc(100% - 24px), transparent);
@@ -502,7 +502,7 @@ input, textarea, select { font-size: 16px !important; }
   margin-left: auto;
   margin-right: auto;
   contain: layout paint;
-  background: color-mix(in srgb, var(--module-color, #0d9488) 14%, rgba(255,255,255,calc(var(--glass-opacity) + 0.12)));
+  background: color-mix(in srgb, var(--module-color, #0d9488) 12%, rgba(255,255,255,.97));
   backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(var(--glass-saturate));
   border-top: 0.5px solid rgba(0,0,0,0.08);
@@ -525,8 +525,8 @@ input, textarea, select { font-size: 16px !important; }
 .appt-card {
   background: rgba(255,255,255,0.96);
   border-radius: 18px;
-  border: 0.5px solid rgba(0,0,0,0.05);
-  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  border: 1px solid rgba(42,65,81,.18);
+  box-shadow: 0 13px 25px -13px rgba(27,49,72,.32), 0 4px 8px -4px rgba(27,49,72,.18), inset 0 1px 0 rgba(255,255,255,.92);
   transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
 .appt-card:active { transform: scale(0.985); }
@@ -722,13 +722,13 @@ input, textarea, select { font-size: 16px !important; }
 .quick-stat {
   background:
     linear-gradient(150deg,
-      color-mix(in srgb, var(--module-color, #0d9488) 16%, #ffffff) 0%,
-      color-mix(in srgb, var(--module-color, #0d9488) 7%, #ffffff) 70%,
+      color-mix(in srgb, var(--module-color, #0d9488) 21%, #ffffff) 0%,
+      color-mix(in srgb, var(--module-color, #0d9488) 9%, #ffffff) 70%,
       #ffffff 100%);
   border-radius: 16px;
-  border: 0.5px solid color-mix(in srgb, var(--module-color, #0d9488) 22%, rgba(0,0,0,0.04));
+  border: 1px solid color-mix(in srgb, var(--module-color, #0d9488) 35%, rgba(27,49,72,.16));
   padding: 14px 16px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.03);
+  box-shadow: 0 13px 24px -12px rgba(27,49,72,.32), 0 4px 8px -4px rgba(27,49,72,.19), inset 0 1px 0 rgba(255,255,255,.92);
 }
 
 /* ── Avatar gradient ring ───────────────────────────── */
@@ -901,9 +901,8 @@ input, textarea, select { font-size: 16px !important; }
 
 /* Count-up glow text */
 @keyframes count-glow {
-  0%   { text-shadow: 0 0 0 transparent; }
-  50%  { text-shadow: 0 0 12px rgba(13,148,136,0.4); }
-  100% { text-shadow: 0 0 0 transparent; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 1; }
 }
 .count-glow { animation: count-glow 1.2s ease-out; }
 
@@ -1464,8 +1463,8 @@ input, textarea, select { font-size: 16px !important; }
 .btn-tactile-3d {
   position: relative;
   border-top: 1.5px solid rgba(255, 255, 255, 0.7);
-  border-bottom: 2.5px solid rgba(0, 0, 0, 0.16);
-  box-shadow: 0 6px 18px -2px rgba(0, 0, 0, 0.1), 0 2px 5px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border-bottom: 2.5px solid rgba(23, 48, 68, 0.28);
+  box-shadow: 0 11px 20px -9px rgba(27,49,72,.38), 0 4px 8px -3px rgba(27,49,72,.24), inset 0 1px 0 rgba(255,255,255,.88);
   transition: transform var(--duration-instant) var(--ease-standard), box-shadow var(--duration-instant) var(--ease-standard);
   touch-action: manipulation;
 }
@@ -1490,8 +1489,8 @@ input, textarea, select { font-size: 16px !important; }
 .card-tactile-3d {
   position: relative;
   border-top: 1.5px solid rgba(255, 255, 255, 0.75);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 32px -5px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border-bottom: 2px solid rgba(27,49,72,.22);
+  box-shadow: 0 17px 28px -13px rgba(27,49,72,.36), 0 5px 10px -4px rgba(27,49,72,.23), inset 0 1px 0 rgba(255,255,255,.92);
   transition: transform var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
 }
 .dark .card-tactile-3d {
@@ -1501,7 +1500,7 @@ input, textarea, select { font-size: 16px !important; }
 }
 .card-tactile-3d:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 46px -6px rgba(0, 0, 0, 0.12), 0 8px 16px -3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 20px 33px -12px rgba(27,49,72,.44), 0 7px 13px -4px rgba(27,49,72,.26), inset 0 1px 0 rgba(255,255,255,.92);
 }
 .dark .card-tactile-3d:hover {
   box-shadow: 0 20px 54px -6px rgba(0, 0, 0, 0.6);
@@ -1644,7 +1643,7 @@ input, textarea, select { font-size: 16px !important; }
 .patient-action-grid > button:nth-child(9) { --tile-rgb: 79, 70, 229; }
 /* Small module glyphs, not body text, signal that shortcuts are actionable. */
 .card-tactile-3d > :is(svg, .lucide), .btn-tactile-3d > :is(svg, .lucide) {
-  animation: icon-breathe 3.4s ease-in-out infinite;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .card-tactile-3d > :is(svg, .lucide), .btn-tactile-3d > :is(svg, .lucide) { animation: none; }
@@ -1799,6 +1798,11 @@ input, textarea, select { font-size: 16px !important; }
   transform: translate3d(-18%, 0, 0);
   animation: signature-shimmer 6.4s ease-in-out infinite;
 }
+/* Keep the traveling highlight behind labels and vector artwork. */
+:is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow) > * {
+  position: relative;
+  z-index: 1;
+}
 @keyframes signature-shimmer {
   0%, 100% { opacity: .16; transform: translate3d(-18%, 0, 0); }
   50% { opacity: .82; transform: translate3d(18%, 0, 0); }
@@ -1833,5 +1837,24 @@ input, textarea, select { font-size: 16px !important; }
   }
   #root :is(button, [role="button"]):has(> .lucide-plus)::before,
   #root :is(button, [role="button"]):has(> .lucide-folder-open)::before { animation: none; opacity: .38; }
+}
+
+/* Contrast floor for light glass and pastel module surfaces. The utility hues
+   remain intact; only the low-contrast light-theme ink is corrected. */
+:root:not(.dark) #root .text-slate-400 { color: #475569; }
+:root:not(.dark) #root .text-slate-500 { color: #42536a; }
+:root:not(.dark) #root .placeholder-slate-400::placeholder,
+:root:not(.dark) #root .placeholder\:text-slate-400::placeholder { color: #52647a; }
+:root:not(.dark) #root .wizard-step:not(.active):not(.done) { color: #475569; }
+
+/* Appointment and dashboard list rows use themed gradients rather than the
+   tactile card class. Give those existing surfaces the same readable edge. */
+:root:not(.dark) #root .stagger-item.bg-gradient-to-br {
+  border-color: rgba(42,65,81,.19);
+  box-shadow: 0 12px 22px -12px rgba(27,49,72,.3), 0 4px 8px -5px rgba(27,49,72,.18), inset 0 1px 0 rgba(255,255,255,.9);
+}
+:root:not(.dark) #root .patient-tile {
+  border-color: rgba(var(--tile-rgb),.38);
+  box-shadow: 0 17px 25px -13px rgba(27,49,72,.4), 0 5px 9px -4px rgba(var(--tile-rgb),.28), inset 0 1px 0 rgba(255,255,255,.95);
 }
 

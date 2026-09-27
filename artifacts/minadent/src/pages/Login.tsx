@@ -94,10 +94,8 @@ export default function Login() {
 
       <div className="w-full max-w-sm relative">
         <div className="flex flex-col items-center mb-4">
-          <div className="mb-2.5 rounded-3xl p-[2px] bg-gradient-to-br from-violet-400 via-fuchsia-400 to-sky-400 shadow-lg shadow-violet-500/20">
-            <div className="bg-slate-950 rounded-[22px] p-2">
-              <MinadentLogo size={42} />
-            </div>
+          <div className="mb-2.5">
+            <MinadentLogo size={54} />
           </div>
           <h1 className="text-xl font-black text-white tracking-tight">مینادنت</h1>
           <p className="text-xs text-slate-300 font-medium">سیستم جامع مدیریت کلینیک دندانپزشکی</p>

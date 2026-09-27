@@ -109,7 +109,6 @@ function UpdateBanner() {
   const [updating, setUpdating] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
-  const location = useLocation()
 
   const runCheck = useCallback(async () => {
     if (!isAutoCheckEnabled()) return
@@ -130,10 +129,6 @@ function UpdateBanner() {
     document.addEventListener('visibilitychange', onVisible)
     return () => { clearInterval(interval); document.removeEventListener('visibilitychange', onVisible) }
   }, [runCheck])
-
-  useEffect(() => {
-    runCheck()
-  }, [location.pathname, runCheck])
 
   useEffect(() => {
     if (countdown === null || paused || dismissed || updating) return
@@ -511,7 +506,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <ModuleIconBadge color={item.color} size={46}>
-                        <Icon size={32} strokeWidth={2.2} />
+                        <Icon size={35} strokeWidth={2.2} />
                       </ModuleIconBadge>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
@@ -593,11 +588,20 @@ function BottomTabBar() {
       })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [location.pathname])
+  }, [])
   const visiblePrimary = primaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
   const visibleSecondary = secondaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
   const isMoreActive = visibleSecondary.some((n) => isActive(n.path))
   const currentMod = getModuleByPath(location.pathname)
+
+  // Warm the primary route chunks after first paint rather than forcing the
+  // first tap to wait for a network import. Staggering avoids a startup burst.
+  useEffect(() => {
+    const timers = primaryModules.map((item, index) =>
+      window.setTimeout(() => prefetchRoute(item.path), 1200 + index * 350)
+    )
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [])
 
   return (
     <>
@@ -609,6 +613,8 @@ function BottomTabBar() {
             return (
               <button
                 key={item.path}
+                onPointerEnter={() => prefetchRoute(item.path)}
+                onTouchStart={() => prefetchRoute(item.path)}
                 onClick={() => {
                   h.select()
                   // Always return to the module index, including when this tab is
@@ -741,9 +747,9 @@ function LogoutButton() {
         onClick={() => { h.tap(); setConfirmOpen(true) }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-slate-200/60 dark:border-slate-700/60 shadow-md shadow-slate-900/10 text-slate-700 dark:text-slate-300 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale touch-manipulation"
+        className="header-icon-control header-icon-exit flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-rose-900 dark:text-rose-200 transition-all press-scale touch-manipulation"
       >
-        <LogOut size={18} className="drop-shadow-xs" />
+        <LogOut size={23} strokeWidth={2.5} />
       </button>
       <LogoutConfirmModal
         open={confirmOpen}
@@ -767,9 +773,9 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
       }}
       aria-label={hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'}
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-slate-200/60 dark:border-slate-700/60 shadow-md shadow-slate-900/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale touch-manipulation overflow-visible"
+      className="header-icon-control header-icon-bell relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-amber-900 dark:text-amber-200 transition-all press-scale touch-manipulation overflow-visible"
     >
-      <Bell size={18} className={`drop-shadow-xs ${hasUrgent ? 'text-amber-500 animate-pulse' : ''}`} />
+      <Bell size={23} strokeWidth={2.5} className={hasUrgent ? 'text-amber-800 dark:text-amber-300' : ''} />
       {hasUrgent && (
         <span
           className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm"
@@ -888,7 +894,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               </div>
             </button>
           )}
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/60 dark:border-slate-700/60 shadow-xs shrink-0">
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-300 dark:border-slate-600 shadow-md shrink-0">
             {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
             <button
               onClick={() => {
@@ -897,9 +903,9 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-sky-400/50 dark:border-sky-500/40 bg-sky-50/70 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 shadow-md shadow-sky-500/15 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale touch-manipulation btn-tactile-3d"
+              className="header-icon-control header-icon-ai relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-sky-900 dark:text-sky-200 transition-all press-scale touch-manipulation"
             >
-              <Sparkles size={18} className="animate-pulse text-sky-500 drop-shadow-xs" />
+              <Sparkles size={23} strokeWidth={2.5} />
             </button>
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />

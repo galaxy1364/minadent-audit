@@ -6,7 +6,6 @@ import { useDataRefresh } from '../lib/realtimeSync'
 import { supabase } from '../lib/supabase'
 import { toJalaliString, toJalaliStringPretty, getJalaliDateInfo, formatTime, timeParts, formatCurrency, toPersianDigits, persianWeekdaysShort, getHoliday, jsDateToPersianWeekday } from '../lib/persianDate'
 import { doctorColor } from '../lib/doctorColors'
-import { summariseDay, shiftsCapacityMinutes } from '../lib/dayMetrics'
 import { generateSlots, slotAvailability, defaultEndTime, addMinutes, firstBookableSlot } from '../lib/timeSlots'
 import { doctorsForDay, unitAvailability, patientPickerHint } from '../lib/selectionHints'
 import { calcAllPatientBalances } from '../lib/finance'
@@ -62,10 +61,10 @@ function toMinutesSafe(hhmm: string): number {
 }
 
 const filterTabs = [
-  { key: 'today',    label: 'امروز' },
-  { key: 'tomorrow', label: 'فردا' },
-  { key: 'week',     label: 'این هفته' },
-  { key: 'all',      label: 'همه' },
+  { key: 'today',    label: 'امروز', color: 'appt-filter-today' },
+  { key: 'tomorrow', label: 'فردا', color: 'appt-filter-tomorrow' },
+  { key: 'week',     label: 'این هفته', color: 'appt-filter-week' },
+  { key: 'all',      label: 'همه', color: 'appt-filter-all' },
 ]
 
 const typeOptions = Object.entries(typeMeta).map(([v, m]) => ({ value: v, label: m.label }))
@@ -280,22 +279,6 @@ export default function Appointments() {
       return a.start_time.localeCompare(b.start_time)
     })
   }, [appointments, activeFilter, searchQuery, todayStr, tomorrowStr, patientBalances])
-
-  const stats = useMemo(() => {
-    const today = appointments.filter((a) => a.date === todayStr)
-    const completed = today.filter((a) => a.status === 'completed').length
-    const inChair = today.filter((a) => a.status === 'in_chair').length
-    const waiting = today.filter((a) => a.status === 'scheduled' || a.status === 'confirmed').length
-
-    // Occupancy needs today's shifts, not the whole schedule table:
-    // capacity is what the doctors on duty today can actually absorb.
-    const weekday = jsDateToPersianWeekday(new Date())
-    const capacity = shiftsCapacityMinutes(schedules.filter((sc) => sc.day_of_week === weekday))
-    const now = new Date()
-    const day = summariseDay(today, now.getHours() * 60 + now.getMinutes(), capacity)
-
-    return { total: today.length, completed, inChair, waiting, day }
-  }, [appointments, todayStr, schedules])
 
   /**
    * Lab Due-Date Collision Guard:
@@ -827,7 +810,7 @@ export default function Appointments() {
         title="نوبت‌دهی"
         subtitle={`${toJalaliStringPretty(todayStr)} — ${persianWeekdaysShort[getJalaliDateInfo(todayStr).weekday]}`}
         action={
-          <button onClick={() => openWizard()} aria-label="نوبت جدید" style={{ background: 'linear-gradient(135deg, #fbbf24, #d97706)' }} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-sm font-bold hover:opacity-90 shadow-md transition-all-smooth press-scale">
+          <button onClick={() => openWizard()} aria-label="نوبت جدید" className="appointment-new-action btn-tactile-3d flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-sm font-extrabold transition-all-smooth press-scale">
             <Plus size={16} /> نوبت جدید
           </button>
         }
@@ -866,101 +849,14 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* ── Stats cards ── */}
-      <div className="grid grid-cols-3 gap-2.5">
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <Calendar size={14} className="text-primary-600" />
-            <span className="text-[10px] text-slate-500 font-medium">امروز</span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-800">{toPersianDigits(stats.total)}</p>
-        </div>
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <Clock size={14} className="text-warning-600" />
-            <span className="text-[10px] text-slate-500 font-medium">در انتظار</span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-800">{toPersianDigits(stats.waiting)}</p>
-        </div>
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <CheckCircle2 size={14} className="text-success-600" />
-            <span className="text-[10px] text-slate-500 font-medium">تکمیل شده</span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-800">{toPersianDigits(stats.completed)}</p>
-        </div>
-      </div>
-
-      {/* COMP-133/134/135 — how full the day is, not just how many rows
-          it has. Counting appointments says nothing about whether the
-          chairs are busy: three implant cases can fill a day that a row
-          count calls quiet. */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <Activity size={14} className="text-primary-600" />
-            <span className="text-[10px] text-slate-500 font-medium">اشغال امروز</span>
-          </div>
-          {stats.day.occupancy.capacityMinutes > 0 ? (
-            <>
-              <p className={`text-2xl font-extrabold ${stats.day.occupancy.percent > 100 ? 'text-error-600' : 'text-slate-800'}`}>
-                {toPersianDigits(stats.day.occupancy.percent)}٪
-              </p>
-              <p className="text-[10px] text-slate-500 mt-0.5">
-                {toPersianDigits(stats.day.occupancy.bookedSlots)} از {toPersianDigits(stats.day.occupancy.totalSlots)} نوبت
-              </p>
-            </>
-          ) : (
-            // An explicit reason beats a silent 0٪ — the number is
-            // missing because no shift is defined, not because the day
-            // is empty.
-            <p className="text-xs text-slate-500 mt-1.5">برنامه‌ی کاری پزشکان برای امروز ثبت نشده</p>
-          )}
-        </div>
-
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <Clock size={14} className="text-warning-600" />
-            <span className="text-[10px] text-slate-500 font-medium">میانگین انتظار</span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-800">
-            {stats.day.averageWait === null ? '—' : `${toPersianDigits(stats.day.averageWait)}′`}
-          </p>
-          {stats.day.averageWait === null && (
-            <p className="text-[10px] text-slate-500 mt-0.5">کسی منتظر نیست</p>
-          )}
-        </div>
-
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <User size={14} className="text-secondary-600" />
-            <span className="text-[10px] text-slate-500 font-medium">در مطب</span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-800">{toPersianDigits(stats.day.present)}</p>
-        </div>
-
-        <div className="quick-stat">
-          <div className="flex items-center gap-1.5 mb-1">
-            <Calendar size={14} className="text-success-600" />
-            <span className="text-[10px] text-slate-500 font-medium">نوبت بعدی</span>
-          </div>
-          <p className="text-2xl font-extrabold text-slate-800" dir="ltr">
-            {stats.day.nextAt === null ? '—' : toPersianDigits(stats.day.nextAt)}
-          </p>
-          {stats.day.nextAt === null && (
-            <p className="text-[10px] text-slate-500 mt-0.5">نوبتی برای امروز باقی نمانده</p>
-          )}
-        </div>
-      </div>
-
       {/* ── Filter tabs + search + view toggle ── */}
-      <div className="card-tactile-3d flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-slate-200/60 dark:border-slate-700/60 shadow-xs">
+      <div className="card-tactile-3d flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200/60 dark:border-slate-700/60 shadow-xs">
         <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll py-0.5">
           {filterTabs.map((t) => (
             <button
               key={t.key}
               onClick={() => { h.select(); setActiveFilter(t.key) }}
-              className={`filter-tab min-h-[44px] px-3.5 rounded-xl text-xs font-bold transition-all press-scale ${activeFilter === t.key ? 'active shadow-xs' : ''}`}
+              className={`filter-tab ${t.color} min-h-[44px] px-3.5 rounded-xl text-xs font-extrabold transition-all press-scale ${activeFilter === t.key ? 'active shadow-xs' : ''}`}
             >
               {t.label}
             </button>
@@ -1005,7 +901,7 @@ export default function Appointments() {
               const w = window.open('', '_blank')
               if (w) { w.document.write(doc); w.document.close(); }
             }}
-            className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:border-primary-400 transition-all press-scale shadow-xs"
+            className="appt-tool appt-tool-print flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl transition-all press-scale"
             title="پرینت نوبت‌نامه امروز"
             aria-label="پرینت نوبت‌نامه امروز"
           >
@@ -1015,11 +911,7 @@ export default function Appointments() {
           {/* ── Search Button ── */}
           <button
             onClick={() => { h.tap(); setShowSearch(!showSearch) }}
-            className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border transition-all press-scale shadow-xs ${
-              showSearch
-                ? 'bg-primary-50 dark:bg-primary-950/50 border-primary-400 text-primary-600 dark:text-primary-400'
-                : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:text-primary-600'
-            }`}
+            className={`appt-tool appt-tool-search flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl transition-all press-scale ${showSearch ? 'appt-tool-selected' : ''}`}
             aria-label="جستجو در نوبت‌ها"
             title="جستجوی نوبت‌ها"
           >
@@ -1031,11 +923,7 @@ export default function Appointments() {
             <button
               type="button"
               onClick={() => { h.toggle(); setViewMode('list') }}
-              className={`flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${
-                viewMode === 'list'
-                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs border border-slate-200/70 dark:border-slate-600'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
+              className={`appt-view appt-view-list flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${viewMode === 'list' ? 'appt-view-selected' : ''}`}
               title="نمای لیست نوبت‌ها"
             >
               <List size={15} />
@@ -1044,11 +932,7 @@ export default function Appointments() {
             <button
               type="button"
               onClick={() => { h.toggle(); setViewMode('calendar') }}
-              className={`flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${
-                viewMode === 'calendar'
-                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs border border-slate-200/70 dark:border-slate-600'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
+              className={`appt-view appt-view-calendar flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${viewMode === 'calendar' ? 'appt-view-selected' : ''}`}
               title="تقویم ماهانه"
             >
               <Calendar size={15} />
@@ -1057,11 +941,7 @@ export default function Appointments() {
             <button
               type="button"
               onClick={() => { h.toggle(); setViewMode('operatory') }}
-              className={`flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${
-                viewMode === 'operatory'
-                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs border border-slate-200/70 dark:border-slate-600'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
+              className={`appt-view appt-view-chairs flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${viewMode === 'operatory' ? 'appt-view-selected' : ''}`}
               title="جدول ستونی یونیت‌ها و صندلی‌ها"
             >
               <Grid size={15} />

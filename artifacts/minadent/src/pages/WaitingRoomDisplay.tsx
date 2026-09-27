@@ -193,9 +193,7 @@ export default function WaitingRoomDisplay() {
       {/* ── Top Header Bar ── */}
       <header className="px-8 py-5 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 flex items-center justify-between gap-4 shadow-xl z-20">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-600 to-cyan-500 p-0.5 shadow-lg shadow-teal-500/20 flex items-center justify-center">
-            <MinadentLogo className="w-9 h-9 text-white" />
-          </div>
+          <MinadentLogo size={48} />
           <div>
             <h1 className="text-2xl font-black tracking-tight text-white flex items-center gap-2">
               <span>کلینیک تخصصی دندانپزشکی مینا</span>

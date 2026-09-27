@@ -14,23 +14,26 @@ type GlyphProps = { size?: number | string; strokeWidth?: number | string }
 const toothAccent = (
   <path
     d="M19.5 15.2c-.6 0-1.1.2-1.4.7-.3.4-.3 1-.2 1.6.1.6.2 1.3.4 2 .1.3.2.6.2.8.1.2.2.2.3.1.1-.1.2-.3.2-.5 0-.2.1-.3.1-.5 0 .1 0 .3.1.5 0 .2.1.4.2.5.1.1.2.1.3-.1.1-.2.2-.5.2-.8.2-.7.3-1.4.4-2 .1-.6.1-1.2-.2-1.6-.3-.5-.8-.7-1.4-.7z"
-    fill="white"
-    fillOpacity="0.95"
+    fill="#f6a835"
+    stroke="#986115"
+    strokeWidth=".45"
   />
 )
 
 // نوبت‌دهی — a bold calendar page IS the icon; tooth mark bottom-right.
 export function GlyphAppointments({ size = 24 }: GlyphProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <rect x="2.5" y="4" width="16" height="15" rx="2.6" fill="currentColor" />
-      <rect x="2.5" y="4" width="16" height="4.6" rx="2.6" fill="currentColor" fillOpacity="0.6" />
-      <path d="M6.3 2.2v3.6M14.7 2.2v3.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <circle cx="6.7" cy="12.4" r="1.15" fill="white" fillOpacity="0.9" />
-      <circle cx="10.5" cy="12.4" r="1.15" fill="white" fillOpacity="0.9" />
-      <circle cx="6.7" cy="16" r="1.15" fill="white" fillOpacity="0.9" />
-      <circle cx="14.3" cy="12.4" r="1.15" fill="white" fillOpacity="0.55" />
-      {toothAccent}
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M5 6.5h22v19.2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6.5Z" fill="#fffaf1" stroke="#49357e" strokeWidth="1.6"/>
+      <path d="M5 8.2c0-1.7 1.1-2.8 2.8-2.8h16.4c1.7 0 2.8 1.1 2.8 2.8v3.4H5V8.2Z" fill="#7c3aed" stroke="#49357e" strokeWidth="1.3"/>
+      <path d="M10.5 3.5v4M21.5 3.5v4" stroke="#263a68" strokeWidth="2.4" strokeLinecap="round"/>
+      <rect x="8" y="14" width="4" height="4" rx=".8" fill="#e45074"/>
+      <rect x="14" y="14" width="4" height="4" rx=".8" fill="#f5a524"/>
+      <rect x="20" y="14" width="4" height="4" rx=".8" fill="#2688d6"/>
+      <rect x="8" y="20" width="4" height="4" rx=".8" fill="#2aa879"/>
+      <rect x="14" y="20" width="4" height="4" rx=".8" fill="#9264d8"/>
+      <path d="m20.5 22 1.5 1.5 2.5-3" stroke="#146b69" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M6.8 12.1h18.4" stroke="#e8dcff" strokeWidth=".8"/>
     </svg>
   )
 }

@@ -310,7 +310,7 @@ function CampaignTab({
         ) : (
           <div className="flex items-center gap-1.5 flex-wrap mb-3">
             {allTags.map((t) => (
-              <button key={t} onClick={() => setTargetTag(t)} className={`px-2.5 py-1 rounded-full text-[11px] font-medium ${targetTag === t ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{t}</button>
+              <button key={t} onClick={() => setTargetTag(t)} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${targetTag === t ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{t}</button>
             ))}
           </div>
         )
@@ -320,7 +320,7 @@ function CampaignTab({
       )}
       <div className="p-3 rounded-2xl bg-primary-50 dark:bg-primary-900/20 mb-3">
         <p className="text-sm font-bold text-primary-700 dark:text-primary-400">{toPersianDigits(recipients.length)} گیرنده</p>
-        <p className="text-[11px] text-primary-600 dark:text-primary-500">فقط بیماران فعال با شماره تلفن ثبت‌شده</p>
+        <p className="text-2xs text-primary-600 dark:text-primary-500">فقط بیماران فعال با شماره تلفن ثبت‌شده</p>
       </div>
       {templates.filter((t) => t.is_active).length > 0 && (
         <Select
@@ -426,7 +426,7 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
                     <Badge color="accent">{getTemplateTypeLabel(t.type)}</Badge>
                     <Badge color={t.is_active ? 'success' : 'slate'}>{t.is_active ? 'فعال' : 'غیرفعال'}</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-400 truncate mt-1">{t.template}</p>
+                  <p className="text-2xs text-slate-400 truncate mt-1">{t.template}</p>
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => openEdit(t)} className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"><Edit2 size={14} /></button>
@@ -500,28 +500,28 @@ function DeliveryLogsTab({
     switch (status) {
       case 'delivered':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
             <CheckCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
             تحویل به گوشی (موفق)
           </span>
         )
       case 'queued':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
             <Clock size={14} className="text-amber-600 dark:text-amber-400" />
             در صف ارسال مخابرات
           </span>
         )
       case 'failed':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
             <AlertCircle size={14} className="text-rose-600 dark:text-rose-400" />
             نرسیده / ناموفق
           </span>
         )
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
             <Send size={14} className="text-blue-600 dark:text-blue-400" />
             ارسال‌شده به مرکز
           </span>
@@ -641,7 +641,7 @@ function DeliveryLogsTab({
                     {toPersianDigits(log.recipientPhone)}
                   </span>
                   {log.carrier && (
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="text-3xs text-slate-400 font-medium">
                       ({log.carrier})
                     </span>
                   )}
@@ -657,7 +657,7 @@ function DeliveryLogsTab({
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   {log.message}
                 </p>
-                <div className="flex items-center justify-between mt-2 pt-1 text-[11px] text-slate-400">
+                <div className="flex items-center justify-between mt-2 pt-1 text-2xs text-slate-400">
                   <span>ارسال: {toJalaliStringPretty(log.sentAt)}</span>
                   {log.deliveredAt && (
                     <span className="text-emerald-600 dark:text-emerald-400">

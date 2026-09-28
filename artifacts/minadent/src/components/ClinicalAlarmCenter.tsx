@@ -271,7 +271,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
               <h2 id="alarm-center-title" className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 مرکز آلارم و هشدارهای بالینی
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-2xs text-slate-500 dark:text-slate-400">
                 {bundle.total > 0
                   ? `${toPersianDigits(bundle.total)} مورد نیازمند پیگیری فوری`
                   : 'امور بالینی و مالی به‌روز هستند'}
@@ -351,7 +351,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                 <span>{tab.label}</span>
                 {count > 0 && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    className={`text-3xs px-1.5 py-0.2 rounded-full font-bold ${
                       active
                         ? 'bg-white/20 text-white dark:bg-slate-900/20 dark:text-slate-900'
                         : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
@@ -421,7 +421,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                         >
                           {item.title}
                         </button>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-3xs text-slate-400">
                           {meta.label}
                           {item.extraInfo ? ` · ${item.extraInfo}` : ''}
                         </p>
@@ -429,12 +429,12 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                     </div>
 
                     {isCritical ? (
-                      <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 shrink-0">
+                      <span className="flex items-center gap-1 text-3xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 shrink-0">
                         <AlertTriangle size={12} />
                         فوری
                       </span>
                     ) : item.dueDate ? (
-                      <span className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
+                      <span className="flex items-center gap-1 text-3xs text-slate-500 dark:text-slate-400 shrink-0">
                         <Clock size={12} />
                         {toJalaliStringPretty(item.dueDate)}
                       </span>
@@ -450,7 +450,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => handleNavigate(`/patients/${item.patient.id}`)}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-2xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
                       >
                         مشاهده پرونده
                       </button>
@@ -459,7 +459,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                         <a
                           href={`tel:${item.patient.phone}`}
                           onClick={(e) => { e.stopPropagation(); h.tap() }}
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 transition-colors press-scale"
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 transition-colors press-scale"
                           title={`تماس مستقیم با ${item.patient.phone}`}
                         >
                           <Phone size={12} />
@@ -473,7 +473,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => { e.stopPropagation(); chimes.playPop() }}
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 transition-colors press-scale"
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 transition-colors press-scale"
                           title={`ارسال پیام در واتساپ به ${item.patient.phone}`}
                         >
                           <MessageSquare size={12} />
@@ -484,7 +484,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                       {item.actionPath && (
                         <button
                           onClick={() => handleNavigate(item.actionPath!)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors press-scale"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-semibold text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors press-scale"
                         >
                           <span>اقدام مستقیم</span>
                           <ExternalLink size={12} />
@@ -497,7 +497,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                         onClick={() => handleSendSms(item)}
                         disabled={sendingId === itemKey}
                         title={`ارسال پیامک به ${item.patient.phone}`}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-primary-500 hover:bg-primary-600 active:scale-95 text-white transition-all-smooth disabled:opacity-50"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-bold bg-primary-500 hover:bg-primary-600 active:scale-95 text-white transition-all-smooth disabled:opacity-50"
                       >
                         <Send size={12} className={sendingId === itemKey ? 'animate-bounce' : ''} />
                         <span>ارسال پیامک</span>

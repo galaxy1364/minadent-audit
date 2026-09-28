@@ -1317,7 +1317,7 @@ export default function Treatments() {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="p-0.5 rounded-md hover:bg-primary-200/60 dark:hover:bg-primary-900/60 text-primary-600 dark:text-primary-300 transition-colors"
+                className="p-0.5 rounded-lg hover:bg-primary-200/60 dark:hover:bg-primary-900/60 text-primary-600 dark:text-primary-300 transition-colors"
                 title="حذف فیلتر"
               >
                 <X size={14} />
@@ -1406,14 +1406,14 @@ export default function Treatments() {
                               navigate(`/patients/${g.patientId}`)
                             }}
                             title="مشاهده پرونده با این شماره"
-                            className="patient-file-badge text-[10px] text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
+                            className="patient-file-badge text-3xs text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
                           >
                             {p.file_number}
                           </button>
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">{toPersianDigits(g.encounters.length)} ویزیت</span>
+                        <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">{toPersianDigits(g.encounters.length)} ویزیت</span>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1422,16 +1422,16 @@ export default function Treatments() {
                             navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
                           }}
                           title="مشاهده درمان‌ها در پرونده"
-                          className="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                          className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
                         >
                           {toPersianDigits(g.treatmentCount)} درمان
                         </button>
                         {g.doctorChanged && (
-                          <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-medium flex items-center gap-1" title={`${toPersianDigits(g.doctorIds.length)} پزشک روی این پرونده کار کرده‌اند`}>
+                          <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-medium flex items-center gap-1" title={`${toPersianDigits(g.doctorIds.length)} پزشک روی این پرونده کار کرده‌اند`}>
                             <Users size={12} /> {toPersianDigits(g.doctorIds.length)} پزشک
                           </span>
                         )}
-                        {g.lastVisitDate && <span className="text-[11px] text-slate-400">آخرین ویزیت: {toJalaliDisplay(g.lastVisitDate)}</span>}
+                        {g.lastVisitDate && <span className="text-2xs text-slate-400">آخرین ویزیت: {toJalaliDisplay(g.lastVisitDate)}</span>}
                       </div>
                     </div>
                     <button
@@ -1445,7 +1445,7 @@ export default function Treatments() {
                       className="text-left shrink-0 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all hover:scale-105 active:scale-95"
                     >
                       <p className={`font-extrabold text-sm ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))} ت</p>
-                      <p className="text-[10px] text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
+                      <p className="text-3xs text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
                     </button>
                     {open ? <ChevronDown size={18} className="text-slate-400 shrink-0" /> : <ChevronRight size={18} className="text-slate-400 shrink-0 rotate-180" />}
                   </div>
@@ -1465,7 +1465,7 @@ export default function Treatments() {
                           title="مشاهده فهرست درمان‌ها و هزینه‌ها در پرونده"
                           className="bg-white dark:bg-slate-800 p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                         >
-                          <p className="text-[10px] text-slate-400">کل هزینه</p>
+                          <p className="text-3xs text-slate-400">کل هزینه</p>
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">{formatCurrency(g.finance.totalCost)}</p>
                         </button>
                         <button
@@ -1478,7 +1478,7 @@ export default function Treatments() {
                           title="مشاهده تاریخچه پرداخت‌ها"
                           className="bg-white dark:bg-slate-800 p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                         >
-                          <p className="text-[10px] text-slate-400">پرداختی</p>
+                          <p className="text-3xs text-slate-400">پرداختی</p>
                           <p className="text-xs font-bold text-success-600 mt-0.5">{formatCurrency(g.finance.paid)}</p>
                         </button>
                         <button
@@ -1491,7 +1491,7 @@ export default function Treatments() {
                           title={owes ? 'ثبت تسویه بدهی' : 'مشاهده تسویه حساب کامل'}
                           className="bg-white dark:bg-slate-800 p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                         >
-                          <p className="text-[10px] text-slate-400">مانده</p>
+                          <p className="text-3xs text-slate-400">مانده</p>
                           <p className={`text-xs font-bold mt-0.5 ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))}</p>
                         </button>
                       </div>
@@ -1506,7 +1506,7 @@ export default function Treatments() {
                                 navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-cheques' } })
                               }}
                               title="مشاهده چک‌های صیادی بیمار"
-                              className="text-[11px] px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
+                              className="text-2xs px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
                             >
                               <Receipt size={12} /> {toPersianDigits(g.finance.pendingChequeCount)} چک در انتظار — {formatCurrency(g.finance.pendingChequeAmount)} ت
                             </button>
@@ -1520,7 +1520,7 @@ export default function Treatments() {
                                 navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-payment-plans' } })
                               }}
                               title="مشاهده اقساط فعال بیمار"
-                              className="text-[11px] px-2 py-1 rounded-lg bg-violet-50 text-violet-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
+                              className="text-2xs px-2 py-1 rounded-lg bg-violet-50 text-violet-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
                             >
                               <CalendarClock size={12} /> {toPersianDigits(g.finance.remainingInstallmentCount)} قسط باقی — {formatCurrency(g.finance.remainingInstallmentAmount)} ت
                             </button>
@@ -1543,7 +1543,7 @@ export default function Treatments() {
                                   <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{toJalaliDisplay(e.encounter_date)}</span>
                                   <Badge color={meta.color}>{meta.label}</Badge>
                                 </div>
-                                <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 truncate">
+                                <p className="text-2xs text-slate-500 mt-0.5 flex items-center gap-1 truncate">
                                   <Stethoscope size={12} className="shrink-0" /> دکتر {docName}
                                   {e.diagnosis ? ` — ${e.diagnosis}` : ''}
                                 </p>
@@ -2221,9 +2221,9 @@ export default function Treatments() {
                         />
                         <span>هشدار پیش‌نیاز بالینی: {evalRes.ruleTitle}</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{evalRes.message}</p>
+                      <p className="text-2xs text-slate-600 dark:text-slate-400 leading-relaxed">{evalRes.message}</p>
                       {evalRes.missingStep && (
-                        <p className="text-[10px] font-semibold text-primary-700 dark:text-primary-300">
+                        <p className="text-3xs font-semibold text-primary-700 dark:text-primary-300">
                           اقدام بالینی لازم: {evalRes.missingStep}
                         </p>
                       )}
@@ -2244,11 +2244,11 @@ export default function Treatments() {
                           <div key={idx} className="p-2 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-sky-100 dark:border-sky-900 text-xs space-y-1">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-slate-800 dark:text-slate-200">گام {toPersianDigits(idx + 1)}: {st.name}</span>
-                              {st.needsLab && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">لابراتوار</span>}
+                              {st.needsLab && <span className="text-3xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">لابراتوار</span>}
                             </div>
-                            <p className="text-[11px] text-slate-500 leading-tight">{st.description}</p>
+                            <p className="text-2xs text-slate-500 leading-tight">{st.description}</p>
                             {st.defaultDaysLater && (
-                              <span className="text-[10px] text-sky-600 font-medium block">فاصله پیشنهادی: {toPersianDigits(st.defaultDaysLater)} روز بعد</span>
+                              <span className="text-3xs text-sky-600 font-medium block">فاصله پیشنهادی: {toPersianDigits(st.defaultDaysLater)} روز بعد</span>
                             )}
                           </div>
                         ))}
@@ -2401,7 +2401,7 @@ export default function Treatments() {
                           >
                             <div className="min-w-0 flex-1">
                               <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{s.templateSupplyName}</p>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-2xs text-slate-400">
                                 مقدار پیش‌فرض: {toPersianDigits(s.defaultQuantity)} {s.unit}
                                 {matched && (
                                   <span className={s.inStock ? ' text-emerald-600 dark:text-emerald-400 mr-1' : ' text-amber-600 dark:text-amber-400 mr-1'}>
@@ -2422,7 +2422,7 @@ export default function Treatments() {
                                   </span>
                                 )
                               ) : (
-                                <span className="text-slate-400 text-[10px]">تعریف‌نشده</span>
+                                <span className="text-slate-400 text-3xs">تعریف‌نشده</span>
                               )}
                             </span>
                           </div>
@@ -2721,7 +2721,7 @@ export default function Treatments() {
                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   رویه: {rec.procedureName}
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-2.5">
+                <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed mb-2.5">
                   علت پزشکی: {rec.rationale}
                 </p>
                 <Button
@@ -2784,7 +2784,7 @@ export default function Treatments() {
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                 <span>پیش‌نویس پیامک خودکار مراقبت پس از جراحی:</span>
                 {postOpData.patientPhone && (
-                  <span className="text-[11px] font-normal text-slate-400 font-mono">
+                  <span className="text-2xs font-normal text-slate-400 font-mono">
                     شماره: {postOpData.patientPhone}
                   </span>
                 )}

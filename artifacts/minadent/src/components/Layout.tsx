@@ -162,7 +162,7 @@ function UpdateBanner() {
           <p className="text-xs font-bold leading-tight">
             نسخه‌ی جدیدی موجود است{remoteVersion ? ` (${toPersianDigits(remoteVersion)})` : ''}
           </p>
-          <p className="text-[10px] text-white/80 truncate">
+          <p className="text-3xs text-white/80 truncate">
             {autoApply && countdown !== null && !paused
               ? `به‌روزرسانی خودکار تا ${toPersianDigits(countdown)} ثانیه دیگر...`
               : 'شامل آخرین قابلیت‌ها و استانداردهای جهانی دندانپزشکی'}
@@ -182,7 +182,7 @@ function UpdateBanner() {
               onClick={() => { h.tap(); setPaused(true); setCountdown(null) }}
               title="مکث به‌روزرسانی خودکار جهت اتمام کار جاری"
               aria-label="مکث به‌روزرسانی خودکار"
-              className="px-2 py-2 min-h-[40px] rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-medium touch-manipulation"
+              className="px-2 py-2 min-h-[40px] rounded-xl bg-white/10 hover:bg-white/20 text-2xs font-medium touch-manipulation"
             >
               مکث
             </button>
@@ -255,7 +255,7 @@ function SyncIndicator() {
 
       {countBadge > 0 && (
         <span
-          className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black flex items-center justify-center border border-white dark:border-slate-900 shadow-xs ${
+          className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full text-4xs font-black flex items-center justify-center border border-white dark:border-slate-900 shadow-xs ${
             hasFailed ? 'bg-rose-600 text-white animate-pulse' : 'bg-amber-500 text-white'
           }`}
         >
@@ -277,9 +277,9 @@ function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="relative z-[1] flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-amber-900 dark:text-amber-100 bg-amber-200/90 dark:bg-amber-900/60 border-b border-amber-300/80 dark:border-amber-700/60"
+      className="relative z-[1] flex items-center justify-center gap-1.5 px-3 py-1.5 text-2xs font-bold text-amber-900 dark:text-amber-100 bg-amber-200/90 dark:bg-amber-900/60 border-b border-amber-300/80 dark:border-amber-700/60"
     >
-      <WifiOff size={13} strokeWidth={2.6} />
+      <WifiOff size={14} strokeWidth={2.6} />
       <span>آفلاین — در انتظار اتصال</span>
     </div>
   )
@@ -434,11 +434,11 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             <div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 مرکز خدمات و ماژول‌های کلینیک
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300">
+                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300">
                   {toPersianDigits(filteredModules.length)} ماژول
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
                 دسترسی سریع و استاندارد به تمام بخش‌های بالینی، مدیریتی و هوشمندی مطب
               </p>
             </div>
@@ -531,7 +531,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                           {item.label}
                           {active && <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                           {meta?.description || 'امکانات و ابزارهای ماژول'}
                         </p>
                       </div>
@@ -555,7 +555,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
                   {profile?.full_name || 'کاربر سیستم مینادنت'}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-3xs text-slate-500 dark:text-slate-400 truncate">
                   {roleLabel(effectiveRole)} · <span className="font-mono">v{APP_VERSION}</span>
                 </p>
               </div>
@@ -670,7 +670,7 @@ function BottomTabBar() {
                     if (!w || w.count === 0) return null
                     return (
                       <span
-                        className="absolute -top-1 -left-1 min-w-[17px] h-[17px] px-1 rounded-full text-white text-[10px] font-black flex items-center justify-center border border-white dark:border-slate-900 shadow-sm animate-pulse"
+                        className="absolute -top-1 -left-1 min-w-[17px] h-[17px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center border border-white dark:border-slate-900 shadow-sm animate-pulse"
                         style={{ backgroundColor: LEVEL_COLORS[w.level] }}
                         aria-label={`${w.count} کار باز`}
                       >
@@ -680,7 +680,7 @@ function BottomTabBar() {
                   })()}
                 </div>
                 <span
-                  className={`tab-bar-label text-[11px] leading-tight tracking-tight transition-all ${
+                  className={`tab-bar-label text-2xs leading-tight tracking-tight transition-all ${
                     active ? 'font-black' : 'font-bold group-hover:opacity-100'
                   }`}
                   style={{ color: `color-mix(in srgb, ${item.color} 50%, #183044)` }}
@@ -724,7 +724,7 @@ function BottomTabBar() {
                   <MoreHorizontal size={isMoreActive ? 29 : 26} strokeWidth={isMoreActive ? 2.5 : 2.2} style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }} />
                 </div>
                 <span
-                  className={`tab-bar-label text-[11px] leading-tight tracking-tight transition-all ${
+                  className={`tab-bar-label text-2xs leading-tight tracking-tight transition-all ${
                     isMoreActive ? 'font-black' : 'font-bold group-hover:opacity-100'
                   }`}
                   style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }}
@@ -796,7 +796,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
       <Bell size={20} strokeWidth={2.6} className={hasUrgent ? 'text-amber-800 dark:text-amber-300' : ''} />
       {hasUrgent && (
         <span
-          className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm"
+          className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-3xs font-bold flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm"
           aria-hidden="true"
         >
           {bundle.total > 99 ? '+۹۹' : toPersianDigits(bundle.total)}
@@ -901,11 +901,11 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
             >
               <MinadentLogo size={40} className="shrink-0" />
               <div className="text-right">
-                <p className="text-[14px] font-extrabold text-slate-800 dark:text-slate-100 leading-none">
+                <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                   مینادنتال
                 </p>
                 {currentItem && (
-                  <p className="text-[10px] font-semibold leading-none mt-1" style={{ color: currentItem.color }}>
+                  <p className="text-3xs font-semibold leading-none mt-1" style={{ color: currentItem.color }}>
                     {currentItem.label}
                   </p>
                 )}

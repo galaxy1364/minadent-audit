@@ -557,7 +557,7 @@ export function PersianClinicAiAssistant() {
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                     دستیار گفتگویی هوش مصنوعی مینا
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-2xs text-slate-400">
                     ثبت هوشمند نوبت، پرداخت، اقساط و درمان با گفتگوی فارسی عامیانه
                   </p>
                 </div>
@@ -628,7 +628,7 @@ export function PersianClinicAiAssistant() {
 
               {/* Suggested Quick Prompt Chips */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold text-slate-400">
+                <span className="text-2xs font-bold text-slate-400">
                   نمونه دستورات پرکاربرد کلینیک:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -641,7 +641,7 @@ export function PersianClinicAiAssistant() {
                     <button
                       key={idx}
                       onClick={() => handleQuickPrompt(chip)}
-                      className="text-[11px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-primary-50 dark:bg-slate-800 dark:hover:bg-primary-950/40 text-slate-600 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 border border-slate-200/60 dark:border-slate-700/60 transition text-right press-scale"
+                      className="text-2xs px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-primary-50 dark:bg-slate-800 dark:hover:bg-primary-950/40 text-slate-600 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 border border-slate-200/60 dark:border-slate-700/60 transition text-right press-scale"
                     >
                       {chip}
                     </button>
@@ -661,12 +661,12 @@ export function PersianClinicAiAssistant() {
                         <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">
                           {parsedAction.title}
                         </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-2xs text-slate-500 dark:text-slate-400">
                           {parsedAction.description}
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/60 text-primary-700 dark:text-primary-300">
+                    <span className="text-3xs font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/60 text-primary-700 dark:text-primary-300">
                       دقت هوش مصنوعی: ۹۵٪
                     </span>
                   </div>
@@ -675,7 +675,7 @@ export function PersianClinicAiAssistant() {
                   <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-xs">
                     {parsedAction.details.map((d, i) => (
                       <div key={i} className="flex flex-col">
-                        <span className="text-[10px] text-slate-400">{d.label}</span>
+                        <span className="text-3xs text-slate-400">{d.label}</span>
                         <span className="font-bold text-slate-800 dark:text-slate-200">
                           {d.value}
                         </span>
@@ -737,7 +737,7 @@ export function PersianClinicAiAssistant() {
                           setIsOpen(false)
                           navigate(`/patients/${executionResult.patientId}`)
                         }}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow transition"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-2xs shadow transition"
                       >
                         <span>مشاهده پرونده بیمار</span>
                         <ChevronRight size={14} className="rotate-180" />

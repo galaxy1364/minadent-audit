@@ -800,7 +800,7 @@ export default function Appointments() {
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
             <div className={`w-7 h-7 rounded-full border-2 border-primary-300 dark:border-primary-600 border-t-primary-600 dark:border-t-primary-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-[10px] text-primary-500 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <span className="text-3xs text-primary-500 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
@@ -830,16 +830,16 @@ export default function Appointments() {
               <div key={req.id} className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 break-words leading-tight">{req.full_name}</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-2xs text-slate-400">
                     {toPersianDigits(req.phone)}
                     {req.preferred_date && ` — ${toJalaliStringPretty(req.preferred_date)}`}
                     {req.preferred_time && ` ساعت ${toPersianDigits(req.preferred_time)}`}
                   </p>
                 </div>
-                <button onClick={() => openWizardFromRequest(req)} className="px-2.5 py-1.5 rounded-lg bg-primary-600 text-white text-[11px] font-bold shrink-0">تبدیل به نوبت</button>
+                <button onClick={() => openWizardFromRequest(req)} className="px-2.5 py-1.5 rounded-lg bg-primary-600 text-white text-2xs font-bold shrink-0">تبدیل به نوبت</button>
                 <button
                   onClick={async () => { h.warning(); await rejectBookingRequest(req.id); await loadData() }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-bold shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-2xs font-bold shrink-0"
                 >
                   رد
                 </button>
@@ -1029,7 +1029,7 @@ export default function Appointments() {
                                 if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-200 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-200 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <FileText size={10} className="text-primary-400" />
@@ -1107,12 +1107,12 @@ export default function Appointments() {
                   {/* Time badge */}
                   {isToday && appt.status === 'scheduled' ? (
                     <div className="time-badge">
-                      <div className="text-[9px] opacity-80 leading-none">{timeParts(appt.start_time).period}</div>
+                      <div className="text-4xs opacity-80 leading-none">{timeParts(appt.start_time).period}</div>
                       <div className="text-lg font-extrabold leading-tight">{timeParts(appt.start_time).clock}</div>
                     </div>
                   ) : (
                     <div className="waiting-badge">
-                      <div className="text-[9px] text-accent-600 leading-none">{timeParts(appt.start_time).period}</div>
+                      <div className="text-4xs text-accent-600 leading-none">{timeParts(appt.start_time).period}</div>
                       <div className="text-lg font-extrabold text-accent-700 leading-tight">{timeParts(appt.start_time).clock}</div>
                     </div>
                   )}
@@ -1141,7 +1141,7 @@ export default function Appointments() {
                             if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
                           }}
                           title="شماره پرونده بیمار"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-200 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-200 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                           dir="ltr"
                         >
                           <FileText size={10} className="text-primary-400" />
@@ -1154,17 +1154,17 @@ export default function Appointments() {
                         <span className={`w-1.5 h-1.5 rounded-full ${tm.dot} ml-1`} />
                         {tm.label}
                       </span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold ${spec.badgeClass}`}>
+                      <span className={`text-3xs px-2 py-0.5 rounded-lg border font-bold ${spec.badgeClass}`}>
                         {spec.label}
                       </span>
                       <span className={`status-pill ${sm.bg} ${sm.color}`}>{sm.label}</span>
                       {appt.status === 'arrived' && appt.check_in_time && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-lg font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 animate-pulse">
+                        <span className="text-3xs px-2 py-0.5 rounded-lg font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 animate-pulse">
                           ⏳ {formatWaitingTime(computeWaitingTimeMinutes(appt.check_in_time))}
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
+                    <div className="flex items-center gap-3 text-2xs text-slate-500 flex-wrap">
                       <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
                         <User size={12} className="text-primary-500" /> دکتر {doctorName(appt)}
                       </span>
@@ -1317,7 +1317,7 @@ export default function Appointments() {
 
                 {/* Notes */}
                 {appt.notes && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 pt-2 border-t border-slate-100/50 dark:border-slate-700/50 line-clamp-1 relative z-10">{appt.notes}</p>
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-2 pt-2 border-t border-slate-100/50 dark:border-slate-700/50 line-clamp-1 relative z-10">{appt.notes}</p>
                 )}
               </div>
             )
@@ -1344,7 +1344,7 @@ export default function Appointments() {
                   }`}>
                     {i < wizardStep ? <CheckCircle2 size={18} /> : toPersianDigits(i + 1)}
                   </div>
-                  <span className={`text-[11px] font-semibold ${i <= wizardStep ? 'text-slate-700' : 'text-slate-400'}`}>{label}</span>
+                  <span className={`text-2xs font-semibold ${i <= wizardStep ? 'text-slate-700' : 'text-slate-400'}`}>{label}</span>
                 </button>
               ))}
             </div>
@@ -1428,7 +1428,7 @@ export default function Appointments() {
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-sm text-slate-800 truncate flex items-center gap-1.5">
                               {p.first_name} {p.last_name}
-                              {!p.is_active && <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 font-bold shrink-0">بایگانی</span>}
+                              {!p.is_active && <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-500 font-bold shrink-0">بایگانی</span>}
                             </p>
                             <p className="text-xs text-slate-500">{p.file_number || 'بدون پرونده'}{p.phone ? ` • ${toPersianDigits(p.phone)}` : ''}</p>
                             {/* Both facts already sat on the record and
@@ -1446,12 +1446,12 @@ export default function Appointments() {
                               return (
                                 <div className="flex items-center gap-1 flex-wrap mt-1">
                                   {hint.debt > 0 && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">
+                                    <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
                                       بدهکار {formatCurrency(hint.debt)} ت
                                     </span>
                                   )}
                                   {hint.clinical.map((c) => (
-                                    <span key={c} className="text-[10px] px-1.5 py-0.5 rounded-md bg-error-100 text-error-700 font-bold">
+                                    <span key={c} className="text-3xs px-1.5 py-0.5 rounded-lg bg-error-100 text-error-700 font-bold">
                                       {c}
                                     </span>
                                   ))}
@@ -1731,7 +1731,7 @@ export default function Appointments() {
                         <button
                           key={v}
                           onClick={() => { h.select(); setWizardData((p) => ({ ...p, recurrence: v })) }}
-                          className={`filter-tab !text-[11px] ${wizardData.recurrence === v ? 'active' : ''}`}
+                          className={`filter-tab !text-2xs ${wizardData.recurrence === v ? 'active' : ''}`}
                         >
                           {label}
                         </button>
@@ -1740,7 +1740,7 @@ export default function Appointments() {
                     {wizardData.recurrence !== 'none' && (
                       <div className="mt-2.5">
                         <Input label="تعداد جلسات" type="number" value={wizardData.recurrenceCount} onChange={(v) => setWizardData((p) => ({ ...p, recurrenceCount: v }))} placeholder="4" />
-                        <p className="text-[11px] text-slate-400 mt-1">مجموعاً {toPersianDigits(wizardData.recurrenceCount || '0')} نوبت با همین ساعت و پزشک ساخته می‌شود — هرکدام جدا برای تداخل زمانی بررسی می‌شوند.</p>
+                        <p className="text-2xs text-slate-400 mt-1">مجموعاً {toPersianDigits(wizardData.recurrenceCount || '0')} نوبت با همین ساعت و پزشک ساخته می‌شود — هرکدام جدا برای تداخل زمانی بررسی می‌شوند.</p>
                       </div>
                     )}
                   </div>
@@ -1803,7 +1803,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => { h.tap(); navigate('/laboratory') }}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-700 dark:text-cyan-300 hover:underline"
+                          className="inline-flex items-center gap-1 text-2xs font-bold text-cyan-700 dark:text-cyan-300 hover:underline"
                         >
                           <span>مشاهده کارتابل لابراتوار</span>
                           <ChevronLeft size={12} />
@@ -1923,7 +1923,7 @@ export default function Appointments() {
                 <Sparkles size={16} className="text-amber-600 shrink-0" />
                 وقت نوبت زیر با لغو آزاد شد:
               </p>
-              <div className="flex items-center gap-3 font-medium text-[11px] pt-1 text-slate-600 dark:text-slate-300 flex-wrap">
+              <div className="flex items-center gap-3 font-medium text-2xs pt-1 text-slate-600 dark:text-slate-300 flex-wrap">
                 <span>📅 {toJalaliStringPretty(freedSlotInfo.date)}</span>
                 <span>⏰ ساعت {toPersianDigits(freedSlotInfo.start_time)}</span>
                 {freedSlotInfo.doctor_id && (
@@ -1953,11 +1953,11 @@ export default function Appointments() {
                           {cand.entry.priority === 4 ? 'فوری' : cand.entry.priority === 3 ? 'بالا' : 'عادی'}
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-teal-600 dark:text-teal-400 mt-1 font-medium truncate">
+                      <p className="text-2xs text-teal-600 dark:text-teal-400 mt-1 font-medium truncate">
                         {cand.matchReason}
                       </p>
                       {cand.entry.reason && (
-                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <p className="text-2xs text-slate-400 truncate mt-0.5">
                           علت: {cand.entry.reason}
                         </p>
                       )}

@@ -136,7 +136,7 @@ export function Input({ label, value, onChange, placeholder, type = 'text', clas
         className={`w-full px-3 py-2 rounded-input border bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all-smooth ${error ? 'border-error-300 dark:border-error-600' : 'border-slate-200 dark:border-slate-600'}`}
       />
       {error && <p className="text-xs text-error-500 mt-1">{error}</p>}
-      {!error && hint && <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{hint}</p>}
+      {!error && hint && <p className="text-2xs text-slate-400 dark:text-slate-500 mt-1">{hint}</p>}
     </div>
   )
 }
@@ -309,7 +309,7 @@ export function Wizard({
               }`}>
                 {i < step ? <CheckCircle2 size={18} /> : toPersianDigits(i + 1)}
               </div>
-              <span className={`text-[10px] sm:text-[11px] font-semibold text-center leading-tight truncate w-full ${i <= step ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}`}>{s.label}</span>
+              <span className={`text-3xs sm:text-2xs font-semibold text-center leading-tight truncate w-full ${i <= step ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}`}>{s.label}</span>
             </button>
           ))}
         </div>
@@ -722,7 +722,7 @@ export function Tabs({
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${
+                    className={`text-3xs px-1.5 py-0.5 rounded-full font-black ${
                       isCurrent
                         ? 'bg-white/20 text-white'
                         : theme.badgeInactive
@@ -797,7 +797,7 @@ export function Tabs({
                   <h3 className="text-sm font-black text-slate-900 dark:text-white">
                     دسترسی سریع به بخش‌های پرونده
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 font-medium">
                     انتخاب مستقیم از میان {toPersianDigits(tabs.length)} بخش تخصصی بالینی
                   </p>
                 </div>
@@ -846,7 +846,7 @@ export function Tabs({
                     <div className="flex items-center gap-1.5 shrink-0">
                       {tab.badge !== undefined && (
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded-full font-black font-mono ${
+                          className={`text-3xs px-2 py-0.5 rounded-full font-black font-mono ${
                             isCurrent
                               ? 'bg-white/20 text-white'
                               : theme.badgeInactive

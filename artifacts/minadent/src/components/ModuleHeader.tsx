@@ -61,7 +61,7 @@ export function ModuleStatCard({ moduleKey, icon, label, value }: {
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 26 }) : icon}
         </ModuleIconBadge>
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">{label}</p>
+          <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">{label}</p>
           <p className="text-base font-black text-slate-900 dark:text-slate-100 truncate">{value}</p>
         </div>
       </div>
@@ -118,7 +118,7 @@ export function ReorderableStatGrid({ storageKey, items, className = 'flex items
             h.tap()
             setEditing(!editing)
           }}
-          className={`flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg transition-all-smooth press-scale ${editing ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
+          className={`flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-lg transition-all-smooth press-scale ${editing ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
         >
           <Settings2 size={12} />
           {editing ? 'پایان چیدمان' : 'تنظیم چیدمان'}

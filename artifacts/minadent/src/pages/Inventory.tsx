@@ -497,7 +497,7 @@ export default function Inventory() {
                               <Edit2 size={12} className="opacity-0 group-hover:opacity-100 text-primary-500 transition-opacity" />
                             </button>
                             {i.supplier && (
-                              <span className="block text-[11px] text-slate-400 dark:text-slate-500 truncate mt-0.5">
+                              <span className="block text-2xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
                                 تأمین‌کننده: {i.supplier}
                               </span>
                             )}

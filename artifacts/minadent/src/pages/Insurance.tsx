@@ -633,7 +633,7 @@ export default function Insurance() {
                                 <button
                                   type="button"
                                   onClick={() => navigate(`/patients/${c.patient_id}`)}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] font-bold cursor-pointer hover:bg-primary-50 hover:text-primary-600 transition-colors"
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold cursor-pointer hover:bg-primary-50 hover:text-primary-600 transition-colors"
                                   title="شماره پرونده بیمار"
                                 >
                                   #{toPersianDigits(c.patient.file_number)}

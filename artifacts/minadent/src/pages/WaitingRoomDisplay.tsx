@@ -375,14 +375,14 @@ export default function WaitingRoomDisplay() {
                     <div className="flex items-center gap-4">
                       {/* Queue Number */}
                       <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-teal-400 font-black">
-                        <span className="text-[10px] text-slate-400">نوبت</span>
+                        <span className="text-3xs text-slate-400">نوبت</span>
                         <span className="text-base leading-none">{toPersianDigits(idx + 1)}</span>
                       </div>
 
                       <div>
                         <h4 className="text-lg font-bold text-white flex items-center gap-2">
                           <span>{patientName}</span>
-                          <span className="text-xs px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-300 border border-teal-500/20 font-medium">
+                          <span className="text-xs px-2 py-0.5 rounded-lg bg-teal-500/10 text-teal-300 border border-teal-500/20 font-medium">
                             پذیرش‌شده
                           </span>
                         </h4>
@@ -423,7 +423,7 @@ export default function WaitingRoomDisplay() {
                         <span className={`text-xs px-2.5 py-1 rounded-lg border font-bold ${triage.badgeClass}`}>
                           ⏳ {formatWaitingTime(waitMinutes)}
                         </span>
-                        <p className="text-[11px] text-slate-500 mt-1">
+                        <p className="text-2xs text-slate-500 mt-1">
                           زمان ورود: {appt.check_in_time ? toPersianDigits(formatTime(appt.check_in_time)) : toPersianDigits(appt.start_time)}
                         </p>
                       </div>
@@ -484,7 +484,7 @@ export default function WaitingRoomDisplay() {
                         <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
                           در حال درمان
                         </span>
-                        <p className="text-[10px] text-slate-400 mt-1">
+                        <p className="text-3xs text-slate-400 mt-1">
                           شروع: {currentAppt.chair_entry_time ? toPersianDigits(formatTime(currentAppt.chair_entry_time)) : toPersianDigits(currentAppt.start_time)}
                         </p>
                       </div>

@@ -188,7 +188,7 @@ export function DentalRadiologyViewer({
             {title || 'نمایشگر تشخیصی رادیولوژی'}
           </span>
           {toothNumber && (
-            <span className="px-2 py-0.5 rounded-md bg-primary-950/80 text-primary-300 border border-primary-800 font-mono font-bold">
+            <span className="px-2 py-0.5 rounded-lg bg-primary-950/80 text-primary-300 border border-primary-800 font-mono font-bold">
               دندان #{toothNumber}
             </span>
           )}
@@ -196,32 +196,32 @@ export function DentalRadiologyViewer({
 
         {/* Quick Presets */}
         <div className="flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
-          <span className="text-[10px] text-slate-400 px-1 font-medium">فیلتر بالینی:</span>
+          <span className="text-3xs text-slate-400 px-1 font-medium">فیلتر بالینی:</span>
           <button
             type="button"
             onClick={() => applyPreset('endo')}
-            className="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 transition-all press-scale"
+            className="px-2 py-1 rounded-lg text-2xs font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 transition-all press-scale"
           >
             کانال/ریشه (Endo)
           </button>
           <button
             type="button"
             onClick={() => applyPreset('perio')}
-            className="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 transition-all press-scale"
+            className="px-2 py-1 rounded-lg text-2xs font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 transition-all press-scale"
           >
             تحلیل استخوان (Perio)
           </button>
           <button
             type="button"
             onClick={() => applyPreset('bone')}
-            className="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-emerald-300 transition-all press-scale"
+            className="px-2 py-1 rounded-lg text-2xs font-medium bg-slate-800 hover:bg-slate-700 text-emerald-300 transition-all press-scale"
           >
             تراکم استخوان
           </button>
           <button
             type="button"
             onClick={() => applyPreset('normal')}
-            className="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all press-scale"
+            className="px-2 py-1 rounded-lg text-2xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all press-scale"
           >
             عادی
           </button>
@@ -353,7 +353,7 @@ export function DentalRadiologyViewer({
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-5 h-px bg-sky-400/80" />
               <div className="w-px h-5 bg-sky-400/80 absolute" />
-              <span className="absolute bottom-1.5 text-[9px] font-bold text-sky-200 bg-black/75 px-1.5 py-0.5 rounded-full border border-sky-400/50">
+              <span className="absolute bottom-1.5 text-4xs font-bold text-sky-200 bg-black/75 px-1.5 py-0.5 rounded-full border border-sky-400/50">
                 2.5×
               </span>
             </div>
@@ -376,7 +376,7 @@ export function DentalRadiologyViewer({
                   e.stopPropagation()
                   setCaliperPoints([])
                 }}
-                className="text-[10px] bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 rounded text-slate-300"
+                className="text-3xs bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 rounded text-slate-300"
               >
                 پاک کردن
               </button>
@@ -394,7 +394,7 @@ export function DentalRadiologyViewer({
           >
             <ZoomIn size={14} />
           </button>
-          <span className="text-[11px] font-mono px-1 text-slate-400">
+          <span className="text-2xs font-mono px-1 text-slate-400">
             {Math.round(scale * 100)}%
           </span>
           <button
@@ -420,7 +420,7 @@ export function DentalRadiologyViewer({
                 setIsLoupeActive(false)
               }
             }}
-            className={`p-1.5 rounded-lg transition-all flex items-center gap-1 text-[11px] press-scale ${
+            className={`p-1.5 rounded-lg transition-all flex items-center gap-1 text-2xs press-scale ${
               isCaliperActive
                 ? 'bg-sky-600 text-white font-bold'
                 : 'hover:bg-slate-800 text-slate-300'
@@ -448,7 +448,7 @@ export function DentalRadiologyViewer({
                 setLoupePos(null)
               }
             }}
-            className={`p-1.5 rounded-lg transition-all flex items-center gap-1 text-[11px] press-scale ${
+            className={`p-1.5 rounded-lg transition-all flex items-center gap-1 text-2xs press-scale ${
               isLoupeActive
                 ? 'bg-sky-500 text-white font-bold ring-2 ring-sky-300 shadow-sm'
                 : 'hover:bg-slate-800 text-slate-300'
@@ -481,7 +481,7 @@ export function DentalRadiologyViewer({
               <Sun size={14} className="text-amber-400" />
               روشنایی (Brightness)
             </span>
-            <span className="font-mono text-[11px] text-slate-300">{brightness}%</span>
+            <span className="font-mono text-2xs text-slate-300">{brightness}%</span>
           </div>
           <input
             type="range"
@@ -500,7 +500,7 @@ export function DentalRadiologyViewer({
               <Contrast size={14} className="text-cyan-400" />
               کنتراست (Contrast)
             </span>
-            <span className="font-mono text-[11px] text-slate-300">{contrast}%</span>
+            <span className="font-mono text-2xs text-slate-300">{contrast}%</span>
           </div>
           <input
             type="range"
@@ -520,14 +520,14 @@ export function DentalRadiologyViewer({
               زاویه محور گرافی (Tilt)
             </span>
             <div className="flex items-center gap-1">
-              <span className={`font-mono text-[11px] px-1 rounded ${rotation !== 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold' : 'text-slate-300'}`}>
+              <span className={`font-mono text-2xs px-1 rounded ${rotation !== 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold' : 'text-slate-300'}`}>
                 {rotation > 0 ? `+${rotation}°` : `${rotation}°`}
               </span>
               {rotation !== 0 && (
                 <button
                   type="button"
                   onClick={() => { h.tap(); setRotation(0) }}
-                  className="text-[10px] text-slate-400 hover:text-white px-1 py-0.2 rounded bg-slate-800 hover:bg-slate-700"
+                  className="text-3xs text-slate-400 hover:text-white px-1 py-0.2 rounded bg-slate-800 hover:bg-slate-700"
                   title="ریست به زاویه صفر"
                 >
                   ۰°
@@ -539,7 +539,7 @@ export function DentalRadiologyViewer({
             <button
               type="button"
               onClick={() => { h.tap(); setRotation((r) => Math.max(r - 1, -180)) }}
-              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300 shrink-0 press-scale"
+              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-3xs font-mono text-slate-300 shrink-0 press-scale"
               title="۱ درجه چرخش پادساعتگرد"
             >
               -۱°
@@ -556,7 +556,7 @@ export function DentalRadiologyViewer({
             <button
               type="button"
               onClick={() => { h.tap(); setRotation((r) => Math.min(r + 1, 180)) }}
-              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300 shrink-0 press-scale"
+              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-3xs font-mono text-slate-300 shrink-0 press-scale"
               title="۱ درجه چرخش ساعتگرد"
             >
               +۱°

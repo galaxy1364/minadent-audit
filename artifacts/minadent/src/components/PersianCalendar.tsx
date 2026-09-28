@@ -89,7 +89,7 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
       {/* Weekday header */}
       <div className="grid grid-cols-7 gap-1 mb-2">
         {persianWeekdaysShort.map((wd, i) => (
-          <div key={i} className={`text-center text-[10px] font-bold py-1 ${i === 5 ? 'text-error-500' : 'text-slate-400'}`}>
+          <div key={i} className={`text-center text-3xs font-bold py-1 ${i === 5 ? 'text-error-500' : 'text-slate-400'}`}>
             {wd}
           </div>
         ))}
@@ -147,15 +147,15 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
       <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100">
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-primary-500" />
-          <span className="text-[10px] text-slate-500">نوبت</span>
+          <span className="text-3xs text-slate-500">نوبت</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-error-400" />
-          <span className="text-[10px] text-slate-500">تعطیلی</span>
+          <span className="text-3xs text-slate-500">تعطیلی</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-primary-600" />
-          <span className="text-[10px] text-slate-500">انتخاب شده</span>
+          <span className="text-3xs text-slate-500">انتخاب شده</span>
         </div>
       </div>
 

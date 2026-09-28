@@ -181,7 +181,7 @@ export function MobilePatientsDemo({
         <div className="flex items-center gap-2">
           <h2 className="text-lg sm:text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <span>مرکز جامع بیماران</span>
-            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">
+            <span className="text-3xs font-black px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">
               {toPersianDigits(metrics.totalPatients)}
             </span>
           </h2>
@@ -293,12 +293,12 @@ export function MobilePatientsDemo({
                 <h3 className="text-sm sm:text-base font-black leading-tight text-slate-900 dark:text-slate-100 truncate">
                   {card.title}
                 </h3>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 truncate mt-0.5" dir="rtl">
+                <p className="text-2xs sm:text-xs font-medium text-slate-600 dark:text-slate-300 truncate mt-0.5" dir="rtl">
                   {card.sub}
                 </p>
               </div>
             </div>
-            <span className={`concept-icon self-start text-[10px] sm:text-xs font-black px-2.5 py-1 rounded-xl ${patientConcepts[card.concept].color}`}>
+            <span className={`concept-icon self-start text-3xs sm:text-xs font-black px-2.5 py-1 rounded-xl ${patientConcepts[card.concept].color}`}>
               {card.badge}
             </span>
           </button>
@@ -313,7 +313,7 @@ export function MobilePatientsDemo({
           </span>
           <button
             onClick={() => { h.tap(); setActiveFullScreen('directory') }}
-            className="text-[11px] font-bold text-teal-600 dark:text-teal-400 flex items-center gap-0.5"
+            className="text-2xs font-bold text-teal-600 dark:text-teal-400 flex items-center gap-0.5"
           >
             <span>مشاهده همه</span>
             <ChevronLeft size={14} />
@@ -340,7 +340,7 @@ export function MobilePatientsDemo({
                     <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
                       {patient.first_name} {patient.last_name}
                     </p>
-                    <p className="patient-file-badge text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-md px-1.5 py-0.5 mt-0.5">
+                    <p className="patient-file-badge text-3xs font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-lg px-1.5 py-0.5 mt-0.5">
                       #{toPersianDigits(patient.file_number || '')} · {privacyMode ? maskPhoneNumber(patient.phone || '') : toPersianDigits(patient.phone || '')}
                     </p>
                   </div>
@@ -348,11 +348,11 @@ export function MobilePatientsDemo({
 
                 <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                   {isDebtor ? (
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+                    <span className="text-3xs font-black px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
                       {formatCurrency(fin.balance)}
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
+                    <span className="text-3xs font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
                       تسویه
                     </span>
                   )}
@@ -461,18 +461,18 @@ export function MobilePatientsDemo({
                           <p className="text-xs font-black text-slate-900 dark:text-slate-100">
                             {p.first_name} {p.last_name}
                           </p>
-                          <p className="inline-block text-[10px] font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-0.5 mt-1 font-mono">
+                          <p className="inline-block text-3xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-0.5 mt-1 font-mono">
                             پرونده #{toPersianDigits(p.file_number || '')} · {privacyMode ? maskPhoneNumber(p.phone || '') : toPersianDigits(p.phone || '')}
                           </p>
                         </div>
                       </div>
 
                       {isDebtor ? (
-                        <span className="text-[10px] font-black px-2 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                        <span className="text-3xs font-black px-2 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
                           مانده {formatCurrency(fin.balance)}
                         </span>
                       ) : (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
+                        <span className="text-2xs font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
                           تسویه
                         </span>
                       )}
@@ -480,7 +480,7 @@ export function MobilePatientsDemo({
                     </button>
 
                     {clinical && (
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold leading-5">
+                      <div className="flex flex-wrap items-center gap-1 text-3xs font-bold leading-5">
                         {clinical.cheques.inFlight.count > 0 && <span className="px-2 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">چک در جریان {toPersianDigits(clinical.cheques.inFlight.count)} · {formatCurrency(clinical.cheques.inFlight.total)} ت</span>}
                         {clinical.cheques.guarantee.count > 0 && <span className="px-2 rounded-lg bg-violet-100 text-violet-900 border border-violet-300">ضمانت {toPersianDigits(clinical.cheques.guarantee.count)} · {formatCurrency(clinical.cheques.guarantee.total)} ت</span>}
                         {clinical.cheques.bounced.count > 0 && <span className="px-2 rounded-lg bg-rose-100 text-rose-900 border border-rose-300">برگشتی {toPersianDigits(clinical.cheques.bounced.count)}</span>}
@@ -515,7 +515,7 @@ export function MobilePatientsDemo({
                             <a
                               href={`tel:${p.phone}`}
                               onClick={() => { h.tap(); chimes.playPop() }}
-                              className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-[11px] font-bold"
+                              className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-2xs font-bold"
                             >
                               <PhoneCall size={14} />
                               <span>تماس</span>
@@ -523,7 +523,7 @@ export function MobilePatientsDemo({
                             <a
                               href={`sms:${p.phone}`}
                               onClick={() => { h.tap(); chimes.playPop() }}
-                              className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center gap-1 text-[11px] font-bold"
+                              className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center gap-1 text-2xs font-bold"
                             >
                               <MessageSquare size={14} />
                               <span>پیامک</span>
@@ -537,7 +537,7 @@ export function MobilePatientsDemo({
                               state: { quickStartPatientId: p.id, quickStartDoctorId: p.primary_doctor_id, openWizard: true }
                             })
                           }}
-                          className="appointment-primary raised-surface icon-blink px-2 min-h-[38px] rounded-xl flex items-center gap-1 text-[11px] font-bold"
+                          className="appointment-primary raised-surface icon-blink px-2 min-h-[38px] rounded-xl flex items-center gap-1 text-2xs font-bold"
                         >
                           <Calendar size={14} />
                           <span>+ نوبت</span>
@@ -546,7 +546,7 @@ export function MobilePatientsDemo({
 
                       <button
                         onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
-                         className="file-action breathing-surface px-2 min-h-[38px] rounded-xl flex items-center gap-1 text-[11px] font-bold press-scale"
+                         className="file-action breathing-surface px-2 min-h-[38px] rounded-xl flex items-center gap-1 text-2xs font-bold press-scale"
                       >
                          <FileSearch size={14} />
                         <span>پرونده</span>

@@ -329,7 +329,7 @@ export default function Roadmap() {
                           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                             {pillar.title}
                           </h3>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
+                          <p className="text-2xs text-slate-400 mt-0.5">
                             {pillar.subtitle}
                           </p>
                         </div>
@@ -348,12 +348,12 @@ export default function Roadmap() {
                               {f.name}
                             </span>
                             {f.highlight && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 font-mono">
+                              <span className="text-4xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 font-mono">
                                 {f.highlight}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pr-4">
+                          <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed pr-4">
                             {f.description}
                           </p>
                         </div>
@@ -394,7 +394,7 @@ export default function Roadmap() {
               <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-2">
                 {toPersianDigits(healthStatus.dbCount)} رکورد
               </p>
-              <p className="text-[11px] text-emerald-600/80 mt-1">همگام‌سازی ابری فعال</p>
+              <p className="text-2xs text-emerald-600/80 mt-1">همگام‌سازی ابری فعال</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-900/40">
@@ -405,7 +405,7 @@ export default function Roadmap() {
               <p className="text-2xl font-bold text-violet-700 dark:text-violet-400 mt-2">
                 ۳۲ دندان
               </p>
-              <p className="text-[11px] text-violet-600/80 mt-1">شماره‌گذاری اکلوزال و سطوح MODBL</p>
+              <p className="text-2xs text-violet-600/80 mt-1">شماره‌گذاری اکلوزال و سطوح MODBL</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40">
@@ -416,7 +416,7 @@ export default function Roadmap() {
               <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-2">
                 فعال و برخط
               </p>
-              <p className="text-[11px] text-blue-600/80 mt-1">بررسی خودکار موعد تحویل در نوبت‌دهی</p>
+              <p className="text-2xs text-blue-600/80 mt-1">بررسی خودکار موعد تحویل در نوبت‌دهی</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
@@ -427,7 +427,7 @@ export default function Roadmap() {
               <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-2">
                 یکپارچه با ویزیت
               </p>
-              <p className="text-[11px] text-amber-600/80 mt-1">تطبیق کارپول، کامپوزیت و بخیه</p>
+              <p className="text-2xs text-amber-600/80 mt-1">تطبیق کارپول، کامپوزیت و بخیه</p>
             </div>
           </div>
         </Card>

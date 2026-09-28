@@ -173,7 +173,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
               {step === 'done' ? <Check size={28} /> : step === 'executing' ? <Loader2 size={28} className="animate-spin" /> : meta.icon}
             </div>
             <div className="flex-1">
-              <p className={`text-[10px] font-bold uppercase tracking-wider ${meta.text}`}>{meta.label}</p>
+              <p className={`text-3xs font-bold uppercase tracking-wider ${meta.text}`}>{meta.label}</p>
               <h3 className="text-lg font-extrabold text-slate-800 leading-tight">{config.title}</h3>
             </div>
             {!executing && step !== 'done' && (
@@ -196,7 +196,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
                   </React.Fragment>
                 )
               })}
-              <span className="text-[10px] font-bold text-slate-500 mr-auto">{stepLabels[currentStepIdx]}</span>
+              <span className="text-3xs font-bold text-slate-500 mr-auto">{stepLabels[currentStepIdx]}</span>
             </div>
           )}
         </div>
@@ -225,7 +225,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
                 >
                   {f.icon && <div className={`flex-shrink-0 ${f.highlight ? meta.text : 'text-slate-400'}`}>{f.icon}</div>}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] text-slate-500 font-medium">{f.label}</p>
+                    <p className="text-3xs text-slate-500 font-medium">{f.label}</p>
                     <p className={`text-sm font-bold ${f.highlight ? 'text-slate-800' : 'text-slate-700'} truncate`}>{f.value}</p>
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             {/* Mini summary */}
             <div className="flex flex-wrap gap-1.5 mb-5 justify-center">
               {config.fields.slice(0, 3).map((f, i) => (
-                <span key={i} className="px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-medium text-slate-600">
+                <span key={i} className="px-2.5 py-1 rounded-full bg-slate-100 text-3xs font-medium text-slate-600">
                   {f.label}: {typeof f.value === 'string' ? f.value : '...'}
                 </span>
               ))}

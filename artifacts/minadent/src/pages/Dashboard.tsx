@@ -223,15 +223,15 @@ function StatTile({
         <ModuleIconBadge color={theme.solidColor} size={40}>
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 34 }) : icon}
         </ModuleIconBadge>
-        <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate">{label}</p>
+        <p className="text-2xs font-bold text-slate-700 dark:text-slate-300 truncate">{label}</p>
       </div>
       <div className="relative flex items-baseline gap-1">
         <span className={`text-lg font-extrabold ${theme.text}`}>
           {toPersianDigits(formatNumber(animatedValue))}
         </span>
-        {suffix && <span className="text-[10px] font-semibold text-slate-700">{suffix}</span>}
+        {suffix && <span className="text-3xs font-semibold text-slate-700">{suffix}</span>}
         {trend && (
-          <span className={`flex items-center gap-0.5 text-[10px] font-bold mr-auto ${trend.up ? 'text-success-600 dark:text-success-400' : 'text-error-500 dark:text-error-400'}`}>
+          <span className={`flex items-center gap-0.5 text-3xs font-bold mr-auto ${trend.up ? 'text-success-600 dark:text-success-400' : 'text-error-500 dark:text-error-400'}`}>
             {trend.up ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
             {trend.value}
           </span>
@@ -249,14 +249,14 @@ function StatTile({
           <div className="h-1 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
             <div className={`h-full rounded-full ${theme.iconBg} transition-all duration-700`} style={{ width: `${goalPct}%` }} />
           </div>
-           <div className="flex items-center justify-between mt-0.5 text-[9px] font-semibold text-slate-700">
+           <div className="flex items-center justify-between mt-0.5 text-4xs font-semibold text-slate-700">
             <span>پیشرفت روزانه</span>
             <span>{toPersianDigits(goalPct)}٪</span>
           </div>
         </div>
       )}
       {narrative && (
-         <p className="relative mt-1 text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate">{narrative}</p>
+         <p className="relative mt-1 text-3xs font-medium text-slate-700 dark:text-slate-300 truncate">{narrative}</p>
       )}
     </button>
   )
@@ -281,7 +281,7 @@ function QuickAction({ icon, label, color, onClick, delay }: { icon: React.React
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 40 }) : icon}
         </div>
       </ModuleIconBadge>
-      <span className={`relative text-[11px] font-extrabold ${theme.text} truncate max-w-full drop-shadow-xs`}>{label}</span>
+      <span className={`relative text-2xs font-extrabold ${theme.text} truncate max-w-full drop-shadow-xs`}>{label}</span>
     </button>
   )
 }
@@ -302,7 +302,7 @@ function AlertWidget({ icon, label, value, color, onClick, delay }: { icon: Reac
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-         <p className="text-[10px] font-bold truncate">{label}</p>
+         <p className="text-3xs font-bold truncate">{label}</p>
         <p className="text-sm font-extrabold truncate tabular-nums">{value}</p>
       </div>
       <ChevronLeft size={14} className="opacity-40 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0 mr-auto text-current" />
@@ -372,7 +372,7 @@ function AppointmentRow({ apt, index, patientName, doctorName, onClick }: {
                 if (apt.patient_id) navigate(`/patients/${apt.patient_id}`)
               }}
               title="شماره پرونده بیمار"
-              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
               dir="ltr"
             >
               <span>{toPersianDigits(apt.patient.file_number)}</span>
@@ -413,7 +413,7 @@ function PatientRow({ patient, index, onClick }: { patient: Patient; index: numb
         <div className="flex items-center gap-1.5 flex-wrap">
           <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{patient.first_name} {patient.last_name}</p>
           {patient.file_number && (
-            <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
+            <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold" dir="ltr">
               <FileText size={8} className="text-primary-400" />
               <span>{toPersianDigits(patient.file_number)}</span>
             </span>
@@ -502,7 +502,7 @@ function ActivityRow({ item, index, onClick }: { item: ActivityItem; index: numb
           {item.description}
         </p>
       </div>
-      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 flex-shrink-0 relative z-10 mt-1">
+      <span className="text-3xs font-medium text-slate-500 dark:text-slate-400 flex-shrink-0 relative z-10 mt-1">
         {toJalaliStringPretty(item.event_date || item.created_at || new Date().toISOString())}
       </span>
     </div>
@@ -1198,7 +1198,7 @@ export default function Dashboard() {
               className={`w-8 h-8 rounded-full border-2 border-primary-300 dark:border-primary-600 border-t-primary-600 dark:border-t-primary-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-[10px] text-primary-500 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <span className="text-3xs text-primary-500 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
@@ -1222,7 +1222,7 @@ export default function Dashboard() {
               value={doctorFilter}
               onChange={(e) => { h.tap(); setDoctorFilter(e.target.value) }}
               aria-label="فیلتر پزشک"
-              className="hidden sm:block min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-600 shadow-sm focus:ring-2 focus:ring-primary-400 cursor-pointer max-w-[120px]"
+              className="hidden sm:block min-h-[38px] px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-600 shadow-sm focus:ring-2 focus:ring-primary-400 cursor-pointer max-w-[120px]"
             >
               <option value="all">همه پزشکان</option>
               {doctors.map((d) => (
@@ -1250,7 +1250,7 @@ export default function Dashboard() {
           >
             <Bell size={24} strokeWidth={2.4} className="drop-shadow-xs" />
             {totalNotifCount > 0 && (
-              <span className="absolute -top-1.5 -left-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white dark:border-slate-800 shadow-sm animate-pulse">
+              <span className="absolute -top-1.5 -left-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-rose-600 text-white text-3xs font-extrabold flex items-center justify-center border-2 border-white dark:border-slate-800 shadow-sm animate-pulse">
                 {toPersianDigits(Math.min(totalNotifCount, 99))}
               </span>
             )}
@@ -1345,7 +1345,7 @@ export default function Dashboard() {
                   {toPersianDigits(todayAppointments.length)} نوبت
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-2xs text-slate-500 dark:text-slate-400">
                 {todayAppointments.filter(a => a.status === 'in_chair').length > 0 && (
                   <span className="text-amber-600 dark:text-amber-400 font-bold ml-1.5">
                     {toPersianDigits(todayAppointments.filter(a => a.status === 'in_chair').length)} روی صندلی
@@ -1418,10 +1418,10 @@ export default function Dashboard() {
       {/* ═══ Quick Actions ══════════════════════════════════════════ */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">دسترسی سریع</span>
+          <span className="text-2xs font-bold text-slate-400 dark:text-slate-500">دسترسی سریع</span>
           <button
             onClick={() => { h.tap(); setEditingLayout(!editingLayout) }}
-            className={`flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg transition-all-smooth ${editingLayout ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
+            className={`flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-lg transition-all-smooth ${editingLayout ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
           >
             <Settings2 size={12} />
             {editingLayout ? 'پایان چیدمان' : 'تنظیم چیدمان'}
@@ -1477,7 +1477,7 @@ export default function Dashboard() {
           <Bell size={14} />
           <span>هشدارهای کلینیک</span>
           {totalNotifCount > 0 && (
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${
+            <span className={`px-1.5 py-0.5 rounded-full text-3xs font-bold font-mono ${
               hubTab === 'alerts'
                 ? 'bg-white/25 text-white'
                 : 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
@@ -1522,7 +1522,7 @@ export default function Dashboard() {
           {/* Operational Action Rail (Permanently Visible) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">کپسول‌های اقدام و پایش عملیاتی</span>
+              <span className="text-2xs font-bold text-slate-400 dark:text-slate-500">کپسول‌های اقدام و پایش عملیاتی</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {/* 1. چک‌های سررسید و برگشتی */}
@@ -1633,7 +1633,7 @@ export default function Dashboard() {
                   </span>
                 </h2>
                 {clinicalFollowUps.hiddenCount > 0 && (
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-2xs text-slate-400">
                     {toPersianDigits(clinicalFollowUps.hiddenCount)} مورد به تعویق افتاده
                   </span>
                 )}
@@ -1655,7 +1655,7 @@ export default function Dashboard() {
                       </div>
                       <button
                         onClick={() => handleSnooze(f.key, 3)}
-                        className="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-white dark:hover:bg-slate-700 transition-all press-scale"
+                        className="shrink-0 text-2xs px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-white dark:hover:bg-slate-700 transition-all press-scale"
                       >
                         پیگیری شد
                       </button>
@@ -1702,7 +1702,7 @@ export default function Dashboard() {
                         smartReminders.unresolved_appointment.length
                       )}</Badge>
                     </h2>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">ارسال پیامک و واتس‌اپ یادآوری نوبت و وضعیت (کلیک برای باز شدن)</p>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400">ارسال پیامک و واتس‌اپ یادآوری نوبت و وضعیت (کلیک برای باز شدن)</p>
                   </div>
                 </div>
                 <div className={`w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-transform duration-200 ${remindersExpanded ? 'rotate-180' : ''}`}>
@@ -1743,12 +1743,12 @@ export default function Dashboard() {
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">{r.title}</p>
                                     {r.patient.file_number && (
-                                      <span className="patient-file-badge text-[9px] font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
+                                      <span className="patient-file-badge text-4xs font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
                                         {toPersianDigits(r.patient.file_number)}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{r.detail}</p>
+                                  <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">{r.detail}</p>
                                 </div>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   {r.patient.phone && (
@@ -1757,7 +1757,7 @@ export default function Dashboard() {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       onClick={(e) => e.stopPropagation()}
-                                      className="px-2 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all-smooth press-scale flex items-center gap-1"
+                                      className="px-2 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-2xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all-smooth press-scale flex items-center gap-1"
                                       title="ارسال پیام واتس‌اپ"
                                     >
                                       <MessageSquare size={12} />
@@ -1768,12 +1768,12 @@ export default function Dashboard() {
                                     <button
                                       onClick={(e) => { e.stopPropagation(); handleSendReminderSms(r) }}
                                       disabled={sendingReminderId === key}
-                                      className="px-2.5 py-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 text-[11px] font-semibold hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-all-smooth press-scale disabled:opacity-50"
+                                      className="px-2.5 py-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 text-2xs font-semibold hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-all-smooth press-scale disabled:opacity-50"
                                     >
                                       {sendingReminderId === key ? '...' : 'ارسال پیامک'}
                                     </button>
                                   ) : (
-                                    <span className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[11px] font-semibold">
+                                    <span className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-2xs font-semibold">
                                       بستن وضعیت
                                     </span>
                                   )}
@@ -2175,7 +2175,7 @@ export default function Dashboard() {
                       <p className="text-sm font-extrabold text-sky-700 dark:text-sky-400">
                         {formatCurrency(p.amount)} ت
                       </p>
-                      <span className="text-[10px] text-slate-400">ثبت در صندوق</span>
+                      <span className="text-3xs text-slate-400">ثبت در صندوق</span>
                     </div>
                   </div>
                 )
@@ -2254,7 +2254,7 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.patient.first_name} {r.patient.last_name}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{r.extraInfo || r.detail}</p>
-                      {r.dueDate && <p className="text-[11px] text-orange-600 dark:text-orange-400 font-medium mt-0.5">سررسید: {toJalaliStringPretty(r.dueDate)}</p>}
+                      {r.dueDate && <p className="text-2xs text-orange-600 dark:text-orange-400 font-medium mt-0.5">سررسید: {toJalaliStringPretty(r.dueDate)}</p>}
                     </div>
                   </div>
                   <div className="text-left shrink-0">
@@ -2291,7 +2291,7 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.patient.first_name} {r.patient.last_name}</p>
                       <p className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">{r.detail}</p>
-                      {r.extraInfo && <p className="text-[11px] text-slate-400 mt-0.5">{r.extraInfo}</p>}
+                      {r.extraInfo && <p className="text-2xs text-slate-400 mt-0.5">{r.extraInfo}</p>}
                     </div>
                   </div>
                   <div className="text-left shrink-0">
@@ -2332,7 +2332,7 @@ export default function Dashboard() {
                   </div>
                   <div className="text-left shrink-0">
                     <p className="text-sm font-extrabold text-amber-700 dark:text-amber-400">{formatCurrency(r.priority)} ت</p>
-                    <span className="text-[10px] text-slate-400">مشاهده پرونده</span>
+                    <span className="text-3xs text-slate-400">مشاهده پرونده</span>
                   </div>
                 </div>
               ))}
@@ -2370,7 +2370,7 @@ export default function Dashboard() {
                         <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
                           {o.work_type || 'کار لابراتوار'}{o.tooth_number ? ` — دندان ${toothLabel(o.tooth_number)}` : ''}
                         </p>
-                        {shelf && <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">مکان قفسه: {shelf}</p>}
+                        {shelf && <p className="text-2xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">مکان قفسه: {shelf}</p>}
                       </div>
                     </div>
                     <div className="text-left shrink-0">
@@ -2414,7 +2414,7 @@ export default function Dashboard() {
                         <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
                           {o.work_type || 'کار لابراتوار'}{o.tooth_number ? ` — دندان ${toothLabel(o.tooth_number)}` : ''}
                         </p>
-                        {o.deadline && <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium mt-0.5">موعد تحویل: {toJalaliStringPretty(o.deadline)}</p>}
+                        {o.deadline && <p className="text-2xs text-rose-600 dark:text-rose-400 font-medium mt-0.5">موعد تحویل: {toJalaliStringPretty(o.deadline)}</p>}
                       </div>
                     </div>
                     <div className="text-left shrink-0">
@@ -2452,7 +2452,7 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.patient.first_name} {r.patient.last_name}</p>
                       <p className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">{r.detail}</p>
-                      {r.dueDate && <p className="text-[11px] text-violet-600 dark:text-violet-400 font-medium mt-0.5">سررسید: {toJalaliStringPretty(r.dueDate)}</p>}
+                      {r.dueDate && <p className="text-2xs text-violet-600 dark:text-violet-400 font-medium mt-0.5">سررسید: {toJalaliStringPretty(r.dueDate)}</p>}
                     </div>
                   </div>
                   <div className="text-left shrink-0">

@@ -606,7 +606,7 @@ export default function Radiology() {
                                 if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <span>{toPersianDigits(pat.file_number)}</span>
@@ -906,7 +906,7 @@ export default function Radiology() {
                 placeholder="مثال: 16 یا 14, 15, 16"
                 dir="ltr"
               />
-              <span className="text-[11px] text-slate-400 mt-1 block">
+              <span className="text-2xs text-slate-400 mt-1 block">
                 می‌توانید چند شماره دندان را با کاما جدا نمایید.
               </span>
             </div>

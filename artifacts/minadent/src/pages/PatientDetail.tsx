@@ -1654,7 +1654,7 @@ export default function PatientDetail() {
                       <span>#{toPersianDigits(patient.file_number)}</span>
                     </span>
                   ) : (
-                    <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+                    <span className="font-mono text-2xs font-medium px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
                       شناسه: {toPersianDigits(patient.id.slice(0, 6))}
                     </span>
                   )}
@@ -1672,13 +1672,13 @@ export default function PatientDetail() {
                   {age !== null && <span className="font-medium">{toPersianDigits(age)} ساله</span>}
                   {patient.gender && <span>{patient.gender === 'male' ? '• آقا' : '• خانم'}</span>}
                   {patient.blood_type && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100/80 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-3xs font-bold bg-rose-100/80 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                       {patient.blood_type}
                     </span>
                   )}
                   {patient.national_id && (
-                    <span className="font-mono text-[11px] text-slate-500" dir="ltr">
+                    <span className="font-mono text-2xs text-slate-500" dir="ltr">
                       کد ملی: {maskNationalId(patient.national_id)}
                     </span>
                   )}
@@ -1690,7 +1690,7 @@ export default function PatientDetail() {
                       <a
                         href={`tel:${patient.phone}`}
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 text-[11px] font-bold press-scale"
+                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 text-2xs font-bold press-scale"
                         title="تماس تلفنی مستقیم با بیمار"
                       >
                         <PhoneCall size={12} className="text-teal-600" />
@@ -1699,7 +1699,7 @@ export default function PatientDetail() {
                       <a
                         href={`sms:${patient.phone}`}
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-[11px] font-bold press-scale"
+                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-2xs font-bold press-scale"
                         title="ارسال پیامک به بیمار"
                       >
                         <MessageSquare size={12} className="text-sky-600" />
@@ -1710,7 +1710,7 @@ export default function PatientDetail() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-[11px] font-bold press-scale"
+                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-2xs font-bold press-scale"
                         title="گفتگو در واتساپ"
                       >
                         <MessageCircle size={12} className="text-emerald-600" />
@@ -1743,7 +1743,7 @@ export default function PatientDetail() {
                 <div className="raised-surface flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs">
                   <CreditCard size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                   <div>
-                    <span className="text-[10px] text-rose-500 block leading-none">بدهی بیمار</span>
+                    <span className="text-3xs text-rose-500 block leading-none">بدهی بیمار</span>
                     <span className="font-extrabold">{formatCurrency(patientBalance.balance)} ت</span>
                   </div>
                   <button
@@ -1752,7 +1752,7 @@ export default function PatientDetail() {
                       h.tap()
                       handleOpenPaymentModal()
                     }}
-                    className="raised-surface px-2.5 py-1 min-h-[44px] rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-[11px] press-scale"
+                    className="raised-surface px-2.5 py-1 min-h-[44px] rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-2xs press-scale"
                   >
                     تسویه
                   </button>
@@ -1775,7 +1775,7 @@ export default function PatientDetail() {
           )}
 
           {(hasAllergies || hasConditions || hasMedications || patient.anticoagulant_use || patient.bisphosphonate_use || patient.endocarditis_prophylaxis || (patient.bp_systolic != null && patient.bp_systolic >= 140) || (patient.diabetes_hba1c != null && patient.diabetes_hba1c >= 7) || (patient.pregnancy_trimester != null && patient.pregnancy_trimester > 0)) && (
-            <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-[11px]">
+            <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-2xs">
               {hasAllergies && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shrink-0 font-bold">
                   <AlertCircle size={12} className="text-rose-600" /> حساسیت: {patient.allergies}
@@ -1828,7 +1828,7 @@ export default function PatientDetail() {
                   سفارش فعال لابراتوار: {activeLabOrder.work_type || 'پروتز/روکش'}
                   {activeLabOrder.tooth_number ? ` (دندان ${toothLabel(activeLabOrder.tooth_number)})` : ''}
                 </span>
-                <span className="text-[11px] text-cyan-700 dark:text-cyan-300 hidden sm:inline">
+                <span className="text-2xs text-cyan-700 dark:text-cyan-300 hidden sm:inline">
                   وضعیت: {activeLabOrder.status === 'in_progress' ? 'در حال ساخت' : activeLabOrder.status === 'sent' ? 'ارسال‌شده به لابراتوار' : activeLabOrder.status}
                   {activeLabOrder.deadline ? ` — موعد: ${toJalaliStringPretty(activeLabOrder.deadline)}` : ''}
                 </span>
@@ -1839,7 +1839,7 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('labOrders')
                 }}
-                className="px-2.5 py-1 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-[10px] shrink-0 transition-colors press-scale"
+                className="px-2.5 py-1 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-3xs shrink-0 transition-colors press-scale"
               >
                 پیگیری کارتابل
               </button>
@@ -2140,7 +2140,7 @@ export default function PatientDetail() {
               value={patient.medical_history ? (
                 <span>{patient.medical_history}</span>
               ) : (
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">فاقد سوابق جراحی یا بستری قبلی</span>
+                <span className="text-2xs text-slate-400 dark:text-slate-500 font-normal">فاقد سوابق جراحی یا بستری قبلی</span>
               )}
             />
             <InfoRow
@@ -2148,7 +2148,7 @@ export default function PatientDetail() {
               value={patient.allergies ? (
                 <span className="text-rose-600 dark:text-rose-400 font-bold">{patient.allergies}</span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
+                <span className="inline-flex items-center gap-1 text-2xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
                   <CheckCircle2 size={12} className="text-emerald-600" /> فاقد حساسیت دارویی گزارش‌شده
                 </span>
               )}
@@ -2158,7 +2158,7 @@ export default function PatientDetail() {
               value={patient.medications ? (
                 <span className="text-sky-700 dark:text-sky-300 font-semibold">{patient.medications}</span>
               ) : (
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">عدم مصرف داروی مزمن</span>
+                <span className="text-2xs text-slate-400 dark:text-slate-500 font-normal">عدم مصرف داروی مزمن</span>
               )}
             />
             <InfoRow
@@ -2166,7 +2166,7 @@ export default function PatientDetail() {
               value={patient.medical_conditions ? (
                 <span className="text-amber-600 dark:text-amber-400 font-bold">{patient.medical_conditions}</span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
+                <span className="inline-flex items-center gap-1 text-2xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
                   <CheckCircle2 size={12} className="text-emerald-600" /> بدون بیماری سیستمیک ثبت‌شده
                 </span>
               )}
@@ -2230,11 +2230,11 @@ export default function PatientDetail() {
             <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800">
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/20 border border-emerald-200/60 dark:border-emerald-800/40 text-center">
-                  <p className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 mb-0.5">پرداختی کل بیمار</p>
+                  <p className="text-2xs font-semibold text-emerald-800 dark:text-emerald-300 mb-0.5">پرداختی کل بیمار</p>
                   <p className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400 font-mono">{formatCurrency(totalPaid)} ت</p>
                 </div>
                 <div className="p-3 rounded-2xl bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/20 border border-sky-200/60 dark:border-sky-800/40 text-center">
-                  <p className="text-[11px] font-semibold text-sky-800 dark:text-sky-300 mb-0.5">کل هزینه درمان‌ها</p>
+                  <p className="text-2xs font-semibold text-sky-800 dark:text-sky-300 mb-0.5">کل هزینه درمان‌ها</p>
                   <p className="text-sm sm:text-base font-black text-sky-700 dark:text-sky-400 font-mono">{formatCurrency(totalTreatmentCost)} ت</p>
                 </div>
               </div>
@@ -2318,7 +2318,7 @@ export default function PatientDetail() {
                               {relationshipLabel}
                             </Badge>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                          <div className="flex items-center gap-2 text-2xs text-slate-400 mt-0.5">
                             <span>پرونده: {m.file_number || '—'}</span>
                             {m.phone && <span>• {toPersianDigits(m.phone)}</span>}
                           </div>
@@ -2593,7 +2593,7 @@ export default function PatientDetail() {
                           date, the doctor and the surfaces were on the record
                           and never shown. A history that cannot say who did
                           it or when is a list, not a history. */}
-                      <p className="text-[11px] text-slate-500 mt-1">
+                      <p className="text-2xs text-slate-500 mt-1">
                         {toJalaliStringPretty(String(t.created_at).slice(0, 10))}
                         {t.doctor_id && ` · ${getDoctorName(t.doctor_id)}`}
                         {t.tooth_surface && ` · سطح ${formatSurfaces(t.tooth_surface)}`}
@@ -2715,7 +2715,7 @@ export default function PatientDetail() {
           <div className="flex items-center gap-3">
             <div className="text-right">
               <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-100">لابراتوار</h3>
-              <p className="text-[11px] text-slate-500 font-medium">پرونده #{patient?.id.slice(0, 4).toUpperCase()} - {patient?.first_name} {patient?.last_name}</p>
+              <p className="text-2xs text-slate-500 font-medium">پرونده #{patient?.id.slice(0, 4).toUpperCase()} - {patient?.first_name} {patient?.last_name}</p>
             </div>
             <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600">
               <FlaskConical size={20} />
@@ -2739,11 +2739,11 @@ export default function PatientDetail() {
         {labOrders.length > 0 && (
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center min-h-[80px]">
-              <span className="text-[11px] font-bold text-slate-500 mb-1">سفارش‌های باز</span>
+              <span className="text-2xs font-bold text-slate-500 mb-1">سفارش‌های باز</span>
               <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100">{toPersianDigits(openCount)}</span>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center min-h-[80px]">
-              <span className="text-[11px] font-bold text-slate-500 mb-1">تحویل‌شده</span>
+              <span className="text-2xs font-bold text-slate-500 mb-1">تحویل‌شده</span>
               <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100">{toPersianDigits(deliveredCount)}</span>
             </div>
           </div>
@@ -2774,11 +2774,11 @@ export default function PatientDetail() {
               return (
                 <div key={o.id} className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm flex items-start justify-between gap-3">
                   <div className="flex flex-col items-start gap-2 shrink-0">
-                    <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${badgeColor}`}>
+                    <span className={`px-2.5 py-1 rounded-lg text-2xs font-bold ${badgeColor}`}>
                       {badgeText}
                     </span>
                     {o.deadline && (
-                      <span className="text-[11px] text-slate-500 font-medium whitespace-nowrap">
+                      <span className="text-2xs text-slate-500 font-medium whitespace-nowrap">
                         تحویل: {toJalaliStringPretty(o.deadline)}
                       </span>
                     )}
@@ -2984,7 +2984,7 @@ export default function PatientDetail() {
                             فاز {toPersianDigits(ph.phase_number)}: {ph.title}
                           </span>
                           {ph.estimated_duration_days && (
-                            <span className="text-[10px] text-slate-400 block">
+                            <span className="text-3xs text-slate-400 block">
                               طول دوره: {toPersianDigits(ph.estimated_duration_days)} روز
                             </span>
                           )}
@@ -3012,11 +3012,11 @@ export default function PatientDetail() {
         {selectedPlanOption !== 'compare' && displayedPhases.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5">
             <Card className="p-3">
-              <p className="text-[11px] text-slate-400">هزینه‌ی تخمینی کل</p>
+              <p className="text-2xs text-slate-400">هزینه‌ی تخمینی کل</p>
               <p className="text-base font-extrabold text-primary-700">{formatCurrency(totalEstimated)} ت</p>
             </Card>
             <Card className="p-3">
-              <p className="text-[11px] text-slate-400">هزینه‌ی واقعی تا الان</p>
+              <p className="text-2xs text-slate-400">هزینه‌ی واقعی تا الان</p>
               <p className="text-base font-extrabold text-slate-700 dark:text-slate-200">{formatCurrency(totalActual)} ت</p>
             </Card>
           </div>
@@ -3080,11 +3080,11 @@ export default function PatientDetail() {
                         {p.description && (
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{p.description}</p>
                         )}
-                        {doc && <p className="text-[11px] text-slate-400 mt-1">دکتر {doc.name}</p>}
+                        {doc && <p className="text-2xs text-slate-400 mt-1">دکتر {doc.name}</p>}
                       </div>
                       <Badge color={meta.color}>{meta.label}</Badge>
                     </div>
-                    <div className="flex items-center gap-3 mt-2 flex-wrap text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-3 mt-2 flex-wrap text-2xs text-slate-500 dark:text-slate-400">
                       {p.estimated_cost != null && <span>هزینه تخمینی: {formatCurrency(p.estimated_cost)} ت</span>}
                       {p.estimated_duration_days != null && (
                         <span>مدت: {toPersianDigits(p.estimated_duration_days)} روز</span>
@@ -3135,11 +3135,11 @@ export default function PatientDetail() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{c.treatment_description}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{doc ? `دکتر ${doc.name || doc.specialty}` : 'بدون پزشک'} — {toJalaliStringPretty(c.created_at)}</p>
+                    <p className="text-2xs text-slate-400 mt-0.5">{doc ? `دکتر ${doc.name || doc.specialty}` : 'بدون پزشک'} — {toJalaliStringPretty(c.created_at)}</p>
                     {c.signature_data && (
                       <div className="mt-2 inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src={c.signature_data} alt="امضا" className="h-6 max-w-[80px] object-contain" />
-                        <span className="text-[10px] text-success-600 dark:text-success-400 font-bold">دارای امضای دیجیتال</span>
+                        <span className="text-3xs text-success-600 dark:text-success-400 font-bold">دارای امضای دیجیتال</span>
                       </div>
                     )}
                   </div>
@@ -3654,7 +3654,7 @@ export default function PatientDetail() {
                 {medList.length > 0 && (
                   <div className="flex items-center gap-1.5 flex-wrap mt-2">
                     {medList.map((m, i) => m && (
-                      <span key={i} className="px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">{m}</span>
+                      <span key={i} className="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">{m}</span>
                     ))}
                   </div>
                 )}
@@ -4066,7 +4066,7 @@ export default function PatientDetail() {
                   placeholder="مثال: 16 یا 14, 15, 16"
                   dir="ltr"
                 />
-                <span className="text-[11px] text-slate-400 mt-1 block">
+                <span className="text-2xs text-slate-400 mt-1 block">
                   می‌توانید چند شماره دندان را با کاما جدا نمایید.
                 </span>
               </div>
@@ -4157,7 +4157,7 @@ export default function PatientDetail() {
                         >
                           <img src={img.image_url!} alt="" className="w-full h-full object-cover" />
                           {img.tooth_number && (
-                            <span className="absolute bottom-0 right-0 left-0 bg-black/60 text-white text-[9px] text-center">
+                            <span className="absolute bottom-0 right-0 left-0 bg-black/60 text-white text-4xs text-center">
                               {toothLabel(img.tooth_number)}
                             </span>
                           )}
@@ -4183,7 +4183,7 @@ export default function PatientDetail() {
                         >
                           <img src={img.image_url!} alt="" className="w-full h-full object-cover" />
                           {img.tooth_number && (
-                            <span className="absolute bottom-0 right-0 left-0 bg-black/60 text-white text-[9px] text-center">
+                            <span className="absolute bottom-0 right-0 left-0 bg-black/60 text-white text-4xs text-center">
                               {toothLabel(img.tooth_number)}
                             </span>
                           )}
@@ -4392,7 +4392,7 @@ export default function PatientDetail() {
               }`}
             >
               <span>{cat.label}</span>
-              <span className="font-mono text-[11px] mr-1.5 opacity-80">({toPersianDigits(cat.count)})</span>
+              <span className="font-mono text-2xs mr-1.5 opacity-80">({toPersianDigits(cat.count)})</span>
             </button>
           ))}
         </div>
@@ -4448,7 +4448,7 @@ export default function PatientDetail() {
 
                     {/* Category Capsule on Image */}
                     <div className="absolute top-2 right-2">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold backdrop-blur-md shadow-xs ${meta.color}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-3xs font-bold backdrop-blur-md shadow-xs ${meta.color}`}>
                         <span>{meta.icon}</span>
                         <span>{meta.label}</span>
                       </span>
@@ -4457,7 +4457,7 @@ export default function PatientDetail() {
                     {/* Tooth Number Capsule if present */}
                     {img.tooth_number && (
                       <div className="absolute bottom-2 right-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-black/70 text-white font-mono text-[10px] font-bold">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-black/70 text-white font-mono text-3xs font-bold">
                           دندان {toothLabel(img.tooth_number)}
                         </span>
                       </div>
@@ -4466,7 +4466,7 @@ export default function PatientDetail() {
                     {/* Date on Image */}
                     {img.taken_at && (
                       <div className="absolute bottom-2 left-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-black/70 text-slate-200 font-mono text-[10px]">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-black/70 text-slate-200 font-mono text-3xs">
                           {toJalaliString(img.taken_at)}
                         </span>
                       </div>
@@ -4479,7 +4479,7 @@ export default function PatientDetail() {
                       {img.description || meta.label}
                     </h4>
                     {img.notes && (
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="text-2xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                         {img.notes}
                       </p>
                     )}
@@ -4487,7 +4487,7 @@ export default function PatientDetail() {
 
                   {/* Action Buttons Bar */}
                   <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-                    <span className="text-[10px] text-primary-600 dark:text-primary-400 font-bold group-hover:underline">
+                    <span className="text-3xs text-primary-600 dark:text-primary-400 font-bold group-hover:underline">
                       مشاهده و بزرگنمایی
                     </span>
 
@@ -4529,7 +4529,7 @@ export default function PatientDetail() {
                   <div key={e.id} className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
                     <div>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{e.chief_complaint || 'ویزیت عمومی'}</p>
-                      <p className="text-[11px] text-slate-400 font-mono mt-0.5">{toJalaliStringPretty(e.encounter_date)}</p>
+                      <p className="text-2xs text-slate-400 font-mono mt-0.5">{toJalaliStringPretty(e.encounter_date)}</p>
                     </div>
                     <Badge color={e.status === 'completed' ? 'success' : 'warning'}>
                       {e.status === 'completed' ? 'تکمیل شده' : e.status === 'in_progress' ? 'در حال انجام' : e.status}
@@ -4553,7 +4553,7 @@ export default function PatientDetail() {
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         {typeof p.medications === 'string' ? p.medications : p.notes || 'نسخه دارویی'}
                       </p>
-                      <p className="text-[11px] text-slate-400 font-mono mt-0.5">{toJalaliStringPretty(p.created_at)}</p>
+                      <p className="text-2xs text-slate-400 font-mono mt-0.5">{toJalaliStringPretty(p.created_at)}</p>
                     </div>
                     <Pill size={14} className="text-primary-500 shrink-0" />
                   </div>
@@ -4652,7 +4652,7 @@ export default function PatientDetail() {
                     />
                     مصرف بیس‌فسفونات‌ها
                   </label>
-                  <p className="text-[11px] text-slate-500">خطر استئونکروز فک (ONJ) در جراحی</p>
+                  <p className="text-2xs text-slate-500">خطر استئونکروز فک (ONJ) در جراحی</p>
                 </div>
 
                 <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
@@ -4665,7 +4665,7 @@ export default function PatientDetail() {
                     />
                     ریسک اندوکاردیت
                   </label>
-                  <p className="text-[11px] text-slate-500">نیاز به پروفیلاکسی آنتی‌بیوتیک</p>
+                  <p className="text-2xs text-slate-500">نیاز به پروفیلاکسی آنتی‌بیوتیک</p>
                 </div>
 
                 <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
@@ -4790,7 +4790,7 @@ export default function PatientDetail() {
           {label}
         </span>
         {isDash ? (
-          <span className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-slate-100/80 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500">
+          <span className="text-2xs font-medium px-2 py-0.5 rounded-lg bg-slate-100/80 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500">
             ثبت نشده
           </span>
         ) : (
@@ -4828,7 +4828,7 @@ export default function PatientDetail() {
               setMainTab(t.id)
               setSubView(null)
             }}
-            className={`patient-tile min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-[11px] sm:text-sm font-bold min-h-[76px] ${patientConcepts[t.concept].color} ${mainTab === t.id ? 'ring-2 ring-current ring-offset-2' : 'opacity-85'}`}
+            className={`patient-tile min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-2xs sm:text-sm font-bold min-h-[76px] ${patientConcepts[t.concept].color} ${mainTab === t.id ? 'ring-2 ring-current ring-offset-2' : 'opacity-85'}`}
             aria-label={t.label}
           >
             <span className="concept-icon icon-blink w-10 h-10 rounded-xl flex items-center justify-center"><Icon size={20} /></span>
@@ -4928,7 +4928,7 @@ export default function PatientDetail() {
                <span className="font-black text-base text-slate-900 dark:text-slate-100 block truncate">
                  {tabs.find(t => t.key === subView)?.label || 'بازگشت'}
                </span>
-               <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">
+               <span className="text-2xs font-bold text-slate-400 dark:text-slate-500">
                  {patient?.first_name} {patient?.last_name}
                </span>
              </div>
@@ -5131,7 +5131,7 @@ export default function PatientDetail() {
                   </div>
                 )}
                 {prereqAlert.evalResult.recommendation && (
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-2 italic">
+                  <p className="text-2xs text-amber-700 dark:text-amber-400 mt-2 italic">
                     توصیه بالینی: {prereqAlert.evalResult.recommendation}
                   </p>
                 )}
@@ -5426,7 +5426,7 @@ export default function PatientDetail() {
                       <span>{toJalaliStringPretty(row.due_date)}</span>
                     </div>
                     <p className="font-extrabold text-primary-600 dark:text-primary-400 mt-1">
-                      {formatCurrency(row.amount)} <span className="text-[10px] font-normal">ت</span>
+                      {formatCurrency(row.amount)} <span className="text-3xs font-normal">ت</span>
                     </p>
                   </div>
                 ))}
@@ -5516,7 +5516,7 @@ export default function PatientDetail() {
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                   این بیمار سرپرست خانواده است (Head of Household)
                 </span>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-2xs text-slate-400 mt-0.5">
                   سایر اعضای خانواده می‌توانند به عنوان وابسته به این پرونده متصل شوند.
                 </p>
               </div>
@@ -5583,7 +5583,7 @@ export default function PatientDetail() {
               <FileText size={20} />
             </div>
             <div>
-              <span className="text-[11px] font-bold text-teal-800 dark:text-teal-300">شماره پرونده بالینی بیمار:</span>
+              <span className="text-2xs font-bold text-teal-800 dark:text-teal-300">شماره پرونده بالینی بیمار:</span>
               <p className="text-base font-extrabold text-teal-900 dark:text-teal-100 font-mono">
                 {patient?.file_number || 'بدون شماره پرونده'}
               </p>
@@ -5662,7 +5662,7 @@ export default function PatientDetail() {
                   />
                   مصرف بیس‌فسفونات‌ها
                 </label>
-                <p className="text-[11px] text-slate-500 leading-relaxed">ریسک استئونکروز فک (ONJ) در کشیدن و ایمپلنت</p>
+                <p className="text-2xs text-slate-500 leading-relaxed">ریسک استئونکروز فک (ONJ) در کشیدن و ایمپلنت</p>
               </div>
 
               <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
@@ -5675,7 +5675,7 @@ export default function PatientDetail() {
                   />
                   ریسک اندوکاردیت عفونی
                 </label>
-                <p className="text-[11px] text-slate-500 leading-relaxed">ضرورت مصرف آنتی‌بیوتیک پروفیلاکسی ۱ ساعت پیش از کار</p>
+                <p className="text-2xs text-slate-500 leading-relaxed">ضرورت مصرف آنتی‌بیوتیک پروفیلاکسی ۱ ساعت پیش از کار</p>
               </div>
 
               <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
@@ -5705,7 +5705,7 @@ export default function PatientDetail() {
                   placeholder="مثال: ۶.۸"
                   dir="ltr"
                 />
-                <p className="text-[11px] text-slate-500">کنترل التیام زخم و استئواینتگریشن ایمپلنت</p>
+                <p className="text-2xs text-slate-500">کنترل التیام زخم و استئواینتگریشن ایمپلنت</p>
               </div>
 
               <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">

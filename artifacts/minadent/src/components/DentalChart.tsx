@@ -188,7 +188,7 @@ function ToothDetailPanel({
                 first digit 1/2 = upper right/left, 3/4 = lower left/
                 right; primary (baby) teeth 5/6/7/8 map the same way. */}
             <div className="w-12 h-12 rounded-xl bg-primary-50 flex flex-col items-center justify-center px-1 text-center">
-              <span className="text-[9px] font-bold text-primary-600 leading-tight">
+              <span className="text-4xs font-bold text-primary-600 leading-tight">
                 {(() => {
                   const q = Math.floor(tooth.number / 10)
                   const norm = q >= 5 ? q - 4 : q
@@ -271,7 +271,7 @@ function ToothDetailPanel({
                       h.tap()
                       setSurfaceConditions([])
                     }}
-                    className="text-[11px] text-primary-600 hover:text-primary-700 font-bold"
+                    className="text-2xs text-primary-600 hover:text-primary-700 font-bold"
                   >
                     پاکسازی همه سطوح
                   </button>
@@ -280,7 +280,7 @@ function ToothDetailPanel({
 
               {/* Fast Clinical Presets (O, MO, DO, MOD, B, L) */}
               <div className="p-2.5 rounded-2xl bg-gradient-to-r from-teal-50/70 via-white to-teal-50/70 dark:from-slate-800/80 dark:via-slate-850 dark:to-slate-800/80 border border-teal-200/70 dark:border-teal-800/50 space-y-2">
-                <span className="text-[11px] font-bold text-teal-800 dark:text-teal-300 block">
+                <span className="text-2xs font-bold text-teal-800 dark:text-teal-300 block">
                   الگوهای سریع بالینی (تک‌کلیک):
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -312,7 +312,7 @@ function ToothDetailPanel({
                 {/* Quick 1-click batch actions on active surface set */}
                 {surfaceConditions.length > 0 && (
                   <div className="flex items-center gap-2 pt-1 border-t border-teal-100 dark:border-teal-800/40">
-                    <span className="text-[10px] text-slate-500">اعمال بر سطوح فعال:</span>
+                    <span className="text-3xs text-slate-500">اعمال بر سطوح فعال:</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -320,7 +320,7 @@ function ToothDetailPanel({
                         chimes.playPop()
                         setSurfaceConditions((prev) => prev.map((s) => ({ ...s, condition: 'caries' })))
                       }}
-                      className="text-[10px] px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 font-bold border border-rose-200"
+                      className="text-3xs px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 font-bold border border-rose-200"
                     >
                       پوسیدگی
                     </button>
@@ -331,7 +331,7 @@ function ToothDetailPanel({
                         chimes.playSuccess()
                         setSurfaceConditions((prev) => prev.map((s) => ({ ...s, condition: 'restored' })))
                       }}
-                      className="text-[10px] px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-bold border border-blue-200"
+                      className="text-3xs px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-bold border border-blue-200"
                     >
                       ترمیم کامپوزیت
                     </button>
@@ -358,7 +358,7 @@ function ToothDetailPanel({
                       }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${meta.dot}`} />
-                      <span className="text-[10px] font-bold text-slate-600 leading-tight text-center">
+                      <span className="text-3xs font-bold text-slate-600 leading-tight text-center">
                         {surfaceLabels[surface]}
                       </span>
                     </button>
@@ -368,7 +368,7 @@ function ToothDetailPanel({
 
               {activeSurface && (
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 animate-scale-in">
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 mb-2">
                     وضعیت سطح «{surfaceLabels[activeSurface]}»:
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -458,7 +458,7 @@ function ToothDetailPanel({
               here isn't asked for a second time. */}
           {(onAddTreatment || onAddLabOrder || onAddImplantCase || onViewRadiology) && (
             <div className="space-y-2">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-2xs text-slate-500 dark:text-slate-400">
                 برای دندان {toothLabel(tooth.number)}:
               </p>
               {onAddTreatment && (
@@ -878,7 +878,7 @@ export default function DentalChart({
           >
             {/* For lower jaw, Palmer number sits above the tooth toward occlusal line */}
             {jaw === 'lower' && (
-              <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 select-none mb-0.5 leading-none">
+              <span className="text-2xs font-extrabold text-slate-600 dark:text-slate-300 select-none mb-0.5 leading-none">
                 {displayLabel}
               </span>
             )}
@@ -891,7 +891,7 @@ export default function DentalChart({
             />
             {/* For upper jaw, Palmer number sits below the tooth toward occlusal line */}
             {jaw === 'upper' && (
-              <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 select-none mt-0.5 leading-none">
+              <span className="text-2xs font-extrabold text-slate-600 dark:text-slate-300 select-none mt-0.5 leading-none">
                 {displayLabel}
               </span>
             )}
@@ -1059,22 +1059,22 @@ export default function DentalChart({
             </div>
             <button
               onClick={stopListening}
-              className="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[11px] font-bold hover:bg-rose-200"
+              className="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-2xs font-bold hover:bg-rose-200"
             >
               قطع میکروفون
             </button>
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-700 dark:text-slate-200">الگوهای قابل تشخیص:</span>
-            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-[11px]">«دندان ۱۶ پوسیدگی دیستال»</code>
-            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-[11px]">«دندان ۴۶ عصب‌کشی»</code>
-            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-[11px]">«دندان ۳۸ کشیده شده»</code>
-            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-[11px]">«دندان ۲۱ سالم»</code>
+            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۱۶ پوسیدگی دیستال»</code>
+            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۴۶ عصب‌کشی»</code>
+            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۳۸ کشیده شده»</code>
+            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۲۱ سالم»</code>
           </div>
           {(voiceTranscript || lastVoiceAction) && (
             <div className="pt-1 flex items-center gap-2 text-xs">
               <span className="text-slate-500">آخرین دریافت:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border">
+              <span className="font-bold text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-800/80 px-2 py-0.5 rounded-lg border">
                 {voiceTranscript || '...'}
               </span>
               {lastVoiceAction && (
@@ -1137,7 +1137,7 @@ export default function DentalChart({
         {/* Upper Jaw */}
         {(jawView === 'all' || jawView === 'upper') && (
           <div className={jawView === 'all' ? 'mb-6' : ''}>
-            <div dir="ltr" className="flex items-center justify-between px-2 text-[10px] text-slate-400 dark:text-slate-500 mb-2 font-medium">
+            <div dir="ltr" className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium">
               <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (UR)</span>
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">فک بالا (ماکسیلاری)</span>
               <span className="font-bold text-slate-600 dark:text-slate-400">چپ بیمار (UL)</span>
@@ -1159,7 +1159,7 @@ export default function DentalChart({
         {/* Lower Jaw */}
         {(jawView === 'all' || jawView === 'lower') && (
           <div>
-            <div dir="ltr" className="flex items-center justify-between px-2 text-[10px] text-slate-400 dark:text-slate-500 mb-2 font-medium">
+            <div dir="ltr" className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium">
               <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (LR)</span>
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">فک پایین (ماندیبول)</span>
               <span className="font-semibold text-slate-600 dark:text-slate-400">چپ بیمار (LL)</span>

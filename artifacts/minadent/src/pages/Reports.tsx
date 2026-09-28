@@ -865,7 +865,7 @@ export default function Reports() {
           <div className="grid grid-cols-2 gap-2.5">
             {(['0-30', '31-60', '61-90', '90+'] as const).map((bucket) => (
               <Card key={bucket} className={`p-3.5 ${bucket === '90+' ? 'border-2 border-error-200' : ''}`}>
-                <p className="text-[11px] text-slate-400">{bucket === '0-30' ? '۰ تا ۳۰ روز' : bucket === '31-60' ? '۳۱ تا ۶۰ روز' : bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز'}</p>
+                <p className="text-2xs text-slate-400">{bucket === '0-30' ? '۰ تا ۳۰ روز' : bucket === '31-60' ? '۳۱ تا ۶۰ روز' : bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز'}</p>
                 <p className={`text-base font-extrabold ${bucket === '90+' ? 'text-error-600' : 'text-slate-700'}`}>{formatCurrency(agingData.totals[bucket])} ت</p>
               </Card>
             ))}
@@ -889,7 +889,7 @@ export default function Reports() {
                   <div className="relative z-10 flex items-center justify-between gap-2 cursor-pointer" onClick={() => navigate(`/patients/${r.patientId}`)}>
                   <div>
                     <p className="text-sm font-bold text-slate-800">{r.name}</p>
-                    <p className="text-[11px] text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>
+                    <p className="text-2xs text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>
                   </div>
                   <div className="text-left flex flex-col items-end gap-1">
                     <PatientDebtBar patientId={r.patientId} balance={{ balance: r.balance, paid: 0, totalCost: 0 }} variant="compact" />

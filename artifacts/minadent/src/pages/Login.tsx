@@ -137,7 +137,7 @@ export default function Login() {
                         h.tap()
                         setEmail('mostafa.hasanvand@gmail.com')
                       }}
-                      className="text-[11px] text-violet-600 dark:text-violet-400 hover:underline font-mono"
+                      className="text-2xs text-violet-600 dark:text-violet-400 hover:underline font-mono"
                     >
                       mostafa.hasanvand@gmail.com ⚡
                     </button>
@@ -200,7 +200,7 @@ export default function Login() {
                   type="button"
                   onClick={handleForgotPassword}
                   disabled={resetLoading}
-                  className="text-[11px] text-violet-600 dark:text-violet-400 hover:underline"
+                  className="text-2xs text-violet-600 dark:text-violet-400 hover:underline"
                 >
                   {resetLoading ? 'در حال ارسال...' : 'فراموشی رمز عبور؟'}
                 </button>
@@ -217,7 +217,7 @@ export default function Login() {
                   re-enters that cached role locally; there is nothing more
                   to offer without a network to authenticate over. */}
               {isOffline && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium text-center pt-3 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-2xs text-slate-500 dark:text-slate-400 font-medium text-center pt-3 border-t border-slate-100 dark:border-slate-800">
                   🌐 اتصال آنلاین نیست — اگر قبلاً با همین حساب وارد شده‌اید، دوباره با ایمیل و رمز عبور خود وارد شوید
                 </p>
               )}

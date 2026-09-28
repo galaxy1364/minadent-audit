@@ -984,7 +984,7 @@ export default function Laboratory() {
                       if (order.patient_id) appointmentNav(`/patients/${order.patient_id}`)
                     }}
                     title="شماره پرونده بیمار"
-                    className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                     dir="ltr"
                   >
                     <span>{toPersianDigits(patientMap.get(order.patient_id)!.file_number!)}</span>
@@ -1062,7 +1062,7 @@ export default function Laboratory() {
                 <span>{courierMeta.label}</span>
               </span>
               {order.tracking_code && (
-                <span className="text-[11px] font-mono text-slate-400" dir="ltr">
+                <span className="text-2xs font-mono text-slate-400" dir="ltr">
                   #{toPersianDigits(order.tracking_code)}
                 </span>
               )}
@@ -1099,7 +1099,7 @@ export default function Laboratory() {
               })}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-500">
+              <span className="text-2xs text-slate-500">
                 {(() => {
                   const done = clinicMilestones(order).filter((m) => m.done)
                   return done.length ? done[done.length - 1].label : 'هنوز ارسال نشده'
@@ -1182,7 +1182,7 @@ export default function Laboratory() {
         {/* Real sent/received dates — the actual pipeline history, not
             just the deadline target. */}
         {(order.sent_at || order.received_at) && (
-          <div className="flex items-center gap-3 text-[11px] text-slate-400 mb-2">
+          <div className="flex items-center gap-3 text-2xs text-slate-400 mb-2">
             {order.sent_at && <span>ارسال: {toJalaliStringPretty(order.sent_at.slice(0, 10))}</span>}
             {order.received_at && <span className="text-success-600 font-medium">دریافت: {toJalaliStringPretty(order.received_at.slice(0, 10))}</span>}
           </div>
@@ -1418,11 +1418,11 @@ export default function Laboratory() {
                 <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
                   <div className="flex-1 p-2 rounded-lg bg-slate-50 text-center">
                     <p className="text-lg font-bold text-slate-700">{toPersianDigits(labOrdersCount)}</p>
-                    <p className="text-[10px] text-slate-400">کل سفارش‌ها</p>
+                    <p className="text-3xs text-slate-400">کل سفارش‌ها</p>
                   </div>
                   <div className="flex-1 p-2 rounded-lg bg-warning-50 text-center">
                     <p className="text-lg font-bold text-warning-700">{toPersianDigits(activeOrders)}</p>
-                    <p className="text-[10px] text-slate-400">در حال انجام</p>
+                    <p className="text-3xs text-slate-400">در حال انجام</p>
                   </div>
                 </div>
 
@@ -1636,7 +1636,7 @@ export default function Laboratory() {
                   </label>
                 </div>
                 {!editingOrder && typicalTurnaroundDays[orderForm.work_type] && (
-                  <p className="text-[11px] text-slate-400 -mt-2">
+                  <p className="text-2xs text-slate-400 -mt-2">
                     پیشنهاد خودکار بر اساس زمان معمول «{workTypes.find((w) => w.value === orderForm.work_type)?.label}» — قابل تغییر است
                   </p>
                 )}
@@ -1706,11 +1706,11 @@ export default function Laboratory() {
               <>
                 <div className="grid grid-cols-2 gap-2 mb-1">
                   <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-3">
-                    <p className="text-[11px] text-slate-400 mb-0.5">بیمار</p>
+                    <p className="text-2xs text-slate-400 mb-0.5">بیمار</p>
                     <p className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{selectedPatient ? `${selectedPatient.first_name} ${selectedPatient.last_name}` : '-'}</p>
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-3">
-                    <p className="text-[11px] text-slate-400 mb-0.5">لابراتوار</p>
+                    <p className="text-2xs text-slate-400 mb-0.5">لابراتوار</p>
                     <p className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{selectedLab?.name || '-'}</p>
                   </div>
                 </div>

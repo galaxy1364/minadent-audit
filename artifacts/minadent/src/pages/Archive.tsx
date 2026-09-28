@@ -380,7 +380,7 @@ export default function Archive() {
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={`${p.first_name} ${p.last_name}`} query={search} />
                   </p>
-                  <p className="text-[11px] text-slate-400">{p.file_number || 'بدون پرونده'} — غیرفعال از {toJalaliStringPretty(p.updated_at)}</p>
+                  <p className="text-2xs text-slate-400">{p.file_number || 'بدون پرونده'} — غیرفعال از {toJalaliStringPretty(p.updated_at)}</p>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestorePatient(p)}>
                   <RotateCcw size={14} className="inline ml-1" /> بازگردانی
@@ -406,7 +406,7 @@ export default function Archive() {
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={s.full_name} query={search} />
                   </p>
-                  <p className="text-[11px] text-slate-400">غیرفعال از {toJalaliStringPretty(s.updated_at)}</p>
+                  <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(s.updated_at)}</p>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestoreStaff(s)}>
                   <RotateCcw size={14} className="inline ml-1" /> بازگردانی
@@ -431,7 +431,7 @@ export default function Archive() {
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={c.name} query={search} />
                   </p>
-                  <p className="text-[11px] text-slate-400">غیرفعال از {toJalaliStringPretty(c.updated_at)}</p>
+                  <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(c.updated_at)}</p>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestoreCompany(c)}>
                   <RotateCcw size={14} className="inline ml-1" /> بازگردانی
@@ -456,7 +456,7 @@ export default function Archive() {
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'} query={search} />
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-2xs text-slate-400">
                     {c.brand || 'بدون برند'} — دندان {toothLabel(c.tooth_number) || '-'} — {formatCurrency(c.total_cost || 0)} ت — آرشیو از {toJalaliStringPretty(c.updated_at)}
                   </p>
                 </div>
@@ -483,7 +483,7 @@ export default function Archive() {
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={l.name} query={search} />
                   </p>
-                  <p className="text-[11px] text-slate-400">غیرفعال از {toJalaliStringPretty(l.updated_at)}</p>
+                  <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(l.updated_at)}</p>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestoreLab(l)}>
                   <RotateCcw size={14} className="inline ml-1" /> بازگردانی

@@ -523,7 +523,7 @@ export default function WaitingList() {
                                     if (e.patient_id) navigate(`/patients/${e.patient_id}`)
                                   }}
                                   title="شماره پرونده بیمار"
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                                   dir="ltr"
                                 >
                                   <span>{toPersianDigits(e.patient.file_number)}</span>
@@ -563,7 +563,7 @@ export default function WaitingList() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(ev) => { ev.stopPropagation(); h.tap(); chimes.playPop() }}
-                            className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors press-scale"
+                            className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 px-2 py-0.5 rounded-lg text-2xs font-medium transition-colors press-scale"
                             title="ارسال پیام سریع در پیام‌رسان / واتساپ"
                           >
                             <MessageSquare size={12} />

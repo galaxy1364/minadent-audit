@@ -588,7 +588,7 @@ export default function Staff() {
 
         {showSharePanel && (
           <div className="flex items-center gap-2 mb-3">
-            <label className="text-[11px] font-medium text-slate-500 shrink-0">بازه:</label>
+            <label className="text-2xs font-medium text-slate-500 shrink-0">بازه:</label>
             <PersianDateInput value={sharePeriodStart} onChange={setSharePeriodStart} className="flex-1" />
             <span className="text-slate-400 text-xs">تا</span>
             <PersianDateInput value={sharePeriodEnd} onChange={setSharePeriodEnd} className="flex-1" />
@@ -805,7 +805,7 @@ export default function Staff() {
                             </td>
                             <td className="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-slate-400">
                               <span className="font-bold text-slate-700 dark:text-slate-300">{log.actor_name}</span>
-                              {log.actor_role && <span className="text-[10px] text-slate-400 mr-1">({log.actor_role})</span>}
+                              {log.actor_role && <span className="text-3xs text-slate-400 mr-1">({log.actor_role})</span>}
                             </td>
                           </tr>
                         )

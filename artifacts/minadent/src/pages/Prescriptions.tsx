@@ -560,7 +560,7 @@ export default function Prescriptions() {
                                 if (p.patient_id) navigate(`/patients/${p.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <span>{toPersianDigits(pat.file_number)}</span>
@@ -668,12 +668,12 @@ export default function Prescriptions() {
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-slate-700 dark:text-slate-300">وضعیت پرونده بیمار:</span>
                     {selectedPatient.allergies && (
-                      <span className="px-2 py-0.5 rounded-md bg-error-50 dark:bg-error-900/30 text-error-700 dark:text-error-400 font-medium">
+                      <span className="px-2 py-0.5 rounded-lg bg-error-50 dark:bg-error-900/30 text-error-700 dark:text-error-400 font-medium">
                         حساسیت: {selectedPatient.allergies}
                       </span>
                     )}
                     {selectedPatient.medical_conditions && (
-                      <span className="px-2 py-0.5 rounded-md bg-warning-50 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400 font-medium">
+                      <span className="px-2 py-0.5 rounded-lg bg-warning-50 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400 font-medium">
                         بیماری: {selectedPatient.medical_conditions}
                       </span>
                     )}
@@ -700,10 +700,10 @@ export default function Prescriptions() {
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold leading-snug">{alert.title}</p>
-                            <p className="text-[11px] opacity-90 mt-0.5">{alert.description}</p>
+                            <p className="text-2xs opacity-90 mt-0.5">{alert.description}</p>
                             {alert.alternativeSuggestion && (
                               <div className="mt-2 pt-2 border-t border-error-200/50 dark:border-error-800/50 flex items-center justify-between gap-2 flex-wrap">
-                                <span className="text-[11px] font-medium">پیشنهاد جایگزین امن: {alert.alternativeSuggestion}</span>
+                                <span className="text-2xs font-medium">پیشنهاد جایگزین امن: {alert.alternativeSuggestion}</span>
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -713,7 +713,7 @@ export default function Prescriptions() {
                                     }))
                                     showToast('info', 'داروی جایگزین اضافه شد')
                                   }}
-                                  className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200 dark:border-slate-700"
+                                  className="px-2 py-0.5 rounded-lg text-3xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200 dark:border-slate-700"
                                 >
                                   + افزودن جایگزین
                                 </button>
@@ -740,7 +740,7 @@ export default function Prescriptions() {
                         className={`p-2.5 rounded-xl border text-right transition-all hover:scale-[1.01] active:scale-[0.99] ${p.badgeColor}`}
                       >
                         <p className="text-xs font-bold mb-0.5">{p.title}</p>
-                        <p className="text-[10px] opacity-80 line-clamp-1">{p.description}</p>
+                        <p className="text-3xs opacity-80 line-clamp-1">{p.description}</p>
                       </button>
                     ))}
                   </div>
@@ -768,7 +768,7 @@ export default function Prescriptions() {
                       </p>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">دارو</label>
+                          <label className="block text-2xs text-slate-600 dark:text-slate-400 mb-1">دارو</label>
                           <select
                             value={pediaDrug}
                             onChange={(e) => setPediaDrug(e.target.value as any)}
@@ -780,7 +780,7 @@ export default function Prescriptions() {
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">وزن کودک (کیلوگرم)</label>
+                          <label className="block text-2xs text-slate-600 dark:text-slate-400 mb-1">وزن کودک (کیلوگرم)</label>
                           <input
                             type="number"
                             min="3"
@@ -798,9 +798,9 @@ export default function Prescriptions() {
                         const lineToInsert = `${drugLabel} | ${calc.recommendedSingleDoseMg}mg | ${calc.dailyFrequency} ${calc.suspensionNote ? `(${calc.suspensionNote})` : ''}`
                         return (
                           <div className="pt-2 border-t border-primary-200/60 dark:border-primary-800/60 flex items-center justify-between flex-wrap gap-2">
-                            <div className="text-[11px] text-slate-700 dark:text-slate-300">
+                            <div className="text-2xs text-slate-700 dark:text-slate-300">
                               <span className="font-bold text-primary-700 dark:text-primary-400">{calc.recommendedSingleDoseMg} میلی‌گرم هر نوبت</span>
-                              <p className="text-[10px] text-slate-500">{calc.suspensionNote || calc.dailyFrequency}</p>
+                              <p className="text-3xs text-slate-500">{calc.suspensionNote || calc.dailyFrequency}</p>
                             </div>
                             <button
                               type="button"
@@ -867,7 +867,7 @@ export default function Prescriptions() {
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
                       مشخصات نسخه الکترونیک (سامانه سپاس / تأمین / سلامت)
                     </span>
-                    <span className="text-[11px] text-slate-400">اختیاری</span>
+                    <span className="text-2xs text-slate-400">اختیاری</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

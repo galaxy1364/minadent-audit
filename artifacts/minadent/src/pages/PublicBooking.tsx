@@ -121,7 +121,7 @@ export default function PublicBooking() {
           {/* کارت کد رهگیری */}
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between">
             <div className="text-right">
-              <span className="text-[11px] text-slate-400 block">کد رهگیری نوبت:</span>
+              <span className="text-2xs text-slate-400 block">کد رهگیری نوبت:</span>
               <span className="font-mono font-black text-slate-800 text-base tracking-wider">{trackingCode}</span>
             </div>
             <button
@@ -148,11 +148,11 @@ export default function PublicBooking() {
                 {CLINIC_PHONE_DISPLAY}
               </a>
             </div>
-            <div className="flex items-center gap-1.5 text-slate-600 text-[11px]">
+            <div className="flex items-center gap-1.5 text-slate-600 text-2xs">
               <Clock size={14} className="text-slate-400" />
               <span>شنبه تا چهارشنبه ۹:۰۰ الی ۲۰:۰۰ | پنجشنبه‌ها ۹:۰۰ الی ۱۴:۰۰</span>
             </div>
-            <div className="flex items-start gap-1.5 text-slate-600 text-[11px] pt-1 border-t border-primary-100/60">
+            <div className="flex items-start gap-1.5 text-slate-600 text-2xs pt-1 border-t border-primary-100/60">
               <MapPin size={14} className="text-slate-400 shrink-0 mt-0.5" />
               <span>{CLINIC_ADDRESS}</span>
             </div>
@@ -258,7 +258,7 @@ export default function PublicBooking() {
           >
             {submitting ? 'در حال ارسال...' : 'ثبت درخواست نوبت'}
           </button>
-          <p className="text-[11px] text-slate-400 text-center">این یک درخواست است، نوبت شما پس از تماس همکاران ما نهایی می‌شود.</p>
+          <p className="text-2xs text-slate-400 text-center">این یک درخواست است، نوبت شما پس از تماس همکاران ما نهایی می‌شود.</p>
         </div>
 
         {/* اطلاعات تماس پذیرش در پایین صفحه */}
@@ -269,7 +269,7 @@ export default function PublicBooking() {
               تماس با پذیرش کلینیک ({CLINIC_PHONE_DISPLAY})
             </a>
           </p>
-          <p className="text-[11px] text-slate-400">ساعات پاسخگویی: شنبه تا چهارشنبه ۹ الی ۲۰ — پنجشنبه ۹ الی ۱۴</p>
+          <p className="text-2xs text-slate-400">ساعات پاسخگویی: شنبه تا چهارشنبه ۹ الی ۲۰ — پنجشنبه ۹ الی ۱۴</p>
         </div>
       </div>
     </div>

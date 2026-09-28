@@ -183,7 +183,7 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
           <button
             type="button"
             onClick={handleClear}
-            className="flex items-center gap-1 text-[11px] text-error-500 hover:text-error-600 font-medium transition-colors press-scale"
+            className="flex items-center gap-1 text-2xs text-error-500 hover:text-error-600 font-medium transition-colors press-scale"
           >
             <RotateCcw size={12} />
             پاک کردن امضا
@@ -202,12 +202,12 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
         {!hasSignature && (
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-slate-400 text-xs">
             <span className="font-medium">با قلم یا انگشت در این کادر امضا کنید</span>
-            <span className="text-[10px] mt-0.5 opacity-70">امضای دیجیتال جهت ثبت قانونی در پرونده</span>
+            <span className="text-3xs mt-0.5 opacity-70">امضای دیجیتال جهت ثبت قانونی در پرونده</span>
           </div>
         )}
       </div>
       {hasSignature && (
-        <p className="text-[11px] text-success-600 dark:text-success-400 flex items-center gap-1 font-medium">
+        <p className="text-2xs text-success-600 dark:text-success-400 flex items-center gap-1 font-medium">
           <Check size={14} /> امضا ثبت شد
         </p>
       )}

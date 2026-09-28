@@ -200,7 +200,7 @@ export function MultiChairGrid({
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                   {col.title}
                 </p>
-                <p className="text-[10px] text-slate-400 truncate">{col.subtitle}</p>
+                <p className="text-3xs text-slate-400 truncate">{col.subtitle}</p>
               </div>
             ))}
           </div>
@@ -215,7 +215,7 @@ export function MultiChairGrid({
                   className="grid grid-cols-[70px_repeat(auto-fit,minmax(180px,1fr))] min-h-[58px]"
                 >
                   {/* Time Label */}
-                  <div className="text-[11px] font-mono text-slate-400 text-center pt-2 select-none border-l border-slate-100 dark:border-slate-800">
+                  <div className="text-2xs font-mono text-slate-400 text-center pt-2 select-none border-l border-slate-100 dark:border-slate-800">
                     {toPersianDigits(hour)}
                   </div>
 
@@ -274,16 +274,16 @@ export function MultiChairGrid({
                                         {patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'}
                                       </button>
                                       {patient?.file_number && (
-                                        <span className="patient-file-badge text-[9px] font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
+                                        <span className="patient-file-badge text-4xs font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
                                           {toPersianDigits(patient.file_number)}
                                         </span>
                                       )}
                                     </div>
-                                    <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                                    <span className="text-3xs font-mono text-slate-500 shrink-0">
                                       {toPersianDigits(appt.start_time)}
                                     </span>
                                   </div>
-                                  <div className="flex items-center justify-between text-[10px] text-slate-500 mt-1 flex-wrap gap-1">
+                                  <div className="flex items-center justify-between text-3xs text-slate-500 mt-1 flex-wrap gap-1">
                                     <span className="truncate max-w-[90px]">
                                       {doc ? `دکتر ${doc.name || doc.specialty}` : 'بدون پزشک'}
                                     </span>
@@ -292,7 +292,7 @@ export function MultiChairGrid({
                                         <>
                                           {appt.check_in_time && (
                                             <span
-                                              className={`px-1.5 py-0.5 rounded text-[8px] font-bold border ${getTriageWaitingStatus(computeWaitingTimeMinutes(appt.check_in_time)).badgeClass}`}
+                                              className={`px-1.5 py-0.5 rounded text-4xs font-bold border ${getTriageWaitingStatus(computeWaitingTimeMinutes(appt.check_in_time)).badgeClass}`}
                                               title={`زمان انتظار: ${formatWaitingTime(computeWaitingTimeMinutes(appt.check_in_time))}`}
                                             >
                                               ⏳ {toPersianDigits(computeWaitingTimeMinutes(appt.check_in_time))}د
@@ -330,7 +330,7 @@ export function MultiChairGrid({
                                       ) : (
                                         <div className="flex items-center gap-1">
                                           <span
-                                            className={`px-1.5 py-0.5 rounded text-[9px] font-medium ${
+                                            className={`px-1.5 py-0.5 rounded text-4xs font-medium ${
                                               appt.status === 'completed'
                                                 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                                                 : appt.status === 'in_chair' || appt.status === 'in_progress'
@@ -383,7 +383,7 @@ export function MultiChairGrid({
                                 groupBy === 'doctor' ? col.id : undefined
                               )
                             }}
-                            className="w-full h-full min-h-[38px] rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1 text-[10px] font-bold text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-all border border-dashed border-primary-300 dark:border-primary-700 press-scale"
+                            className="w-full h-full min-h-[38px] rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1 text-3xs font-bold text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-all border border-dashed border-primary-300 dark:border-primary-700 press-scale"
                           >
                             <Plus size={12} />
                             رزرو {toPersianDigits(hour)}

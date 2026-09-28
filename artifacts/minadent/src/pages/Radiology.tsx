@@ -1,6 +1,5 @@
 // Radiology.tsx - Persian RTL Dental Clinic Radiology Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Image, Search, Filter, Eye, XCircle, Smile, Camera, Calendar, User, FileText, Download, ZoomIn, Plus, Edit2, Archive, MessageSquare, CheckSquare, Square, Tags } from 'lucide-react'
 import { PieChart, Pie, Cell, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Legend } from 'recharts'
@@ -699,14 +698,9 @@ export default function Radiology() {
       </div>
 
       {/* Image Detail Modal */}
-      {selectedImage && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
-          <div className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl card-shadow-lg max-h-[95vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 rounded-t-2xl z-10">
-              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">نمایشگر تشخیصی تصویر رادیولوژی</h3>
-              <button onClick={() => setSelectedImage(null)} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all-smooth text-slate-500">✕</button>
-            </div>
-            <div className="p-5 space-y-4">
+      {selectedImage && (
+        <Modal open={!!selectedImage} onClose={() => setSelectedImage(null)} title="نمایشگر تشخیصی تصویر رادیولوژی" size="xl">
+          <div className="space-y-4">
               {/* Diagnostic Radiology Viewer */}
               {selectedImage.image_url ? (
                 <DentalRadiologyViewer
@@ -822,10 +816,8 @@ export default function Radiology() {
                   آرشیو
                 </Button>
               </div>
-            </div>
           </div>
-        </div>,
-        document.body
+        </Modal>
       )}
 
       {/* Upload Wizard */}

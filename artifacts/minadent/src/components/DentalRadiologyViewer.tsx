@@ -1,6 +1,7 @@
 // DentalRadiologyViewer.tsx — Advanced Diagnostic Dental Image & X-Ray Viewer
 // Features: Brightness/Contrast, Negative/Invert, Grayscale, Pan & Zoom, Digital Caliper measurement
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ZoomIn,
   ZoomOut,
@@ -175,7 +176,7 @@ export function DentalRadiologyViewer({
     ${isGrayscale ? 'grayscale(100%)' : ''}
   `.trim()
 
-  return (
+  const viewer = (
     <div
       className={`flex flex-col bg-slate-950 text-slate-100 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-all ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'w-full'
@@ -615,4 +616,6 @@ export function DentalRadiologyViewer({
       </div>
     </div>
   )
+
+  return isFullscreen ? createPortal(viewer, document.body) : viewer
 }

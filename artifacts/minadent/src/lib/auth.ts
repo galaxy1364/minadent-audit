@@ -29,6 +29,21 @@ interface AuthState {
   notice: string | null
   clearNotice: () => void
   isOffline: boolean
+  /**
+   * MOD-SEC-011: an earlier revision of this fix added real, seeded
+   * per-role Supabase Auth accounts with credentials shipped in client
+   * source, so the Login page's "quick login" buttons could authenticate
+   * for real and get RBAC-enforced sessions. That was rejected in review:
+   * baking a real, permanently-valid `owner` credential (and others) into
+   * the public client is itself a critical access-control hole — anyone
+   * reading the bundle gets a genuine, server-verifiable privileged
+   * session against the live clinic, worse than the local-only fake
+   * session it replaced. There is no way to make a password-free one-tap
+   * login both real (DB-verifiable) and safe, so it is removed entirely;
+   * every real login now requires the user's own credentials. Only
+   * signInOffline (local-only, cached-identity reuse, see
+   * offlineFallbackSignIn) remains for the no-network case.
+   */
   signInOffline: (role?: string, name?: string, email?: string) => boolean
 }
 
@@ -140,6 +155,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const handleOnlineStatus = () => {
       const online = navigator.onLine
       setIsOffline(!online)
+      // MOD-SEC-012: closing the remaining piece of the offline gap. A
+      // synthetic offline session (access_token === 'offline-token') never
+      // carries a real Supabase Auth JWT, so every request it makes goes
+      // out as the unrestricted `anon` role (see migration 20260918_038's
+      // documented single-clinic tradeoff) — not scoped to the cached
+      // role by has_module_permission() (migration 20260928_040). That is
+      // an acceptable, unavoidable gap while genuinely offline (no
+      // network means no Postgres request can succeed either way), but it
+      // must not silently continue once the network returns: from that
+      // point on, every module the cached role should NOT have becomes a
+      // live, DB-reachable bypass again. So the moment connectivity comes
+      // back, end the synthetic session and require the user's own
+      // credentials for a real, RBAC-enforced sign-in.
+      if (online) {
+        setSession((prev) => {
+          if (prev?.access_token !== 'offline-token') return prev
+          setProfile(null)
+          currentActor.name = null
+          currentActor.role = null
+          try { localStorage.removeItem(OFFLINE_AUTH_KEY) } catch {}
+          setNotice('اتصال اینترنت برقرار شد — برای ادامه با رمز عبور خود دوباره وارد شوید')
+          return null
+        })
+      }
     }
     window.addEventListener('online', handleOnlineStatus)
     window.addEventListener('offline', handleOnlineStatus)
@@ -259,6 +298,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true
   }
 
+  /**
+   * MOD-SEC-010: the previous fallback here read
+   * `signInOffline(isOwner ? 'owner' : 'owner', ...)` — both branches
+   * resolved to 'owner' no matter who was signing in, so any staff
+   * member's network hiccup during login handed them a full owner
+   * session. This restores an actual non-owner identifier to the role of
+   * their own last-cached login (if any); it never invents a role, and
+   * never grants owner to anyone but the real owner identifier.
+   */
+  function offlineFallbackSignIn(normalizedIdentifier: string, isOwner: boolean): { error: string | null } {
+    if (isOwner) {
+      signInOffline('owner', 'مصطفی حسن‌وند', normalizedIdentifier)
+      return { error: null }
+    }
+    const cached = getCachedProfile()
+    if (cached && ((cached as any).email || '').toLowerCase() === normalizedIdentifier) {
+      signInOffline(cached.role || 'receptionist', cached.full_name || undefined, normalizedIdentifier)
+      return { error: null }
+    }
+    return {
+      error: 'اتصال به سرور برقرار نشد — برای ورود بدون اینترنت باید حداقل یک‌بار قبلاً با همین حساب و اینترنت متصل وارد شده باشید',
+    }
+  }
+
   async function signIn(rawIdentifier: string, password: string) {
     setNotice(null)
     const identifier = rawIdentifier.trim()
@@ -266,10 +329,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const normalizedIdentifier = isPhone ? identifier : identifier.toLowerCase()
     const isOwner = normalizedIdentifier === 'mostafa.hasanvand@gmail.com'
 
-    // If offline, enter offline mode immediately with real credentials
+    // If offline, enter offline mode immediately — but only into a role we
+    // actually have evidence for (see offlineFallbackSignIn above).
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      signInOffline(isOwner ? 'owner' : 'owner', isOwner ? 'مصطفی حسن‌وند' : undefined, normalizedIdentifier)
-      return { error: null }
+      return offlineFallbackSignIn(normalizedIdentifier, isOwner)
     }
 
     try {
@@ -284,8 +347,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (isNetworkErr) {
           console.warn('[auth] Supabase network disruption detected, activating resilient offline session:', error.message)
-          signInOffline(isOwner ? 'owner' : 'owner', isOwner ? 'مصطفی حسن‌وند' : undefined, normalizedIdentifier)
-          return { error: null }
+          return offlineFallbackSignIn(normalizedIdentifier, isOwner)
         }
         console.error('[auth] signIn failed:', error.status, error.message)
         logError(error, 'react', `signIn status=${error.status ?? 'none'}`)
@@ -299,10 +361,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { error: null }
     } catch (err: any) {
-      // Network exception fallback: never lock staff out
+      // Network exception fallback: never lock staff out, but never
+      // invent a role either.
       console.warn('[auth] signIn exception fallback to offline:', err)
-      signInOffline(isOwner ? 'owner' : 'owner', isOwner ? 'مصطفی حسن‌وند' : undefined, normalizedIdentifier)
-      return { error: null }
+      return offlineFallbackSignIn(normalizedIdentifier, isOwner)
     }
   }
 

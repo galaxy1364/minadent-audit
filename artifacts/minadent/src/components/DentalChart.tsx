@@ -847,10 +847,21 @@ export default function DentalChart({
     )
   }
 
-  const glyphSize = jawView === 'all' ? 36 : 44
+  // MOD-FIX-MOBILE-TOOTH-TAP: on a narrow phone screen, 8 teeth per
+  // quadrant laid out edge-to-edge at desktop sizing (36-44px each) add
+  // up to more than a 402px viewport, so the row spills sideways inside
+  // its horizontal-scroll wrapper. A tester on a real mobile viewport
+  // found taps on the far teeth failing ("element is outside of the
+  // viewport") because those teeth sit past the visible edge. Rather
+  // than rely on the user discovering they can scroll sideways to reach
+  // them, each quadrant now wraps onto two rows of 4 on small screens
+  // (a normal CSS grid, no scrolling needed to reach any tooth) and
+  // only becomes a single scrollable row again at the `sm` breakpoint
+  // and up, where there is room for it.
+  const glyphSize = jawView === 'all' ? 30 : 36
 
   const renderQuadrant = (teeth: number[], jaw: 'upper' | 'lower') => (
-    <div className="flex items-center gap-0.5 relative shrink-0">
+    <div className="grid grid-cols-4 gap-0.5 sm:flex sm:items-center sm:gap-0.5 relative shrink-0">
       {teeth.map((num) => {
         const data = getToothData(num)
         const palmerText = fdiToPalmer(num)
@@ -1131,14 +1142,14 @@ export default function DentalChart({
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">فک بالا (ماکسیلاری)</span>
               <span className="font-bold text-slate-600 dark:text-slate-400">چپ بیمار (UL)</span>
             </div>
-            <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+            <div dir="ltr" className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-2 sm:flex-nowrap sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll min-w-full">
               <div className="flex items-center gap-0.5 shrink-0">
                 {renderQuadrant(upperRight, 'upper')}
-                <span className="text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.upperRight}</span>
+                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.upperRight}</span>
               </div>
-              <div className="w-0.5 h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
+              <div className="w-0.5 h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full hidden sm:block" />
               <div className="flex items-center gap-0.5 shrink-0">
-                <span className="text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.upperLeft}</span>
+                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.upperLeft}</span>
                 {renderQuadrant(upperLeft, 'upper')}
               </div>
             </div>
@@ -1153,14 +1164,14 @@ export default function DentalChart({
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">فک پایین (ماندیبول)</span>
               <span className="font-semibold text-slate-600 dark:text-slate-400">چپ بیمار (LL)</span>
             </div>
-            <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+            <div dir="ltr" className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-2 sm:flex-nowrap sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll min-w-full">
               <div className="flex items-center gap-0.5 shrink-0">
                 {renderQuadrant(lowerRight, 'lower')}
-                <span className="text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.lowerRight}</span>
+                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.lowerRight}</span>
               </div>
-              <div className="w-0.5 h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
+              <div className="w-0.5 h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full hidden sm:block" />
               <div className="flex items-center gap-0.5 shrink-0">
-                <span className="text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.lowerLeft}</span>
+                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.lowerLeft}</span>
                 {renderQuadrant(lowerLeft, 'lower')}
               </div>
             </div>
@@ -1174,14 +1185,14 @@ export default function DentalChart({
           <p className="text-xs text-amber-700 dark:text-amber-300 mb-2 text-center font-bold">دندان‌های شیری (Deciduous / Primary Teeth)</p>
           {(jawView === 'all' || jawView === 'upper') && (
             <div className={jawView === 'all' ? 'mb-4' : ''}>
-              <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+              <div dir="ltr" className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-2 sm:flex-nowrap sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll min-w-full">
                 <div className="flex items-center gap-0.5 shrink-0">
                   {renderQuadrant(primaryUpperRight, 'upper')}
-                  <span className="text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryUpperRight}</span>
+                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryUpperRight}</span>
                 </div>
-                <div className="w-0.5 h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
+                <div className="w-0.5 h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full hidden sm:block" />
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <span className="text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryUpperLeft}</span>
+                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryUpperLeft}</span>
                   {renderQuadrant(primaryUpperLeft, 'upper')}
                 </div>
               </div>
@@ -1189,14 +1200,14 @@ export default function DentalChart({
           )}
           {(jawView === 'all' || jawView === 'lower') && (
             <div>
-              <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+              <div dir="ltr" className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-2 sm:flex-nowrap sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll min-w-full">
                 <div className="flex items-center gap-0.5 shrink-0">
                   {renderQuadrant(primaryLowerRight, 'lower')}
-                  <span className="text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryLowerRight}</span>
+                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryLowerRight}</span>
                 </div>
-                <div className="w-0.5 h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
+                <div className="w-0.5 h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full hidden sm:block" />
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <span className="text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryLowerLeft}</span>
+                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryLowerLeft}</span>
                   {renderQuadrant(primaryLowerLeft, 'lower')}
                 </div>
               </div>

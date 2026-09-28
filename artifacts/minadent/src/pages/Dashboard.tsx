@@ -652,7 +652,14 @@ export default function Dashboard() {
   useEffect(() => {
     loadData()
     const clockTimer = setInterval(() => setCurrentTime(new Date()), 30000)
-    const autoTimer = autoRefresh ? setInterval(() => loadData(true, true), 90000) : null
+    // MOD-FIX: skip the network refetch while the app is hidden/backgrounded
+    // — no one is looking at the dashboard, so there is nothing to gain from
+    // re-fetching every 90s, only battery and data spent for nothing.
+    const autoTimer = autoRefresh
+      ? setInterval(() => {
+          if (document.visibilityState === 'visible') loadData(true, true)
+        }, 90000)
+      : null
     return () => {
       clearInterval(clockTimer)
       if (autoTimer) clearInterval(autoTimer)

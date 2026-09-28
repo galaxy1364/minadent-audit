@@ -126,8 +126,21 @@ export function useClinicAlarmSummary() {
 
   useEffect(() => {
     refresh()
-    const timer = setInterval(refresh, 45000)
-    return () => clearInterval(timer)
+    // MOD-FIX: only poll while the tab/app is actually visible — a hidden
+    // or backgrounded app has no reason to keep re-fetching nine tables
+    // every 45s, and that's exactly the kind of always-on work that keeps
+    // a phone's CPU/radio busy and drains its battery for no visible gain.
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') refresh()
+    }, 45000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [refresh])
 
   return { bundle, loading, refresh }
@@ -241,8 +254,12 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
 
       {/* Drawer content */}
       <div className="relative w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-left duration-300">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-md">
+        {/* Header — MOD-FIX: pad for the iPhone notch/status bar so the
+            title, refresh, and close (X) buttons never sit under it. */}
+        <div
+          className="flex items-center justify-between px-4 pb-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-md"
+          style={{ paddingTop: 'calc(0.875rem + env(safe-area-inset-top, 0px))' }}
+        >
           <div className="flex items-center gap-2.5">
             <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-red-500 text-white flex items-center justify-center shadow-md">
               <Bell size={18} />

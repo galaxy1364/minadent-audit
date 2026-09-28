@@ -418,7 +418,7 @@ export default function WaitingList() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
       <ModuleHeader
         moduleKey="waitingList"
         title="لیست انتظار"

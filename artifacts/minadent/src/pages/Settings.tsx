@@ -629,7 +629,7 @@ export default function Settings() {
   if (loading) return <div className="flex items-center justify-center py-20"><Spinner size={32} /></div>
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
+    <div className="space-y-4 max-w-2xl mx-auto" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
       <div>
         <h1 className="text-xl font-extrabold text-slate-800">تنظیمات</h1>
         <p className="text-xs text-slate-500 mt-0.5">پیکربندی و مدیریت کلینیک</p>

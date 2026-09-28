@@ -340,7 +340,7 @@ export default function Reminders() {
 
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
       <ModuleHeader
         moduleKey="reminders"
         title="یادآوری‌ها"

@@ -401,7 +401,7 @@ export default function Radiology() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
       <ModuleHeader
         moduleKey="radiology"
         title="رادیولوژی"

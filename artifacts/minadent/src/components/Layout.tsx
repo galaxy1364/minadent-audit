@@ -267,6 +267,24 @@ function SyncIndicator() {
 }
 
 // ── Offline banner ──────────────────────────────────────
+// Small persistent strip shown whenever the device has no network
+// connection, so staff always know why data may be stale/unsynced
+// instead of the app silently looking fine while offline.
+function OfflineBanner() {
+  const { isOffline } = useAuth()
+  if (!isOffline) return null
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="relative z-[1] flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-amber-900 dark:text-amber-100 bg-amber-200/90 dark:bg-amber-900/60 border-b border-amber-300/80 dark:border-amber-700/60"
+    >
+      <WifiOff size={13} strokeWidth={2.6} />
+      <span>آفلاین — در انتظار اتصال</span>
+    </div>
+  )
+}
+
 function LogoutConfirmModal({
   open,
   onClose,
@@ -920,6 +938,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
+      <OfflineBanner />
       <UpdateBanner />
 
       <main id="main-content" className="relative z-[1] flex-1 min-w-0 max-w-full px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]" role="main">
@@ -1041,7 +1060,7 @@ function NotFound() {
 // and the role-based nav filtering read from that same flag.
 
 export function Layout() {
-  const { session, loading } = useAuth()
+  const { session, loading, isOffline } = useAuth()
   const [locked, setLocked] = useState(isAppLockEnabled())
 
   // Re-lock when returning to the app after being backgrounded — the
@@ -1077,7 +1096,21 @@ export function Layout() {
     )
   }
 
-  if (REQUIRE_LOGIN && loading) {
+  // While genuinely offline, an already-restored cached session (set
+  // synchronously in AuthProvider's useState initializer, see auth.ts)
+  // means there is nothing left to wait for — `loading` only reflects
+  // whether the network-bound supabase.auth.getSession() call has
+  // settled yet, which is irrelevant once a synthetic offline session
+  // already exists and no network call can ever resolve it. Blocking on
+  // it anyway showed a blank spinner for up to STARTUP_BUDGET_MS (4s) on
+  // every offline reload despite the Dexie-backed pages below being able
+  // to render their cached data immediately.
+  //
+  // This must stay scoped to `isOffline` — while online, `getSession()`
+  // (or a slow session refresh) is still authoritative and may replace a
+  // stale cached identity/role, so the gate must keep withholding the UI
+  // until that settles, same as before this fix.
+  if (REQUIRE_LOGIN && loading && !(isOffline && session)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
         <Spinner size={32} />

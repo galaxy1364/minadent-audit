@@ -24,8 +24,12 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
     const dataMap: Record<string, { income: number; expense: number }> = {}
 
     // Process payments (income)
+    // Only 'completed' payments count as realized income — this must match
+    // the Income tab's revenueStats.totalRevenue calculation in Reports.tsx,
+    // otherwise the Income and Liquidity tabs show different totals for the
+    // same period. Pending/other statuses have not actually been collected yet.
     payments.forEach((payment) => {
-      if (payment.status !== 'cancelled') {
+      if (payment.status === 'completed') {
         const monthKey = payment.payment_date?.slice(0, 7) || '' // YYYY-MM
         if (monthKey) {
           dataMap[monthKey] = dataMap[monthKey] || { income: 0, expense: 0 }
@@ -34,14 +38,13 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
       }
     })
 
-    // Process expenses
+    // Process expenses (Expense has no status field; all recorded expenses count,
+    // matching revenueStats.totalExpenses in Reports.tsx)
     expenses?.forEach((expense: any) => {
-      if (expense.status !== 'cancelled') {
-        const monthKey = expense.date?.slice(0, 7) || ''
-        if (monthKey) {
-          dataMap[monthKey] = dataMap[monthKey] || { income: 0, expense: 0 }
-          dataMap[monthKey].expense += Number(expense.amount) || 0
-        }
+      const monthKey = expense.date?.slice(0, 7) || ''
+      if (monthKey) {
+        dataMap[monthKey] = dataMap[monthKey] || { income: 0, expense: 0 }
+        dataMap[monthKey].expense += Number(expense.amount) || 0
       }
     })
 

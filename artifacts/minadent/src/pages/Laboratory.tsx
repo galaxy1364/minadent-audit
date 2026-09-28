@@ -527,6 +527,14 @@ export default function Laboratory() {
       return
     }
 
+    // The status dropdown and the work_done/delivered flags are two views
+    // of the same fact and must agree — otherwise a case can end up
+    // "delivered" by one field and "ready for pickup" by the other, which
+    // is exactly the kind of contradictory state this form must not allow.
+    const deliveredNow = orderForm.delivered || orderForm.status === 'delivered'
+    const workDoneNow = orderForm.work_done || deliveredNow
+    const statusNow = deliveredNow ? 'delivered' : orderForm.status
+
     const payload = {
       lab_id: orderForm.lab_id,
       patient_id: orderForm.patient_id,
@@ -539,7 +547,7 @@ export default function Laboratory() {
       deadline: orderForm.deadline || null,
       cost: orderForm.cost ? Number(orderForm.cost) : null,
       notes: orderForm.notes || null,
-      status: orderForm.status,
+      status: statusNow,
       encounter_id: null,
       sent_at: null,
       received_at: null,
@@ -547,8 +555,8 @@ export default function Laboratory() {
       shelf_number: orderForm.shelf_number.trim() || null,
       shelf_space: orderForm.shelf_space.trim() || null,
       alarm_date: orderForm.alarm_date || null,
-      work_done: orderForm.work_done,
-      delivered: orderForm.delivered,
+      work_done: workDoneNow,
+      delivered: deliveredNow,
       material_returned: orderForm.material_returned,
       dispatch_type: orderForm.dispatch_type || null,
       courier_name: orderForm.courier_name.trim() || null,
@@ -693,8 +701,13 @@ export default function Laboratory() {
       ],
       confirmLabel: 'تایید',
       onConfirm: async () => {
-        const updates: any = { status: newStatus }
-        if (newStatus === 'delivered') updates.received_at = new Date().toISOString()
+        // Marking an order 'delivered' must also flip work_done/delivered
+        // together (deliveryPatch), or the record ends up with
+        // status === 'delivered' while delivered/work_done stay false —
+        // readyForDelivery() then still counts it as "ready for pickup"
+        // even though it shows as delivered, i.e. two contradictory states
+        // at once.
+        const updates: any = newStatus === 'delivered' ? { ...deliveryPatch(), received_at: new Date().toISOString() } : { status: newStatus }
         try {
           await updateLabOrder(order.id, updates)
           if (linkedTreatment) await updateTreatment(linkedTreatment.id, { status: 'completed' })
@@ -729,6 +742,13 @@ export default function Laboratory() {
         chimes.playSuccess()
         showToast('success', 'ارسال به لابراتوار ثبت شد')
       } else if (step === 'arrived') {
+        // The receipt date can never be earlier than the send date — a case
+        // cannot come back from the lab before it was sent out.
+        if (order.sent_at && today < order.sent_at.slice(0, 10)) {
+          chimes.playWarning()
+          showToast('error', 'تاریخ دریافت نمی‌تواند قبل از تاریخ ارسال باشد')
+          return
+        }
         await updateLabOrder(order.id, { received_at: today, work_done: true } as never)
         chimes.playSuccess()
         showToast('success', 'رسیدن کار به مطب ثبت شد')
@@ -740,7 +760,7 @@ export default function Laboratory() {
         })
         return
       } else if (step === 'delivered') {
-        await updateLabOrder(order.id, { delivered: true, status: 'delivered' } as never)
+        await updateLabOrder(order.id, deliveryPatch() as never)
         chimes.playSuccess()
         showToast('success', 'تحویل به بیمار ثبت شد')
       }

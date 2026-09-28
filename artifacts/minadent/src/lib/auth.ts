@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, createElement, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, createElement, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { currentActor } from './auditLog'
@@ -51,6 +51,21 @@ export const AuthContext = createContext<AuthState | null>(null)
 
 export const CACHED_PROFILE_KEY = 'minadent_cached_profile'
 export const OFFLINE_AUTH_KEY = 'minadent_offline_auth_active'
+/**
+ * MOD-SEC-013: the last real (non-synthetic) refresh token Supabase issued
+ * for this device, kept so that when connectivity returns we can try a
+ * silent supabase.auth.refreshSession() before forcing a password prompt.
+ * A refresh token stays valid for a long time (until explicitly revoked or
+ * its own expiry), so most staff who briefly lose connection get their
+ * real, RBAC-enforced session back with zero interruption; only an
+ * actually-expired/revoked token falls through to asking for a password.
+ */
+export const REAL_REFRESH_TOKEN_KEY = 'minadent_real_refresh_token'
+
+function storeRealRefreshToken(session: Session | null | undefined) {
+  if (!session || session.access_token === 'offline-token' || !session.refresh_token) return
+  try { localStorage.setItem(REAL_REFRESH_TOKEN_KEY, session.refresh_token) } catch {}
+}
 
 export function getCachedProfile(): StaffProfile | null {
   try {
@@ -98,6 +113,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
   const [isOffline, setIsOffline] = useState<boolean>(typeof navigator !== 'undefined' ? !navigator.onLine : false)
+  // Mirrors `session` synchronously so the 'online' handler can read the
+  // current session type immediately, without waiting on React's state
+  // update batching (a functional setSession updater can be deferred,
+  // which let the reconnect check silently no-op — see MOD-SEC-013).
+  const sessionRef = useRef<Session | null>(session)
+  useEffect(() => { sessionRef.current = session }, [session])
 
   async function loadProfile(userId: string) {
     try {
@@ -169,15 +190,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // back, end the synthetic session and require the user's own
       // credentials for a real, RBAC-enforced sign-in.
       if (online) {
-        setSession((prev) => {
-          if (prev?.access_token !== 'offline-token') return prev
-          setProfile(null)
-          currentActor.name = null
-          currentActor.role = null
-          try { localStorage.removeItem(OFFLINE_AUTH_KEY) } catch {}
-          setNotice('اتصال اینترنت برقرار شد — برای ادامه با رمز عبور خود دوباره وارد شوید')
-          return null
-        })
+        (async () => {
+          // Only act if we're currently in a synthetic offline session.
+          // Read from the ref (kept in sync synchronously with `session`
+          // via committed renders), not a setSession updater — an updater
+          // callback can be deferred by React's batching and silently
+          // no-op the whole reconnect check.
+          const wasOffline = sessionRef.current?.access_token === 'offline-token'
+          if (!wasOffline) return
+
+          let realRefreshToken: string | null = null
+          try { realRefreshToken = localStorage.getItem(REAL_REFRESH_TOKEN_KEY) } catch {}
+
+          if (realRefreshToken) {
+            try {
+              const { data, error } = await supabase.auth.refreshSession({ refresh_token: realRefreshToken })
+              if (!error && data.session) {
+                // Silent success: swap the synthetic session for the real,
+                // RBAC-enforced one with no visible interruption.
+                setSession(data.session)
+                storeRealRefreshToken(data.session)
+                try { localStorage.setItem(OFFLINE_AUTH_KEY, 'true') } catch {}
+                if (data.session.user) await loadProfile(data.session.user.id)
+                return
+              }
+            } catch (err) {
+              console.warn('[auth] silent refreshSession on reconnect failed:', err)
+            }
+          }
+
+          // Silent refresh unavailable or failed (no cached token, or it's
+          // expired/revoked) — fall back to requiring a real password.
+          setSession((prev) => {
+            if (prev?.access_token !== 'offline-token') return prev
+            setProfile(null)
+            currentActor.name = null
+            currentActor.role = null
+            try {
+              localStorage.removeItem(OFFLINE_AUTH_KEY)
+              localStorage.removeItem(REAL_REFRESH_TOKEN_KEY)
+            } catch {}
+            setNotice('اتصال اینترنت برقرار شد — برای ادامه با رمز عبور خود دوباره وارد شوید')
+            return null
+          })
+        })()
       }
     }
     window.addEventListener('online', handleOnlineStatus)
@@ -191,6 +247,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(async ({ data }) => {
       if (data.session) {
         setSession(data.session)
+        storeRealRefreshToken(data.session)
         if (data.session.user) await loadProfile(data.session.user.id)
       } else {
         // If Supabase session is empty or offline, check if we have an active cached profile
@@ -217,6 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       if (newSession) {
         setSession(newSession)
+        storeRealRefreshToken(newSession)
         if (newSession.user) {
           await loadProfile(newSession.user.id)
         }
@@ -384,6 +442,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.removeItem('minadent-auth')
       localStorage.removeItem(CACHED_PROFILE_KEY)
+      localStorage.removeItem(REAL_REFRESH_TOKEN_KEY)
       sessionStorage.removeItem('minadent-auth')
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const key = localStorage.key(i)

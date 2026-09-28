@@ -532,7 +532,7 @@ export default function Inventory() {
                                 title="افزایش سریع موجودی (+۱)"
                                 className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition-all-smooth press-scale border border-emerald-200/60 dark:border-emerald-800/40"
                               >
-                                <Plus size={15} />
+                                <Plus size={14} />
                               </button>
                               <button
                                 onClick={() => handleQuickDecrement(i)}
@@ -540,7 +540,7 @@ export default function Inventory() {
                                 title="ثبت مصرف و کاهش موجودی (-۱)"
                                 className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 flex items-center justify-center transition-all-smooth press-scale border border-amber-200/60 dark:border-amber-800/40"
                               >
-                                <Minus size={15} />
+                                <Minus size={14} />
                               </button>
                               <button
                                 onClick={() => openEditModal(i)}
@@ -604,7 +604,7 @@ export default function Inventory() {
                 <Card key={c.id} className="p-5">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center text-accent-700">
-                      <Boxes size={22} />
+                      <Boxes size={20} />
                     </div>
                     <div>
                       <h3 className="font-bold text-slate-800">{c.name}</h3>

@@ -903,7 +903,7 @@ export default function Laboratory() {
                         title="اطلاع‌رسانی به بیمار در واتساپ"
                         onClick={() => chimes.playPop()}
                       >
-                        <MessageSquare size={13} />
+                        <MessageSquare size={14} />
                         اطلاع به بیمار
                       </a>
                     )
@@ -1058,7 +1058,7 @@ export default function Laboratory() {
                     : 'bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'
             }`}>
               <span className="flex items-center gap-1.5 font-medium">
-                <Truck size={13} className={courierMeta.color === 'error' ? 'text-rose-500' : 'text-teal-600'} />
+                <Truck size={14} className={courierMeta.color === 'error' ? 'text-rose-500' : 'text-teal-600'} />
                 <span>{courierMeta.label}</span>
               </span>
               {order.tracking_code && (
@@ -1174,7 +1174,7 @@ export default function Laboratory() {
               title="افزودن یادآوری به تقویم گوشی"
               className="p-1 rounded-lg hover:bg-black/5"
             >
-              <CalendarClock size={13} />
+              <CalendarClock size={14} />
             </button>
           </div>
         )}

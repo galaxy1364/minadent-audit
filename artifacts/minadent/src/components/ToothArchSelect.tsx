@@ -231,7 +231,7 @@ export function ToothArchSelect({
         {value ? (
           <>
             <span>انتخاب‌شده:</span>
-            <PalmerMark fdi={value} size={22} />
+            <PalmerMark fdi={value} size={20} />
             <span>{toothSideLabel(value)}</span>
           </>
         ) : (

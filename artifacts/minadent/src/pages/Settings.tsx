@@ -614,8 +614,8 @@ export default function Settings() {
                 <div className="relative z-10 flex items-center justify-between w-full">
                   <div className="flex-1 min-w-0">{renderItem(item)}</div>
                   <div className="flex gap-1 flex-shrink-0">
-                    <button onClick={() => onEdit(item)} className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"><Edit2 size={15} /></button>
-                    <button onClick={() => onDelete(item)} aria-label="غیرفعال کردن" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Archive size={15} /></button>
+                    <button onClick={() => onEdit(item)} className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"><Edit2 size={14} /></button>
+                    <button onClick={() => onDelete(item)} aria-label="غیرفعال کردن" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Archive size={14} /></button>
                   </div>
                 </div>
               </Card>
@@ -656,22 +656,22 @@ export default function Settings() {
 
       <div className="grid grid-cols-4 gap-2">
         {[
-          { key: 'general', label: 'عمومی', icon: <Building2 size={17} />, color: '#0d9488' },
-          { key: 'doctors', label: 'پزشکان و یونیت‌ها', icon: <Stethoscope size={17} />, color: '#2563eb' },
-          { key: 'procedures', label: 'رویه‌ها', icon: <ListOrdered size={17} />, color: '#d97706' },
-          { key: 'backup', label: 'پشتیبان', icon: <Cloud size={17} />, color: '#0891b2' },
-          { key: 'appearance', label: 'ظاهر و شفافیت', icon: <Sparkles size={17} />, color: '#7c3aed' },
-          { key: 'haptics', label: 'لرزش و صدا', icon: <Vibrate size={17} />, color: '#c026d3' },
-          { key: 'app_lock', label: 'قفل امنیتی', icon: <Fingerprint size={17} />, color: '#e11d48' },
-          { key: 'file_number', label: 'شماره پرونده', icon: <Hash size={17} />, color: '#475569' },
-          { key: 'pos', label: 'کارتخوان (PC-POS)', icon: <CreditCard size={17} />, color: '#16a34a' },
-          { key: 'packages', label: 'پکیج درمان', icon: <Package size={17} />, color: '#ea580c' },
-          { key: 'categories', label: 'دسته‌بندی انبار', icon: <Tag size={17} />, color: '#0284c7' },
-          { key: 'errors', label: 'گزارش خطاها', icon: <AlertTriangle size={17} />, color: '#dc2626' },
-          { key: 'audit', label: 'گزارش فعالیت‌ها', icon: <History size={17} />, color: '#4338ca' },
-          { key: 'rbac', label: 'دسترسی نقش‌ها', icon: <Shield size={17} />, color: '#9d174d' },
-          { key: 'failed_sync', label: 'همگام‌سازی ناموفق', icon: <CloudOff size={17} />, color: '#b45309' },
-          { key: 'updates', label: 'به‌روزرسانی', icon: <Sparkles size={17} />, color: '#059669' },
+          { key: 'general', label: 'عمومی', icon: <Building2 size={18} />, color: '#0d9488' },
+          { key: 'doctors', label: 'پزشکان و یونیت‌ها', icon: <Stethoscope size={18} />, color: '#2563eb' },
+          { key: 'procedures', label: 'رویه‌ها', icon: <ListOrdered size={18} />, color: '#d97706' },
+          { key: 'backup', label: 'پشتیبان', icon: <Cloud size={18} />, color: '#0891b2' },
+          { key: 'appearance', label: 'ظاهر و شفافیت', icon: <Sparkles size={18} />, color: '#7c3aed' },
+          { key: 'haptics', label: 'لرزش و صدا', icon: <Vibrate size={18} />, color: '#c026d3' },
+          { key: 'app_lock', label: 'قفل امنیتی', icon: <Fingerprint size={18} />, color: '#e11d48' },
+          { key: 'file_number', label: 'شماره پرونده', icon: <Hash size={18} />, color: '#475569' },
+          { key: 'pos', label: 'کارتخوان (PC-POS)', icon: <CreditCard size={18} />, color: '#16a34a' },
+          { key: 'packages', label: 'پکیج درمان', icon: <Package size={18} />, color: '#ea580c' },
+          { key: 'categories', label: 'دسته‌بندی انبار', icon: <Tag size={18} />, color: '#0284c7' },
+          { key: 'errors', label: 'گزارش خطاها', icon: <AlertTriangle size={18} />, color: '#dc2626' },
+          { key: 'audit', label: 'گزارش فعالیت‌ها', icon: <History size={18} />, color: '#4338ca' },
+          { key: 'rbac', label: 'دسترسی نقش‌ها', icon: <Shield size={18} />, color: '#9d174d' },
+          { key: 'failed_sync', label: 'همگام‌سازی ناموفق', icon: <CloudOff size={18} />, color: '#b45309' },
+          { key: 'updates', label: 'به‌روزرسانی', icon: <Sparkles size={18} />, color: '#059669' },
         ].filter((t) =>
           // MOD-FIX-019: «به‌روزرسانی» is about the installed app itself,
           // not clinic data, so it stays open like the personal
@@ -703,7 +703,7 @@ export default function Settings() {
               <Input label="تلفن" value={generalForm.phone} onChange={(v) => setGeneralForm({ ...generalForm, phone: v })} placeholder="شماره تلفن" dir="ltr" />
               <Input label="ایمیل" value={generalForm.email} onChange={(v) => setGeneralForm({ ...generalForm, email: v })} placeholder="email@example.com" dir="ltr" />
             </div>
-            <Button onClick={handleSaveGeneral} variant="primary" size="sm"><Save size={15} className="inline ml-1" /> ذخیره تنظیمات</Button>
+            <Button onClick={handleSaveGeneral} variant="primary" size="sm"><Save size={14} className="inline ml-1" /> ذخیره تنظیمات</Button>
           </div>
         </Card>
       )}
@@ -2046,7 +2046,7 @@ function FailedSyncTab() {
                       اصلاح و ارسال
                     </Button>
                   )}
-                  <Button size="sm" variant="secondary" onClick={() => handleCopy(entry)}><Copy size={13} className="inline ml-1" /> کپی داده</Button>
+                  <Button size="sm" variant="secondary" onClick={() => handleCopy(entry)}><Copy size={14} className="inline ml-1" /> کپی داده</Button>
                   <Button size="sm" variant="danger" onClick={() => handleDiscard(entry)}>نادیده بگیر</Button>
                 </div>
               </div>
@@ -2138,7 +2138,7 @@ function UpdatesTab() {
         )}
 
         <Button variant="secondary" onClick={handleCheck} disabled={checking} className="w-full justify-center mb-3">
-          {checking ? <Spinner size={16} /> : <><RefreshCw size={15} className="inline ml-1.5" /> بررسی دستی وضعیت نسخه</>}
+          {checking ? <Spinner size={16} /> : <><RefreshCw size={14} className="inline ml-1.5" /> بررسی دستی وضعیت نسخه</>}
         </Button>
 
         {lastChecked && (

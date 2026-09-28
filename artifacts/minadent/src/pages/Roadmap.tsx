@@ -344,7 +344,7 @@ export default function Roadmap() {
                         <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/80 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                              <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />
+                              <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
                               {f.name}
                             </span>
                             {f.highlight && (

@@ -893,15 +893,15 @@ export default function Staff() {
                             title={staffLoginMap.get(s.id)!.isActive ? 'تعلیق حساب ورود' : 'فعال‌سازی حساب ورود'}
                             className={`p-1.5 rounded-lg transition-colors ${staffLoginMap.get(s.id)!.isActive ? 'text-slate-400 hover:text-warning-600 hover:bg-warning-50' : 'text-warning-600 bg-warning-50'}`}
                           >
-                            {staffLoginMap.get(s.id)!.isActive ? <Lock size={15} /> : <Unlock size={15} />}
+                            {staffLoginMap.get(s.id)!.isActive ? <Lock size={14} /> : <Unlock size={14} />}
                           </button>
                         )}
                         <button onClick={() => openEditModal(s)} className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors">
-                          <Edit2 size={15} />
+                          <Edit2 size={14} />
                         </button>
                         {s.is_active ? (
                           <button onClick={() => handleDelete(s)} aria-label="غیرفعال کردن پرسنل" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors">
-                            <Archive size={15} />
+                            <Archive size={14} />
                           </button>
                         ) : (
                           <button
@@ -909,7 +909,7 @@ export default function Staff() {
                             title="فعال‌سازی مجدد"
                             className="p-1.5 rounded-lg text-success-500 hover:text-success-700 hover:bg-success-50 transition-colors"
                           >
-                            <RotateCcw size={15} />
+                            <RotateCcw size={14} />
                           </button>
                         )}
                       </div>
@@ -985,7 +985,7 @@ export default function Staff() {
                             className="w-full py-1.5 px-2.5 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50 text-xs font-bold transition-all-smooth border border-primary-200/60 dark:border-primary-800/50 flex items-center justify-center gap-1.5 press-scale"
                             title="مشاهده کلیه پرونده‌ها و درمان‌های انجام‌شده توسط این پزشک"
                           >
-                            <Stethoscope size={13} />
+                            <Stethoscope size={14} />
                             <span>مشاهده پرونده‌های درمانی پزشک</span>
                           </button>
                         </div>

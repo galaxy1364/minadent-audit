@@ -824,7 +824,7 @@ export default function Billing() {
         className="w-full flex items-center justify-between gap-2 px-4 py-3 text-right"
       >
         <span className="inline-flex items-center gap-2 text-xs font-bold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/40 border border-primary-200/70 dark:border-primary-800/60 rounded-full px-3 py-1.5 w-fit">
-          <TrendingUp size={15} className="text-primary-600" />
+          <TrendingUp size={14} className="text-primary-600" />
           نمودار درآمد
         </span>
         <ChevronDown
@@ -1002,7 +1002,7 @@ export default function Billing() {
                             className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                             dir="ltr"
                           >
-                            <FileText size={9} className="text-primary-400" />
+                            <FileText size={8} className="text-primary-400" />
                             <span>{toPersianDigits(patientMap.get(p.patient_id)!.file_number!)}</span>
                           </button>
                         )}
@@ -1050,7 +1050,7 @@ export default function Billing() {
                   <div className="flex items-center gap-2">
                     {p.pos_rrn && (
                       <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-xs border border-emerald-200 dark:border-emerald-800" title={`پایانه شاپرک: ${p.pos_bank_name || 'کارتخوان'}`}>
-                        <CreditCard size={11} className="text-emerald-600" />
+                        <CreditCard size={12} className="text-emerald-600" />
                         <span dir="ltr">RRN: {toPersianDigits(p.pos_rrn)}</span>
                       </span>
                     )}
@@ -1387,7 +1387,7 @@ export default function Billing() {
                             className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                             dir="ltr"
                           >
-                            <FileText size={9} className="text-primary-400" />
+                            <FileText size={8} className="text-primary-400" />
                             <span>{toPersianDigits(patientMap.get(c.patient_id)!.file_number!)}</span>
                           </button>
                         )}
@@ -1513,7 +1513,7 @@ export default function Billing() {
                           className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                           dir="ltr"
                         >
-                          <FileText size={9} className="text-primary-400" />
+                          <FileText size={8} className="text-primary-400" />
                           <span>{toPersianDigits(patientMap.get(plan.patient_id)!.file_number!)}</span>
                         </button>
                       )}
@@ -1707,8 +1707,8 @@ export default function Billing() {
                       <td className="px-4 py-3 text-slate-600">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
                       <td className="px-4 py-3 text-slate-500 max-w-[200px] truncate">{e.description || '-'}</td>
                       <td className="px-4 py-3">
-                        <button onClick={() => openEditExpense(e)} aria-label="ویرایش هزینه" className="text-slate-400 hover:text-primary-600 hover:bg-primary-50 p-1.5 rounded-lg transition-colors"><Edit2 size={15} /></button>
-                        <button onClick={() => handleDeleteExpense(e)} aria-label="غیرفعال کردن هزینه" title="غیرفعال کردن" className="text-slate-400 hover:text-error-600 hover:bg-error-50 p-1.5 rounded-lg transition-colors"><Archive size={15} /></button>
+                        <button onClick={() => openEditExpense(e)} aria-label="ویرایش هزینه" className="text-slate-400 hover:text-primary-600 hover:bg-primary-50 p-1.5 rounded-lg transition-colors"><Edit2 size={14} /></button>
+                        <button onClick={() => handleDeleteExpense(e)} aria-label="غیرفعال کردن هزینه" title="غیرفعال کردن" className="text-slate-400 hover:text-error-600 hover:bg-error-50 p-1.5 rounded-lg transition-colors"><Archive size={14} /></button>
                       </td>
                     </tr>
                   ))}
@@ -1783,7 +1783,7 @@ export default function Billing() {
                       <p className="text-sm font-bold text-slate-800">{getPatientName(b.patientId)}</p>
                       {patientMap.get(b.patientId)?.file_number && (
                         <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
-                          <FileText size={9} className="text-primary-400" />
+                          <FileText size={8} className="text-primary-400" />
                           <span>{toPersianDigits(patientMap.get(b.patientId)!.file_number!)}</span>
                         </span>
                       )}
@@ -2109,7 +2109,7 @@ export default function Billing() {
                 <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700/80 space-y-3">
                   <div className="flex items-center justify-between text-xs font-bold text-primary-700 dark:text-primary-400">
                     <div className="flex items-center gap-1.5">
-                      <CreditCard size={15} />
+                      <CreditCard size={14} />
                       <span>مشخصات تراکنش پایانه کارتخوان شاپرک (POS)</span>
                     </div>
                     <button

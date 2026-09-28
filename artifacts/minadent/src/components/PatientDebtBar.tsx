@@ -68,7 +68,7 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
     if (variant === 'compact') return null
     return (
       <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-success-50 dark:bg-success-900/20">
-        <Wallet size={15} className="text-success-600 shrink-0" />
+        <Wallet size={14} className="text-success-600 shrink-0" />
         <span className="text-xs font-medium text-success-700 dark:text-success-400">
           تسویه — مانده‌حساب صفر
         </span>

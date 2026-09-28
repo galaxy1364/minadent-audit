@@ -6,6 +6,27 @@ import { chimes } from '../lib/chimes'
 import { toPersianDigits } from '../lib/persianDate'
 import { matchRanges } from '../lib/fuzzySearch'
 
+// --- Standard mobile visual scale ---------------------------------------
+// Icons (lucide-react `size=` prop): pick the nearest tier below instead of
+// an arbitrary number, so the same "kind" of icon reads at the same size
+// everywhere in the app.
+//   xs=12   inline meta glyphs, badges
+//   sm=14   list rows, table cells, secondary buttons
+//   md=16   default — nav items, primary buttons, form fields
+//   base=18 section headers, card titles
+//   lg=20   page headers, prominent actions
+//   xl=24   empty-state icons, tab bar
+//   2xl=28  stat card icons, modal headers
+//   3xl=32  dashboard tile icons, avatars
+//   4xl=40  onboarding / large empty states
+//   5xl=48  splash / logo-scale marks
+export const ICON_SIZE = { xs: 12, sm: 14, md: 16, base: 18, lg: 20, xl: 24, '2xl': 28, '3xl': 32, '4xl': 40, '5xl': 48 } as const
+
+// Border radius: use the named Tailwind tokens from tailwind.config
+// (rounded-input/rounded-button = 8px, rounded-card = 12px, rounded-sheet
+// = 16px, rounded-dialog = 20px, rounded-full = circle) instead of raw
+// rounded-lg/xl/2xl so every surface of the same kind matches.
+
 export function Spinner({ size = 24 }: { size?: number }) {
   return <Loader2 size={size} className="animate-spin text-primary-500 mx-auto" />
 }
@@ -151,7 +172,7 @@ export function EmptyState({ icon, title, description, action }: { icon: React.R
       
       <div className="relative z-10">
         <div
-          className="w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition-transform duration-500 group-hover:scale-110"
+          className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition-transform duration-500 group-hover:scale-110"
           style={{ background: 'color-mix(in srgb, var(--module-color, #64748b) 14%, white)', color: 'var(--module-color, #64748b)' }}
         >
           {icon}
@@ -187,7 +208,7 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
   return createPortal(
     <div className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-sm ${isFull ? '' : 'p-4'}`} onClick={() => { h.cancel(); onClose() }}>
       <div
-        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto ${isFull ? 'h-[100dvh] rounded-none fullmodal-in' : 'rounded-3xl max-h-[90vh] modal-in'}`}
+        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto ${isFull ? 'h-[100dvh] rounded-none fullmodal-in' : 'rounded-2xl max-h-[90vh] modal-in'}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'rounded-t-3xl'}`}>
@@ -720,7 +741,7 @@ export function Tabs({
                   : 'bg-white/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 border-slate-200/80 dark:border-slate-600/80 shadow-2xs'
               }`}
             >
-              <ChevronDown size={17} className={`transition-transform duration-200 ${quickMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown size={18} className={`transition-transform duration-200 ${quickMenuOpen ? 'rotate-180' : ''}`} />
             </button>
           </div>
         )}
@@ -738,7 +759,7 @@ export function Tabs({
           }}
         >
           <div
-            className="relative w-full max-w-2xl max-h-[85vh] flex flex-col bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl rounded-3xl shadow-2xl border-2 border-primary-500/30 dark:border-primary-500/40 overflow-hidden animate-in zoom-in-95 duration-200"
+            className="relative w-full max-w-2xl max-h-[85vh] flex flex-col bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl rounded-2xl shadow-2xl border-2 border-primary-500/30 dark:border-primary-500/40 overflow-hidden animate-in zoom-in-95 duration-200"
             role="dialog"
             aria-modal="true"
             aria-label="دسترسی سریع به بخش‌های پرونده"

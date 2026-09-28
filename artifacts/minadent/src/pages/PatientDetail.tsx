@@ -166,13 +166,13 @@ function OverviewAccordion({ title, icon, accent, children, className = '' }: {
   className?: string
 }) {
   return (
-    <details className={`group rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden ${className}`}>
+    <details className={`group rounded-2xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden ${className}`}>
       <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-3 px-5 py-3.5 min-h-[60px] text-sm font-bold text-slate-800 dark:text-slate-100 select-none">
         <span className="flex items-center gap-2 min-w-0">
           <span className={`p-2 rounded-xl shrink-0 ${accent}`}>{icon}</span>
           <span>{title}</span>
         </span>
-        <ChevronLeft size={17} className="text-slate-400 shrink-0 transition-transform group-open:-rotate-90" />
+        <ChevronLeft size={18} className="text-slate-400 shrink-0 transition-transform group-open:-rotate-90" />
       </summary>
       <div className="px-5 pb-5 pt-1 border-t border-slate-100 dark:border-slate-800">
         {children}
@@ -1600,7 +1600,7 @@ export default function PatientDetail() {
 
     return (
       <div>
-        <div className={`rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-2 ${theme.border} p-4 sm:p-5 shadow-lg transition-all space-y-3`}>
+        <div className={`rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-2 ${theme.border} p-4 sm:p-5 shadow-lg transition-all space-y-3`}>
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
               <div className="flex items-center gap-2 text-amber-800 dark:text-amber-200">
@@ -1650,7 +1650,7 @@ export default function PatientDetail() {
                       dir="ltr"
                       title="شماره پرونده بالینی بیمار"
                     >
-                      <FileText size={13} className="opacity-80 shrink-0" />
+                      <FileText size={14} className="opacity-80 shrink-0" />
                       <span>#{toPersianDigits(patient.file_number)}</span>
                     </span>
                   ) : (
@@ -1693,7 +1693,7 @@ export default function PatientDetail() {
                         className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 text-[11px] font-bold press-scale"
                         title="تماس تلفنی مستقیم با بیمار"
                       >
-                        <PhoneCall size={11} className="text-teal-600" />
+                        <PhoneCall size={12} className="text-teal-600" />
                         <span>تماس</span>
                       </a>
                       <a
@@ -1702,7 +1702,7 @@ export default function PatientDetail() {
                         className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-[11px] font-bold press-scale"
                         title="ارسال پیامک به بیمار"
                       >
-                        <MessageSquare size={11} className="text-sky-600" />
+                        <MessageSquare size={12} className="text-sky-600" />
                         <span>پیامک</span>
                       </a>
                       <a
@@ -1713,7 +1713,7 @@ export default function PatientDetail() {
                         className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-[11px] font-bold press-scale"
                         title="گفتگو در واتساپ"
                       >
-                        <MessageCircle size={11} className="text-emerald-600" />
+                        <MessageCircle size={12} className="text-emerald-600" />
                         <span>واتساپ</span>
                       </a>
                     </div>
@@ -1734,7 +1734,7 @@ export default function PatientDetail() {
                   className="raised-surface icon-blink flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 press-scale"
                   title="مشاهده چک‌ها"
                 >
-                  <FileSignature size={13} className="text-amber-600" />
+                  <FileSignature size={14} className="text-amber-600" />
                   <span>{toPersianDigits(cheques.length)} چک</span>
                 </button>
               )}
@@ -1778,42 +1778,42 @@ export default function PatientDetail() {
             <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-[11px]">
               {hasAllergies && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shrink-0 font-bold">
-                  <AlertCircle size={11} className="text-rose-600" /> حساسیت: {patient.allergies}
+                  <AlertCircle size={12} className="text-rose-600" /> حساسیت: {patient.allergies}
                 </span>
               )}
               {hasConditions && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0 font-bold">
-                  <AlertCircle size={11} className="text-amber-600" /> بیماری: {patient.medical_conditions}
+                  <AlertCircle size={12} className="text-amber-600" /> بیماری: {patient.medical_conditions}
                 </span>
               )}
               {hasMedications && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 shrink-0 font-medium">
-                  <Pill size={11} className="text-sky-600" /> دارو: {patient.medications}
+                  <Pill size={12} className="text-sky-600" /> دارو: {patient.medications}
                 </span>
               )}
               {patient.anticoagulant_use && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border border-red-300 shrink-0 font-bold animate-pulse">
-                  <AlertTriangle size={11} className="text-red-600" /> ضد انعقاد {patient.inr_value ? `(INR: ${toPersianDigits(patient.inr_value)})` : ''}
+                  <AlertTriangle size={12} className="text-red-600" /> ضد انعقاد {patient.inr_value ? `(INR: ${toPersianDigits(patient.inr_value)})` : ''}
                 </span>
               )}
               {patient.bisphosphonate_use && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 border border-purple-300 shrink-0 font-bold">
-                  <AlertTriangle size={11} className="text-purple-600" /> مصرف بیس‌فسفونات (خطر ONJ)
+                  <AlertTriangle size={12} className="text-purple-600" /> مصرف بیس‌فسفونات (خطر ONJ)
                 </span>
               )}
               {patient.endocarditis_prophylaxis && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300 shrink-0 font-bold">
-                  <HeartPulse size={11} className="text-amber-600" /> اندوکاردیت (پروفیلاکسی)
+                  <HeartPulse size={12} className="text-amber-600" /> اندوکاردیت (پروفیلاکسی)
                 </span>
               )}
               {patient.bp_systolic != null && patient.bp_systolic >= 140 && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 shrink-0 font-medium">
-                  <Activity size={11} className="text-amber-600" /> فشار خون: {toPersianDigits(patient.bp_systolic)}/{toPersianDigits(patient.bp_diastolic || 90)}
+                  <Activity size={12} className="text-amber-600" /> فشار خون: {toPersianDigits(patient.bp_systolic)}/{toPersianDigits(patient.bp_diastolic || 90)}
                 </span>
               )}
               {patient.diabetes_hba1c != null && patient.diabetes_hba1c >= 7 && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 shrink-0 font-medium">
-                  <Activity size={11} className="text-amber-600" /> دیابت (HbA1c: {toPersianDigits(patient.diabetes_hba1c)}٪)
+                  <Activity size={12} className="text-amber-600" /> دیابت (HbA1c: {toPersianDigits(patient.diabetes_hba1c)}٪)
                 </span>
               )}
             </div>
@@ -1864,7 +1864,7 @@ export default function PatientDetail() {
                 }}
                 className="appointment-primary icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold press-scale min-h-[72px]"
               >
-                <patientConcepts.appointments.icon size={19} className="shrink-0" /> <span className="truncate">نوبت جدید</span>
+                <patientConcepts.appointments.icon size={18} className="shrink-0" /> <span className="truncate">نوبت جدید</span>
               </button>
 
               {/* Document & Paper Chart Camera Scanner */}
@@ -1878,7 +1878,7 @@ export default function PatientDetail() {
                 className="raised-surface icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 text-white press-scale min-h-[48px]"
                 title="عکس‌برداری با دوربین گوشی و اسکن پرونده کاغذی، اسناد یا رادیولوژی"
               >
-                <Camera size={15} className="shrink-0" /> <span className="truncate">اسکن مدارک / رادیولوژی</span>
+                <Camera size={14} className="shrink-0" /> <span className="truncate">اسکن مدارک / رادیولوژی</span>
               </button>
 
               {/* Visit / Treatment */}
@@ -1890,7 +1890,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-xs press-scale min-h-[48px]"
               >
-                <Stethoscope size={15} className="shrink-0" /> <span className="truncate">ثبت درمان</span>
+                <Stethoscope size={14} className="shrink-0" /> <span className="truncate">ثبت درمان</span>
               </button>
 
               {/* Dental Chart (FDI) */}
@@ -1902,7 +1902,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <patientConcepts.directory.icon size={19} className="text-teal-700 shrink-0" /> <span className="truncate">چارت دندان</span>
+                <patientConcepts.directory.icon size={18} className="text-teal-700 shrink-0" /> <span className="truncate">چارت دندان</span>
               </button>
 
               {/* Payment */}
@@ -1914,7 +1914,7 @@ export default function PatientDetail() {
                 }}
                 className="raised-surface icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 press-scale min-h-[48px]"
               >
-                <patientConcepts.plans.icon size={19} className="text-amber-700 shrink-0" /> <span className="truncate">دریافت وجه</span>
+                <patientConcepts.plans.icon size={18} className="text-amber-700 shrink-0" /> <span className="truncate">دریافت وجه</span>
               </button>
 
               {/* Sayad Cheque */}
@@ -1926,7 +1926,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <patientConcepts.plans.icon size={19} className="text-amber-700 shrink-0" /> <span className="truncate">ثبت چک صیادی</span>
+                <patientConcepts.plans.icon size={18} className="text-amber-700 shrink-0" /> <span className="truncate">ثبت چک صیادی</span>
               </button>
 
               {/* Prescription */}
@@ -1944,7 +1944,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <Pill size={15} className="text-purple-600 shrink-0" /> <span className="truncate">صدور نسخه</span>
+                <Pill size={14} className="text-purple-600 shrink-0" /> <span className="truncate">صدور نسخه</span>
               </button>
 
               {/* Lab Order */}
@@ -1956,7 +1956,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <patientConcepts.lab.icon size={19} className="text-cyan-700 shrink-0" /> <span className="truncate">سفارش لابراتوار</span>
+                <patientConcepts.lab.icon size={18} className="text-cyan-700 shrink-0" /> <span className="truncate">سفارش لابراتوار</span>
               </button>
 
               {/* Implant Case */}
@@ -1968,7 +1968,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <patientConcepts.implants.icon size={19} className="text-indigo-700 shrink-0" /> <span className="truncate">پرونده ایمپلنت</span>
+                <patientConcepts.implants.icon size={18} className="text-indigo-700 shrink-0" /> <span className="truncate">پرونده ایمپلنت</span>
               </button>
 
               {/* Print Record */}
@@ -1977,7 +1977,7 @@ export default function PatientDetail() {
                 onClick={handlePrintFullChart}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 press-scale shadow-xs min-h-[48px]"
               >
-                <Printer size={15} className="text-indigo-600 dark:text-indigo-400 shrink-0" /> <span className="truncate">چاپ پرونده</span>
+                <Printer size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" /> <span className="truncate">چاپ پرونده</span>
               </button>
 
               {/* Edit File */}
@@ -2028,7 +2028,7 @@ export default function PatientDetail() {
                 }}
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 press-scale min-h-[48px]"
               >
-                <Edit2 size={15} className="shrink-0" /> <span className="truncate">ویرایش پرونده</span>
+                <Edit2 size={14} className="shrink-0" /> <span className="truncate">ویرایش پرونده</span>
               </button>
             </div>
           </div>
@@ -2149,7 +2149,7 @@ export default function PatientDetail() {
                 <span className="text-rose-600 dark:text-rose-400 font-bold">{patient.allergies}</span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
-                  <CheckCircle2 size={11} className="text-emerald-600" /> فاقد حساسیت دارویی گزارش‌شده
+                  <CheckCircle2 size={12} className="text-emerald-600" /> فاقد حساسیت دارویی گزارش‌شده
                 </span>
               )}
             />
@@ -2167,7 +2167,7 @@ export default function PatientDetail() {
                 <span className="text-amber-600 dark:text-amber-400 font-bold">{patient.medical_conditions}</span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/40">
-                  <CheckCircle2 size={11} className="text-emerald-600" /> بدون بیماری سیستمیک ثبت‌شده
+                  <CheckCircle2 size={12} className="text-emerald-600" /> بدون بیماری سیستمیک ثبت‌شده
                 </span>
               )}
             />
@@ -3024,7 +3024,7 @@ export default function PatientDetail() {
 
         {selectedPlanOption !== 'compare' && displayedPhases.length > 0 && !costCheck.ok && (
           <p className="text-xs text-amber-700">
-            <AlertTriangle size={13} className="inline-block ml-1" /> {costCheck.message} ({formatCurrency(Math.abs(costCheck.difference))} ت اختلاف)
+            <AlertTriangle size={14} className="inline-block ml-1" /> {costCheck.message} ({formatCurrency(Math.abs(costCheck.difference))} ت اختلاف)
           </p>
         )}
 
@@ -3360,7 +3360,7 @@ export default function PatientDetail() {
           // cannot be tied to a doctor, and spreading it across them
           // would produce a table that balances and is wrong.
           <p className="mt-3 text-xs text-amber-700">
-            <AlertTriangle size={13} className="inline-block ml-1" /> بخشی از پرداخت‌ها به هیچ ویزیتی وصل نیست، پس قابل انتساب به پزشک نبود و در ردیف «نامشخص» آمده.
+            <AlertTriangle size={14} className="inline-block ml-1" /> بخشی از پرداخت‌ها به هیچ ویزیتی وصل نیست، پس قابل انتساب به پزشک نبود و در ردیف «نامشخص» آمده.
           </p>
         )}
       </Card>
@@ -3637,7 +3637,7 @@ export default function PatientDetail() {
                       onClick={() => handlePrintPrescription(pres)}
                       className="text-xs text-slate-500 hover:text-primary-600 flex items-center gap-1"
                     >
-                      <Printer size={13} /> چاپ نسخه
+                      <Printer size={14} /> چاپ نسخه
                     </Button>
                     <Button
                       size="sm"
@@ -3646,7 +3646,7 @@ export default function PatientDetail() {
                       className="text-xs text-teal-600 hover:text-teal-700 flex items-center gap-1"
                       title="چاپ برگه راهنمای دارویی و مراقبت‌های پس از درمان بیمار"
                     >
-                      <FileHeart size={13} /> راهنمای بیمار
+                      <FileHeart size={14} /> راهنمای بیمار
                     </Button>
                     <Badge color={pres.status === 'active' ? 'success' : 'slate'}>{pres.status === 'active' ? 'فعال' : pres.status}</Badge>
                   </div>
@@ -3845,7 +3845,7 @@ export default function PatientDetail() {
                 className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1 mr-2"
                 title={selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه تصاویر جاری'}
               >
-                {selectedRadIds.size === filteredImages.length ? <CheckSquare size={13} className="text-primary-600" /> : <Square size={13} />}
+                {selectedRadIds.size === filteredImages.length ? <CheckSquare size={14} className="text-primary-600" /> : <Square size={14} />}
                 <span>{selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه'}</span>
               </button>
             )}
@@ -4341,7 +4341,7 @@ export default function PatientDetail() {
     return (
       <div className="space-y-4">
         {/* Controls & Scanner Action Header */}
-        <div className="flex items-center justify-between gap-3 flex-wrap bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+        <div className="flex items-center justify-between gap-3 flex-wrap bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
           <div>
             <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50 flex items-center gap-2">
               <Camera size={18} className="text-primary-600 dark:text-primary-400" />
@@ -4857,7 +4857,7 @@ export default function PatientDetail() {
             className="patient-tile w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-3 min-h-[84px] rounded-2xl group"
           >
             <div className={`concept-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${patientConcepts[concept].color} transition-transform group-active:scale-90`}>
-              <Icon size={22} strokeWidth={2} />
+              <Icon size={20} strokeWidth={2} />
             </div>
             <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">
               {item.label}
@@ -4893,7 +4893,7 @@ export default function PatientDetail() {
   const pageTheme = tileThemes[getHashColor(patient.id)]
 
   return (
-    <div className={`relative min-h-screen p-2.5 sm:p-5 pb-24 sm:pb-8 bg-gradient-to-br ${pageTheme.bg} overflow-hidden space-y-4 rounded-3xl transition-all duration-500`} style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}>
+    <div className={`relative min-h-screen p-2.5 sm:p-5 pb-24 sm:pb-8 bg-gradient-to-br ${pageTheme.bg} overflow-hidden space-y-4 rounded-2xl transition-all duration-500`} style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}>
       {/* Dynamic Gemini Breathing Aura */}
       <div className={`absolute -top-24 -right-24 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br ${pageTheme.blob} pointer-events-none breathe-slow opacity-65 blur-3xl`} />
       <div className={`absolute top-1/3 -left-28 w-[28rem] h-[28rem] rounded-full bg-gradient-to-tr ${pageTheme.blob} pointer-events-none breathe-slow opacity-55 blur-3xl`} style={{ animationDelay: '-4s' }} />
@@ -4910,7 +4910,7 @@ export default function PatientDetail() {
       {/* Header */}
       {renderHeader()}
 
-      <div className="module-surface sm:backdrop-blur-xl rounded-3xl overflow-hidden min-h-[500px]">
+      <div className="module-surface sm:backdrop-blur-xl rounded-2xl overflow-hidden min-h-[500px]">
         {subView ? (
            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky top-[calc(60px+env(safe-area-inset-top,0px))] sm:top-[calc(64px+env(safe-area-inset-top,0px))] z-30 shadow-md backdrop-blur-xl">
              <button
@@ -5628,7 +5628,7 @@ export default function PatientDetail() {
           {/* Clinical Triage & High-Risk Factors (استاندارد بین‌المللی ADA CDT / نظام پزشکی) */}
           <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 space-y-3">
             <h4 className="text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
-              <AlertCircle size={15} className="text-rose-600" />
+              <AlertCircle size={14} className="text-rose-600" />
               غربالگری بالینی، تریاژ و عوامل پرخطر دندانپزشکی (Clinical Triage & Risk Markers)
             </h4>
 

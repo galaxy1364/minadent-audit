@@ -95,13 +95,13 @@ export default function Login() {
       <div className="w-full max-w-sm relative">
         <div className="flex flex-col items-center mb-4">
           <div className="mb-2.5">
-            <MinadentLogo size={54} />
+            <MinadentLogo size={56} />
           </div>
           <h1 className="text-xl font-black text-white tracking-tight">مینادنت</h1>
           <p className="text-xs text-slate-300 font-medium">سیستم جامع مدیریت کلینیک دندانپزشکی</p>
         </div>
 
-        <div className="rounded-3xl p-[1.5px] bg-gradient-to-br from-violet-400/60 via-fuchsia-400/40 to-sky-400/60 shadow-2xl">
+        <div className="rounded-2xl p-[1.5px] bg-gradient-to-br from-violet-400/60 via-fuchsia-400/40 to-sky-400/60 shadow-2xl">
           <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-[22px] p-4 sm:p-5">
 
             {/* ورود سریع مدیریت کلینیک (تک لمسی بدون گیر کردن پشت سرور) */}

@@ -905,7 +905,7 @@ export default function Appointments() {
             title="پرینت نوبت‌نامه امروز"
             aria-label="پرینت نوبت‌نامه امروز"
           >
-            <Printer size={17} />
+            <Printer size={18} />
           </button>
 
           {/* ── Search Button ── */}
@@ -915,7 +915,7 @@ export default function Appointments() {
             aria-label="جستجو در نوبت‌ها"
             title="جستجوی نوبت‌ها"
           >
-            <Search size={17} />
+            <Search size={18} />
           </button>
 
           {/* ── 3-way View Mode Toggle ── */}
@@ -926,7 +926,7 @@ export default function Appointments() {
               className={`appt-view appt-view-list flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${viewMode === 'list' ? 'appt-view-selected' : ''}`}
               title="نمای لیست نوبت‌ها"
             >
-              <List size={15} />
+              <List size={14} />
               <span>لیست</span>
             </button>
             <button
@@ -935,7 +935,7 @@ export default function Appointments() {
               className={`appt-view appt-view-calendar flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${viewMode === 'calendar' ? 'appt-view-selected' : ''}`}
               title="تقویم ماهانه"
             >
-              <Calendar size={15} />
+              <Calendar size={14} />
               <span>تقویم</span>
             </button>
             <button
@@ -944,7 +944,7 @@ export default function Appointments() {
               className={`appt-view appt-view-chairs flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-all press-scale ${viewMode === 'operatory' ? 'appt-view-selected' : ''}`}
               title="جدول ستونی یونیت‌ها و صندلی‌ها"
             >
-              <Grid size={15} />
+              <Grid size={14} />
               <span>صندلی‌ها</span>
             </button>
           </div>
@@ -959,7 +959,7 @@ export default function Appointments() {
             className="appt-tool appt-tool-monitor flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl font-extrabold text-xs hover:brightness-105 active:scale-95 transition-all press-scale"
             title="باز کردن مانیتور سالن انتظار (مخصوص تلویزیون و نمایشگر عمومی)"
           >
-            <Tv size={19} strokeWidth={2.6} />
+            <Tv size={18} strokeWidth={2.6} />
             <span>مانیتور سالن</span>
           </button>
         </div>
@@ -1166,11 +1166,11 @@ export default function Appointments() {
                     </div>
                     <div className="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
                       <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-                        <User size={11} className="text-primary-500" /> دکتر {doctorName(appt)}
+                        <User size={12} className="text-primary-500" /> دکتر {doctorName(appt)}
                       </span>
                       {unitName(appt) && (
                         <span className="flex items-center gap-1 font-medium text-slate-600 dark:text-slate-400">
-                          <Armchair size={11} className="text-teal-500" /> {unitName(appt)}
+                          <Armchair size={12} className="text-teal-500" /> {unitName(appt)}
                         </span>
                       )}
                       {appt.estimated_fee != null && (
@@ -1184,7 +1184,7 @@ export default function Appointments() {
                           title="مشاهده تعرفه و صورت‌حساب در پرونده"
                           className="flex items-center gap-1 font-mono font-bold text-slate-700 dark:text-slate-200 hover:text-primary-600 transition-colors cursor-pointer"
                         >
-                          <DollarSign size={11} className="text-emerald-500" />
+                          <DollarSign size={12} className="text-emerald-500" />
                           <span>{formatCurrency(appt.estimated_fee)} ت</span>
                         </button>
                       )}
@@ -1227,7 +1227,7 @@ export default function Appointments() {
                               className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition-all-smooth press-scale"
                               title="تسویه سریع و ثبت پرداخت"
                             >
-                              <DollarSign size={13} className="stroke-[3]" />
+                              <DollarSign size={14} className="stroke-[3]" />
                               <span>تسویه و پرداخت</span>
                             </button>
                           </div>
@@ -1882,7 +1882,7 @@ export default function Appointments() {
                     }`}
                   >
                     <span>{r.label}</span>
-                    {cancelReason === r.label && <CheckCircle2 size={15} className="text-rose-600" />}
+                    {cancelReason === r.label && <CheckCircle2 size={14} className="text-rose-600" />}
                   </button>
                 ))}
               </div>
@@ -1902,7 +1902,7 @@ export default function Appointments() {
                 انصراف
               </Button>
               <Button variant="danger" onClick={confirmCancelWithReason}>
-                <Ban size={15} /> تایید لغو نوبت
+                <Ban size={14} /> تایید لغو نوبت
               </Button>
             </div>
           </div>
@@ -2045,7 +2045,7 @@ export default function Appointments() {
                 انصراف
               </Button>
               <Button variant="primary" onClick={handleQuickCheckout} disabled={checkoutSubmitting || (parseInt(checkoutAmount, 10) || 0) <= 0}>
-                {checkoutSubmitting ? <Spinner size={15} /> : <CheckCircle2 size={15} />}
+                {checkoutSubmitting ? <Spinner size={14} /> : <CheckCircle2 size={14} />}
                 {checkoutSubmitting ? 'در حال ثبت...' : 'ثبت پرداخت و تسویه نهایی'}
               </Button>
             </div>

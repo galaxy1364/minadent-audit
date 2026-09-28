@@ -171,7 +171,7 @@ function ToothDetailPanel({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/30 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-white rounded-t-3xl md:rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
+        className="bg-white rounded-t-3xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -933,7 +933,7 @@ export default function DentalChart({
           )
         })}
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-warning-400 flex items-center justify-center"><Clock size={7} className="text-white" /></span>
+          <span className="w-3 h-3 rounded-full bg-warning-400 flex items-center justify-center"><Clock size={8} className="text-white" /></span>
           <span className="text-slate-600">برنامه‌ریزی‌شده (انجام‌نشده)</span>
         </span>
         <span className="flex items-center gap-1">
@@ -946,7 +946,7 @@ export default function DentalChart({
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 text-xs font-bold">
-            <Grid3x3 size={13} /> نماد پالمر (Palmer)
+            <Grid3x3 size={14} /> نماد پالمر (Palmer)
           </div>
 
           {/* Segmented Jaw Switcher */}

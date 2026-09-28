@@ -77,7 +77,7 @@ function IncisorBiteVisualizer({ overjetMm, overbitePercent }: { overjetMm: numb
     <div className="p-3 bg-slate-900 text-slate-100 rounded-2xl border border-slate-700/80 shadow-inner flex flex-col items-center select-none">
       <div className="w-full flex items-center justify-between text-[11px] font-semibold text-slate-300 pb-1.5 border-b border-slate-800">
         <span className="flex items-center gap-1.5 text-indigo-400">
-          <Eye size={13} />
+          <Eye size={14} />
           نمایشگر شماتیک مقطع قدامی (Incisor Sagittal Section)
         </span>
         <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
@@ -791,7 +791,7 @@ export function OrthodonticChart({
           <div className="lg:col-span-2 p-4 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
-                <Award size={15} className="text-indigo-600" />
+                <Award size={14} className="text-indigo-600" />
                 ارزیابی شاخص نیاز درمان ارتودنسی (IOTN Grade {toPersianDigits(iotn.grade)} - {iotn.needText}):
               </span>
               <Badge color={iotn.color === 'error' ? 'error' : iotn.color === 'warning' ? 'warning' : iotn.color === 'info' ? 'accent' : 'success'}>

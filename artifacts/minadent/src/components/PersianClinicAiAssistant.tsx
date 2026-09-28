@@ -461,15 +461,15 @@ export function PersianClinicAiAssistant() {
   const getIntentIcon = (intent: ClinicAiIntentType) => {
     switch (intent) {
       case 'create_appointment':
-        return <Calendar className="text-sky-500" size={22} />
+        return <Calendar className="text-sky-500" size={20} />
       case 'record_payment':
-        return <CreditCard className="text-emerald-500" size={22} />
+        return <CreditCard className="text-emerald-500" size={20} />
       case 'create_installment_plan':
-        return <Layers className="text-violet-500" size={22} />
+        return <Layers className="text-violet-500" size={20} />
       case 'record_treatment':
-        return <Activity className="text-amber-500" size={22} />
+        return <Activity className="text-amber-500" size={20} />
       default:
-        return <Sparkles className="text-primary-500" size={22} />
+        return <Sparkles className="text-primary-500" size={20} />
     }
   }
 
@@ -526,7 +526,7 @@ export function PersianClinicAiAssistant() {
 
               {/* 5. Central AI Star / Sparkles Icon with Glow */}
               <div className="relative flex items-center justify-center text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.9)] pointer-events-none">
-                <Sparkles size={21} className="animate-spin-slow" />
+                <Sparkles size={20} className="animate-spin-slow" />
               </div>
 
               {/* 6. Discreet Micro-Grip Dots on bottom edge */}
@@ -544,7 +544,7 @@ export function PersianClinicAiAssistant() {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in">
           <div
-            className="w-full max-w-xl rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in"
+            className="w-full max-w-xl rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in"
             dir="rtl"
           >
             {/* Modal Header */}
@@ -613,7 +613,7 @@ export function PersianClinicAiAssistant() {
                       disabled={!inputText.trim()}
                       className="w-9 h-9 rounded-xl bg-primary-600 hover:bg-primary-700 text-white flex items-center justify-center transition disabled:opacity-40"
                     >
-                      <Send size={15} />
+                      <Send size={14} />
                     </button>
                   </div>
                 </div>
@@ -685,7 +685,7 @@ export function PersianClinicAiAssistant() {
 
                   {/* Security Confirmation Callout */}
                   <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 text-xs">
-                    <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-500" />
+                    <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-500" />
                     <span>
                       جهت رعایت استانداردهای ایمنی بالینی، لطفاً پارامترهای استخراج‌شده فوق را
                       بررسی کرده و در صورت تأیید، دکمه ثبت نهایی را بفشارید.

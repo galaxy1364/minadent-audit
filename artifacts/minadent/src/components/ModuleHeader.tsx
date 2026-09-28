@@ -19,7 +19,7 @@ export function ModuleHeader({ moduleKey, title, subtitle, action }: {
 
   return (
     <div
-      className="relative overflow-hidden rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl card-tactile-3d shadow-md"
+      className="relative overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl card-tactile-3d shadow-md"
     >
       <div
         className="absolute -top-12 -left-12 w-48 h-48 rounded-full blur-3xl pointer-events-none breathe-slow"
@@ -27,7 +27,7 @@ export function ModuleHeader({ moduleKey, title, subtitle, action }: {
       />
       <div className="relative flex items-center gap-3.5">
         <ModuleIconBadge color={mod.color} gradient={mod.gradient} size={56} rounded="rounded-2xl">
-          <Icon size={34} strokeWidth={2} />
+          <Icon size={32} strokeWidth={2} />
         </ModuleIconBadge>
         <div>
           <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 leading-tight tracking-tight">{title}</h1>
@@ -57,7 +57,7 @@ export function ModuleStatCard({ moduleKey, icon, label, value }: {
         style={{ background: `radial-gradient(circle, ${mod.color}45, transparent 70%)` }}
       />
       <div className="relative flex items-center gap-3">
-        <ModuleIconBadge color={mod.color} gradient={mod.gradient} size={44} rounded="rounded-xl">
+        <ModuleIconBadge color={mod.color} gradient={mod.gradient} size={40} rounded="rounded-xl">
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 26 }) : icon}
         </ModuleIconBadge>
         <div className="min-w-0">
@@ -136,7 +136,7 @@ export function ReorderableStatGrid({ storageKey, items, className = 'flex items
                   aria-label="جابجایی به چپ"
                   className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-slate-500 disabled:opacity-30 press-scale"
                 >
-                  <ChevronLeft size={13} />
+                  <ChevronLeft size={14} />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); move(item.key, -1) }}
@@ -144,7 +144,7 @@ export function ReorderableStatGrid({ storageKey, items, className = 'flex items
                   aria-label="جابجایی به راست"
                   className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-slate-500 disabled:opacity-30 press-scale"
                 >
-                  <ChevronLeft size={13} className="rotate-180" />
+                  <ChevronLeft size={14} className="rotate-180" />
                 </button>
               </div>
             )}

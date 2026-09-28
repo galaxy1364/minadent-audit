@@ -462,7 +462,7 @@ export default function Radiology() {
                   className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1"
                   title={selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه تصاویر جاری'}
                 >
-                  {selectedRadIds.size === filteredImages.length ? <CheckSquare size={13} className="text-primary-600" /> : <Square size={13} />}
+                  {selectedRadIds.size === filteredImages.length ? <CheckSquare size={14} className="text-primary-600" /> : <Square size={14} />}
                   <span>{selectedRadIds.size === filteredImages.length ? 'لغو انتخاب' : 'انتخاب همه'}</span>
                 </button>
               )}
@@ -474,7 +474,7 @@ export default function Radiology() {
                 className="text-xs flex items-center gap-1 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800"
                 title="دانلود تمامی تصاویر فیلترشده در یک فایل ZIP"
               >
-                {zippingArchive ? <Spinner size={12} /> : <Download size={13} />}
+                {zippingArchive ? <Spinner size={12} /> : <Download size={14} />}
                 دانلود ZIP
               </Button>
             </div>

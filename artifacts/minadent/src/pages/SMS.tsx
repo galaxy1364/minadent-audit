@@ -501,28 +501,28 @@ function DeliveryLogsTab({
       case 'delivered':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-            <CheckCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
+            <CheckCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
             تحویل به گوشی (موفق)
           </span>
         )
       case 'queued':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-            <Clock size={13} className="text-amber-600 dark:text-amber-400" />
+            <Clock size={14} className="text-amber-600 dark:text-amber-400" />
             در صف ارسال مخابرات
           </span>
         )
       case 'failed':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
-            <AlertCircle size={13} className="text-rose-600 dark:text-rose-400" />
+            <AlertCircle size={14} className="text-rose-600 dark:text-rose-400" />
             نرسیده / ناموفق
           </span>
         )
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
-            <Send size={13} className="text-blue-600 dark:text-blue-400" />
+            <Send size={14} className="text-blue-600 dark:text-blue-400" />
             ارسال‌شده به مرکز
           </span>
         )
@@ -555,7 +555,7 @@ function DeliveryLogsTab({
       <Card className="p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
-            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
@@ -567,10 +567,10 @@ function DeliveryLogsTab({
 
           <div className="flex items-center gap-1.5 shrink-0">
             <Button size="sm" variant="secondary" onClick={onRefresh} className="text-xs">
-              <RefreshCw size={13} className="inline ml-1" /> به‌روزرسانی وضعیت
+              <RefreshCw size={14} className="inline ml-1" /> به‌روزرسانی وضعیت
             </Button>
             <Button size="sm" variant="danger" onClick={handleClearLogs} className="text-xs">
-              <Trash2 size={13} className="inline ml-1" /> پاک‌سازی
+              <Trash2 size={14} className="inline ml-1" /> پاک‌سازی
             </Button>
           </div>
         </div>
@@ -624,7 +624,7 @@ function DeliveryLogsTab({
       {/* Log Entries Table / List */}
       {filteredLogs.length === 0 ? (
         <EmptyState
-          icon={<History size={36} />}
+          icon={<History size={32} />}
           title="هیچ گزارشی با این شرایط یافت نشد"
           description="فیلتر وضعیت یا متن جستجو را تغییر دهید."
         />

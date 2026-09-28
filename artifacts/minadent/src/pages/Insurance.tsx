@@ -556,7 +556,7 @@ export default function Insurance() {
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center text-primary-700">
-                        <Shield size={22} />
+                        <Shield size={20} />
                       </div>
                       <div>
                         <h3 className="font-bold text-slate-800">{c.name}</h3>

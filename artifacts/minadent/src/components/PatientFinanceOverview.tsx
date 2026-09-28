@@ -184,7 +184,7 @@ export function PatientFinanceOverview({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 text-xs font-bold border border-teal-200 dark:border-teal-800 transition-all shadow-xs press-scale"
               title="چاپ صورت‌حساب رسمی تجمیعی خانوار"
             >
-              <Printer size={13} />
+              <Printer size={14} />
               <span>صورت‌حساب خانوار</span>
             </button>
           </div>
@@ -335,7 +335,7 @@ export function PatientFinanceOverview({
       {(activeChip === 'all' || activeChip === 'installments') && myPlans.length > 0 && (
         <section id="section-payment-plans" className="space-y-2.5">
           <h4 className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <patientConcepts.plans.icon size={17} className="text-amber-700" />
+            <patientConcepts.plans.icon size={18} className="text-amber-700" />
             <span>طرح‌های اقساط فعال ({toPersianDigits(myPlans.length)})</span>
           </h4>
 
@@ -468,7 +468,7 @@ export function PatientFinanceOverview({
       {(activeChip === 'all' || activeChip === 'cheques') && myCheques.length > 0 && (
         <section id="section-cheques" className="space-y-2">
           <h4 className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <patientConcepts.plans.icon size={17} className="text-amber-700" />
+            <patientConcepts.plans.icon size={18} className="text-amber-700" />
             <span>چک‌های بیمار ({toPersianDigits(myCheques.length)})</span>
           </h4>
 
@@ -677,14 +677,14 @@ export function PatientFinanceOverview({
       {/* ── Warnings & Notes ──────────────────────────────────── */}
       {mine.some((p) => p.status === 'pending') && (
         <p className="flex items-start gap-1.5 text-[11px] text-amber-800 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-300 p-2.5 rounded-xl border border-amber-200 dark:border-amber-900/50">
-          <Clock size={13} className="shrink-0 mt-0.5" />
+          <Clock size={14} className="shrink-0 mt-0.5" />
           <span>پرداخت «در انتظار» هنوز تکمیل نشده و در مانده‌حساب بیمار اثر دارد.</span>
         </p>
       )}
 
       {chq.guaranteeWithoutPlan > 0 && (
         <p className="flex items-start gap-1.5 text-[11px] text-slate-700 bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
-          <ShieldAlert size={13} className="shrink-0 mt-0.5 text-amber-500" />
+          <ShieldAlert size={14} className="shrink-0 mt-0.5 text-amber-500" />
           <span>
             {toPersianDigits(chq.guaranteeWithoutPlan)} چک ضمانت بدون طرح قسطی ثبت شده است — تا اقساط
             تعریف نشود، برنامه‌ی وصولی ندارد.

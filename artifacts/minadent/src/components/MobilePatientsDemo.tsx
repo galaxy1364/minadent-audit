@@ -198,7 +198,7 @@ export function MobilePatientsDemo({
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
             }`}
           >
-            {privacyMode ? <EyeOff size={17} /> : <Eye size={17} />}
+            {privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
 
           {/* Quick Create Patient button */}
@@ -287,7 +287,7 @@ export function MobilePatientsDemo({
           >
             <div className="flex items-center gap-2.5">
               <div className={`concept-icon p-2.5 sm:p-3 rounded-2xl shrink-0 ${patientConcepts[card.concept].color}`}>
-                <Icon size={26} />
+                <Icon size={28} />
               </div>
               <div className="min-w-0 flex-1 text-right">
                 <h3 className="text-sm sm:text-base font-black leading-tight text-slate-900 dark:text-slate-100 truncate">
@@ -358,14 +358,14 @@ export function MobilePatientsDemo({
                   )}
 
                   {(patientLabOrdersMap.get(patient.id) || 0) > 0 && <button title="سفارش‌های لابراتوار" aria-label="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-cyan-700"><patientConcepts.lab.icon size={16} /></button>}
-                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={17} /></button>}
+                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={18} /></button>}
                   {patient.phone && (
                     <a
                       href={`tel:${patient.phone}`}
                       onClick={() => { h.tap(); chimes.playPop() }}
                       className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
                     >
-                      <PhoneCall size={15} />
+                      <PhoneCall size={14} />
                     </a>
                   )}
                   <button
@@ -476,7 +476,7 @@ export function MobilePatientsDemo({
                           تسویه
                         </span>
                       )}
-                      <ChevronLeft size={15} className={`text-teal-700 transition-transform ${expanded ? '-rotate-90' : ''}`} />
+                      <ChevronLeft size={14} className={`text-teal-700 transition-transform ${expanded ? '-rotate-90' : ''}`} />
                     </button>
 
                     {clinical && (

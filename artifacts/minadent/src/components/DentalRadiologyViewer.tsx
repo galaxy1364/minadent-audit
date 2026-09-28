@@ -235,7 +235,7 @@ export function DentalRadiologyViewer({
             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all press-scale"
             title={isFullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'}
           >
-            {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
           {onClose && (
             <button
@@ -392,7 +392,7 @@ export function DentalRadiologyViewer({
             className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-200 transition-all press-scale"
             title="بزرگنمایی"
           >
-            <ZoomIn size={15} />
+            <ZoomIn size={14} />
           </button>
           <span className="text-[11px] font-mono px-1 text-slate-400">
             {Math.round(scale * 100)}%
@@ -403,7 +403,7 @@ export function DentalRadiologyViewer({
             className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-200 transition-all press-scale"
             title="کوچکنمایی"
           >
-            <ZoomOut size={15} />
+            <ZoomOut size={14} />
           </button>
 
           <div className="h-4 w-px bg-slate-700 mx-0.5" />
@@ -427,7 +427,7 @@ export function DentalRadiologyViewer({
             }`}
             title="خط‌کش کالیپر تشخیصی"
           >
-            <Ruler size={15} />
+            <Ruler size={14} />
             <span>خط‌کش</span>
           </button>
 
@@ -455,7 +455,7 @@ export function DentalRadiologyViewer({
             }`}
             title="ذره‌بین تشخیصی ۲.۵ برابر برای آپکس ریشه و مارجین"
           >
-            <Search size={15} />
+            <Search size={14} />
             <span>ذره‌بین ۲.۵×</span>
           </button>
 
@@ -478,7 +478,7 @@ export function DentalRadiologyViewer({
         <div className="space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="flex items-center gap-1">
-              <Sun size={13} className="text-amber-400" />
+              <Sun size={14} className="text-amber-400" />
               روشنایی (Brightness)
             </span>
             <span className="font-mono text-[11px] text-slate-300">{brightness}%</span>
@@ -497,7 +497,7 @@ export function DentalRadiologyViewer({
         <div className="space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="flex items-center gap-1">
-              <Contrast size={13} className="text-cyan-400" />
+              <Contrast size={14} className="text-cyan-400" />
               کنتراست (Contrast)
             </span>
             <span className="font-mono text-[11px] text-slate-300">{contrast}%</span>
@@ -516,7 +516,7 @@ export function DentalRadiologyViewer({
         <div className="space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="flex items-center gap-1">
-              <RotateCw size={13} className="text-emerald-400" />
+              <RotateCw size={14} className="text-emerald-400" />
               زاویه محور گرافی (Tilt)
             </span>
             <div className="flex items-center gap-1">

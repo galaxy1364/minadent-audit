@@ -1320,7 +1320,7 @@ export default function Treatments() {
                 className="p-0.5 rounded-md hover:bg-primary-200/60 dark:hover:bg-primary-900/60 text-primary-600 dark:text-primary-300 transition-colors"
                 title="حذف فیلتر"
               >
-                <X size={13} />
+                <X size={14} />
               </button>
             </div>
           )}
@@ -1428,7 +1428,7 @@ export default function Treatments() {
                         </button>
                         {g.doctorChanged && (
                           <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-medium flex items-center gap-1" title={`${toPersianDigits(g.doctorIds.length)} پزشک روی این پرونده کار کرده‌اند`}>
-                            <Users size={11} /> {toPersianDigits(g.doctorIds.length)} پزشک
+                            <Users size={12} /> {toPersianDigits(g.doctorIds.length)} پزشک
                           </span>
                         )}
                         {g.lastVisitDate && <span className="text-[11px] text-slate-400">آخرین ویزیت: {toJalaliDisplay(g.lastVisitDate)}</span>}
@@ -1544,7 +1544,7 @@ export default function Treatments() {
                                   <Badge color={meta.color}>{meta.label}</Badge>
                                 </div>
                                 <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 truncate">
-                                  <Stethoscope size={11} className="shrink-0" /> دکتر {docName}
+                                  <Stethoscope size={12} className="shrink-0" /> دکتر {docName}
                                   {e.diagnosis ? ` — ${e.diagnosis}` : ''}
                                 </p>
                               </div>
@@ -2380,7 +2380,7 @@ export default function Treatments() {
                         onClick={handleAutoPopulateSupplies}
                         className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-all shadow-xs press-scale flex items-center gap-1.5"
                       >
-                        <Sparkles size={13} />
+                        <Sparkles size={14} />
                         تزریق خودکار مواد استاندارد
                       </button>
                     </div>
@@ -2489,7 +2489,7 @@ export default function Treatments() {
                                 className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 p-1.5 rounded-lg transition-colors"
                                 title="حذف"
                               >
-                                <Trash2 size={15} />
+                                <Trash2 size={14} />
                               </button>
                             </div>
                           </div>

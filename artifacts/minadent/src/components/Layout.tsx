@@ -192,7 +192,7 @@ function UpdateBanner() {
             aria-label="بعداً یادآوری کن"
             className="p-2 min-h-[40px] min-w-[40px] rounded-lg hover:bg-white/20 flex items-center justify-center touch-manipulation"
           >
-            <X size={15} />
+            <X size={14} />
           </button>
         </div>
       </div>
@@ -285,7 +285,7 @@ function LogoutConfirmModal({
     <Modal open={open} onClose={onClose} title="خروج از حساب کاربری" size="sm">
       <div className="text-center py-2 space-y-4">
         <div className="w-14 h-14 mx-auto rounded-2xl bg-error-50 dark:bg-error-900/30 text-error-600 dark:text-error-400 flex items-center justify-center">
-          <LogOut size={26} />
+          <LogOut size={28} />
         </div>
         <div>
           <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">
@@ -443,7 +443,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 placeholder="جستجوی سریع در خدمات، انبار، بیمه، رادیولوژی، گزارش‌ها..."
                 className="w-full h-11 pr-10 pl-9 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all"
               />
-              <Search size={17} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <Search size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
@@ -505,8 +505,8 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <ModuleIconBadge color={item.color} size={46}>
-                        <Icon size={35} strokeWidth={2.2} />
+                      <ModuleIconBadge color={item.color} size={48}>
+                        <Icon size={32} strokeWidth={2.2} />
                       </ModuleIconBadge>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
@@ -546,7 +546,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
               onClick={() => { h.tap(); setLogoutConfirmOpen(true) }}
               className="btn-tactile-3d flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 transition-all press-scale touch-manipulation"
             >
-              <LogOut size={13} />
+              <LogOut size={14} />
               <span>خروج از حساب</span>
             </button>
           </div>
@@ -605,7 +605,7 @@ function BottomTabBar() {
 
   return (
     <>
-      <nav className="raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
+      <nav className="raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
         <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
           {visiblePrimary.map((item: ModuleIdentity) => {
             const Icon = item.icon
@@ -749,7 +749,7 @@ function LogoutButton() {
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
         className="header-icon-control header-icon-exit flex items-center justify-center w-14 h-14 min-w-[56px] min-h-[56px] rounded-xl text-rose-900 dark:text-rose-200 transition-all press-scale touch-manipulation"
       >
-        <LogOut size={30} strokeWidth={2.6} />
+        <LogOut size={28} strokeWidth={2.6} />
       </button>
       <LogoutConfirmModal
         open={confirmOpen}
@@ -775,7 +775,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
       className="header-icon-control header-icon-bell relative flex items-center justify-center w-14 h-14 min-w-[56px] min-h-[56px] rounded-xl text-amber-900 dark:text-amber-200 transition-all press-scale touch-manipulation overflow-visible"
     >
-      <Bell size={30} strokeWidth={2.6} className={hasUrgent ? 'text-amber-800 dark:text-amber-300' : ''} />
+      <Bell size={28} strokeWidth={2.6} className={hasUrgent ? 'text-amber-800 dark:text-amber-300' : ''} />
       {hasUrgent && (
         <span
           className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm"
@@ -873,7 +873,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               aria-label="بازگشت به فهرست بیماران"
               className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-md press-scale btn-tactile-3d shrink-0 min-h-[44px]"
             >
-              <ChevronRight size={19} strokeWidth={2.6} />
+              <ChevronRight size={18} strokeWidth={2.6} />
               <span>فهرست بیماران</span>
             </button>
           ) : (
@@ -881,7 +881,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               onClick={() => { h.tap(); navigate('/') }}
               className="flex items-center gap-2 active:opacity-80 transition-opacity press-scale shrink-0"
             >
-              <MinadentLogo size={44} className="shrink-0" />
+              <MinadentLogo size={40} className="shrink-0" />
               <div className="text-right">
                 <p className="text-[14px] font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                   مینادنتال
@@ -905,7 +905,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               title="دستیار هوشمند صوتی و متنی مینادنت"
               className="header-icon-control header-icon-ai relative flex items-center justify-center w-14 h-14 min-w-[56px] min-h-[56px] rounded-xl text-sky-900 dark:text-sky-200 transition-all press-scale touch-manipulation"
             >
-              <Sparkles size={30} strokeWidth={2.6} />
+              <Sparkles size={28} strokeWidth={2.6} />
             </button>
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
@@ -1095,7 +1095,7 @@ export function Layout() {
         <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-900">
           <div className="max-w-sm text-center space-y-3">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-warning-100 flex items-center justify-center">
-              <CloudOff size={26} className="text-warning-600" />
+              <CloudOff size={28} className="text-warning-600" />
             </div>
             <h1 className="text-base font-bold text-slate-800 dark:text-slate-100">
               پیکربندی سرور ناقص است

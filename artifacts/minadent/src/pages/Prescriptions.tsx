@@ -609,7 +609,7 @@ export default function Prescriptions() {
                           title="ارسال اقلام نسخه در واتساپ"
                           onClick={() => chimes.playPop()}
                         >
-                          <MessageSquare size={13} /> واتساپ
+                          <MessageSquare size={14} /> واتساپ
                         </a>
                       )
                     })()}
@@ -755,7 +755,7 @@ export default function Prescriptions() {
                       onClick={() => setShowPediaCalc(!showPediaCalc)}
                       className="flex items-center gap-1 text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline"
                     >
-                      <Calculator size={13} />
+                      <Calculator size={14} />
                       {showPediaCalc ? 'بستن محاسبه‌گر اطفال' : 'محاسبه‌گر دوز اطفال (mg/kg)'}
                     </button>
                   </div>

@@ -176,7 +176,7 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-          <PenTool size={13} className="text-primary-600" />
+          <PenTool size={14} className="text-primary-600" />
           {label}
         </label>
         {hasSignature && (
@@ -208,7 +208,7 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
       </div>
       {hasSignature && (
         <p className="text-[11px] text-success-600 dark:text-success-400 flex items-center gap-1 font-medium">
-          <Check size={13} /> امضا ثبت شد
+          <Check size={14} /> امضا ثبت شد
         </p>
       )}
     </div>

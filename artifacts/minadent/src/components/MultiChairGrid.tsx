@@ -110,7 +110,7 @@ export function MultiChairGrid({
             title="روز بعد"
             aria-label="روز بعد"
           >
-            <ChevronRight size={17} />
+            <ChevronRight size={18} />
           </button>
           <button
             type="button"
@@ -134,7 +134,7 @@ export function MultiChairGrid({
             title="روز قبل"
             aria-label="روز قبل"
           >
-            <ChevronLeft size={17} />
+            <ChevronLeft size={18} />
           </button>
 
           <div className="mr-2">
@@ -162,7 +162,7 @@ export function MultiChairGrid({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-800'
             }`}
           >
-            <Armchair size={15} />
+            <Armchair size={14} />
             <span>یونیت‌ها (صندلی‌ها)</span>
           </button>
           <button
@@ -178,7 +178,7 @@ export function MultiChairGrid({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-800'
             }`}
           >
-            <Stethoscope size={15} />
+            <Stethoscope size={14} />
             <span>پزشکان</span>
           </button>
         </div>
@@ -309,7 +309,7 @@ export function MultiChairGrid({
                                               className="p-1 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100"
                                               title="فراخوان صوتی بیمار به یونیت"
                                             >
-                                              <Volume2 size={11} />
+                                              <Volume2 size={12} />
                                             </button>
                                           )}
                                           {onQuickStatus && (
@@ -323,7 +323,7 @@ export function MultiChairGrid({
                                               className="p-1 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 hover:bg-amber-100"
                                               title="نشاندن بیمار روی صندلی یونیت"
                                             >
-                                              <Armchair size={11} />
+                                              <Armchair size={12} />
                                             </button>
                                           )}
                                         </>
@@ -359,7 +359,7 @@ export function MultiChairGrid({
                                               className="p-1 rounded bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 hover:bg-teal-100"
                                               title="اعلام حضور بیمار در کلینیک"
                                             >
-                                              <UserCheck size={11} />
+                                              <UserCheck size={12} />
                                             </button>
                                           )}
                                         </div>

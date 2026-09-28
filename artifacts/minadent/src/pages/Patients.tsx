@@ -517,7 +517,7 @@ export default function Patients() {
             {/* ── File number at top, always editable ── */}
             <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-sky-50 border border-teal-100">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white shadow-md flex-shrink-0">
-                <FileText size={22} />
+                <FileText size={20} />
               </div>
               <div className="flex-1">
                 <label className="block text-[10px] font-bold text-teal-700 mb-1 uppercase tracking-wider">شماره پرونده</label>

@@ -212,7 +212,7 @@ export default function WaitingRoomDisplay() {
               {toPersianDigits(formattedTime)}
             </div>
             <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 justify-end mt-0.5">
-              <Calendar size={13} className="text-teal-400" />
+              <Calendar size={14} className="text-teal-400" />
               <span>{toJalaliStringPretty(todayStr)}</span>
             </div>
           </div>
@@ -277,12 +277,12 @@ export default function WaitingRoomDisplay() {
 
       {/* ── Active Patient Call Hero Banner (When Announcement Triggers) ── */}
       {activeCall && (
-        <div className="mx-8 mt-6 p-6 rounded-3xl bg-gradient-to-r from-teal-600 via-cyan-600 to-teal-700 text-white shadow-2xl shadow-teal-500/30 border-2 border-teal-300/40 animate-in fade-in zoom-in duration-300 relative overflow-hidden z-30">
+        <div className="mx-8 mt-6 p-6 rounded-2xl bg-gradient-to-r from-teal-600 via-cyan-600 to-teal-700 text-white shadow-2xl shadow-teal-500/30 border-2 border-teal-300/40 animate-in fade-in zoom-in duration-300 relative overflow-hidden z-30">
           <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
           <div className="flex items-center justify-between gap-6 relative z-10">
             <div className="flex items-center gap-5">
               <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 animate-bounce shadow-inner">
-                <BellRing size={42} className="text-white" />
+                <BellRing size={40} className="text-white" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap mb-2">
@@ -336,7 +336,7 @@ export default function WaitingRoomDisplay() {
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30">
-                <Clock size={22} />
+                <Clock size={20} />
               </div>
               <div>
                 <h2 className="text-xl font-black text-white">صف حاضرین در سالن انتظار</h2>
@@ -349,7 +349,7 @@ export default function WaitingRoomDisplay() {
           </div>
 
           {waitingPatients.length === 0 ? (
-            <div className="p-12 rounded-3xl bg-slate-900/60 border border-slate-800/80 text-center flex flex-col items-center justify-center">
+            <div className="p-12 rounded-2xl bg-slate-900/60 border border-slate-800/80 text-center flex flex-col items-center justify-center">
               <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 mb-3">
                 <CheckCircle2 size={32} />
               </div>
@@ -415,7 +415,7 @@ export default function WaitingRoomDisplay() {
                         className="px-3 py-2 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition-all flex items-center gap-1.5 text-xs font-bold"
                         title="فراخوان مجدد این بیمار با صدای بلندگو"
                       >
-                        <Volume2 size={15} />
+                        <Volume2 size={14} />
                         <span>فراخوان</span>
                       </button>
 
@@ -440,7 +440,7 @@ export default function WaitingRoomDisplay() {
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
-                <Armchair size={22} />
+                <Armchair size={20} />
               </div>
               <div>
                 <h2 className="text-xl font-black text-white">وضعیت یونیت‌های کلینیک</h2>

@@ -220,7 +220,7 @@ function StatTile({
     >
       <div className={`absolute -top-6 -left-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow`} />
       <div className="relative flex items-center gap-2 mb-1.5">
-        <ModuleIconBadge color={theme.solidColor} size={42}>
+        <ModuleIconBadge color={theme.solidColor} size={40}>
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 34 }) : icon}
         </ModuleIconBadge>
         <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate">{label}</p>
@@ -276,7 +276,7 @@ function QuickAction({ icon, label, color, onClick, delay }: { icon: React.React
       className={`tile-in card-lift card-tactile-3d relative overflow-hidden flex flex-col items-center justify-center gap-1.5 p-2 rounded-2xl bg-gradient-to-br ${theme.bg} border-t border-t-white/80 dark:border-t-white/10 border border-slate-200/60 dark:border-slate-700 shadow-md shadow-slate-900/5 min-h-[66px] flex-1 focus:outline-none focus:ring-4 ${theme.ring} press-scale hover:-translate-y-0.5 active:translate-y-0.5 transition-all`}
     >
       <div className={`absolute -bottom-6 -left-6 w-16 h-16 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-lg pointer-events-none opacity-40`} />
-      <ModuleIconBadge color={theme.solidColor} size={50}>
+      <ModuleIconBadge color={theme.solidColor} size={48}>
         <div className="float-bounce">
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 40 }) : icon}
         </div>
@@ -305,7 +305,7 @@ function AlertWidget({ icon, label, value, color, onClick, delay }: { icon: Reac
          <p className="text-[10px] font-bold truncate">{label}</p>
         <p className="text-sm font-extrabold truncate tabular-nums">{value}</p>
       </div>
-      <ChevronLeft size={15} className="opacity-40 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0 mr-auto text-current" />
+      <ChevronLeft size={14} className="opacity-40 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0 mr-auto text-current" />
     </button>
   )
 }
@@ -414,7 +414,7 @@ function PatientRow({ patient, index, onClick }: { patient: Patient; index: numb
           <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{patient.first_name} {patient.last_name}</p>
           {patient.file_number && (
             <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold" dir="ltr">
-              <FileText size={9} className="text-primary-400" />
+              <FileText size={8} className="text-primary-400" />
               <span>{toPersianDigits(patient.file_number)}</span>
             </span>
           )}
@@ -1168,9 +1168,9 @@ export default function Dashboard() {
     return (
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-10 w-full rounded-2xl" />
-        <div className="skeleton h-28 rounded-3xl" />
+        <div className="skeleton h-28 rounded-2xl" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-          {[0,1,2,3].map((i) => <div key={i} className="skeleton h-32 rounded-3xl" />)}
+          {[0,1,2,3].map((i) => <div key={i} className="skeleton h-32 rounded-2xl" />)}
         </div>
         <div className="skeleton h-16 rounded-2xl" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1239,7 +1239,7 @@ export default function Dashboard() {
             disabled={refreshing}
             className="flex items-center justify-center min-w-[52px] min-h-[52px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-2 ring-emerald-300/60 border-t border-t-white/60 border border-emerald-700/40 hover:brightness-110 active:scale-95 transition-all press-scale disabled:opacity-50"
           >
-            <RefreshCw size={22} strokeWidth={2.4} className={`drop-shadow-xs ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw size={20} strokeWidth={2.4} className={`drop-shadow-xs ${refreshing ? 'animate-spin' : ''}`} />
           </button>
 
           {/* Notifications Bell - Vibrant Amber / Orange 3D Gradient */}
@@ -1262,7 +1262,7 @@ export default function Dashboard() {
             aria-label="نوبت جدید"
             className="flex items-center justify-center gap-1.5 min-h-[52px] min-w-[52px] px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-l from-primary-600 to-violet-600 text-white text-xs font-bold btn-tactile-3d shadow-lg shadow-violet-700/40 ring-2 ring-violet-300/60 border-t border-white/60 border border-violet-800/40 hover:opacity-95 active:scale-95 transition-all shrink-0"
           >
-            <Plus size={22} strokeWidth={2.6} />
+            <Plus size={20} strokeWidth={2.6} />
             <span className="hidden sm:inline">نوبت جدید</span>
           </button>
         </div>
@@ -1270,7 +1270,7 @@ export default function Dashboard() {
 
       {/* ═══ Compact 4-Tile Stat Bento Grid ═══════════════ */}
       <div
-        className="tile-in card-tactile-3d relative overflow-hidden rounded-3xl bg-white/85 dark:bg-slate-800/85 backdrop-blur-md border border-slate-200/60 dark:border-slate-700/60 shadow-xs p-3"
+        className="tile-in card-tactile-3d relative overflow-hidden rounded-2xl bg-white/85 dark:bg-slate-800/85 backdrop-blur-md border border-slate-200/60 dark:border-slate-700/60 shadow-xs p-3"
         style={{ animationDelay: '40ms' }}
       >
 
@@ -1336,7 +1336,7 @@ export default function Dashboard() {
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="shrink-0 text-primary-600 dark:text-primary-400 drop-shadow-md transform hover:scale-105 transition-transform">
-              <GlyphAppointments size={34} />
+              <GlyphAppointments size={32} />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
@@ -1372,7 +1372,7 @@ export default function Dashboard() {
               aria-label="خروجی CSV"
               className="text-xs text-slate-400 hover:text-primary-500 font-medium hidden sm:flex items-center gap-1"
             >
-              <Download size={13} />
+              <Download size={14} />
               CSV
             </button>
             <button
@@ -1381,7 +1381,7 @@ export default function Dashboard() {
               className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 font-bold flex items-center gap-0.5 px-2 py-1 rounded-lg bg-primary-50 dark:bg-primary-950/40"
             >
               <span>تقویم</span>
-              <ArrowLeft size={13} />
+              <ArrowLeft size={14} />
             </button>
             <div className={`w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-transform duration-200 ${todayApptsExpanded ? 'rotate-180' : ''}`}>
               <ChevronDown size={16} />
@@ -1445,7 +1445,7 @@ export default function Dashboard() {
                     aria-label="جابجایی به چپ"
                     className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-slate-500 disabled:opacity-30"
                   >
-                    <ChevronLeft size={13} />
+                    <ChevronLeft size={14} />
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); moveQuickAction(action.key, -1) }}
@@ -1453,7 +1453,7 @@ export default function Dashboard() {
                     aria-label="جابجایی به راست"
                     className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-slate-500 disabled:opacity-30"
                   >
-                    <ChevronLeft size={13} className="rotate-180" />
+                    <ChevronLeft size={14} className="rotate-180" />
                   </button>
                 </div>
               )}
@@ -1474,7 +1474,7 @@ export default function Dashboard() {
               : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 border border-amber-500/20'
           }`}
         >
-          <Bell size={15} />
+          <Bell size={14} />
           <span>هشدارهای کلینیک</span>
           {totalNotifCount > 0 && (
             <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${
@@ -1497,7 +1497,7 @@ export default function Dashboard() {
               : 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/20'
           }`}
         >
-          <TrendingUp size={15} />
+          <TrendingUp size={14} />
           <span>نمودارها و مالی</span>
         </button>
 
@@ -1511,7 +1511,7 @@ export default function Dashboard() {
               : 'bg-sky-500/10 text-sky-800 dark:text-sky-300 hover:bg-sky-500/20 border border-sky-500/20'
           }`}
         >
-          <Activity size={15} />
+          <Activity size={14} />
           <span>مراجعات و لاگ</span>
         </button>
       </div>
@@ -1527,7 +1527,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {/* 1. چک‌های سررسید و برگشتی */}
               <AlertWidget
-                icon={<div className="w-full h-full rounded-xl bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center text-orange-600 dark:text-orange-400 shadow-2xs"><Banknote size={22} /></div>}
+                icon={<div className="w-full h-full rounded-xl bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center text-orange-600 dark:text-orange-400 shadow-2xs"><Banknote size={20} /></div>}
                 label="چک‌های سررسید و برگشتی"
                 value={smartReminders.cheque_due.length > 0 ? `${toPersianDigits(smartReminders.cheque_due.length)} فقره` : '۰ فقره'}
                 color={smartReminders.cheque_due.length > 0 ? "border-orange-200 dark:border-orange-700 bg-orange-50 dark:bg-orange-900/20 text-orange-800 dark:text-orange-300" : "border-slate-200 dark:border-slate-700/60 bg-white/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"}
@@ -1537,7 +1537,7 @@ export default function Dashboard() {
 
               {/* 2. ایمپلنت‌های آماده اقدام */}
               <AlertWidget
-                icon={<div className="w-full h-full rounded-xl bg-cyan-100 dark:bg-cyan-900/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shadow-2xs"><GlyphImplants size={22} /></div>}
+                icon={<div className="w-full h-full rounded-xl bg-cyan-100 dark:bg-cyan-900/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shadow-2xs"><GlyphImplants size={20} /></div>}
                 label="ایمپلنت‌های آماده اقدام"
                 value={smartReminders.implant_stage_due.length > 0 ? `${toPersianDigits(smartReminders.implant_stage_due.length)} مورد` : '۰ مورد'}
                 color={smartReminders.implant_stage_due.length > 0 ? "border-cyan-200 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-900/20 text-cyan-800 dark:text-cyan-300" : "border-slate-200 dark:border-slate-700/60 bg-white/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"}
@@ -1547,7 +1547,7 @@ export default function Dashboard() {
 
               {/* 3. مانده بدهی بیماران */}
               <AlertWidget
-                icon={<div className="w-full h-full rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-2xs"><Wallet size={22} /></div>}
+                icon={<div className="w-full h-full rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-2xs"><Wallet size={20} /></div>}
                 label="مانده بدهی بیماران"
                 value={outstandingBalance > 0 ? `${formatCurrency(outstandingBalance)} ت` : 'تسویه کامل'}
                 color={outstandingBalance > 0 ? "border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300" : "border-slate-200 dark:border-slate-700/60 bg-white/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"}
@@ -1557,7 +1557,7 @@ export default function Dashboard() {
 
               {/* 4. سفارش تأخیر یافته */}
               <AlertWidget
-                icon={<div className="w-full h-full rounded-xl bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-2xs"><AlertTriangle size={22} /></div>}
+                icon={<div className="w-full h-full rounded-xl bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-2xs"><AlertTriangle size={20} /></div>}
                 label="سفارش تأخیر یافته"
                 value={overdueLabCount > 0 ? `${toPersianDigits(overdueLabCount)} مورد` : 'بدون تأخیر'}
                 color={overdueLabCount > 0 ? "border-rose-200 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-800 dark:text-rose-300" : "border-slate-200 dark:border-slate-700/60 bg-white/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"}
@@ -1567,7 +1567,7 @@ export default function Dashboard() {
 
               {/* 5. لابراتوار آماده تحویل */}
               <AlertWidget
-                icon={<div className="w-full h-full rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-2xs"><GlyphLaboratory size={22} /></div>}
+                icon={<div className="w-full h-full rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-2xs"><GlyphLaboratory size={20} /></div>}
                 label="لابراتوار آماده تحویل"
                 value={readyLabCount > 0 ? `${toPersianDigits(readyLabCount)} مورد` : '۰ مورد'}
                 color={readyLabCount > 0 ? "border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-300" : "border-slate-200 dark:border-slate-700/60 bg-white/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"}
@@ -1577,7 +1577,7 @@ export default function Dashboard() {
 
               {/* 6. اقساط سررسید شده */}
               <AlertWidget
-                icon={<div className="w-full h-full rounded-xl bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center text-violet-600 dark:text-violet-400 shadow-2xs"><CalendarClock size={22} /></div>}
+                icon={<div className="w-full h-full rounded-xl bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center text-violet-600 dark:text-violet-400 shadow-2xs"><CalendarClock size={20} /></div>}
                 label="اقساط سررسید شده"
                 value={smartReminders.installment_due.length > 0 ? `${toPersianDigits(smartReminders.installment_due.length)} قسط` : '۰ قسط'}
                 color={smartReminders.installment_due.length > 0 ? "border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "border-slate-200 dark:border-slate-700/60 bg-white/70 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"}
@@ -1760,7 +1760,7 @@ export default function Dashboard() {
                                       className="px-2 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all-smooth press-scale flex items-center gap-1"
                                       title="ارسال پیام واتس‌اپ"
                                     >
-                                      <MessageSquare size={11} />
+                                      <MessageSquare size={12} />
                                       <span>واتس‌اپ</span>
                                     </a>
                                   )}
@@ -2235,7 +2235,7 @@ export default function Dashboard() {
         {drillDown === 'cheques' && (
           smartReminders.cheque_due.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle2 size={36} className="text-emerald-500 mx-auto mb-2" />
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">وضعیت چک‌ها به‌روز است</p>
               <p className="text-xs text-slate-400 mt-1">هیچ چک سررسید شده یا برگشتی معوقی در سیستم ثبت نشده است.</p>
             </div>
@@ -2272,7 +2272,7 @@ export default function Dashboard() {
         {drillDown === 'implants' && (
           smartReminders.implant_stage_due.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle2 size={36} className="text-sky-500 mx-auto mb-2" />
+              <CheckCircle2 size={32} className="text-sky-500 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">وضعیت ایمپلنت‌ها پایدار است</p>
               <p className="text-xs text-slate-400 mt-1">هیچ ایمپلنتی در وضعیت معوق یا منتظر اقدام فوری قرار ندارد.</p>
             </div>
@@ -2309,7 +2309,7 @@ export default function Dashboard() {
         {drillDown === 'debtors' && (
           smartReminders.debtor.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle2 size={36} className="text-emerald-500 mx-auto mb-2" />
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">حساب‌ها تسویه است</p>
               <p className="text-xs text-slate-400 mt-1">هیچ بیماری دارای مانده بدهی معوق بالای سقف تعیین‌شده نیست.</p>
             </div>
@@ -2344,7 +2344,7 @@ export default function Dashboard() {
         {drillDown === 'ready_lab' && (
           readyLabOrdersForDrill.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle2 size={36} className="text-emerald-500 mx-auto mb-2" />
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">سفارش معطل‌مانده‌ای نیست</p>
               <p className="text-xs text-slate-400 mt-1">تمامی کارهای لابراتوار به بیماران تحویل شده است.</p>
             </div>
@@ -2389,7 +2389,7 @@ export default function Dashboard() {
         {drillDown === 'overdue_lab' && (
           overdueLabOrdersForDrill.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle2 size={36} className="text-emerald-500 mx-auto mb-2" />
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">هیچ سفارش تأخیری وجود ندارد</p>
               <p className="text-xs text-slate-400 mt-1">تمام سفارش‌های لابراتوار در موعد مقرر پیگیری شده‌اند.</p>
             </div>
@@ -2433,7 +2433,7 @@ export default function Dashboard() {
         {drillDown === 'installments' && (
           smartReminders.installment_due.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle2 size={36} className="text-violet-500 mx-auto mb-2" />
+              <CheckCircle2 size={32} className="text-violet-500 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">اقساط به‌روز هستند</p>
               <p className="text-xs text-slate-400 mt-1">هیچ قسط سررسید شده پرداخت‌نشده‌ای در سیستم وجود ندارد.</p>
             </div>

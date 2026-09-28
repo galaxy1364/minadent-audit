@@ -37,9 +37,9 @@ export interface ConfirmActionConfig {
 }
 
 const typeMeta = {
-  create: { icon: <Plus size={26} />, color: 'from-teal-500 to-teal-700', bg: 'bg-teal-50', text: 'text-teal-700', ring: 'ring-teal-200', label: 'ثبت جدید' },
-  edit:   { icon: <Edit2 size={26} />, color: 'from-sky-500 to-sky-700', bg: 'bg-sky-50', text: 'text-sky-700', ring: 'ring-sky-200', label: 'ویرایش' },
-  status: { icon: <Check size={26} />, color: 'from-emerald-500 to-emerald-700', bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', label: 'تغییر وضعیت' },
+  create: { icon: <Plus size={28} />, color: 'from-teal-500 to-teal-700', bg: 'bg-teal-50', text: 'text-teal-700', ring: 'ring-teal-200', label: 'ثبت جدید' },
+  edit:   { icon: <Edit2 size={28} />, color: 'from-sky-500 to-sky-700', bg: 'bg-sky-50', text: 'text-sky-700', ring: 'ring-sky-200', label: 'ویرایش' },
+  status: { icon: <Check size={28} />, color: 'from-emerald-500 to-emerald-700', bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', label: 'تغییر وضعیت' },
 }
 
 type WizardStep = 'preview' | 'confirm' | 'executing' | 'done'
@@ -170,7 +170,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
           <div className="relative flex items-center gap-3">
             <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-white shadow-lg press-scale-lg ring-4 ring-white/50`}>
-              {step === 'done' ? <Check size={26} /> : step === 'executing' ? <Loader2 size={26} className="animate-spin" /> : meta.icon}
+              {step === 'done' ? <Check size={28} /> : step === 'executing' ? <Loader2 size={28} className="animate-spin" /> : meta.icon}
             </div>
             <div className="flex-1">
               <p className={`text-[10px] font-bold uppercase tracking-wider ${meta.text}`}>{meta.label}</p>
@@ -255,7 +255,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
           <div className="px-6 py-6 wizard-slide-up">
             <div className="flex flex-col items-center text-center mb-5">
               <div className={`w-16 h-16 rounded-full ${meta.bg} flex items-center justify-center mb-3 ring-4 ring-white shadow-lg`}>
-                <ShieldCheck size={30} className={meta.text} />
+                <ShieldCheck size={28} className={meta.text} />
               </div>
               <p className="text-sm font-bold text-slate-800 mb-1">تایید نهایی</p>
               <p className="text-xs text-slate-500 leading-relaxed max-w-[260px]">
@@ -346,7 +346,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
         {step === 'done' && (
           <div className="px-6 py-12 flex flex-col items-center wizard-done-pop">
             <div className={`w-20 h-20 rounded-full bg-gradient-to-br ${meta.color} flex items-center justify-center mb-4 shadow-xl ring-4 ring-white`}>
-              <Check size={36} className="text-white" />
+              <Check size={32} className="text-white" />
             </div>
             <div className="flex items-center gap-1.5 mb-1">
               <Sparkles size={14} className={meta.text} />

@@ -325,7 +325,7 @@ export default function Archive() {
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 pl-1">
-                <Calendar size={13} className="text-primary-600" />
+                <Calendar size={14} className="text-primary-600" />
                 سال پذیرش / ثبت:
               </span>
               <button
@@ -362,7 +362,7 @@ export default function Archive() {
               disabled={filteredPatients.length === 0}
               className="text-xs"
             >
-              <Download size={13} className="inline ml-1 text-primary-600" />
+              <Download size={14} className="inline ml-1 text-primary-600" />
               خروجی اکسل / CSV ({toPersianDigits(filteredPatients.length)})
             </Button>
           </div>

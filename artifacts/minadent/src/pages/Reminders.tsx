@@ -364,13 +364,13 @@ export default function Reminders() {
       )}
       {notifPermission === 'denied' && (
         <Card className="p-3 bg-slate-50 dark:bg-slate-800/60">
-          <p className="text-[11px] text-slate-500 flex items-center gap-1.5"><BellOff size={13} /> نوتیفیکیشن مسدود شده — از تنظیمات مرورگر/گوشی فعالش کنید</p>
+          <p className="text-[11px] text-slate-500 flex items-center gap-1.5"><BellOff size={14} /> نوتیفیکیشن مسدود شده — از تنظیمات مرورگر/گوشی فعالش کنید</p>
         </Card>
       )}
 
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-1">
-          <Settings2 size={15} className="text-slate-400" />
+          <Settings2 size={14} className="text-slate-400" />
           <p className="text-xs font-bold text-slate-600 dark:text-slate-300">آستانه‌ی هشدار فوری</p>
         </div>
         <Select
@@ -431,7 +431,7 @@ export default function Reminders() {
           {retentionSummary.atRiskPatients.length > 0 && (
             <div className="mt-3 pt-3 border-t border-indigo-100/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
               <span className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1">
-                <AlertTriangle size={13} className="shrink-0" />
+                <AlertTriangle size={14} className="shrink-0" />
                 {toPersianDigits(retentionSummary.atRiskPatients.length)} بیمار نیازمند ارتباط و پیگیری ویژه جهت پیشگیری از ریزش
               </span>
               <Button
@@ -614,7 +614,7 @@ export default function Reminders() {
                               className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
                               title={`تماس تلفنی با ${fullName}`}
                             >
-                              <Phone size={15} />
+                              <Phone size={14} />
                             </a>
                             {cleanPhone && (
                               <a
@@ -624,7 +624,7 @@ export default function Reminders() {
                                 className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
                                 title="پیامک / پیام در واتساپ"
                               >
-                                <MessageSquare size={15} />
+                                <MessageSquare size={14} />
                               </a>
                             )}
                           </>
@@ -638,7 +638,7 @@ export default function Reminders() {
                           className="p-2 rounded-xl bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 hover:bg-primary-200 transition-colors"
                           title="مشاهده پرونده کامل بیمار"
                         >
-                          <ExternalLink size={15} />
+                          <ExternalLink size={14} />
                         </button>
                       </div>
                     </div>

@@ -4912,7 +4912,7 @@ export default function PatientDetail() {
 
       <div className="module-surface sm:backdrop-blur-xl rounded-2xl overflow-hidden min-h-[500px]">
         {subView ? (
-           <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky top-[calc(60px+env(safe-area-inset-top,0px))] sm:top-[calc(64px+env(safe-area-inset-top,0px))] z-30 shadow-md backdrop-blur-xl">
+           <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky-below-header z-30 shadow-md backdrop-blur-xl">
              <button
                onClick={() => {
                  h.tap()

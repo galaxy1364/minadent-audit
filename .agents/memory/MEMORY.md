@@ -1,1 +1,2 @@
 - [Generating a real signed Android APK from a PWA](pwabuilder-apk-generation.md) — call PWABuilder's cloud API directly instead of manual browser flow; no Android SDK needed.
+- [Connecting directly to an external Supabase Postgres DB](supabase-db-direct-connection.md) — workspace has no IPv6 egress; use the Supavisor pooler (aws-0/1-<region>.pooler.supabase.com), not the direct db host.

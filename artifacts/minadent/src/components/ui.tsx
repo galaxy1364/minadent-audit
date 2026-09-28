@@ -22,6 +22,29 @@ import { matchRanges } from '../lib/fuzzySearch'
 //   5xl=48  splash / logo-scale marks
 export const ICON_SIZE = { xs: 12, sm: 14, md: 16, base: 18, lg: 20, xl: 24, '2xl': 28, '3xl': 32, '4xl': 40, '5xl': 48 } as const
 
+// Icon-wrapper sizing: the square/circular container around an icon must
+// match the icon's ICON_SIZE tier so the same "kind" of icon reads at the
+// same wrapper size everywhere. Do not invent ad-hoc wrapper sizes
+// (w-11 h-11, etc.) — pick the tier below instead.
+//   xs/sm  (12-14) -> w-8 h-8    inline/list-row icon chips
+//   md     (16)    -> w-9 h-9   compact icon chips (step indicators, avatars)
+//   base/lg(18-20) -> w-10 h-10 card/section icon chips
+//   xl     (24)    -> w-12 h-12 stat-card / prominent icon chips
+//   2xl/3xl(28-32) -> w-14 h-14 large feature icon chips
+//   4xl/5xl(40-48) -> w-16 h-16 empty-state / onboarding icon chips
+export const ICON_WRAPPER_SIZE: Record<keyof typeof ICON_SIZE, string> = {
+  xs: 'w-8 h-8',
+  sm: 'w-8 h-8',
+  md: 'w-9 h-9',
+  base: 'w-10 h-10',
+  lg: 'w-10 h-10',
+  xl: 'w-12 h-12',
+  '2xl': 'w-14 h-14',
+  '3xl': 'w-14 h-14',
+  '4xl': 'w-16 h-16',
+  '5xl': 'w-16 h-16',
+}
+
 // Border radius: use the named Tailwind tokens from tailwind.config
 // (rounded-input/rounded-button = 8px, rounded-card = 12px, rounded-sheet
 // = 16px, rounded-dialog = 20px, rounded-full = circle) instead of raw
@@ -767,7 +790,7 @@ export function Tabs({
             {/* Modal Header */}
             <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/80 dark:bg-slate-850/80">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-primary-100 dark:bg-primary-950/60 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                <div className="w-9 h-9 rounded-xl bg-primary-100 dark:bg-primary-950/60 flex items-center justify-center text-primary-600 dark:text-primary-400">
                   <Layers size={18} />
                 </div>
                 <div>

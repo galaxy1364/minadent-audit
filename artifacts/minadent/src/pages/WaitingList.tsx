@@ -497,7 +497,7 @@ export default function WaitingList() {
                     <div className="relative z-10 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className={`w-11 h-11 rounded-xl ${theme.iconBg} flex items-center justify-center text-white flex-shrink-0 shadow-inner`}>
+                          <div className={`w-10 h-10 rounded-xl ${theme.iconBg} flex items-center justify-center text-white flex-shrink-0 shadow-inner`}>
                             <Clock size={20} />
                           </div>
                           <div className="min-w-0 flex-1">

@@ -532,7 +532,7 @@ export default function Prescriptions() {
               <Card key={p.id} className="p-5 hover:card-shadow-lg transition-all-smooth">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-primary-100 flex items-center justify-center text-primary-700">
+                    <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center text-primary-700">
                       <Pill size={20} />
                     </div>
                     <div>

@@ -4831,7 +4831,7 @@ export default function PatientDetail() {
             className={`patient-tile min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-[11px] sm:text-sm font-bold min-h-[76px] ${patientConcepts[t.concept].color} ${mainTab === t.id ? 'ring-2 ring-current ring-offset-2' : 'opacity-85'}`}
             aria-label={t.label}
           >
-            <span className="concept-icon icon-blink w-9 h-9 rounded-xl flex items-center justify-center"><Icon size={20} /></span>
+            <span className="concept-icon icon-blink w-10 h-10 rounded-xl flex items-center justify-center"><Icon size={20} /></span>
             <span>{t.label}</span>
           </button>
         )})}

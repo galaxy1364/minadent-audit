@@ -322,7 +322,7 @@ export default function Roadmap() {
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2.5">
-                        <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${pillar.color} text-white flex items-center justify-center shadow-sm`}>
+                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${pillar.color} text-white flex items-center justify-center shadow-sm`}>
                           <IconComp size={18} />
                         </div>
                         <div>

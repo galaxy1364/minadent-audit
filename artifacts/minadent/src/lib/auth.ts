@@ -3,6 +3,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { currentActor } from './auditLog'
 import { logError } from './errorLog'
+import { enqueueSync } from './sync'
 
 export interface StaffProfile {
   id: string
@@ -61,6 +62,43 @@ export const OFFLINE_AUTH_KEY = 'minadent_offline_auth_active'
  * actually-expired/revoked token falls through to asking for a password.
  */
 export const REAL_REFRESH_TOKEN_KEY = 'minadent_real_refresh_token'
+
+/**
+ * MOD-FIX-011: while a reconnect is mid-retry, the synthetic offline
+ * session (`offline-token`, never a real Supabase Auth JWT) is still the
+ * active session and the device is back online — the exact combination
+ * that lets requests go out unauthenticated (anon role, not RBAC-scoped
+ * to the cached role). Before the retry loop existed this window was one
+ * failed attempt wide; the retries make it wider, so sync.ts must check
+ * this gate and refuse to push/pull while it is active, resuming only
+ * once a real session is restored or the user is sent back to the login
+ * screen (at which point there is no session for it to run under).
+ */
+export const reconnectGate = { active: false }
+
+/**
+ * MOD-FIX-011: distinguishes a transient network hiccup during the
+ * refreshSession() call itself from a genuinely invalid/expired/revoked
+ * refresh token. Only the former is worth retrying — Supabase's
+ * "Invalid Refresh Token" / "refresh_token_not_found" responses mean the
+ * token itself is dead and no retry will ever succeed.
+ */
+function isTransientRefreshError(err: unknown): boolean {
+  if (!err) return false
+  const message = (err as any)?.message ? String((err as any).message) : String(err)
+  const status = (err as any)?.status
+  if (/invalid refresh token|refresh_token_not_found|already used|revoked|invalid grant|user not found/i.test(message)) {
+    return false
+  }
+  if (status === 400 || status === 401 || status === 403) return false
+  if (/failed to fetch|network|load failed|timeout|connection|aborterror|fetch failed|reach/i.test(message)) {
+    return true
+  }
+  if (status === 0 || status === 502 || status === 503 || status === 504) return true
+  // Unknown shape: default to transient so a temporary hiccup doesn't
+  // immediately force a password prompt; retries are capped either way.
+  return true
+}
 
 function storeRealRefreshToken(session: Session | null | undefined) {
   if (!session || session.access_token === 'offline-token' || !session.refresh_token) return
@@ -199,28 +237,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const wasOffline = sessionRef.current?.access_token === 'offline-token'
           if (!wasOffline) return
 
+          reconnectGate.active = true
+
           let realRefreshToken: string | null = null
           try { realRefreshToken = localStorage.getItem(REAL_REFRESH_TOKEN_KEY) } catch {}
 
           if (realRefreshToken) {
-            try {
-              const { data, error } = await supabase.auth.refreshSession({ refresh_token: realRefreshToken })
-              if (!error && data.session) {
-                // Silent success: swap the synthetic session for the real,
-                // RBAC-enforced one with no visible interruption.
-                setSession(data.session)
-                storeRealRefreshToken(data.session)
-                try { localStorage.setItem(OFFLINE_AUTH_KEY, 'true') } catch {}
-                if (data.session.user) await loadProfile(data.session.user.id)
-                return
+            // MOD-FIX-011: a refresh attempt can fail for two very
+            // different reasons — the token itself is genuinely
+            // invalid/expired/revoked (no amount of retrying helps, the
+            // user must re-enter their password), or the refresh *call*
+            // itself hit a transient network hiccup (the connection just
+            // came back and may still be flaky — a DNS blip, a dropped
+            // TLS handshake, a slow captive-portal redirect). Treating
+            // both the same forced a password prompt on staff whose
+            // network was still settling, even though their saved login
+            // was perfectly valid. So a network-shaped failure gets a
+            // couple of retries with backoff before giving up.
+            const MAX_ATTEMPTS = 3
+            for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+              try {
+                const { data, error } = await supabase.auth.refreshSession({ refresh_token: realRefreshToken })
+                if (!error && data.session) {
+                  // Silent success: swap the synthetic session for the real,
+                  // RBAC-enforced one with no visible interruption.
+                  setSession(data.session)
+                  storeRealRefreshToken(data.session)
+                  try { localStorage.setItem(OFFLINE_AUTH_KEY, 'true') } catch {}
+                  if (data.session.user) await loadProfile(data.session.user.id)
+                  reconnectGate.active = false
+                  try { enqueueSync(0) } catch {}
+                  return
+                }
+                if (error && !isTransientRefreshError(error) ) {
+                  // Genuinely invalid/expired/revoked token — retrying
+                  // will not help, stop immediately and fall through to
+                  // the password prompt below.
+                  console.warn('[auth] refreshSession rejected (non-transient):', error.message)
+                  break
+                }
+                console.warn(`[auth] refreshSession transient failure (attempt ${attempt}/${MAX_ATTEMPTS}):`, error?.message)
+              } catch (err) {
+                if (!isTransientRefreshError(err)) {
+                  console.warn('[auth] silent refreshSession on reconnect failed (non-transient):', err)
+                  break
+                }
+                console.warn(`[auth] silent refreshSession exception, transient (attempt ${attempt}/${MAX_ATTEMPTS}):`, err)
               }
-            } catch (err) {
-              console.warn('[auth] silent refreshSession on reconnect failed:', err)
+
+              if (attempt < MAX_ATTEMPTS) {
+                const backoffMs = 1000 * 2 ** (attempt - 1) // 1s, 2s
+                await new Promise((resolve) => setTimeout(resolve, backoffMs))
+                // If we went offline again mid-retry, stop and let the
+                // next 'online' event restart this whole flow instead of
+                // burning retries against a dead connection.
+                if (!navigator.onLine) {
+                  console.warn('[auth] connection dropped again during retry backoff, aborting retries')
+                  reconnectGate.active = false
+                  return
+                }
+              }
             }
           }
 
-          // Silent refresh unavailable or failed (no cached token, or it's
-          // expired/revoked) — fall back to requiring a real password.
+          // Silent refresh unavailable, or failed non-transiently (no
+          // cached token, or it's expired/revoked after exhausting
+          // retries) — fall back to requiring a real password.
+          reconnectGate.active = false
           setSession((prev) => {
             if (prev?.access_token !== 'offline-token') return prev
             setProfile(null)

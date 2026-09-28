@@ -1,6 +1,7 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { SurfaceSelect } from '../components/SurfaceSelect'
+import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
@@ -1356,7 +1357,7 @@ export default function Treatments() {
               const settled = g.finance.balance <= 0 && g.finance.totalCost > 0
               // A file's left edge is its money status at a glance: red owes,
               // green settled, slate untouched.
-              const edge = owes ? '#dc2626' : settled ? '#0d9488' : '#cbd5e1'
+              const edge = owes ? colorTokens.error[600] : settled ? colorTokens.primary[600] : colorTokens.secondary[300]
               const theme = tileThemes[getHashColor(g.patientId)]
               const staggerDelay = Math.min(idx, 15) * 0.05
               return (
@@ -1626,8 +1627,8 @@ export default function Treatments() {
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={categoryChartData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#64748b' }} width={80} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
                   <RTooltip formatter={(v: number) => [formatNumber(v), 'تعداد']} contentStyle={{ direction: 'rtl', fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                   <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                     {categoryChartData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}

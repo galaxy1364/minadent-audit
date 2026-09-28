@@ -3,6 +3,7 @@
 // Auto-refresh • CSV export • Activity feed • Full accessibility • Responsive
 import { useState, useEffect, useCallback, useMemo, useRef, cloneElement, isValidElement } from 'react'
 import { subscribeSync, type SyncStatus } from '../lib/sync'
+import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -1074,7 +1075,7 @@ export default function Dashboard() {
     return Object.entries(counts).map(([status, count]) => ({
       name: appointmentStatusLabels[status] || status,
       count,
-      fill: status === 'completed' ? '#10b981' : status === 'in_chair' ? '#f59e0b' : status === 'cancelled' || status === 'no_show' ? '#ef4444' : '#0d9488',
+      fill: status === 'completed' ? colorTokens.success[500] : status === 'in_chair' ? colorTokens.warning[500] : status === 'cancelled' || status === 'no_show' ? colorTokens.error[500] : colorTokens.primary[600],
     }))
   }, [filteredAppointments])
 
@@ -1834,17 +1835,17 @@ export default function Dashboard() {
                   <AreaChart data={revenueChartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                     <defs>
                       <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                        <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.35} />
+                        <stop offset="95%" stopColor={colorTokens.success[500]} stopOpacity={0} />
                       </linearGradient>
                       <linearGradient id="revLine" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#14b8a6" />
-                        <stop offset="100%" stopColor="#10b981" />
+                        <stop offset="0%" stopColor={colorTokens.primary[500]} />
+                        <stop offset="100%" stopColor={colorTokens.success[500]} />
                       </linearGradient>
                     </defs>
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }} tickLine={false} axisLine={false} />
                     <YAxis
-                      tick={{ fontSize: 10, fill: '#94a3b8' }}
+                      tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }}
                       tickFormatter={(v) => formatNumber(Math.round(v / 1000000))}
                       width={50}
                       tickLine={false}
@@ -1860,8 +1861,8 @@ export default function Dashboard() {
                       stroke="url(#revLine)"
                       strokeWidth={3}
                       fill="url(#revGradient)"
-                      dot={{ fill: '#10b981', r: 4 }}
-                      activeDot={{ r: 6, fill: '#14b8a6' }}
+                      dot={{ fill: colorTokens.success[500], r: 4 }}
+                      activeDot={{ r: 6, fill: colorTokens.primary[500] }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -1877,7 +1878,7 @@ export default function Dashboard() {
                   </div>
                   نرخ اشغال یونیت
                 </h3>
-                <RadialProgress percent={occupancyRate} label="اشغال امروز" color="#f59e0b" />
+                <RadialProgress percent={occupancyRate} label="اشغال امروز" color={colorTokens.warning[500]} />
                 <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                   <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-700/50">
                     <p className="text-xs text-slate-500 dark:text-slate-400">نوبت‌ها</p>
@@ -1927,8 +1928,8 @@ export default function Dashboard() {
             ) : (
               <ResponsiveContainer width="100%" height={150}>
                 <BarChart data={statusChartData} layout="vertical" margin={{ top: 5, right: 15, left: 5, bottom: 5 }}>
-                  <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} width={70} />
+                  <XAxis type="number" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }} tickLine={false} axisLine={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }} tickLine={false} axisLine={false} width={70} />
                   <RTooltip
                     formatter={(v: number) => [`${toPersianDigits(v)} نوبت`, 'تعداد']}
                     contentStyle={{ direction: 'rtl', fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}

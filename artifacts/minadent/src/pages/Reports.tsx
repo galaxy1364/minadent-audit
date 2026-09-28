@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { TrendingUp, Users, Activity, Calendar, DollarSign, BarChart3, PieChart as PieIcon, Smile, ArrowUp, ArrowDown, Download, FileSpreadsheet, AlertTriangle, Printer } from 'lucide-react'
 import { AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Legend } from 'recharts'
 import { fetchPayments, fetchPatients, fetchEncounters, fetchTreatments, fetchProcedures, fetchAppointments, fetchExpenses, fetchImplantCases } from '../lib/api'
+import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { calcAllPatientBalances } from '../lib/finance'
 import { toothCode } from '../lib/toothLabel'
 import { toJalaliString, toJalaliStringPretty, getJalaliMonthYear, formatCurrency, formatNumber, toPersianDigits, persianMonths, jsDateToPersianWeekday, toJalaliDisplay, formatTime } from '../lib/persianDate'
@@ -815,20 +816,20 @@ export default function Reports() {
                 <AreaChart data={revenue12MonthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={colorTokens.success[500]} stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                      <stop offset="5%" stopColor={colorTokens.error[500]} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={colorTokens.error[500]} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
                   <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
                   <Legend />
-                  <Area type="monotone" dataKey="revenue" name="درآمد" stroke="#10b981" strokeWidth={2} fill="url(#revGrad)" />
-                  <Area type="monotone" dataKey="expenses" name="هزینه" stroke="#ef4444" strokeWidth={2} fill="url(#expGrad)" />
+                  <Area type="monotone" dataKey="revenue" name="درآمد" stroke={colorTokens.success[500]} strokeWidth={2} fill="url(#revGrad)" />
+                  <Area type="monotone" dataKey="expenses" name="هزینه" stroke={colorTokens.error[500]} strokeWidth={2} fill="url(#expGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -844,12 +845,12 @@ export default function Reports() {
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={profitBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
                   <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
                   <Bar dataKey="profit" name="سود" radius={[6, 6, 0, 0]}>
                     {profitBarData.map((d, i) => (
-                      <Cell key={i} fill={d.profit >= 0 ? '#10b981' : '#ef4444'} />
+                      <Cell key={i} fill={d.profit >= 0 ? colorTokens.success[500] : colorTokens.error[500]} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -927,8 +928,8 @@ export default function Reports() {
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={patientGrowthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(v) => formatNumber(v)} width={50} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(v)} width={50} />
                   <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                   <Line type="monotone" dataKey="total" name="کل بیماران" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
@@ -946,8 +947,8 @@ export default function Reports() {
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={newPatientsBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} allowDecimals={false} width={40} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} allowDecimals={false} width={40} />
                   <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                   <Bar dataKey="count" name="بیماران جدید" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
                 </BarChart>
@@ -997,8 +998,8 @@ export default function Reports() {
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={treatmentCategoryBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
-                    <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} />
-                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#64748b' }} width={80} />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
                     <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                     <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                       {treatmentCategoryBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
@@ -1031,8 +1032,8 @@ export default function Reports() {
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={weeklyAppointmentData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} allowDecimals={false} width={40} />
+                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} allowDecimals={false} width={40} />
                   <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                   <Bar dataKey="count" name="نوبت" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
                 </BarChart>
@@ -1070,8 +1071,8 @@ export default function Reports() {
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={appointmentTypeBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
-                    <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} />
-                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#64748b' }} width={80} />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
                     <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                     <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                       {appointmentTypeBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}

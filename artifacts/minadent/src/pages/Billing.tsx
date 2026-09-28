@@ -1,6 +1,7 @@
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { PatientDebtBar } from '../components/PatientDebtBar'
+import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothCode } from '../lib/toothLabel'
@@ -848,13 +849,13 @@ export default function Billing() {
         <h3 className="text-sm font-bold text-slate-700 mb-3">درآمد ۶ ماه اخیر</h3>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={revenueChartData}>
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} tickFormatter={(v) => formatNumber(v)} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }} axisLine={false} tickLine={false} tickFormatter={(v) => formatNumber(v)} />
             <RTooltip
               contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
               formatter={(value: number) => [`${formatCurrency(value)} تومان`, 'درآمد']}
             />
-            <Bar dataKey="revenue" fill="#10b981" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="revenue" fill={colorTokens.success[500]} radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </Card>

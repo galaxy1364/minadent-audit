@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import { colorTokens } from '../lib/colorTokens'
 import { useNavigate } from 'react-router-dom'
 import {
   X,
@@ -384,7 +385,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
               const meta = REMINDER_CATEGORY_META[item.category] || {
                 label: 'هشدار',
                 icon: '⚠️',
-                color: '#64748b',
+                color: colorTokens.secondary[500],
               }
               const itemKey = item.id || `${item.patient.id}-${item.category}`
 

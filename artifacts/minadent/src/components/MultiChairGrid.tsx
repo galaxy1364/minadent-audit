@@ -1,6 +1,7 @@
 // MultiChairGrid.tsx — Multi-Chair Operatory Grid View for Dental Appointments
 // Displays appointments in parallel columns by dental chair/unit or by doctor
 import React, { useMemo } from 'react'
+import { colorTokens } from '../lib/colorTokens'
 import { useNavigate } from 'react-router-dom'
 import {
   ChevronRight,
@@ -256,7 +257,7 @@ export function MultiChairGrid({
                                   className="p-2 rounded-xl border border-primary-200 dark:border-primary-800 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md cursor-pointer transition-all-smooth press-scale"
                                   style={{
                                     borderRightWidth: '4px',
-                                    borderRightColor: docCol || '#0d9488',
+                                    borderRightColor: docCol || colorTokens.primary[600],
                                   }}
                                 >
                                   <div className="flex items-center justify-between text-xs gap-1">

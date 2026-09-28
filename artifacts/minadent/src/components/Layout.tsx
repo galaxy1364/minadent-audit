@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
+import { colorTokens } from '../lib/colorTokens'
 import AICommandBar from './AICommandBar'
 import { DynamicIsland, pushIslandNotification } from './DynamicIsland'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -214,7 +215,7 @@ function SyncIndicator() {
     const unsub = subscribeSync((s, p, _lastSync, f) => {
       setStatus(s); setPending(p); setSpinning(s === 'syncing'); setFailed(f)
       if (f > prevFailed.current) {
-        pushIslandNotification({ id: 'sync-failed', title: 'نیاز به بررسی همگام‌سازی', message: `${f} مورد همگام‌سازی نشد — تنظیمات را ببینید`, icon: <AlertTriangle size={16} />, color: '#dc2626', duration: 6000 })
+        pushIslandNotification({ id: 'sync-failed', title: 'نیاز به بررسی همگام‌سازی', message: `${f} مورد همگام‌سازی نشد — تنظیمات را ببینید`, icon: <AlertTriangle size={16} />, color: colorTokens.error[600], duration: 6000 })
       }
       prevStatus.current = s
       prevFailed.current = f

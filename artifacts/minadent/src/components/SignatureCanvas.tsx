@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { RotateCcw, Check, PenTool } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { colorTokens } from '../lib/colorTokens'
 
 interface SignatureCanvasProps {
   value?: string | null
@@ -34,7 +35,7 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
     ctx.scale(dpr, dpr)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#0f172a'
+    ctx.strokeStyle = colorTokens.secondary[900]
     ctx.lineWidth = 2.5
 
     if (value) {
@@ -165,7 +166,7 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
     ctx.scale(dpr, dpr)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#0f172a'
+    ctx.strokeStyle = colorTokens.secondary[900]
     ctx.lineWidth = 2.5
     lastDrawnValueRef.current = null
     setHasSignature(false)

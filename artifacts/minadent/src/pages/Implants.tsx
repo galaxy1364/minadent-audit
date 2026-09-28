@@ -4,6 +4,7 @@ import { ImplantCostItemsEditor, type EditableCostItem } from '../components/Imp
 import { suggestOpgDate, caseTotal, costKindMeta, describeItem, lineTotal, deriveLabOrderFromImplant } from '../lib/implantCosting'
 import { clinicMilestones, nextClinicAction } from '../lib/labClinicMilestones'
 import { PatientDebtBar } from '../components/PatientDebtBar'
+import { colorTokens } from '../lib/colorTokens'
 import { implantMilestones, nextImplantAction, implantDeadline, IMPLANT_MILESTONE_COLORS, healingEndDate, implantPhase } from '../lib/implantMilestones'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
@@ -701,7 +702,7 @@ export default function Implants() {
               key={m.key}
               title={m.label + (m.date ? ` — ${toJalaliStringPretty(m.date)}` : '')}
               className="flex-1 h-1.5 rounded-full"
-              style={{ backgroundColor: m.done ? (late ? '#dc2626' : IMPLANT_MILESTONE_COLORS[m.key]) : 'rgb(226 232 240)' }}
+              style={{ backgroundColor: m.done ? (late ? colorTokens.error[600] : IMPLANT_MILESTONE_COLORS[m.key]) : 'rgb(226 232 240)' }}
             />
           ))}
         </div>
@@ -723,7 +724,7 @@ export default function Implants() {
                 <button
                   type="button"
                   onClick={() => advanceImplantStep(c, next.key)}
-                  style={{ backgroundColor: IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ?? '#0f766e' }}
+                  style={{ backgroundColor: IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ?? colorTokens.primary[700] }}
                   className="text-2xs font-bold text-white px-3 py-1.5 rounded-lg flex items-center gap-1 press-scale shadow-sm"
                 >
                   {next.label} <ChevronLeft size={12} />

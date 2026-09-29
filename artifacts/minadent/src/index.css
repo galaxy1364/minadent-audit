@@ -1719,15 +1719,20 @@ input, textarea, select { font-size: 16px !important; }
   background: var(--module-color, #0d9488);
 }
 
-/* Production surface pass: inherited module pigment, not bare paper. */
-:where(#root) :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *) {
-  background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
-}
-:where(#root) :is([class*="bg-white/"], [class*="bg-slate-50/"]):not(.dark *) {
-  background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
-}
-:where(#root) :is(.bg-slate-900, .bg-black):not(.dark *) {
-  background-color: color-mix(in srgb, var(--module-color, #0d9488) 23%, #d8e5e4);
+/* Production surface pass: inherited module pigment, not bare paper.
+   `@layer base` (see rationale below) so a component can still opt out with
+   a plain Tailwind utility instead of fighting `:where()`'s zero specificity
+   trick with more specificity of its own. */
+@layer base {
+  :where(#root) :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *) {
+    background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
+  }
+  :where(#root) :is([class*="bg-white/"], [class*="bg-slate-50/"]):not(.dark *) {
+    background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
+  }
+  :where(#root) :is(.bg-slate-900, .bg-black):not(.dark *) {
+    background-color: color-mix(in srgb, var(--module-color, #0d9488) 23%, #d8e5e4);
+  }
 }
 
 /* ============================================================================
@@ -1740,7 +1745,15 @@ input, textarea, select { font-size: 16px !important; }
    1. Contact-shadow treatment (below, `#root :is(button, [role="button"], ...)`)
       — every interactive control gets a raised, tactile shadow + hover/active
       states. Opt out with the `.icon-btn-plain` class for flat icon-only
-      controls (nav items, inline toggles).
+      controls (nav items, inline toggles). This and every other rule in this
+      section lives inside `@layer base`, so it sits in Tailwind's base
+      layer and any component-level Tailwind utility (e.g. `shadow-none`,
+      `bg-white`) on the same element always wins — no specificity fight, no
+      `!important` needed to opt out locally. New chrome/card markup should
+      reach for the explicit `.surface-card`, `.form-surface`, `.app-header`,
+      `.bottom-dock` classes instead of relying on the element/utility-combo
+      selectors, which remain only as the base-layer default for existing
+      markup.
    2. `#root svg.lucide:not(svg svg) { overflow: visible; ... }` — lets icon
       artwork use its full viewBox instead of being clipped/boxed.
    3. Surface tinting (`bg-white/bg-slate-50/...` color-mix rules above) —
@@ -1777,33 +1790,63 @@ input, textarea, select { font-size: 16px !important; }
    legibility at small sizes against the app chrome.
    ============================================================================ */
 
-/* All UI controls and their strips have a distinct contact shadow and lit edge.
-   Form fields remain legible; chart canvases/SVG artwork are left untouched. */
-#root :is(button, [role="button"], a, input, select, textarea, [role="tab"]):not(:disabled):not(.tab-bar) {
-  box-shadow: 0 6px 12px -8px rgba(22, 48, 62, .42), inset 0 1px 0 rgba(255,255,255,.67);
+/* Every selector below is written with `:where(...)` wrapping the whole
+   match (element/class/attribute list AND any `:not()`/state pseudo-class),
+   which the CSS spec defines as contributing ZERO to specificity. Before
+   this change these rules used a plain `#root` id selector, which gave them
+   more specificity (1,*,*) than any single Tailwind utility class (0,1,0)
+   on the same element — regardless of source order, a component could never
+   win by adding one class. That was the exact bug that left header icons
+   showing a shadow after the Tailwind classes meant to remove it had been
+   deleted. With `:where()` these rules now sit at specificity (0,0,0), so
+   ANY single utility class a component adds (`shadow-none`, `bg-white`,
+   `hover:shadow-none`, ...) always wins, no `!important` fights required.
+
+   `.surface-card` and `.form-surface` are the explicit, opt-in names for
+   this treatment — use them on new card/form markup instead of relying on
+   the `rounded-*`+`bg-white` combination match. `.app-header` and
+   `.bottom-dock` (already applied to the header/nav in Layout.tsx) replace
+   the old bare `header, nav, [role=toolbar], [role=tablist]` element match,
+   which could also catch unrelated headers/toolbars added later. The
+   remaining element/utility-combo selectors are a zero-specificity default
+   kept for the ~600 existing buttons/inputs/cards across the app that
+   predate this class system — any of them can be opted out locally now. */
+@layer base {
+  /* All UI controls and their strips have a distinct contact shadow and lit
+     edge. Form fields remain legible; chart canvases/SVG artwork are left
+     untouched. `.surface-card` / `.form-surface` give the same treatment to
+     new markup explicitly instead of relying on the element/utility match. */
+  :where(#root) :where(button, [role="button"], a, input, select, textarea, [role="tab"], .surface-card):where(:not(:disabled)):where(:not(.tab-bar)) {
+    box-shadow: 0 6px 12px -8px rgba(22, 48, 62, .42), inset 0 1px 0 rgba(255,255,255,.67);
+  }
+  :where(#root) :where(button, [role="button"], a, [role="tab"]):where(:not(:disabled)):where(:hover) {
+    box-shadow: 0 11px 18px -10px rgba(22, 48, 62, .55), inset 0 1px 0 rgba(255,255,255,.82);
+  }
+  :where(#root) :where(button, [role="button"], a, [role="tab"]):where(:not(:disabled)):where(:active) {
+    box-shadow: 0 2px 5px -3px rgba(22,48,62,.45), inset 0 2px 3px rgba(22,48,62,.1);
+  }
+  :where(#root) :where(input, select, textarea, .form-surface):where(:not(.dark *)) {
+    background-color: color-mix(in srgb, var(--module-color, #0d9488) 11%, #f9f8f3);
+    border-color: color-mix(in srgb, var(--module-color, #0d9488) 25%, #d8e3e1);
+  }
+  /* Chrome/dock surfaces: explicit `.app-header` / `.bottom-dock` classes
+     (set on the two elements in Layout.tsx) replace the old bare
+     `header, nav, [role=toolbar], [role=tablist]` element match, which could
+     also catch unrelated headers/toolbars added later. */
+  :where(#root) :where(.app-header, .bottom-dock, .tab-bar, .tabs-scroll-container):where(:not(.dark *)) {
+    background-color: color-mix(in srgb, var(--module-color, #0d9488) 15%, #f6f5f1);
+    box-shadow: 0 12px 25px -17px rgba(18,52,65,.46), inset 0 1px 0 rgba(255,255,255,.82);
+  }
+  :where(#root) :where(.rounded, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full):where(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):where(:not(.dark *)),
+  :where(#root) :where(.surface-card):where(:not(.dark *)) {
+    background-image: linear-gradient(145deg, color-mix(in srgb, var(--module-color, #0d9488) 10%, transparent), transparent 80%);
+    box-shadow: 0 11px 20px -13px rgba(27,49,72,.33), inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  /* The old global SVG rule put a translucent square INSIDE every icon's
+     viewBox, stealing its available pixels and making the artwork illegible.
+     Dimensional treatment belongs to the button or SVG silhouette instead. */
+  #root svg.lucide:not(svg svg) { overflow: visible; flex-shrink: 0; }
 }
-#root :is(button, [role="button"], a, [role="tab"]):not(:disabled):hover {
-  box-shadow: 0 11px 18px -10px rgba(22, 48, 62, .55), inset 0 1px 0 rgba(255,255,255,.82);
-}
-#root :is(button, [role="button"], a, [role="tab"]):not(:disabled):active {
-  box-shadow: 0 2px 5px -3px rgba(22,48,62,.45), inset 0 2px 3px rgba(22,48,62,.1);
-}
-#root :is(input, select, textarea):not(.dark *) {
-  background-color: color-mix(in srgb, var(--module-color, #0d9488) 11%, #f9f8f3);
-  border-color: color-mix(in srgb, var(--module-color, #0d9488) 25%, #d8e3e1);
-}
-#root :is(header, nav, [role="toolbar"], [role="tablist"], .tab-bar, .tabs-scroll-container):not(.dark *) {
-  background-color: color-mix(in srgb, var(--module-color, #0d9488) 15%, #f6f5f1);
-  box-shadow: 0 12px 25px -17px rgba(18,52,65,.46), inset 0 1px 0 rgba(255,255,255,.82);
-}
-#root :is(.rounded, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full):is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *) {
-  background-image: linear-gradient(145deg, color-mix(in srgb, var(--module-color, #0d9488) 10%, transparent), transparent 80%);
-  box-shadow: 0 11px 20px -13px rgba(27,49,72,.33), inset 0 1px 0 rgba(255,255,255,.75);
-}
-/* The old global SVG rule put a translucent square INSIDE every icon's
-   viewBox, stealing its available pixels and making the artwork illegible.
-   Dimensional treatment belongs to the button or SVG silhouette instead. */
-#root svg.lucide:not(svg svg) { overflow: visible; flex-shrink: 0; }
 /* Plain icon-only controls (no box/border/shadow) — opt out of the global
    button contact-shadow treatment above for a flat, icon-only look. */
 #root .icon-btn-plain,
@@ -1894,12 +1937,15 @@ input, textarea, select { font-size: 16px !important; }
 }
 
 /* Contrast floor for light glass and pastel module surfaces. The utility hues
-   remain intact; only the low-contrast light-theme ink is corrected. */
-:root:not(.dark) #root .text-slate-400 { color: #475569; }
-:root:not(.dark) #root .text-slate-500 { color: #42536a; }
-:root:not(.dark) #root .placeholder-slate-400::placeholder,
-:root:not(.dark) #root .placeholder\:text-slate-400::placeholder { color: #52647a; }
-:root:not(.dark) #root .wizard-step:not(.active):not(.done) { color: #475569; }
+   remain intact; only the low-contrast light-theme ink is corrected.
+   `@layer base` so a component-level text-color utility still wins. */
+@layer base {
+  :root:not(.dark) #root .text-slate-400 { color: #475569; }
+  :root:not(.dark) #root .text-slate-500 { color: #42536a; }
+  :root:not(.dark) #root .placeholder-slate-400::placeholder,
+  :root:not(.dark) #root .placeholder\:text-slate-400::placeholder { color: #52647a; }
+  :root:not(.dark) #root .wizard-step:not(.active):not(.done) { color: #475569; }
+}
 
 /* Appointment and dashboard list rows use themed gradients rather than the
    tactile card class. Give those existing surfaces the same readable edge. */
@@ -2036,12 +2082,15 @@ input, textarea, select { font-size: 16px !important; }
   .treatment-command-row button {justify-content:center;font-size:11px;padding-inline:6px}
 }
 
-/* Make small clinical metadata and tint-card captions readable at a glance. */
-:root:not(.dark) #root .text-slate-600 { color:#344459; }
-:root:not(.dark) #root :is(.card-tactile-3d,.module-surface,.patient-tile,.quick-stat,.stagger-item.bg-gradient-to-br)
-  :is(.text-slate-400,.text-slate-500,.text-slate-600) { font-weight: 700; }
-:root:not(.dark) #root :is(.card-tactile-3d,.module-surface,.quick-stat) {
-  border-bottom-color: rgba(27,49,72,.25);
+/* Make small clinical metadata and tint-card captions readable at a glance.
+   `@layer base` so a component-level text/border utility still wins. */
+@layer base {
+  :root:not(.dark) #root .text-slate-600 { color:#344459; }
+  :root:not(.dark) #root :is(.card-tactile-3d,.module-surface,.patient-tile,.quick-stat,.stagger-item.bg-gradient-to-br)
+    :is(.text-slate-400,.text-slate-500,.text-slate-600) { font-weight: 700; }
+  :root:not(.dark) #root :is(.card-tactile-3d,.module-surface,.quick-stat) {
+    border-bottom-color: rgba(27,49,72,.25);
+  }
 }
 
 /* Mobile navigation must paint immediately. The four blurred fullscreen blobs

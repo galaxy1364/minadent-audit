@@ -642,7 +642,7 @@ function BottomTabBar() {
 
   return (
     <>
-      <nav className="raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
+      <nav className="bottom-dock raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
         <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
           {visiblePrimary.map((item: ModuleIdentity) => {
             const Icon = item.icon
@@ -902,7 +902,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
         <div className="module-page-blob module-page-blob-3" />
         <div className="module-page-blob module-page-blob-4" />
       </div>
-      <header className="raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-all-smooth" role="banner">
+      <header className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-all-smooth" role="banner">
         <div className="flex items-center justify-between px-3.5 h-[60px] sm:h-[64px] max-w-7xl mx-auto w-full">
           {isPatientDetailRoute ? (
             <button

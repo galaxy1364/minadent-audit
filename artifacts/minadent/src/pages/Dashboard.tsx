@@ -1233,24 +1233,24 @@ export default function Dashboard() {
             </select>
           )}
 
-          {/* Refresh Button - Vibrant Emerald / Teal 3D Gradient */}
+          {/* Refresh Button - plain icon, no box */}
           <button
             onClick={handleRefresh}
             aria-label="به‌روزرسانی"
             title="به‌روزرسانی داده‌ها"
             disabled={refreshing}
-            className="flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-2 ring-emerald-300/60 border-t border-t-white/60 border border-emerald-700/40 hover:brightness-110 active:scale-95 transition-all press-scale disabled:opacity-50"
+            className="icon-btn-plain flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 active:scale-95 transition-all press-scale disabled:opacity-50"
           >
-            <RefreshCw size={18} strokeWidth={2.4} className={`drop-shadow-xs ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw size={20} strokeWidth={2.4} className={refreshing ? 'animate-spin' : ''} />
           </button>
 
-          {/* Notifications Bell - Vibrant Amber / Orange 3D Gradient */}
+          {/* Notifications Bell - plain icon, no box */}
           <button
             onClick={() => { h.tap(); setNotifCenterOpen(true) }}
             aria-label={`مرکز اعلان‌ها${totalNotifCount > 0 ? `، ${totalNotifCount} مورد` : ''}`}
-            className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-orange-600/40 ring-2 ring-amber-300/60 border-t border-t-white/60 border border-orange-700/40 hover:brightness-110 active:scale-95 transition-all press-scale"
+            className="icon-btn-plain relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:scale-95 transition-all press-scale"
           >
-            <Bell size={18} strokeWidth={2.4} className="drop-shadow-xs" />
+            <Bell size={20} strokeWidth={2.4} />
             {totalNotifCount > 0 && (
               <span className="absolute -top-1.5 -left-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-rose-600 text-white text-3xs font-extrabold flex items-center justify-center border-2 border-white dark:border-slate-800 shadow-sm animate-pulse">
                 {toPersianDigits(Math.min(totalNotifCount, 99))}
@@ -1258,14 +1258,13 @@ export default function Dashboard() {
             )}
           </button>
 
-          {/* New Appointment CTA */}
+          {/* New Appointment - plain icon, no box */}
           <button
             onClick={() => { h.confirm(); navigate('/appointments') }}
             aria-label="نوبت جدید"
-            className="flex items-center justify-center gap-1.5 min-h-[52px] min-w-[52px] px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-l from-primary-600 to-violet-600 text-white text-xs font-bold btn-tactile-3d shadow-lg shadow-violet-700/40 ring-2 ring-violet-300/60 border-t border-white/60 border border-violet-800/40 hover:opacity-95 active:scale-95 transition-all shrink-0"
+            className="icon-btn-plain relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/40 active:scale-95 transition-all press-scale shrink-0"
           >
-            <Plus size={18} strokeWidth={2.6} />
-            <span className="hidden sm:inline">نوبت جدید</span>
+            <Plus size={20} strokeWidth={2.6} />
           </button>
         </div>
       </div>

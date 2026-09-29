@@ -1757,6 +1757,14 @@ input, textarea, select { font-size: 16px !important; }
    viewBox, stealing its available pixels and making the artwork illegible.
    Dimensional treatment belongs to the button or SVG silhouette instead. */
 #root svg.lucide:not(svg svg) { overflow: visible; flex-shrink: 0; }
+/* Plain icon-only controls (no box/border/shadow) — opt out of the global
+   button contact-shadow treatment above for a flat, icon-only look. */
+#root .icon-btn-plain,
+#root .icon-btn-plain:hover,
+#root .icon-btn-plain:active {
+  box-shadow: none !important;
+  background-image: none !important;
+}
 #root .dock-icon-badge {
   min-width: 37px;
   min-height: 35px;

@@ -102,7 +102,7 @@ export default function Login() {
         </div>
 
         <div className="rounded-2xl p-[1.5px] bg-gradient-to-br from-violet-400/60 via-fuchsia-400/40 to-sky-400/60 shadow-2xl">
-          <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-[22px] p-4 sm:p-5">
+          <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-ios-lg p-4 sm:p-5">
 
             {/* Mode toggle */}
             <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3.5">

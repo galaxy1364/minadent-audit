@@ -66,7 +66,7 @@ export function DynamicIsland() {
     >
       <div
         onClick={isExpanded ? dismiss : undefined}
-        className="bg-black dark:bg-black rounded-[28px] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer overflow-hidden"
+        className="bg-black dark:bg-black rounded-ios-xl transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer overflow-hidden"
         style={{
           width: isExpanded ? 'min(340px, calc(100vw - 24px))' : isCompact ? '200px' : '120px',
           height: isExpanded ? 'auto' : '36px',

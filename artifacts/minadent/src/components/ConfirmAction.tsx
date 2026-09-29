@@ -164,7 +164,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-md" onClick={executing ? undefined : onClose} />
 
       <div
-        className="relative w-full sm:max-w-md bg-white rounded-t-[32px] sm:rounded-[32px] shadow-ios-xl overflow-hidden wizard-enter"
+        className="relative w-full sm:max-w-md bg-white rounded-t-dialog sm:rounded-dialog shadow-ios-xl overflow-hidden wizard-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Header with gradient + glass ── */}
@@ -308,7 +308,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
               {/* Progress ring around button during hold */}
               {holdProgress > 0 && holdProgress < 100 && (
-                <div className="absolute -inset-1 rounded-[20px] pointer-events-none">
+                <div className="absolute -inset-1 rounded-dialog pointer-events-none">
                   <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <rect x="2" y="2" width="96" height="96" rx="18" ry="18" fill="none" stroke="currentColor" strokeWidth="1" className={meta.text} strokeDasharray={`${holdProgress * 3.84} 384`} strokeLinecap="round" opacity="0.3" />
                   </svg>

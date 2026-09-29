@@ -283,7 +283,7 @@ export function MobilePatientsDemo({
               }
             }}
             style={conceptStyle(card.concept)}
-            className={`patient-tile p-3.5 sm:p-5 rounded-[22px] cursor-pointer flex flex-col gap-2.5 text-right group ${card.concept === 'intake' ? 'breathing-surface' : ''}`}
+            className={`patient-tile p-3.5 sm:p-5 rounded-ios-lg cursor-pointer flex flex-col gap-2.5 text-right group ${card.concept === 'intake' ? 'breathing-surface' : ''}`}
           >
             <div className="flex items-center gap-2.5">
               <div className={`concept-icon p-2.5 sm:p-3 rounded-2xl shrink-0 ${patientConcepts[card.concept].color}`}>
@@ -454,7 +454,7 @@ export function MobilePatientsDemo({
                   <div
                     key={p.id}
                     style={patientRecordStyle(p.id)}
-                    className="patient-tile p-3 rounded-[20px] flex flex-col gap-2"
+                    className="patient-tile p-3 rounded-dialog flex flex-col gap-2"
                   >
                     <button type="button" onClick={() => { h.tap(); setExpandedPatientId(expanded ? null : p.id) }}
                       aria-expanded={expanded} aria-label={`جزئیات مالی و درمانی ${p.first_name} ${p.last_name}`}

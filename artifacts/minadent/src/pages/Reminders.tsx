@@ -28,6 +28,7 @@ import {
 import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { requestNotificationPermission, getNotificationPermission, notifyOnceForReminder } from '../lib/notifications'
+import { getClinicSetting, setClinicSetting } from '../lib/clinicSettings'
 import { h } from '../lib/haptics'
 import { supabase } from '../lib/supabase'
 import type { Patient, ManualReminder, Treatment } from '../types'
@@ -47,6 +48,10 @@ interface ReminderItem {
   actionNeeded?: string
   smsTemplate?: string
   priority?: number
+  /** Set for lab/implant/manual items once the server-side
+   * send-clinical-reminders scheduler has actually sent an SMS for them —
+   * real delivery proof, not just "this is due". */
+  reminderSentAt?: string | null
 }
 
 export default function Reminders() {
@@ -55,6 +60,8 @@ export default function Reminders() {
   const [items, setItems] = useState<ReminderItem[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [leadDays, setLeadDays] = useState(() => localStorage.getItem(LEAD_DAYS_KEY) || '3')
+  const [deliveryLogs, setDeliveryLogs] = useState<ReminderDeliveryLog[]>([])
+  const [deliveryLogsOpen, setDeliveryLogsOpen] = useState(false)
   const [filter, setFilter] = useState<'all' | ReminderItem['category']>('all')
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
   const [retentionSummary, setRetentionSummary] = useState<ClinicRetentionSummary | null>(null)
@@ -103,26 +110,26 @@ export default function Reminders() {
         }
         for (const l of labOrders as any[]) {
           if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
-          list.push({ id: `lab-${l.id}`, category: 'lab', title: 'موعد تحویل لابراتوار', patientName: patientName(l.patient_id), dueDate: l.deadline, daysLeft: daysLeft(l.deadline) })
+          list.push({ id: `lab-${l.id}`, category: 'lab', title: 'موعد تحویل لابراتوار', patientName: patientName(l.patient_id), dueDate: l.deadline, daysLeft: daysLeft(l.deadline), reminderSentAt: l.reminder_sent_at || null })
         }
         for (const im of implantCases as any[]) {
           if (im.surgery_date && im.surgery_date >= today) {
-            list.push({ id: `implant-surgery-${im.id}`, category: 'implant', title: 'جراحی ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.surgery_date, daysLeft: daysLeft(im.surgery_date) })
+            list.push({ id: `implant-surgery-${im.id}`, category: 'implant', title: 'جراحی ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.surgery_date, daysLeft: daysLeft(im.surgery_date), reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null })
           }
           if (im.healing_abutment_date && im.healing_abutment_date >= today) {
-            list.push({ id: `implant-healing-${im.id}`, category: 'implant', title: 'نصب هیلینگ آباتمنت', patientName: patientName(im.patient_id), dueDate: im.healing_abutment_date, daysLeft: daysLeft(im.healing_abutment_date) })
+            list.push({ id: `implant-healing-${im.id}`, category: 'implant', title: 'نصب هیلینگ آباتمنت', patientName: patientName(im.patient_id), dueDate: im.healing_abutment_date, daysLeft: daysLeft(im.healing_abutment_date), reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null })
           }
           if (im.impression_date && im.impression_date >= today) {
-            list.push({ id: `implant-impression-${im.id}`, category: 'implant', title: 'قالب‌گیری ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.impression_date, daysLeft: daysLeft(im.impression_date) })
+            list.push({ id: `implant-impression-${im.id}`, category: 'implant', title: 'قالب‌گیری ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.impression_date, daysLeft: daysLeft(im.impression_date), reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null })
           }
           if (im.crown_delivery_date && im.crown_delivery_date >= today) {
-            list.push({ id: `implant-crown-${im.id}`, category: 'implant', title: 'تحویل روکش ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.crown_delivery_date, daysLeft: daysLeft(im.crown_delivery_date) })
+            list.push({ id: `implant-crown-${im.id}`, category: 'implant', title: 'تحویل روکش ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.crown_delivery_date, daysLeft: daysLeft(im.crown_delivery_date), reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null })
           }
         }
         // Manual reminders
         for (const mr of manualReminders) {
           if (mr.status !== 'pending') continue
-          list.push({ id: `manual-${mr.id}`, category: 'manual', title: mr.title, patientName: patientName(mr.patient_id), dueDate: mr.due_date, amount: mr.amount || undefined, daysLeft: daysLeft(mr.due_date), manualSource: mr })
+          list.push({ id: `manual-${mr.id}`, category: 'manual', title: mr.title, patientName: patientName(mr.patient_id), dueDate: mr.due_date, amount: mr.amount || undefined, daysLeft: daysLeft(mr.due_date), manualSource: mr, reminderSentAt: (mr as any).reminder_sent_at || null })
         }
         // Upcoming appointments (within 14 days)
         for (const a of appointments as any[]) {
@@ -207,7 +214,38 @@ export default function Reminders() {
 
   useEffect(() => { loadData() }, [])
 
-  const updateLeadDays = (v: string) => { setLeadDays(v); localStorage.setItem(LEAD_DAYS_KEY, v) }
+  // The lead-time setting used to be purely local (per-device, display-only).
+  // It's now the same clinic_settings row the server-side send-clinical-
+  // reminders scheduler reads, so it's loaded from there (cross-device,
+  // authoritative) with localStorage as an instant/offline fallback.
+  useEffect(() => {
+    getClinicSetting<{ value: number }>('reminder_lead_days').then((setting) => {
+      if (setting?.value != null) {
+        setLeadDays(String(setting.value))
+        localStorage.setItem(LEAD_DAYS_KEY, String(setting.value))
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    supabase
+      .from('sms_logs')
+      .select('id, recipient, status, error, sent_at')
+      .eq('type', 'reminder')
+      .order('sent_at', { ascending: false })
+      .limit(20)
+      .then(({ data, error }) => {
+        if (!error && data) setDeliveryLogs(data as ReminderDeliveryLog[])
+      })
+  }, [])
+
+  const updateLeadDays = (v: string) => {
+    setLeadDays(v)
+    localStorage.setItem(LEAD_DAYS_KEY, v)
+    // Persist clinic-wide so the server-side scheduler (send-clinical-
+    // reminders) honours the same threshold, not just this device's display.
+    setClinicSetting('reminder_lead_days', { value: Number(v) })
+  }
 
   const filteredItems = useMemo(() => items.filter((it) => filter === 'all' || it.category === filter), [items, filter])
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length
@@ -378,7 +416,35 @@ export default function Reminders() {
           onChange={updateLeadDays}
           options={[{ value: '1', label: '۱ روز قبل' }, { value: '3', label: '۳ روز قبل' }, { value: '7', label: '۷ روز قبل' }, { value: '14', label: '۱۴ روز قبل' }]}
         />
-        <p className="text-2xs text-slate-400 mt-1.5">مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند.</p>
+        <p className="text-2xs text-slate-400 mt-1.5">مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند. این آستانه روی همه‌ی دستگاه‌ها یکسان است و سرور طبق همین فاصله برای لابراتوار، ایمپلنت و یادآوری‌های دستی پیامک ارسال می‌کند.</p>
+      </Card>
+
+      <Card className="p-4">
+        <button
+          className="w-full flex items-center justify-between text-right"
+          onClick={() => { h.tap(); setDeliveryLogsOpen((v) => !v) }}
+        >
+          <div className="flex items-center gap-2">
+            <Send size={14} className="text-slate-400" />
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-300">لاگ ارسال پیامک‌های یادآوری سرور</p>
+          </div>
+          <ChevronRight size={14} className={`text-slate-400 transition-transform ${deliveryLogsOpen ? '-rotate-90' : ''}`} />
+        </button>
+        {deliveryLogsOpen && (
+          deliveryLogs.length === 0 ? (
+            <p className="text-2xs text-slate-400 mt-2">هنوز پیامک یادآوری‌ای توسط سرور ثبت نشده است.</p>
+          ) : (
+            <div className="mt-2 space-y-1.5 max-h-64 overflow-y-auto">
+              {deliveryLogs.map((log) => (
+                <div key={log.id} className="flex items-center justify-between gap-2 text-2xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                  <span className="text-slate-600 dark:text-slate-300 truncate">{log.recipient || 'بدون شماره'}</span>
+                  <span className="text-slate-400 shrink-0">{new Date(log.sent_at).toLocaleString('fa-IR')}</span>
+                  <Badge color={log.status === 'sent' ? 'success' : 'error'}>{log.status === 'sent' ? 'ارسال شد' : 'ناموفق'}</Badge>
+                </div>
+              ))}
+            </div>
+          )
+        )}
       </Card>
 
       <div className="grid grid-cols-2 gap-2.5">
@@ -492,6 +558,13 @@ export default function Reminders() {
                       {it.amount ? ` — ${formatCurrency(it.amount)} ت` : ''}
                       {isUrgent && <span className="text-error-600 font-bold"> — {it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر` : it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز مانده`}</span>}
                     </p>
+                    {(it.category === 'lab' || it.category === 'implant' || it.category === 'manual') && (
+                      it.reminderSentAt ? (
+                        <p className="text-3xs text-success-600 dark:text-success-400 mt-0.5">✓ پیامک سرور ارسال شد — {new Date(it.reminderSentAt).toLocaleString('fa-IR')}</p>
+                      ) : (
+                        <p className="text-3xs text-slate-400 mt-0.5">پیامک سرور هنوز ارسال نشده</p>
+                      )
+                    )}
                     {it.manualSource?.notes && <p className="text-2xs text-slate-400 mt-0.5">{it.manualSource.notes}</p>}
                   </div>
                   {it.manualSource ? (
@@ -687,4 +760,12 @@ export default function Reminders() {
       </Modal>
     </div>
   )
+}
+
+interface ReminderDeliveryLog {
+  id: string
+  recipient: string
+  status: string
+  error: string | null
+  sent_at: string
 }

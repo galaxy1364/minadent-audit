@@ -2,3 +2,4 @@
 - [Connecting directly to an external Supabase Postgres DB](supabase-db-direct-connection.md) — workspace has no IPv6 egress; use the Supavisor pooler (aws-0/1-<region>.pooler.supabase.com), not the direct db host.
 - [Fixed full-screen overlays trapped by ancestor stacking context](fixed-overlay-stacking-context.md) — `fixed z-50` inside a `relative z-[N]` ancestor can't outrank a sibling header; portal to document.body.
 - [Supabase anon-role RLS scoped by a hardcoded clinic_id](supabase-anon-rls-scoping-pitfall.md) — not real access control if the app also has real auth; verify with a raw curl using just the anon key.
+- [Deploying Supabase Edge Functions without the CLI pre-configured](supabase-edge-function-deploy-workaround.md) — `npx supabase@latest functions deploy --use-api` skips Docker/DNS issues; pg_cron secrets need Vault, not ALTER DATABASE SET.

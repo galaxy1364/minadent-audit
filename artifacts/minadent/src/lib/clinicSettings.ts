@@ -16,7 +16,7 @@ import { supabase, CLINIC_ID } from './supabase'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export type ClinicSettingKey = 'general' | 'fileNumber' | 'pos' | 'appt_goal'
+export type ClinicSettingKey = 'general' | 'fileNumber' | 'pos' | 'appt_goal' | 'reminder_lead_days'
 
 // Local fallback key prefix — we keep a copy in localStorage so the app works
 // offline immediately without waiting for Supabase.
@@ -138,7 +138,7 @@ export async function loadAllClinicSettings(): Promise<Partial<Record<ClinicSett
   }
 
   // Offline: read all keys from localStorage
-  const keys: ClinicSettingKey[] = ['general', 'fileNumber', 'pos', 'appt_goal']
+  const keys: ClinicSettingKey[] = ['general', 'fileNumber', 'pos', 'appt_goal', 'reminder_lead_days']
   const result: Partial<Record<ClinicSettingKey, unknown>> = {}
   for (const k of keys) {
     const v = readLocal(k)

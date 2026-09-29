@@ -280,6 +280,11 @@ export interface LabOrder {
   sent_at: string | null
   received_at: string | null
   notes: string | null
+  /** Set by the send-clinical-reminders scheduled Edge Function the first
+   * time an overdue/arrived-without-appointment SMS actually goes out —
+   * proof of delivery, not just that the order looked "due" on screen. */
+  reminder_sent_at?: string | null
+  reminder_status?: string | null
   // ── Physical tracking (MOD-FEAT-009) ─────────────────────────────────
   // Where the case physically sits once it is back at the clinic. Split
   // into three parts because that is how shelving is actually labelled;
@@ -729,6 +734,13 @@ export interface ImplantCase {
   /** سفارش لابراتوار روکش — زنجیره‌ی ارسال و تحویل همان‌جاست. */
   lab_order_id: string | null
   stage: string | null
+  /** Delivery proof for implant follow-up-stage reminders, set by the
+   * send-clinical-reminders scheduled Edge Function. reminder_stage
+   * identifies which milestone+date it was sent for, so a later stage
+   * still gets its own reminder instead of being silently skipped. */
+  reminder_sent_at?: string | null
+  reminder_stage?: string | null
+  reminder_status?: string | null
   bone_graft: boolean | null
   /** Itemized cost for the bone graft procedure specifically — total_cost
    * is the overall case price staff enters (which should include this),
@@ -1165,6 +1177,10 @@ export interface ManualReminder {
   due_date: string
   notes: string | null
   status: 'pending' | 'completed' | 'cancelled'
+  /** Delivery proof: set by the send-clinical-reminders scheduled Edge
+   * Function once the SMS for this reminder actually went out. */
+  reminder_sent_at?: string | null
+  reminder_status?: string | null
   created_at: string
   updated_at: string
   sync_version: number

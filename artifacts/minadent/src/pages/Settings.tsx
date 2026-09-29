@@ -626,7 +626,18 @@ export default function Settings() {
     )
   }
 
-  if (loading) return <div className="flex items-center justify-center py-20"><Spinner size={32} /></div>
+  if (loading) return (
+    <div className="space-y-4 max-w-2xl mx-auto" aria-busy="true" aria-live="polite">
+      <div className="skeleton h-10 w-48 rounded-xl" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+      </div>
+      <div className="skeleton h-12 rounded-xl" />
+      <div className="space-y-2">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+      </div>
+    </div>
+  )
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
@@ -1406,7 +1417,9 @@ function AutoBackupCard() {
         هر روز که برنامه باز می‌شود، یک نسخه‌ی کامل از داده‌ها به‌صورت خودکار داخل همین دستگاه ذخیره می‌شود (۷ روز آخر نگه داشته می‌شود).
       </p>
       {loading ? (
-        <Spinner size={20} />
+        <div className="space-y-2" aria-busy="true" aria-live="polite">
+          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-14 rounded-xl" />)}
+        </div>
       ) : snapshots.length === 0 ? (
         <p className="text-xs text-slate-400 text-center py-4">هنوز نسخه‌ی خودکاری ساخته نشده — فردا که برنامه باز شود، اولین نسخه ساخته می‌شود.</p>
       ) : (
@@ -1557,7 +1570,11 @@ function RbacMatrixTab() {
   const activeRoleMeta = allRoleEntries.find((r) => r.key === activeRole)
 
   if (loading) {
-    return <Card className="p-6 flex items-center justify-center"><Spinner /></Card>
+    return (
+      <Card className="p-6 space-y-2" aria-busy="true" aria-live="polite">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-10 rounded-xl" />)}
+      </Card>
+    )
   }
 
   return (
@@ -1805,7 +1822,9 @@ function AuditLogTab() {
           ))}
         </div>
         {loading ? (
-          <Spinner size={20} />
+          <div className="space-y-1.5" aria-busy="true" aria-live="polite">
+            {[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-10 rounded-xl" />)}
+          </div>
         ) : filteredEntries.length === 0 ? (
           <p className="text-xs text-slate-400 text-center py-6">{entries.length === 0 ? 'هنوز فعالیتی ثبت نشده' : 'نتیجه‌ای برای این فیلتر نیست'}</p>
         ) : (
@@ -2014,7 +2033,9 @@ function FailedSyncTab() {
           این موارد تغییراتی هستند که روی همین دستگاه با موفقیت ثبت شده و <b>به صورت محلی کاملاً محفوظ هستند</b>. در صورت استفاده از حساب کاربری ابری با اتصال مجدد فرستاده می‌شوند.
         </p>
         {loading ? (
-          <Spinner size={20} />
+          <div className="space-y-2" aria-busy="true" aria-live="polite">
+            {[0, 1, 2].map((i) => <div key={i} className="skeleton h-14 rounded-xl" />)}
+          </div>
         ) : entries.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <div className="w-14 h-14 rounded-2xl bg-success-50 dark:bg-success-900/20 flex items-center justify-center mb-3">

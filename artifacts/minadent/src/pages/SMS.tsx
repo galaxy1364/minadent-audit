@@ -153,7 +153,9 @@ export default function SMS() {
         onChange={setActiveTab}
       />
       {loading ? (
-        <div className="flex justify-center py-10"><Spinner size={24} /></div>
+        <div className="space-y-2" aria-busy="true" aria-live="polite">
+          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+        </div>
       ) : activeTab === 'campaign' ? (
         <CampaignTab patients={patients} templates={templates} onSent={handleLogsUpdated} />
       ) : activeTab === 'templates' ? (

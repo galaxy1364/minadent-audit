@@ -1028,8 +1028,11 @@ function LL({ children, path }: { children: React.ReactNode; path: string }) {
 
   return (
     <React.Suspense fallback={
-      <div className="flex items-center justify-center h-64">
-        <Spinner size={32} />
+      <div className="space-y-4" aria-busy="true" aria-live="polite">
+        <div className="skeleton h-12 rounded-xl" />
+        <div className="space-y-2">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
+        </div>
       </div>
     }>
       <ErrorBoundary>
@@ -1078,7 +1081,16 @@ export function Layout() {
   // always show the login screen first for an unauthenticated visitor.
   if (window.location.hash.startsWith('#/book')) {
     return (
-      <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Spinner size={32} /></div>}>
+      <React.Suspense fallback={
+        <div className="min-h-screen p-4 space-y-4" aria-busy="true" aria-live="polite">
+          <div className="skeleton h-14 rounded-2xl max-w-xl mx-auto" />
+          <div className="max-w-xl mx-auto space-y-3">
+            <div className="skeleton h-40 rounded-2xl" />
+            <div className="skeleton h-12 rounded-xl" />
+            <div className="skeleton h-12 rounded-xl" />
+          </div>
+        </div>
+      }>
         <PublicBooking />
       </React.Suspense>
     )
@@ -1087,7 +1099,14 @@ export function Layout() {
   // Public Waiting Room Lounge TV screen (مانیتور سالن انتظار و فراخوان بیمار)
   if (window.location.hash.startsWith('#/waiting-room')) {
     return (
-      <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950 text-white"><Spinner size={32} /></div>}>
+      <React.Suspense fallback={
+        <div className="min-h-screen p-6 space-y-4 bg-slate-950" aria-busy="true" aria-live="polite">
+          <div className="skeleton h-16 rounded-2xl opacity-30" />
+          <div className="grid grid-cols-2 gap-4">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-40 rounded-2xl opacity-30" />)}
+          </div>
+        </div>
+      }>
         <WaitingRoomDisplay />
       </React.Suspense>
     )

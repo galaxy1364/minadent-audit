@@ -1239,7 +1239,7 @@ export default function Dashboard() {
             aria-label="به‌روزرسانی"
             title="به‌روزرسانی داده‌ها"
             disabled={refreshing}
-            className="flex items-center justify-center min-w-[52px] min-h-[52px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-2 ring-emerald-300/60 border-t border-t-white/60 border border-emerald-700/40 hover:brightness-110 active:scale-95 transition-all press-scale disabled:opacity-50"
+            className="flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-2 ring-emerald-300/60 border-t border-t-white/60 border border-emerald-700/40 hover:brightness-110 active:scale-95 transition-all press-scale disabled:opacity-50"
           >
             <RefreshCw size={18} strokeWidth={2.4} className={`drop-shadow-xs ${refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -1248,7 +1248,7 @@ export default function Dashboard() {
           <button
             onClick={() => { h.tap(); setNotifCenterOpen(true) }}
             aria-label={`مرکز اعلان‌ها${totalNotifCount > 0 ? `، ${totalNotifCount} مورد` : ''}`}
-            className="relative flex items-center justify-center min-w-[52px] min-h-[52px] rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-orange-600/40 ring-2 ring-amber-300/60 border-t border-t-white/60 border border-orange-700/40 hover:brightness-110 active:scale-95 transition-all press-scale"
+            className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-orange-600/40 ring-2 ring-amber-300/60 border-t border-t-white/60 border border-orange-700/40 hover:brightness-110 active:scale-95 transition-all press-scale"
           >
             <Bell size={18} strokeWidth={2.4} className="drop-shadow-xs" />
             {totalNotifCount > 0 && (

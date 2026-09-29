@@ -156,3 +156,61 @@ export async function unsubscribeFromPush(): Promise<{ ok: boolean; error?: stri
     return { ok: false, error: e?.message || 'خطا در غیرفعال‌سازی اعلان‌ها' }
   }
 }
+
+// ── Admin device management (owner/manager only, see migration 049) ──────
+
+export interface ClinicPushSubscription {
+  id: string
+  user_id: string
+  owner_name: string | null
+  endpoint: string
+  user_agent: string | null
+  created_at: string
+  last_seen_at: string
+  /** Set when this row's endpoint matches the current device's own push
+   * subscription, so the UI can flag "این دستگاه". */
+  is_current_device?: boolean
+}
+
+/** Every push subscription registered for this clinic — used by the
+ * owner/manager device-management screen (RLS migration 049 restricts the
+ * underlying admin SELECT policy to those two roles; any other caller
+ * simply gets their own row back, matching the owner policy from 047). */
+export async function listClinicPushSubscriptions(): Promise<ClinicPushSubscription[]> {
+  const { data: subs, error } = await supabase
+    .from('push_subscriptions')
+    .select('id, user_id, endpoint, user_agent, created_at, last_seen_at')
+    .order('last_seen_at', { ascending: false })
+  if (error) throw error
+  if (!subs || subs.length === 0) return []
+
+  const userIds = Array.from(new Set(subs.map((s) => s.user_id)))
+  const { data: users } = await supabase.from('users').select('id, full_name').in('id', userIds)
+  const nameById = new Map((users || []).map((u: any) => [u.id, u.full_name as string | null]))
+
+  const currentEndpoint = (await getExistingPushSubscription())?.endpoint
+
+  return subs.map((s) => ({
+    ...s,
+    owner_name: nameById.get(s.user_id) ?? null,
+    is_current_device: !!currentEndpoint && currentEndpoint === s.endpoint,
+  }))
+}
+
+/** Revokes any listed device's push subscription remotely — used when
+ * staff lost a phone, left the clinic, or an admin is auditing which
+ * devices receive clinic push alerts. Unlike unsubscribeFromPush (which
+ * only ever touches the calling browser's own subscription), this can
+ * remove someone else's row; RLS migration 049 is what actually enforces
+ * that only owner/manager may do so. There is no way to unsubscribe the
+ * *other* device's service worker remotely — deleting the row is what
+ * stops server-side delivery, which is the whole effect that matters. */
+export async function adminRevokePushSubscription(id: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const { error } = await supabase.from('push_subscriptions').delete().eq('id', id)
+    if (error) throw error
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || 'حذف دستگاه ناموفق بود' }
+  }
+}

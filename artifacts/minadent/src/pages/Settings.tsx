@@ -48,6 +48,7 @@ import { canAccess, ROLES, getAllModulePaths, canOpenSettingsSection, SettingsSe
 import { listBackupSnapshots, restoreFromSnapshot } from '../lib/autoBackup'
 import { exportToGoogleDriveFile } from '../lib/backupService'
 import { checkForUpdate, applyUpdate, isAutoCheckEnabled, setAutoCheckEnabled, isAutoApplyEnabled, setAutoApplyEnabled, type UpdateCheckResult } from '../lib/updateCheck'
+import { listClinicPushSubscriptions, adminRevokePushSubscription, type ClinicPushSubscription } from '../lib/notifications'
 import { APP_VERSION, BUILD_DATE } from '../lib/appVersion'
 import type { AuditLogEntry, BackupSnapshot } from '../lib/db'
 import type { SyncQueueEntry } from '../lib/db'
@@ -681,6 +682,7 @@ export default function Settings() {
           { key: 'errors', label: 'گزارش خطاها', icon: <AlertTriangle size={18} />, color: '#dc2626' },
           { key: 'audit', label: 'گزارش فعالیت‌ها', icon: <History size={18} />, color: '#4338ca' },
           { key: 'rbac', label: 'دسترسی نقش‌ها', icon: <Shield size={18} />, color: '#9d174d' },
+          { key: 'devices', label: 'دستگاه‌های اعلان', icon: <Smartphone size={18} />, color: '#0e7490' },
           { key: 'failed_sync', label: 'همگام‌سازی ناموفق', icon: <CloudOff size={18} />, color: '#b45309' },
           { key: 'updates', label: 'به‌روزرسانی', icon: <Sparkles size={18} />, color: '#059669' },
         ].filter((t) =>
@@ -896,6 +898,7 @@ export default function Settings() {
       {/* Audit Log Tab */}
       {subView === 'audit' && canOpenSettingsSection(profile?.role, 'audit') && <AuditLogTab />}
       {subView === 'rbac' && canOpenSettingsSection(profile?.role, 'rbac') && <RbacMatrixTab />}
+      {subView === 'devices' && canOpenSettingsSection(profile?.role, 'devices') && <PushDevicesTab />}
 
       {/* Failed Sync Tab */}
       {subView === 'failed_sync' && canOpenSettingsSection(profile?.role, 'failed_sync') && <FailedSyncTab />}
@@ -1834,6 +1837,104 @@ function AuditLogTab() {
                 <Badge color={opColor[e.operation] || 'slate'}>{e.summary}</Badge>
                 <span className="text-xs text-slate-500 dark:text-slate-400 flex-1 truncate">{e.actor_name}</span>
                 <span className="text-3xs text-slate-400">{toJalaliStringPretty(e.created_at)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  )
+}
+
+// ============================================================================
+// Push Devices Tab — owner/manager view of every device registered for
+// clinic push alerts (migration 047/049), with the ability to revoke any
+// of them, not just the current device (see notifications.ts).
+// ============================================================================
+
+/** Turns a raw User-Agent string into something a non-technical staff
+ * member can recognize, without pulling in a full UA-parsing library. */
+function summarizeUserAgent(ua: string | null): string {
+  if (!ua) return 'دستگاه ناشناس'
+  const isIOS = /iPhone|iPad|iPod/.test(ua)
+  const isAndroid = /Android/.test(ua)
+  const isWindows = /Windows/.test(ua)
+  const isMac = /Macintosh/.test(ua)
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'مرورگر'
+  const device = isIOS ? 'آیفون/آیپد' : isAndroid ? 'گوشی/تبلت اندروید' : isWindows ? 'کامپیوتر ویندوز' : isMac ? 'مک' : 'دستگاه'
+  return `${device} — ${browser}`
+}
+
+function PushDevicesTab() {
+  const [subs, setSubs] = useState<ClinicPushSubscription[]>([])
+  const [loading, setLoading] = useState(true)
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  const load = () => {
+    setLoading(true)
+    listClinicPushSubscriptions()
+      .then(setSubs)
+      .catch(() => showToast('error', 'خطا در بارگذاری لیست دستگاه‌ها'))
+      .finally(() => setLoading(false))
+  }
+  useEffect(() => { load() }, [])
+
+  const handleRevoke = async (sub: ClinicPushSubscription) => {
+    const label = `${sub.owner_name || 'کاربر'} (${summarizeUserAgent(sub.user_agent)})`
+    if (!window.confirm(`اعلان‌های پوش برای «${label}» قطع شود؟ این دستگاه دیگر هیچ یادآوری یا هشداری دریافت نخواهد کرد.`)) return
+    setBusyId(sub.id)
+    const res = await adminRevokePushSubscription(sub.id)
+    if (res.ok) {
+      showToast('success', 'دستگاه حذف شد و اعلان‌ها برایش قطع شد')
+      h.confirm()
+      setSubs((prev) => prev.filter((s) => s.id !== sub.id))
+    } else {
+      showToast('error', res.error || 'حذف دستگاه ناموفق بود')
+      h.warning()
+    }
+    setBusyId(null)
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card className="p-5">
+        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-1">
+          <Smartphone size={18} className="text-cyan-600" /> دستگاه‌های ثبت‌شده برای اعلان‌های Push
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+          هر بار که یکی از کارکنان اعلان‌های یادآوری را روی گوشی یا کامپیوتر خود فعال می‌کند، آن دستگاه در این لیست ثبت می‌شود. اگر گوشی گم شد، کارمندی از کلینیک رفت، یا مرورگر عوض شد، دستگاه موردنظر را از همین‌جا حذف کنید تا دیگر اعلانی دریافت نکند.
+        </p>
+        {loading ? (
+          <div className="space-y-2" aria-busy="true" aria-live="polite">
+            {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-xl" />)}
+          </div>
+        ) : subs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3">
+              <Smartphone size={24} className="text-slate-400" />
+            </div>
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-300">هنوز هیچ دستگاهی برای اعلان‌ها ثبت نشده است</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {subs.map((sub) => (
+              <div key={sub.id} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                  <Smartphone size={18} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{sub.owner_name || 'کاربر ناشناس'}</p>
+                    {sub.is_current_device && <Badge color="primary">همین دستگاه</Badge>}
+                  </div>
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">{summarizeUserAgent(sub.user_agent)}</p>
+                  <p className="text-3xs text-slate-400 mt-0.5">
+                    ثبت: {toJalaliStringPretty(sub.created_at)} · آخرین فعالیت: {toJalaliStringPretty(sub.last_seen_at)}
+                  </p>
+                </div>
+                <Button size="sm" variant="danger" onClick={() => handleRevoke(sub)} disabled={busyId !== null}>
+                  {busyId === sub.id ? <Spinner size={14} /> : <><Trash2 size={14} className="inline ml-1" /> حذف</>}
+                </Button>
               </div>
             ))}
           </div>

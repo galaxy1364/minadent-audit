@@ -135,7 +135,7 @@ export function getAllModulePaths(): string[] {
 export type SettingsSection =
   | 'general' | 'doctors' | 'procedures' | 'backup' | 'appearance' | 'haptics'
   | 'app_lock' | 'file_number' | 'packages' | 'categories' | 'errors'
-  | 'audit' | 'rbac' | 'failed_sync'
+  | 'audit' | 'rbac' | 'failed_sync' | 'devices'
 
 /** تنظیمات شخصیِ خودِ کاربر — همه، بدون استثنا. */
 const PERSONAL: SettingsSection[] = ['appearance', 'haptics', 'app_lock']
@@ -149,14 +149,23 @@ const CLINIC_CONFIG: SettingsSection[] = [
 const OWNER_ONLY: SettingsSection[] = ['backup', 'rbac', 'audit']
 
 /**
+ * دستگاه‌های ثبت‌شده برای اعلان‌های Push کل کلینیک — دیدن و لغو دسترسی هر
+ * دستگاه (نه فقط دستگاه خودِ کاربر). مثل rbac یک اقدام مدیریتیِ برگشت‌ناپذیر
+ * است (لغو یعنی آن گوشی دیگر هشدار نوبت/یادآوری دریافت نمی‌کند)، اما چون
+ * مدیر (manager) هم مسئول رسیدگی روزمره به کارکنان و گوشی‌های گم‌شده است،
+ * برخلاف rbac به او هم داده می‌شود، نه فقط مالک.
+ */
+const PUSH_DEVICES: SettingsSection[] = ['devices']
+
+/**
  * هرکس که رکورد می‌سازد باید بتواند ببیند کدام رکوردش به سرور نرسیده.
  * پنهان کردنش یعنی داده‌ی گیرکرده بی‌صدا بماند.
  */
 const SYNC: SettingsSection[] = ['failed_sync']
 
 const SETTINGS_ACCESS: Record<Role, SettingsSection[]> = {
-  owner: [...PERSONAL, ...CLINIC_CONFIG, ...OWNER_ONLY, ...SYNC, 'errors'],
-  manager: [...PERSONAL, ...CLINIC_CONFIG, ...SYNC, 'errors'],
+  owner: [...PERSONAL, ...CLINIC_CONFIG, ...OWNER_ONLY, ...PUSH_DEVICES, ...SYNC, 'errors'],
+  manager: [...PERSONAL, ...CLINIC_CONFIG, ...PUSH_DEVICES, ...SYNC, 'errors'],
   doctor: [...PERSONAL, ...SYNC],
   receptionist: [...PERSONAL, ...SYNC],
   assistant: [...PERSONAL, ...SYNC],

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
   Search, Plus, Phone, MessageSquare, Calendar, ChevronLeft,
@@ -389,9 +390,15 @@ export function MobilePatientsDemo({
         </div>
       </div>
 
-      {/* ── FULL-SCREEN DRILLDOWN VIEW (فول‌اسکرین به سبک iOS 27 بدون اسکرول سردرگم) ── */}
-      {activeFullScreen !== 'none' && (
-        <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-250">
+      {/* ── FULL-SCREEN DRILLDOWN VIEW (فول‌اسکرین به سبک iOS 27 بدون اسکرول سردرگم) ──
+          MOD-FIX: portaled to document.body. This lives inside <main>, which
+          Layout.tsx marks `relative z-[1]` — that creates a stacking context,
+          so a plain `fixed z-50` here can never out-rank the app's own
+          `sticky z-40` header or `fixed z-40` bottom tab bar (both siblings
+          of <main>, outside its stacking context). Without the portal the
+          header/bottom-bar visibly bled through this "full-screen" overlay. */}
+      {activeFullScreen !== 'none' && createPortal(
+        <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-250">
           {/* Fullscreen Sticky Header */}
           <div className="px-3.5 pt-safe pb-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
             <button
@@ -564,7 +571,8 @@ export function MobilePatientsDemo({
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

@@ -38,6 +38,7 @@ import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { showToast } from './ui'
 import { h } from '../lib/haptics'
 import { supabase } from '../lib/supabase'
+import { BellRing } from 'lucide-react'
 
 type FilterTab = 'all' | 'cheque_due' | 'installment_due' | 'lab_overdue' | 'implant_stage_due' | 'clinical'
 
@@ -158,6 +159,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
   const [activeTab, setActiveTab] = useState<FilterTab>('all')
   const [search, setSearch] = useState('')
   const [sendingId, setSendingId] = useState<string | null>(null)
+  const [pushingId, setPushingId] = useState<string | null>(null)
 
   // Escape key listener to close
   useEffect(() => {
@@ -231,6 +233,39 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
       showToast('error', 'خطا در ارسال پیامک')
     } finally {
       setSendingId(null)
+    }
+  }
+
+  // Same alert content shown in this list (title/detail), delivered as a
+  // real Web Push to every device registered for the clinic — including
+  // ones with the app fully closed right now. See supabase/functions/
+  // send-push and src/lib/notifications.ts (subscribeToPush) for the
+  // other half of this: a device must opt in from Reminders.tsx first.
+  const handleSendPush = async (item: SmartReminder) => {
+    const itemKey = item.id || item.patient.id + item.category
+    setPushingId(itemKey)
+    h.tap()
+    try {
+      const { data, error } = await supabase.functions.invoke('send-push', {
+        body: {
+          title: item.title,
+          body: item.detail,
+          url: item.actionPath,
+          tag: itemKey,
+        },
+      })
+      if (error) throw error
+      if (!data?.sent) {
+        showToast('error', 'هیچ دستگاهی برای دریافت اعلان Push ثبت نشده است')
+      } else {
+        chimes.playSuccess()
+        showToast('success', `اعلان Push به ${data.sent} دستگاه ارسال شد`)
+      }
+    } catch {
+      chimes.playWarning()
+      showToast('error', 'خطا در ارسال اعلان Push')
+    } finally {
+      setPushingId(null)
     }
   }
 
@@ -496,17 +531,29 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                       )}
                     </div>
 
-                    {item.patient.phone && item.smsMessage ? (
+                    <div className="flex items-center gap-1">
                       <button
-                        onClick={() => handleSendSms(item)}
-                        disabled={sendingId === itemKey}
-                        title={`ارسال پیامک به ${item.patient.phone}`}
-                        className="min-h-11 flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-bold bg-primary-500 hover:bg-primary-600 active:scale-95 text-white transition-all-smooth disabled:opacity-50"
+                        onClick={() => handleSendPush(item)}
+                        disabled={pushingId === itemKey}
+                        title="ارسال اعلان Push به دستگاه‌های ثبت‌شده"
+                        className="min-h-11 flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-bold bg-slate-700 hover:bg-slate-800 active:scale-95 text-white transition-all-smooth disabled:opacity-50"
                       >
-                        <Send size={12} className={sendingId === itemKey ? 'animate-bounce' : ''} />
-                        <span>ارسال پیامک</span>
+                        <BellRing size={12} className={pushingId === itemKey ? 'animate-bounce' : ''} />
+                        <span className="hidden sm:inline">Push</span>
                       </button>
-                    ) : null}
+
+                      {item.patient.phone && item.smsMessage ? (
+                        <button
+                          onClick={() => handleSendSms(item)}
+                          disabled={sendingId === itemKey}
+                          title={`ارسال پیامک به ${item.patient.phone}`}
+                          className="min-h-11 flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-bold bg-primary-500 hover:bg-primary-600 active:scale-95 text-white transition-all-smooth disabled:opacity-50"
+                        >
+                          <Send size={12} className={sendingId === itemKey ? 'animate-bounce' : ''} />
+                          <span>ارسال پیامک</span>
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               )

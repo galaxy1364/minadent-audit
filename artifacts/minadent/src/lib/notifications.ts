@@ -1,15 +1,20 @@
-// notifications.ts — real OS-level notifications for due reminders,
-// via the standard Web Notifications API through the already-
-// registered service worker. Honest limitation: this is a
-// foreground/while-open PWA notification, not a true server push that
-// can wake a fully-closed app at a scheduled future time — that needs
-// a push server (VAPID keys, subscription storage, a backend that
-// sends the push) which is real infrastructure beyond what this
-// client-only app can provide. What IS real: while the app is open (or
-// briefly backgrounded on Android Chrome, which keeps service workers
-// alive for a while), a genuine OS notification fires for anything
-// newly due — not a fake toast, an actual notification the phone
-// shows outside the browser.
+// notifications.ts — real OS-level notifications for due reminders.
+//
+// Two channels, both genuine:
+// 1. Foreground/while-open Web Notifications (showReminderNotification,
+//    notifyOnceForReminder below) — fires while the app is open, or
+//    briefly backgrounded on Android Chrome.
+// 2. Real server-delivered Web Push (subscribeToPush/unsubscribeFromPush
+//    below) — a VAPID-signed subscription stored in the push_subscriptions
+//    table, sent to by the send-daily-reminders/send-clinical-reminders/
+//    send-push Edge Functions (see supabase/functions/_shared/webPush.ts).
+//    This is the piece that used to be missing entirely: it wakes a
+//    fully-closed app or a locked phone, because the browser's push
+//    service (not this page) receives it and hands it to the service
+//    worker (public/sw.js's 'push' handler), which is running independent
+//    of any open tab.
+import { supabase } from './supabase'
+
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
   if (!('Notification' in window)) return 'denied'
   if (Notification.permission === 'granted' || Notification.permission === 'denied') return Notification.permission
@@ -53,4 +58,101 @@ export function notifyOnceForReminder(id: string, title: string, body: string) {
   showReminderNotification(title, body, id)
   notified.add(key)
   saveNotifiedIds(notified)
+}
+
+// ── Real Web Push (works while the app/browser is fully closed) ──────────
+
+// Public by design — a VAPID public key is meant to travel with the
+// client, unlike the private key (an Edge Function secret; see
+// supabase/functions/_shared/webPush.ts). Overridable via env for anyone
+// forking this project with their own key pair.
+const VAPID_PUBLIC_KEY =
+  import.meta.env.VITE_VAPID_PUBLIC_KEY ||
+  'BHv6bZPB_IxaVj5ljXwcgCyWFrg8UYxTuDXZT31D9rXbnIH5jQ8kqg0r2bdopZgewaXoVomoVmxcg00YlCwy39o'
+
+function urlBase64ToUint8Array(base64String: string): BufferSource {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const rawData = atob(base64)
+  const outputArray = new Uint8Array(rawData.length)
+  for (let i = 0; i < rawData.length; i++) outputArray[i] = rawData.charCodeAt(i)
+  return outputArray.buffer
+}
+
+export function isPushSupported(): boolean {
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+}
+
+/** Current subscription for this device, or null if not subscribed. */
+export async function getExistingPushSubscription(): Promise<PushSubscription | null> {
+  if (!isPushSupported()) return null
+  try {
+    const reg = await navigator.serviceWorker.ready
+    return await reg.pushManager.getSubscription()
+  } catch {
+    return null
+  }
+}
+
+/** Opts this device in to real push: requests notification permission,
+ * subscribes via the browser's push service, and stores the subscription
+ * server-side so send-daily-reminders/send-clinical-reminders/send-push
+ * can deliver to it even when this app is closed. Requires a signed-in
+ * user — subscriptions are owned per-user (see migration 047). */
+export async function subscribeToPush(): Promise<{ ok: boolean; error?: string }> {
+  if (!isPushSupported()) return { ok: false, error: 'مرورگر شما از اعلان‌های Push پشتیبانی نمی‌کند' }
+
+  const permission = await requestNotificationPermission()
+  if (permission !== 'granted') return { ok: false, error: 'اجازه‌ی نمایش اعلان داده نشد' }
+
+  try {
+    const { data: userData } = await supabase.auth.getUser()
+    const userId = userData?.user?.id
+    if (!userId) return { ok: false, error: 'برای فعال‌سازی اعلان‌ها ابتدا وارد شوید' }
+
+    const reg = await navigator.serviceWorker.ready
+    let sub = await reg.pushManager.getSubscription()
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      })
+    }
+
+    const json = sub.toJSON()
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        user_id: userId,
+        endpoint: sub.endpoint,
+        p256dh: json.keys?.p256dh ?? '',
+        auth_key: json.keys?.auth ?? '',
+        user_agent: navigator.userAgent,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: 'endpoint' },
+    )
+    if (error) throw error
+
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || 'ثبت اعلان‌های Push ناموفق بود' }
+  }
+}
+
+/** Opts this device out: unsubscribes from the browser's push service and
+ * removes the stored subscription so the server stops sending to it. */
+export async function unsubscribeFromPush(): Promise<{ ok: boolean; error?: string }> {
+  if (!isPushSupported()) return { ok: true }
+  try {
+    const reg = await navigator.serviceWorker.ready
+    const sub = await reg.pushManager.getSubscription()
+    if (sub) {
+      const endpoint = sub.endpoint
+      await sub.unsubscribe()
+      await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint)
+    }
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || 'خطا در غیرفعال‌سازی اعلان‌ها' }
+  }
 }

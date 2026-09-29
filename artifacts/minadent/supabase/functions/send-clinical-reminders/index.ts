@@ -17,6 +17,7 @@
  */
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { sendPushToClinic } from '../_shared/webPush.ts';
 
 const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 
@@ -135,12 +136,34 @@ Deno.serve(async (req: Request) => {
 
   const results = { lab: { sent: 0, failed: 0 }, implant: { sent: 0, failed: 0 }, manual: { sent: 0, failed: 0 } };
 
+  // Every reminder pushed to a device, in addition to whatever SMS did —
+  // this is the channel that still reaches staff who opted in to push but
+  // whose app or browser tab is fully closed right now. Tracked
+  // independent of SMS success (via onPushSent, a separate push_sent_at
+  // column — see migration 048): SMS can fail or have no phone on file
+  // and still let this item's own row mark "already pushed", so a failed
+  // SMS does not make the hourly cron re-push the same alert forever.
+  async function pushAlert(title: string, body: string) {
+    try {
+      await sendPushToClinic(supabase, CLINIC_ID, { title, body, tag: 'clinical-reminder' });
+    } catch (e) {
+      console.error('[send-clinical-reminders] push send failed (non-fatal):', e);
+    }
+  }
+
   async function logAndSend(opts: {
     phone: string | null | undefined;
     message: string;
+    pushTitle: string;
     onSuccess: () => Promise<void>;
+    onPushSent: () => Promise<void>;
     bucket: 'lab' | 'implant' | 'manual';
+    skipPush?: boolean;
   }) {
+    if (!opts.skipPush) {
+      await pushAlert(opts.pushTitle, opts.message);
+      await opts.onPushSent();
+    }
     if (!opts.phone) {
       results[opts.bucket].failed++;
       await supabase.from('sms_logs').insert({
@@ -180,10 +203,10 @@ Deno.serve(async (req: Request) => {
     // needs to be told, and staff need proof it happened.
     const { data: labOrders, error: labErr } = await supabase
       .from('lab_orders')
-      .select('id, deadline, received_at, delivery_appointment_id, status, work_type, reminder_sent_at, patient:patients ( first_name, last_name, phone )')
+      .select('id, deadline, received_at, delivery_appointment_id, status, work_type, reminder_sent_at, push_sent_at, patient:patients ( first_name, last_name, phone )')
       .eq('clinic_id', CLINIC_ID)
       .not('status', 'in', '("cancelled","delivered")')
-      .is('reminder_sent_at', null);
+      .or('reminder_sent_at.is.null,push_sent_at.is.null');
 
     if (labErr) throw labErr;
 
@@ -199,14 +222,19 @@ Deno.serve(async (req: Request) => {
         : `${name} عزیز،\nموعد تحویل ${order.work_type || 'کار لابراتوار'} شما گذشته است. لطفاً با کلینیک دندانپزشکی مینا تماس بگیرید.`;
 
       await logAndSend({
-        phone: patient?.phone,
+        phone: order.reminder_sent_at ? null : patient?.phone,
         message,
+        pushTitle: arrivedNoAppt ? 'کار لابراتوار رسید' : 'تحویل لابراتوار عقب افتاده',
         bucket: 'lab',
+        skipPush: !!order.push_sent_at,
         onSuccess: async () => {
           await supabase.from('lab_orders').update({
             reminder_sent_at: new Date().toISOString(),
             reminder_status: 'sent',
           }).eq('id', order.id);
+        },
+        onPushSent: async () => {
+          await supabase.from('lab_orders').update({ push_sent_at: new Date().toISOString() }).eq('id', order.id);
         },
       });
     }
@@ -215,7 +243,7 @@ Deno.serve(async (req: Request) => {
     // window that hasn't already been reminded for at its current stage.
     const { data: implantCases, error: implantErr } = await supabase
       .from('implant_cases')
-      .select('id, surgery_date, healing_abutment_date, impression_date, crown_delivery_date, reminder_stage, patient:patients ( first_name, last_name, phone )')
+      .select('id, surgery_date, healing_abutment_date, impression_date, crown_delivery_date, reminder_stage, push_stage, patient:patients ( first_name, last_name, phone )')
       .eq('clinic_id', CLINIC_ID);
 
     if (implantErr) throw implantErr;
@@ -230,22 +258,30 @@ Deno.serve(async (req: Request) => {
 
       const due = stages.find((s) => s.date && s.date >= today && s.date <= leadCutoff);
       if (!due) continue;
-      if (im.reminder_stage === `${due.key}:${due.date}`) continue; // already reminded for this exact stage/date
+      const stageKey = `${due.key}:${due.date}`;
+      const smsAlreadySent = im.reminder_stage === stageKey;
+      const pushAlreadySent = im.push_stage === stageKey;
+      if (smsAlreadySent && pushAlreadySent) continue; // already handled this exact stage/date on both channels
 
       const patient = im.patient as any;
       const name = `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim() || 'بیمار';
       const message = `${name} عزیز،\nیادآوری مرحله‌ی درمان ایمپلنت: ${due.label}\nتاریخ: ${due.date}\n\nکلینیک دندانپزشکی مینا`;
 
       await logAndSend({
-        phone: patient?.phone,
+        phone: smsAlreadySent ? null : patient?.phone,
         message,
+        pushTitle: `مرحله ایمپلنت: ${due.label}`,
         bucket: 'implant',
+        skipPush: pushAlreadySent,
         onSuccess: async () => {
           await supabase.from('implant_cases').update({
             reminder_sent_at: new Date().toISOString(),
-            reminder_stage: `${due.key}:${due.date}`,
+            reminder_stage: stageKey,
             reminder_status: 'sent',
           }).eq('id', im.id);
+        },
+        onPushSent: async () => {
+          await supabase.from('implant_cases').update({ push_stage: stageKey }).eq('id', im.id);
         },
       });
     }
@@ -254,10 +290,10 @@ Deno.serve(async (req: Request) => {
     // lead window, still pending, not yet messaged.
     const { data: manualReminders, error: manualErr } = await supabase
       .from('manual_reminders')
-      .select('id, title, due_date, notes, reminder_sent_at, patient:patients ( first_name, last_name, phone )')
+      .select('id, title, due_date, notes, reminder_sent_at, push_sent_at, patient:patients ( first_name, last_name, phone )')
       .eq('clinic_id', CLINIC_ID)
       .eq('status', 'pending')
-      .is('reminder_sent_at', null)
+      .or('reminder_sent_at.is.null,push_sent_at.is.null')
       .lte('due_date', leadCutoff);
 
     if (manualErr) throw manualErr;
@@ -268,14 +304,19 @@ Deno.serve(async (req: Request) => {
       const message = `${name} عزیز،\nیادآوری: ${mr.title}${mr.notes ? `\n${mr.notes}` : ''}\nسررسید: ${mr.due_date}\n\nکلینیک دندانپزشکی مینا`;
 
       await logAndSend({
-        phone: patient?.phone,
+        phone: mr.reminder_sent_at ? null : patient?.phone,
         message,
+        pushTitle: `یادآوری: ${mr.title}`,
         bucket: 'manual',
+        skipPush: !!mr.push_sent_at,
         onSuccess: async () => {
           await supabase.from('manual_reminders').update({
             reminder_sent_at: new Date().toISOString(),
             reminder_status: 'sent',
           }).eq('id', mr.id);
+        },
+        onPushSent: async () => {
+          await supabase.from('manual_reminders').update({ push_sent_at: new Date().toISOString() }).eq('id', mr.id);
         },
       });
     }

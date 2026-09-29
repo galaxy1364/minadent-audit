@@ -14,6 +14,9 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { sendPushToClinic } from '../_shared/webPush.ts';
+
+const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -128,11 +131,28 @@ Deno.serve(async (req: Request) => {
 
     for (const appt of appointments) {
       const patient = appt.patient as any;
+      const name = `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim() || 'بیمار';
+      const time = (appt.start_time as string || '').slice(0, 5);
+
+      // Push goes to clinic *staff* devices (opted in from Reminders.tsx),
+      // not to the patient — it is the server-side counterpart of the
+      // in-app ClinicalAlarmCenter/Reminders.tsx alert, which every staff
+      // member with reminders access already sees regardless of whether
+      // the patient has a phone on file. Patient-facing delivery stays
+      // SMS-only (below), which correctly requires a phone number.
+      try {
+        await sendPushToClinic(supabase, CLINIC_ID, {
+          title: 'یادآوری نوبت فردا',
+          body: `${name} — ساعت ${time}`,
+          tag: 'appointment-reminder',
+        });
+      } catch (e) {
+        console.error('[send-daily-reminders] push send failed (non-fatal):', e);
+      }
+
       if (!patient?.phone) continue;
 
-      const name      = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار';
-      const time      = (appt.start_time as string || '').slice(0, 5);
-      const message   =
+      const message =
         `${name} عزیز،\nیادآوری نوبت دندانپزشکی فردا:\nساعت: ${time}\n\nکلینیک دندانپزشکی مینا`;
 
       const result = await provider.send(patient.phone, message);

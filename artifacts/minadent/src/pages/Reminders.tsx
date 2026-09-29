@@ -27,7 +27,10 @@ import {
 } from '../lib/patientRecallChurn'
 import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { downloadICSReminder } from '../lib/icsReminder'
-import { requestNotificationPermission, getNotificationPermission, notifyOnceForReminder } from '../lib/notifications'
+import {
+  requestNotificationPermission, getNotificationPermission, notifyOnceForReminder,
+  isPushSupported, getExistingPushSubscription, subscribeToPush, unsubscribeFromPush,
+} from '../lib/notifications'
 import { getClinicSetting, setClinicSetting } from '../lib/clinicSettings'
 import { h } from '../lib/haptics'
 import { supabase } from '../lib/supabase'
@@ -64,6 +67,8 @@ export default function Reminders() {
   const [deliveryLogsOpen, setDeliveryLogsOpen] = useState(false)
   const [filter, setFilter] = useState<'all' | ReminderItem['category']>('all')
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
+  const [pushSubscribed, setPushSubscribed] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
   const [retentionSummary, setRetentionSummary] = useState<ClinicRetentionSummary | null>(null)
 
   // Manual reminder create/edit modal
@@ -273,10 +278,43 @@ export default function Reminders() {
     }
   }, [items, notifPermission])
 
+  useEffect(() => {
+    if (!isPushSupported()) return
+    getExistingPushSubscription().then((sub) => setPushSubscribed(!!sub))
+  }, [])
+
   const handleEnableNotifications = async () => {
     h.tap()
     const perm = await requestNotificationPermission()
     setNotifPermission(perm)
+  }
+
+  const handleTogglePush = async () => {
+    h.tap()
+    setPushBusy(true)
+    try {
+      if (pushSubscribed) {
+        const res = await unsubscribeFromPush()
+        if (res.ok) {
+          setPushSubscribed(false)
+          showToast('success', 'اعلان‌های Push غیرفعال شد')
+        } else {
+          showToast('error', res.error || 'خطا در غیرفعال‌سازی')
+        }
+      } else {
+        const res = await subscribeToPush()
+        setNotifPermission(getNotificationPermission())
+        if (res.ok) {
+          setPushSubscribed(true)
+          chimes.playSuccess()
+          showToast('success', 'اعلان‌های Push فعال شد — حتی وقتی برنامه بسته است پیام می‌رسد')
+        } else {
+          showToast('error', res.error || 'فعال‌سازی اعلان‌های Push ناموفق بود')
+        }
+      }
+    } finally {
+      setPushBusy(false)
+    }
   }
 
   const categoryMeta: Record<ReminderItem['category'], { label: string; icon: JSX.Element; color: string }> = {
@@ -403,6 +441,27 @@ export default function Reminders() {
       {notifPermission === 'denied' && (
         <Card className="p-3 bg-slate-50 dark:bg-slate-800/60">
           <p className="text-2xs text-slate-500 flex items-center gap-1.5"><BellOff size={14} /> نوتیفیکیشن مسدود شده — از تنظیمات مرورگر/گوشی فعالش کنید</p>
+        </Card>
+      )}
+
+      {isPushSupported() && (
+        <Card className={`p-4 border-2 ${pushSubscribed ? 'border-success-200 bg-success-50 dark:bg-success-900/10' : 'border-slate-200 dark:border-slate-700'}`}>
+          <div className="flex items-center gap-3">
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${pushSubscribed ? 'bg-success-100 dark:bg-success-900/30' : 'bg-slate-100 dark:bg-slate-800'}`}>
+              <Bell size={18} className={pushSubscribed ? 'text-success-600' : 'text-slate-500'} />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">اعلان Push حتی وقتی برنامه بسته است</p>
+              <p className="text-2xs text-slate-500">
+                {pushSubscribed
+                  ? 'این دستگاه برای دریافت هشدارهای واقعی (حتی وقتی مرورگر بسته است) ثبت شده'
+                  : 'با فعال‌سازی، یادآوری‌ها حتی وقتی برنامه یا مرورگر بسته باشد به این دستگاه می‌رسد'}
+              </p>
+            </div>
+            <Button size="sm" variant={pushSubscribed ? 'secondary' : 'primary'} onClick={handleTogglePush} disabled={pushBusy}>
+              {pushBusy ? <Spinner size={14} /> : pushSubscribed ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
+            </Button>
+          </div>
         </Card>
       )}
 

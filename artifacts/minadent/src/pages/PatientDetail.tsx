@@ -4929,9 +4929,9 @@ export default function PatientDetail() {
       {/* Header */}
       {renderHeader()}
 
-      <div className="module-surface sm:backdrop-blur-xl rounded-2xl overflow-hidden min-h-[500px]">
+      <div className="module-surface sm:backdrop-blur-xl rounded-2xl min-h-[500px]">
         {subView ? (
-           <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky-below-header z-30 shadow-md backdrop-blur-xl">
+           <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky-below-header z-30 shadow-md backdrop-blur-xl rounded-t-2xl">
              <button
                onClick={() => {
                  h.tap()
@@ -4956,6 +4956,7 @@ export default function PatientDetail() {
           renderMainMenu()
         )}
 
+        <div className="overflow-hidden rounded-b-2xl">
         <div className="p-3 sm:p-6">
           {!subView && mainTab === 'overview' && renderOverview()}
           {!subView && mainTab === 'appointments' && renderAppointments()}
@@ -5037,6 +5038,7 @@ export default function PatientDetail() {
           {subView === 'radiology' && renderRadiology()}
           {subView === 'insurance' && renderInsurance()}
           {subView === 'documents' && renderDocuments()}
+        </div>
         </div>
       </div>
 

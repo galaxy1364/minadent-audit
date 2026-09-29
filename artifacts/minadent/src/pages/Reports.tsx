@@ -817,7 +817,7 @@ export default function Reports() {
               درآمد و هزینه‌های ۱۲ ماه اخیر
             </h2>
             {revenue12MonthData.every((d) => d.revenue === 0 && d.expenses === 0) ? (
-              <EmptyState icon={<TrendingUp size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<TrendingUp size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={revenue12MonthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
@@ -848,7 +848,7 @@ export default function Reports() {
               سود ماهانه
             </h2>
             {profitBarData.every((d) => d.profit === 0) ? (
-              <EmptyState icon={<BarChart3 size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={profitBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
@@ -885,7 +885,7 @@ export default function Reports() {
             </div>
           </Card>
           {agingData.rows.length === 0 ? (
-            <EmptyState icon={<AlertTriangle size={40} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند" />
+            <EmptyState icon={<AlertTriangle size={56} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند" />
           ) : (
             <div className="space-y-2">
               {agingData.rows.map((r, idx) => {
@@ -938,7 +938,7 @@ export default function Reports() {
               رشد بیماران (۱۲ ماه)
             </h2>
             {patientGrowthData.every((d) => d.total === 0) ? (
-              <EmptyState icon={<Users size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Users size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={patientGrowthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
@@ -957,7 +957,7 @@ export default function Reports() {
               بیماران جدید ماهانه
             </h2>
             {newPatientsBarData.every((d) => d.count === 0) ? (
-              <EmptyState icon={<BarChart3 size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={newPatientsBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
@@ -989,7 +989,7 @@ export default function Reports() {
                 توزیع درمان‌ها
               </h2>
               {treatmentDistributionData.length === 0 ? (
-                <EmptyState icon={<PieIcon size={28} />} title="داده‌ای موجود نیست" />
+                <EmptyState icon={<PieIcon size={56} />} title="داده‌ای موجود نیست" />
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
@@ -1008,7 +1008,7 @@ export default function Reports() {
                 رویه‌ها بر اساس دسته
               </h2>
               {treatmentCategoryBarData.length === 0 ? (
-                <EmptyState icon={<BarChart3 size={28} />} title="داده‌ای موجود نیست" />
+                <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={treatmentCategoryBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
@@ -1042,7 +1042,7 @@ export default function Reports() {
               نوبت‌های هفته جاری
             </h2>
             {weeklyAppointmentData.every((d) => d.count === 0) ? (
-              <EmptyState icon={<Calendar size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Calendar size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={weeklyAppointmentData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
@@ -1062,7 +1062,7 @@ export default function Reports() {
                 نوبت‌ها بر اساس وضعیت
               </h2>
               {appointmentStatusPieData.length === 0 ? (
-                <EmptyState icon={<PieIcon size={28} />} title="داده‌ای موجود نیست" />
+                <EmptyState icon={<PieIcon size={56} />} title="داده‌ای موجود نیست" />
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
@@ -1081,7 +1081,7 @@ export default function Reports() {
                 نوبت‌ها بر اساس نوع
               </h2>
               {appointmentTypeBarData.length === 0 ? (
-                <EmptyState icon={<BarChart3 size={28} />} title="داده‌ای موجود نیست" />
+                <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={appointmentTypeBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>

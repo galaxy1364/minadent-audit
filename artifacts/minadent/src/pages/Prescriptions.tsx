@@ -531,7 +531,7 @@ export default function Prescriptions() {
       {filteredPrescriptions.length === 0 ? (
         <Card className="p-5">
           <EmptyState
-            icon={<Pill size={28} />}
+            icon={<Pill size={56} />}
             title="نسخه‌ای ثبت نشده است"
             description="با ایجاد نسخه جدید شروع کنید"
             action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />افزودن نسخه</Button>}

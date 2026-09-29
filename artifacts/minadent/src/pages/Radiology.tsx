@@ -547,7 +547,7 @@ export default function Radiology() {
 
           {filteredImages.length === 0 ? (
             <EmptyState
-              icon={<Image size={28} />}
+              icon={<Image size={56} />}
               title="تصویری یافت نشد"
               description="تصاویر رادیولوژی بیماران در اینجا نمایش داده می‌شوند"
             />
@@ -669,7 +669,7 @@ export default function Radiology() {
           <Card className="p-5">
             <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع تصاویر بر اساس نوع</h3>
             {typeDistributionChart.length === 0 ? (
-              <EmptyState icon={<Image size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Image size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={280}>
                 <PieChart>

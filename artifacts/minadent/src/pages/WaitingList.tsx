@@ -488,7 +488,7 @@ export default function WaitingList() {
           {filteredEntries.length === 0 ? (
             <Card className="p-5">
               <EmptyState
-                icon={<Clock size={28} />}
+                icon={<Clock size={56} />}
                 title="ورودی در لیست انتظار نیست"
                 description="با افزودن بیمار به لیست شروع کنید"
                 action={<Button onClick={openCreateModal} variant="primary" size="sm" className="press-scale"><Plus size={14} className="inline ml-1" />افزودن</Button>}
@@ -662,7 +662,7 @@ export default function WaitingList() {
         <Card className="p-5">
           <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع بر اساس اولویت</h3>
           {priorityChartData.every((d) => d.count === 0) ? (
-            <EmptyState icon={<AlertCircle size={28} />} title="داده‌ای موجود نیست" />
+            <EmptyState icon={<AlertCircle size={56} />} title="داده‌ای موجود نیست" />
           ) : (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={priorityChartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>

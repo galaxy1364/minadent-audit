@@ -2397,7 +2397,7 @@ export default function PatientDetail() {
     if (timeline.length === 0) {
       return (
         <Card className="p-6">
-          <EmptyState icon={<Clock size={32} />} title="رویدادی ثبت نشده" description="تایم‌لاین این بیمار خالی است" />
+          <EmptyState icon={<Clock size={56} />} title="رویدادی ثبت نشده" description="تایم‌لاین این بیمار خالی است" />
         </Card>
       )
     }
@@ -2454,7 +2454,7 @@ export default function PatientDetail() {
       return (
         <Card className="p-6">
           <EmptyState
-            icon={<Activity size={32} />}
+            icon={<Activity size={56} />}
             title="درمانی ثبت نشده"
             description="هنوز درمانی برای این بیمار ثبت نشده است"
             action={
@@ -2628,7 +2628,7 @@ export default function PatientDetail() {
       return (
         <Card className="p-6">
           <EmptyState
-            icon={<Bone size={32} />}
+            icon={<Bone size={56} />}
             title="موردی ثبت نشده"
             description="هنوز پرونده‌ی ایمپلنتی برای این بیمار ثبت نشده است"
             action={
@@ -3037,7 +3037,7 @@ export default function PatientDetail() {
         {/* Phase Cards */}
         {selectedPlanOption !== 'compare' && displayedPhases.length === 0 ? (
           <EmptyState
-            icon={<Layers size={40} />}
+            icon={<Layers size={56} />}
             title="فاز درمانی ثبت نشده"
             description="برای طرح‌های درمانی چندمرحله‌ای فازها را اینجا تعریف کنید"
           />
@@ -3131,7 +3131,7 @@ export default function PatientDetail() {
       </div>
 
       {consentForms.length === 0 ? (
-        <EmptyState icon={<FileSignature size={40} />} title="فرم رضایت‌نامه ثبت نشده" description="پیش از درمان‌های جراحی یا پرخطر (ایمپلنت، کشیدن، جراحی) رضایت آگاهانه‌ی بیمار را اینجا ثبت و چاپ کنید" />
+        <EmptyState icon={<FileSignature size={56} />} title="فرم رضایت‌نامه ثبت نشده" description="پیش از درمان‌های جراحی یا پرخطر (ایمپلنت، کشیدن، جراحی) رضایت آگاهانه‌ی بیمار را اینجا ثبت و چاپ کنید" />
       ) : (
         <div className="space-y-2">
           {consentForms.map((c) => {
@@ -3183,7 +3183,7 @@ export default function PatientDetail() {
       return (
         <Card className="p-6 text-center">
           <EmptyState
-            icon={<Calendar size={32} />}
+            icon={<Calendar size={56} />}
             title="نوبتی ثبت نشده"
             description="برای این بیمار هنوز نوبتی ثبت نشده است"
             action={
@@ -3587,7 +3587,7 @@ export default function PatientDetail() {
       return (
         <Card className="p-6 text-center">
           <EmptyState
-            icon={<Pill size={32} />}
+            icon={<Pill size={56} />}
             title="نسخه‌ای ثبت نشده"
             description="برای این بیمار هنوز نسخه‌ای ثبت نشده است"
             action={
@@ -3681,7 +3681,7 @@ export default function PatientDetail() {
     if (radiologyImages.length === 0) {
       return (
         <Card className="p-6">
-          <EmptyState icon={<ImageIcon size={32} />} title="تصویر رادیولوژی ثبت نشده" description="برای این بیمار تصویر رادیولوژی ثبت نشده است" />
+          <EmptyState icon={<ImageIcon size={56} />} title="تصویر رادیولوژی ثبت نشده" description="برای این بیمار تصویر رادیولوژی ثبت نشده است" />
         </Card>
       )
     }
@@ -3980,7 +3980,7 @@ export default function PatientDetail() {
         {filteredImages.length === 0 ? (
           <Card className="p-6">
             <EmptyState
-              icon={<ImageIcon size={32} />}
+              icon={<ImageIcon size={56} />}
               title="تصویری برای این دندان یافت نشد"
               description={`برای دندان ${toothLabel(radToothFilter)} تصویری ثبت نشده است`}
               action={
@@ -4251,7 +4251,7 @@ export default function PatientDetail() {
     if (!hasInsurance) {
       return (
         <Card className="p-6">
-          <EmptyState icon={<Shield size={32} />} title="اطلاعات بیمه ثبت نشده" description="برای این بیمار اطلاعات بیمه‌ای ثبت نشده است" />
+          <EmptyState icon={<Shield size={56} />} title="اطلاعات بیمه ثبت نشده" description="برای این بیمار اطلاعات بیمه‌ای ثبت نشده است" />
         </Card>
       )
     }
@@ -4413,7 +4413,7 @@ export default function PatientDetail() {
         {filteredDocs.length === 0 ? (
           <Card className="p-8 text-center">
             <EmptyState
-              icon={<Camera size={40} className="text-primary-500" />}
+              icon={<Camera size={56} className="text-primary-500" />}
               title="هیچ سند یا عکسی ثبت نشده است"
               description="با دوربین گوشی یا تبلت از پرونده کاغذی، عکس‌های رادیولوژی یا برگه‌های آزمایش عکس بگیرید تا مستقیماً به پرونده متصل و در تمام دستگاه‌ها سینک شود."
               action={
@@ -4904,7 +4904,7 @@ export default function PatientDetail() {
   if (!patient) {
     return (
       <Card className="p-6">
-        <EmptyState icon={<AlertCircle size={32} />} title="بیمار یافت نشد" />
+        <EmptyState icon={<AlertCircle size={56} />} title="بیمار یافت نشد" />
       </Card>
     )
   }

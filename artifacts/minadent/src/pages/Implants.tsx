@@ -872,7 +872,7 @@ export default function Implants() {
       {filteredCases.length === 0 ? (
         <Card className="p-5">
           <EmptyState
-            icon={<Smile size={28} />}
+            icon={<Smile size={56} />}
             title="مورد ایمپلنتی ثبت نشده است"
             description="با ایجاد مورد جدید شروع کنید"
             action={<Button onClick={openCreateCaseModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />ایجاد مورد</Button>}

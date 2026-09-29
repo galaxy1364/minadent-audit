@@ -615,7 +615,7 @@ export default function Staff() {
         </div>
 
         {doctors.length === 0 ? (
-          <EmptyState icon={<Stethoscope size={28} />} title="پزشکی ثبت نشده است" description="برای سهم‌بندی، ابتدا یک پزشک با نقش «پزشک» اضافه کنید" />
+          <EmptyState icon={<Stethoscope size={56} />} title="پزشکی ثبت نشده است" description="برای سهم‌بندی، ابتدا یک پزشک با نقش «پزشک» اضافه کنید" />
         ) : showSharePanel && shareResults.length > 0 ? (
           <div className="space-y-3">
             {/* Summary */}
@@ -689,7 +689,7 @@ export default function Staff() {
             </div>
           </div>
         ) : showSharePanel ? (
-          <EmptyState icon={<Calculator size={28} />} title="هنوز محاسبه نشده است" description="روی دکمه «محاسبه سهم» کلیک کنید" />
+          <EmptyState icon={<Calculator size={56} />} title="هنوز محاسبه نشده است" description="روی دکمه «محاسبه سهم» کلیک کنید" />
         ) : (
           <p className="text-sm text-slate-500">{formatNumber(doctors.length)} پزشک ثبت شده است. برای مشاهده سهم‌بندی، پنل را باز کنید.</p>
         )}
@@ -868,7 +868,7 @@ export default function Staff() {
           {filteredStaff.length === 0 ? (
             <Card className="p-5">
               <EmptyState
-                icon={<Users size={28} />}
+                icon={<Users size={56} />}
                 title="پرسنلی ثبت نشده است"
                 description="با افزودن پرسنل جدید شروع کنید"
                 action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />افزودن پرسنل</Button>}
@@ -1017,7 +1017,7 @@ export default function Staff() {
         <Card className="p-5">
           <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع پرسنل بر اساس نقش</h3>
           {roleDistributionChart.length === 0 ? (
-            <EmptyState icon={<Briefcase size={28} />} title="داده‌ای موجود نیست" />
+            <EmptyState icon={<Briefcase size={56} />} title="داده‌ای موجود نیست" />
           ) : (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>

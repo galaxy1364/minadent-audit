@@ -463,7 +463,7 @@ export default function Reminders() {
           {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
         </div>
       ) : filteredItems.length === 0 ? (
-        <EmptyState icon={<CalendarClock size={28} />} title="یادآوری فعالی نیست" description="همه‌چیز تسویه و به‌روز است" />
+        <EmptyState icon={<CalendarClock size={56} />} title="یادآوری فعالی نیست" description="همه‌چیز تسویه و به‌روز است" />
       ) : (
         <div className="space-y-2">
           {filteredItems.map((it) => {

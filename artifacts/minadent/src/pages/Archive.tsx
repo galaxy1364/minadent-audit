@@ -292,7 +292,7 @@ export default function Archive() {
 
       {tab === 'config' && (
         configRows.length === 0 ? (
-          <EmptyState icon={<Settings2 size={40} />} title="مورد غیرفعالی نیست" description="پزشک، یونیت، رویه، کالا، پکیج و قالب پیامکِ غیرفعال‌شده اینجا برمی‌گردند" />
+          <EmptyState icon={<Settings2 size={56} />} title="مورد غیرفعالی نیست" description="پزشک، یونیت، رویه، کالا، پکیج و قالب پیامکِ غیرفعال‌شده اینجا برمی‌گردند" />
         ) : (
           <div className="space-y-2">
             {configRows.map((r) => (
@@ -378,7 +378,7 @@ export default function Archive() {
           </div>
 
           {filteredPatients.length === 0 ? (
-            <EmptyState icon={<ArchiveIcon size={40} />} title="بیماری با این مشخصات در بایگانی یافت نشد" description="فیلتر سال یا متن جستجو را تغییر دهید" />
+            <EmptyState icon={<ArchiveIcon size={56} />} title="بیماری با این مشخصات در بایگانی یافت نشد" description="فیلتر سال یا متن جستجو را تغییر دهید" />
           ) : (
             <div className="space-y-2">
             {filteredPatients.map((p) => (
@@ -411,7 +411,7 @@ export default function Archive() {
 
       {tab === 'staff' && (
         filteredStaff.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={40} />} title="بایگانی پرسنل خالی است" description="پرسنل غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی پرسنل خالی است" description="پرسنل غیرفعال‌شده اینجا نمایش داده می‌شوند" />
         ) : (
           <div className="space-y-2">
             {filteredStaff.map((s) => (
@@ -436,7 +436,7 @@ export default function Archive() {
 
       {tab === 'insurance' && (
         filteredCompanies.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={40} />} title="بایگانی بیمه خالی است" description="شرکت‌های بیمه‌ی غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی بیمه خالی است" description="شرکت‌های بیمه‌ی غیرفعال‌شده اینجا نمایش داده می‌شوند" />
         ) : (
           <div className="space-y-2">
             {filteredCompanies.map((c) => (
@@ -461,7 +461,7 @@ export default function Archive() {
 
       {tab === 'implants' && (
         filteredImplantCases.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={40} />} title="بایگانی ایمپلنت خالی است" description="موارد ایمپلنت آرشیوشده اینجا نمایش داده می‌شوند" />
+          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی ایمپلنت خالی است" description="موارد ایمپلنت آرشیوشده اینجا نمایش داده می‌شوند" />
         ) : (
           <div className="space-y-2">
             {filteredImplantCases.map((c) => (
@@ -495,7 +495,7 @@ export default function Archive() {
 
       {tab === 'labs' && (
         filteredLabs.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={40} />} title="بایگانی لابراتوار خالی است" description="لابراتوارهای غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی لابراتوار خالی است" description="لابراتوارهای غیرفعال‌شده اینجا نمایش داده می‌شوند" />
         ) : (
           <div className="space-y-2">
             {filteredLabs.map((l) => (

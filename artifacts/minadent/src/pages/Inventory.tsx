@@ -477,7 +477,7 @@ export default function Inventory() {
           <Card className="p-0 overflow-hidden lg:col-span-2">
             {filteredItems.length === 0 ? (
               <EmptyState
-                icon={<Package size={28} />}
+                icon={<Package size={56} />}
                 title="اقلامی یافت نشد"
                 description="با افزودن اقلام جدید شروع کنید"
                 action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />افزودن اقلام</Button>}
@@ -588,7 +588,7 @@ export default function Inventory() {
           <Card className="p-5">
             <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع اقلام بر اساس دسته</h3>
             {categoryChartData.length === 0 ? (
-              <EmptyState icon={<Boxes size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Boxes size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={categoryChartData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
@@ -610,7 +610,7 @@ export default function Inventory() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.length === 0 ? (
             <Card className="p-5 md:col-span-2 lg:col-span-3">
-              <EmptyState icon={<Boxes size={28} />} title="دسته‌بندی ثبت نشده است" description="دسته‌بندی‌های انبار در اینجا نمایش داده می‌شوند" />
+              <EmptyState icon={<Boxes size={56} />} title="دسته‌بندی ثبت نشده است" description="دسته‌بندی‌های انبار در اینجا نمایش داده می‌شوند" />
             </Card>
           ) : (
             categories.map((c) => {

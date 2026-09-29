@@ -1339,7 +1339,7 @@ export default function Laboratory() {
       {/* Orders Grid */}
       {filteredOrders.length === 0 ? (
         <Card className="p-6">
-          <EmptyState icon={<FlaskConical size={32} />} title="سفارشی یافت نشد" description={searchQuery || filterStatus || filterLab || filterOverdue ? "فیلترها را تغییر دهید" : "برای ثبت سفارش جدید کلیک کنید"} action={!searchQuery && !filterStatus && !filterLab && !filterOverdue ? <Button size="sm" onClick={openCreateOrderModal}><Plus size={16} /> سفارش جدید</Button> : undefined} />
+          <EmptyState icon={<FlaskConical size={56} />} title="سفارشی یافت نشد" description={searchQuery || filterStatus || filterLab || filterOverdue ? "فیلترها را تغییر دهید" : "برای ثبت سفارش جدید کلیک کنید"} action={!searchQuery && !filterStatus && !filterLab && !filterOverdue ? <Button size="sm" onClick={openCreateOrderModal}><Plus size={16} /> سفارش جدید</Button> : undefined} />
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1364,7 +1364,7 @@ export default function Laboratory() {
 
       {labs.length === 0 ? (
         <Card className="p-6">
-          <EmptyState icon={<FlaskConical size={32} />} title="لابراتواری ثبت نشده" description="برای افزودن لابراتوار جدید کلیک کنید" action={<Button size="sm" onClick={openCreateLab}><Plus size={16} /> لابراتوار جدید</Button>} />
+          <EmptyState icon={<FlaskConical size={56} />} title="لابراتواری ثبت نشده" description="برای افزودن لابراتوار جدید کلیک کنید" action={<Button size="sm" onClick={openCreateLab}><Plus size={16} /> لابراتوار جدید</Button>} />
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

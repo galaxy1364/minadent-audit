@@ -426,7 +426,7 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
         <Button onClick={openCreate}><Plus size={16} className="inline ml-1" /> قالب جدید</Button>
       </div>
       {templates.length === 0 ? (
-        <EmptyState icon={<MessageSquareText size={28} />} title="قالب پیامکی ثبت نشده است" />
+        <EmptyState icon={<MessageSquareText size={56} />} title="قالب پیامکی ثبت نشده است" />
       ) : (
         <div className="space-y-2">
           {templates.map((t) => (
@@ -636,7 +636,7 @@ function DeliveryLogsTab({
       {/* Log Entries Table / List */}
       {filteredLogs.length === 0 ? (
         <EmptyState
-          icon={<History size={32} />}
+          icon={<History size={56} />}
           title="هیچ گزارشی با این شرایط یافت نشد"
           description="فیلتر وضعیت یا متن جستجو را تغییر دهید."
         />

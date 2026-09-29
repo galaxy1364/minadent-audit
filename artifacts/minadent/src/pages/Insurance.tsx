@@ -563,7 +563,7 @@ export default function Insurance() {
         <div>
           {filteredCompanies.length === 0 ? (
             <Card className="p-5">
-              <EmptyState icon={<Building2 size={28} />} title="شرکت بیمه‌ای ثبت نشده است" description="برای افزودن شرکت بیمه کلیک کنید" action={<Button size="sm" onClick={openCreateCompany}><Plus size={16} /> افزودن</Button>} />
+              <EmptyState icon={<Building2 size={56} />} title="شرکت بیمه‌ای ثبت نشده است" description="برای افزودن شرکت بیمه کلیک کنید" action={<Button size="sm" onClick={openCreateCompany}><Plus size={16} /> افزودن</Button>} />
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -616,7 +616,7 @@ export default function Insurance() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="p-0 overflow-hidden lg:col-span-2">
             {filteredClaims.length === 0 ? (
-              <EmptyState icon={<FileText size={28} />} title="ادعایی ثبت نشده است" description="برای ثبت ادعای جدید کلیک کنید" action={<Button size="sm" onClick={openCreateClaim}><Plus size={16} /> افزودن</Button>} />
+              <EmptyState icon={<FileText size={56} />} title="ادعایی ثبت نشده است" description="برای ثبت ادعای جدید کلیک کنید" action={<Button size="sm" onClick={openCreateClaim}><Plus size={16} /> افزودن</Button>} />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -689,7 +689,7 @@ export default function Insurance() {
           <Card className="p-5">
             <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع ادعاها بر اساس وضعیت</h3>
             {claimsByStatusChart.length === 0 ? (
-              <EmptyState icon={<Percent size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Percent size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>

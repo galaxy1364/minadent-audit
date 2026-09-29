@@ -232,7 +232,7 @@ export default function PersonalFinance() {
       </div>
 
       {itemsForTab.length === 0 ? (
-        <EmptyState icon={<PiggyBank size={40} />} title="موردی ثبت نشده" description="وام، اجاره، چک یا بدهی شخصی خود را اینجا ثبت و پیگیری کنید" />
+        <EmptyState icon={<PiggyBank size={56} />} title="موردی ثبت نشده" description="وام، اجاره، چک یا بدهی شخصی خود را اینجا ثبت و پیگیری کنید" />
       ) : (
         <div className="space-y-2">
           {itemsForTab.map((item) => {

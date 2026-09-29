@@ -959,7 +959,7 @@ export default function Billing() {
       )}
 
       {filteredPayments.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<CreditCard size={32} />} title="پرداختی یافت نشد" /></Card>
+        <Card className="p-6"><EmptyState icon={<CreditCard size={56} />} title="پرداختی یافت نشد" /></Card>
       ) : (
         <div className="space-y-2">
           {filteredPayments.map((p, idx) => {
@@ -1337,7 +1337,7 @@ export default function Billing() {
       )}
 
       {filteredCheques.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<Banknote size={32} />} title="چکی یافت نشد" /></Card>
+        <Card className="p-6"><EmptyState icon={<Banknote size={56} />} title="چکی یافت نشد" /></Card>
       ) : (
         <div className="space-y-2">
           {filteredCheques.map((c, idx) => {
@@ -1469,7 +1469,7 @@ export default function Billing() {
       </div>
 
       {paymentPlans.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<Calendar size={32} />} title="طرح قسطی ثبت نشده" /></Card>
+        <Card className="p-6"><EmptyState icon={<Calendar size={56} />} title="طرح قسطی ثبت نشده" /></Card>
       ) : (
         <div className="space-y-3">
           {paymentPlans.map((plan, idx) => {
@@ -1688,7 +1688,7 @@ export default function Billing() {
 
         {expenses.length === 0 ? (
           <Card className="p-5">
-            <EmptyState icon={<Receipt size={28} />} title="هزینه‌ای ثبت نشده است" description="برای ثبت هزینه جدید کلیک کنید" action={<Button size="sm" onClick={openCreateExpense}><Plus size={16} /> افزودن</Button>} />
+            <EmptyState icon={<Receipt size={56} />} title="هزینه‌ای ثبت نشده است" description="برای ثبت هزینه جدید کلیک کنید" action={<Button size="sm" onClick={openCreateExpense}><Plus size={16} /> افزودن</Button>} />
           </Card>
         ) : (
           <Card className="p-0 overflow-hidden">
@@ -1768,7 +1768,7 @@ export default function Billing() {
       </div>
 
       {patientBalanceList.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<CheckCircle2 size={32} />} title="مطالبات معوقی وجود ندارد" description="همه حساب‌ها تسویه هستند" /></Card>
+        <Card className="p-6"><EmptyState icon={<CheckCircle2 size={56} />} title="مطالبات معوقی وجود ندارد" description="همه حساب‌ها تسویه هستند" /></Card>
       ) : (
         <div className="space-y-2">
           {patientBalanceList.map((b, idx) => {
@@ -1854,7 +1854,7 @@ export default function Billing() {
 
         {shareCards.length === 0 ? (
           <Card className="p-6">
-            <EmptyState icon={<Users size={32} />} title="پزشکی تعریف نشده است" description="در بخش کاربران و پرسنل پزشکان کلینیک را ثبت نمایید." />
+            <EmptyState icon={<Users size={56} />} title="پزشکی تعریف نشده است" description="در بخش کاربران و پرسنل پزشکان کلینیک را ثبت نمایید." />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

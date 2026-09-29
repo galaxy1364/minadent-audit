@@ -1357,7 +1357,7 @@ export default function Dashboard() {
 
         {todayAppointments.length === 0 ? (
           <EmptyState
-            icon={<Calendar size={28} />}
+            icon={<Calendar size={56} />}
             title="نوبتی برای امروز ثبت نشده است"
             description="می‌توانید نوبت جدید ایجاد کنید"
           />
@@ -1756,7 +1756,7 @@ export default function Dashboard() {
 
               {revenueChartData.every((d) => d.revenue === 0) ? (
                 <EmptyState
-                  icon={<TrendingUp size={28} />}
+                  icon={<TrendingUp size={56} />}
                   title="داده درآمدی موجود نیست"
                   description="پس از ثبت پرداخت‌ها، نمودار نمایش داده می‌شود"
                 />
@@ -1854,7 +1854,7 @@ export default function Dashboard() {
               توزیع وضعیت نوبت‌های درمان
             </h3>
             {statusChartData.length === 0 ? (
-              <EmptyState icon={<Activity size={24} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Activity size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={150}>
                 <BarChart data={statusChartData} layout="vertical" margin={{ top: 5, right: 15, left: 5, bottom: 5 }}>
@@ -1899,7 +1899,7 @@ export default function Dashboard() {
 
             {recentPatients.length === 0 ? (
               <EmptyState
-                icon={<Users size={28} />}
+                icon={<Users size={56} />}
                 title="بیماری ثبت نشده است"
                 description="با افزودن بیمار شروع کنید"
               />
@@ -1930,7 +1930,7 @@ export default function Dashboard() {
 
             {activity.length === 0 ? (
               <EmptyState
-                icon={<Bell size={28} />}
+                icon={<Bell size={56} />}
                 title="فعالیتی ثبت نشده است"
                 description="فعالیت‌های کلینیک در اینجا نمایش داده می‌شود"
               />

@@ -1363,7 +1363,7 @@ export default function Treatments() {
       {activeTab === 'encounters' && (
         <div className="space-y-3">
           {patientGroups.length === 0 ? (
-            <Card className="p-5"><EmptyState icon={<ClipboardList size={28} />} title="پرونده‌ای یافت نشد" description="با شروع درمان، پرونده‌ی بیمار خودکار ساخته می‌شود" action={<Button onClick={openQuickTreatModal} className="flex items-center gap-1.5"><Stethoscope size={16} /> شروع درمان</Button>} /></Card>
+            <Card className="p-5"><EmptyState icon={<ClipboardList size={56} />} title="پرونده‌ای یافت نشد" description="با شروع درمان، پرونده‌ی بیمار خودکار ساخته می‌شود" action={<Button onClick={openQuickTreatModal} className="flex items-center gap-1.5"><Stethoscope size={16} /> شروع درمان</Button>} /></Card>
           ) : (
             patientGroups.map((g, idx) => {
               const p = patientMap.get(g.patientId)
@@ -1611,7 +1611,7 @@ export default function Treatments() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="p-0 overflow-hidden lg:col-span-2">
             {filteredProcedures.length === 0 ? (
-              <EmptyState icon={<Stethoscope size={28} />} title="رویه‌ای یافت نشد" />
+              <EmptyState icon={<Stethoscope size={56} />} title="رویه‌ای یافت نشد" />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -1642,7 +1642,7 @@ export default function Treatments() {
           <Card className="p-5">
             <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع رویه‌ها بر اساس دسته</h3>
             {categoryChartData.length === 0 ? (
-              <EmptyState icon={<Activity size={28} />} title="داده‌ای موجود نیست" />
+              <EmptyState icon={<Activity size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={categoryChartData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
@@ -1947,7 +1947,7 @@ export default function Treatments() {
                 </div>
               </div>
               {encounterTreatments.length === 0 ? (
-                <EmptyState icon={<Stethoscope size={24} />} title="درمانی ثبت نشده" />
+                <EmptyState icon={<Stethoscope size={56} />} title="درمانی ثبت نشده" />
               ) : (
                 <div className="space-y-2">
                   {encounterTreatments.map((t) => (
@@ -2628,7 +2628,7 @@ export default function Treatments() {
 
           {basket.length === 0 ? (
             <Card className="p-6">
-              <EmptyState icon={<Layers size={28} />} title="سبد خالی است" description="اولین درمان را اضافه کنید" />
+              <EmptyState icon={<Layers size={56} />} title="سبد خالی است" description="اولین درمان را اضافه کنید" />
             </Card>
           ) : (
             <>

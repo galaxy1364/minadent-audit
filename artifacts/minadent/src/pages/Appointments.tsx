@@ -995,7 +995,7 @@ export default function Appointments() {
               )}
             </h3>
             {appointments.filter((a) => a.date === selectedCalDate).length === 0 ? (
-              <Card className="p-4"><EmptyState icon={<Calendar size={24} />} title="نوبتی در این روز نیست" /></Card>
+              <Card className="p-4"><EmptyState icon={<Calendar size={56} />} title="نوبتی در این روز نیست" /></Card>
             ) : (
               appointments.filter((a) => a.date === selectedCalDate).sort((a, b) => a.start_time.localeCompare(b.start_time)).map((appt) => {
                 const tm = getType(appt.type)
@@ -1090,7 +1090,7 @@ export default function Appointments() {
       {viewMode === 'list' && (filtered.length === 0 ? (
         <Card className="p-6">
           <EmptyState
-            icon={<Calendar size={32} />}
+            icon={<Calendar size={56} />}
             title="نوبتی یافت نشد"
             description="برای ثبت نوبت جدید روی «نوبت جدید» بزنید"
             action={<Button size="sm" onClick={() => openWizard()}><Plus size={16} /> افزودن نوبت</Button>}

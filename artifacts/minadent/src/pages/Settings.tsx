@@ -738,7 +738,7 @@ export default function Settings() {
                   </div>
                 </div>
               ),
-              openCreateDoctor, 'پزشک جدید', <Stethoscope size={28} />, 'پزشکی ثبت نشده است',
+              openCreateDoctor, 'پزشک جدید', <Stethoscope size={56} />, 'پزشکی ثبت نشده است',
             )}
           </Card>
 
@@ -757,7 +757,7 @@ export default function Settings() {
                   </div>
                 </div>
               ),
-              openCreateUnit, 'یونیت جدید', <Wrench size={28} />, 'یونیتی ثبت نشده است',
+              openCreateUnit, 'یونیت جدید', <Wrench size={56} />, 'یونیتی ثبت نشده است',
             )}
           </Card>
         </div>
@@ -782,7 +782,7 @@ export default function Settings() {
                 {!p.is_active && <Badge color="slate">غیرفعال</Badge>}
               </div>
             ),
-            openCreateProc, 'رویه جدید', <ListOrdered size={28} />, 'رویه‌ای ثبت نشده است',
+            openCreateProc, 'رویه جدید', <ListOrdered size={56} />, 'رویه‌ای ثبت نشده است',
           )}
         </Card>
       )}
@@ -1071,7 +1071,7 @@ export default function Settings() {
                 </div>
               </div>
             ),
-            openCreatePkg, 'پکیج جدید', <Package size={28} />, 'پکیج درمانی ثبت نشده است',
+            openCreatePkg, 'پکیج جدید', <Package size={56} />, 'پکیج درمانی ثبت نشده است',
           )}
         </Card>
       )}
@@ -1088,7 +1088,7 @@ export default function Settings() {
                 {c.description && <p className="text-2xs text-slate-500 truncate">{c.description}</p>}
               </div>
             ),
-            openCreateCat, 'دسته‌بندی جدید', <Tag size={28} />, 'دسته‌بندی ثبت نشده است',
+            openCreateCat, 'دسته‌بندی جدید', <Tag size={56} />, 'دسته‌بندی ثبت نشده است',
           )}
         </Card>
       )}

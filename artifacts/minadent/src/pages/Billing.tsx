@@ -1352,7 +1352,7 @@ export default function Billing() {
               <Card key={c.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
                 <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-3 flex-wrap">
                   <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isOverdue ? 'bg-error-50 text-error-600' : statusMeta.color === 'success' ? 'bg-success-50 text-success-600' : 'bg-warning-50 text-warning-600'}`}>
                       <Banknote size={18} />
@@ -1492,7 +1492,7 @@ export default function Billing() {
               <Card key={plan.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
                 <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+                  <div className="flex items-center gap-3 flex-wrap mb-3">
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <button
@@ -1778,7 +1778,7 @@ export default function Billing() {
             <Card key={b.patientId} className={`p-4 cursor-pointer relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
               <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
               <div
-                className="relative z-10 flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                className="relative z-10 flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
                 role="button"
                 tabIndex={0}
                 aria-label={`ثبت پرداخت برای ${getPatientName(b.patientId) || ''}`.trim()}
@@ -1860,7 +1860,7 @@ export default function Billing() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {shareCards.map(({ doc, breakdown, role }) => (
               <Card key={doc.id} className="p-5 space-y-4 relative overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold">
                       {(doc.name || 'د')[0]}

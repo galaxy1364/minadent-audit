@@ -24,7 +24,20 @@ interface PushRequest {
   body: string;
   url?: string;
   tag?: string;
+  // Set by the "send test push to my device" button (Reminders.tsx) so a
+  // staff member can verify delivery on their own phone without also
+  // paging every other device registered for the clinic.
+  onlySelf?: boolean;
+  // Seconds to wait, server-side, before actually dispatching the push.
+  // Exists so the closed-app delivery test is real: the client fires this
+  // request and the staff member then has time to fully close the app
+  // before the notification is sent, instead of a same-tab
+  // request-then-close that never proves anything about the closed state.
+  // Capped to keep a single invocation from hanging indefinitely.
+  delaySeconds?: number;
 }
+
+const MAX_DELAY_SECONDS = 60;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 200, headers: corsHeaders });
@@ -64,13 +77,50 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
 
-    const result = await sendPushToClinic(admin, CLINIC_ID, {
-      title: body.title,
-      body: body.body,
-      url: body.url,
-      tag: body.tag,
-    });
+    const delaySeconds = Math.max(0, Math.min(body.delaySeconds ?? 0, MAX_DELAY_SECONDS));
 
+    const dispatch = async () => {
+      if (delaySeconds > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delaySeconds * 1000));
+      }
+      return sendPushToClinic(
+        admin,
+        CLINIC_ID,
+        {
+          title: body.title,
+          body: body.body,
+          url: body.url,
+          tag: body.tag,
+        },
+        body.onlySelf ? userData.user.id : undefined,
+      );
+    };
+
+    if (delaySeconds > 0) {
+      // A delayed test send must confirm the request was accepted BEFORE
+      // staff are told to close the app — if we waited for dispatch to
+      // finish before responding, the phone couldn't be closed until
+      // after the push already went out, defeating the point of the
+      // delay. `EdgeRuntime.waitUntil` keeps this invocation alive to run
+      // `dispatch` in the background after the response is already sent.
+      // (Requires a real registered push_subscriptions row for onlySelf
+      // sends; there's no way to report `sent`/`failed` counts back
+      // synchronously in this path — check Edge Function logs for those.)
+      const { data: precheckSubs } = await admin
+        .from('push_subscriptions')
+        .select('id')
+        .eq('clinic_id', CLINIC_ID)
+        .eq('user_id', body.onlySelf ? userData.user.id : '')
+        .limit(1);
+      if (body.onlySelf && (!precheckSubs || precheckSubs.length === 0)) {
+        return new Response(JSON.stringify({ accepted: false, error: 'no registered device for this user' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      // @ts-ignore -- EdgeRuntime is a Deno Deploy/Supabase Edge global, not in the TS lib defs
+      EdgeRuntime.waitUntil(dispatch());
+      return new Response(JSON.stringify({ accepted: true, delaySeconds }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    const result = await dispatch();
     return new Response(JSON.stringify(result), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (err: any) {
     console.error('[send-push] Fatal:', err);

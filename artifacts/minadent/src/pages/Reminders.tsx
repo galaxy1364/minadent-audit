@@ -69,6 +69,7 @@ export default function Reminders() {
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
   const [pushSubscribed, setPushSubscribed] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
+  const [testPushBusy, setTestPushBusy] = useState(false)
   const [retentionSummary, setRetentionSummary] = useState<ClinicRetentionSummary | null>(null)
 
   // Manual reminder create/edit modal
@@ -332,6 +333,52 @@ export default function Reminders() {
     }
   }
 
+  // Fires a real push through the same server path as the daily/clinical
+  // reminder crons, scoped to this user's own devices only (onlySelf).
+  // The actual send is delayed server-side (delaySeconds) so this is a
+  // genuine closed-app test: the request leaves the device immediately,
+  // then the staff member has TEST_PUSH_DELAY_SECONDS to fully close the
+  // app before the Edge Function dispatches the notification. An
+  // undelayed send-then-close can't prove anything about delivery while
+  // closed, since the app was still open when the push was accepted —
+  // see task #45.
+  const TEST_PUSH_DELAY_SECONDS = 12
+
+  const handleTestPush = async () => {
+    h.tap()
+    setTestPushBusy(true)
+    // Awaited on purpose: the server only starts its delaySeconds wait
+    // AFTER accepting and validating the request, so staff must not be
+    // told to close the app until this resolves — otherwise a rejected or
+    // failed request (network error, expired session, no subscription)
+    // would look identical to a failed push delivery.
+    try {
+      const { data, error } = await supabase.functions.invoke('send-push', {
+        body: {
+          title: 'اعلان آزمایشی مینادنت',
+          body: 'اگر این پیام را روی گوشی بسته می‌بینید، اعلان‌های Push به‌درستی کار می‌کند.',
+          url: '/#/reminders',
+          tag: 'push-self-test',
+          onlySelf: true,
+          delaySeconds: TEST_PUSH_DELAY_SECONDS,
+        },
+      })
+      if (error) throw error
+      if (!data?.accepted) {
+        showToast('error', 'درخواست رد شد — دستگاه ثبت‌شده‌ای برای این کاربر پیدا نشد')
+      } else {
+        showToast(
+          'success',
+          `درخواست پذیرفته شد — تا ${TEST_PUSH_DELAY_SECONDS} ثانیه دیگر ارسال می‌شود، همین حالا برنامه را کامل ببندید`,
+        )
+      }
+    } catch {
+      showToast('error', 'خطا در ارسال درخواست اعلان آزمایشی — برنامه را نبندید')
+    } finally {
+      setTestPushBusy(false)
+    }
+  }
+
   const categoryMeta: Record<ReminderItem['category'], { label: string; icon: JSX.Element; color: string }> = {
     cheque: { label: 'چک', icon: <Banknote size={14} />, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30' },
     installment: { label: 'قسط', icon: <CreditCard size={14} />, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30' },
@@ -493,6 +540,16 @@ export default function Reminders() {
               {pushBusy ? <Spinner size={14} /> : pushSubscribed ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
             </Button>
           </div>
+          {pushSubscribed && (
+            <div className="mt-3 pt-3 border-t border-success-200 dark:border-success-900/30 flex items-center justify-between gap-3">
+              <p className="text-2xs text-slate-500">
+                با تأخیر ۱۲ ثانیه‌ای ارسال می‌شود تا فرصت کنید برنامه را کامل ببندید
+              </p>
+              <Button size="sm" variant="secondary" onClick={handleTestPush} disabled={testPushBusy}>
+                {testPushBusy ? <Spinner size={14} /> : 'ارسال اعلان آزمایشی'}
+              </Button>
+            </div>
+          )}
         </Card>
       )}
 

@@ -75,6 +75,11 @@ export async function sendPushToClinic(
   supabase: { from: (table: string) => any },
   clinicId: string,
   payload: PushPayload,
+  // When set, only sends to this one user's subscriptions — used by the
+  // "send test push to my device" button (see send-push/index.ts) so a
+  // staff member verifying delivery on their own phone doesn't also spam
+  // every other registered device in the clinic.
+  onlyUserId?: string,
 ): Promise<{ sent: number; failed: number; pruned: number }> {
   // Sent with the service role, so RLS's has_module_permission('/reminders')
   // check does not apply here — re-check it explicitly per subscription so
@@ -88,10 +93,12 @@ export async function sendPushToClinic(
   // PostgREST cannot embed `users:user_id (...)` in one request (it would
   // error, and a caller that swallows the error would silently send to
   // nobody). Fetch subscriptions and staff rows separately and join in code.
-  const { data: subs, error: subsError } = await supabase
+  let subsQuery = supabase
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth_key, user_id')
     .eq('clinic_id', clinicId)
+  if (onlyUserId) subsQuery = subsQuery.eq('user_id', onlyUserId)
+  const { data: subs, error: subsError } = await subsQuery
 
   if (subsError) {
     console.error('[webPush] failed to load push_subscriptions:', subsError)

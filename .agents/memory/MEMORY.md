@@ -4,4 +4,5 @@
 - [Supabase anon-role RLS scoped by a hardcoded clinic_id](supabase-anon-rls-scoping-pitfall.md) — not real access control if the app also has real auth; verify with a raw curl using just the anon key.
 - [Deploying Supabase Edge Functions without the CLI pre-configured](supabase-edge-function-deploy-workaround.md) — `npx supabase@latest functions deploy --use-api` skips Docker/DNS issues; pg_cron secrets need Vault, not ALTER DATABASE SET.
 - [Real Web Push in a Supabase Edge Functions project](supabase-web-push-architecture.md) — `npm:web-push` works fine in Deno edge functions; share code via a `_shared/` folder deployed alongside each function.
+- [Push arriving on a closed phone can't be verified by an agent](web-push-device-verification.md) — build a delayed self-test send + a manual procedure/log instead of claiming verification.
 - [Un-overridable global CSS via `#root` id selectors](tailwind-layer-base-override-fix.md) — wrap the whole selector in `:where()` to zero specificity so Tailwind utilities always win; Tailwind 3's `@layer base` alone does not fix this.

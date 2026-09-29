@@ -1071,12 +1071,12 @@ export default function Billing() {
                   {(patientBalancesMap.get(p.patient_id)?.balance ?? 0) > 0 && (
                     <button
                       onClick={() => { h.tap(); openPaymentModal(p.patient_id) }}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors"
+                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors"
                     >
                       <Plus size={12} /> پرداخت جدید
                     </button>
                   )}
-                  <button onClick={() => handlePrintReceipt(p)} className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-primary-600 hover:bg-primary-50 transition-colors"><Printer size={12} /> چاپ رسید</button>
+                  <button onClick={() => handlePrintReceipt(p)} className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-primary-600 hover:bg-primary-50 transition-colors"><Printer size={12} /> چاپ رسید</button>
                   {(p.pos_rrn || p.payment_method === 'card') && (
                     <button
                       type="button"
@@ -1096,7 +1096,7 @@ export default function Billing() {
                           showToast('error', 'اجازه‌ی باز کردن پنجره چاپ داده نشد')
                         }
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors font-medium border border-emerald-200"
+                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors font-medium border border-emerald-200"
                       title="چاپ رسید حرارتی کارتخوان (POS Slip)"
                     >
                       <Receipt size={12} className="text-emerald-600" /> رسید پوز
@@ -1112,7 +1112,7 @@ export default function Billing() {
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReceiptText)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                        className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
                         title="ارسال رسید به واتساپ بیمار"
                         onClick={() => chimes.playPop()}
                       >
@@ -1148,7 +1148,7 @@ export default function Billing() {
                         }
                       },
                     })
-                  }} className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={12} /> لغو پرداخت</button>
+                  }} className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={12} /> لغو پرداخت</button>
                 </div>
                 </div>
               </Card>
@@ -1420,13 +1420,13 @@ export default function Billing() {
                     <select
                       value={c.status}
                       onChange={(e) => quickChequeStatusChange(c, e.target.value)}
-                      aria-label="تغییر سریع وضعیت چک"
-                      className="text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                      aria-label={`تغییر وضعیت چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
+                      className="min-h-[44px] text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary-400"
                     >
                       {chequeStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                     </select>
                     {c.status !== 'cleared' && (
-                      <button onClick={() => handleDeleteCheque(c)} aria-label="لغو چک" title="لغو" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
+                      <button onClick={() => handleDeleteCheque(c)} aria-label={`لغو چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
                     )}
                     {c.status === 'pending' && (
                       <button
@@ -1436,9 +1436,9 @@ export default function Billing() {
                           dueDate: c.due_date,
                           filename: `cheque-reminder-${c.id}.ics`,
                         })}
-                        aria-label="افزودن یادآوری به تقویم گوشی"
+                        aria-label={`افزودن یادآوری سررسید چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} برای ${toJalaliStringPretty(c.due_date)} به تقویم`}
                         title="افزودن یادآوری به تقویم گوشی"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
                       >
                         <CalendarClock size={14} />
                       </button>
@@ -1527,7 +1527,7 @@ export default function Billing() {
                   <div className="flex items-center gap-2">
                     <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
                     {paidCount === 0 && (
-                      <button onClick={() => handleDeletePlan(plan)} aria-label="لغو طرح قسطی" title="لغو" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
+                      <button onClick={() => handleDeletePlan(plan)} aria-label={`لغو طرح قسطی ${formatCurrency(plan.total_amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
                     )}
                   </div>
                 </div>
@@ -1574,13 +1574,13 @@ export default function Billing() {
                           ) : (
                             <>
                               <Badge color="warning">در انتظار</Badge>
-                              <Button size="sm" variant="success" onClick={() => markInstallmentPaid(inst, plan)}>نقدی</Button>
-                              <Button size="sm" variant="secondary" onClick={() => { h.tap(); setChequeInstallment({ inst, plan }); setInstChequeForm({ bank_name: '', cheque_number: '', account_number: '', sayad_id: '', due_date: inst.due_date, payee_name: '' }) }}>با چک</Button>
+                              <Button size="sm" variant="success" onClick={() => markInstallmentPaid(inst, plan)} className="min-h-[44px]">نقدی</Button>
+                              <Button size="sm" variant="secondary" onClick={() => { h.tap(); setChequeInstallment({ inst, plan }); setInstChequeForm({ bank_name: '', cheque_number: '', account_number: '', sayad_id: '', due_date: inst.due_date, payee_name: '' }) }} className="min-h-[44px]">با چک</Button>
                               <button
                                 onClick={() => { h.tap(); setRescheduleInstallment(inst); setRescheduleDate(inst.due_date) }}
-                                aria-label="تغییر موعد قسط"
+                                aria-label={`تغییر موعد قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`}
                                 title="تغییر موعد قسط — مثلاً وقتی بیمار می‌گوید دیرتر پرداخت می‌کند"
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-warning-600 hover:bg-warning-50 transition-colors"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-warning-600 hover:bg-warning-50 transition-colors"
                               >
                                 <Edit2 size={14} />
                               </button>
@@ -1591,9 +1591,9 @@ export default function Billing() {
                                   dueDate: inst.due_date,
                                   filename: `installment-reminder-${inst.id}.ics`,
                                 })}
-                                aria-label="افزودن یادآوری به تقویم گوشی"
+                                aria-label={`افزودن یادآوری قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومانی بیمار ${getPatientName(plan.patient_id)} برای ${toJalaliStringPretty(inst.due_date)} به تقویم`}
                                 title="افزودن یادآوری به تقویم گوشی"
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
                               >
                                 <CalendarClock size={14} />
                               </button>
@@ -1711,8 +1711,8 @@ export default function Billing() {
                       <td className="px-4 py-3 text-slate-600">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
                       <td className="px-4 py-3 text-slate-500 max-w-[200px] truncate">{e.description || '-'}</td>
                       <td className="px-4 py-3">
-                        <button onClick={() => openEditExpense(e)} aria-label="ویرایش هزینه" className="text-slate-400 hover:text-primary-600 hover:bg-primary-50 p-1.5 rounded-lg transition-colors"><Edit2 size={14} /></button>
-                        <button onClick={() => handleDeleteExpense(e)} aria-label="غیرفعال کردن هزینه" title="غیرفعال کردن" className="text-slate-400 hover:text-error-600 hover:bg-error-50 p-1.5 rounded-lg transition-colors"><Archive size={14} /></button>
+                        <button onClick={() => openEditExpense(e)} aria-label={`ویرایش هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"><Edit2 size={14} /></button>
+                        <button onClick={() => handleDeleteExpense(e)} aria-label={`غیرفعال کردن هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`} title="غیرفعال کردن" className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"><Archive size={14} /></button>
                       </td>
                     </tr>
                   ))}

@@ -1335,7 +1335,8 @@ export default function Treatments() {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="p-0.5 rounded-lg hover:bg-primary-200/60 dark:hover:bg-primary-900/60 text-primary-600 dark:text-primary-300 transition-colors"
+                aria-label="پاک کردن عبارت جستجو"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-primary-200/60 dark:hover:bg-primary-900/60 text-primary-600 dark:text-primary-300 transition-colors"
                 title="حذف فیلتر"
               >
                 <X size={14} />
@@ -1399,6 +1400,7 @@ export default function Treatments() {
                         navigate(`/patients/${g.patientId}`)
                       }}
                       title="مشاهده پرونده کامل بیمار"
+                      aria-label={`مشاهده پرونده کامل بیمار ${name}`}
                       className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-sky-500 text-white flex items-center justify-center font-bold text-sm shrink-0 hover:scale-105 active:scale-95 transition-all shadow-sm"
                     >
                       {initials}
@@ -1413,7 +1415,7 @@ export default function Treatments() {
                             navigate(`/patients/${g.patientId}`)
                           }}
                           title="مشاهده پرونده کامل بیمار"
-                          className="font-bold text-slate-800 dark:text-slate-100 truncate hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right"
+                          className="min-h-[44px] font-bold text-slate-800 dark:text-slate-100 truncate hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right"
                         >
                           {name}
                         </button>
@@ -1426,7 +1428,7 @@ export default function Treatments() {
                               navigate(`/patients/${g.patientId}`)
                             }}
                             title="مشاهده پرونده با این شماره"
-                            className="patient-file-badge text-3xs text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
+                            className="patient-file-badge min-h-[44px] text-3xs text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
                           >
                             {p.file_number}
                           </button>
@@ -1442,7 +1444,7 @@ export default function Treatments() {
                             navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
                           }}
                           title="مشاهده درمان‌ها در پرونده"
-                          className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                          className="min-h-[44px] text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
                         >
                           {toPersianDigits(g.treatmentCount)} درمان
                         </button>
@@ -1462,7 +1464,7 @@ export default function Treatments() {
                         navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', openPaymentModal: owes } })
                       }}
                       title={owes ? 'ثبت تسویه و دریافت بدهی بیمار' : 'مشاهده صورتحساب و پرداخت‌ها'}
-                      className="text-left shrink-0 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all hover:scale-105 active:scale-95"
+                      className="text-left shrink-0 min-h-[44px] p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all hover:scale-105 active:scale-95"
                     >
                       <p className={`font-extrabold text-sm ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))} ت</p>
                       <p className="text-3xs text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
@@ -1483,7 +1485,7 @@ export default function Treatments() {
                             navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
                           }}
                           title="مشاهده فهرست درمان‌ها و هزینه‌ها در پرونده"
-                          className="bg-white dark:bg-slate-800 p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
+                          className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                         >
                           <p className="text-3xs text-slate-400">کل هزینه</p>
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">{formatCurrency(g.finance.totalCost)}</p>
@@ -1496,7 +1498,7 @@ export default function Treatments() {
                             navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-payments-ledger' } })
                           }}
                           title="مشاهده تاریخچه پرداخت‌ها"
-                          className="bg-white dark:bg-slate-800 p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
+                          className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                         >
                           <p className="text-3xs text-slate-400">پرداختی</p>
                           <p className="text-xs font-bold text-success-600 mt-0.5">{formatCurrency(g.finance.paid)}</p>
@@ -1509,7 +1511,7 @@ export default function Treatments() {
                             navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', openPaymentModal: owes } })
                           }}
                           title={owes ? 'ثبت تسویه بدهی' : 'مشاهده تسویه حساب کامل'}
-                          className="bg-white dark:bg-slate-800 p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
+                          className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                         >
                           <p className="text-3xs text-slate-400">مانده</p>
                           <p className={`text-xs font-bold mt-0.5 ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))}</p>
@@ -1526,7 +1528,7 @@ export default function Treatments() {
                                 navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-cheques' } })
                               }}
                               title="مشاهده چک‌های صیادی بیمار"
-                              className="text-2xs px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
+                              className="min-h-[44px] text-2xs px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
                             >
                               <Receipt size={12} /> {toPersianDigits(g.finance.pendingChequeCount)} چک در انتظار — {formatCurrency(g.finance.pendingChequeAmount)} ت
                             </button>
@@ -1540,7 +1542,7 @@ export default function Treatments() {
                                 navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-payment-plans' } })
                               }}
                               title="مشاهده اقساط فعال بیمار"
-                              className="text-2xs px-2 py-1 rounded-lg bg-violet-50 text-violet-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
+                              className="min-h-[44px] text-2xs px-2 py-1 rounded-lg bg-violet-50 text-violet-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
                             >
                               <CalendarClock size={12} /> {toPersianDigits(g.finance.remainingInstallmentCount)} قسط باقی — {formatCurrency(g.finance.remainingInstallmentAmount)} ت
                             </button>
@@ -1580,7 +1582,8 @@ export default function Treatments() {
                                       href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="p-1 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all-smooth"
+                                      aria-label={`ارسال خلاصه ویزیت ${toJalaliDisplay(e.encounter_date)} در واتساپ`}
+                                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all-smooth"
                                       title="ارسال خلاصه ویزیت در واتساپ"
                                       onClick={() => chimes.playPop()}
                                     >
@@ -1588,9 +1591,9 @@ export default function Treatments() {
                                     </a>
                                   )
                                 })()}
-                                <button onClick={() => setDetailEnc(e)} aria-label="باز کردن ویزیت" className="p-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"><Eye size={14} /></button>
-                                <button onClick={() => openEncEditModal(e)} aria-label="ویرایش ویزیت" className="p-1 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"><Edit2 size={14} /></button>
-                                <button onClick={() => handleDeleteEncounter(e)} aria-label="لغو ویزیت" title="لغو ویزیت" className="p-1 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"><Ban size={14} /></button>
+                                <button onClick={() => setDetailEnc(e)} aria-label={`باز کردن ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"><Eye size={14} /></button>
+                                <button onClick={() => openEncEditModal(e)} aria-label={`ویرایش ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"><Edit2 size={14} /></button>
+                                <button onClick={() => handleDeleteEncounter(e)} aria-label={`لغو ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`} title="لغو ویزیت" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"><Ban size={14} /></button>
                               </div>
                             </div>
                           )
@@ -1688,7 +1691,7 @@ export default function Treatments() {
                       className="w-full pr-10 pl-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                     />
                     {encForm.patient_id && (
-                      <button onClick={() => { h.cancel(); setEncForm((p) => ({ ...p, patient_id: '' })); setPatientSearch('') }} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-error-500"><X size={16} /></button>
+                      <button onClick={() => { h.cancel(); setEncForm((p) => ({ ...p, patient_id: '' })); setPatientSearch('') }} aria-label="حذف بیمار انتخاب‌شده" className="absolute left-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-error-500"><X size={16} /></button>
                     )}
                   </div>
                   {showPatientResults && (
@@ -1830,7 +1833,7 @@ export default function Treatments() {
                           })
                         }}
                         aria-pressed={finding.planned}
-                        className={`module-tool rounded-xl px-2.5 py-1.5 text-xs font-bold ${finding.planned ? 'tool-violet tool-active' : 'tool-orange'}`}
+                        className={`module-tool min-h-[44px] rounded-xl px-2.5 py-1.5 text-xs font-bold ${finding.planned ? 'tool-violet tool-active' : 'tool-orange'}`}
                       >
                         دندان {toothLabel(finding.tooth_number)} · {finding.conditionLabel}
                         <span className="mr-1">{finding.planned ? 'در طرح درمان' : 'افزودن به طرح'}</span>
@@ -1964,7 +1967,7 @@ export default function Treatments() {
                                 navigate(`/patients/${detailEnc.patient_id}`, { state: { initialTab: 'teeth' } })
                               }}
                               title="مشاهده چارت دندانی در پرونده بیمار"
-                              className="hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="min-h-[44px] flex items-center hover:scale-105 active:scale-95 transition-all cursor-pointer"
                             >
                               <Badge color="slate">دندان {toothLabel(t.tooth_number)}</Badge>
                             </button>
@@ -1978,7 +1981,7 @@ export default function Treatments() {
                                 navigate(`/patients/${detailEnc.patient_id}`, { state: { initialTab: 'labOrders' } })
                               }}
                               title="مشاهده سفارشات لابراتوار در پرونده بیمار"
-                              className="hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="min-h-[44px] flex items-center hover:scale-105 active:scale-95 transition-all cursor-pointer"
                             >
                               <Badge color="accent"><FlaskConical size={10} /> لابراتوار</Badge>
                             </button>
@@ -1990,8 +1993,8 @@ export default function Treatments() {
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => openTreatEditModal(t)} className="p-1 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"><Edit2 size={14} /></button>
-                        <button onClick={() => handleDeleteTreatment(t)} aria-label="لغو درمان" title="لغو درمان" className="p-1 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"><Ban size={14} /></button>
+                        <button onClick={() => openTreatEditModal(t)} aria-label={`ویرایش درمان ${t.procedure_name || 'رویه'}${t.tooth_number ? ` دندان ${toothLabel(t.tooth_number)}` : ''}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"><Edit2 size={14} /></button>
+                        <button onClick={() => handleDeleteTreatment(t)} aria-label={`لغو درمان ${t.procedure_name || 'رویه'}${t.tooth_number ? ` دندان ${toothLabel(t.tooth_number)}` : ''}`} title="لغو درمان" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"><Ban size={14} /></button>
                       </div>
                     </div>
                   ))}
@@ -2093,7 +2096,7 @@ export default function Treatments() {
                         <button key={finding.tooth_number} type="button"
                           onClick={() => setTreatForm((prev) => ({ ...prev, tooth_number: finding.tooth_number, tooth_surface: finding.surface || '' }))}
                           aria-pressed={treatForm.tooth_number === finding.tooth_number}
-                          className={`module-tool rounded-xl px-2.5 py-1.5 text-xs font-bold ${treatForm.tooth_number === finding.tooth_number ? 'tool-violet tool-active' : 'tool-orange'}`}>
+                          className={`module-tool min-h-[44px] rounded-xl px-2.5 py-1.5 text-xs font-bold ${treatForm.tooth_number === finding.tooth_number ? 'tool-violet tool-active' : 'tool-orange'}`}>
                           {finding.planned ? 'طرح درمان · ' : ''}دندان {toothLabel(finding.tooth_number)} · {finding.conditionLabel}
                         </button>
                       ))}
@@ -2115,7 +2118,7 @@ export default function Treatments() {
                     <button
                       type="button"
                       onClick={() => { h.tap(); setTreatForm((p) => ({ ...p, tooth_number: '' })) }}
-                      className="text-xs font-semibold text-primary-700 dark:text-primary-400 hover:underline shrink-0"
+                      className="min-h-[44px] px-2 text-xs font-semibold text-primary-700 dark:text-primary-400 hover:underline shrink-0"
                     >
                       تغییر دندان
                     </button>
@@ -2142,7 +2145,8 @@ export default function Treatments() {
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     <button
                       onClick={() => { h.select(); setProcCategoryFilter('') }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === '' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
+                      aria-pressed={procCategoryFilter === ''}
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === '' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
                     >
                       همه
                     </button>
@@ -2153,7 +2157,8 @@ export default function Treatments() {
                         <button
                           key={val}
                           onClick={() => { h.select(); setProcCategoryFilter(procCategoryFilter === val ? '' : val) }}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === val ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
+                          aria-pressed={procCategoryFilter === val}
+                          className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === val ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
                         >
                           {label}
                         </button>
@@ -2507,7 +2512,8 @@ export default function Treatments() {
                               </span>
                               <button
                                 onClick={() => setTreatForm(p => ({ ...p, materials_used: p.materials_used.filter((_, i) => i !== idx) }))}
-                                className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 p-1.5 rounded-lg transition-colors"
+                                aria-label={`حذف ${item?.name || 'ماده مصرفی'} از مواد درمان`}
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors"
                                 title="حذف"
                               >
                                 <Trash2 size={14} />
@@ -2645,7 +2651,7 @@ export default function Treatments() {
                       <button
                         onClick={() => removeBasketItem(i.tempId)}
                         aria-label={`حذف ${i.procedureName} از سبد`}
-                        className="shrink-0 p-2 rounded-lg text-error-600 hover:bg-error-50 transition-all-smooth"
+                        className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-error-600 hover:bg-error-50 transition-all-smooth"
                       >
                         <Trash2 size={16} />
                       </button>

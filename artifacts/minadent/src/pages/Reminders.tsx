@@ -452,7 +452,7 @@ export default function Reminders() {
 
       <div className="flex items-center gap-1.5 flex-wrap">
         {(['all', 'cheque', 'installment', 'lab', 'implant', 'manual', 'appointment', 'personal', 'post_op', 'suture', 'hygiene'] as const).map((f) => (
-          <button key={f} onClick={() => { h.select(); setFilter(f) }} className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === f ? 'bg-primary-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-650'}`}>
+          <button key={f} onClick={() => { h.select(); setFilter(f) }} className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === f ? 'bg-primary-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-650'}`}>
             {f === 'all' ? 'همه' : categoryMeta[f].label}
           </button>
         ))}
@@ -496,16 +496,17 @@ export default function Reminders() {
                   </div>
                   {it.manualSource ? (
                     <div className="flex items-center gap-1 shrink-0">
-                      <button onClick={() => handleResolve(it.manualSource!, 'completed')} title="انجام شد" className="p-2 rounded-lg bg-success-50 dark:bg-success-900/30 text-success-600"><Check size={16} /></button>
-                      <button onClick={() => handleResolve(it.manualSource!, 'cancelled')} title="لغو" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500"><XIcon size={16} /></button>
+                      <button onClick={() => handleResolve(it.manualSource!, 'completed')} title="انجام شد" aria-label={`علامت‌گذاری یادآوری ${it.title} برای ${it.patientName} به‌عنوان انجام‌شده`} className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-success-50 dark:bg-success-900/30 text-success-600"><Check size={16} /></button>
+                      <button onClick={() => handleResolve(it.manualSource!, 'cancelled')} title="لغو" aria-label={`لغو یادآوری ${it.title} برای ${it.patientName}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500"><XIcon size={16} /></button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 shrink-0">
                       {it.actionPath && (
                         <button
                           onClick={() => { h.tap(); navigate(it.actionPath!) }}
-                          className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                           title={it.actionNeeded || 'انتقال به بخش مربوطه'}
+                          aria-label={`${it.actionNeeded || 'انتقال به بخش مربوطه'} — ${it.title}، ${it.patientName}`}
                         >
                           <ExternalLink size={16} />
                         </button>
@@ -526,8 +527,9 @@ export default function Reminders() {
                             href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors"
                             title="ارسال پیام سریع در واتساپ / پیام‌رسان"
+                            aria-label={`ارسال پیام یادآوری ${it.title} برای ${it.patientName} در واتساپ`}
                           >
                             <MessageSquare size={16} />
                           </a>
@@ -536,15 +538,17 @@ export default function Reminders() {
                       <button
                         onClick={() => handleSendSms(it)}
                         disabled={sendingSmsId === it.id}
-                        className="p-2 rounded-lg bg-success-50 dark:bg-success-900/30 text-success-600 disabled:opacity-50"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-success-50 dark:bg-success-900/30 text-success-600 disabled:opacity-50"
                         title="ارسال پیامک یادآوری"
+                        aria-label={`ارسال پیامک یادآوری ${it.title} برای ${it.patientName}`}
                       >
                         {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
                       </button>
                       <button
                         onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
-                        className="p-2 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600"
                         title="افزودن به تقویم گوشی"
+                        aria-label={`افزودن یادآوری ${it.title} برای ${it.patientName} به تقویم گوشی`}
                       >
                         <CalendarClock size={16} />
                       </button>
@@ -620,8 +624,9 @@ export default function Reminders() {
                           <>
                             <a
                               href={`tel:${pat.phone}`}
-                              className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
                               title={`تماس تلفنی با ${fullName}`}
+                              aria-label={`تماس تلفنی با ${fullName}`}
                             >
                               <Phone size={14} />
                             </a>
@@ -630,8 +635,9 @@ export default function Reminders() {
                                 href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
                                 title="پیامک / پیام در واتساپ"
+                                aria-label={`ارسال پیام به ${fullName} در واتساپ`}
                               >
                                 <MessageSquare size={14} />
                               </a>
@@ -644,8 +650,9 @@ export default function Reminders() {
                             setAtRiskModalOpen(false)
                             navigate(`/patients/${profile.patientId}`)
                           }}
-                          className="p-2 rounded-xl bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 hover:bg-primary-200 transition-colors"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 hover:bg-primary-200 transition-colors"
                           title="مشاهده پرونده کامل بیمار"
+                          aria-label={`مشاهده پرونده کامل ${fullName}`}
                         >
                           <ExternalLink size={14} />
                         </button>

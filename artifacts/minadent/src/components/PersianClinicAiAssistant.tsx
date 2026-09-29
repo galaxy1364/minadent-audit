@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useBackDismiss } from '../lib/useBackDismiss'
+
+// iOS edge-swipe-back / Android back gesture closes the AI modal instead of
+// navigating the page underneath it away. A separate component so the hook
+// (which must run unconditionally) doesn't have to sit above the early
+// `isOpen &&` render branches below.
+function AiModalBackDismiss({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useBackDismiss(open, onClose)
+  return null
+}
 import {
   Sparkles,
   Mic,
@@ -541,6 +551,7 @@ export function PersianClinicAiAssistant() {
       )}
 
       {/* iOS 27 Ultra-Modern AI Modal */}
+      <AiModalBackDismiss open={isOpen} onClose={() => setIsOpen(false)} />
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in">
           <div

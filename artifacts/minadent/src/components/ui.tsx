@@ -5,6 +5,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { toPersianDigits } from '../lib/persianDate'
 import { matchRanges } from '../lib/fuzzySearch'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 // --- Standard mobile visual scale ---------------------------------------
 // Icons (lucide-react `size=` prop): pick the nearest tier below instead of
@@ -219,6 +220,11 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open, onClose])
+
+  // iOS edge-swipe-back / Android back gesture closes the modal instead of
+  // navigating the page underneath it away (or exiting the app if this was
+  // the first screen).
+  useBackDismiss(open, onClose)
 
   if (!open) return null
   const sizes: Record<string, string> = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl', full: 'max-w-none' }

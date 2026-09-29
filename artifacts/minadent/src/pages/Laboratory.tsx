@@ -1,5 +1,6 @@
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { VitaShadePicker } from '../components/VitaShadePicker'
 import { formatSurfaces } from '../lib/toothSurfaces'
@@ -223,6 +224,7 @@ export default function Laboratory() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Auto-fill & auto-launch order wizard from clinical treatments or dental chart handoff
   useEffect(() => {
@@ -1799,7 +1801,15 @@ export default function Laboratory() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" {...ptr.handlers}>
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="flex flex-col items-center gap-1">
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+          </div>
+        </div>
+      )}
       <ModuleHeader
         moduleKey="laboratory"
         title="لابراتوار"

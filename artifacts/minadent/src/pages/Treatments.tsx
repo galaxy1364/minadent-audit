@@ -1,5 +1,6 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
@@ -395,6 +396,7 @@ export default function Treatments() {
   }, [])
 
   useEffect(() => { loadData() }, [loadData])
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Coming from Appointments → 'تکمیل نوبت' opens the encounter it just
   // created, so staff can go straight into recording treatments instead
@@ -1288,7 +1290,15 @@ export default function Treatments() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" {...ptr.handlers}>
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="flex flex-col items-center gap-1">
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+          </div>
+        </div>
+      )}
       <div className="treatment-command-row" role="toolbar" aria-label="اقدام‌ها و نماهای درمان">
         <button type="button" onClick={openQuickVisitModal} className="module-tool tool-teal rounded-xl px-3 flex items-center gap-1.5"><Plus size={16}/><span>ویزیت جدید</span></button>
         <button type="button" onClick={() => { h.select(); setActiveTab('encounters') }} aria-pressed={activeTab === 'encounters'} className={`module-tool tool-blue rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'encounters' ? 'tool-active' : ''}`}><ClipboardList size={16}/><span>فهرست ویزیت‌ها</span></button>

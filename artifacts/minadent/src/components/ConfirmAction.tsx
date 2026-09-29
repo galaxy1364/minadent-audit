@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { h, startContinuousHaptic, stopContinuousHaptic } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 // ─────────────────────────────────────────────────────────────────
 // Enterprise Multi-Step Wizard System
@@ -72,6 +73,10 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [config, step, onClose])
+
+  // iOS edge-swipe-back / Android back gesture closes the dialog instead of
+  // navigating the page underneath it away, unless a save is mid-flight.
+  useBackDismiss(!!config, () => { if (step !== 'executing') onClose() })
 
   // ── Progress bar animation during execution ──
   useEffect(() => {

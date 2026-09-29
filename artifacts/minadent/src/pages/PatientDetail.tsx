@@ -25,6 +25,7 @@ import { evaluateClinicalPrerequisites, PrerequisiteEvaluation } from '../lib/cl
 import { groupPhasesByPlan, comparePlanOptions, generateComparativePlanPrintData, PlanOptionSummary } from '../lib/alternativePlans'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
+import { useBackDismiss } from '../lib/useBackDismiss'
 import { chimes } from '../lib/chimes'
 import { calculateAge } from '../lib/patientUtils'
 import { db } from '../lib/db'
@@ -226,6 +227,11 @@ export default function PatientDetail() {
 
   const [mainTab, setMainTab] = useState<'overview' | 'clinical' | 'appointments' | 'finance_docs'>(getInitialMainTab(initial) as any)
   const [subView, setSubView] = useState<string | null>(['overview', 'appointments'].includes(initial) ? null : initial)
+
+  // iOS edge-swipe-back / Android back gesture returns to the sub-view menu
+  // instead of leaving the patient detail page entirely — this sub-view is
+  // in-page state, not a separate route, so it needs its own history entry.
+  useBackDismiss(subView !== null, () => setSubView(null))
   const switchTab = (tab: string) => {
     setMainTab(getInitialMainTab(tab) as any)
     setSubView(['overview', 'appointments'].includes(tab) ? null : tab)

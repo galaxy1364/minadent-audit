@@ -1,5 +1,6 @@
 // Insurance.tsx - Persian RTL Dental Clinic Insurance Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Shield, FileText, Search, Building2, Percent, Eye, Plus, Edit2, Phone, MapPin, Wallet, CheckCircle2, Ban, Archive, MessageSquare, Printer } from 'lucide-react'
 import { generateInsuranceClaimPrintData } from '../lib/insurance'
@@ -88,6 +89,7 @@ export default function Insurance() {
   }, [])
 
   useEffect(() => { loadData() }, [loadData])
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Arrived here from the quick-payment wizard's 'روش پرداخت: بیمه'
   // selection — carries the patient (and suggested amount) straight
@@ -171,7 +173,6 @@ export default function Insurance() {
     setCompanyWizardStep(0)
     setCompanyModalOpen(true)
   }
-
 
 
   const handleSaveCompany = () => {
@@ -496,7 +497,15 @@ export default function Insurance() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" {...ptr.handlers}>
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="flex flex-col items-center gap-1">
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+          </div>
+        </div>
+      )}
       <ModuleHeader
         moduleKey="insurance"
         title="بیمه"

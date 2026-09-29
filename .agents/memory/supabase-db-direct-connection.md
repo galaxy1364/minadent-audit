@@ -21,14 +21,15 @@ means both project and credentials are right.
 format from scratch next time a migration needs to be applied directly
 against an external Supabase project from this environment.
 
-**Caveat seen 2026-09-28 (minadent project):** an earlier attempt saw the
-`SUPABASE_DB_URL` secret's password rejected on `aws-1-eu-west-1` when the
-URL's password was passed through `new URL().password` unescaped/URL-decoded
-incorrectly. On retry, reading the raw `SUPABASE_DB_URL` value directly (not
-round-tripped through URL parsing) and pairing it with `aws-1-eu-west-1.pooler.supabase.com:6543`
-worked for both `SELECT` and `ALTER TABLE` via `psql`. So "password rejected"
-can also be a credential-extraction bug, not just a stale secret — re-check
-the raw secret string before concluding it's rotated. Fallback that still
-works for DML (not DDL) if the pooler truly is unreachable: the project's
-public anon key against PostgREST (`<project>.supabase.co/rest/v1/...`) over
-HTTPS, if RLS policies permit the anon role for the rows in question.
+**Caveat seen 2026-09-28 and 2026-09-29 (minadent project):** the
+`SUPABASE_DB_URL` secret's password is literally wrapped in square brackets,
+e.g. `[Mehdi1364631]` — that is the raw secret value, not URL-escaping.
+Passing the bracket-wrapped string as the password fails auth on every
+region/port; stripping the leading `[` and trailing `]` before use succeeds.
+Region for this project is `aws-1-eu-west-1.pooler.supabase.com:6543`, user
+`postgres.<project-ref>`. So "password rejected" against a found tenant can
+mean the secret has stray wrapping characters — strip `^\[|\]$` before
+concluding the credential itself is wrong. Fallback that still works for DML
+(not DDL) if the pooler truly is unreachable: the project's public anon key
+against PostgREST (`<project>.supabase.co/rest/v1/...`) over HTTPS, if RLS
+policies permit the anon role for the rows in question.

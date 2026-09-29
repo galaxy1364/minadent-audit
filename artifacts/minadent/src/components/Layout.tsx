@@ -111,12 +111,30 @@ function UpdateBanner() {
   const [countdown, setCountdown] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
 
+  const notifiedRef = useRef(false)
+
   const runCheck = useCallback(async () => {
     if (!isAutoCheckEnabled()) return
     const result = await checkForUpdate()
     if (result.updateAvailable) {
       setAvailable(true)
       setRemoteVersion(result.remoteVersion)
+      // Fire a Dynamic-Island-style notification once per session: it
+      // appears immediately and fades away on its own after being seen.
+      // The persistent banner below stays up so the user can still tap
+      // "به‌روزرسانی فوری" manually if auto-apply doesn't fire (e.g. it
+      // already ran once this session, or auto-apply is disabled).
+      if (!notifiedRef.current) {
+        notifiedRef.current = true
+        pushIslandNotification({
+          id: 'app-update-available',
+          title: 'نسخه‌ی جدید آماده است',
+          message: result.remoteVersion ? `نسخه ${result.remoteVersion} — برای نصب دوباره بزنید` : 'برای به‌روزرسانی دوباره بزنید',
+          icon: <Sparkles size={16} />,
+          color: '#7c3aed',
+          duration: 5000,
+        })
+      }
       if (isAutoApplyEnabled() && countdown === null && !paused && !hasAutoApplyBeenAttempted()) {
         setCountdown(6)
       }

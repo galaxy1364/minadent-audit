@@ -971,7 +971,7 @@ export default function Billing() {
               <Card key={p.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
                 <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-3 flex-wrap">
                   <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-xl bg-${methodMeta.color}-50 text-${methodMeta.color}-600 flex items-center justify-center`}>
                       <CreditCard size={18} />

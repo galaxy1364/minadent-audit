@@ -957,7 +957,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
       <UpdateBanner />
 
       <main id="main-content" className="relative z-[1] flex-1 min-w-0 max-w-full px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]" role="main">
-        <div key={location.pathname} className="slide-in-right">
+        <div key={location.pathname} className="slide-in-right w-full max-w-3xl mx-auto lg:max-w-4xl">
           {children}
         </div>
       </main>

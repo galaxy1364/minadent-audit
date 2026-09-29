@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   CalendarClock, Banknote, CreditCard, FlaskConical, Bone, Settings2,
   Bell, BellOff, Plus, StickyNote, Check, X as XIcon, Send, MessageSquare,
-  HeartPulse, Scissors, Smile, Users, AlertTriangle, ChevronRight, ExternalLink, Phone
+  HeartPulse, Scissors, Smile, Users, AlertTriangle, ChevronRight, ExternalLink, Phone, Share
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { Card, Button, Badge, Spinner, EmptyState, Select, Modal, Input, Textarea, showToast } from '../components/ui'
@@ -30,6 +30,7 @@ import { downloadICSReminder } from '../lib/icsReminder'
 import {
   requestNotificationPermission, getNotificationPermission, notifyOnceForReminder,
   isPushSupported, getExistingPushSubscription, subscribeToPush, unsubscribeFromPush,
+  getIOSPushUnavailableReason,
 } from '../lib/notifications'
 import { getClinicSetting, setClinicSetting } from '../lib/clinicSettings'
 import { h } from '../lib/haptics'
@@ -519,6 +520,35 @@ export default function Reminders() {
       {notifPermission === 'denied' && (
         <Card className="p-3 bg-slate-50 dark:bg-slate-800/60">
           <p className="text-2xs text-slate-500 flex items-center gap-1.5"><BellOff size={14} /> نوتیفیکیشن مسدود شده — از تنظیمات مرورگر/گوشی فعالش کنید</p>
+        </Card>
+      )}
+
+      {!isPushSupported() && getIOSPushUnavailableReason() && (
+        <Card className="p-4 border-2 border-warning-200 bg-warning-50 dark:bg-warning-900/10">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-warning-100 dark:bg-warning-900/30 flex items-center justify-center shrink-0">
+              <Bell size={18} className="text-warning-600" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-warning-700 dark:text-warning-400">اعلان Push روی این آیفون/آیپد فعال نیست</p>
+              {getIOSPushUnavailableReason() === 'needs_home_screen' ? (
+                <>
+                  <p className="text-2xs text-warning-600 dark:text-warning-500 mt-0.5">
+                    در سافاری معمولی، اعلان Push در iOS کار نمی‌کند. برنامه را به صفحه‌ی اصلی اضافه کنید و از همان آیکون بازش کنید:
+                  </p>
+                  <ol className="text-2xs text-warning-600 dark:text-warning-500 mt-1.5 space-y-0.5 list-decimal list-inside">
+                    <li>روی دکمه‌ی اشتراک‌گذاری <Share size={12} className="inline align-text-bottom" /> در نوار پایین سافاری بزنید</li>
+                    <li>گزینه‌ی «Add to Home Screen» را انتخاب کنید</li>
+                    <li>برنامه را از آیکون روی صفحه‌ی اصلی باز کنید، نه از سافاری</li>
+                  </ol>
+                </>
+              ) : (
+                <p className="text-2xs text-warning-600 dark:text-warning-500 mt-0.5">
+                  اعلان Push در iOS به نسخه‌ی ۱۶.۴ یا بالاتر نیاز دارد. نسخه‌ی iOS این دستگاه را از Settings ← General ← Software Update به‌روزرسانی کنید تا این بخش فعال شود.
+                </p>
+              )}
+            </div>
+          </div>
         </Card>
       )}
 

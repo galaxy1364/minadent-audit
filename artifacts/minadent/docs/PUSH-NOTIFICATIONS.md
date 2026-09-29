@@ -48,14 +48,18 @@ clinical/financial deadlines in production; SMS remains the primary channel.
 
 ### iOS / iPadOS Safari
 - **Requires iOS 16.4 or later.** Earlier versions have no Web Push API at
-  all — `isPushSupported()` correctly returns `false` and the toggle stays
-  hidden, but there's no message telling the user that upgrading iOS would
-  unlock it (tracked as a separate follow-up).
+  all — `isPushSupported()` correctly returns `false`.
 - **Requires the PWA to be added to the Home Screen first.** Web Push does
   not work from a normal Safari tab on iOS — `window.PushManager` is only
   exposed inside a standalone (home-screen-installed) PWA. A user who opens
-  the app in Safari itself (not the installed app) will not see the push
-  section at all, for the same reason.
+  the app in Safari itself (not the installed app) will not see
+  `window.PushManager`, for the same reason.
+- When `isPushSupported()` is false on an iOS device, Reminders no longer
+  just hides the push section silently — `getIOSPushUnavailableReason()`
+  detects which of the two cases applies (not installed to Home Screen, vs.
+  iOS older than 16.4) and shows inline guidance, including the "Add to Home
+  Screen" steps, so staff can self-serve instead of assuming push isn't
+  available at all.
 - The user must grant notification permission **from inside the installed
   PWA**, not from Safari or iOS settings.
 - Known iOS quirks to watch for during verification: notifications can be

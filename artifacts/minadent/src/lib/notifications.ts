@@ -83,6 +83,41 @@ export function isPushSupported(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 }
 
+/** True on an iPhone/iPad, regardless of whether Push is actually usable —
+ * used to decide whether to show iOS-specific guidance when isPushSupported()
+ * is false, instead of just hiding the push section with no explanation. */
+export function isIOSDevice(): boolean {
+  const ua = navigator.userAgent || ''
+  const isAppleTouch = /iPad|iPhone|iPod/.test(ua) ||
+    // iPadOS 13+ reports as "MacIntel" in the UA but has touch support,
+    // unlike a real Mac.
+    (ua.includes('Macintosh') && navigator.maxTouchPoints > 1)
+  return isAppleTouch
+}
+
+/** True when the app is running installed (added to Home Screen), as
+ * opposed to a normal browser tab — Web Push on iOS Safari only works from
+ * the installed, standalone PWA. */
+export function isStandalonePWA(): boolean {
+  return window.matchMedia?.('(display-mode: standalone)').matches ||
+    // iOS Safari's legacy standalone flag (not covered by the media query
+    // on older iOS versions).
+    (navigator as any).standalone === true
+}
+
+/** Why isPushSupported() is false on this iOS device, so the UI can explain
+ * it instead of silently hiding the toggle (see docs/PUSH-NOTIFICATIONS.md).
+ * Returns null when push is supported or the device isn't iOS. */
+export function getIOSPushUnavailableReason(): 'needs_home_screen' | 'needs_ios_update' | null {
+  if (!isIOSDevice() || isPushSupported()) return null
+  // On iOS 16.4+, PushManager only exists inside the installed standalone
+  // PWA — a plain Safari tab lacks it even though the OS supports it.
+  if (!isStandalonePWA()) return 'needs_home_screen'
+  // Standalone already, but still unsupported — the OS itself predates
+  // 16.4's Web Push API.
+  return 'needs_ios_update'
+}
+
 /** Current subscription for this device, or null if not subscribed. */
 export async function getExistingPushSubscription(): Promise<PushSubscription | null> {
   if (!isPushSupported()) return null

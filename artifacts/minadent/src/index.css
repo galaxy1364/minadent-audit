@@ -1730,6 +1730,53 @@ input, textarea, select { font-size: 16px !important; }
   background-color: color-mix(in srgb, var(--module-color, #0d9488) 23%, #d8e5e4);
 }
 
+/* ============================================================================
+   GLOBAL OVERRIDE RULES — read before touching any button/card/icon styling.
+   These rules intentionally apply app-wide, overriding component-level
+   classes. If a screen looks "off" after a local change, check here first —
+   the fix is usually to opt the element into/out of one of these rules
+   rather than to fight it with more component CSS.
+
+   1. Contact-shadow treatment (below, `#root :is(button, [role="button"], ...)`)
+      — every interactive control gets a raised, tactile shadow + hover/active
+      states. Opt out with the `.icon-btn-plain` class for flat icon-only
+      controls (nav items, inline toggles).
+   2. `#root svg.lucide:not(svg svg) { overflow: visible; ... }` — lets icon
+      artwork use its full viewBox instead of being clipped/boxed.
+   3. Surface tinting (`bg-white/bg-slate-50/...` color-mix rules above) —
+      recolors "plain white" utility backgrounds with the active module's
+      accent color so screens feel themed instead of flat white.
+   4. `.dock-icon-badge`, `.module-art svg`, `.header-icon-control` and the
+      `.appt-*` / `.module-tool` / `.billing-tab` / `.settings-tab` families —
+      per-feature pigmented button skins with their own shadow/stroke-width,
+      designed to be read together as a "chip" or "tool" rather than a plain
+      button. These intentionally set `stroke-width` (e.g. 2.45–2.7) higher
+      than the lucide-react default of 2 so glyphs stay legible against a
+      tinted, bordered chip — treat that as a deliberate exception, not a
+      standardization gap.
+   5. Contrast-floor rules for `.text-slate-400/500/600` — darkens Tailwind's
+      lightest slate grays in light mode only, since they fail contrast on
+      this app's tinted (non-pure-white) surfaces.
+
+   Font: the whole app uses one stack — 'Vazirmatn', 'Vazir', 'IRANSans',
+   'IRANYekan', 'Segoe UI', Tahoma, system-ui, sans-serif — set once below
+   and mirrored in tailwind.config's `fontFamily.sans`. Do not set
+   `font-family` locally in components; use Tailwind's default `font-sans`
+   (or nothing) so screens stay on the shared stack. Printable documents
+   (invoices, prescriptions, lab passports, POS receipts) are a deliberate
+   exception: they render in a separate `window.open()` document outside
+   Vite/React and intentionally use system fonts (Tahoma/Arial/monospace)
+   for maximum cross-printer/cross-OS compatibility — they are not part of
+   the standardized in-app font.
+
+   Icon sizing: lucide-react `size` varies by context (12–20px inline/badge
+   icons, 24–32px header/module icons, 40–80px empty-state/hero icons) —
+   this is an intentional scale, not drift. Default `strokeWidth` is 2
+   everywhere unless a component listed in point 4 above overrides it for a
+   tinted chip background, or a nav/header icon bumps to ~2.4–2.6 for extra
+   legibility at small sizes against the app chrome.
+   ============================================================================ */
+
 /* All UI controls and their strips have a distinct contact shadow and lit edge.
    Form fields remain legible; chart canvases/SVG artwork are left untouched. */
 #root :is(button, [role="button"], a, input, select, textarea, [role="tab"]):not(:disabled):not(.tab-bar) {

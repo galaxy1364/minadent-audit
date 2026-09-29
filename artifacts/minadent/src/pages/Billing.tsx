@@ -2528,24 +2528,14 @@ export default function Billing() {
   }
 
   const tabs = [
-    { key: 'payments', label: 'پرداخت‌ها', icon: <CreditCard size={18} /> },
-    { key: 'register', label: 'صندوق', icon: <Wallet size={18} /> },
-    { key: 'cheques', label: 'چک‌ها', icon: <Banknote size={18} /> },
-    { key: 'plans', label: 'طرح‌های قسطی', icon: <Calendar size={18} /> },
-    { key: 'expenses', label: 'هزینه‌ها', icon: <Receipt size={18} /> },
-    { key: 'balances', label: 'مانده حساب', icon: <Wallet size={18} /> },
-    { key: 'shares', label: 'سهم پزشکان', icon: <DollarSign size={18} /> },
+    { key: 'payments', label: 'پرداخت‌ها', icon: <CreditCard size={18} />, color: 'teal' },
+    { key: 'register', label: 'صندوق', icon: <Wallet size={18} />, color: 'blue' },
+    { key: 'cheques', label: 'چک‌ها', icon: <Banknote size={18} />, color: 'purple' },
+    { key: 'plans', label: 'طرح‌های قسطی', icon: <Calendar size={18} />, color: 'amber' },
+    { key: 'expenses', label: 'هزینه‌ها', icon: <Receipt size={18} />, color: 'rose' },
+    { key: 'balances', label: 'مانده حساب', icon: <Wallet size={18} />, color: 'indigo' },
+    { key: 'shares', label: 'سهم پزشکان', icon: <DollarSign size={18} />, color: 'emerald' },
   ]
-
-  const billingTabColors: Record<string, string> = {
-    payments: '#0d9488',
-    register: '#2563eb',
-    cheques: '#c026d3',
-    plans: '#d97706',
-    expenses: '#e11d48',
-    balances: '#0891b2',
-    shares: '#7c3aed',
-  }
 
   return (
     <div className="space-y-4" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
@@ -2587,21 +2577,7 @@ export default function Billing() {
         )}
       </Modal>
 
-      <div className="grid grid-cols-4 gap-2">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => { h.select(); setActiveTab(t.key) }}
-            aria-pressed={activeTab === t.key}
-            className={`billing-tab flex flex-col items-center justify-center gap-1 min-h-[56px] rounded-xl px-1 py-1.5 text-3xs font-extrabold leading-tight text-center press-scale transition-all ${activeTab === t.key ? 'billing-tab-active' : ''}`}
-            style={{ '--tab-color': billingTabColors[t.key] || '#0d9488' } as React.CSSProperties}
-          >
-            {t.icon}
-            <span className="truncate max-w-full">{t.label}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={tabs} active={activeTab} onChange={(key) => { h.select(); setActiveTab(key) }} />
 
       {activeTab === 'payments' && renderPaymentsTab()}
       {activeTab === 'register' && renderCashRegisterTab()}

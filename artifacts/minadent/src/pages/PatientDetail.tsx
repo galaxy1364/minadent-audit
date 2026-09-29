@@ -3997,7 +3997,11 @@ export default function PatientDetail() {
               return (
                 <Card
                   key={img.id}
-                  className={`p-3 cursor-pointer transition-all-smooth press-scale group relative ${
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`مشاهده تصویر رادیولوژی ${img.description || ''}`.trim()}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedRadImage(img) } }}
+                  className={`p-3 cursor-pointer transition-all-smooth press-scale group relative focus:outline-none focus:ring-2 focus:ring-primary-400 ${
                     isSelected ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/10' : 'hover:border-primary-400 dark:hover:border-primary-600'
                   }`}
                   onClick={() => setSelectedRadImage(img)}
@@ -4013,6 +4017,8 @@ export default function PatientDetail() {
                     >
                       <button
                         type="button"
+                        aria-label={isSelected ? 'لغو انتخاب تصویر' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
+                        aria-pressed={isSelected}
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-primary-600 text-white shadow-sm'

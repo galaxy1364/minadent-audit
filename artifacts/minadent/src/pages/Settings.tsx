@@ -2176,6 +2176,7 @@ function UpdatesTab() {
               onClick={toggleAutoCheck}
               role="switch"
               aria-checked={autoCheck}
+              aria-label="بررسی خودکار نسخه‌ها"
               className={`relative w-11 h-6 rounded-full transition-colors shrink-0 mr-2 ${autoCheck ? 'bg-primary-600' : 'bg-slate-300 dark:bg-slate-600'}`}
             >
               <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${autoCheck ? 'right-0.5' : 'right-5'}`} />
@@ -2191,6 +2192,7 @@ function UpdatesTab() {
               onClick={toggleAutoApply}
               role="switch"
               aria-checked={autoApply}
+              aria-label="به‌روزرسانی خودکار"
               className={`relative w-11 h-6 rounded-full transition-colors shrink-0 mr-2 ${autoApply ? 'bg-primary-600' : 'bg-slate-300 dark:bg-slate-600'}`}
             >
               <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${autoApply ? 'right-0.5' : 'right-5'}`} />
@@ -2244,4 +2246,3 @@ function UpdatesTab() {
     </div>
   )
 }
-

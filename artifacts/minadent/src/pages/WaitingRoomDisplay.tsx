@@ -238,6 +238,8 @@ export default function WaitingRoomDisplay() {
 
             <button
               onClick={togglePrivacyMode}
+              aria-label={privacyMode ? 'غیرفعال‌سازی حالت حریم خصوصی' : 'فعال‌سازی حالت حریم خصوصی'}
+              aria-pressed={privacyMode}
               className={`p-2.5 rounded-xl border transition-all ${
                 privacyMode
                   ? 'bg-teal-500/20 border-teal-500/40 text-teal-300'
@@ -266,6 +268,7 @@ export default function WaitingRoomDisplay() {
 
             <button
               onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'خروج از حالت تمام‌صفحه' : 'ورود به حالت تمام‌صفحه'}
               className="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white transition-all"
               title="حالت تمام‌صفحه"
             >

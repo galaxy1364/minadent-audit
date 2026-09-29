@@ -488,6 +488,7 @@ function ActivityRow({ item, index, onClick }: { item: ActivityItem; index: numb
       role="button"
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter') { h.tap(); onClick() } }}
+      aria-label={item.title || item.description || 'رویداد فعالیت'}
       style={{ animationDelay: `${index * 40}ms` }}
       className={`stagger-item relative overflow-hidden flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-all duration-300 hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} focus:outline-none focus:ring-4 group`}
     >
@@ -1333,7 +1334,12 @@ export default function Dashboard() {
       <Card className="p-3.5 sm:p-4 tile-in card-tactile-3d relative overflow-hidden bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-xs border border-slate-200/60 dark:border-slate-700/60">
         <div
           onClick={() => { h.tap(); setTodayApptsExpanded(!todayApptsExpanded) }}
-          className="flex items-center justify-between cursor-pointer select-none"
+          role="button"
+          tabIndex={0}
+          aria-expanded={todayApptsExpanded}
+          aria-label="نوبت‌های امروز"
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setTodayApptsExpanded(!todayApptsExpanded) } }}
+          className="flex items-center justify-between cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-xl"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="shrink-0 text-primary-600 dark:text-primary-400 drop-shadow-md transform hover:scale-105 transition-transform">
@@ -1681,7 +1687,12 @@ export default function Dashboard() {
             <Card className="p-3.5 sm:p-4 tile-in relative overflow-hidden bg-white/95 dark:bg-slate-800/95 shadow-xs border border-slate-200/60 dark:border-slate-700/60">
               <div
                 onClick={() => { h.tap(); setRemindersExpanded(!remindersExpanded) }}
-                className="flex items-center justify-between cursor-pointer select-none"
+                role="button"
+                tabIndex={0}
+                aria-expanded={remindersExpanded}
+                aria-label="یادآوری‌ها"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setRemindersExpanded(!remindersExpanded) } }}
+                className="flex items-center justify-between cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-xl"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-xs shrink-0">
@@ -2067,11 +2078,15 @@ export default function Dashboard() {
               {recentPatientsForDrill.map((p) => (
                 <div
                   key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`مشاهده پرونده ${p.first_name} ${p.last_name}`}
                   onClick={() => {
                     h.tap()
                     setDrillDown(null)
                     navigate(`/patients/${p.id}`)
                   }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setDrillDown(null); navigate(`/patients/${p.id}`) } }}
                   className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100/90 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3 card-tactile-3d min-h-[52px]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -2105,11 +2120,15 @@ export default function Dashboard() {
               {upcomingApptsForDrill.map((a) => (
                 <div
                   key={a.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`مشاهده نوبت ${patientName(a)}`}
                   onClick={() => {
                     h.tap()
                     setDrillDown(null)
                     navigate('/appointments')
                   }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setDrillDown(null); navigate('/appointments') } }}
                   className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100/90 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3 card-tactile-3d min-h-[52px]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -2152,11 +2171,15 @@ export default function Dashboard() {
                 return (
                   <div
                     key={p.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`مشاهده پرداخت ${pt ? `${pt.first_name} ${pt.last_name}` : 'بیمار درمانگاه'}`}
                     onClick={() => {
                       h.tap()
                       setDrillDown(null)
                       navigate('/billing')
                     }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setDrillDown(null); navigate('/billing') } }}
                     className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100/90 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3 card-tactile-3d min-h-[52px]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -2195,11 +2218,15 @@ export default function Dashboard() {
                 return (
                   <div
                     key={o.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`مشاهده سفارش آزمایشگاه ${pt ? `${pt.first_name} ${pt.last_name}` : ''}`.trim()}
                     onClick={() => {
                       h.tap()
                       setDrillDown(null)
                       navigate('/laboratory')
                     }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setDrillDown(null); navigate('/laboratory') } }}
                     className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100/90 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3 card-tactile-3d min-h-[52px]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -2245,7 +2272,11 @@ export default function Dashboard() {
               {smartReminders.cheque_due.map((r, idx) => (
                 <div
                   key={r.id || idx}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`اقدام مالی ${r.patient.first_name} ${r.patient.last_name}`}
                   onClick={() => { setDrillDown(null); navigate(r.actionPath || '/billing') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrillDown(null); navigate(r.actionPath || '/billing') } }}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -2282,7 +2313,11 @@ export default function Dashboard() {
               {smartReminders.implant_stage_due.map((r, idx) => (
                 <div
                   key={r.id || idx}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`پرونده ${r.patient.first_name} ${r.patient.last_name}`}
                   onClick={() => { setDrillDown(null); navigate(r.actionPath || '/implants') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrillDown(null); navigate(r.actionPath || '/implants') } }}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -2319,7 +2354,11 @@ export default function Dashboard() {
               {smartReminders.debtor.map((r, idx) => (
                 <div
                   key={idx}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`مشاهده پرونده ${r.patient.first_name} ${r.patient.last_name}`}
                   onClick={() => { setDrillDown(null); navigate(`/patients/${r.patient.id}`) }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrillDown(null); navigate(`/patients/${r.patient.id}`) } }}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -2357,7 +2396,11 @@ export default function Dashboard() {
                 return (
                   <div
                     key={o.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`سفارش لابراتوار آماده تحویل ${patient ? `${patient.first_name} ${patient.last_name}` : ''}`.trim()}
                     onClick={() => { setDrillDown(null); navigate('/laboratory') }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrillDown(null); navigate('/laboratory') } }}
                     className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -2401,7 +2444,11 @@ export default function Dashboard() {
                 return (
                   <div
                     key={o.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`سفارش لابراتوار تأخیریافته ${patient ? `${patient.first_name} ${patient.last_name}` : ''}`.trim()}
                     onClick={() => { setDrillDown(null); navigate('/laboratory') }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrillDown(null); navigate('/laboratory') } }}
                     className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -2443,7 +2490,11 @@ export default function Dashboard() {
               {smartReminders.installment_due.map((r, idx) => (
                 <div
                   key={r.id || idx}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`تسویه قسط ${r.patient.first_name} ${r.patient.last_name}`}
                   onClick={() => { setDrillDown(null); navigate(r.actionPath || '/billing') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrillDown(null); navigate(r.actionPath || '/billing') } }}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">

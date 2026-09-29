@@ -127,6 +127,7 @@ export default function PublicBooking() {
             <button
               onClick={handleCopyTrackingCode}
               type="button"
+              aria-label={copied ? 'کد رهگیری کپی شد' : 'کپی کد رهگیری نوبت'}
               className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors shadow-xs"
             >
               {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}

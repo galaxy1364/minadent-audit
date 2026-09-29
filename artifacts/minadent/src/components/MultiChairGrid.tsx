@@ -249,12 +249,23 @@ export function MultiChairGrid({
                               return (
                                 <div
                                   key={appt.id}
+                                  role="button"
+                                  tabIndex={0}
+                                  aria-label={`نوبت ${patient?.first_name || ''} ${patient?.last_name || ''}`.trim()}
                                   onClick={() => {
                                     h.tap()
                                     chimes.playPop()
                                     onSelectAppointment(appt)
                                   }}
-                                  className="p-2 rounded-xl border border-primary-200 dark:border-primary-800 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md cursor-pointer transition-all-smooth press-scale"
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault()
+                                      h.tap()
+                                      chimes.playPop()
+                                      onSelectAppointment(appt)
+                                    }
+                                  }}
+                                  className="p-2 rounded-xl border border-primary-200 dark:border-primary-800 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md cursor-pointer transition-all-smooth press-scale focus:outline-none focus:ring-2 focus:ring-primary-400"
                                   style={{
                                     borderRightWidth: '4px',
                                     borderRightColor: docCol || colorTokens.primary[600],

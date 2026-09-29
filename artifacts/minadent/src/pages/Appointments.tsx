@@ -1001,7 +1001,16 @@ export default function Appointments() {
                 const tm = getType(appt.type)
                 const sm = getStatus(appt.status)
                 return (
-                  <div key={appt.id} className="appt-card p-3.5" style={{ borderRight: `3px solid ${doctorColor(doctors.find((d) => d.id === appt.doctor_id)?.color, 0)}` }} onClick={() => openWizard(appt)}>
+                  <div
+                    key={appt.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`نوبت ${patientName(appt)} ساعت ${toPersianDigits(appt.start_time)}`}
+                    className="appt-card p-3.5 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    style={{ borderRight: `3px solid ${doctorColor(doctors.find((d) => d.id === appt.doctor_id)?.color, 0)}` }}
+                    onClick={() => openWizard(appt)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWizard(appt) } }}
+                  >
                     <div className="flex items-center gap-3">
                       <div className="time-badge !min-w-[50px] !text-sm">
                         {toPersianDigits(appt.start_time)}
@@ -1098,9 +1107,13 @@ export default function Appointments() {
             return (
               <div
                 key={appt.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`نوبت ${patientName(appt)}`}
                 className={`stagger-item relative overflow-hidden p-3.5 rounded-2xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} focus:outline-none focus:ring-4 transition-all duration-300 group`}
                 style={{ animationDelay: `${Math.min(idx, 15) * 30}ms` }}
                 onClick={() => openWizard(appt)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWizard(appt) } }}
               >
                 <div className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow opacity-50 group-hover:opacity-80 transition-opacity duration-700`} />
                 <div className="flex items-start gap-3 relative z-10">

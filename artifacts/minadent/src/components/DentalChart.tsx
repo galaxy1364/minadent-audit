@@ -822,9 +822,19 @@ export default function DentalChart({
                 stroke="#94a3b8"
                 strokeWidth="0.6"
                 className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`سطح ${letter} دندان ${num} — ${conditionMeta[cond].label}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   handleSurfaceToggle(String(num), sec.surface)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleSurfaceToggle(String(num), sec.surface)
+                  }
                 }}
               >
                 <title>{`${letter} — ${conditionMeta[cond].label}`}</title>
@@ -870,9 +880,13 @@ export default function DentalChart({
         return (
           <div
             key={num}
-            aria-label={`دندان ${toothLabel(num)}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`دندان ${toothLabel(num)}${data.condition && data.condition !== 'healthy' ? ` — ${conditionMeta[data.condition]?.label ?? ''}` : ''}`}
+            aria-pressed={selectedTooth?.number === num}
             onClick={() => handleToothClick(data, num)}
-            className={`flex flex-col items-center relative rounded-xl p-1 cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale ${
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToothClick(data, num) } }}
+            className={`flex flex-col items-center relative rounded-xl p-1 cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
               selectedTooth?.number === num ? 'bg-primary-50 ring-2 ring-primary-400 dark:bg-primary-950/40' : ''
             } ${data.isPlannedOnly ? 'opacity-60' : ''}`}
           >
@@ -1020,6 +1034,8 @@ export default function DentalChart({
           <button
             type="button"
             onClick={toggleVoiceDictation}
+            aria-label={isListening ? 'توقف ثبت گفتاری' : 'ثبت وضعیت دندان‌ها با گفتار'}
+            aria-pressed={isListening}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all press-scale border ${
               isListening
                 ? 'bg-rose-500 text-white border-rose-400 shadow-md animate-pulse'

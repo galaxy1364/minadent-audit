@@ -465,6 +465,7 @@ export function DentalRadiologyViewer({
           <button
             type="button"
             onClick={handleReset}
+            aria-label="بازنشانی به حالت پیش‌فرض"
             className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-all press-scale"
             title="بازنشانی به حالت پیش‌فرض"
           >

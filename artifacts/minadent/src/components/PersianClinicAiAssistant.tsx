@@ -579,6 +579,7 @@ export function PersianClinicAiAssistant() {
                   chimes.playPop()
                   setIsOpen(false)
                 }}
+                aria-label="بستن دستیار هوش مصنوعی"
                 className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale"
               >
                 <X size={18} />
@@ -607,6 +608,8 @@ export function PersianClinicAiAssistant() {
                     <button
                       type="button"
                       onClick={toggleListening}
+                      aria-label={isListening ? 'توقف ضبط صدا' : 'فعال‌سازی ضبط صدا'}
+                      aria-pressed={isListening}
                       className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                         isListening
                           ? 'bg-red-500 text-white animate-pulse shadow-lg'
@@ -622,6 +625,7 @@ export function PersianClinicAiAssistant() {
                       type="button"
                       onClick={() => handleParse(inputText)}
                       disabled={!inputText.trim()}
+                      aria-label="ارسال پیام"
                       className="w-9 h-9 rounded-xl bg-primary-600 hover:bg-primary-700 text-white flex items-center justify-center transition disabled:opacity-40"
                     >
                       <Send size={14} />

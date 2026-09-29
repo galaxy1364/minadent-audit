@@ -55,8 +55,8 @@ export function Spinner({ size = 24 }: { size?: number }) {
   return <Loader2 size={size} className="animate-spin text-primary-500 mx-auto" />
 }
 
-export function Card({ children, className = '', style, onClick }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; onClick?: () => void }) {
-  return <div style={style} onClick={onClick} className={`module-surface gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 ${className}`}>{children}</div>
+export function Card({ children, className = '', style, onClick, role, tabIndex, onKeyDown, 'aria-label': ariaLabel }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; onClick?: () => void; role?: string; tabIndex?: number; onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>; 'aria-label'?: string }) {
+  return <div style={style} onClick={onClick} role={role} tabIndex={tabIndex} onKeyDown={onKeyDown} aria-label={ariaLabel} className={`module-surface gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 ${className}`}>{children}</div>
 }
 
 export function StatCard({ icon, title, value, color = 'primary', subtitle }: { icon: React.ReactNode; title: string; value: string | number; color?: string; subtitle?: string }) {

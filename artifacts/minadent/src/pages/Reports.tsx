@@ -894,7 +894,14 @@ export default function Reports() {
                 return (
                 <Card key={r.patientId} className={`p-3.5 relative overflow-hidden transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
                   <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`} />
-                  <div className="relative z-10 flex items-center justify-between gap-2 cursor-pointer" onClick={() => navigate(`/patients/${r.patientId}`)}>
+                  <div
+                    className="relative z-10 flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`مشاهده پرونده ${r.name}`}
+                    onClick={() => navigate(`/patients/${r.patientId}`)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${r.patientId}`) } }}
+                  >
                   <div>
                     <p className="text-sm font-bold text-slate-800">{r.name}</p>
                     <p className="text-2xs text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>

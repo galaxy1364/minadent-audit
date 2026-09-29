@@ -1387,7 +1387,9 @@ export default function Treatments() {
                     className="w-full flex items-center gap-3 p-3.5 text-right hover:bg-slate-50/50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer"
                     role="button"
                     tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { h.tap(); togglePatient(g.patientId) } }}
                     aria-expanded={open}
+                    aria-label={`پرونده ${name}`}
                   >
                     <button
                       type="button"

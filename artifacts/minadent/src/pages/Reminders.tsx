@@ -478,7 +478,14 @@ export default function Reminders() {
                   >
                     {meta.icon}
                   </div>
-                  <div className={`flex-1 min-w-0 ${it.manualSource ? 'cursor-pointer' : ''}`} onClick={it.manualSource ? () => openEditModal(it.manualSource!) : undefined}>
+                  <div
+                    className={`flex-1 min-w-0 ${it.manualSource ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg' : ''}`}
+                    role={it.manualSource ? 'button' : undefined}
+                    tabIndex={it.manualSource ? 0 : undefined}
+                    aria-label={it.manualSource ? `ویرایش یادآوری ${it.title} — ${it.patientName}` : undefined}
+                    onClick={it.manualSource ? () => openEditModal(it.manualSource!) : undefined}
+                    onKeyDown={it.manualSource ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEditModal(it.manualSource!) } } : undefined}
+                  >
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{it.title} — {it.patientName}</p>
                     <p className="text-2xs text-slate-400">
                       {toJalaliStringPretty(it.dueDate)}

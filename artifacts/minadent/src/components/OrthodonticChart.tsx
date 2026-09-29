@@ -397,6 +397,7 @@ export function OrthodonticChart({
             <button
               type="button"
               onClick={toggleVoiceDictation}
+              aria-pressed={isListening}
               className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
                 isListening
                   ? 'bg-rose-600 text-white animate-pulse shadow-rose-500/30'

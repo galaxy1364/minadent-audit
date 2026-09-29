@@ -275,6 +275,7 @@ export function DocumentScannerModal({
                 <button
                   type="button"
                   onClick={handleClearImage}
+                  aria-label="حذف تصویر و عکس مجدد"
                   className="absolute top-2 left-2 p-1.5 rounded-full bg-rose-600 text-white shadow-lg hover:bg-rose-700 transition-colors"
                   title="حذف و عکس مجدد"
                 >

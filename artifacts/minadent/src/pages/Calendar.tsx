@@ -312,7 +312,14 @@ export default function CalendarPage() {
               const meta = eventTypeMeta[e.type]
               return (
                 <Card key={e.id} className="p-3 cursor-pointer hover:shadow-md transition-all-smooth">
-                  <div className="flex items-center gap-3" onClick={() => navigate(eventTarget(e))}>
+                  <div
+                    className="flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-xl"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={e.title || meta.label}
+                    onClick={() => navigate(eventTarget(e))}
+                    onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); navigate(eventTarget(e)) } }}
+                  >
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${e.doctorColorHex ? '' : meta.color}`}
                       style={e.doctorColorHex ? { background: `${e.doctorColorHex}22`, color: e.doctorColorHex } : undefined}

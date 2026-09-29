@@ -386,7 +386,14 @@ export default function Archive() {
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 font-bold text-sm shrink-0">
                   {p.first_name[0]}
                 </div>
-                <div className="flex-1 min-w-0 cursor-pointer" onClick={() => navigate(`/patients/${p.id}`)}>
+                <div
+                  className="flex-1 min-w-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`مشاهده پرونده ${p.first_name} ${p.last_name}`}
+                  onClick={() => navigate(`/patients/${p.id}`)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${p.id}`) } }}
+                >
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={`${p.first_name} ${p.last_name}`} query={search} />
                   </p>
@@ -462,7 +469,14 @@ export default function Archive() {
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
                   <Syringe size={18} />
                 </div>
-                <div className="flex-1 min-w-0 cursor-pointer" onClick={() => navigate(`/patients/${c.patient_id}`)}>
+                <div
+                  className="flex-1 min-w-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`مشاهده پرونده ${c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'}`}
+                  onClick={() => navigate(`/patients/${c.patient_id}`)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${c.patient_id}`) } }}
+                >
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                     <HighlightText text={c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'} query={search} />
                   </p>

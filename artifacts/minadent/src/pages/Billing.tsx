@@ -1776,7 +1776,14 @@ export default function Billing() {
             return (
             <Card key={b.patientId} className={`p-4 cursor-pointer relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
               <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
-              <div className="relative z-10 flex items-center justify-between gap-3" onClick={() => { h.tap(); navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: true } }) }}>
+              <div
+                className="relative z-10 flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                role="button"
+                tabIndex={0}
+                aria-label={`ثبت پرداخت برای ${getPatientName(b.patientId) || ''}`.trim()}
+                onClick={() => { h.tap(); navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: true } }) }}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: true } }) } }}
+              >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-error-50 text-error-600 flex items-center justify-center">
                     <Wallet size={18} />

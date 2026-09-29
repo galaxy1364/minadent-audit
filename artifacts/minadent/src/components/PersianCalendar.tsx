@@ -72,7 +72,7 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
     <div className="bg-white rounded-2xl card-shadow p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <button onClick={prevMonth} className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
+        <button onClick={prevMonth} aria-label="ماه قبل" className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
           <ChevronRight size={20} className="text-slate-600" />
         </button>
         <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
             {persianMonths[viewMonth - 1]} {toPersianDigitsLocal(viewYear)}
           </h3>
         </div>
-        <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
+        <button onClick={nextMonth} aria-label="ماه بعد" className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
           <ChevronLeft size={20} className="text-slate-600" />
         </button>
       </div>

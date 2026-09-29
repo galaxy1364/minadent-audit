@@ -558,7 +558,11 @@ export default function Radiology() {
                 return (
                   <div
                     key={img.id}
-                    className={`rounded-xl border overflow-hidden transition-all-smooth cursor-pointer relative ${
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`مشاهده تصویر رادیولوژی ${img.description || meta?.label || ''}`.trim()}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedImage(img) } }}
+                    className={`rounded-xl border overflow-hidden transition-all-smooth cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary-400 ${
                       isSelected ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/10' : 'border-slate-100 hover:card-shadow'
                     }`}
                     onClick={() => setSelectedImage(img)}
@@ -573,6 +577,8 @@ export default function Radiology() {
                     >
                       <button
                         type="button"
+                        aria-label={isSelected ? 'لغو انتخاب تصویر' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
+                        aria-pressed={isSelected}
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-primary-600 text-white shadow-sm'

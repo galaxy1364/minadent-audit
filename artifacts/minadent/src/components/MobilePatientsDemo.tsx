@@ -328,9 +328,13 @@ export function MobilePatientsDemo({
             return (
               <div
                 key={patient.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`مشاهده پرونده ${patient.first_name} ${patient.last_name}`}
                 style={patientRecordStyle(patient.id)}
                 onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
-                className="patient-tile flex items-center justify-between p-3 rounded-2xl active:scale-[0.985] cursor-pointer"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); navigate(`/patients/${patient.id}`) } }}
+                className="patient-tile flex items-center justify-between p-3 rounded-2xl active:scale-[0.985] cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-xs">

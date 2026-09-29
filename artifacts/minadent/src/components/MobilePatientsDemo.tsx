@@ -367,6 +367,8 @@ export function MobilePatientsDemo({
                     <a
                       href={`tel:${patient.phone}`}
                       onClick={() => { h.tap(); chimes.playPop() }}
+                      title="تماس با بیمار"
+                      aria-label="تماس با بیمار"
                       className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
                     >
                       <PhoneCall size={14} />

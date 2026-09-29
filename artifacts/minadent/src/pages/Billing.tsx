@@ -1420,6 +1420,7 @@ export default function Billing() {
                     <select
                       value={c.status}
                       onChange={(e) => quickChequeStatusChange(c, e.target.value)}
+                      aria-label="تغییر سریع وضعیت چک"
                       className="text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary-400"
                     >
                       {chequeStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}

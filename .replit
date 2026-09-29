@@ -27,3 +27,4 @@ VITE_SUPABASE_URL = "https://gkxkihdibkmpryopbkkz.supabase.co"
 
 [nix]
 channel = "stable-25_05"
+packages = ["glib", "nspr", "nss", "at-spi2-atk", "cups", "libdrm", "mesa", "expat", "alsa-lib", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXfixes", "xorg.libXrandr", "libxkbcommon", "xorg.libX11", "xorg.libXext", "pango", "cairo", "dbus", "libgbm"]

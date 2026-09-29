@@ -1343,12 +1343,12 @@ export default function Treatments() {
             </div>
           )}
           {activeTab === 'encounters' ? (
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} aria-label="فیلتر وضعیت درمان" className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100">
               <option value="">همه وضعیت‌ها</option>
               {encounterStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           ) : (
-            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100">
+            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} aria-label="فیلتر دسته درمان" className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100">
               <option value="">همه دسته‌ها</option>
               {categoryOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
@@ -2163,6 +2163,7 @@ export default function Treatments() {
                   <select
                     value={treatForm.procedure_code}
                     onChange={(e) => handleProcedureSelect(e.target.value)}
+                    aria-label="انتخاب رویه درمانی"
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                   >
                     <option value="">انتخاب از لیست رویه‌ها...</option>

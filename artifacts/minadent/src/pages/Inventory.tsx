@@ -446,6 +446,7 @@ export default function Inventory() {
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
+            aria-label="فیلتر دسته‌بندی کالا"
             className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه دسته‌ها</option>

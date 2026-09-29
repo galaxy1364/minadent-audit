@@ -785,6 +785,7 @@ export default function Prescriptions() {
                           <select
                             value={pediaDrug}
                             onChange={(e) => setPediaDrug(e.target.value as any)}
+                            aria-label="داروی کودکان"
                             className="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
                           >
                             <option value="amoxicillin">آموکسی‌سیلین (شربت)</option>

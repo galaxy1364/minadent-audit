@@ -509,6 +509,7 @@ export function OrthodonticChart({
               <select
                 value={formData.doctor_id || ''}
                 onChange={(e) => updateField('doctor_id', e.target.value || null)}
+                aria-label="پزشک معالج / متخصص"
                 className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
               >
                 <option value="">(انتخاب پزشک ارتودنتیست)</option>
@@ -528,6 +529,7 @@ export function OrthodonticChart({
               <select
                 value={formData.treatment_stage}
                 onChange={(e) => updateField('treatment_stage', e.target.value as OrthoTreatmentStage)}
+                aria-label="مرحله بالینی درمان"
                 className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
               >
                 {Object.entries(TREATMENT_STAGE_LABELS).map(([key, label]) => (
@@ -1031,6 +1033,7 @@ export function OrthodonticChart({
             <select
               value={formData.tmj_status}
               onChange={(e) => updateField('tmj_status', e.target.value as TmjStatusType)}
+              aria-label="معاینه مفصل گیجگاهی فکی (TMJ)"
               className="w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 min-h-[44px]"
             >
               {Object.entries(TMJ_STATUS_LABELS).map(([key, label]) => (
@@ -1091,6 +1094,7 @@ export function OrthodonticChart({
             <select
               value={formData.appliance_type}
               onChange={(e) => updateField('appliance_type', e.target.value as OrthoApplianceType)}
+              aria-label="دستگاه درمانی انتخابی (Appliance)"
               className="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 min-h-[44px]"
             >
               {Object.entries(APPLIANCE_TYPE_LABELS).map(([key, label]) => (

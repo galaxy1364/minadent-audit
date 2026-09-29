@@ -830,6 +830,7 @@ export default function Implants() {
           <select
             value={filterStage}
             onChange={(e) => setFilterStage(e.target.value)}
+            aria-label="فیلتر مرحله ایمپلنت"
             className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه مراحل</option>
@@ -840,6 +841,7 @@ export default function Implants() {
           <select
             value={filterBrand}
             onChange={(e) => setFilterBrand(e.target.value)}
+            aria-label="فیلتر برند ایمپلنت"
             className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه برندها</option>
@@ -850,6 +852,7 @@ export default function Implants() {
           <select
             value={filterSuccess}
             onChange={(e) => setFilterSuccess(e.target.value)}
+            aria-label="فیلتر وضعیت نتیجه ایمپلنت"
             className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه وضعیت‌ها</option>

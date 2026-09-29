@@ -3,6 +3,11 @@
 # compiled output
 dist
 tmp
+
+# Playwright
+test-results
+playwright-report
+playwright/.cache
 out-tsc
 *.tsbuildinfo
 .expo

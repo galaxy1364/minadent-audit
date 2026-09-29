@@ -75,7 +75,7 @@ export function ModuleStatCard({ moduleKey, icon, label, value }: {
  * card row can use it instead of a fixed grid. Order persists per
  * module in localStorage under its own storageKey.
  */
-export function ReorderableStatGrid({ storageKey, items, className = 'flex items-stretch gap-3 overflow-x-auto dock-scroll -mx-1 px-1 pb-1' }: {
+export function ReorderableStatGrid({ storageKey, items, className = 'flex items-stretch gap-3 overflow-x-auto dock-scroll scroll-rail-affordance -mx-1 px-1 pb-1' }: {
   storageKey: string
   items: { key: string; node: ReactNode }[]
   className?: string

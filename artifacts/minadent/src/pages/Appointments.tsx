@@ -851,7 +851,7 @@ export default function Appointments() {
 
       {/* ── Filter tabs + search + view toggle ── */}
       <div className="card-tactile-3d flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200/60 dark:border-slate-700/60 shadow-xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll py-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll scroll-rail-affordance py-0.5">
           {filterTabs.map((t) => (
             <button
               key={t.key}
@@ -863,7 +863,7 @@ export default function Appointments() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
+        <div className="flex items-center gap-2 overflow-x-auto dock-scroll scroll-rail-affordance py-0.5 w-full sm:w-auto">
           {/* ── Print Button ── */}
           <button
             onClick={() => {

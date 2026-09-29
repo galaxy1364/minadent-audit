@@ -255,6 +255,21 @@ export default function Reminders() {
   const filteredItems = useMemo(() => items.filter((it) => filter === 'all' || it.category === filter), [items, filter])
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length
 
+  // Staff-visible early warning: if the server-side reminder schedulers are
+  // failing because the SMS provider isn't configured (missing API key/
+  // credentials), every attempt fails the same way and patients never get
+  // reminded — surface that loudly instead of letting it hide in the
+  // collapsed delivery log panel.
+  const providerConfigIssue = useMemo(() => {
+    // A missing API key/credentials fails deterministically — every attempt
+    // fails the same way until it's fixed. So a single recent occurrence is
+    // enough signal; don't require the whole recent window to have failed,
+    // since that would let one config-error entry hide behind unrelated
+    // successful sends elsewhere in the log.
+    const configError = deliveryLogs.find((l) => l.status === 'failed' && l.error && /not set|credentials/i.test(l.error))
+    return configError ? configError.error : null
+  }, [deliveryLogs])
+
   useEffect(() => {
     if (notifPermission !== 'granted') return
     const categoryLabel: Record<ReminderItem['category'], string> = {
@@ -423,6 +438,22 @@ export default function Reminders() {
         subtitle="همه‌ی سررسیدهای فعال، یک‌جا"
         action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={16} className="inline ml-1" /> یادآوری دستی</Button>}
       />
+
+      {providerConfigIssue && (
+        <Card className="p-4 border-2 border-error-300 bg-error-50 dark:bg-error-900/10">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-error-100 dark:bg-error-900/30 flex items-center justify-center shrink-0">
+              <AlertTriangle size={18} className="text-error-600" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-error-700 dark:text-error-400">پیامک‌های یادآوری به بیماران نمی‌رسد</p>
+              <p className="text-2xs text-error-600 dark:text-error-500 mt-0.5">
+                سرویس پیامک تنظیم نشده است ({providerConfigIssue}). همه‌ی یادآوری‌های خودکار سرور (نوبت، لابراتوار، ایمپلنت) در حال شکست خوردن هستند و به دست بیمار نمی‌رسند — تا زمانی که کلید سرویس پیامک (کاوه‌نگار یا مگفا) تنظیم شود.
+              </p>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {notifPermission !== 'unsupported' && notifPermission !== 'granted' && (
         <Card className="p-4 border-2 border-warning-200 bg-warning-50 dark:bg-warning-900/10">

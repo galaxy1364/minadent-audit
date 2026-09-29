@@ -143,11 +143,18 @@ Deno.serve(async (req: Request) => {
   // column — see migration 048): SMS can fail or have no phone on file
   // and still let this item's own row mark "already pushed", so a failed
   // SMS does not make the hourly cron re-push the same alert forever.
-  async function pushAlert(title: string, body: string) {
+  // Returns whether the push actually reached at least one device — the
+  // caller only marks a row "pushed" (push_sent_at / push_stage) when this
+  // is true, so a clinic with no subscribed staff, or a delivery error,
+  // keeps the row eligible for retry on the next hourly run instead of
+  // being falsely recorded as delivered.
+  async function pushAlert(title: string, body: string): Promise<boolean> {
     try {
-      await sendPushToClinic(supabase, CLINIC_ID, { title, body, tag: 'clinical-reminder' });
+      const result = await sendPushToClinic(supabase, CLINIC_ID, { title, body, tag: 'clinical-reminder' });
+      return result.sent > 0;
     } catch (e) {
       console.error('[send-clinical-reminders] push send failed (non-fatal):', e);
+      return false;
     }
   }
 
@@ -158,12 +165,17 @@ Deno.serve(async (req: Request) => {
     onSuccess: () => Promise<void>;
     onPushSent: () => Promise<void>;
     bucket: 'lab' | 'implant' | 'manual';
+    /** SMS for this item was already sent on a previous run — don't
+     * attempt or log SMS again; this pass is push-only. */
+    skipSms?: boolean;
+    /** Push for this item was already delivered on a previous run. */
     skipPush?: boolean;
   }) {
     if (!opts.skipPush) {
-      await pushAlert(opts.pushTitle, opts.message);
-      await opts.onPushSent();
+      const pushed = await pushAlert(opts.pushTitle, opts.message);
+      if (pushed) await opts.onPushSent();
     }
+    if (opts.skipSms) return;
     if (!opts.phone) {
       results[opts.bucket].failed++;
       await supabase.from('sms_logs').insert({
@@ -222,10 +234,11 @@ Deno.serve(async (req: Request) => {
         : `${name} عزیز،\nموعد تحویل ${order.work_type || 'کار لابراتوار'} شما گذشته است. لطفاً با کلینیک دندانپزشکی مینا تماس بگیرید.`;
 
       await logAndSend({
-        phone: order.reminder_sent_at ? null : patient?.phone,
+        phone: patient?.phone,
         message,
         pushTitle: arrivedNoAppt ? 'کار لابراتوار رسید' : 'تحویل لابراتوار عقب افتاده',
         bucket: 'lab',
+        skipSms: !!order.reminder_sent_at,
         skipPush: !!order.push_sent_at,
         onSuccess: async () => {
           await supabase.from('lab_orders').update({
@@ -268,10 +281,11 @@ Deno.serve(async (req: Request) => {
       const message = `${name} عزیز،\nیادآوری مرحله‌ی درمان ایمپلنت: ${due.label}\nتاریخ: ${due.date}\n\nکلینیک دندانپزشکی مینا`;
 
       await logAndSend({
-        phone: smsAlreadySent ? null : patient?.phone,
+        phone: patient?.phone,
         message,
         pushTitle: `مرحله ایمپلنت: ${due.label}`,
         bucket: 'implant',
+        skipSms: smsAlreadySent,
         skipPush: pushAlreadySent,
         onSuccess: async () => {
           await supabase.from('implant_cases').update({
@@ -304,10 +318,11 @@ Deno.serve(async (req: Request) => {
       const message = `${name} عزیز،\nیادآوری: ${mr.title}${mr.notes ? `\n${mr.notes}` : ''}\nسررسید: ${mr.due_date}\n\nکلینیک دندانپزشکی مینا`;
 
       await logAndSend({
-        phone: mr.reminder_sent_at ? null : patient?.phone,
+        phone: patient?.phone,
         message,
         pushTitle: `یادآوری: ${mr.title}`,
         bucket: 'manual',
+        skipSms: !!mr.reminder_sent_at,
         skipPush: !!mr.push_sent_at,
         onSuccess: async () => {
           await supabase.from('manual_reminders').update({

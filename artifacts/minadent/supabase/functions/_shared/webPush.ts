@@ -82,12 +82,35 @@ export async function sendPushToClinic(
   // active staff member with reminders access. Without this, a deactivated
   // account or one whose role lost reminders access would keep receiving
   // patient/clinical detail on a device it registered while still allowed.
-  const { data: subs, error } = await supabase
+  //
+  // push_subscriptions.user_id and public.users.id both reference
+  // auth.users(id) independently — there is no direct FK between them, so
+  // PostgREST cannot embed `users:user_id (...)` in one request (it would
+  // error, and a caller that swallows the error would silently send to
+  // nobody). Fetch subscriptions and staff rows separately and join in code.
+  const { data: subs, error: subsError } = await supabase
     .from('push_subscriptions')
-    .select('id, endpoint, p256dh, auth_key, users:user_id ( is_active, role )')
+    .select('id, endpoint, p256dh, auth_key, user_id')
     .eq('clinic_id', clinicId)
 
-  if (error || !subs || subs.length === 0) return { sent: 0, failed: 0, pruned: 0 }
+  if (subsError) {
+    console.error('[webPush] failed to load push_subscriptions:', subsError)
+    return { sent: 0, failed: 0, pruned: 0 }
+  }
+  if (!subs || subs.length === 0) return { sent: 0, failed: 0, pruned: 0 }
+
+  const userIds = Array.from(new Set((subs as any[]).map((s) => s.user_id).filter(Boolean)))
+  const { data: staffUsers, error: usersError } = await supabase
+    .from('users')
+    .select('id, is_active, role')
+    .in('id', userIds)
+
+  if (usersError) {
+    console.error('[webPush] failed to load staff users for push eligibility:', usersError)
+    return { sent: 0, failed: 0, pruned: 0 }
+  }
+
+  const userById = new Map(((staffUsers as any[]) ?? []).map((u) => [u.id, u]))
 
   const { data: perms } = await supabase
     .from('role_permissions')
@@ -99,7 +122,7 @@ export async function sendPushToClinic(
   )
 
   const eligible = (subs as any[]).filter((s) => {
-    const u = s.users
+    const u = userById.get(s.user_id)
     if (!u || u.is_active === false) return false
     // Owner is never restrictable (mirrors has_module_permission's own rule).
     return u.role === 'owner' || allowedRoles.has(u.role)

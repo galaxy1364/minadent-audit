@@ -45,6 +45,13 @@ node_modules
 /.sass-cache
 /connect.lock
 /coverage
+# The app lives one level down (artifacts/minadent) and runs its own coverage
+# report there. A leading slash anchors the rule to the repo root, so `/coverage`
+# above never matched `artifacts/minadent/coverage/` and a generated report was
+# about to be committed. No leading slash matches at any depth.
+coverage/
+playwright-report/
+test-results/
 /libpeerconnection.log
 npm-debug.log
 yarn-error.log

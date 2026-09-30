@@ -28,7 +28,20 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-dexie': ['dexie', 'dexie-react-hooks'],
+          // MOD-BUILD-001 | `dexie-react-hooks` removed from this chunk list.
+          //
+          // Every other entry here names a package the app actually imports;
+          // this one did not. `useLiveQuery` is not called anywhere in src/,
+          // e2e/ or the scripts — the app reads from Dexie directly. Listing a
+          // package in `manualChunks` is not free, though: Rollup treats each
+          // name as a module to resolve, so an entry for a package that is not
+          // installed fails the production build outright with
+          // "Could not resolve entry module".
+          //
+          // Type checking never caught this, because the name appears here as
+          // a string, not an import — so `tsc` was green while `pnpm build`
+          // could not produce a bundle.
+          'vendor-dexie': ['dexie'],
           'vendor-charts': ['recharts'],
           'vendor-icons': ['lucide-react'],
         },

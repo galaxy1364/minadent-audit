@@ -16,6 +16,15 @@ out-tsc
 # dependencies
 node_modules
 
+# Secrets — never commit. The Supabase anon key and project URL are safe to
+# ship in the client bundle, but service-role keys, Vercel tokens and the
+# KAVENEGAR_API_KEY must never enter the repository.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # IDEs and editors
 /.idea
 .project

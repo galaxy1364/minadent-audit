@@ -24,13 +24,18 @@ export default defineConfig({
   },
   projects: [
     // Uses Chromium with an iPhone viewport rather than the real WebKit
-    // engine — this sandbox only ships Chromium's system libraries, and
-    // the layout/a11y checks here don't depend on engine-specific quirks.
+    // engine — this sandbox only ships Chromium's system libraries, and the
+    // layout/a11y checks here don't depend on engine-specific quirks.
     { name: 'iphone', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium' } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
   ],
+  // The previous command was `PORT=${port} BASE_PATH=${basePath} pnpm run
+  // build && …`, which is a Unix shell assignment and does not exist on
+  // Windows, so `webServer` could never start there. It is now a Node script
+  // that sets the variables itself and therefore behaves identically on every
+  // platform.
   webServer: {
-    command: `PORT=${port} BASE_PATH=${basePath} pnpm run build && PORT=${port} BASE_PATH=${basePath} pnpm run serve`,
+    command: 'node scripts/e2e-server.mjs',
     url: `http://127.0.0.1:${port}${basePath}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -573,8 +573,13 @@ export default function DentalChart({
   const stopListening = () => {
     if (recognitionRef.current) {
       try {
-        recognitionRef.current.stop()
-      } catch {}
+          recognitionRef.current.stop()
+        } catch (e) {
+          // If `stop()` throws, the browser may keep the microphone open with
+          // no visible sign of it — the user has no way to know they are still
+          // being recorded. Worth a trace rather than a shrug.
+          console.warn('[dental-chart] failed to stop speech recognition:', e)
+        }
       recognitionRef.current = null
     }
     setIsListening(false)

@@ -157,7 +157,10 @@ export function PersianClinicAiAssistant() {
           const next = { x: newX, y: newY }
           try {
             localStorage.setItem('minadent_ai_trigger_pos', JSON.stringify(next))
-          } catch {}
+          } catch {
+            // Only the handle's resting position is lost, and only where
+            // storage is unavailable (private browsing). Next drag rewrites it.
+          }
           return next
         }
         return prev
@@ -172,7 +175,10 @@ export function PersianClinicAiAssistant() {
     const el = e.currentTarget as HTMLElement
     try {
       el.setPointerCapture(e.pointerId)
-    } catch {}
+    } catch {
+      // Routine by design: the spec throws `NotFoundError` when the pointer is
+      // already released, which is the normal way this handler runs. Not a fault.
+    }
 
     dragRef.current = {
       startX: e.clientX,
@@ -206,9 +212,11 @@ export function PersianClinicAiAssistant() {
   const handlePointerUp = (e: React.PointerEvent) => {
     if (!dragRef.current) return
     const el = e.currentTarget as HTMLElement
-    try {
-      el.releasePointerCapture(e.pointerId)
-    } catch {}
+try {
+        el.releasePointerCapture(e.pointerId)
+      } catch {
+        // Same as the capture above: already-released pointers throw by spec.
+      }
 
     if (dragRef.current.hasMoved) {
       setIsDragging(false)
@@ -216,7 +224,10 @@ export function PersianClinicAiAssistant() {
       chimes.playPop()
       try {
         localStorage.setItem('minadent_ai_trigger_pos', JSON.stringify(pos))
-      } catch {}
+      } catch {
+        // Handle position is a convenience, not clinical data. Losing it just
+        // means the handle returns to its default spot next session.
+      }
     } else {
       // Just a tap/click - open the assistant
       h.select()

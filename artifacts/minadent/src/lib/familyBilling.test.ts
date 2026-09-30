@@ -51,7 +51,7 @@ describe('familyBilling — Household Master Account', () => {
       id: 't-1',
       clinic_id: 'clinic-1',
       patient_id: 'f1',
-      cost: 1000000,
+      total_price: 1000000,
       insurance_share: 200000,
       patient_share: 800000,
       status: 'completed',
@@ -62,7 +62,7 @@ describe('familyBilling — Household Master Account', () => {
       id: 't-2',
       clinic_id: 'clinic-1',
       patient_id: 's1',
-      cost: 5000000,
+      total_price: 5000000,
       insurance_share: 0,
       patient_share: 5000000,
       status: 'completed',
@@ -107,8 +107,16 @@ describe('familyBilling — Household Master Account', () => {
     expect(res?.members.length).toBe(3) // father, mother, son
 
     // Total cost: 1,000,000 + 5,000,000 = 6,000,000
+    // MOD-MONEY-005 | این فیکسچر `cost` داشت، که اصلاً فیلدی در `Treatment`
+    // نیست؛ `as any` آن را پنهان کرده بود و بررسی «مجموع خدمات» را بی‌اثر کرده
+    // بود — دقیقاً همان اشتباهی که در خودِ کد وجود داشت. نام فیلدِ درست
+    // (`total_price`) اینجا گذاشته شد تا تست همان چیزی را بسنجد که در
+    // production وجود دارد.
     expect(res?.totalCost).toBe(6000000)
     // Total insurance: 200,000
+    // این عدد دیگر از `insurance_share` خوانده نمی‌شود، بلکه از
+    // `gross − patient share` مشتق می‌شود، پس صورت‌حساب خودش را
+    // بررسی‌پذیر می‌کند: 6,000,000 − 200,000 = 5,800,000 سهم بیمار.
     expect(res?.totalInsurance).toBe(200000)
     // Total patient share: 800,000 + 5,000,000 = 5,800,000
     expect(res?.totalPatientShare).toBe(5800000)

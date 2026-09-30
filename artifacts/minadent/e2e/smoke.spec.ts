@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { stubNetwork } from './support/harness'
+  import { stubNetwork, waitForAppReady } from './support/harness'
 
 /**
  * MOD-TEST-002 | تست دود — بدون نیاز به رمز
@@ -49,7 +49,7 @@ test('هیچ چیزی از عرض گوشی بیرون نمی‌زند', async ({
   test.skip(testInfo.project.name !== 'iphone', 'فقط روی عرض گوشی معنی دارد')
 
   await page.goto('/')
-  await page.waitForLoadState('networkidle')
+  await waitForAppReady(page)
 
   // دو سنجه، چون دو باگ متفاوت‌اند:
   //  ۱. اسکرول افقی خودِ سند — چیزی که کاربر با انگشتش حس می‌کند.

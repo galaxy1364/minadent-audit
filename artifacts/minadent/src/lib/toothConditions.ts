@@ -103,7 +103,12 @@ export function deriveToothConditions(
         const parsed = JSON.parse(record.surfaces)
         if (Array.isArray(parsed)) savedSurfaces = parsed
       }
-    } catch {}
+    } catch (e) {
+      // The stored surface list is clinical: which side of which tooth is
+      // affected. If it cannot be read back, that is data loss the clinician
+      // cannot see, so it must not pass unnoticed.
+      console.warn('[tooth-conditions] stored surfaces unreadable; treating as none:', e)
+    }
 
     let condition: ToothCondition = 'healthy'
     if (record?.condition && record.condition !== 'healthy') {

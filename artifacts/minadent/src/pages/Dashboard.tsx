@@ -533,21 +533,47 @@ function exportCSV(filename: string, headers: string[], rows: (string | number)[
 // Main Component
 // ============================================================================
 
+/**
+ * MOD-HOOK-001 | Rules of Hooks violation that crashed the dashboard on a role
+ * change.
+ *
+ * This component used to `return <DoctorDashboard/>` at line 548, roughly 60
+ * `useState`/`useEffect` calls before that point. Both branches were the SAME
+ * component, so the number of hooks a render called depended on `role`:
+ *
+ *   render 1 — role 'owner'  → 62 hooks
+ *   render 2 — role 'doctor' → 2 hooks
+ *
+ * React requires that count to be identical on every render. The moment the
+ * profile's role changed — which is exactly what happens when an admin assigns
+ * a role, when `auth.ts` refreshes the session, or when a doctor account is
+ * linked to a `doctors` row for the first time — React threw "Rendered fewer
+ * hooks than expected" and unmounted the whole page tree. The dashboard's
+ * remaining ~2,600 lines were unreachable in that state.
+ *
+ * The fix is structural rather than a suppression: the two branches are now
+ * two components. `Dashboard` decides, `AdminDashboard` holds the hooks, and a
+ * component's hook list can no longer depend on data.
+ */
 export default function Dashboard() {
-  const navigate = useNavigate()
   const { profile } = useAuth()
   // 'owner' is the default while login is disabled / no role is set yet,
   // so the dashboard behaves exactly as before until roles are assigned.
   const role = profile?.role || 'owner'
 
-  // "برنامه مخصوص پزشک" — a doctor with a linked doctor_id sees their
-  // own focused view (their schedule/patients/earnings) instead of the
-  // clinic-wide admin dashboard below. Falls through to the normal
-  // dashboard if a doctor account hasn't been linked to a doctors row
-  // yet, rather than showing a broken/empty view.
+  // A doctor with a linked doctor_id sees their own focused view (schedule,
+  // patients, earnings) instead of the clinic-wide admin dashboard. Falls
+  // through to the normal dashboard if a doctor account hasn't been linked to
+  // a doctors row yet, rather than showing a broken/empty view.
   if (role === 'doctor' && profile?.doctor_id) {
     return <DoctorDashboard doctorId={profile.doctor_id} doctorName={profile.full_name || 'پزشک'} />
   }
+
+  return <AdminDashboard role={role} />
+}
+
+function AdminDashboard({ role }: { role: string }) {
+  const navigate = useNavigate()
 
   const roleGreeting: Record<string, string> = {
     owner: 'داشبورد مدیریت',

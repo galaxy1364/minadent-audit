@@ -232,12 +232,21 @@ export default function Settings() {
 
   const toggleHaptics = () => {
     const v = !hapticsOn; setHapticsOn(v); setHapticsEnabled(v)
-    try { localStorage.setItem('minadent_haptics', String(v)) } catch {}
+    try {
+      localStorage.setItem('minadent_haptics', String(v))
+    } catch {
+      // Preference applies to this session; storage is unavailable only in
+      // private browsing, where the default will be re-derived next time.
+    }
     if (v) h.success(); showToast('success', v ? 'لرزش فعال شد' : 'لرزش غیرفعال شد')
   }
   const toggleSound = () => {
     const v = !soundOn; setSoundOn(v); setSoundEnabled(v)
-    try { localStorage.setItem('minadent_sound', String(v)) } catch {}
+    try {
+      localStorage.setItem('minadent_sound', String(v))
+    } catch {
+      // Preference applies to this session; see the haptics toggle above.
+    }
     if (v) { h.pop(); chimes.playSuccess() }
     showToast('success', v ? 'صدا فعال شد' : 'صدا غیرفعال شد')
   }
@@ -290,8 +299,47 @@ export default function Settings() {
         try {
           const text = await file.text(); const parsed = JSON.parse(text)
           if (!parsed.data) throw new Error('invalid')
-          for (const t of TABLE_NAMES) { if (parsed.data[t]) { try { await (db as any)[t].clear(); await (db as any)[t].bulkPut(parsed.data[t]) } catch {} } }
-          showToast('success', 'بازیابی انجام شد'); await loadData()
+
+          // MOD-ERR-002 | A failed restore used to be reported as a success,
+          // after destroying the data it failed to put back.
+          //
+          // The old line was, for every table:
+          //
+          //   try { await db[t].clear(); await db[t].bulkPut(rows) } catch {}
+          //   …then unconditionally: showToast('success', 'بازیابی انجام شد')
+          //
+          // `clear()` runs FIRST. If `bulkPut` then throws — quota exceeded, a
+          // record the schema rejects, a device out of space — that table is
+          // now empty, the error is swallowed, and the user is told the restore
+          // worked. The outcome is an empty patient list reported as a
+          // successful restore, with no record anywhere that data was lost.
+          //
+          // So: remember which tables failed, and never claim success if any
+          // did. A partially-applied restore must read as a partial restore,
+          // because that is the truth and the user needs it to know what is
+          // still missing.
+          const failed: string[] = []
+          for (const t of TABLE_NAMES) {
+            if (!parsed.data[t]) continue
+            try {
+              await (db as any)[t].clear()
+              await (db as any)[t].bulkPut(parsed.data[t])
+            } catch (err) {
+              // This table is now empty. Say so, loudly and by name.
+              console.error(`[restore] table "${t}" was cleared but not repopulated:`, err)
+              failed.push(t)
+            }
+          }
+
+          if (failed.length === 0) {
+            showToast('success', 'بازیابی انجام شد')
+          } else {
+            showToast(
+              'error',
+              `بازیابی ناقص بود: ${toPersianDigits(failed.length)} جدول خالی شد و داده‌ی آن بازنشانده نشد. از فایل پشتیبان دیگری استفاده کنید یا با پشتیبانی تماس بگیرید.`,
+            )
+          }
+          await loadData()
         } catch { showToast('error', 'فایل پشتیبان نامعتبر است') } finally { setRestoring(false) }
       },
     })
@@ -376,13 +424,29 @@ export default function Settings() {
         throw new Error('داده‌های فایل پشتیبان ساختار معتبر ندارند')
       }
 
+      // MOD-ERR-002 | Same defect as the plain restore above, and worse: this one
+      // plays a success chime. `clear()` before `bulkPut` means a throw leaves
+      // the table empty, and the catch was `{}`, so the user heard confirmation
+      // that the encrypted backup was applied while their records were gone.
+      const failedTables: string[] = []
       for (const t of TABLE_NAMES) {
         if (decryptedPayload.data[t]) {
           try {
             await (db as any)[t].clear()
             await (db as any)[t].bulkPut(decryptedPayload.data[t])
-          } catch {}
+          } catch (err) {
+            console.error(`[restore:encrypted] table "${t}" was cleared but not repopulated:`, err)
+            failedTables.push(t)
+          }
         }
+      }
+
+      if (failedTables.length > 0) {
+        // Do not close the dialog and do not play the success chime: the restore
+        // is partial and the user still has to do something about it.
+        throw new Error(
+          `بازیابی ناقص بود: ${toPersianDigits(failedTables.length)} جدول خالی شد و داده‌ی آن بازنشانده نشد. از فایل پشتیبان دیگری استفاده کنید یا با پشتیبانی تماس بگیرید.`,
+        )
       }
 
       showToast('success', 'بازیابی پشتیبان رمزشده با موفقیت انجام شد')

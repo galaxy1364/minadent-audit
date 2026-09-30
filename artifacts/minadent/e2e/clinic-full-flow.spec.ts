@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { signIn, seed, CLINIC_ID } from './support/harness'
+  import { signIn, seed, waitForAppReady, CLINIC_ID } from './support/harness'
 import { confirmHold, selectByLabel, wizardNext, wizardFinish, fillByLabel, selectOptionContaining, pickPersianDate } from './support/flow'
 
 /**
@@ -46,12 +46,26 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await signIn(page)
     await seed(page, scaffold())
     await page.reload()
-    await page.waitForLoadState('networkidle')
+    await waitForAppReady(page)
 
     // ۱. بیمار جدید ─ اعتبارسنجی فیلدهای اجباری، هشدار حساسیت
     await page.goto('/#/patients')
     await page.waitForTimeout(600)
-    await page.getByRole('button', { name: 'افزودن بیمار جدید' }).click()
+    // MOD-E2E-001 | The add-patient control is labelled «پذیرش», not «افزودن بیمار جدید».
+    //
+    // This test had never been run — `Patients.tsx` renders
+    // `MobilePatientsDemo` (line 496) on every viewport, and its quick-create
+    // button (MobilePatientsDemo.tsx:206-212) reads «پذیرش». The old locator
+    // matched nothing, so the run burned its full 240s timeout and reported a
+    // timeout rather than the real problem: an unrunnable step one. Every
+    //   assertion after this line had never executed either.
+    //
+    //   `exact: true` is required: the page offers two controls whose
+    //   accessible name contains «پذیرش» — the header button (this one) and the
+    //   "پذیرش بیمار جدید" quick-action tile (MobilePatientsDemo.tsx:170). Both
+    //   open the same modal, so a substring match is ambiguous and Playwright
+    //   refuses to guess.
+    await page.getByRole('button', { name: 'پذیرش', exact: true }).click()
     await page.waitForTimeout(500)
     await page.getByPlaceholder('نام', { exact: true }).fill('علی')
     await page.getByPlaceholder('نام خانوادگی').fill('محمدی')
@@ -132,8 +146,24 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await page.waitForTimeout(1200)
     const detail = await page.locator('body').innerText()
     expect(detail, 'مانده باید دقیقاً ۷ میلیون باشد').toMatch(/۷[,٬]۰۰۰[,٬]۰۰۰/)
-    expect(detail, 'هزینه و پرداختی هر دو دیده شوند').toContain('پرداختی')
-    expect(detail, 'هشدار حساسیت روی پرونده می‌آید').toContain('پنی‌سیلین')
+
+    // MOD-E2E-003 | The payment breakdown is on the «مالی» tab, not the overview.
+    //
+    // The patient's opening screen is «نمای کلی», which shows the outstanding
+    // balance but not the «پرداختی» line. The detail lives behind the
+    // `finance_docs` tab (PatientDetail.tsx:4824), so the assertion has to
+    // navigate there first — the old line asserted against the overview and
+    // could only ever fail.
+    await page.getByRole('button', { name: /^مالی$/ }).first().click()
+    await page.waitForTimeout(600)
+    // «مالی» is a group, not a page: it opens a sub-menu whose first entry is
+    // «خلاصه مالی و پرداخت‌ها» (PatientDetail.tsx:4824). The «پرداختی» line
+    // lives behind that one.
+    await page.getByText('خلاصه مالی و پرداخت‌ها').first().click()
+    await page.waitForTimeout(900)
+    const financeTab = await page.locator('body').innerText()
+    expect(financeTab, 'هزینه و پرداختی هر دو دیده شوند').toContain('پرداختی')
+    expect(financeTab, 'هشدار حساسیت روی پرونده می‌آید').toContain('پنی‌سیلین')
 
     // ۶. سفارش لابراتوار ─ ویزارد + انتخاب موعد از تقویم شمسی
     await page.goto('/#/laboratory')

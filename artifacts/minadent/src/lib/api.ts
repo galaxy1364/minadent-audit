@@ -7,6 +7,7 @@ import { db } from './db'
 import type { PatientPolicy } from './insurance'
 import { DOCTOR_COLOR_PALETTE } from './doctorColors'
 import { queueOperation } from './sync'
+import { isPaymentCounted } from './finance'
 import { setPermissionOverrides } from './permissions'
 import {
   Patient, PatientInput, Doctor, Unit, Appointment, AppointmentInput,
@@ -75,7 +76,7 @@ export async function peekNextFileNumber(): Promise<string> {
 
 // ── Patients ─────────────────────────────────────────────────
 export async function fetchPatients(search?: string): Promise<Patient[]> {
-  let collection = db.patients.where('clinic_id').equals(CLINIC_ID)
+  const collection = db.patients.where('clinic_id').equals(CLINIC_ID)
   let items = await collection.toArray()
   if (search) {
     const s = search.toLowerCase()
@@ -340,28 +341,80 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
   const { clinic_id, ...rest } = p
   const id = uid()
   const payment: Payment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
-  await db.payments.put(payment)
-  await queueOperation('payments', 'insert', id, payment)
-  // Update encounter paid_amount
-  if (payment.encounter_id && payment.status === 'completed') {
-    const enc = await db.encounters.get(payment.encounter_id)
-    if (enc) {
-      const updatedEnc = { ...enc, paid_amount: (enc.paid_amount ?? 0) + (payment.amount ?? 0), updated_at: nowISO() }
-      await db.encounters.put(updatedEnc)
-      await queueOperation('encounters', 'update', enc.id, { paid_amount: updatedEnc.paid_amount })
+
+  // MOD-MONEY-001 | The write and its queue entry become one atomic operation,
+  // and the denormalised totals are recomputed from the ledger instead of
+  // incremented.
+  //
+  // What was wrong, in three separate ways:
+  //
+  // 1. `await db.payments.put(payment)` then `await queueOperation(...)` were
+  //    two independent writes. If the second threw — IndexedDB quota, a
+  //    sanitiseDates error, a Supabase failure — the payment was already
+  //    committed locally while the UI showed "خطا در ثبت" (Billing.tsx:496,
+  //    a generic catch). The user pressed ثبت again and got a second,
+  //    identical payment. There was no transaction, no unique constraint, and
+  //    no "already processed" guard; checkDuplicatePayment is only an advisory
+  //    warning drawn inside the confirm dialog, computed from possibly-stale
+  //    state, so it could not prevent anything.
+  //
+  // 2. `paid_amount: (enc.paid_amount ?? 0) + (payment.amount ?? 0)` is a
+  //    read-modify-write with no transaction. Two concurrent payments on the
+  //    same encounter both read 0, both write 1_000_000, and the encounter
+  //    reads 1,000,000 instead of 2,000,000 — permanently, because line 351
+  //    then queued that wrong absolute value to the cloud, overwriting the
+  //    correct server figure.
+  //
+  // 3. Incrementing a cached counter compounds any drift that already exists.
+  //    Recomputing from the payment ledger cannot drift: the sum of the
+  //    payments for the encounter IS the answer, and a cancelled or failed
+  //    payment drops out automatically.
+  //
+  // Dexie's `transaction()` gives us atomicity and serialisation, so the
+  // read-modify-write in (2) is now safe, and if the queue write in (1) fails
+  // the whole thing rolls back and nothing is half-committed.
+  await db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
+    await db.payments.put(payment)
+
+    if (payment.encounter_id && payment.status === 'completed') {
+      const enc = await db.encounters.get(payment.encounter_id)
+      if (enc) {
+        // Recompute from the ledger, do not increment. Same exclusion rule as
+        // calcPatientBalance (finance.ts): implant-linked payments are counted
+        // through implant_cases.paid_amount, so counting them on the encounter
+        // too would double-count the same money.
+        const ledger = await db.payments
+          .where('encounter_id')
+          .equals(payment.encounter_id)
+          .toArray()
+        const paid = ledger
+          .filter((x) => isPaymentCounted(x) && !x.implant_case_id)
+          .reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
+
+        const updatedEnc = { ...enc, paid_amount: paid, updated_at: nowISO() }
+        await db.encounters.put(updatedEnc)
+        await queueOperation('encounters', 'update', enc.id, { paid_amount: paid })
+      }
     }
-  }
-  // Update implant case paid_amount — same sync as encounters above.
-  // Previously implant_cases.paid_amount had no link at all to the real
-  // payment ledger and was purely hand-typed in the Implants form.
-  if (payment.implant_case_id && payment.status === 'completed') {
-    const implantCase = await db.implant_cases.get(payment.implant_case_id)
-    if (implantCase) {
-      const updatedCase = { ...implantCase, paid_amount: (implantCase.paid_amount ?? 0) + (payment.amount ?? 0), updated_at: nowISO() }
-      await db.implant_cases.put(updatedCase)
-      await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: updatedCase.paid_amount })
+
+    if (payment.implant_case_id && payment.status === 'completed') {
+      const implantCase = await db.implant_cases.get(payment.implant_case_id)
+      if (implantCase) {
+        const ledger = await db.payments
+          .where('implant_case_id')
+          .equals(payment.implant_case_id)
+          .toArray()
+        const paid = ledger
+          .filter((x) => isPaymentCounted(x))
+          .reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
+
+        const updatedCase = { ...implantCase, paid_amount: paid, updated_at: nowISO() }
+        await db.implant_cases.put(updatedCase)
+        await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: paid })
+      }
     }
-  }
+  })
+
   return payment
 }
 
@@ -815,7 +868,7 @@ export async function fetchImplantCase(id: string): Promise<ImplantCaseWithRelat
 // that could not carry a price, "and the rest", or whose fee it was.
 
 export async function fetchImplantCostItems(implantCaseId?: string): Promise<ImplantCostItem[]> {
-  let q = db.implant_cost_items.where('clinic_id').equals(CLINIC_ID)
+  const q = db.implant_cost_items.where('clinic_id').equals(CLINIC_ID)
   const all = await q.toArray()
   return all.filter((i) => i.is_active !== false && (!implantCaseId || i.implant_case_id === implantCaseId))
 }
@@ -1268,28 +1321,61 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
   const updated: Payment = { ...existing, ...rest, updated_at: nowISO() }
   await db.payments.put(updated)
   await queueOperation('payments', 'update', id, rest)
-  // Recalculate encounter paid_amount if amount or status changed
-  if (updated.encounter_id && (rest.amount !== undefined || rest.status !== undefined)) {
-    const allPayments = await db.payments.where('encounter_id').equals(updated.encounter_id).and((p) => p.status === 'completed').toArray()
-    const totalPaid = allPayments.reduce((sum, p) => sum + (p.amount ?? 0), 0)
-    const enc = await db.encounters.get(updated.encounter_id)
-    if (enc) {
-      const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
-      await db.encounters.put(updatedEnc)
-      await queueOperation('encounters', 'update', enc.id, { paid_amount: totalPaid })
+
+  // MOD-MONEY-004 | Recompute every parent whose total could have moved, not
+  // just the one the payment points at now.
+  //
+  // The old guard read `updated.encounter_id` / `updated.implant_case_id` —
+  // the NEW values. Re-assigning a payment from encounter A to encounter B
+  // therefore recomputed B and never A, leaving A's paid_amount inflated by
+  // the full amount for good, with no way to notice except by manually
+  // totalling the ledger. Same bug for implant_case_id.
+  //
+  // So the affected parents are collected from BOTH the old and the new row,
+  // and the trigger is "something that affects a total changed", which
+  // includes the re-assignment itself and not only amount/status.
+  const parents = new Set<string>()
+  const implantParents = new Set<string>()
+
+  if (existing.encounter_id) parents.add(existing.encounter_id)
+  if (updated.encounter_id) parents.add(updated.encounter_id)
+  if (existing.implant_case_id) implantParents.add(existing.implant_case_id)
+  if (updated.implant_case_id) implantParents.add(updated.implant_case_id)
+
+  const totalChanged =
+    rest.amount !== undefined ||
+    rest.status !== undefined ||
+    rest.encounter_id !== undefined ||
+    rest.implant_case_id !== undefined
+
+  if (totalChanged) {
+    for (const encounterId of parents) {
+      const ledger = await db.payments.where('encounter_id').equals(encounterId).toArray()
+      const totalPaid = ledger
+        .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
+        .reduce((sum, p) => sum + (p.amount ?? 0), 0)
+      const enc = await db.encounters.get(encounterId)
+      if (enc) {
+        const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
+        await db.encounters.put(updatedEnc)
+        await queueOperation('encounters', 'update', enc.id, { paid_amount: totalPaid })
+      }
+    }
+
+    for (const caseId of implantParents) {
+      const ledger = await db.payments.where('implant_case_id').equals(caseId).toArray()
+      const totalPaid = ledger
+        .filter((p) => isPaymentCounted(p))
+        .reduce((sum, p) => sum + (p.amount ?? 0), 0)
+      const implantCase = await db.implant_cases.get(caseId)
+      if (implantCase) {
+        const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
+        await db.implant_cases.put(updatedCase)
+        await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: totalPaid })
+      }
     }
   }
-  // Recalculate implant case paid_amount if amount or status changed
-  if (updated.implant_case_id && (rest.amount !== undefined || rest.status !== undefined)) {
-    const allPayments = await db.payments.where('implant_case_id').equals(updated.implant_case_id).and((p) => p.status === 'completed').toArray()
-    const totalPaid = allPayments.reduce((sum, p) => sum + (p.amount ?? 0), 0)
-    const implantCase = await db.implant_cases.get(updated.implant_case_id)
-    if (implantCase) {
-      const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
-      await db.implant_cases.put(updatedCase)
-      await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: totalPaid })
-    }
-  }
+
   return updated
 }
 

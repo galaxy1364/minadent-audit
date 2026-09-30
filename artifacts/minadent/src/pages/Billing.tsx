@@ -1125,20 +1125,31 @@ export default function Billing() {
                     // Per clinic policy: a recorded payment is never
                     // permanently deleted — that would erase an
                     // accounting/legal record with no way back. Marking
-                    // it 'failed' instead reuses updatePayment's existing,
+                    // it 'cancelled' reuses updatePayment's existing,
                     // already-correct recalculation of the linked
                     // encounter/implant-case paid_amount (it recomputes
-                    // from all still-'completed' payments), so the
+                    // from the payments that still count), so the
                     // balance corrects itself exactly as a real reversal
                     // would — the record itself just stays, permanently.
+                    //
+                    // MOD-MONEY-002 | This used to write 'failed'. Every other
+                    // cancel path in the app writes 'cancelled' (api.ts
+                    // cancelPayment, Billing's cheque and plan cancels), and
+                    // isPaymentCounted treats both as voids — but
+                    // treatmentRemaining and duplicatePayment only knew about
+                    // 'cancelled', so a reversed payment was excluded from the
+                    // patient's balance while still being counted as paid
+                    // against its treatment, and re-entering it raised a false
+                    // "duplicate" warning. Using the same word everywhere
+                    // removes the split-brain entirely.
                     confirmAction({
                       type: 'status', title: 'لغو پرداخت',
-                      warning: 'این پرداخت هیچ‌وقت پاک نمی‌شود — فقط لغو می‌شود و از مانده‌حساب کسر می‌گردد، سابقه‌اش برای همیشه باقی می‌ماند.',
+                      warning: 'این پرداخت هرگز پاک نمی‌شود — فقط لغو می‌شود و از مانده‌حساب کسر می‌گردد، سابقه‌اش برای همیشه باقی می‌ماند.',
                       fields: [{ label: 'مبلغ', value: `${formatCurrency(p.amount)} ت`, highlight: true }, { label: 'بیمار', value: getPatientName(p.patient_id) }],
                       confirmLabel: 'تایید لغو',
                       onConfirm: async () => {
                         try {
-                          await updatePayment(p.id, { status: 'failed' } as any)
+                          await updatePayment(p.id, { status: 'cancelled' } as any)
                           chimes.playPop()
                           showToast('success', 'پرداخت لغو شد — مانده‌حساب اصلاح شد')
                           loadData()

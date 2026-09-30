@@ -233,12 +233,38 @@ export function demoData() {
   }
 }
 
+/**
+ * Waits until the SPA has actually rendered, instead of until the network is
+ * quiet.
+ *
+ * `waitForLoadState('networkidle')` was used here and it is the wrong tool.
+ * This app is offline-first and holds long-lived connections open: Supabase
+ * realtime channels and the push-subscription worker. "Network idle" therefore
+ * means "no connection has been open for 500ms", which those connections can
+ * prevent indefinitely, so the wait resolves only when some unrelated request
+ * happens to finish in the right window. That is a race, and it fails
+ * intermittently under load — it passed in one full-suite run and timed out in
+ * the next, in a test that had not changed.
+ *
+ * The same reasoning is already recorded as MOD-E2E-006 in
+ * accessibility.spec.ts:88, where the same call on the polling waiting-room
+ * screen was replaced with a real UI assertion. This extends that fix to the
+ * shared sign-in path, which every clinic-flow test goes through — so a single
+ * flaky wait was able to fail tests that never touch a poller.
+ */
+export async function waitForAppReady(page: Page) {
+  await page.waitForLoadState('domcontentloaded')
+  // The app mounts into #root; the first child existing is the signal that
+  // React has rendered and the seeded IndexedDB data is readable.
+  await page.locator('#root > *').first().waitFor({ state: 'attached', timeout: 30_000 })
+}
+
 /** Signs in, seeds the demo clinic, and reloads so pages read it. */
 export async function signInWithDemoData(page: Page) {
   await signIn(page)
   const demo = demoData()
   await seed(page, demo.rows)
   await page.reload()
-  await page.waitForLoadState('networkidle')
+  await waitForAppReady(page)
   return demo
 }

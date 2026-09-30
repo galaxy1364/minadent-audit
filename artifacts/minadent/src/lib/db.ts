@@ -18,6 +18,15 @@ export interface SyncQueueEntry {
   data: any
   created_at: number
   retry_count: number
+  /**
+   * The row's `sync_version` at the moment this edit was made. The push
+   * asserts `WHERE sync_version = base_sync_version` so a concurrent edit from
+   * another device is detected instead of silently overwritten.
+   *
+   * Absent when the local row could not be read at edit time, in which case
+   * the push falls back to an unguarded write and says so.
+   */
+  base_sync_version?: number
   /** Set once retries are exhausted — the record is NEVER deleted, only
    * parked here for manual review, so nothing is silently lost. */
   failed?: boolean

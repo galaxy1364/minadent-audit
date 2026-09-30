@@ -79,14 +79,45 @@ export function calculateHouseholdBalance(
 
     const bal = calcPatientBalance(memPayments, memTreatments, memImplants)
 
+    // MOD-MONEY-005 | One basis, and the three figures reconcile.
+    //
+    // The old code mixed three incompatible ones in a single statement:
+    //
+    //   memGross  = (t as any).cost || t.total_price   ← `cost` is not a field
+    //                                                        on Treatment at all
+    //   memIns    = t.insurance_share                    ← the INSURER's share
+    //   bal.totalCost = t.patient_share ?? t.total_price ← what the PATIENT pays
+    //
+    // and then printed "کل خدمات درمان خانوار" (gross), "مجموع سهم بیمه"
+    // (insurance) and "مانده حساب نهایی" (net) side by side, where
+    // gross − insurance ≠ patientShare for any treatment with a discount. A
+    // reader could not add the numbers up, and neither could the code — the
+    // `as any` silently fell through to total_price whenever a hypothetical
+    // `cost` field was absent.
+    //
+    // The rule now: gross is what the clinic billed, patient share is what the
+    // patient owes, and the insurance contribution is DERIVED as the
+    // difference. That makes the statement self-checking —
+    // `grossCost − insuranceShare === patientShare` — which is exactly the
+    // property a household statement needs to be auditable.
     const memGross =
-      memTreatments.reduce((s, t) => s + ((t as any).cost || t.total_price || 0), 0) +
+      memTreatments.reduce((s, t) => s + (t.total_price || 0), 0) +
       memImplants.reduce((s, c) => s + (c.total_cost || 0), 0)
-    const memIns = memTreatments.reduce((s, t) => s + (t.insurance_share || 0), 0)
+
+    // calcPatientBalance's own cost basis, so the member row and the household
+    // total cannot disagree.
+    const memPatientShare = bal.totalCost
+
+    // Implants carry no insurance_share field, so they contribute their full
+    // cost to the patient share. For treatments the insurer's share is the gap
+    // between the billed gross and the patient's share, which also absorbs
+    // plain discounts — so the printed statement never implies a patient is
+    // being charged for a discount someone else covered.
+    const memIns = Math.max(0, memGross - memPatientShare)
 
     totalCost += memGross
     totalInsurance += memIns
-    totalPatientShare += bal.totalCost
+    totalPatientShare += memPatientShare
     totalPaid += bal.paid
     netRemaining += bal.balance
 

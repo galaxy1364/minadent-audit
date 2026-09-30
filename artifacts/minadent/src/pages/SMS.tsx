@@ -98,7 +98,12 @@ function appendSmsLogs(newLogs: SmsDeliveryLog[]) {
     const current = getStoredSmsLogs()
     const updated = [...newLogs, ...current].slice(0, 300) // نگهداری ۳۰۰ لاگ آخر
     localStorage.setItem(STORAGE_KEY_SMS_LOGS, JSON.stringify(updated))
-  } catch {}
+  } catch (e) {
+    // The delivery log is a diagnostic aid, not clinical data — losing the
+    // persisted copy does not affect sending. It does affect support, though:
+    // "did the SMS actually go out?" is unanswerable without it.
+    console.warn('[sms] could not persist the delivery log:', e)
+  }
 }
 
 const smsTemplateTypes: { value: string; label: string }[] = [

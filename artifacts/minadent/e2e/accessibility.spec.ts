@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test'
 import AxeBuilder from './support/axeBuilder'
-import { signInWithDemoData, stubNetwork } from './support/harness'
+  import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
 
 /**
  * MOD-TEST-A11Y | چک خودکار برچسب‌های صفحه‌خوان
@@ -66,7 +66,7 @@ test.describe('دسترس‌پذیری — نام قابل‌دسترس روی �
       test.setTimeout(60_000)
       await signInWithDemoData(page)
       await page.goto('/#' + path)
-      await page.waitForLoadState('networkidle')
+      await waitForAppReady(page)
       await page.waitForTimeout(500)
       await expectNoMissingLabels(page, name)
     })
@@ -76,14 +76,29 @@ test.describe('دسترس‌پذیری — نام قابل‌دسترس روی �
     test.setTimeout(60_000)
     const demo = await signInWithDemoData(page)
     await page.goto('/#/patients/' + demo.ids.patientId)
-    await page.waitForLoadState('networkidle')
+    await waitForAppReady(page)
     await page.waitForTimeout(500)
     await expectNoMissingLabels(page, 'جزئیات بیمار')
   })
 
   test('سالن انتظار (نمایشگر عمومی)', async ({ page }) => {
+    test.setTimeout(60_000)
     await page.goto('/#/waiting-room')
-    await page.waitForLoadState('networkidle')
+
+    // MOD-E2E-006 | Do not wait for `networkidle` on a screen that polls.
+    //
+    // The waiting-room TV keeps refreshing its queue on a timer, so there is no
+    // moment at which the network is idle — `waitForLoadState('networkidle')`
+    // could only ever burn the whole timeout and report a network condition
+    // rather than an accessibility one. It passed or failed depending on how
+    // loaded the machine was, which is why this test was green on its own and
+    // red in the full suite.
+    //
+    // Playwright's own guidance is to wait for the UI you actually mean. The
+    // display's title is what smoke.spec.ts:83 already waits for, so this waits
+    // for the same thing and can no longer race the poller.
+    await expect(page.getByText('سالن انتظار').first()).toBeVisible({ timeout: 20_000 })
+    await page.waitForTimeout(500)
     await expectNoMissingLabels(page, 'سالن انتظار')
   })
 })

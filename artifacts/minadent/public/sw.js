@@ -5,7 +5,7 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v1.236.0'
+const CACHE_NAME = 'minadent-v1.236.19'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -24,9 +24,31 @@ const STATIC_ASSETS = [
  */
 const FONT_ORIGINS = ['https://cdn.jsdelivr.net', 'https://fonts.gstatic.com']
 
+// MOD-FIX-030: this used to be `cache.addAll(STATIC_ASSETS).catch(() => {})`.
+//
+// `addAll` is atomic by spec: if any single URL fails, the whole batch is
+// rejected and *nothing* is cached. The `.catch(() => {})` then swallowed that
+// rejection, so the failure was completely silent — and because the batch
+// includes a CDN font URL, blocking that CDN (routine for this clinic, per the
+// note above) meant `/` and `/index.html` were never cached either. Offline,
+// the navigation fallback below then found no `/index.html` and the app
+// rendered a blank page. A font stylesheet was able to take the whole
+// application shell offline with it.
+//
+// Adding each asset independently means a failed font fetch costs the font and
+// nothing else. The app shell is what matters offline; the font is cosmetic
+// and the CSS already has a system fallback stack.
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        STATIC_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
+            console.warn('[sw] could not precache', url, err)
+          })
+        )
+      )
+    )
   )
   self.skipWaiting()
 })

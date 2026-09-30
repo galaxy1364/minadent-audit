@@ -100,9 +100,43 @@ function isTransientRefreshError(err: unknown): boolean {
   return true
 }
 
+/**
+ * MOD-ERR-001 | A best-effort step that failed must leave a trace.
+ *
+ * This file had fourteen bare `catch {}` blocks. Every one of them is a
+ * genuinely optional step — a `localStorage` write, a cache update, a sync
+ * kick — where carrying on is the right behaviour. Swallowing the error
+ * silently is still the wrong behaviour, because it makes the failure
+ * invisible at exactly the moment it matters:
+ *
+ *   - `storeRealRefreshToken` failing means the session cannot be refreshed
+ *     later, so the staff member is silently logged out next hour with no
+ *     clue why.
+ *   - `supabase.auth.signOut()` failing after a suspended account is revoked
+ *     means the session survives on a device we told the user we signed out
+ *     of. That is a security-relevant failure and it was completely silent.
+ *   - `localStorage` writes fail outright in private browsing, where every one
+ *     of these throws — so the entire offline path was silently inert on
+ *     exactly the devices most likely to be offline.
+ *
+ * The behaviour is unchanged (these steps remain best-effort and the flow
+ * continues); what changed is that each failure now names itself. A `warn` is
+ * deliberate over an `error`: none of these abort an operation the user is
+ * watching, but all of them are worth finding in a log.
+ */
+function noteSwallow(step: string, err: unknown): void {
+  console.warn(`[auth] best-effort step "${step}" failed; continuing.`, err)
+}
+
 function storeRealRefreshToken(session: Session | null | undefined) {
   if (!session || session.access_token === 'offline-token' || !session.refresh_token) return
-  try { localStorage.setItem(REAL_REFRESH_TOKEN_KEY, session.refresh_token) } catch {}
+  try {
+    localStorage.setItem(REAL_REFRESH_TOKEN_KEY, session.refresh_token)
+  } catch (e) {
+    // Fails in private browsing, and means the session cannot be refreshed on
+    // a later visit — the user gets logged out with no explanation.
+    noteSwallow('storeRealRefreshToken', e)
+  }
 }
 
 export function getCachedProfile(): StaffProfile | null {
@@ -169,12 +203,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (data && (data as any).is_active === false) {
         // Login access was suspended — clear session and storage immediately
-        try { await supabase.auth.signOut({ scope: 'local' }) } catch {}
+        // A failed local sign-out means the session may survive on this device even
+        // though the account is suspended. Worth a trace: this one is a
+        // security decision, not just a cache write.
+        try {
+          await supabase.auth.signOut({ scope: 'local' })
+        } catch (e) {
+          noteSwallow('signOut (suspended account)', e)
+        }
         try {
           localStorage.removeItem(CACHED_PROFILE_KEY)
           localStorage.removeItem('minadent-auth')
           localStorage.removeItem(OFFLINE_AUTH_KEY)
-        } catch {}
+        } catch (e) {
+          noteSwallow('clear caches after suspension', e)
+        }
         setSession(null)
         setProfile(null)
         setNotice('دسترسی این حساب غیرفعال شده است — با مدیر کلینیک تماس بگیرید')
@@ -188,7 +231,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(staffProf))
           localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
-        } catch {}
+        } catch (e) {
+          // Without this cache the staff member loses offline access entirely,
+          // and the next launch has no profile to show.
+          noteSwallow('cache staff profile', e)
+        }
         setNotice(null)
         currentActor.name = staffProf.full_name
         currentActor.role = staffProf.role
@@ -200,7 +247,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
         setProfile(null)
-        try { localStorage.removeItem(CACHED_PROFILE_KEY) } catch {}
+        try {
+            localStorage.removeItem(CACHED_PROFILE_KEY)
+          } catch (e) {
+            noteSwallow('clear profile cache on sign out', e)
+          }
         setNotice('حساب شما به هیچ کلینیکی وصل نیست — با مدیر کلینیک تماس بگیرید')
         currentActor.name = null
         currentActor.role = null
@@ -240,7 +291,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           reconnectGate.active = true
 
           let realRefreshToken: string | null = null
-          try { realRefreshToken = localStorage.getItem(REAL_REFRESH_TOKEN_KEY) } catch {}
+          // A read failure here silently downgrades to "no token", which makes the
+          // reconnect path fall through to a password prompt with no cause.
+          try {
+            realRefreshToken = localStorage.getItem(REAL_REFRESH_TOKEN_KEY)
+          } catch (e) {
+            noteSwallow('read REAL_REFRESH_TOKEN_KEY', e)
+          }
 
           if (realRefreshToken) {
             // MOD-FIX-011: a refresh attempt can fail for two very
@@ -263,10 +320,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   // RBAC-enforced one with no visible interruption.
                   setSession(data.session)
                   storeRealRefreshToken(data.session)
-                  try { localStorage.setItem(OFFLINE_AUTH_KEY, 'true') } catch {}
+                  try {
+                    localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
+                  } catch (e) {
+                    noteSwallow('mark offline auth', e)
+                  }
                   if (data.session.user) await loadProfile(data.session.user.id)
                   reconnectGate.active = false
-                  try { enqueueSync(0) } catch {}
+                  // Sync is scheduled, not awaited: a failure here must not
+                  // undo a session that was restored successfully.
+                  try {
+                    enqueueSync(0)
+                  } catch (e) {
+                    noteSwallow('enqueueSync after reconnect', e)
+                  }
                   return
                 }
                 if (error && !isTransientRefreshError(error) ) {
@@ -312,7 +379,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             try {
               localStorage.removeItem(OFFLINE_AUTH_KEY)
               localStorage.removeItem(REAL_REFRESH_TOKEN_KEY)
-            } catch {}
+            } catch (e) {
+              noteSwallow('clear offline markers', e)
+            }
             setNotice('اتصال اینترنت برقرار شد — برای ادامه با رمز عبور خود دوباره وارد شوید')
             return null
           })
@@ -367,7 +436,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Genuine explicit sign out
         if (localStorage.getItem(OFFLINE_AUTH_KEY) !== 'true') {
           setProfile(null)
-          try { localStorage.removeItem(CACHED_PROFILE_KEY) } catch {}
+try {
+          localStorage.removeItem(CACHED_PROFILE_KEY)
+        } catch (e) {
+          noteSwallow('drop stale profile cache', e)
+        }
         }
       }
     })
@@ -414,7 +487,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ;(cached as any).email = assignedEmail
       try {
         localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(cached))
-      } catch {}
+      } catch (e) {
+        noteSwallow('cache assigned email', e)
+      }
     } else {
       cached = {
         ...cached,
@@ -424,7 +499,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ;(cached as any).email = assignedEmail
       try {
         localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(cached))
-      } catch {}
+      } catch (e) {
+        noteSwallow('cache assigned email', e)
+      }
     }
 
     const synthSession = createSyntheticOfflineSession(cached)
@@ -434,7 +511,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     currentActor.role = cached.role
     try {
       localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
-    } catch {}
+    } catch (e) {
+      noteSwallow('mark offline auth (staff login)', e)
+    }
     setNotice(null)
     return true
   }
@@ -498,7 +577,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.session?.user) {
         try {
           localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
-        } catch {}
+        } catch (e) {
+          noteSwallow('mark offline auth (password login)', e)
+        }
       }
       return { error: null }
     } catch (err: any) {

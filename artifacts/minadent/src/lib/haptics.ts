@@ -214,7 +214,13 @@ function playSound(type: SoundType) {
     },
   }
 
-  try { profiles[type]() } catch {}
+  try {
+    profiles[type]()
+  } catch (e) {
+    // An unknown pattern name is a programming error, not an environment
+    // quirk: the caller's feedback silently disappears. Cheap to catch here.
+    console.warn(`[haptics] unknown pattern "${type}" for sound:`, e)
+  }
 }
 
 // ── Settings ─────────────────────────────────────────────────────
@@ -233,14 +239,22 @@ if (typeof window !== 'undefined') {
     const ss = localStorage.getItem('minadent_sound')
     if (hs !== null) hapticsEnabled = hs === 'true'
     if (ss !== null) soundEnabled = ss === 'true'
-  } catch {}
+  } catch {
+    // Storage is unavailable (private browsing); the defaults above are the
+    // intended fallback, so there is nothing to report and nothing to fix.
+  }
 }
 
 // ── Core haptic / sound dispatch ─────────────────────────────────
 
 export function haptic(pattern: HapticPattern = 'light') {
   if (!hapticsEnabled) return
-  try { if ('vibrate' in navigator) navigator.vibrate(vibratePatterns[pattern]) } catch {}
+  try {
+    if ('vibrate' in navigator) navigator.vibrate(vibratePatterns[pattern])
+  } catch {
+    // Not every browser exposes `vibrate`, and some reject the call outright.
+    // Haptics are decorative; failing to buzz is not worth reporting.
+  }
 }
 
 export function playUISound(type: SoundType) {

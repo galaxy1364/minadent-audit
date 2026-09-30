@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { AuthProvider } from './lib/auth'
 import { initialSync } from './lib/sync'
 import { runAutoBackupIfNeeded } from './lib/autoBackup'
+import { DemoBanner } from './components/DemoBanner'
 
 function SyncOnMount() {
   useEffect(() => {
@@ -17,6 +18,7 @@ export default function App() {
     <AuthProvider>
       <SyncOnMount />
       <Layout />
+      <DemoBanner />
     </AuthProvider>
   )
 }

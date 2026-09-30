@@ -40,6 +40,16 @@ export interface SyncResult {
   pushed: number
   pulled: number
   errors: string[]
+  /**
+   * Writes that exist only in this device's IndexedDB because their table is
+   * not on the server yet (see PENDING_SERVER_MIGRATION). They are held, not
+   * lost — but the user should know they exist.
+   */
+  heldLocallyOnly?: number
+  /** Pushes the server rejected on permission grounds on the last tick. */
+  blockedByRls?: number
+  /** Concurrent edits from another device, detected and parked. */
+  conflicts?: number
 }
 
 const BATCH_SIZE = 500
@@ -58,14 +68,74 @@ const INCREMENTAL_COLUMN: Partial<Record<TableName, 'updated_at' | 'created_at'>
 const MISSING_TABLE_RECHECK_MS = 10 * 60 * 1000
 const missingTableUntil = new Map<string, number>()
 
-// perio_exams and ortho_exams are confirmed absent on the live Supabase
-// project (querying them returns PGRST205 "Could not find the table").
-// They stay fully local-only (Dexie) until the server migration that
-// creates them is actually applied there — remove this guard once it is.
-const CONFIRMED_ABSENT_SERVER_SIDE = new Set<string>(['perio_exams', 'ortho_exams'])
+// perio_exams, ortho_exams and manual_reminders had no server-side table, so
+// a migration (20260930_050_create_missing_sync_tables.sql) was written to
+// create them.
+//
+// That migration is not deployed yet. Until it is, those tables are still
+// local-only, and the old code handled that by DELETING their queued writes
+// on every push tick — which destroyed a clinical record at the exact moment
+// it was queued, with no error and no warning. A device wipe, a
+// "clear site data", or simply switching phones then lost the periodontal or
+// orthodontic chart permanently.
+//
+// The guard is kept, but it now PARKS the entry instead of destroying it, and
+// it reports itself to the user. Delete the whole block once migration 050 is
+// applied on the server and `isMissingTableError` no longer fires for them.
+const PENDING_SERVER_MIGRATION = new Set<string>([
+  'perio_exams',
+  'ortho_exams',
+  'manual_reminders',
+])
+
+/** Entries parked because their table does not exist on the server yet. */
+let localOnlyCount = 0
+
+/**
+ * Pushes rejected by RLS on the most recent tick — surfaced to the user.
+ *
+ * MOD-SYNC-008 | Counted as a SET of queue-entry ids, not a bare number.
+ *
+ * `fullSync` calls `pushQueue()` twice in one tick — once before the pull, once
+ * after it (sync.ts:425 and :438), "in case pull created new conflicts". A
+ * counter therefore incremented twice for a single rejected record, and the
+ * clinician was told "۲ رکورد به‌دلیل نداشتن دسترسی نوشتن ارسال نشد" when
+ * exactly one record was being held. The same double-count affected
+ * `conflicts`, which reported two lost edits where there was one.
+ *
+ * Keying by queue-entry id makes the number mean "how many records are
+ * affected", which is what the message claims and what the user needs to act
+ * on — and it stays correct no matter how many times the queue is drained
+ * within a tick.
+ */
+const blockedByRlsIds = new Set<number | string>()
+
+/** Concurrent edits detected on the most recent tick. */
+const conflictIds = new Set<number | string>()
+
+let blockedByRls = 0
+let conflicts = 0
+
+/** Record a rejected write, counting each queue entry at most once per tick. */
+function noteBlockedByRls(entry: SyncQueueEntry): void {
+  const key = entry.id ?? `${entry.table_name}:${entry.record_id}`
+  blockedByRlsIds.add(key)
+  blockedByRls = blockedByRlsIds.size
+}
+
+function noteConflict(entry: SyncQueueEntry): void {
+  const key = entry.id ?? `${entry.table_name}:${entry.record_id}`
+  conflictIds.add(key)
+  conflicts = conflictIds.size
+}
+
+/** ISO timestamp helper. Local so sync.ts has no import cycle with api.ts. */
+function nowISO(): string {
+  return new Date().toISOString()
+}
 
 async function pullTable(tableName: TableName): Promise<number> {
-  if (CONFIRMED_ABSENT_SERVER_SIDE.has(tableName)) return 0
+  if (PENDING_SERVER_MIGRATION.has(tableName)) return 0
   const skipUntil = missingTableUntil.get(tableName)
   if (skipUntil && Date.now() < skipUntil) return 0
 
@@ -79,18 +149,55 @@ async function pullTable(tableName: TableName): Promise<number> {
   const { data, error } = await query.limit(BATCH_SIZE)
   if (error) {
     if (isMissingTableError(error)) {
+      // Expected until migration 050 lands. Cooldown, not an error: a table
+      // that genuinely does not exist yet is a known state, and reporting it
+      // every tick would train everyone to ignore the error list.
       missingTableUntil.set(tableName, Date.now() + MISSING_TABLE_RECHECK_MS)
       console.warn(`[sync] skipping ${tableName}: not present server-side yet`)
       return 0
     }
-    console.warn(`[sync] pull warning for ${tableName}:`, error.message)
-    return 0
+    // MOD-SYNC-004 | A real failure — timeout, 5xx, RLS rejection, malformed
+    // response — used to be logged to the console and turned into a silent
+    // `return 0`, so fullSync's `result.errors` stayed empty and the status
+    // line reported success. Throwing hands it to the per-table catch in
+    // fullSync, which is what makes the new 'error' status reachable at all.
+    throw new Error(`pull ${tableName} failed: ${error.message || String(error)}`)
   }
   if (!data || data.length === 0) return 0
+
+  // MOD-SYNC-005 | Do not clobber a local edit that has not been pushed yet.
+  //
+  // `table.bulkPut(data)` overwrote local rows unconditionally, so a record
+  // edited on this device but still sitting in the sync queue was replaced by
+  // the server's older copy, and the edit was then lost for good — the queue
+  // entry still held the new value, but nothing would push it again because
+  // the row it targeted had been rolled back. Two doctors on two devices
+  // could therefore lose an edit with no error anywhere.
+  //
+  // Conflict resolution proper needs a version vector, which is what
+  // sync_version was supposed to be (see api.ts / MOD-SYNC-006). Until that
+  // exists, the honest rule is: never silently discard a local row that has a
+  // pending write, and count the skip so it is visible.
   const table = (db as any)[tableName]
-  await table.bulkPut(data)
-  // Advance the cursor even when the batch is full — use the max cursor
-  // column value seen in this page.
+  const pendingIds = await pendingRecordIdsFor(tableName)
+  const conflicting = data.filter((row: any) => row?.id && pendingIds.has(row.id))
+  const safe = conflicting.length === 0 ? data : data.filter((row: any) => !pendingIds.has(row.id))
+
+  if (safe.length > 0) {
+    await table.bulkPut(safe)
+  }
+
+  if (conflicting.length > 0) {
+    const ids = conflicting.map((r: any) => r.id).slice(0, 5).join(', ')
+    console.warn(
+      `[sync] ${tableName}: kept ${conflicting.length} local row(s) with unsynced edits over the ` +
+        `server copy (${ids}${conflicting.length > 5 ? ', …' : ''}) — local version will be pushed`,
+    )
+  }
+
+  // The cursor advances to the newest row we actually saw, including the ones
+  // we deliberately skipped, so a permanently-conflicting row does not get
+  // re-fetched every 30s.
   const maxCursor = data.reduce((max: string, row: any) => {
     const value = row[cursorColumn] || row.created_at || ''
     return value > max ? value : max
@@ -98,23 +205,70 @@ async function pullTable(tableName: TableName): Promise<number> {
   await db.sync_meta.put({ table_name: tableName, last_sync_at: maxCursor || new Date().toISOString() })
 
   // Trigger immediate UI refresh on this machine
-  notifyDataChanged(tableName, 'update')
-  return data.length
+  if (safe.length > 0) notifyDataChanged(tableName, 'update')
+  return safe.length
+}
+
+/** Record ids in `table` that still have a queued, unpushed write. */
+async function pendingRecordIdsFor(tableName: string): Promise<Set<string>> {
+  const entries = await db.sync_queue.where('table_name').equals(tableName).toArray()
+  const ids = new Set<string>()
+  for (const e of entries) {
+    if (e.failed) continue
+    const id = e.record_id ?? e.data?.id
+    if (id) ids.add(String(id))
+  }
+  return ids
 }
 
 async function pushQueue(): Promise<number> {
   const allEntries = await db.sync_queue.orderBy('created_at').toArray()
-  const entries = allEntries.filter((e) => !e.failed).slice(0, 50)
+  if (allEntries.length === 0) return 0
+
+  // MOD-SYNC-001 | Take the batch AFTER filtering out entries we are not
+  // going to attempt, not before.
+  //
+  // `allEntries.filter(!failed).slice(0, 50)` picked the window first, so when
+  // 50 or more queued writes belonged to a table in its missing-table cooldown,
+  // the entire window was consumed by entries that pushed nothing. Ordering is
+  // stable on created_at, so no later entry was ever reached: one unavailable
+  // table could stall every other write in the queue indefinitely. That is
+  // head-of-line blocking, and it is what made "sync appears stuck" so hard to
+  // diagnose.
+  //
+  // Now the batch is taken from entries that are actually eligible, so one
+  // parked table can no longer consume the whole window.
+  const parkedForMissingTable = allEntries.filter(
+    (e) => !e.failed && PENDING_SERVER_MIGRATION.has(e.table_name),
+  ).length
+
+  const candidates = allEntries.filter((e) => {
+    if (e.failed) return false
+    if (PENDING_SERVER_MIGRATION.has(e.table_name)) return false
+    const skipUntil = missingTableUntil.get(e.table_name)
+    if (skipUntil && Date.now() < skipUntil) return false
+    return true
+  })
+
+  // MOD-SYNC-007 | Count what is being held, so the UI can say so.
+  //
+  // `localOnlyCount` was declared `const 0` and never incremented, so
+  // `SyncResult.heldLocallyOnly` was permanently 0 and the "نیاز به بررسی
+  // همگام‌سازی" banner could never appear. The writes were preserved — that
+  // part worked — but the clinician was never told, which is the same
+  // silent-failure shape as the deletion bug this work replaced: the record
+  // survives, the fact that the server does not have it does not.
+  //
+  // Counted here because this is the one place that sees the whole queue and
+  // knows which entries were dropped for the migration reason specifically
+  // (as opposed to a failed entry, or a missing-table cooldown).
+  localOnlyCount = parkedForMissingTable
+
+  const entries = candidates.slice(0, 50)
   if (entries.length === 0) return 0
 
   let pushedCount = 0
   for (const entry of entries) {
-    if (CONFIRMED_ABSENT_SERVER_SIDE.has(entry.table_name)) {
-      if (entry.id) await db.sync_queue.delete(entry.id)
-      continue
-    }
-    const skipUntil = missingTableUntil.get(entry.table_name)
-    if (skipUntil && Date.now() < skipUntil) continue
     try {
       let payload = entry.data
       if (payload && typeof payload === 'object') {
@@ -126,8 +280,71 @@ async function pushQueue(): Promise<number> {
         const { error } = await supabase.from(entry.table_name).upsert(payload, { onConflict: 'id' })
         if (error) throw error
       } else if (entry.operation === 'update') {
-        const { error } = await supabase.from(entry.table_name).update(payload).eq('id', entry.record_id)
-        if (error) throw error
+        // MOD-SYNC-009 | Optimistic concurrency on the update path.
+        //
+        // The write used to be a blind `.update(payload).eq('id', record_id)`:
+        // whatever the server held was overwritten, and because `sync_version`
+        // was always the constant 1, nothing downstream could even notice the
+        // server's copy had been discarded. Two doctors on two devices editing
+        // the same patient meant one edit vanished with no error, no log, and
+        // no trace.
+        //
+        // Now the write carries the version the local edit was based on, and
+        // asserts it. If the server has moved on, PostgREST matches zero rows
+        // and we park the entry with a conflict message instead of losing the
+        // edit. `select('id')` rather than `update()` alone is what tells us
+        // the difference between "wrote it" and "was blocked" — an update that
+        // matches nothing returns no error, which is exactly what made this
+        // bug invisible.
+        const base = entry.base_sync_version
+        if (base != null) {
+          const nextVersion = base + 1
+          const body = { ...payload, sync_version: nextVersion, updated_at: nowISO() }
+          const { data, error } = await supabase
+            .from(entry.table_name)
+            .update(body)
+            .eq('id', entry.record_id)
+            .eq('sync_version', base)
+            .select('id')
+
+          if (error) throw error
+
+          if (!data || data.length === 0) {
+            // Someone else wrote after our base version. Keep our edit, mark
+            // the conflict, and let the user reconcile in Settings.
+            if (entry.id) {
+              await db.sync_queue.update(entry.id, {
+                failed: true,
+                last_error:
+                  `تعارض ویرایش: نسخه‌ی ${base} از «${entry.table_name}» روی این دستگاه مبنا بود، ` +
+                  `اما سرور نسخه‌ی جدیدتری دارد. ویرایش شما حذف نشده و برای بررسی نگه داشته شد.`,
+              })
+            }
+            currentStatus = 'error'
+            noteConflict(entry)
+            continue
+          }
+
+          // Apply the version we just established locally too, so the next
+          // queued edit on this row bases itself on the right number instead
+          // of re-reading a stale local copy.
+          const localTable = (db as any)[entry.table_name]
+          await localTable?.update?.(entry.record_id, { sync_version: nextVersion })
+        } else {
+          // No base version recorded — the row could not be read when the edit
+          // was made. Write unguarded, but say so, because this is the one
+          // case that can still overwrite someone.
+          const { error } = await supabase
+            .from(entry.table_name)
+            .update({ ...payload, updated_at: nowISO() })
+            .eq('id', entry.record_id)
+          if (error) throw error
+          if (entry.id) {
+            await db.sync_queue.update(entry.id, {
+              last_error: 'بدون نسخه‌ی مبنا نوشته شد — تشخیص تعارض ممکن نبود.',
+            })
+          }
+        }
       } else if (entry.operation === 'delete') {
         const { error } = await supabase.from(entry.table_name).delete().eq('id', entry.record_id)
         if (error) throw error
@@ -136,17 +353,59 @@ async function pushQueue(): Promise<number> {
       pushedCount++
     } catch (err: any) {
       if (isMissingTableError(err)) {
-        // Table not present in cloud database — remove from push queue so it does not block sync
+        // MOD-SYNC-002 | Park, never destroy.
+        //
+        // The previous code did `db.sync_queue.delete(entry.id)` here with the
+        // comment "remove from push queue so it does not block sync". That
+        // discarded the user's data permanently and silently: the record
+        // existed only in Dexie, the queue entry was its only route to the
+        // server, and deleting the entry deleted the last reference to it. The
+        // ordinary error path a few lines below correctly *parks* the entry
+        // for review; a missing table is not a reason to throw the work away.
+        //
+        // So the entry stays queued, the table goes into a cooldown so we stop
+        // asking, and the pending count keeps it visible to the user instead
+        // of it quietly vanishing.
         missingTableUntil.set(entry.table_name, Date.now() + MISSING_TABLE_RECHECK_MS)
-        if (entry.id) await db.sync_queue.delete(entry.id)
+        if (entry.id) {
+          await db.sync_queue.update(entry.id, {
+            last_error: `${entry.table_name} does not exist on the server yet — held, not lost. Apply migration 20260930_050 to sync it.`,
+          })
+        }
         continue
       }
       if (err?.code === '42501' || err?.message?.includes('row-level security')) {
-        // Cloud database table requires authenticated user session.
-        // Mesh real-time broadcast already handles instant cross-device updates.
-        // Retain in queue for when cloud auth credentials are authenticated.
-        // Log so developers can diagnose cross-device sync issues.
-        console.warn(`[sync] RLS blocked push for ${entry.table_name} (${entry.operation}) — user is not authenticated with Supabase. Data will sync via mesh broadcast when another authenticated device is online.`)
+        // MOD-SYNC-007 | An RLS rejection is a permission problem, not a
+        // transient one, so it must not share the retry path.
+        //
+        // The old code did a bare `continue`: no retry_count, no `failed` flag,
+        // no user notice. The entry stayed in the queue forever, retried every
+        // 30 seconds indefinitely, and the only user-facing signal — the
+        // `failed` flag driving the pending/failed badge in Layout.tsx — was
+        // set exclusively at the 10-retry threshold below, which this path
+        // could never reach.
+        //
+        // The result was the worst combination: a permanently growing "pending"
+        // count with no error anywhere, and every write living on exactly one
+        // device. If that device went offline, was wiped, or was replaced, the
+        // records were gone. Mesh broadcast only helps while another
+        // authenticated device happens to be online, which is not a backup.
+        //
+        // So the entry is now marked failed immediately, with an explanation
+        // the user can act on, and the sync status reports the problem. It is
+        // not deleted — a queued write is the user's data.
+        const msg =
+          `دسترسی نوشتن روی «${entry.table_name}» رد شد (RLS). نشست کاربر با Supabase ` +
+          `وارد نشده یا نقش این ماژول را ندارد — این رکورد روی این دستگاه نگه داشته شد.`
+        if (entry.id) {
+          await db.sync_queue.update(entry.id, {
+            retry_count: entry.retry_count + 1,
+            failed: true,
+            last_error: msg,
+          })
+        }
+        currentStatus = 'error'
+        noteBlockedByRls(entry)
         continue
       }
       if (entry.id) {
@@ -193,6 +452,13 @@ async function fullSync(): Promise<SyncResult> {
     }
 
     // Push local changes BEFORE pulling — prevents overwriting unpushed local edits
+    // Reset per-tick, not per-push: `pushQueue` runs again after the pull, and
+    // the sets must survive that second pass or the same rejected record would
+    // be reported once for each pass (MOD-SYNC-008).
+    blockedByRlsIds.clear()
+    conflictIds.clear()
+    blockedByRls = 0
+    conflicts = 0
     result.pushed += await pushQueue()
 
     // Pull each table independently so one failure does not halt remaining tables
@@ -208,7 +474,45 @@ async function fullSync(): Promise<SyncResult> {
     // Push again after pull in case pull created new conflicts
     result.pushed += await pushQueue()
     lastSyncAt = new Date().toISOString()
-    currentStatus = result.errors.length > 0 ? 'online' : 'online'
+
+    // MOD-SYNC-003 | The status this line used to compute was
+    //   result.errors.length > 0 ? 'online' : 'online'
+    // — both branches identical. A sync in which every single table failed
+    // still reported `online`, and `result.success` was initialised to `true`
+    // above and never set to false for a per-table error, so a fully broken
+    // sync reported complete success. The sync badge lies, which is how "the
+    // numbers look wrong but the app says it synced" stayed untraceable.
+    //
+    // A partial failure is now 'error' rather than a silent 'online': some
+    // tables failing is a real problem the user needs to see, and the error
+    // list plus `last_error` on the parked entries say which ones.
+    if (result.errors.length > 0) {
+      currentStatus = 'error'
+      result.success = false
+    } else {
+      currentStatus = 'online'
+    }
+
+    // Records that are safe on this device but not yet on the server. These are
+    // the ones that matter: they look fine in the UI and would be lost on a
+    // device wipe. Reported rather than hidden.
+    result.heldLocallyOnly = localOnlyCount
+    result.blockedByRls = blockedByRls
+    result.conflicts = conflicts
+    if (conflicts > 0) {
+      currentStatus = 'error'
+      result.success = false
+      result.errors.push(
+        `${conflicts} ویرایش با نسخه‌ی جدیدتری روی سرور تعارض داشت و برای بررسی نگه داشته شد — هیچ ویرایشی حذف نشد.`,
+      )
+    }
+    if (blockedByRls > 0) {
+      currentStatus = 'error'
+      result.success = false
+      result.errors.push(
+        `${blockedByRls} رکورد به‌دلیل نداشتن دسترسی نوشتن روی سرور ارسال نشد و فقط روی این دستگاه نگه داشته شد.`,
+      )
+    }
   } catch (err: any) {
     currentStatus = 'error'
     result.success = false
@@ -282,6 +586,30 @@ export async function queueOperation(
   recordId: string,
   data?: any,
 ): Promise<void> {
+  // MOD-SYNC-008 | Record which version of the row this edit was based on.
+  //
+  // Without this there is no way to tell "the server moved on and I overwrote
+  // it" apart from "my write landed", because `sync_version` was only ever
+  // written as a constant 1 by the inserts in api.ts and never incremented.
+  // Storing the base version lets the push assert "apply this only if the row
+  // is still at version N", which is what turns last-write-wins into a
+  // detectable conflict (see the update branch of pushQueue).
+  let baseSyncVersion: number | null = null
+  if (operation === 'update') {
+    try {
+      const table = (db as any)[tableName]
+      const existing = await table?.get?.(recordId)
+      if (existing?.sync_version != null) {
+        baseSyncVersion = Number(existing.sync_version) || 1
+      }
+    } catch {
+      // A row we cannot read cannot give us a base version. Leave it null and
+      // let the push fall back to an unguarded write — but record that we did,
+      // so the conflict check knows it had nothing to compare against.
+      baseSyncVersion = null
+    }
+  }
+
   const entry: SyncQueueEntry = {
     table_name: tableName,
     operation,
@@ -289,6 +617,7 @@ export async function queueOperation(
     data: data || {},
     created_at: Date.now(),
     retry_count: 0,
+    ...(baseSyncVersion !== null ? { base_sync_version: baseSyncVersion } : {}),
   }
   await db.sync_queue.add(entry)
   await refreshPendingCount()

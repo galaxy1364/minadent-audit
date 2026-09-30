@@ -10,6 +10,87 @@ interface ImplantCaseLike {
 }
 
 /**
+ * ## The `pending` question — a genuine business decision, resolved in one place
+ *
+ * The audit found this codebase asserting BOTH answers, each in a passing test
+ * suite, which is why nobody had ever been able to fix it:
+ *
+ *   pending does NOT reduce the debt
+ *     finance.test.ts          «پرداخت در انتظار نباید از بدهی کم شود»
+ *     dashboardConsistency.test.ts «پرداخت در انتظار در مانده اثر ندارد»
+ *     doctorLedger.test.ts     "ignores payments that are not completed"
+ *
+ *   pending DOES count as money handed over
+ *     paymentAttribution.test.ts «چک در انتظار، پول داده‌شده است»
+ *     duplicatePayment.test.ts  «پرداخت در انتظار همچنان شمرده می‌شود»
+ *
+ * Both are defensible: a cheque handed to the clinic is an instrument the
+ * patient has given, but a bank transfer in flight can bounce, and deducting a
+ * bounced payment would leave the clinic owed money it thought it had.
+ *
+ * Rather than pick arbitrarily and bury it, it is one constant. The default is
+ * `false` — a pending payment does NOT reduce what the patient owes — because
+ * that is the conservative direction: it is the one that cannot lose the clinic
+ * money. Four test suites encode it, so it is also the established behaviour.
+ *
+ * Flip this to `true` if the clinic decides an uncleared cheque is a discharge
+ * of the debt, and every balance, remaining figure, doctor settlement and
+ * duplicate check moves together. They cannot disagree, because they all read
+ * this.
+ */
+export const PAYMENT_PENDING_COUNTS_TOWARD_BALANCE = false
+
+/**
+ * MOD-MONEY-002 | The one definition of "this payment counts as money received".
+ *
+ * Four places used to answer this question independently, and two of them
+ * disagreed — which is how the same patient ended up with two different
+ * figures on the same screen:
+ *
+ *   finance.ts:62              `p.status === 'completed' && !p.implant_case_id`
+ *   paymentAttribution.ts:122  `p.status !== 'cancelled'`
+ *   duplicatePayment.ts:63     `p.status !== 'cancelled'`
+ *   api.ts createPayment       `status === 'completed'`
+ *
+ * `Billing.tsx:1141` reversed a payment with `status: 'failed'` while every
+ * other cancel path in the app used `'cancelled'`, and `'cancelled'` is not
+ * even offered in the payment status list (Billing.tsx:53-57) — so staff had no
+ * way to choose it. A reversed payment was therefore excluded from the patient's
+ * balance (correct) but counted against its treatment (wrong), and re-entering
+ * it always raised a false "duplicate" warning.
+ *
+ * Both `'cancelled'` and `'failed'` are treated as voids, so the two spellings
+ * of "this payment doesn't exist" finally mean the same thing everywhere.
+ */
+export function isPaymentCounted(p: { status?: string | null }): boolean {
+  const s = p?.status
+  if (isPaymentVoided(p)) return false
+  if (s === 'completed') return true
+  if (s === 'pending') return PAYMENT_PENDING_COUNTS_TOWARD_BALANCE
+  return false
+}
+
+/**
+ * "Has this payment been thrown away?"
+ *
+ * The weaker question, asked by code that is not doing arithmetic — notably
+ * duplicate detection. A `pending` payment is a poor answer to "has the patient
+ * paid?" but a very good answer to "has this already been entered?", because an
+ * uncleared cheque is still a cheque someone handed over, and entering it twice
+ * is exactly the mistake duplicate detection exists to catch.
+ *
+ * This is why the two questions need two predicates rather than one: collapsing
+ * them was the original bug. The 2026 audit found `pending` answering
+ * "already recorded" in duplicatePayment.ts while `completed` answered "money
+ * received" in finance.ts, with the same payments in the same table feeding
+ * both.
+ */
+export function isPaymentVoided(p: { status?: string | null }): boolean {
+  const s = p?.status
+  return s === 'cancelled' || s === 'failed'
+}
+
+/**
  * Single source of truth for "how much does this patient owe" — used by
  * Dashboard, Billing, and Patients so the number is provably identical
  * everywhere. Before this, Dashboard/Billing computed it from the
@@ -59,7 +140,7 @@ export function calcPatientBalance(
   // doctorLedger.test.ts, which requires the per-doctor rows to sum to
   // exactly this function's result.
   const paid = payments
-    .filter((p) => p.status === 'completed' && !p.implant_case_id)
+    .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
     .reduce((s, p) => s + (p.amount || 0), 0)
   const implantCost = implantCases.reduce((s, c) => s + (c.total_cost || 0), 0)
   const implantPaid = implantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)
@@ -222,10 +303,12 @@ export function checkDuplicatePayment(
   const candidateAmount = Math.round(candidate.amount)
   const now = referenceNow ?? Date.now()
 
-  // Filter payments for same patient, not cancelled, and with same amount
+  // Filter payments for the same patient that still count as money received.
+  // Uses the shared predicate so a reversed payment is recognised here as well
+  // as in the balance — see isPaymentCounted above.
   const matched = existingPayments.find((p) => {
     if (p.patient_id !== candidate.patient_id) return false
-    if (p.status === 'cancelled') return false
+    if (!isPaymentCounted(p)) return false
     if (Math.round(p.amount || 0) !== candidateAmount) return false
 
     // Check time diff based on created_at timestamp

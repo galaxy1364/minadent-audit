@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { signIn, seed, CLINIC_ID } from './support/harness'
+  import { signIn, seed, waitForAppReady, CLINIC_ID } from './support/harness'
 const NOW = new Date().toISOString()
 const base = (id: string) => ({ id, clinic_id: CLINIC_ID, created_at: NOW, updated_at: NOW, sync_version: 1 })
 const D1='d1', D2='d2', P1='pa1', P2='pa2'
@@ -34,7 +34,7 @@ test('🔴 درمان‌های یک بیمار زیر یک پرونده جمع �
       { ...base('chq1'), patient_id: P1, amount: 4000000, bank_name: 'ملت', branch: null, cheque_number: '123', account_number: null, issue_date: '2026-02-01', due_date: '2026-04-01', payee_name: null, status: 'pending' },
     ],
   } as Record<string, any[]>)
-  await page.reload(); await page.waitForLoadState('networkidle')
+    await page.reload(); await waitForAppReady(page)
   await page.goto('/#/treatments'); await page.waitForTimeout(1500)
 
   // 🔴 گزارش مهدی: سه ویزیتِ «آبا امیری» باید یک پرونده باشند، نه سه ردیف.
@@ -43,8 +43,19 @@ test('🔴 درمان‌های یک بیمار زیر یک پرونده جمع �
   await expect(page.getByText('۳ ویزیت').first()).toBeVisible()
   await expect(page.getByText(/۲ پزشک/).first()).toBeVisible() // تعویض پزشک دیده می‌شود
 
-  // باز کردن پرونده → تاریخچه‌ی ویزیت‌ها با پزشکِ هر ویزیت
-  await page.getByText('آبا امیری').first().click()
+  // MOD-E2E-004 | Expand the file, don't navigate away from it.
+  //
+  // The old line clicked the patient's NAME, which is a link to
+  // `/patients/:id` (Treatments.tsx:1420-1429). The assertions after it then
+  // ran against the patient record page, where the grouped financial picture
+  // does not exist — so the test could only ever fail, no matter what the app
+  // rendered.
+  //
+  // The money tiles — «کل هزینه», «پرداختی», «مانده» — live inside the
+  // `{open && ...}` panel (Treatments.tsx:1475-1505), which the card header
+  // toggles. The «۳ ویزیت» badge is a plain <span> in that header, so clicking
+  // it expands the card and stays on this page.
+  await page.getByText('۳ ویزیت').first().click()
   await page.waitForTimeout(600)
   const txt = await page.locator('body').innerText()
   expect(txt, 'کل هزینه ۲۰م').toMatch(/۲۰[,٬]۰۰۰[,٬]۰۰۰/)

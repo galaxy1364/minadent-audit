@@ -20,6 +20,7 @@
  */
 
 import { toPersianDigits } from './persianDate'
+import { isPaymentVoided } from './finance'
 
 export interface PaymentLike {
   id: string
@@ -49,6 +50,17 @@ export interface DuplicateDraft {
  *
  * Cancelled payments are excluded — one that was already voided is the
  * opposite of evidence that this is a duplicate.
+ *
+ * MOD-MONEY-002 | This asks "is this payment voided?", NOT the balance question
+ * "has the patient paid?". The distinction is deliberate: a `pending` payment
+ * does not reduce what the patient owes (`isPaymentCounted`), but it is still a
+ * real entry for the same amount on the same day, and entering it again is the
+ * double-count this function exists to catch. Re-entering an uncleared cheque
+ * must warn.
+ *
+ * It previously used `status !== 'cancelled'`, which missed `'failed'` — the
+ * status Billing.tsx actually writes when staff reverse a payment — so a
+ * reversed payment looked live and every re-entry raised a false warning.
  */
 export function findDuplicatePayments(
   draft: DuplicateDraft,
@@ -60,7 +72,7 @@ export function findDuplicatePayments(
     (p) =>
       p.id !== draft.excludeId &&
       p.patient_id === draft.patient_id &&
-      p.status !== 'cancelled' &&
+      !isPaymentVoided(p) &&
       Number(p.amount) === Number(draft.amount) &&
       String(p.payment_date).slice(0, 10) === String(draft.payment_date).slice(0, 10),
   )

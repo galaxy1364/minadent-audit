@@ -94,7 +94,12 @@ export default function Patients() {
   const handleViewModeChange = (mode: 'grid' | 'table') => {
     h.tap()
     setViewMode(mode)
-    try { localStorage.setItem('minadent-patients-view', mode) } catch {}
+    try {
+      localStorage.setItem('minadent-patients-view', mode)
+    } catch {
+      // List-vs-grid choice only; the page still renders in the new mode for
+      // this session. Nothing worth reporting where storage is unavailable.
+    }
   }
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -275,7 +280,13 @@ export default function Patients() {
       const fn = await peekNextFileNumber()
       setNextFileNumber(fn)
       setFormData((p) => ({ ...p, file_number: fn, file_number_manual: false }))
-    } catch {}
+    } catch (e) {
+      // The next file number is a convenience. If it cannot be peeked, the
+      // field is simply left empty for staff to fill in — which is why this
+      // used to be safe to swallow. It still logs, because "file numbers stop
+      // being assigned" is a support ticket nobody can otherwise explain.
+      console.warn('[patients] could not pre-fill the next file number:', e)
+    }
     setModalOpen(true)
     h.pop()
   }

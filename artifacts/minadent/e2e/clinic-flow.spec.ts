@@ -93,6 +93,24 @@ test.describe('روند مطب', () => {
     const demo = await signInWithDemoData(page)
     await openTreatmentForm(page, demo.ids.patientId)
 
+    // MOD-E2E-005 | Get the form onto the tooth-SELECTION step.
+    //
+    // The demo patient already has a finding on tooth `۱┘`, so the wizard skips
+    // straight to its confirm step (Treatments.tsx:2110, MOD-FEAT-021 — a tooth
+    // already chosen is shown as settled instead of being asked again). That
+    // step shows only the «یافته‌های ثبت‌شده در ویزیت» chips, which are plain
+    // buttons with no `aria-label`, so `[aria-label^="دندان "]` matched nothing
+    // and the arch test failed before it tested the arch.
+    //
+    // The full 32-tooth arch is `ToothArchSelect` (Treatments.tsx:2128 →
+    // ToothArchSelect.tsx:84), which lives on the selection step. «تغییر دندان»
+    // goes back to it.
+    const changeTooth = page.getByRole('button', { name: 'تغییر دندان' })
+    if (await changeTooth.count()) {
+      await changeTooth.first().click()
+      await page.waitForTimeout(600)
+    }
+
     const teeth = page.locator('[aria-label^="دندان "]')
     await expect(teeth.first()).toBeVisible()
     expect(await teeth.count(), 'قوس دائمی باید ۳۲ دندان داشته باشد').toBe(32)

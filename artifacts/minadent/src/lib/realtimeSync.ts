@@ -210,7 +210,7 @@ async function handleMeshSyncResponse(resp: MeshSyncResponse): Promise<void> {
   if (!resp.payload) return
 
   try {
-    let touchedTables: string[] = []
+    const touchedTables: string[] = []
     for (const [tableName, rows] of Object.entries(resp.payload)) {
       if (!TABLE_NAMES.includes(tableName as TableName)) continue
       const table = (db as any)[tableName]
@@ -306,7 +306,12 @@ export function broadcastDataChange(
     if (localBus) {
       localBus.postMessage(payload)
     }
-  } catch {}
+  } catch (e) {
+    // The BroadcastChannel is an optimisation for same-device fan-out. If it is
+    // unavailable the cross-device path below still runs, so a failure here
+    // costs latency, not correctness — but it is worth knowing why.
+    console.warn('[realtime] local broadcast channel unavailable:', e)
+  }
 
   // 3. Broadcast over Supabase Realtime channel to other devices
   if (channel && isSubscribed) {
@@ -357,7 +362,13 @@ export function initRealtimeSync(): () => void {
 
   function setupChannel() {
     if (channel) {
-      try { supabase.removeChannel(channel) } catch {}
+try {
+        supabase.removeChannel(channel)
+      } catch (e) {
+        // Re-subscribing over a channel we failed to detach can leave the old
+        // socket open and delivering duplicate updates.
+        console.warn('[realtime] removeChannel failed before re-subscribe:', e)
+      }
       channel = null
     }
 
@@ -502,11 +513,19 @@ export function stopRealtimeSync(): void {
     reconnectTimeout = null
   }
   if (channel) {
-    try { supabase.removeChannel(channel) } catch {}
+    try {
+      supabase.removeChannel(channel)
+    } catch (e) {
+      console.warn('[realtime] removeChannel failed during teardown:', e)
+    }
     channel = null
   }
   if (localBus) {
-    try { localBus.close() } catch {}
+    try {
+      localBus.close()
+    } catch (e) {
+      console.warn('[realtime] closing the local broadcast channel failed:', e)
+    }
     localBus = null
   }
 }

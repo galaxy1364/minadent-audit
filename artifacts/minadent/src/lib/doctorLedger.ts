@@ -8,6 +8,8 @@
 // Competitor reference: COMP-127 — a per-doctor cost / paid / balance
 // table inside a single patient's file, with a totals row.
 //
+import { isPaymentCounted } from './finance'
+//
 // ── The rule that governs this whole file ────────────────────────────
 // Money must never be invented, dropped, or spread. A payment that
 // cannot be attributed to a doctor is shown on its own row, not divided
@@ -19,6 +21,22 @@
 export interface LedgerTreatment {
   doctor_id: string | null
   total_price: number | null
+  /**
+   * MOD-MONEY-003 | What the patient actually pays for this line, after any
+   * insurance discount. `calcPatientBalance` (finance.ts:49) sums
+   * `patient_share ?? total_price`, and the module header of this file promises
+   * the per-doctor rows sum to exactly that.
+   *
+   * The field was missing here, so line 96 could only use `total_price` and
+   * the invariant was false in production the moment a treatment had an
+   * insurance discount — the doctor-settlement table and the patient's balance
+   * would disagree by the insurance share. Worse, the test that claims to
+   * assert the invariant never set the field, so it always passed.
+   *
+   * Optional so existing callers and tests keep working; the fallback
+   * reproduces exactly what finance.ts does.
+   */
+  patient_share?: number | null
   status: string
 }
 
@@ -93,11 +111,13 @@ export function buildDoctorLedger(
 
   for (const t of treatments) {
     if (!isBillable(t)) continue
-    add(cost, t.doctor_id ?? null, t.total_price || 0)
+    // Same basis as calcPatientBalance: what the patient pays, not the list
+    // price. Using total_price here is what made this ledger stop reconciling
+    // as soon as an insurance discount existed.
+    add(cost, t.doctor_id ?? null, t.patient_share ?? (t.total_price || 0))
   }
 
   const encounterDoctor = new Map(encounters.map((e) => [e.id, e.doctor_id ?? null]))
-  const implantDoctor = new Map(implantCases.map((c) => [c.id, c.doctor_id ?? null]))
 
   for (const c of implantCases) {
     const doctor = c.doctor_id ?? null
@@ -109,7 +129,11 @@ export function buildDoctorLedger(
   }
 
   for (const p of payments) {
-    if (p.status !== 'completed') continue
+    // Same predicate as calcPatientBalance, so the paid column and the patient's
+    // balance agree on which payments are real. Previously this was
+    // `!== 'completed'` in some modules and `=== 'completed'` in others, which
+    // is how a reversed payment could be counted here but not there.
+    if (!isPaymentCounted(p)) continue
     const amount = p.amount || 0
     if (amount === 0) continue
 
@@ -126,11 +150,6 @@ export function buildDoctorLedger(
     // No encounter, or an encounter we were not given: unattributed.
     add(paid, null, amount)
   }
-
-  // Suppress the unused lookup warning while keeping the map meaningful
-  // to a future reader: implantDoctor documents the second attribution
-  // path, which is served by the loop above.
-  void implantDoctor
 
   const doctorIds = new Set<string | null>([...cost.keys(), ...paid.keys()])
   const rows: DoctorLedgerRow[] = [...doctorIds].map((doctorId) => {

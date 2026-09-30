@@ -4,8 +4,18 @@ import App from './App'
 import './index.css'
 import { initGlobalErrorLogging } from './lib/errorLog'
 import { initMaterialSystem } from './lib/materials'
+import { isDemoMode, installDemoNetworkGuard, seedDemoData } from './lib/demoMode'
 
 initGlobalErrorLogging()
+
+// Demo mode (`?demo=1`) has to arm itself before the first render, because
+// App starts talking to Supabase the moment it mounts. The guard is installed
+// synchronously here; the fixture data is seeded after the first paint, then
+// the app reloads once so the screens read the seeded stores rather than
+// whatever was there a moment ago.
+if (isDemoMode()) {
+  installDemoNetworkGuard()
+}
 
 // MOD-UI-001 — apply the saved (or accessibility-forced) glass level to
 // the root element BEFORE first paint, so surfaces never render at the
@@ -82,6 +92,18 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 )
+
+if (isDemoMode()) {
+  // Dexie creates its object stores on first mount, so seeding has to wait
+  // until after the render. Seeding runs exactly once per tab — the flag is
+  // set before the reload so a second pass does not re-seed and reload again,
+  // which would otherwise loop.
+  const seededKey = 'minadent-demo-seeded'
+  if (!window.sessionStorage.getItem(seededKey)) {
+    window.sessionStorage.setItem(seededKey, '1')
+    seedDemoData().then(() => window.location.reload())
+  }
+}
 
 // The app rendered without a stale-chunk error — reset the guard so a
 // stale-chunk error occurring again later (e.g. after another deploy

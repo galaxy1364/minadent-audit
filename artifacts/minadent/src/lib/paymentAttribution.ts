@@ -1,3 +1,5 @@
+import { isPaymentCounted } from './finance'
+
 /**
  * MOD-FEAT-020 | پرداخت بابت چه چیزی بود
  *
@@ -109,17 +111,23 @@ export function resolveAttribution(
 /**
  * How much of a treatment's price is still unpaid.
  *
- * Payments in any state other than 'cancelled' count, because a cheque
- * that has been handed over but not yet cleared is money the patient has
- * already given — treating it as outstanding is how a patient gets asked
- * twice for the same amount.
+ * MOD-MONEY-002 | This used to filter `p.status !== 'cancelled'` while
+ * calcPatientBalance (finance.ts) filtered `p.status === 'completed'`, and
+ * Billing.tsx reversed payments with `'failed'` rather than `'cancelled'`. A
+ * reversed payment was therefore excluded from the patient's balance (correct)
+ * but counted here, so the treatment showed as paid while the patient still
+ * showed as owing it — two numbers for one patient on one screen.
+ *
+ * Both sides now call the same `isPaymentCounted()` predicate from finance.ts,
+ * so they cannot drift apart again. Only a `completed` payment counts; a void
+ * ('cancelled' or 'failed') and a not-yet-settled 'pending' one do not.
  */
 export function treatmentRemaining(
   treatment: TreatmentRef,
   payments: { treatment_id?: string | null; amount: number | null; status: string }[],
 ): number {
   const paid = payments
-    .filter((p) => p.treatment_id === treatment.id && p.status !== 'cancelled')
+    .filter((p) => p.treatment_id === treatment.id && isPaymentCounted(p))
     .reduce((sum, p) => sum + (p.amount || 0), 0)
   return (treatment.patient_share ?? (treatment.total_price || 0)) - paid
 }

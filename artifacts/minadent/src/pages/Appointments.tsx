@@ -167,7 +167,7 @@ export default function Appointments() {
     }
     // Clearing history state stops the wizard reopening on back-navigation.
     window.history.replaceState({}, '')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [routerLocation.state])
 
   const [wizardData, setWizardData] = useState({

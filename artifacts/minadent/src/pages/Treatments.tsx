@@ -2854,7 +2854,12 @@ export default function Treatments() {
                       carrier: 'همراه اول',
                     })
                     localStorage.setItem('minadent_sms_delivery_logs', JSON.stringify(logs.slice(0, 100)))
-                  } catch {}
+                  } catch (e) {
+                    // The after-care record itself was already saved; only the
+                    // local copy of the delivery log is missing, which costs
+                    // the follow-up SMS its audit trail.
+                    console.warn('[treatments] could not persist the SMS delivery log:', e)
+                  }
                   showToast('success', 'دستورالعمل مراقبت و پیامک پیگیری ۲۴ ساعته با موفقیت ثبت شد')
                   setPostOpModalOpen(false)
                 }}

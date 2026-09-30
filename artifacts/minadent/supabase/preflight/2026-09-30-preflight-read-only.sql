@@ -195,16 +195,34 @@ WITH required(fn, defined_by) AS (
 )
 SELECT
   r.fn                                     AS function_name,
-  (p.oid IS NOT NULL)                      AS exists_on_server,
+  (p.oid IS NOT NULL)                      AS in_public_schema,
+  coalesce(p.schema_name, '(not found)')   AS found_in_schema,
   r.defined_by,
   CASE
     WHEN p.oid IS NULL
       THEN 'BLOCKER: apply ' || r.defined_by || ' BEFORE 050 - the RLS policies in 050-052 call this'
-    ELSE 'ok'
+    ELSE 'ok - resolvable as ' || r.fn || '()'
   END                                      AS instruction
 FROM required r
-LEFT JOIN pg_proc p  ON p.proname = r.fn
-LEFT JOIN pg_namespace n ON n.oid = p.pronamespace AND n.nspname = 'public'
+-- The schema filter has to live inside the derived table, exactly as it does
+-- in section 1 above. Written the other way round — `LEFT JOIN pg_namespace ON
+-- nspname = 'public'` as a second join — it has no effect on
+-- `p.oid IS NOT NULL`, so a function that exists in some *other* schema is
+-- reported as present.
+--
+-- That is not a hypothetical. Verified against PostgreSQL 16: with
+-- `app_clinic_id()` defined only in schema `extensions` and the default
+-- `search_path` of `"$user", public`, this query reported `ok`, while
+-- `CREATE POLICY ... USING (clinic_id = app_clinic_id())` failed with
+-- `function app_clinic_id() does not exist`. Migrations 050-052 build exactly
+-- that kind of policy, so the preflight would have waved them through and the
+-- real failure would only have appeared mid-migration.
+LEFT JOIN (
+  SELECT p.oid, p.proname, n.nspname AS schema_name
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = 'public'
+) p ON p.proname = r.fn
 ORDER BY p.oid IS NULL DESC, r.fn;
 
 -- Any "BLOCKER" row here means migrations 050, 051 and 052 will all fail their

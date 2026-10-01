@@ -178,7 +178,7 @@ export function DentalRadiologyViewer({
 
   const viewer = (
     <div
-      className={`flex flex-col bg-slate-950 text-slate-100 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-all ${
+      className={`app-modal-overlay flex flex-col bg-slate-950 text-slate-100 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-all ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'w-full'
       }`}
     >

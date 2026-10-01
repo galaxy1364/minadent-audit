@@ -43,18 +43,27 @@ export function isMissingTableError(err: unknown): boolean {
  * surface only the text.
  *
  * @param column narrow the match to one column when the caller knows which.
- *               Omit to match any missing column.
+ *               Omit to match any missing column. Narrowing applies to the
+ *               `code` path too, because those codes name no column at all —
+ *               see the branch below.
  */
 export function isMissingColumnError(err: unknown, column?: string): boolean {
   if (!err || typeof err !== 'object') return false
   const e = err as { code?: string; message?: string; details?: string }
-  if (e.code === '42703' || e.code === 'PGRST204') return true
   const text = `${e.message || ''} ${e.details || ''}`
+  const namesColumn = (name: string) => new RegExp(`\\b${name}\\b`, 'i').test(text)
+
+  // 42703 is undefined_column and PGRST204 is PostgREST's schema-cache miss.
+  // Neither names *which* column, so a bare match would also accept a missing
+  // `amount` or `total_price` — and the caller reacts by putting that table on
+  // the versionless write path, which silently turns off conflict detection on
+  // financial records. So when the caller named a column, it has to be the
+  // column the error actually talks about.
+  if (e.code === '42703' || e.code === 'PGRST204') {
+    return column ? namesColumn(column) : true
+  }
   if (!/column .*does not exist|could not find column|is not in the schema cache/i.test(text)) {
     return false
   }
-  // 42703 without a hint names any column, so a caller that named one wants
-  // that specific column confirmed before degrading to last-write-wins.
-  if (!column) return true
-  return new RegExp(`\\b${column}\\b`, 'i').test(text)
+  return column ? namesColumn(column) : true
 }

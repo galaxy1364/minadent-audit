@@ -841,7 +841,7 @@ export function Tabs({
       {/* Quick Menu Navigator: rendered via Portal directly to body to guarantee ZERO page layout shift or overflow bugs */}
       {quickMenuOpen && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150"
+            className="app-modal-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               h.cancel()

@@ -121,7 +121,7 @@ export function BottomSheet({
         style={{ animation: 'page-in 0.25s ease-out' }}
       />
       <div
-        className="fixed bottom-0 left-0 right-0 z-[56] bg-white dark:bg-slate-800 rounded-t-3xl shadow-ios-xl pb-safe"
+        className="app-modal-overlay fixed bottom-0 left-0 right-0 z-[56] bg-white dark:bg-slate-800 rounded-t-3xl shadow-ios-xl pb-safe"
         style={{
           height: heightWithDrag,
           transition: draggingRef.current ? 'none' : 'height 0.4s cubic-bezier(0.32,0.72,0,1)',

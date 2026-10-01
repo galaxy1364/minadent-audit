@@ -160,7 +160,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   const currentStepIdx = stepOrder.indexOf(step)
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={executing ? undefined : onClose}>
+      <div className="app-modal-overlay fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={executing ? undefined : onClose}>
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-md" onClick={executing ? undefined : onClose} />
 
       <div

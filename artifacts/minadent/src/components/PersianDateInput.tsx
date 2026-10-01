@@ -40,7 +40,7 @@ export function PersianDateInput({ label, value, onChange, placeholder = 'انت
 
       {open && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
+            className="app-modal-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
           onClick={() => {
             chimes.playPop()
             h.cancel()

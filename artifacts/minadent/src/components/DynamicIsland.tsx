@@ -61,7 +61,7 @@ export function DynamicIsland() {
 
   return createPortal(
     <div
-      className="fixed left-1/2 -translate-x-1/2 z-[70] flex justify-center top-safe mt-1.5"
+        className="app-modal-overlay fixed left-1/2 -translate-x-1/2 z-[70] flex justify-center top-safe mt-1.5"
       style={{ pointerEvents: isExpanded ? 'auto' : 'none' }}
     >
       <div

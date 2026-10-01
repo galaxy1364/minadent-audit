@@ -97,7 +97,7 @@ function ContextMenuOverlay({
       <div
         role="menu"
         aria-atomic="true"
-        className="fixed z-[61] min-w-[180px] py-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl rounded-2xl shadow-ios-xl border border-white/40 dark:border-white/10"
+        className="app-modal-overlay fixed z-[61] min-w-[180px] py-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl rounded-2xl shadow-ios-xl border border-white/40 dark:border-white/10"
         style={{
           left: position.x,
           top: position.y,

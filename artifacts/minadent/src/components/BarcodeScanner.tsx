@@ -52,7 +52,7 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
   }, [])
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] bg-black flex flex-col">
+      <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col">
       <div className="flex items-center justify-between p-4">
         <button
           onClick={() => {

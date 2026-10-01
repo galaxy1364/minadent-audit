@@ -407,7 +407,7 @@ export function MobilePatientsDemo({
           of <main>, outside its stacking context). Without the portal the
           header/bottom-bar visibly bled through this "full-screen" overlay. */}
       {activeFullScreen !== 'none' && createPortal(
-        <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-250">
+          <div className="app-modal-overlay fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-250">
           {/* Fullscreen Sticky Header */}
           <div className="px-3.5 pt-safe pb-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
             <button

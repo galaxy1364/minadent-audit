@@ -79,6 +79,31 @@ describe('isMissingColumnError', () => {
     expect(isMissingColumnError({ message: 'column "shelf" does not exist' }, 'sync_version')).toBe(false)
   })
 
+  // The case that made the rule above unreachable in practice. 42703 and
+  // PGRST204 carry the code but the *text* names the column, so the code alone
+  // is not evidence about which column is missing. Accepting it unconditionally
+  // meant a missing `amount` on payments put the payments table on the
+  // versionless write path, which drops the optimistic-concurrency assertion —
+  // silent last-write-wins on financial records — and parked the queue entry on
+  // a branch that never increments retry_count, so it could never reach the
+  // ten-attempt ceiling that makes an entry recoverable.
+  it('does NOT trust a missing-column code that names a different column', () => {
+    expect(
+      isMissingColumnError({ code: '42703', message: 'column "amount" does not exist' }, 'sync_version'),
+    ).toBe(false)
+    expect(
+      isMissingColumnError({ code: 'PGRST204', message: "Could not find the column 'amount' in schema cache" }, 'sync_version'),
+    ).toBe(false)
+    // …but the same code naming the column we asked about is still a match.
+    expect(
+      isMissingColumnError({ code: '42703', message: 'column "sync_version" does not exist' }, 'sync_version'),
+    ).toBe(true)
+  })
+
+  it('accepts a bare missing-column code only when no column was named', () => {
+    expect(isMissingColumnError({ code: '42703', message: 'column "amount" does not exist' })).toBe(true)
+  })
+
   it('reads the column name from details as well as message', () => {
     expect(
       isMissingColumnError({ code: '42703', message: 'schema error', details: 'column sync_version does not exist' }, 'sync_version'),

@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from './support/axeBuilder'
-import { freezeMotion } from './support/freezeMotion'
-import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
+import { GATED_RULES, formatViolations, settleAndAssertTheme, setupA11yScan } from './support/a11yGate'
 
 /**
  * MOD-TEST-A11Y-002 | Full WCAG gate, light and dark, across every module.
@@ -27,16 +26,6 @@ import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harn
  * ships new rules in minor releases, and a gate that starts failing because
  * axe added a check nobody reviewed is a gate people learn to ignore.
  */
-
-const GATED_RULES = [
-  'color-contrast',            // WCAG 1.4.3
-  'landmark-banner-is-top-level',
-  'landmark-main-is-top-level',
-  'nested-interactive',
-  'page-has-heading-one',
-  'heading-order',
-  'scrollable-region-focusable',
-]
 
 const SCREENS: Array<{ name: string; path: string }> = [
   { name: 'dashboard', path: '/' },
@@ -66,33 +55,16 @@ const SCREENS: Array<{ name: string; path: string }> = [
 ]
 
 async function scanAllScreens(page: import('@playwright/test').Page, theme: 'light' | 'dark') {
-  await page.addInitScript((dark) => localStorage.setItem('minadent-dark', String(dark)), theme === 'dark')
-  await stubNetwork(page)
-  const demo = await signInWithDemoData(page)
-
+  const demo = await setupA11yScan(page, theme)
   const targets = [...SCREENS, { name: 'patient-detail', path: '/patients/' + demo.ids.patientId }]
   const failures: string[] = []
 
   for (const { name, path } of targets) {
     await page.goto('/#' + path)
-    await waitForAppReady(page)
-    await page.waitForTimeout(700)
-    await freezeMotion(page)
-
-    // A scan that silently measured the wrong theme would be worse than no
-    // scan, because it would report green for a theme nobody uses.
-    const appliedDark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
-    if (appliedDark !== (theme === 'dark')) {
-      throw new Error(`${name}: expected ${theme} mode, got ${appliedDark ? 'dark' : 'light'}`)
-    }
+    await settleAndAssertTheme(page, theme, name)
 
     const results = await new AxeBuilder({ page }).withRules(GATED_RULES).analyze()
-    for (const v of results.violations) {
-      failures.push(
-        `[${name}] ${v.id} — ${v.help}\n` +
-          v.nodes.map((n) => `    ${n.target.map(String).join(' ')}\n      ${String(n.failureSummary ?? '').replace(/\s+/g, ' ').trim()}`).join('\n'),
-      )
-    }
+    failures.push(...formatViolations(`[${name}]`, results.violations))
   }
 
   expect(

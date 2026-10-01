@@ -48,7 +48,7 @@ export function BeforeAfterViewer({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col justify-between p-3 md:p-6 select-none animate-fade-in">
+      <div className="app-modal-overlay fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col justify-between p-3 md:p-6 select-none animate-fade-in">
       {/* Top Header Bar */}
       <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
         <div className="flex items-center gap-3">

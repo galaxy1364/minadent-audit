@@ -98,9 +98,9 @@ let localOnlyCount = 0
  * the server's actual schema is the only authority on which columns exist and
  * a hard-coded list would be stale the moment anyone adds the column.
  *
- * Cleared on a successful `fullSync` so the check is retried: once migration
- * 053 lands, the next push re-asserts the version instead of staying degraded
- * for the rest of the session.
+ * Lives for the session and is never removed once set — see the note at the
+ * success path in `pushQueue` for why a per-entry clear was worse. The next app
+ * start re-probes, so a migration applied in between is picked up then.
  */
 const tablesWithoutSyncVersion = new Set<string>()
 
@@ -397,11 +397,21 @@ async function pushQueue(): Promise<number> {
       }
       if (entry.id) await db.sync_queue.delete(entry.id)
       pushedCount++
-      // MOD-SYNC-010 | An unversioned table that just accepted a versioned
-      // write has been migrated. Re-assert the guard from the next entry so
-      // conflict detection comes back on its own instead of requiring a
-      // reinstall.
-      tablesWithoutSyncVersion.delete(entry.table_name)
+      // MOD-SYNC-010 | `tablesWithoutSyncVersion` is deliberately NOT cleared
+      // here, and there is no other removal path in the session.
+      //
+      // Clearing on any success looks like a cheap re-probe, but the entry that
+      // succeeded on an unversioned table took the fallback path above, so it
+      // proves nothing about the column: the server accepted the write
+      // precisely *because* `sync_version` was dropped. Clearing there made the
+      // set flip per entry on `perio_exams`/`ortho_exams` — fail, park, succeed,
+      // clear, fail again — so every queued row cost two round trips and raised
+      // a transient sync error for data that did land.
+      //
+      // Holding the set for the session is the cheap direction to be wrong in:
+      // writes keep dropping the column and keep saying so via `last_error`,
+      // and the guard returns on the next app start, which is when a freshly
+      // applied migration would be noticed anyway.
     } catch (err: any) {
       if (isMissingTableError(err)) {
         // MOD-SYNC-002 | Park, never destroy.

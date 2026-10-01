@@ -183,8 +183,6 @@ input, textarea, select { font-size: 16px !important; }
 .dark .filter-tab { background: #1e293b; border-color: #334155; color: #94a3b8; }
 .dark .filter-tab.active { background: #0d9488; border-color: #0d9488; color: #fff; }
 .dark .shimmer { background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%); }
-.dark .wizard-step { background: #1e293b; border-color: #334155; color: #64748b; }
-.dark .wizard-step.done { background: rgba(13,148,136,0.15); border-color: rgba(45,212,191,0.3); color: #2dd4bf; }
 .dark ::-webkit-scrollbar-thumb { background: #334155; }
 .dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
@@ -596,32 +594,6 @@ input, textarea, select { font-size: 16px !important; }
   border-color: #0d9488;
   color: #fff;
   box-shadow: 0 2px 8px rgba(13,148,136,0.3);
-}
-
-/* ── Wizard step ────────────────────────────────────── */
-.wizard-step {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1.5px solid #e2e8f0;
-  background: #f8fafc;
-  color: #94a3b8;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-.wizard-step.active {
-  background: #0d9488;
-  border-color: #0d9488;
-  color: #fff;
-}
-.wizard-step.done {
-  background: #f0fdfa;
-  border-color: #99f6e4;
-  color: #0d9488;
 }
 
 /* ── Page enter animation ───────────────────────────── */
@@ -1966,17 +1938,20 @@ input, textarea, select { font-size: 16px !important; }
    remain intact; only the low-contrast light-theme ink is corrected.
    `@layer base` so a component-level text-color utility still wins.
 
-   The floor is declared for `#root` *and* `.app-modal-overlay`, because
-   `Modal`/`BottomSheet` render through a portal onto document.body. Scoping
-   to `#root` alone silently exempted every dialog from the floor, so text
-   kept raw Tailwind slate values and failed 1.36:1–4.33:1 on tinted modal
-   surfaces. Any new portal root must be added to this list. */
+   The floor is declared for `#root` *and* `.app-modal-overlay`, because every
+   overlay in this app renders through a portal onto document.body. Scoping to
+   `#root` alone silently exempted all of them, so text kept raw Tailwind slate
+   values and failed 1.36:1–4.33:1 on tinted surfaces.
+
+   The class is opt-in, which is the trap: a new `createPortal` renders an
+   overlay that is exempt from every rule below and nothing complains. So the
+   coverage is asserted in src/portalOverlayCoverage.test.ts — add the class to
+   a new portal root, or that test fails. */
 @layer base {
   :root:not(.dark) :is(#root, .app-modal-overlay) .text-slate-400 { color: #475569; }
   :root:not(.dark) :is(#root, .app-modal-overlay) .text-slate-500 { color: #42536a; }
   :root:not(.dark) :is(#root, .app-modal-overlay) .placeholder-slate-400::placeholder,
   :root:not(.dark) :is(#root, .app-modal-overlay) .placeholder\:text-slate-400::placeholder { color: #52647a; }
-  :root:not(.dark) :is(#root, .app-modal-overlay) .wizard-step:not(.active):not(.done) { color: #475569; }
 }
 
 /* Appointment and dashboard list rows use themed gradients rather than the

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from './support/axeBuilder'
-import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
+import { setupA11yScan, settleAndAssertTheme } from './support/a11yGate'
 
 /**
  * MOD-TEST-A11Y-005 | Can this harness actually fail?
@@ -17,12 +17,9 @@ test('dark mode actually applies on boot, and axe can still see', async ({ page 
   test.setTimeout(180_000)
   // Only the stored preference — no manual class manipulation. The app is
   // responsible for honouring this on load; before MOD-FIX-020 it did not.
-  await page.addInitScript(() => localStorage.setItem('minadent-dark', 'true'))
-  await stubNetwork(page)
-  await signInWithDemoData(page)
+  await setupA11yScan(page, 'dark')
   await page.goto('/#/settings')
-  await waitForAppReady(page)
-  await page.waitForTimeout(500)
+  await settleAndAssertTheme(page, 'dark', 'selftest')
 
   expect(
     await page.evaluate(() => document.documentElement.classList.contains('dark')),

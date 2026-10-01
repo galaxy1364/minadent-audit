@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from './support/axeBuilder'
-import { freezeMotion } from './support/freezeMotion'
-import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
+import { GATED_RULES, formatViolations, settleAndAssertTheme, setupA11yScan } from './support/a11yGate'
 
 /**
  * MOD-TEST-A11Y-006 | Accessibility inside opened dialogs.
@@ -18,16 +17,6 @@ import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harn
  * into a no-op that passes forever.
  */
 
-const GATED_RULES = [
-  'color-contrast',
-  'landmark-banner-is-top-level',
-  'landmark-main-is-top-level',
-  'nested-interactive',
-  'page-has-heading-one',
-  'heading-order',
-  'scrollable-region-focusable',
-]
-
 /** Each entry names a control to press and the dialog it should produce. */
 const OPENERS: Array<{ screen: string; path: string; opener: RegExp; expectDialog: boolean }> = [
   { screen: 'appointments', path: '/appointments', opener: /نوبت جدید|ثبت نوبت|نوبت‌دهی جدید/, expectDialog: true },
@@ -43,9 +32,10 @@ const OPENERS: Array<{ screen: string; path: string; opener: RegExp; expectDialo
 test.describe('WCAG — dialogs and wizards', () => {
   test('opened dialogs stay accessible', async ({ page }) => {
     test.setTimeout(600_000)
-    await page.addInitScript(() => localStorage.setItem('minadent-dark', 'false'))
-    await stubNetwork(page)
-    await signInWithDemoData(page)
+    // Light mode only, but asserted rather than assumed: this spec used to pin
+    // the preference and never check the class landed, so a broken theme boot
+    // would have left it scanning dark and still reporting green.
+    await setupA11yScan(page, 'light')
 
     const failures: string[] = []
     let opened = 0
@@ -53,7 +43,7 @@ test.describe('WCAG — dialogs and wizards', () => {
 
     for (const { screen, path, opener, expectDialog } of OPENERS) {
       await page.goto('/#' + path)
-      await waitForAppReady(page)
+      await settleAndAssertTheme(page, 'light', screen)
 
       // `count()` resolves immediately, so the previous version of this loop
       // read it right after navigation and reported "no button matching …"
@@ -83,16 +73,8 @@ test.describe('WCAG — dialogs and wizards', () => {
       }
       opened++
 
-      await freezeMotion(page)
       const results = await new AxeBuilder({ page }).withRules(GATED_RULES).analyze()
-      for (const v of results.violations) {
-        failures.push(
-          `[${screen} after ${opener}] ${v.id} — ${v.help}\n` +
-            v.nodes
-              .map((n) => `    ${n.target.map(String).join(' ')}\n      ${String(n.failureSummary ?? '').replace(/\s+/g, ' ').trim()}`)
-              .join('\n'),
-        )
-      }
+      failures.push(...formatViolations(`[${screen} after ${opener}]`, results.violations))
     }
 
     // A gate that quietly stopped opening anything is worse than no gate.

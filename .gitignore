@@ -71,3 +71,6 @@ Thumbs.db
 
 # Android APK signing key — must never be committed
 artifacts/minadent/.apk-signing/
+
+.vercel
+.env*

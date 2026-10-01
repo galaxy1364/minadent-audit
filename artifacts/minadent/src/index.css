@@ -1577,6 +1577,18 @@ input, textarea, select { font-size: 16px !important; }
   }
 }
 
+/* ── Bottom tab bar labels ──────────────────────────────
+   The accent arrives per-tab as --label-accent (see BottomTabBar). The mix is
+   chosen per theme because the dock is light in one and dark in the other, so a
+   single mid-tone cannot clear 4.5:1 on both: on the light dock the label is
+   pulled toward navy, on the dark dock toward a light slate. See MOD-FIX-021. */
+.tab-bar-label {
+  color: color-mix(in srgb, var(--label-accent, #64748b) 50%, #183044);
+}
+.dark .tab-bar-label {
+  color: color-mix(in srgb, var(--label-accent, #94a3b8) 55%, #e2e8f0);
+}
+
 /* ── Ultra-small screens: hide tab labels for touch-first icon-only nav ── */
 @media (max-width: 380px) {
   .tab-bar-label {
@@ -1952,13 +1964,19 @@ input, textarea, select { font-size: 16px !important; }
 
 /* Contrast floor for light glass and pastel module surfaces. The utility hues
    remain intact; only the low-contrast light-theme ink is corrected.
-   `@layer base` so a component-level text-color utility still wins. */
+   `@layer base` so a component-level text-color utility still wins.
+
+   The floor is declared for `#root` *and* `.app-modal-overlay`, because
+   `Modal`/`BottomSheet` render through a portal onto document.body. Scoping
+   to `#root` alone silently exempted every dialog from the floor, so text
+   kept raw Tailwind slate values and failed 1.36:1–4.33:1 on tinted modal
+   surfaces. Any new portal root must be added to this list. */
 @layer base {
-  :root:not(.dark) #root .text-slate-400 { color: #475569; }
-  :root:not(.dark) #root .text-slate-500 { color: #42536a; }
-  :root:not(.dark) #root .placeholder-slate-400::placeholder,
-  :root:not(.dark) #root .placeholder\:text-slate-400::placeholder { color: #52647a; }
-  :root:not(.dark) #root .wizard-step:not(.active):not(.done) { color: #475569; }
+  :root:not(.dark) :is(#root, .app-modal-overlay) .text-slate-400 { color: #475569; }
+  :root:not(.dark) :is(#root, .app-modal-overlay) .text-slate-500 { color: #42536a; }
+  :root:not(.dark) :is(#root, .app-modal-overlay) .placeholder-slate-400::placeholder,
+  :root:not(.dark) :is(#root, .app-modal-overlay) .placeholder\:text-slate-400::placeholder { color: #52647a; }
+  :root:not(.dark) :is(#root, .app-modal-overlay) .wizard-step:not(.active):not(.done) { color: #475569; }
 }
 
 /* Appointment and dashboard list rows use themed gradients rather than the
@@ -2089,6 +2107,38 @@ input, textarea, select { font-size: 16px !important; }
   box-shadow: 0 8px 14px -6px rgba(27,49,72,.4), inset 0 1px 0 rgba(255,255,255,.35);
 }
 .dark .settings-tab { background: color-mix(in srgb, var(--tab-color) 24%, #1e293b); color: #fff; }
+
+/* WCAG 1.4.3 | Settings tab contrast floor.
+   `.settings-tab` paints its label in `--tab-color` on a background that is a
+   12% tint of that same `--tab-color`, so text and background are one hue at
+   two strengths — structurally too close to pass 4.5:1 for whichever accent
+   the tab carries. `.settings-tab-active` has the mirror problem: white on a
+   solid mid-tone accent.
+
+   The ratio was set from measurement, not arithmetic. Rendering the settings
+   screen and reading getComputedStyle shows the tightest tab is amber-600
+   (`#d97706`): at a 70% mix its label lands on 4.40:1 against its own 12%
+   tint — just under the 4.5:1 that WCAG requires, because the label is 10px
+   and so cannot claim the large-text allowance. Pulling the accent to 60%
+   moves that tab to ~5.2:1 while leaving every other tab further above the
+   line.    Darkening beyond this measurably costs more hue than it buys
+   contrast. e2e/a11y-full-scan.spec.ts holds both themes to the line.
+
+   Light mode only, matching the existing `.text-slate-400/500/600` contrast
+   floors above. Dark mode already paints white on a dark tint and passes. */
+:root:not(.dark) .settings-tab {
+  color: color-mix(in srgb, var(--tab-color) 60%, #1e293b);
+}
+:root:not(.dark) .settings-tab-active {
+  background: color-mix(in srgb, var(--tab-color) 78%, #1e293b) !important;
+}
+/* The base rule fills the active tab with the raw accent and puts white on it,
+   which works for a mid-dark accent on a light surface but not in dark mode:
+   teal-600 (#0d9488) under white measures 3.7:1. Pull it toward the dark
+   surface so the white label keeps its contrast in both themes. */
+.dark .settings-tab-active {
+  background: color-mix(in srgb, var(--tab-color) 45%, #0f172a) !important;
+}
 .treatment-command-row {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:-14px}
 .treatment-command-row button {min-height:42px;white-space:nowrap;font-weight:800}
 @media(max-width:767px) {
@@ -2099,7 +2149,7 @@ input, textarea, select { font-size: 16px !important; }
 /* Make small clinical metadata and tint-card captions readable at a glance.
    `@layer base` so a component-level text/border utility still wins. */
 @layer base {
-  :root:not(.dark) #root .text-slate-600 { color:#344459; }
+  :root:not(.dark) :is(#root, .app-modal-overlay) .text-slate-600 { color:#344459; }
   :root:not(.dark) #root :is(.card-tactile-3d,.module-surface,.patient-tile,.quick-stat,.stagger-item.bg-gradient-to-br)
     :is(.text-slate-400,.text-slate-500,.text-slate-600) { font-weight: 700; }
   :root:not(.dark) #root :is(.card-tactile-3d,.module-surface,.quick-stat) {

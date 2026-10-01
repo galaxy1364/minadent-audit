@@ -317,9 +317,9 @@ function CampaignTab({
       <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">ارسال یک پیام به گروهی از بیماران هم‌زمان — برای اطلاع‌رسانی، تخفیف فصلی یا معرفی خدمت جدید.</p>
       <p className="text-xs font-bold text-slate-500 mb-2">گروه هدف</p>
       <div className="flex items-center gap-1.5 flex-wrap mb-3">
-        <button onClick={() => setTargetType('all')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'all' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>همه‌ی بیماران فعال</button>
-        <button onClick={() => setTargetType('tag')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'tag' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>بر اساس برچسب</button>
-        <button onClick={() => setTargetType('vip')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'vip' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>بر اساس سطح VIP</button>
+        <button onClick={() => setTargetType('all')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'all' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>همه‌ی بیماران فعال</button>
+        <button onClick={() => setTargetType('tag')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'tag' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>بر اساس برچسب</button>
+        <button onClick={() => setTargetType('vip')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'vip' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>بر اساس سطح VIP</button>
       </div>
       {targetType === 'tag' && (
         allTags.length === 0 ? (
@@ -327,7 +327,7 @@ function CampaignTab({
         ) : (
           <div className="flex items-center gap-1.5 flex-wrap mb-3">
             {allTags.map((t) => (
-              <button key={t} onClick={() => setTargetTag(t)} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${targetTag === t ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{t}</button>
+              <button key={t} onClick={() => setTargetTag(t)} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${targetTag === t ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{t}</button>
             ))}
           </div>
         )
@@ -599,7 +599,7 @@ function DeliveryLogsTab({
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
               statusFilter === 'all'
-                ? 'bg-primary-600 text-white shadow-xs'
+                ? 'bg-primary-700 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
             }`}
           >

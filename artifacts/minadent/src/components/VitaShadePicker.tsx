@@ -64,7 +64,7 @@ export function VitaShadePicker({
           onClick={() => { h.toggle(); setActiveGroup('all'); setCustomMode(false) }}
           className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all-smooth ${
             activeGroup === 'all' && !customMode
-              ? 'bg-primary-600 text-white shadow-sm'
+              ? 'bg-primary-700 text-white shadow-sm'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
           }`}
         >
@@ -77,7 +77,7 @@ export function VitaShadePicker({
             onClick={() => { h.toggle(); setActiveGroup(g.id); setCustomMode(false) }}
             className={`px-2.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1 ${
               activeGroup === g.id && !customMode
-                ? 'bg-primary-600 text-white shadow-sm'
+                ? 'bg-primary-700 text-white shadow-sm'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
             }`}
           >
@@ -91,7 +91,7 @@ export function VitaShadePicker({
             onClick={() => { h.toggle(); setCustomMode(true) }}
             className={`px-2.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all-smooth ${
               customMode || isCustomValue
-                ? 'bg-primary-600 text-white shadow-sm'
+                ? 'bg-primary-700 text-white shadow-sm'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
             }`}
           >
@@ -160,7 +160,7 @@ export function VitaShadePicker({
                 </span>
 
                 {isSelected && (
-                  <div className="absolute top-1 left-1 w-4 h-4 rounded-full bg-primary-600 text-white flex items-center justify-center">
+                  <div className="absolute top-1 left-1 w-4 h-4 rounded-full bg-primary-700 text-white flex items-center justify-center">
                     <Check size={10} strokeWidth={3} />
                   </div>
                 )}

@@ -8,6 +8,7 @@ import {
   ArrowRight, HeartHandshake, PhoneCall, FileSearch, Award
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { isPaymentCounted } from '../lib/finance'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { usePrivacyMode } from '../lib/privacyMask'
@@ -87,7 +88,11 @@ export function MobilePatientsDemo({
         plan: planProgress((groupedInstallments.get(p.id) || []).filter((inst) => activePlanIds.has(inst.payment_plan_id)), todayISO),
         lab: summariseLab((groupedLab.get(p.id) || []).filter((o) => o.status !== 'delivered'), todayISO),
         items: (groupedTreatments.get(p.id) || []).filter((t) => t.status !== 'cancelled'),
-        receipts: (groupedPayments.get(p.id) || []).filter((py) => py.status === 'completed'),
+        // MOD-MONEY-003 | "receipts" is money received, so it reads the canonical
+    // predicate. Deriving it from `status === 'completed'` here was a third
+    // opinion on the same policy; `isPaymentCounted` is the one that all the
+    // balances agree with.
+    receipts: (groupedPayments.get(p.id) || []).filter((py) => isPaymentCounted(py)),
       })
     }
     return map
@@ -329,27 +334,31 @@ export function MobilePatientsDemo({
             return (
               <div
                 key={patient.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`مشاهده پرونده ${patient.first_name} ${patient.last_name}`}
                 style={patientRecordStyle(patient.id)}
                 onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); navigate(`/patients/${patient.id}`) } }}
-                className="patient-tile flex items-center justify-between p-3 rounded-2xl active:scale-[0.985] cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400"
+                className="patient-tile flex items-center justify-between p-3 rounded-2xl active:scale-[0.985] cursor-pointer"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                {/* The tile stays a mouse-only convenience target and the name block
+                    is the keyboard-reachable control for the same navigation, so no
+                    interactive control is nested inside another. */}
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); h.tap(); navigate(`/patients/${patient.id}`) }}
+                  aria-label={`مشاهده پرونده ${patient.first_name} ${patient.last_name}`}
+                  className="flex items-center gap-2.5 min-w-0 text-right rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                >
                   <div className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
                     {patient.first_name?.[0] || 'ب'}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                    <span className="block text-xs font-black text-slate-900 dark:text-slate-100 truncate">
                       {patient.first_name} {patient.last_name}
-                    </p>
-                    <p className="patient-file-badge text-3xs font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-lg px-1.5 py-0.5 mt-0.5">
+                    </span>
+                    <span className="patient-file-badge block text-3xs font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-lg px-1.5 py-0.5 mt-0.5">
                       #{toPersianDigits(patient.file_number || '')} · {privacyMode ? maskPhoneNumber(patient.phone || '') : toPersianDigits(patient.phone || '')}
-                    </p>
+                    </span>
                   </div>
-                </div>
+                </button>
 
                 <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                   {isDebtor ? (

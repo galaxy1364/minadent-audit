@@ -763,7 +763,7 @@ export default function Reports() {
                   ])
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-bold backdrop-blur-sm hover:bg-white/30 transition-all-smooth press-scale"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 text-xs font-bold transition-all-smooth press-scale"
             >
               <Download size={14} /> خروجی CSV
             </button>

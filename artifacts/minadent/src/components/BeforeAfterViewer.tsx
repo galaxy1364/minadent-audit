@@ -82,7 +82,7 @@ export function BeforeAfterViewer({
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 mode === 'slider'
-                  ? 'bg-primary-600 text-white shadow-md'
+                  ? 'bg-primary-700 text-white shadow-md'
                   : 'text-white/70 hover:text-white'
               }`}
             >
@@ -98,7 +98,7 @@ export function BeforeAfterViewer({
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 mode === 'side-by-side'
-                  ? 'bg-primary-600 text-white shadow-md'
+                  ? 'bg-primary-700 text-white shadow-md'
                   : 'text-white/70 hover:text-white'
               }`}
             >

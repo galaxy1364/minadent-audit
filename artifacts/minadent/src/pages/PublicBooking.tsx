@@ -237,7 +237,7 @@ export default function PublicBooking() {
                 <button
                   key={t}
                   onClick={() => setTime(t)}
-                  className={`py-2 rounded-xl text-xs font-bold ${time === t ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600'}`}
+                  className={`py-2 rounded-xl text-xs font-bold ${time === t ? 'bg-primary-700 text-white' : 'bg-slate-100 text-slate-600'}`}
                 >
                   {t}
                 </button>
@@ -255,7 +255,7 @@ export default function PublicBooking() {
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="w-full py-3 rounded-2xl bg-primary-600 text-white font-bold text-sm disabled:opacity-60 hover:bg-primary-700 transition-colors shadow-sm"
+            className="w-full py-3 rounded-2xl bg-primary-700 text-white font-bold text-sm disabled:opacity-60 hover:bg-primary-700 transition-colors shadow-sm"
           >
             {submitting ? 'در حال ارسال...' : 'ثبت درخواست نوبت'}
           </button>

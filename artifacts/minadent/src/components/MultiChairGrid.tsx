@@ -122,7 +122,7 @@ export function MultiChairGrid({
             }}
             className={`flex items-center justify-center min-h-[42px] px-3.5 rounded-xl text-xs font-extrabold transition-all press-scale ${
               isToday
-                ? 'bg-primary-600 text-white shadow-xs'
+                ? 'bg-primary-700 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 border border-slate-200/60 dark:border-slate-700/60'
             }`}
           >

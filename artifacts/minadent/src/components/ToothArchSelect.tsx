@@ -179,7 +179,7 @@ export function ToothArchSelect({
                 onChange('')
               }}
               className={`text-xs font-semibold px-2 py-1 rounded-lg transition-all-smooth press-scale ${
-                primary ? 'bg-primary-600 text-white' : 'text-primary-700 dark:text-primary-400'
+                primary ? 'bg-primary-700 text-white' : 'text-primary-700 dark:text-primary-400'
               }`}
             >
               دندان شیری

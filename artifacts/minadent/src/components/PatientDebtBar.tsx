@@ -115,7 +115,7 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
           <button
             type="button"
             onClick={goToPayment}
-            className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold press-scale"
+            className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-700 text-white text-xs font-bold press-scale"
           >
             <CreditCard size={14} />
             ثبت پرداخت

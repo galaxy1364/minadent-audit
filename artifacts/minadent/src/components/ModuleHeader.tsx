@@ -75,6 +75,8 @@ export function ModuleStatCard({ moduleKey, icon, label, value }: {
  * card row can use it instead of a fixed grid. Order persists per
  * module in localStorage under its own storageKey.
  */
+const RAIL_LABEL = 'ردیف کارت‌های خلاصه — برای پیمایش افقی کلیدهای جهت‌دار را به‌کار ببرید'
+
 export function ReorderableStatGrid({ storageKey, items, className = 'flex items-stretch gap-3 overflow-x-auto dock-scroll scroll-rail-affordance -mx-1 px-1 pb-1' }: {
   storageKey: string
   items: { key: string; node: ReactNode }[]
@@ -106,7 +108,7 @@ export function ReorderableStatGrid({ storageKey, items, className = 'flex items
   }
 
   if (items.length <= 1) {
-    return <div className={className}>{items.map((i) => <div key={i.key}>{i.node}</div>)}</div>
+    return <div className={className} tabIndex={0} role="region" aria-label={RAIL_LABEL}>{items.map((i) => <div key={i.key}>{i.node}</div>)}</div>
   }
 
   return (
@@ -124,7 +126,7 @@ export function ReorderableStatGrid({ storageKey, items, className = 'flex items
           {editing ? 'پایان چیدمان' : 'تنظیم چیدمان'}
         </button>
       </div>
-      <div className={className}>
+      <div className={className} tabIndex={0} role="region" aria-label={RAIL_LABEL}>
         {sorted.map((item, i) => (
           <div key={item.key} className="relative shrink-0 w-[min(168px,45vw)]">
             {item.node}

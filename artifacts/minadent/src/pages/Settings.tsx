@@ -1661,7 +1661,7 @@ function RbacMatrixTab() {
             <button
               key={key}
               onClick={() => setActiveRole(key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all-smooth flex items-center gap-1 ${activeRole === key ? 'bg-primary-600 text-white' : isCustom ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all-smooth flex items-center gap-1 ${activeRole === key ? 'bg-primary-700 text-white' : isCustom ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
             >
               {label} <span className="opacity-70">({toPersianDigits(moduleCountForRole(key))} ماژول)</span>
             </button>
@@ -1883,9 +1883,9 @@ function AuditLogTab() {
         </p>
         <Input value={search} onChange={setSearch} placeholder="جستجو در متن لاگ یا نام کاربر..." className="mb-2.5" />
         <div className="flex items-center gap-1.5 flex-wrap mb-3">
-          <button onClick={() => setCategory('all')} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${category === 'all' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>همه</button>
+          <button onClick={() => setCategory('all')} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${category === 'all' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>همه</button>
           {AUDIT_CATEGORIES.map((c) => (
-            <button key={c.key} onClick={() => setCategory(c.key)} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${category === c.key ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{c.label}</button>
+            <button key={c.key} onClick={() => setCategory(c.key)} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${category === c.key ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{c.label}</button>
           ))}
         </div>
         {loading ? (

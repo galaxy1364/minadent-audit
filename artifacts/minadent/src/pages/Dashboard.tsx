@@ -340,18 +340,24 @@ function AppointmentRow({ apt, index, patientName, doctorName, onClick }: {
   return (
     <div
       onClick={() => { h.tap(); onClick() }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') { h.tap(); onClick() } }}
-      aria-label={`نوبت ${pName} ساعت ${formatTime(apt.start_time)}`}
       style={{ animationDelay: `${staggerDelay(index)}ms` }}
-      className={`stagger-item relative overflow-hidden flex items-center gap-3 p-3 rounded-2xl transition-all-smooth cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} focus:outline-none focus:ring-4 ${isCancelled ? 'opacity-50 grayscale' : ''}`}
+      className={`stagger-item relative overflow-hidden flex items-center gap-3 p-3 rounded-2xl transition-all-smooth cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} ${isCancelled ? 'opacity-50 grayscale' : ''}`}
     >
       <div className={`absolute -top-6 -left-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow`} />
-      <div className={`flex flex-col items-center justify-center w-14 h-14 rounded-xl ${theme.iconBg} text-white flex-shrink-0 shadow-sm relative z-10`}>
+      {/* The row itself is a mouse-only convenience target; the time badge is the
+          keyboard-reachable control that performs the same open action. Keeping
+          `role="button"` on a wrapper that contains real buttons nested two
+          interactive controls and made the row unusable by touch and by
+          screen reader. */}
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); h.tap(); onClick() }}
+        aria-label={`باز کردن نوبت ${pName} ساعت ${formatTime(apt.start_time)}`}
+        className={`flex flex-col items-center justify-center w-14 h-14 rounded-xl ${theme.iconBg} text-white flex-shrink-0 shadow-sm relative z-10 press-scale`}
+      >
         <span className="text-xs font-bold">{formatTime(apt.start_time)}</span>
         {isInChair && <Timer size={12} className="text-white mt-0.5 animate-pulse" />}
-      </div>
+      </button>
       <div className="min-w-0 flex-1 relative z-10" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
@@ -1359,12 +1365,7 @@ function AdminDashboard({ role }: { role: string }) {
       <Card className="p-3.5 sm:p-4 tile-in card-tactile-3d relative overflow-hidden bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-xs border border-slate-200/60 dark:border-slate-700/60">
         <div
           onClick={() => { h.tap(); setTodayApptsExpanded(!todayApptsExpanded) }}
-          role="button"
-          tabIndex={0}
-          aria-expanded={todayApptsExpanded}
-          aria-label="نوبت‌های امروز"
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); setTodayApptsExpanded(!todayApptsExpanded) } }}
-          className="flex items-center justify-between cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-xl"
+          className="flex items-center justify-between cursor-pointer select-none rounded-xl"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="shrink-0 text-primary-600 dark:text-primary-400 drop-shadow-md transform hover:scale-105 transition-transform">
@@ -1415,9 +1416,18 @@ function AdminDashboard({ role }: { role: string }) {
               <span>تقویم</span>
               <ArrowLeft size={14} />
             </button>
-            <div className={`w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-transform duration-200 ${todayApptsExpanded ? 'rotate-180' : ''}`}>
+            {/* Disclosure control for today's list. The row itself claimed role="button"
+                + aria-expanded while wrapping the CSV, calendar and appointment
+                buttons, which nested controls inside a control. */}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); h.tap(); setTodayApptsExpanded(!todayApptsExpanded) }}
+              aria-expanded={todayApptsExpanded}
+              aria-label={`${todayApptsExpanded ? 'بستن' : 'باز کردن'} فهرست نوبت‌های امروز`}
+              className={`w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 ${todayApptsExpanded ? 'rotate-180' : ''}`}
+            >
               <ChevronDown size={16} />
-            </div>
+            </button>
           </div>
         </div>
 
@@ -2062,13 +2072,13 @@ function AdminDashboard({ role }: { role: string }) {
         <span>آخرین به‌روزرسانی: {toJalaliStringPretty(lastRefresh.toISOString())} — {toPersianDigits(lastRefresh.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }))}</span>
         <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-1" />
         <span className="flex items-center gap-1">
-          <CheckCircle2 size={12} className="text-success-500" />
+          <CheckCircle2 size={12} className="text-success-700 dark:text-success-400" />
           سیستم آنلاین
         </span>
         {autoRefresh && (
           <>
             <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-1" />
-            <span className="flex items-center gap-1 text-success-500">
+            <span className="flex items-center gap-1 text-success-800 dark:text-success-300">
               <Zap size={10} className="animate-pulse" />
               به‌روزرسانی خودکار هر ۶۰ ثانیه
             </span>

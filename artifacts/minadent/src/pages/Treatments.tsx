@@ -1386,11 +1386,6 @@ export default function Treatments() {
                   <div
                     onClick={() => { h.tap(); togglePatient(g.patientId) }}
                     className="w-full flex items-center gap-3 p-3.5 text-right hover:bg-slate-50/50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer"
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { h.tap(); togglePatient(g.patientId) } }}
-                    aria-expanded={open}
-                    aria-label={`پرونده ${name}`}
                   >
                     <button
                       type="button"
@@ -1469,7 +1464,18 @@ export default function Treatments() {
                       <p className={`font-extrabold text-sm ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))} ت</p>
                       <p className="text-3xs text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
                     </button>
-                    {open ? <ChevronDown size={18} className="text-slate-400 shrink-0" /> : <ChevronRight size={18} className="text-slate-400 shrink-0 rotate-180" />}
+                    {/* Disclosure control for this patient's visit list. The row itself claimed
+                      role="button" + aria-expanded while wrapping several real buttons,
+                      so the expand state belonged here on the chevron instead. */}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); h.tap(); togglePatient(g.patientId) }}
+                      aria-expanded={open}
+                      aria-label={`${open ? 'بستن' : 'باز کردن'} فهرست ویزیت‌های ${name}`}
+                      className="shrink-0 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    >
+                      {open ? <ChevronDown size={18} className="text-slate-400" /> : <ChevronRight size={18} className="text-slate-400 rotate-180" />}
+                    </button>
                   </div>
 
                   {open && (
@@ -2146,7 +2152,7 @@ export default function Treatments() {
                     <button
                       onClick={() => { h.select(); setProcCategoryFilter('') }}
                       aria-pressed={procCategoryFilter === ''}
-                      className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === '' ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === '' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
                     >
                       همه
                     </button>
@@ -2158,7 +2164,7 @@ export default function Treatments() {
                           key={val}
                           onClick={() => { h.select(); setProcCategoryFilter(procCategoryFilter === val ? '' : val) }}
                           aria-pressed={procCategoryFilter === val}
-                          className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === val ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
+                          className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === val ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
                         >
                           {label}
                         </button>

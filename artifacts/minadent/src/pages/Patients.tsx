@@ -12,7 +12,7 @@ import { usePrivacyMode } from '../lib/privacyMask'
 import { PatientPhotoUpload } from '../components/PatientPhotoUpload'
 import { PatientSelect } from '../components/PatientSelect'
 import { PersianDateInput } from '../components/PersianDateInput'
-import { ModuleHeader } from '../components/ModuleHeader'
+
 import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -545,7 +545,7 @@ export default function Patients() {
               )}
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات شخصی</h4>
+              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات شخصی</h3>
               <PatientPhotoUpload value={formData.avatar_url} onChange={(url) => setFormData((p) => ({ ...p, avatar_url: url }))} />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
                 <Input label="نام *" value={formData.first_name} onChange={(v) => setFormData((p) => ({ ...p, first_name: v }))} placeholder="نام" />
@@ -560,7 +560,7 @@ export default function Patients() {
               </div>
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">آدرس</h4>
+              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">آدرس</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <Input label="استان" value={formData.province} onChange={(v) => setFormData((p) => ({ ...p, province: v }))} placeholder="استان" />
                 <Input label="شهر" value={formData.city} onChange={(v) => setFormData((p) => ({ ...p, city: v }))} placeholder="شهر" />
@@ -569,7 +569,7 @@ export default function Patients() {
               </div>
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات پزشکی</h4>
+              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات پزشکی</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <Textarea label="تاریخچه پزشکی" value={formData.medical_history} onChange={(v) => setFormData((p) => ({ ...p, medical_history: v }))} placeholder="بیماری‌های قبلی..." rows={2} />
                 <Textarea label="حساسیت‌ها" value={formData.allergies} onChange={(v) => setFormData((p) => ({ ...p, allergies: v }))} placeholder="حساسیت به دارو، غذا و..." rows={2} />
@@ -578,10 +578,10 @@ export default function Patients() {
               </div>
             </div>
             <div className="p-3.5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50 space-y-3">
-              <h4 className="text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
                 <AlertCircle size={14} className="text-rose-600" />
                 غربالگری بالینی و عوامل پرخطر دندانپزشکی (استاندارد ADA / نظام پزشکی)
-              </h4>
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
                   <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
@@ -673,7 +673,7 @@ export default function Patients() {
               </div>
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">بیمه و دسته‌بندی</h4>
+              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">بیمه و دسته‌بندی</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <Input label="اطلاعات بیمه" value={formData.insurance_info} onChange={(v) => setFormData((p) => ({ ...p, insurance_info: v }))} placeholder="نام بیمه" />
                 <Input label="شماره بیمه" value={formData.insurance_number} onChange={(v) => setFormData((p) => ({ ...p, insurance_number: v }))} placeholder="شماره بیمه" dir="ltr" />

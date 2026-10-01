@@ -376,7 +376,7 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
   await db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
     await db.payments.put(payment)
 
-    if (payment.encounter_id && payment.status === 'completed') {
+    if (payment.encounter_id && isPaymentCounted(payment)) {
       const enc = await db.encounters.get(payment.encounter_id)
       if (enc) {
         // Recompute from the ledger, do not increment. Same exclusion rule as
@@ -397,7 +397,7 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
       }
     }
 
-    if (payment.implant_case_id && payment.status === 'completed') {
+    if (payment.implant_case_id && isPaymentCounted(payment)) {
       const implantCase = await db.implant_cases.get(payment.implant_case_id)
       if (implantCase) {
         const ledger = await db.payments
@@ -1192,7 +1192,8 @@ export async function fetchDashboardStats(): Promise<DashboardStats> {
     db.patients.where('clinic_id').equals(CLINIC_ID).count(),
     db.appointments.where('clinic_id').equals(CLINIC_ID).and((a) => a.date === today).count(),
     db.encounters.where('clinic_id').equals(CLINIC_ID).count(),
-    db.payments.where('clinic_id').equals(CLINIC_ID).and((p) => p.status === 'completed').toArray(),
+    // MOD-MONEY-003 | Realised revenue, so it reads the canonical predicate.
+    db.payments.where('clinic_id').equals(CLINIC_ID).filter(isPaymentCounted).toArray(),
     db.lab_orders.where('clinic_id').equals(CLINIC_ID).and((l) => l.status !== 'delivered').count(),
     db.implant_cases.where('clinic_id').equals(CLINIC_ID).count(),
   ])

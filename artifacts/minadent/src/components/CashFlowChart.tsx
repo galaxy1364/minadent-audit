@@ -3,6 +3,7 @@ import React from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts'
 import { toJalaliStringPretty, formatCurrency } from '../lib/persianDate'
 import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
+import { isPaymentCounted } from '../lib/finance'
 import type { Payment } from '../types'
 
 interface CashFlowData {
@@ -29,8 +30,17 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
     // the Income tab's revenueStats.totalRevenue calculation in Reports.tsx,
     // otherwise the Income and Liquidity tabs show different totals for the
     // same period. Pending/other statuses have not actually been collected yet.
+    // MOD-MONEY-003 | Read the canonical predicate instead of re-deriving it.
+    //
+    // This asked `status === 'completed'` directly. That happens to agree with
+    // today's policy (pending does not count), but it is a second opinion: if
+    // the clinic ever decides an uncleared cheque discharges the debt — the
+    // single flip PAYMENT_PENDING_COUNTS_TOWARD_BALANCE exists for — this chart
+    // and the balances would disagree, and the Income/Liquidity tabs would show
+    // different totals for the same period, which is the exact bug the comment
+    // above is trying to prevent.
     payments.forEach((payment) => {
-      if (payment.status === 'completed') {
+      if (isPaymentCounted(payment)) {
         const monthKey = payment.payment_date?.slice(0, 7) || '' // YYYY-MM
         if (monthKey) {
           dataMap[monthKey] = dataMap[monthKey] || { income: 0, expense: 0 }

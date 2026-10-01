@@ -586,7 +586,7 @@ export default function Inventory() {
 
           {/* Category Chart */}
           <Card className="p-5">
-            <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع اقلام بر اساس دسته</h3>
+            <h2 className="text-sm font-bold text-slate-800 mb-4">توزیع اقلام بر اساس دسته</h2>
             {categoryChartData.length === 0 ? (
               <EmptyState icon={<Boxes size={56} />} title="داده‌ای موجود نیست" />
             ) : (

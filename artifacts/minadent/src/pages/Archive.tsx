@@ -343,7 +343,7 @@ export default function Archive() {
                 onClick={() => { h.tap(); setSelectedYear('all') }}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
                   selectedYear === 'all'
-                    ? 'bg-primary-600 text-white shadow-xs'
+                    ? 'bg-primary-700 text-white shadow-xs'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
                 }`}
               >
@@ -356,7 +356,7 @@ export default function Archive() {
                   onClick={() => { h.tap(); setSelectedYear(yr) }}
                   className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
                     selectedYear === yr
-                      ? 'bg-primary-600 text-white shadow-xs'
+                      ? 'bg-primary-700 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
                   }`}
                 >

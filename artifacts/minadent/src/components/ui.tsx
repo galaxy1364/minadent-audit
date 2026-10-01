@@ -210,6 +210,62 @@ export function EmptyState({ icon, title, description, action }: { icon: React.R
 }
 
 export function Modal({ open, onClose, title, children, size = 'full', footer }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'; footer?: React.ReactNode }) {
+  const panelRef = React.useRef<HTMLDivElement>(null)
+  const titleId = React.useId()
+  const restoreFocusTo = React.useRef<HTMLElement | null>(null)
+
+  // MOD-A11Y-011 | Make the modal an actual modal.
+  //
+  // This component handled Escape and the back gesture, but it was never
+  // exposed as a dialog at all: no role, no aria-modal, no accessible name, and
+  // no focus handling. A screen reader had no reason to announce that anything
+  // had opened, focus stayed wherever the trigger left it — behind the overlay,
+  // in a layer the user cannot see — and on close it was dropped on <body>, so
+  // keyboard users restarted their traversal from the top of the page every
+  // time they opened a wizard. The bespoke PatientQuickAccessModal in this
+  // same file already carries role="dialog" and aria-modal; this one is the
+  // component the payment, patient and appointment wizards actually use.
+  //
+  // Focus moves in on open, is confined while the overlay is up, and returns
+  // to the control that opened it on close.
+  React.useEffect(() => {
+    if (!open) return
+    restoreFocusTo.current = document.activeElement as HTMLElement | null
+    // The panel itself is the safest landing spot: it cannot land on a
+    // destructive control, and the labelled header is announced with it.
+    panelRef.current?.focus()
+    return () => {
+      restoreFocusTo.current?.focus?.()
+      restoreFocusTo.current = null
+    }
+  }, [open])
+
+  const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab') return
+    const panel = panelRef.current
+    if (!panel) return
+    const focusable = panel.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )
+    if (focusable.length === 0) {
+      // Nothing to move to; keep focus on the panel rather than escaping to the
+      // page behind the overlay.
+      e.preventDefault()
+      panel.focus()
+      return
+    }
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const active = document.activeElement
+    if (e.shiftKey && (active === first || active === panel)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+
   // Escape closes the modal — standard keyboard behavior expected in every
   // modal/dialog worldwide; previously only mouse/touch could close these.
   useEffect(() => {
@@ -222,8 +278,8 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
   }, [open, onClose])
 
   // iOS edge-swipe-back / Android back gesture closes the modal instead of
-  // navigating the page underneath it away (or exiting the app if this was
-  // the first screen).
+  // navigating the page underneath it away (or exiting the app if this was the
+  // first screen).
   useBackDismiss(open, onClose)
 
   if (!open) return null
@@ -235,13 +291,19 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
   // trap this "fixed" overlay inside the page content and leave the app
   // header visible above it / cause horizontal clipping.
   return createPortal(
-    <div className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-sm ${isFull ? '' : 'p-4'}`} onClick={() => { h.cancel(); onClose() }}>
+    <div className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-sm ${isFull ? '' : 'p-4'}`} onClick={() => { h.cancel(); onClose() }}>
       <div
-        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto ${isFull ? 'h-[100dvh] rounded-none fullmodal-in' : 'rounded-2xl max-h-[90vh] modal-in'}`}
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onKeyDown={onPanelKeyDown}
+        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto focus:outline-none ${isFull ? 'h-[100dvh] rounded-none fullmodal-in' : 'rounded-2xl max-h-[90vh] modal-in'}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'rounded-t-3xl'}`}>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h3>
+          <h2 id={titleId} className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h2>
           <button onClick={() => { h.cancel(); onClose() }} aria-label="بستن" className="p-1.5 hover:bg-error-50 dark:hover:bg-error-900/30 rounded-lg transition-all-smooth press-scale text-slate-400 dark:text-slate-500 hover:text-error-600 dark:hover:text-error-400"><X size={18} /></button>
         </div>
         <div className={`${isFull ? 'p-4 sm:p-6 max-w-3xl mx-auto' : 'p-5'} ${isFull && !footer ? 'pb-safe' : ''}`}>
@@ -306,7 +368,7 @@ export function Wizard({
               key={i}
               type="button"
               onClick={() => goTo(i)}
-              className={`flex-1 flex flex-col items-center gap-1.5 min-w-0 ${i > step ? 'opacity-40' : ''}`}
+              className="flex-1 flex flex-col items-center gap-1.5 min-w-0"
             >
               <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth shrink-0 ${
                 i < step ? 'bg-primary-700 text-white' :
@@ -585,7 +647,7 @@ export function Tabs({
   }
 
   const defaultTheme = {
-    activeBg: 'bg-primary-600 text-white shadow-primary-500/25',
+    activeBg: 'bg-primary-700 text-white shadow-primary-500/25',
     activeText: 'text-white',
     activeBorder: 'border-primary-500',
     iconColor: 'text-primary-600 dark:text-primary-400',
@@ -766,7 +828,7 @@ export function Tabs({
               aria-label="دسترسی سریع به تمام تب‌ها"
               className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all-smooth press-scale border ${
                 quickMenuOpen
-                  ? 'bg-primary-600 text-white shadow-sm border-primary-500'
+                  ? 'bg-primary-700 text-white shadow-sm border-primary-500'
                   : 'bg-white/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 border-slate-200/80 dark:border-slate-600/80 shadow-2xs'
               }`}
             >
@@ -878,11 +940,11 @@ export function Tabs({
 export function ConfirmDialog({ open, onClose, onConfirm, title, message }: { open: boolean; onClose: () => void; onConfirm: () => void; title: string; message: string }) {
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" onClick={() => { h.cancel(); onClose() }}>
+    <div className="app-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" onClick={() => { h.cancel(); onClose() }}>
       <div className="w-full max-w-sm bg-white dark:bg-slate-800 rounded-2xl card-shadow-lg dark:card-shadow-lg p-5 modal-in" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 mb-3">
           <div className="w-10 h-10 rounded-xl bg-error-100 dark:bg-error-900/40 flex items-center justify-center text-error-600 dark:text-error-400"><AlertCircle size={20} /></div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h3>
+          <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h2>
         </div>
         <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">{message}</p>
         <div className="flex gap-2 justify-end">

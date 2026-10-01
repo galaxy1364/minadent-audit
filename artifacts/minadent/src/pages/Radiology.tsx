@@ -582,7 +582,7 @@ export default function Radiology() {
                         aria-pressed={isSelected}
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
                           isSelected
-                            ? 'bg-primary-600 text-white shadow-sm'
+                            ? 'bg-primary-700 text-white shadow-sm'
                             : 'bg-black/50 text-white/90 hover:bg-black/70'
                         }`}
                         title={isSelected ? 'لغو انتخاب' : 'انتخاب تصویر جهت عملیات دسته‌ای'}

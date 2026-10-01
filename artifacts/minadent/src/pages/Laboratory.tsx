@@ -961,9 +961,9 @@ export default function Laboratory() {
               <FlaskConical size={18} />
             </div>
             <div className="min-w-0">
-              <h4 className="text-sm font-bold text-slate-800 truncate">
+              <h2 className="text-sm font-bold text-slate-800 truncate">
                 {workTypeMeta?.label || 'سفارش'}
-              </h4>
+              </h2>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
@@ -1382,7 +1382,7 @@ export default function Laboratory() {
                     <FlaskConical size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-bold text-slate-800 truncate">{lab.name}</h4>
+                    <h2 className="text-sm font-bold text-slate-800 truncate">{lab.name}</h2>
                     {lab.type && <p className="text-xs text-slate-500">{lab.type}</p>}
                   </div>
                   {!lab.is_active && <Badge color="error">غیرفعال</Badge>}
@@ -1818,13 +1818,13 @@ export default function Laboratory() {
           <div className="flex gap-1 p-1 bg-white/20 rounded-xl backdrop-blur-sm">
             <button
               onClick={() => setView('orders')}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all-smooth ${view === 'orders' ? 'bg-white text-cyan-700 shadow' : 'text-white/90'}`}
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all-smooth ${view === 'orders' ? 'bg-white text-cyan-700 dark:bg-slate-800 dark:text-cyan-300 shadow' : 'text-white/90'}`}
             >
               سفارش‌ها
             </button>
             <button
               onClick={() => setView('labs')}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all-smooth ${view === 'labs' ? 'bg-white text-cyan-700 shadow' : 'text-white/90'}`}
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all-smooth ${view === 'labs' ? 'bg-white text-cyan-700 dark:bg-slate-800 dark:text-cyan-300 shadow' : 'text-white/90'}`}
             >
               لابراتوارها
             </button>

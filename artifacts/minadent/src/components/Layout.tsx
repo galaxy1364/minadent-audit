@@ -36,6 +36,10 @@ import { h } from '../lib/haptics'
 import { CheckCircle2, CloudOff } from 'lucide-react'
 import { hasSupabaseCredentials } from '../lib/supabase'
 
+/** Routes whose page builds its own title treatment and renders no <h1> itself.
+ *  See the hidden page heading rendered inside <main> in LayoutInner. */
+const MODULES_WITHOUT_PAGE_HEADING = new Set(['/', '/patients', '/treatments', '/billing'])
+
 // ── Dark mode toggle ───────────────────────────────────
 function DarkModeToggle() {
   const [dark, setDark] = useState<boolean>(() => {
@@ -50,9 +54,16 @@ function DarkModeToggle() {
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
   }, [])
+  useEffect(() => {
+    // MOD-FIX-020 | Keep the document in step with the state.
+    // index.html sets this class before first paint so the app never flashes
+    // light; this effect owns every change made after that, including the
+    // cross-tab `storage` event above and any programmatic toggle.
+    document.documentElement.classList.toggle('dark', dark)
+  }, [dark])
   return (
     <button
-      onClick={() => { h.tap(); const n = !dark; setDark(n); document.documentElement.classList.toggle('dark', n); localStorage.setItem('minadent-dark', String(n)) }}
+      onClick={() => { h.tap(); const n = !dark; setDark(n); localStorage.setItem('minadent-dark', String(n)) }}
       aria-label={dark ? 'حالت روشن' : 'حالت تاریک'}
       title={dark ? 'تغییر به حالت روشن' : 'تغییر به حالت شب / تاریک'}
       className="flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-slate-200/60 dark:border-slate-700/60 shadow-md shadow-slate-900/10 text-slate-700 dark:text-amber-400 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale touch-manipulation"
@@ -702,7 +713,14 @@ function BottomTabBar() {
                   className={`tab-bar-label text-2xs leading-tight tracking-tight transition-all ${
                     active ? 'font-black' : 'font-bold group-hover:opacity-100'
                   }`}
-                  style={{ color: `color-mix(in srgb, ${item.color} 50%, #183044)` }}
+                  /* MOD-FIX-021 | The mix ratio is theme-dependent.
+                     This used to be an inline `color-mix(accent 50%, #183044)`,
+                     a mid-dark tone tuned for the light dock. On the dark dock
+                     that same tone falls under 4.5:1, so four tab labels failed
+                     WCAG 1.4.3 in dark mode. Hand the accent to CSS as a
+                     variable and let index.css pick a mix per theme — the same
+                     arrangement `.settings-tab` already uses for --tab-color. */
+                  style={{ '--label-accent': item.color } as React.CSSProperties}
                   aria-hidden="true"
                 >
                   {item.label}
@@ -957,6 +975,15 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
       <UpdateBanner />
 
       <main id="main-content" className="relative z-[1] flex-1 min-w-0 max-w-full px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]" role="main">
+        {/* WCAG 2.4.6 / axe page-has-heading-one.
+            Most modules get their <h1> from ModuleHeader. These four build their own
+            title treatment and ship none, so screen-reader users land on a page with
+            no top-level heading. They are listed explicitly rather than given a
+            blanket hidden <h1> so pages that do render one never end up with two.
+            Delete an entry as soon as that page adopts ModuleHeader. */}
+        {MODULES_WITHOUT_PAGE_HEADING.has(location.pathname) && currentItem?.label && (
+          <h1 className="sr-only">{currentItem.label}</h1>
+        )}
         <div key={location.pathname} className="slide-in-right w-full max-w-3xl mx-auto lg:max-w-4xl">
           {children}
         </div>

@@ -77,9 +77,9 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
         </button>
         <div className="flex items-center gap-2">
           <CalIcon size={16} className="text-primary-600" />
-          <h3 className="text-base font-bold text-slate-800">
+          <h2 className="text-base font-bold text-slate-800">
             {persianMonths[viewMonth - 1]} {toPersianDigitsLocal(viewYear)}
-          </h3>
+          </h2>
         </div>
         <button onClick={nextMonth} aria-label="ماه بعد" className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
           <ChevronLeft size={20} className="text-slate-600" />
@@ -121,7 +121,7 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
               onClick={() => { h.select(); onDateSelect(gregDate) }}
               className={`
                 aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all-smooth press-scale
-                ${isSelected ? 'bg-primary-600 text-white shadow-lg ring-2 ring-primary-300 ring-offset-2 scale-105 z-10' : ''}
+                ${isSelected ? 'bg-primary-700 text-white shadow-lg ring-2 ring-primary-300 ring-offset-2 scale-105 z-10' : ''}
                 ${!isSelected && isToday ? 'bg-primary-50 text-primary-700 ring-2 ring-primary-300 font-black' : ''}
                 ${!isSelected && !isToday && (holiday || isFriday) ? 'text-error-500 bg-error-50/30' : ''}
                 ${!isSelected && !isToday && !holiday && !isFriday ? 'text-slate-700 hover:bg-slate-50' : ''}

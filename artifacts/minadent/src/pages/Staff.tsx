@@ -585,7 +585,7 @@ export default function Staff() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Calculator size={20} className="text-primary-600" />
-            <h3 className="text-sm font-bold text-slate-800">سهم‌بندی پزشکان</h3>
+            <h2 className="text-sm font-bold text-slate-800">سهم‌بندی پزشکان</h2>
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => setShowSharePanel(!showSharePanel)}>

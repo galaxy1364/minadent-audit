@@ -2910,7 +2910,7 @@ export default function PatientDetail() {
               onClick={() => setSelectedPlanOption('compare')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all-smooth ${
                 selectedPlanOption === 'compare'
-                  ? 'bg-primary-600 text-white shadow-sm'
+                  ? 'bg-primary-700 text-white shadow-sm'
                   : 'text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/40'
               }`}
             >
@@ -3822,7 +3822,7 @@ export default function PatientDetail() {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all-smooth press-scale ${
                 radToothFilter === 'all'
-                  ? 'bg-primary-600 text-white shadow-sm'
+                  ? 'bg-primary-700 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
               }`}
             >
@@ -3837,7 +3837,7 @@ export default function PatientDetail() {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all-smooth press-scale ${
                   radToothFilter === t
-                    ? 'bg-primary-600 text-white shadow-sm'
+                    ? 'bg-primary-700 text-white shadow-sm'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
                 }`}
               >
@@ -4021,7 +4021,7 @@ export default function PatientDetail() {
                         aria-pressed={isSelected}
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
                           isSelected
-                            ? 'bg-primary-600 text-white shadow-sm'
+                            ? 'bg-primary-700 text-white shadow-sm'
                             : 'bg-black/50 text-white/90 hover:bg-black/70'
                         }`}
                         title={isSelected ? 'لغو انتخاب' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
@@ -4399,7 +4399,7 @@ export default function PatientDetail() {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all-smooth press-scale shrink-0 ${
                 docCategoryFilter === cat.key
-                  ? 'bg-primary-600 text-white shadow-xs'
+                  ? 'bg-primary-700 text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
               }`}
             >
@@ -5204,7 +5204,7 @@ export default function PatientDetail() {
                   onClick={() => handleApplyConsentTemplate(tpl.id)}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all-smooth press-scale border ${
                     consentForm.template_key === tpl.id
-                      ? 'bg-primary-600 text-white border-primary-600 shadow-sm'
+                      ? 'bg-primary-700 text-white border-primary-600 shadow-sm'
                       : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-primary-400 dark:hover:border-primary-600'
                   }`}
                 >

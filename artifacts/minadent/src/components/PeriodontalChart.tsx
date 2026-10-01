@@ -195,7 +195,7 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
         onClick={() => { h.tap(); chimes.playPop(); setSelectedTooth(num) }}
         className={`w-9 h-11 rounded-xl flex flex-col items-center justify-center transition-all-smooth relative press-scale ${
           isSelected
-            ? 'bg-primary-600 text-white font-bold ring-2 ring-primary-300 scale-105 shadow-md'
+            ? 'bg-primary-700 text-white font-bold ring-2 ring-primary-300 scale-105 shadow-md'
             : hasDeep
             ? 'bg-error-100 text-error-800 dark:bg-error-950/50 dark:text-error-300 font-bold border border-error-300'
             : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50'

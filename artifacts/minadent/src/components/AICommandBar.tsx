@@ -416,7 +416,7 @@ export default function AICommandBar() {
       >
         <Sparkles size={14} className="animate-pulse text-sky-400" />
         <span>دستیار هوشمند</span>
-        <kbd className="hidden sm:inline text-4xs px-1.5 py-0.5 rounded bg-white/20 font-mono">Ctrl K</kbd>
+        <kbd className="hidden sm:inline text-4xs px-1.5 py-0.5 rounded bg-white/90 text-slate-900 font-mono">Ctrl K</kbd>
       </button>
     )
   }

@@ -643,7 +643,7 @@ export default function Reminders() {
                 <Users size={16} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">شاخص وفاداری و ماندگاری بیماران (CRM Retention)</h3>
+                <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">شاخص وفاداری و ماندگاری بیماران (CRM Retention)</h2>
                 <p className="text-2xs text-slate-500">پایش هوشمند مراجعات، نرخ ریزش و یادآوری‌های کلینیکی</p>
               </div>
             </div>
@@ -695,7 +695,7 @@ export default function Reminders() {
 
       <div className="flex items-center gap-1.5 flex-wrap">
         {(['all', 'cheque', 'installment', 'lab', 'implant', 'manual', 'appointment', 'personal', 'post_op', 'suture', 'hygiene'] as const).map((f) => (
-          <button key={f} onClick={() => { h.select(); setFilter(f) }} className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === f ? 'bg-primary-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-650'}`}>
+          <button key={f} onClick={() => { h.select(); setFilter(f) }} className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === f ? 'bg-primary-700 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-650'}`}>
             {f === 'all' ? 'همه' : categoryMeta[f].label}
           </button>
         ))}

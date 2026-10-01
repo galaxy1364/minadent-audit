@@ -836,7 +836,7 @@ export default function Appointments() {
                     {req.preferred_time && ` ساعت ${toPersianDigits(req.preferred_time)}`}
                   </p>
                 </div>
-                <button onClick={() => openWizardFromRequest(req)} className="px-2.5 py-1.5 rounded-lg bg-primary-600 text-white text-2xs font-bold shrink-0">تبدیل به نوبت</button>
+                <button onClick={() => openWizardFromRequest(req)} className="px-2.5 py-1.5 rounded-lg bg-primary-700 text-white text-2xs font-bold shrink-0">تبدیل به نوبت</button>
                 <button
                   onClick={async () => { h.warning(); await rejectBookingRequest(req.id); await loadData() }}
                   className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-2xs font-bold shrink-0"
@@ -1003,18 +1003,22 @@ export default function Appointments() {
                 return (
                   <div
                     key={appt.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`نوبت ${patientName(appt)} ساعت ${toPersianDigits(appt.start_time)}`}
-                    className="appt-card p-3.5 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    className="appt-card p-3.5"
                     style={{ borderRight: `3px solid ${doctorColor(doctors.find((d) => d.id === appt.doctor_id)?.color, 0)}` }}
                     onClick={() => openWizard(appt)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWizard(appt) } }}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="time-badge !min-w-[50px] !text-sm">
+                      {/* A click anywhere on the card opens the wizard; the time badge is
+                          the keyboard-reachable control for the same action, so the card
+                          no longer nests one interactive control inside another. */}
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openWizard(appt) }}
+                        aria-label={`نوبت ${patientName(appt)} ساعت ${toPersianDigits(appt.start_time)}`}
+                        className="time-badge !min-w-[50px] !text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                      >
                         {toPersianDigits(appt.start_time)}
-                      </div>
+                      </button>
                       <div className="flex-1 min-w-0" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <button
@@ -1107,27 +1111,35 @@ export default function Appointments() {
             return (
               <div
                 key={appt.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`نوبت ${patientName(appt)}`}
-                className={`stagger-item relative overflow-hidden p-3.5 rounded-2xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} focus:outline-none focus:ring-4 transition-all duration-300 group`}
+                className={`stagger-item relative overflow-hidden p-3.5 rounded-2xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} transition-all duration-300 group`}
                 style={{ animationDelay: `${Math.min(idx, 15) * 30}ms` }}
                 onClick={() => openWizard(appt)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWizard(appt) } }}
               >
                 <div className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow opacity-50 group-hover:opacity-80 transition-opacity duration-700`} />
                 <div className="flex items-start gap-3 relative z-10">
-                  {/* Time badge */}
+                  {/* Time badge — the keyboard-reachable control that opens the same
+                      wizard a click on the tile does. `<span class="block">` rather
+                      than `<div>` because a button may only contain phrasing content. */}
                   {isToday && appt.status === 'scheduled' ? (
-                    <div className="time-badge">
-                      <div className="text-4xs opacity-80 leading-none">{timeParts(appt.start_time).period}</div>
-                      <div className="text-lg font-extrabold leading-tight">{timeParts(appt.start_time).clock}</div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); openWizard(appt) }}
+                      aria-label={`باز کردن نوبت ${patientName(appt)} ساعت ${toPersianDigits(appt.start_time)}`}
+                      className="time-badge focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    >
+                      <span className="block text-4xs opacity-80 leading-none">{timeParts(appt.start_time).period}</span>
+                      <span className="block text-lg font-extrabold leading-tight">{timeParts(appt.start_time).clock}</span>
+                    </button>
                   ) : (
-                    <div className="waiting-badge">
-                      <div className="text-4xs text-accent-600 leading-none">{timeParts(appt.start_time).period}</div>
-                      <div className="text-lg font-extrabold text-accent-700 leading-tight">{timeParts(appt.start_time).clock}</div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); openWizard(appt) }}
+                      aria-label={`باز کردن نوبت ${patientName(appt)} ساعت ${toPersianDigits(appt.start_time)}`}
+                      className="waiting-badge focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    >
+                      <span className="block text-4xs text-accent-600 leading-none">{timeParts(appt.start_time).period}</span>
+                      <span className="block text-lg font-extrabold text-accent-700 leading-tight">{timeParts(appt.start_time).clock}</span>
+                    </button>
                   )}
 
                   {/* Content */}
@@ -1348,11 +1360,11 @@ export default function Appointments() {
                 <button
                   key={i}
                   onClick={() => { if (i < wizardStep) { h.tap(); setWizardStep(i) } }}
-                  className={`flex-1 flex flex-col items-center gap-1.5 ${i > wizardStep ? 'opacity-40' : ''}`}
+                  className="flex-1 flex flex-col items-center gap-1.5"
                 >
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth ${
-                    i < wizardStep ? 'bg-primary-600 text-white' :
-                    i === wizardStep ? 'bg-primary-600 text-white ring-4 ring-primary-100 pulse-glow' :
+                    i < wizardStep ? 'bg-primary-700 text-white' :
+                    i === wizardStep ? 'bg-primary-700 text-white ring-4 ring-primary-100 pulse-glow' :
                     'bg-slate-100 text-slate-400'
                   }`}>
                     {i < wizardStep ? <CheckCircle2 size={18} /> : toPersianDigits(i + 1)}

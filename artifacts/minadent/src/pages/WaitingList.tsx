@@ -660,7 +660,7 @@ export default function WaitingList() {
 
         {/* Priority Chart */}
         <Card className="p-5">
-          <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع بر اساس اولویت</h3>
+          <h2 className="text-sm font-bold text-slate-800 mb-4">توزیع بر اساس اولویت</h2>
           {priorityChartData.every((d) => d.count === 0) ? (
             <EmptyState icon={<AlertCircle size={56} />} title="داده‌ای موجود نیست" />
           ) : (

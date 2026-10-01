@@ -444,7 +444,7 @@ function ToothDetailPanel({
               chimes.playSuccess()
               onUpdate(condition, surfaceConditions, notes)
             }}
-            className="w-full py-3 rounded-xl bg-primary-600 text-white font-medium text-sm hover:bg-primary-700 transition-all-smooth press-scale shadow-sm active:scale-95"
+            className="w-full py-3 rounded-xl bg-primary-700 text-white font-medium text-sm hover:bg-primary-700 transition-all-smooth press-scale shadow-sm active:scale-95"
           >
             ذخیره تغییرات
           </button>

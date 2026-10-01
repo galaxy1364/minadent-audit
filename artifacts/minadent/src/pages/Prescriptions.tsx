@@ -826,7 +826,7 @@ export default function Prescriptions() {
                                 setShowPediaCalc(false)
                                 showToast('success', 'دوز محاسبه‌شده به نسخه اضافه شد')
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-primary-600 text-white font-bold text-xs hover:bg-primary-700"
+                              className="px-2.5 py-1 rounded-lg bg-primary-700 text-white font-bold text-xs hover:bg-primary-700"
                             >
                               + درج در نسخه
                             </button>

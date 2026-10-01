@@ -34,7 +34,7 @@ import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptySta
 import { PersianDateInput } from '../components/PersianDateInput'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { recordAuditLog } from '../lib/auditLogger'
 
 // ============================================================================

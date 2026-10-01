@@ -216,10 +216,10 @@ export default function CalendarPage() {
       {onDutyDoctors.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
               <Stethoscope size={14} className="text-primary-600" />
               کشیک و شیفت پزشکان در {weekdayNames[selectedDayOfWeek]} ({toJalaliStringPretty(selectedDate)})
-            </h3>
+            </h2>
             <span className="text-xs text-slate-400">
               {toPersianDigits(onDutyDoctors.filter((d) => d.isOnDuty).length)} پزشک حاضر
             </span>
@@ -297,12 +297,12 @@ export default function CalendarPage() {
       )}
 
       <div className="space-y-2">
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+        <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
           رویدادهای {toJalaliStringPretty(selectedDate)}
           {getHoliday(toJalaliString(selectedDate)) && (
             <span className="status-pill bg-error-50 text-error-600">{getHoliday(toJalaliString(selectedDate))}</span>
           )}
-        </h3>
+        </h2>
 
         {eventsOnSelectedDate.length === 0 ? (
           <Card className="p-4"><EmptyState icon={<CalIcon size={56} />} title="رویدادی در این روز نیست" /></Card>

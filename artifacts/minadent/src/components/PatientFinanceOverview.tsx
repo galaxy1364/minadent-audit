@@ -15,7 +15,7 @@ import {
   Printer,
 } from 'lucide-react'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
-import { calcPatientBalance } from '../lib/finance'
+import { calcPatientBalance, isPaymentVoided } from '../lib/finance'
 import { resolveAttribution } from '../lib/paymentAttribution'
 import { toothLabelWithWord } from '../lib/toothLabel'
 import { summariseCheques, type ChequeLike } from '../lib/chequeSummary'
@@ -595,14 +595,16 @@ export function PatientFinanceOverview({
                       </p>
                       <span
                         className={`text-3xs px-2 py-0.5 rounded-full shrink-0 ${
-                          p.status === 'cancelled'
+                          isPaymentVoided(p)
                             ? 'bg-slate-200 text-slate-500'
                             : p.status === 'completed'
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                             : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
                         }`}
                       >
-                        {p.status === 'cancelled' ? 'لغو شده' : p.status === 'completed' ? 'تکمیل شده' : 'در انتظار'}
+                        {isPaymentVoided(p)
+                          ? p.status === 'failed' ? 'ناموفق' : 'لغو شده'
+                          : p.status === 'completed' ? 'تکمیل شده' : 'در انتظار'}
                       </span>
                     </div>
                     <p className="text-3xs text-slate-500 mt-0.5">

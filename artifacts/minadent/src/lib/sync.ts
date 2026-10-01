@@ -1,6 +1,6 @@
 import { supabase, CLINIC_ID } from './supabase'
 import { sanitiseDates } from './dateSanitise'
-import { isMissingTableError } from './syncErrors'
+import { isMissingTableError, isMissingColumnError } from './syncErrors'
 import { db, TABLE_NAMES, TableName, SyncQueueEntry } from './db'
 import { logAudit } from './auditLog'
 import { reconnectGate } from './auth'
@@ -90,6 +90,27 @@ const PENDING_SERVER_MIGRATION = new Set<string>([
 
 /** Entries parked because their table does not exist on the server yet. */
 let localOnlyCount = 0
+
+/**
+ * MOD-SYNC-010 | Tables whose server copy has no `sync_version` column.
+ *
+ * Learned at runtime rather than hard-coded from the migration list, because
+ * the server's actual schema is the only authority on which columns exist and
+ * a hard-coded list would be stale the moment anyone adds the column.
+ *
+ * Cleared on a successful `fullSync` so the check is retried: once migration
+ * 053 lands, the next push re-asserts the version instead of staying degraded
+ * for the rest of the session.
+ */
+const tablesWithoutSyncVersion = new Set<string>()
+
+/** Copy of a payload with the version column removed, for unversioned tables. */
+function withoutSyncVersion(payload: any): any {
+  if (!payload || typeof payload !== 'object') return payload
+  if (!('sync_version' in payload)) return payload
+  const { sync_version: _dropped, ...rest } = payload
+  return rest
+}
 
 /**
  * Pushes rejected by RLS on the most recent tick — surfaced to the user.
@@ -277,7 +298,21 @@ async function pushQueue(): Promise<number> {
       }
 
       if (entry.operation === 'insert') {
-        const { error } = await supabase.from(entry.table_name).upsert(payload, { onConflict: 'id' })
+        // MOD-SYNC-010 | Write without the version column for tables whose
+        // server copy does not have it yet.
+        //
+        // Sending `sync_version` to a table without that column is a hard
+        // 42703, so the write can never succeed no matter how often it is
+        // retried. Dropping the field costs the conflict check on those tables
+        // — but it is the difference between "this record reaches the server
+        // and we say we lost the check" and "this record never leaves the
+        // device". The entry still goes through the park-and-report path the
+        // first time, so the missing protection is stated out loud rather than
+        // assumed.
+        const body = tablesWithoutSyncVersion.has(entry.table_name)
+          ? withoutSyncVersion(payload)
+          : payload
+        const { error } = await supabase.from(entry.table_name).upsert(body, { onConflict: 'id' })
         if (error) throw error
       } else if (entry.operation === 'update') {
         // MOD-SYNC-009 | Optimistic concurrency on the update path.
@@ -296,8 +331,14 @@ async function pushQueue(): Promise<number> {
         // the difference between "wrote it" and "was blocked" — an update that
         // matches nothing returns no error, which is exactly what made this
         // bug invisible.
+        //
+        // MOD-SYNC-010 | …unless the server column is not there. Asserting a
+        // column the table does not have fails identically for every value, so
+        // the guard is skipped for those tables and the write is recorded as
+        // unguarded. See `tablesWithoutSyncVersion` below.
         const base = entry.base_sync_version
-        if (base != null) {
+        const guarded = base != null && !tablesWithoutSyncVersion.has(entry.table_name)
+        if (guarded) {
           const nextVersion = base + 1
           const body = { ...payload, sync_version: nextVersion, updated_at: nowISO() }
           const { data, error } = await supabase
@@ -331,17 +372,22 @@ async function pushQueue(): Promise<number> {
           const localTable = (db as any)[entry.table_name]
           await localTable?.update?.(entry.record_id, { sync_version: nextVersion })
         } else {
-          // No base version recorded — the row could not be read when the edit
-          // was made. Write unguarded, but say so, because this is the one
-          // case that can still overwrite someone.
+          // No base version recorded — either the row could not be read when
+          // the edit was made, or (MOD-SYNC-010) the server table has no
+          // version column to assert against. Write unguarded, but say so,
+          // because this is the one case that can still overwrite someone.
           const { error } = await supabase
             .from(entry.table_name)
-            .update({ ...payload, updated_at: nowISO() })
+            .update({ ...withoutSyncVersion(payload), updated_at: nowISO() })
             .eq('id', entry.record_id)
           if (error) throw error
           if (entry.id) {
             await db.sync_queue.update(entry.id, {
-              last_error: 'بدون نسخه‌ی مبنا نوشته شد — تشخیص تعارض ممکن نبود.',
+              last_error: tablesWithoutSyncVersion.has(entry.table_name)
+                ? 'بدون نسخه‌ی مبنا نوشته شد — جدول «' + entry.table_name +
+                  '» روی سرور هنوز ستون sync_version را ندارد (migration 20260930_053). ' +
+                  'داده رسید، اما تشخیص تعارض روی این جدول فعال نیست.'
+                : 'بدون نسخه‌ی مبنا نوشته شد — تشخیص تعارض ممکن نبود.',
             })
           }
         }
@@ -351,6 +397,11 @@ async function pushQueue(): Promise<number> {
       }
       if (entry.id) await db.sync_queue.delete(entry.id)
       pushedCount++
+      // MOD-SYNC-010 | An unversioned table that just accepted a versioned
+      // write has been migrated. Re-assert the guard from the next entry so
+      // conflict detection comes back on its own instead of requiring a
+      // reinstall.
+      tablesWithoutSyncVersion.delete(entry.table_name)
     } catch (err: any) {
       if (isMissingTableError(err)) {
         // MOD-SYNC-002 | Park, never destroy.
@@ -372,6 +423,34 @@ async function pushQueue(): Promise<number> {
             last_error: `${entry.table_name} does not exist on the server yet — held, not lost. Apply migration 20260930_050 to sync it.`,
           })
         }
+        continue
+      }
+      if (isMissingColumnError(err, 'sync_version')) {
+        // MOD-SYNC-010 | The table exists but predates the version column.
+        //
+        // The write above could not possibly have succeeded, so the entry is
+        // parked — kept, never dropped — and the table is remembered as
+        // unversioned. From the next tick on, its writes drop the column and
+        // skip the version assertion, so the clinical data still reaches the
+        // server instead of retrying a guaranteed failure until it is flagged
+        // failed and forgotten.
+        //
+        // Not marked `failed`: unlike an RLS rejection this is expected to
+        // clear itself, and the point of the branch is that the retry after
+        // it *works*.
+        tablesWithoutSyncVersion.add(entry.table_name)
+        console.warn(
+          `[sync] ${entry.table_name}: server copy has no sync_version column — ` +
+            'falling back to unguarded writes until migration 20260930_053 is applied',
+        )
+        if (entry.id) {
+          await db.sync_queue.update(entry.id, {
+            last_error:
+              `جدول «${entry.table_name}» روی سرور ستون sync_version را ندارد — نوشته نگه داشته شد. ` +
+              `با اعمال migration 20260930_053 تشخیص تعارض روی این جدول فعال می‌شود.`,
+          })
+        }
+        currentStatus = 'error'
         continue
       }
       if (err?.code === '42501' || err?.message?.includes('row-level security')) {

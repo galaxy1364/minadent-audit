@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isMissingTableError } from './syncErrors'
+import { isMissingTableError, isMissingColumnError } from './syncErrors'
 
 // Regression guard for the incident on ۱۴۰۵/۰۶/۰۷: the app shipped with
 // tooth_notes / patient_policies / lab_order columns before their
@@ -50,5 +50,59 @@ describe('isMissingTableError', () => {
     // A missing column is a genuine schema mismatch that should surface,
     // not be skipped silently.
     expect(isMissingTableError({ code: '42703', message: 'column "shelf" does not exist' })).toBe(false)
+  })
+})
+
+// MOD-SYNC-010. Before this rule existed, a table that is present on the server
+// but missing `sync_version` produced a 42703 on every push. The entry retried
+// ten times, was flagged failed, and stayed there for good, so a periodontal or
+// orthodontic chart could never reach the server at all. Classifying that
+// error is what lets pushQueue degrade to an unguarded write and say so.
+describe('isMissingColumnError', () => {
+  it('recognises the Postgres undefined_column code', () => {
+    expect(isMissingColumnError({ code: '42703', message: 'column does not exist' })).toBe(true)
+  })
+
+  it('recognises the PostgREST schema-cache code', () => {
+    expect(isMissingColumnError({ code: 'PGRST204', message: 'Could not find the column' })).toBe(true)
+  })
+
+  it('recognises the message forms when no code is supplied', () => {
+    expect(isMissingColumnError({ message: 'column "sync_version" does not exist' })).toBe(true)
+    expect(isMissingColumnError({ message: "Could not find column 'sync_version' in schema cache" })).toBe(true)
+  })
+
+  it('confirms the named column when one is given', () => {
+    expect(isMissingColumnError({ message: 'column "sync_version" does not exist' }, 'sync_version')).toBe(true)
+    // Same code, different column: must not degrade a table to unguarded writes
+    // because of a column we do not actually depend on.
+    expect(isMissingColumnError({ message: 'column "shelf" does not exist' }, 'sync_version')).toBe(false)
+  })
+
+  it('reads the column name from details as well as message', () => {
+    expect(
+      isMissingColumnError({ code: '42703', message: 'schema error', details: 'column sync_version does not exist' }, 'sync_version'),
+    ).toBe(true)
+  })
+
+  it('does NOT swallow a permission error', () => {
+    expect(isMissingColumnError({ code: '42501', message: 'permission denied for table perio_exams' })).toBe(false)
+  })
+
+  it('does NOT swallow a missing table, which is the sibling rule', () => {
+    expect(isMissingColumnError({ code: '42P01', message: 'relation does not exist' })).toBe(false)
+    expect(isMissingColumnError({ code: 'PGRST205', message: 'Could not find the table' })).toBe(false)
+  })
+
+  it('does NOT swallow a network failure or a constraint violation', () => {
+    expect(isMissingColumnError({ message: 'Failed to fetch' })).toBe(false)
+    expect(isMissingColumnError({ code: '23505', message: 'duplicate key value' })).toBe(false)
+  })
+
+  it('tolerates a malformed error object rather than throwing', () => {
+    expect(isMissingColumnError(null)).toBe(false)
+    expect(isMissingColumnError(undefined)).toBe(false)
+    expect(isMissingColumnError({})).toBe(false)
+    expect(isMissingColumnError('boom')).toBe(false)
   })
 })

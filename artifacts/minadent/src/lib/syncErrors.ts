@@ -22,3 +22,39 @@ export function isMissingTableError(err: unknown): boolean {
   const msg = e.message || ''
   return /relation .*does not exist|could not find the table/i.test(msg)
 }
+
+/**
+ * Whether an error means "this table exists but is missing `column`".
+ *
+ * MOD-SYNC-010. A sibling of `isMissingTableError`, and deliberately kept
+ * separate: an absent table and an absent column are different operational
+ * states and need different responses.
+ *
+ * The concrete case this exists for: `perio_exams` and `ortho_exams` are
+ * present on the server but do not yet carry `sync_version`, because
+ * migration 20260930_053 stops on them. Every push for those tables was
+ * therefore guaranteed to fail with `42703`/`PGRST204` — the entry retried
+ * ten times, was marked failed, and stayed there forever. A periodontal chart
+ * entered by a clinician could never reach the server at all.
+ *
+ * PostgREST reports a missing column either through a Postgres code
+ * (42703) or its own schema-cache code (PGRST204); both are matched, along
+ * with the message forms, because a Supabase proxy or version bump can
+ * surface only the text.
+ *
+ * @param column narrow the match to one column when the caller knows which.
+ *               Omit to match any missing column.
+ */
+export function isMissingColumnError(err: unknown, column?: string): boolean {
+  if (!err || typeof err !== 'object') return false
+  const e = err as { code?: string; message?: string; details?: string }
+  if (e.code === '42703' || e.code === 'PGRST204') return true
+  const text = `${e.message || ''} ${e.details || ''}`
+  if (!/column .*does not exist|could not find column|is not in the schema cache/i.test(text)) {
+    return false
+  }
+  // 42703 without a hint names any column, so a caller that named one wants
+  // that specific column confirmed before degrading to last-write-wins.
+  if (!column) return true
+  return new RegExp(`\\b${column}\\b`, 'i').test(text)
+}

@@ -1,0 +1,36 @@
+# What Vercel needs is the app source and the workspace lockfile. Everything
+# below is either build output the cloud build regenerates, a separate service,
+# or material that has no business in a frontend deployment.
+#
+# 36 MB of the last upload was `attached_assets/` — 51 committed screenshots
+# (IMG_*.png, Screenshot_*.png). They are tracked in git, so .gitignore does not
+# keep them out and the Vercel CLI, which falls back to .gitignore when no
+# .vercelignore exists, shipped all of them on every deploy.
+
+# Local-only material from the audit loop
+attached_assets/
+conversation/
+agents/
+
+# Build output — the cloud build produces its own
+artifacts/minadent/dist/
+artifacts/api-server/dist/
+artifacts/api-server/node_modules/
+
+# Test artefacts
+test-results/
+playwright-report/
+coverage/
+blob-report/
+.playwright/
+
+# Documentation and handover notes are not an input to the build
+**/docs/
+*.md
+
+# The audit project is deployed from CLI, so Vercel's git metadata is unused
+.git/
+.github/
+.vercel/
+.gitignore
+.env*

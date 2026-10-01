@@ -10,6 +10,9 @@
     "e2e:install": "pnpm --filter @workspace/minadent run e2e:install"
   },
   "private": true,
+  "engines": {
+    "node": ">=20.11.0"
+  },
   "dependencies": {
     "@replit/connectors-sdk": "^0.4.3"
   },

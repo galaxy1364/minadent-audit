@@ -1895,10 +1895,24 @@ input, textarea, select { font-size: 16px !important; }
   transform: translate3d(-18%, 0, 0);
   animation: signature-shimmer 6.4s ease-in-out infinite;
 }
-/* Keep the traveling highlight behind labels and vector artwork. */
-:is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow) > * {
-  position: relative;
-  z-index: 1;
+/* Keep the traveling highlight behind labels and vector artwork.
+
+   This must live in the `components` layer. It used to sit unlayered, and
+   an unlayered declaration outranks *every* @layer Tailwind defines — so its
+   `position: relative` beat the `absolute` utility on each card's decorative
+   corner blob (`-top-16 w-32 h-32 blur-3xl`). The blob then joined normal
+   flow instead of being taken out of it, reserving ~64px inside the top of
+   every card and pushing its own text to the bottom. Ten call sites render
+   that blob (Treatments, Billing x4, Laboratory x2, Reports, Settings,
+   Staff), which is why the blank upper half showed up across modules.
+
+   In `components`, a child's own positioning utility wins again, while
+   children that declare no position still get `relative` for their z-index. */
+@layer components {
+  :is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow) > * {
+    position: relative;
+    z-index: 1;
+  }
 }
 @keyframes signature-shimmer {
   0%, 100% { opacity: .16; transform: translate3d(-18%, 0, 0); }

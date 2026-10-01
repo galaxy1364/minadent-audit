@@ -1,7 +1,7 @@
 {
-  "version": "1.236.19",
-  "buildDate": "2026-09-30",
-  "buildTimestamp": 1790802980760,
+  "version": "1.236.22",
+  "buildDate": "2026-10-01",
+  "buildTimestamp": 1790856171663,
   "description": "اتصال این نسخه به دیپلوی Vercel برای دریافت خودکار آپدیت روی همه پلتفرم‌ها",
   "releaseNotes": "اتصال این نسخه به دیپلوی Vercel برای دریافت خودکار آپدیت روی همه پلتفرم‌ها",
   "apkUrl": "/downloads/minadent.apk",

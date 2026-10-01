@@ -78,8 +78,19 @@ describe('🔴 تاریخچه‌ی پرداخت با دندان و پزشک', ()
 })
 
 describe('🔴 چک‌ها در همان نما', () => {
+  // سررسید باید نسبت به «امروز» ساخته شود، نه با تاریخ ثابت. با
+  // `due_date: '2026-10-01'` این تست فقط تا وقتی سبز بود که آن روز
+  // هنوز نرسیده بود؛ درست در همان روز، چک «سررسیدشده» شد، برچسب
+  // عوض شد و تست بدون هیچ تغییری در کد افتاد. تاریخ‌های گذشته‌ی
+  // پرداخت‌ها مشکلی ندارند — فقط سررسیدِ آینده به «امروز» وابسته است.
+  const daysFromNow = (days: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() + days)
+    return d.toISOString().slice(0, 10)
+  }
+
   const cheque = (over: Record<string, unknown> = {}) => ({
-    id: 'c1', patient_id: 'p1', amount: 2_000_000, due_date: '2026-10-01',
+    id: 'c1', patient_id: 'p1', amount: 2_000_000, due_date: daysFromNow(30),
     status: 'pending', purpose: 'payment', payment_plan_id: null, ...over,
   }) as never
 

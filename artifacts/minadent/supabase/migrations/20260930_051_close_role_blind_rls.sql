@@ -73,15 +73,23 @@ BEGIN
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', r.tbl);
 
     -- Drop every policy that grants to `authenticated` without a permission
-    -- check. Scoped by name so a hand-added policy with a useful name is kept.
+    -- check.
+    --
+    -- `coalesce(..., '')` is NOT cosmetic and must not be removed. `pg_policies.qual`
+    -- is NULL for a policy that has no USING expression — the normal shape for an
+    -- INSERT-only policy (`FOR INSERT ... WITH CHECK (...)`). In SQL, `NULL NOT ILIKE
+    -- 'x'` evaluates to NULL, not TRUE, so the row is filtered out and a
+    -- role-blind `FOR INSERT TO authenticated WITH CHECK (true)` is invisible to
+    -- this loop. Wrapping both sides in coalesce makes the comparison truth-valued
+    -- and lets the loop actually see INSERT-only policies.
     FOR r2 IN
       SELECT policyname
         FROM pg_policies
        WHERE schemaname = 'public'
          AND tablename = r.tbl
          AND 'authenticated' = ANY(roles)
-         AND qual NOT ILIKE '%%has_module_permission%%'
-         AND with_check NOT ILIKE '%%has_module_permission%%'
+         AND coalesce(qual, '')      NOT ILIKE '%%has_module_permission%%'
+         AND coalesce(with_check, '') NOT ILIKE '%%has_module_permission%%'
     LOOP
       EXECUTE format('DROP POLICY IF EXISTS %I ON %I', r2.policyname, r.tbl);
     END LOOP;
@@ -109,9 +117,24 @@ END
 $rbac$;
 
 -- ── Verify: no authenticated policy may grant without a permission check ──
+-- This guard must FAIL loudly if anything survived, not report success. It is the
+-- only thing standing between a broken migration and a wide-open INSERT path, so
+-- it checks three things:
+--
+--   1. No role-blind policy remains on any of the eight tables. Uses
+--      `coalesce(..., '')` for the same reason as the drop loop above: an
+--      INSERT-only policy has qual = NULL and would otherwise be invisible here,
+--      which is exactly how the previous version reported success while the
+--      vulnerability it exists to close was still open.
+--   2. Each table actually has the four `clinic_authenticated_rbac*` policies this
+--      migration creates. A CREATE that silently failed would leave a table with
+--      no gate at all, and this check would not notice.
+--   3. The drop loop is asserted to have run: if a table still carries a
+--      role-blind policy, the migration raises rather than continuing.
 DO $verify$
 DECLARE
   still_open TEXT;
+  missing    TEXT;
 BEGIN
   SELECT string_agg(tablename || '.' || policyname, ', ')
     INTO still_open
@@ -123,11 +146,37 @@ BEGIN
        'notification_logs','sms_logs'
      )
      AND 'authenticated' = ANY(roles)
-     AND qual NOT ILIKE '%%has_module_permission%%'
-     AND with_check NOT ILIKE '%%has_module_permission%%';
+     AND coalesce(qual, '')      NOT ILIKE '%%has_module_permission%%'
+     AND coalesce(with_check, '') NOT ILIKE '%%has_module_permission%%';
 
   IF still_open IS NOT NULL THEN
     RAISE EXCEPTION 'MOD-SEC-023 failed: role-blind policies remain on %', still_open;
+  END IF;
+
+  -- Every table must carry all four policies this migration creates. A missing
+  -- one means a CREATE failed or was never reached; fail rather than pass.
+  SELECT string_agg(tbl || ' has ' || count || ' of 4 rbac policies', '; ')
+    INTO missing
+    FROM (
+      SELECT t.tbl,
+             (SELECT count(*) FROM pg_policies p
+              WHERE p.schemaname = 'public'
+                AND p.tablename = t.tbl
+                AND p.policyname IN (
+                  'clinic_authenticated_rbac',
+                  'clinic_authenticated_rbac_write',
+                  'clinic_authenticated_rbac_update',
+                  'clinic_authenticated_rbac_delete')) AS count
+      FROM (VALUES
+        ('payment_plans'),('doctor_schedules'),('personal_finance_items'),
+        ('lab_orders'),('cash_register_sessions'),('sms_templates'),
+        ('notification_logs'),('sms_logs')
+      ) AS t(tbl)
+    ) sub
+   WHERE count <> 4;
+
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION 'MOD-SEC-023 failed: expected four clinic_authenticated_rbac policies per table, but %', missing;
   END IF;
 END
 $verify$;

@@ -21,7 +21,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: false,
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    // scripts/ carries the production backup and restore tools. They are plain
+    // Node ESM, and their decision functions (what to scrub, what to defer,
+    // which column a foreign key error names) are the ones a rollback cannot
+    // afford to get wrong, so they are tested like any other code here.
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.mjs'],
     // Each file built its own jsdom: 110 environments accounted for 1272s of
     // a 1338s run, so ~95% of the wall clock was environment setup rather
     // than assertions. `isolate: false` would fix that by sharing state

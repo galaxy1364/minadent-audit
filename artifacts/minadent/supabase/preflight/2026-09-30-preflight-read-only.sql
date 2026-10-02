@@ -83,6 +83,19 @@ ORDER BY (t.oid IS NULL) DESC, e.tbl;
 --   * any "BLOCKER" row          -> 050 has not been applied yet. Stop, apply 050.
 --   * any "apply 053" row        -> column absent, 053 will do the work. Normal.
 --   * every row "already done"   -> 053 has been applied. Do not re-run it.
+--
+-- CORRECTION (added after checking the live database, which is read-only):
+-- an earlier note claimed production was "still missing sync_version on
+-- perio_exams and ortho_exams, so _053 is blocked/rolled back". That was false.
+-- Both tables exist and both have the column - an impossible column name on
+-- those same tables returns HTTP 400 / 42703, so this check can see an absent
+-- column when there is one. Production `public` holds 47 tables: 39 with
+-- sync_version, 8 without (clinic_settings, minadent_entity_records,
+-- notification_logs, online_booking_requests, patient_timeline,
+-- push_subscriptions, sms_logs, users). None of those 8 is in the expected list
+-- above, so no BLOCKER row is expected and 053 is blocked on nothing.
+-- Run this file anyway - it is the authority on the day you apply, not a
+-- document.
 
 --------------------------------------------------------------------------------
 -- 2. Row counts for the tables that carry money or medical history.

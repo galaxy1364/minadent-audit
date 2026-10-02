@@ -24,6 +24,14 @@ artifacts/api-server/node_modules/
 # reach the build pipeline of a third-party host, let alone a build cache.
 **/backups/
 
+# Seed SQL migrations containing fabricated demo patient/staff data
+# (national_id, phone, email, birth_date, medical_history, staff salaries).
+# Not a build input — tsc + vite never read supabase/migrations/ — so
+# excluding them shrinks the upload and avoids shipping anything that
+# structurally looks like a patient dump. Excludes only seed* files, not
+# the schema DDL migrations or the supabase/ directory itself.
+artifacts/minadent/supabase/migrations/*seed*
+
 # Test artefacts
 test-results/
 playwright-report/

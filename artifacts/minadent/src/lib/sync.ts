@@ -41,9 +41,12 @@ export interface SyncResult {
   pulled: number
   errors: string[]
   /**
-   * Writes that exist only in this device's IndexedDB because their table is
-   * not on the server yet (see PENDING_SERVER_MIGRATION). They are held, not
-   * lost — but the user should know they exist.
+   * Writes that exist only in this device's IndexedDB because the server does
+   * not have their table. They are held, not lost — but the user should know
+   * they exist, so the "نیاز به بررسی همگام‌سازی" banner can say so.
+   *
+   * Derived from the real missing-table signal (`missingTableUntil`, fed by
+   * `isMissingTableError`), never from a hardcoded list of table names.
    */
   heldLocallyOnly?: number
   /** Pushes the server rejected on permission grounds on the last tick. */
@@ -68,28 +71,41 @@ const INCREMENTAL_COLUMN: Partial<Record<TableName, 'updated_at' | 'created_at'>
 const MISSING_TABLE_RECHECK_MS = 10 * 60 * 1000
 const missingTableUntil = new Map<string, number>()
 
-// perio_exams, ortho_exams and manual_reminders had no server-side table, so
-// a migration (20260930_050_create_missing_sync_tables.sql) was written to
-// create them.
-//
-// That migration is not deployed yet. Until it is, those tables are still
-// local-only, and the old code handled that by DELETING their queued writes
-// on every push tick — which destroyed a clinical record at the exact moment
-// it was queued, with no error and no warning. A device wipe, a
-// "clear site data", or simply switching phones then lost the periodontal or
-// orthodontic chart permanently.
-//
-// The guard is kept, but it now PARKS the entry instead of destroying it, and
-// it reports itself to the user. Delete the whole block once migration 050 is
-// applied on the server and `isMissingTableError` no longer fires for them.
-const PENDING_SERVER_MIGRATION = new Set<string>([
-  'perio_exams',
-  'ortho_exams',
-  'manual_reminders',
-])
-
-/** Entries parked because their table does not exist on the server yet. */
-let localOnlyCount = 0
+/**
+ * MOD-SYNC-007 | Queued writes the server cannot accept, counted from the
+ * real signal instead of a hardcoded table list.
+ *
+ * This used to be a `PENDING_SERVER_MIGRATION` set naming `perio_exams`,
+ * `ortho_exams` and `manual_reminders`, on the stated premise that they had no
+ * server-side table until migration `20260930_050_create_missing_sync_tables.sql`
+ * was applied. **That premise was verified false against the live database:**
+ * all three tables exist there, and all three have `sync_version`.
+ *
+ * The damage that caused was silent and permanent, in two directions:
+ *
+ *  1. `pullTable` returned before issuing any query for those three names, so
+ *     they were never pulled — a chart recorded on one device never appeared on
+ *     a second one.
+ *  2. `pushQueue` filtered their queued writes out of every batch and never
+ *     counted them as anything the user could see, so a periodontal chart,
+ *     orthodontic chart or manual reminder recorded on a device never reached
+ *     the server and simply parked forever.
+ *
+ * A name cannot be trusted for this. `isMissingTableError` can be: it fires
+ * only when the server says the relation is absent, for any table, in any
+ * environment, including a fresh one where a migration has not run yet. The
+ * parking behaviour that protects the record is unchanged (see MOD-SYNC-002 in
+ * `pushQueue`) — only the reason it applied no longer names three tables.
+ *
+ * So the count below is simply "queued, unpushed entries whose table is
+ * currently in a missing-table cooldown". No table is skipped up front; a table
+ * the server really lacks is discovered by asking, cooled down, and reported.
+ */
+async function countHeldForMissingTables(): Promise<number> {
+  const now = Date.now()
+  const all = await db.sync_queue.toArray()
+  return all.filter((e) => !e.failed && (missingTableUntil.get(e.table_name) ?? 0) > now).length
+}
 
 /**
  * MOD-SYNC-010 | Tables whose server copy has no `sync_version` column.
@@ -156,7 +172,6 @@ function nowISO(): string {
 }
 
 async function pullTable(tableName: TableName): Promise<number> {
-  if (PENDING_SERVER_MIGRATION.has(tableName)) return 0
   const skipUntil = missingTableUntil.get(tableName)
   if (skipUntil && Date.now() < skipUntil) return 0
 
@@ -170,9 +185,11 @@ async function pullTable(tableName: TableName): Promise<number> {
   const { data, error } = await query.limit(BATCH_SIZE)
   if (error) {
     if (isMissingTableError(error)) {
-      // Expected until migration 050 lands. Cooldown, not an error: a table
-      // that genuinely does not exist yet is a known state, and reporting it
-      // every tick would train everyone to ignore the error list.
+      // A cooldown, not an error: a table that genuinely does not exist yet is
+      // a known state, and reporting it every tick would train everyone to
+      // ignore the error list. This is the ONLY thing that skips a table's
+      // pull, and it fires on the server's own answer rather than on a guess
+      // made from the table's name.
       missingTableUntil.set(tableName, Date.now() + MISSING_TABLE_RECHECK_MS)
       console.warn(`[sync] skipping ${tableName}: not present server-side yet`)
       return 0
@@ -259,31 +276,12 @@ async function pushQueue(): Promise<number> {
   //
   // Now the batch is taken from entries that are actually eligible, so one
   // parked table can no longer consume the whole window.
-  const parkedForMissingTable = allEntries.filter(
-    (e) => !e.failed && PENDING_SERVER_MIGRATION.has(e.table_name),
-  ).length
-
   const candidates = allEntries.filter((e) => {
     if (e.failed) return false
-    if (PENDING_SERVER_MIGRATION.has(e.table_name)) return false
     const skipUntil = missingTableUntil.get(e.table_name)
     if (skipUntil && Date.now() < skipUntil) return false
     return true
   })
-
-  // MOD-SYNC-007 | Count what is being held, so the UI can say so.
-  //
-  // `localOnlyCount` was declared `const 0` and never incremented, so
-  // `SyncResult.heldLocallyOnly` was permanently 0 and the "نیاز به بررسی
-  // همگام‌سازی" banner could never appear. The writes were preserved — that
-  // part worked — but the clinician was never told, which is the same
-  // silent-failure shape as the deletion bug this work replaced: the record
-  // survives, the fact that the server does not have it does not.
-  //
-  // Counted here because this is the one place that sees the whole queue and
-  // knows which entries were dropped for the migration reason specifically
-  // (as opposed to a failed entry, or a missing-table cooldown).
-  localOnlyCount = parkedForMissingTable
 
   const entries = candidates.slice(0, 50)
   if (entries.length === 0) return 0
@@ -430,7 +428,7 @@ async function pushQueue(): Promise<number> {
         missingTableUntil.set(entry.table_name, Date.now() + MISSING_TABLE_RECHECK_MS)
         if (entry.id) {
           await db.sync_queue.update(entry.id, {
-            last_error: `${entry.table_name} does not exist on the server yet — held, not lost. Apply migration 20260930_050 to sync it.`,
+            last_error: `${entry.table_name} does not exist on the server yet — held, not lost. Apply the migration that creates it to sync this table.`,
           })
         }
         continue
@@ -585,7 +583,10 @@ async function fullSync(): Promise<SyncResult> {
     // Records that are safe on this device but not yet on the server. These are
     // the ones that matter: they look fine in the UI and would be lost on a
     // device wipe. Reported rather than hidden.
-    result.heldLocallyOnly = localOnlyCount
+    //
+    // Counted after the second push pass, from the missing-table cooldown the
+    // pushes and pulls actually produced — see `countHeldForMissingTables`.
+    result.heldLocallyOnly = await countHeldForMissingTables()
     result.blockedByRls = blockedByRls
     result.conflicts = conflicts
     if (conflicts > 0) {

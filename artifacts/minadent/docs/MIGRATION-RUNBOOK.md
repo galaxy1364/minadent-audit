@@ -56,9 +56,25 @@ meant to be. **Production already satisfies the intent of `053`.**
 
 What is left of `053` that is not column work is its second block, the
 `CREATE INDEX IF NOT EXISTS` pairs. Whether those indexes are already present on
-production is not answered by this document and was not checked here. That is the
-only outstanding reason to run `053`, and it is a performance change, not a
+production is not answered by this document and was not checked here. That is
+the only outstanding reason to run `053`, and it is a performance change, not a
 correctness one.
+
+The same premise was hardcoded on the client, and that one was a live data-loss
+bug. `src/lib/sync.ts` carried a `PENDING_SERVER_MIGRATION` set naming
+`perio_exams`, `ortho_exams` and `manual_reminders` as "local-only until `050`
+is deployed", and skipped them by **name**: `pullTable` returned before issuing
+any query for them, and `pushQueue` filtered their queued writes out of every
+batch without counting them anywhere the clinician could see. Since all three
+tables exist on production, a periodontal chart, an orthodontic chart or a
+manual reminder recorded on a device never reached the server and never
+appeared on a second device — silently, and with no way to recover it.
+
+The set is gone. Nothing is skipped by name any more: a table the server
+genuinely lacks is discovered by asking, cools down for ten minutes, and has its
+queued writes parked and counted in `SyncResult.heldLocallyOnly`, which is what
+drives the "نیاز به بررسی همگام‌سازی" banner. **Applying `050` is therefore no
+longer a prerequisite for these three tables to sync** — they already sync.
 
 The ordering rule below still stands on its own merits - `050` before `053` is
 simply how the files are numbered - but it is **not** currently shielding you

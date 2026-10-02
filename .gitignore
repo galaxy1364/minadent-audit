@@ -72,5 +72,8 @@ Thumbs.db
 # Android APK signing key — must never be committed
 artifacts/minadent/.apk-signing/
 
+# Production database dumps — real patient PHI, never commit
+**/backups/
+
 .vercel
 .env*

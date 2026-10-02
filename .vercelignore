@@ -17,6 +17,13 @@ artifacts/minadent/dist/
 artifacts/api-server/dist/
 artifacts/api-server/node_modules/
 
+# Production database dumps — never upload these.
+# `scripts/backup-production.mjs` writes full row-level JSON of every table,
+# including patients.json with first_name, last_name, national_id, phone,
+# address, medical_history, allergies and insurance_info. Real PHI must not
+# reach the build pipeline of a third-party host, let alone a build cache.
+**/backups/
+
 # Test artefacts
 test-results/
 playwright-report/
@@ -33,4 +40,16 @@ blob-report/
 .github/
 .vercel/
 .gitignore
+# Credential material.
+#
+# `.vercelignore` fully replaces `.gitignore` for the deploy upload: the CLI's
+# getVercelIgnore reads only `.vercelignore`/`.nowignore` and never applies
+# `.gitignore` rules (verified in vercel/dist/chunks/chunk-Z6TGFLIO.js — the
+# ".gitignore" entry in its default list is the file itself being skipped, not
+# a rules source). So every secret-excluding rule has to be repeated here or it
+# does not apply to what gets uploaded. This project does build and publish a
+# signed Android APK, so the signing material is a real category here.
 .env*
+*.pem
+*.key
+artifacts/minadent/.apk-signing/

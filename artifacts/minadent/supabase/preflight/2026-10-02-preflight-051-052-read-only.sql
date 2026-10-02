@@ -20,19 +20,30 @@
 -- This is the question `supabase migration list` answers, but only once the CLI
 -- is linked, which needs a credential. Until then, read it directly.
 --
--- Two outcomes matter and they lead to opposite actions:
+-- ⛔ READ THIS BEFORE YOU RUN ANYTHING: `supabase db push` IS PROHIBITED against
+--    this project. Do not run it, do not dry-run it, do not run it to "see what
+--    it would do". See the warning at the top of docs/MIGRATION-RUNBOOK.md and
+--    section 0 of docs/AGENTS.md.
 --
---   * the history table exists and 051/052 are ABSENT from it
---       -> `supabase db push` will apply exactly 051 and 052. Safe to continue.
---   * the history table is EMPTY, missing, or has never been populated
---     -> `supabase db push` will apply ALL 49 files in supabase/migrations/,
---        starting from 002. That includes five seed migrations and six
---        backfill/UPDATE migrations (029, 030, 031, 033, 036, 040) that write
---        to production rows. DO NOT RUN `db push` in that state. Stop and tell
---        whoever owns the database.
+-- The reason is visible in this very section. On production, read-only on
+-- 2026-10-02, this history table holds 57 rows and stops at
+-- 20260904163110 = 036_retire_implant_extras_json -- while the live schema is
+-- far beyond that. Migrations 037 through 053 were applied OUT OF BAND and
+-- never recorded. `supabase db push` diffs files against THIS TABLE and never
+-- inspects the schema, so it sees seventeen pending files and applies all
+-- seventeen, including data-mutating backfills and demo-data seed files.
 --
--- An empty result set here is NOT a pass. It means the history is not recorded,
--- which is the dangerous state, not the clean one.
+-- `051` and `052` are ALSO ALREADY APPLIED on production, verified read-only:
+-- 051's four clinic_authenticated_rbac* policies exist on all eight tables with
+-- zero role-blind survivors, and all seven obr_* constraints exist. This file
+-- exists to let you confirm that yourself, not to establish that they are
+-- outstanding.
+--
+-- An empty or short result set here is NOT a pass. It means the history is
+-- incomplete, which is the dangerous state, not the clean one.
+--
+-- Apply migration files individually, by name, deliberately. Never let a tool
+-- choose the file list for you on this database.
 --------------------------------------------------------------------------------
 
 -- A1. Does the history table exist at all?
@@ -45,9 +56,13 @@ SELECT
     WHERE n.nspname = 'supabase_migrations' AND c.relname = 'schema_migrations')
                                                          AS table_exists;
 
--- A2. How many migrations does the server claim to have applied?
--- Expected on a healthy project: 48 (everything up to 049), because 050-053
--- have not been applied yet.
+-- A2. How many migrations does the server CLAIM to have applied.
+-- NOTE: "claims", deliberately. This table is not a reliable record of what is
+-- on the database -- on production it is 17 migrations behind the real schema.
+-- Treat the B and C sections below as the source of truth for what is actually
+-- applied, and this section only as evidence of how bad the history gap is.
+-- Verified on production 2026-10-02: applied = 57, and has_050 / has_051 /
+-- has_052 / has_053 are ALL 0 -- while 050-053 are in fact all applied.
 SELECT
   'A2 applied count'                                        AS check_name,
   (SELECT count(*) FROM supabase_migrations.schema_migrations)  AS applied,
@@ -60,14 +75,33 @@ SELECT
   (SELECT count(*) FROM supabase_migrations.schema_migrations
     WHERE version LIKE '%_053_%')                            AS has_053;
 
--- A3. The most recent versions on record, oldest last.
+-- A3. The most recent versions on record.
 -- Compare against the file list in supabase/migrations/. A gap in the middle
 -- means the server skipped a migration, and `db push` will try to fill it.
+--
+-- COLUMN NOTE (verified read-only against production 2026-10-02): this table
+-- has SIX columns and NO timestamp of any kind:
+--
+--     version | statements | name | created_by | idempotency_key | rollback
+--
+-- There is no `inserted_at` and no `created_at`. An earlier version of this
+-- query selected `inserted_at` and therefore raised
+--     ERROR: column "inserted_at" does not exist
+-- which made this whole check produce nothing while LOOKING like it had run --
+-- the dangerous kind of failure, because A3 is the query that shows the
+-- history gap. Ordering is by `version` (a fixed-width 14-digit timestamp
+-- string, so a text sort is a correct chronological sort).
+--
+-- VERIFY THE COLUMN LIST YOURSELF if this ever errors again:
+--     SELECT column_name, data_type FROM information_schema.columns
+--      WHERE table_schema = 'supabase_migrations'
+--        AND table_name   = 'schema_migrations'
+--      ORDER BY ordinal_position;
 SELECT
   version,
   name,
   statements,
-  inserted_at
+  created_by
 FROM supabase_migrations.schema_migrations
 ORDER BY version DESC
 LIMIT 10;
@@ -254,21 +288,34 @@ LEFT JOIN pg_policies p
 --------------------------------------------------------------------------------
 -- D. SUMMARY
 --
--- `db push` is safe ONLY when all of these hold:
+-- ⛔ There is no combination of these results under which `supabase db push` is
+--    safe on this project. Do not treat any checklist below as a green light
+--    for it. The prohibition is unconditional; the checklist is for deciding
+--    whether an INDIVIDUAL file needs applying, by hand.
 --
---   A2  applied = 48, has_051 = 0, has_052 = 0
---   B1  no ROLE-BLIND rows on any of the eight tables
---   B2  still_role_blind = 0 and rbac_policies_present = 4 on all eight
+-- What each section actually tells you:
+--
+--   A2  what the history table CLAIMS. On production it is 17 migrations behind
+--       the truth, so it cannot be used to decide anything on its own.
+--   B1  every ROLE-BLIND policy 051 would have dropped, row by row
+--   B2  still_role_blind = 0 and rbac_policies_present = 4 on all eight tables
+--       -> 051 IS ALREADY APPLIED. Nothing to do. (This is what production
+--          reports today, read-only, 2026-10-02.)
 --   B3  app_clinic_id and has_module_permission both present
---   C1  all seven obr_* constraints absent
---   C2  every fail_* count is 0
+--   C1  all seven obr_* constraints present -> 052 IS ALREADY APPLIED. Nothing
+--       to do. (Also what production reports today.)
+--       All seven absent -> 052 has genuinely not run; apply that one file.
+--   C2  every fail_* count must be 0 before 052 is applied, or the ALTER fails
+--       validation. After 052 is applied this is a no-op check.
 --   C3  public_can_submit_booking_request present
 --
--- If A2 is not 48, stop. The reason is not a failed migration, it is that the
--- server has no migration history, and `db push` would then apply all 49 files
--- including the seed and backfill migrations. That is a different and much
--- larger operation than the one this preflight is checking.
+-- If A2 disagrees with B2/C1 -- which is the state production is in right now
+-- -- the DATABASE is the truth and the history table is simply wrong. Do not
+-- "fix" that by running `db push`; that is precisely the command that turns a
+-- bookkeeping error into corrupted data. Apply files by name instead, one at a
+-- time, per docs/MIGRATION-RUNBOOK.md.
 --
--- Nothing in this file changes anything. Applying 051 and 052 is a separate,
--- deliberate step taken only after reading the output above.
+-- Nothing in this file changes anything -- every statement above is a SELECT.
+-- Applying a migration is a separate, deliberate step taken only after reading
+-- all of the output above.
 --------------------------------------------------------------------------------

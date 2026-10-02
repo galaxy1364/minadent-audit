@@ -1,13 +1,134 @@
+# ⛔ STOP — NEVER RUN `supabase db push` AGAINST THIS PROJECT
+
+**`supabase db push` MUST NOT be run against `minadent-production`
+(`gkxkihdibkmpryopbkkz`), or against any clone of that database. Not once. Not as
+a trial. Not as "`--dry-run` and then the real thing, to be sure". There is no
+flag, flag combination, or sequencing that makes it safe here.**
+
+This is not a style preference. It is a verified data-corruption hazard.
+
+### Why — the history table and the schema disagree, and `db push` believes the history table
+
+`supabase db push` decides what to apply by diffing **the files on disk** against
+**the rows in `supabase_migrations.schema_migrations`**. It does not inspect the
+live schema. On this project those two inputs disagree badly.
+
+Read-only against production, 2026-10-02:
+
+- `supabase_migrations.schema_migrations` holds **57 applied rows**, and the
+  newest is `20260904163110` = `036_retire_implant_extras_json`. The history
+  stops there.
+- The **actual schema is far past `036`**. Migrations **`037` through `053` were
+  applied out of band and never recorded** — `050`, `051`, `052` and `053`
+  included.
+
+So `db push` reads a history that ends at `036`, matches it against a directory
+whose newest file is `053`, and concludes that **all seventeen files from `037`
+to `053` are pending.**
+
+### What it would actually do
+
+It would re-apply all seventeen, in order, against a live clinic holding real
+patient records. Several of them **mutate production data**, and they are not the
+benign additive kind:
+
+| File | What re-running it would do |
+|---|---|
+| `029_backfill_patient_timeline` | Re-inserts `patient_timeline` rows for real patients |
+| `030_recompute_encounter_totals` | Recomputes `encounters.total_amount` across the clinic |
+| `031_normalise_staff_role_vocabulary` | Rewrites `staff.role` on real staff accounts |
+| five `2026072x` seed files | `INSERT`s demo patients and demo staff |
+
+`030` and `031` are the ones that would do real damage, and they are quiet about
+it. `030` overwrites **financial totals** with values re-derived by replaying a
+2026 rule set over clinic data that has since moved on. `031` overwrites **role
+assignments** — and a wrong `staff.role` is not a cosmetic field, it is a
+permissions change on a clinician's account. Neither announces itself; both
+succeed, and the corruption is only noticed later, when a balance or an access
+decision is already wrong.
+
+The five seed files then inject **fabricated demo patients and demo staff** into
+a database of real patients. Once written, those rows are indistinguishable from
+real records by anything in the app. Removing them later is a manual,
+error-prone delete against a table that also holds real data.
+
+The DDL in `037`–`049` is largely `IF NOT EXISTS` and would quietly no-op. **That
+is what makes this worse, not better:** the run gets most of the way through
+looking healthy, and corrupts data in the middle of it. There is no cheap
+partial outcome to fall back on.
+
+### What to do instead
+
+**Apply individual migration files, deliberately, one at a time**, after a
+read-only preflight — the procedure further down this file. Never let a tool pick
+the file list for you on this database. A migration is something you choose to
+run after reading what it does, not something a diff decides for you.
+
+To check the current state before touching anything, run the SELECT-only
+preflight:
+
+```
+supabase/preflight/2026-10-02-preflight-051-052-read-only.sql
+```
+
+Every statement in that file is a `SELECT`; it cannot modify a record. **Section
+A** reports what the history table claims. **Section B** reports whether 051's
+policies are in place. **Section C** reports whether 052's constraints are in
+place and whether any existing row would block them.
+
+> **The trap this preflight exists to defuse:** because the history stops at
+> `036`, A3 reporting `036` as the newest row does **not** mean `037`+ are absent
+> from the *database*. It means they are absent from the *record*. On this
+> project, a migration's applied status is a question for the live schema — never
+> for `schema_migrations`, and never for a code comment. Both of those have
+> already been wrong here, and acting on them is how this landmine gets stepped
+> on.
+
+---
+
 # Applying the pending migrations to minadent-production
 
-**Status: NOT APPLIED. Nothing in this document has been run against production.**
+**Status: `050` and `053` NOT APPLIED. `051` and `052` ARE ALREADY APPLIED — the
+retraction below is dated 2026-10-02 and supersedes the earlier claim.**
 
-The three migrations below are written, reviewed and sitting in the repo. They are
-not on the server yet. This file is the runbook for putting them there safely.
+`050` and `053` are written, reviewed and sitting in the repo. They are not on
+the server. This file is the runbook for putting them there safely.
 
 Read this before running anything. The database holds real patient records.
 
 ---
+
+## ⛔ Correction (2026-10-02, read-only, verified against production): `051` and `052` are ALREADY APPLIED
+
+Earlier versions of this runbook — and code comments in and around the migration
+files that mirrored it — stated that `051` and `052` were pending and had never
+been run. **That claim is wrong, and is retracted here.** Direct read-only
+queries against production show the exact post-condition of both:
+
+- **`051_close_role_blind_rls` — DONE.** All four
+  `clinic_authenticated_rbac*` policies exist on all eight tables
+  (`payment_plans`, `doctor_schedules`, `personal_finance_items`, `lab_orders`,
+  `cash_register_sessions`, `sms_templates`, `notification_logs`, `sms_logs`),
+  RLS is enabled on all eight, and **zero** role-blind `authenticated` policies
+  survive. That is precisely 051's intended end state.
+- **`052_harden_public_booking` — DONE.** All seven `obr_*` CHECK constraints
+  exist on `online_booking_requests` with 052's exact definitions, **and**
+  `staff_manage_booking_requests` is already gated by
+  `(clinic_id = app_clinic_id()) AND has_module_permission('/appointments')`,
+  which is 052's other change.
+
+**Neither needs applying. Do not re-apply them.** Preflight sections **B2** and
+**C1** reproduce this check and are the thing to re-run if you want to confirm it
+yourself.
+
+This is the same class of error as the `053`/`sync_version` retraction further
+down this file: a migration's applied status was inferred from a code comment
+instead of being asked of the database, and the inference was wrong. The comments
+inside the migration files still describe them as pending — treat those comments
+as unverified claims, not as state.
+
+`050` and `053` remain genuinely outstanding, for the reasons under "Why they
+are not applied yet" below.
 
 ## Why they are not applied yet
 
@@ -120,8 +241,8 @@ Migrations must be applied in this order:
 | # | File | What it does | Reversible? |
 |---|------|--------------|--------------|
 | 1 | `20260930_050_create_missing_sync_tables.sql` | Creates `perio_exams`, `ortho_exams` - **both already exist on production, so `CREATE TABLE IF NOT EXISTS` is a no-op there** | Yes, `DROP TABLE` |
-| 2 | `20260930_051_close_role_blind_rls.sql` | Tightens RLS on role tables | Yes, re-run prior policies |
-| 3 | `20260930_052_harden_public_booking.sql` | Hardens the public booking form | Yes |
+| 2 | `20260930_051_close_role_blind_rls.sql` | Tightens RLS on role tables - **ALREADY APPLIED on production (verified 2026-10-02). Do not re-apply** | Yes, re-run prior policies |
+| 3 | `20260930_052_harden_public_booking.sql` | Hardens the public booking form - **ALREADY APPLIED on production (verified 2026-10-02). Do not re-apply** | Yes |
 | 4 | `20260930_053_add_sync_version.sql` | Adds `sync_version` to 40 tables - **every one of them already has it on production** | Yes, `DROP COLUMN` |
 
 **If you apply `053` before `050`, it fails and nothing happens.** `053` ends with
@@ -202,8 +323,14 @@ substitute for a verified platform backup.
 ### Step 3 - Apply, one file at a time
 
 Apply each file separately, in numeric order, in the SQL Editor. After each one,
-confirm it succeeded before moving to the next. Do not paste all four at once:
-if the third one fails you want to know which.
+confirm it succeeded before moving to the next. Do not paste them all at once: if
+the second one fails you want to know which.
+
+**In practice only `050` then `053` remain** — `051` and `052` are already live
+(see the retraction at the top). Run those two files by name, individually, in the
+SQL Editor. **Do not substitute `supabase db push` for this step, and do not use
+it as a "just to be sure the rest is applied" check.** That is precisely the
+operation the warning at the top of this file exists to prevent.
 
 `053` will be visibly slower than the others because it alters 40 tables and
 creates up to 80 indexes. That is expected. A lock timeout on a large table would

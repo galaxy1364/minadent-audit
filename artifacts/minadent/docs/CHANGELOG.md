@@ -3,6 +3,15 @@
 قالب هر رکورد: `شناسه | تاریخ | شرح | وضعیت`
 وضعیت‌ها: `done` (تست‌شده) · `pending` (شروع نشده) · `needs-review` (نیاز به بررسی)
 
+## MOD-BUILD-002 | ۱۴۰۵/۰۷/۱۰ (2026-10-02) | رفع خطای TS2786 در بیلد Vercel: دو نسخه از تعریف تایپ React در یک برنامه | **done ✓**
+
+### اصلاحات:
+۱. **بازتولید خطا:** `pnpm install --frozen-lockfile` از ریشه و سپس `pnpm run build` در `artifacts/minadent` دقیقاً همان خطای هزاران‌تایی `TS2786` را بازتولید کرد (`'Sparkles' cannot be used as a JSX component`). قفل فایل بدون تغییر بود؛ پس اختلاف، محیط محلی نبود.
+۲. **مسیر واقعی ورود ۱۹.۳.۰:** این اپ React 18 است (`@types/react` ۱۸.۳.۳۱) و برخلاف workspaces همسایه، اصلاً از `catalog:` استفاده نمی‌کند. اما pnpm علاوه بر جداسازی، یک نسخه از هر بسته را در `node_modules/.pnpm/node_modules` **hoist** می‌کند تا بسته‌هایی که وابستگی اعلام‌نشده دارند بتوانند آن را resolve کنند. نسخه‌ی hoist‌شده‌ی `@types/react` همان **۱۹.۳.۰** است که `artifacts/mockup-sandbox` (React 19) از `catalog:` می‌گیرد. هر بسته‌ای که خودش `@types/react` را اعلام نکند — `lucide-react`، `recharts`، `react-router` — واردِ `import 'react'` را از همان پوشه‌ی hoist‌شده resolve می‌کند. نتیجه: دو نسخه از تعریف تایپ React در یک برنامه (۷۴ بار ۱۸.۳.۳۱ و ۶۴ بار ۱۹.۳.۰ طبق `--traceResolution`) و نامعتبر شدن هر کامپوننت `ForwardRef`.
+۳. **راه‌حل در سطح همان workspace:** در `artifacts/minadent/tsconfig.json` مسیرهای `react` و `react-dom` به نسخه‌ی تایپی خود همین پروژه (`./node_modules/@types/...`) قید شد. این کار فقط روی `tsc` اثر دارد؛ Vite مقدار `paths` را نمی‌خواند (نه پلاگین `vite-tsconfig-paths` هست و نه `resolve.alias` در `vite.config.ts`)، پس باندل زمان اجرا مثل قبل از راه‌حل node استفاده می‌کند.
+۴. **چرا سراسری نشد:** یک `overrides` سراسری برای `@types/react`، `artifacts/mockup-sandbox` را می‌شکند؛ آن پروژه واقعاً React 19 است و به تایپ ۱۹ نیاز دارد. هم‌زیستی ۱۸ و ۱۹ در این مونوریپو معتبر است و همچنان برقرار است.
+۵. **تأیید:** پس از اصلاح، برنامه فقط `@types/react` ۱۸.۳.۳۱ و `@types/react-dom` ۱۸.۳.۷ دارد؛ بیلد کامل (`tsc` + `tsc` تست + `vite build`) با کد خروج ۰ موفق شد؛ `artifacts/mockup-sandbox` همچنان فقط تایپ ۱۹.۳.۰ را می‌بیند و typecheck و بیلدش هر دو سالم‌اند؛ typecheck کل مونوریپو و ۱۱۷ فایل / ۱۶۲۲ تست همگی پاس شدند. `pnpm-lock.yaml` تغییری نکرد.
+
 ## MOD-FIX-063 | ۱۴۰۵/۰۷/۱۰ (2026-10-02) | مسدودسازی `supabase db push`، اصلاح پری‌فلت، و پس‌گرفتن ادعای «۰۵۱/۰۵۲ اعمال‌نشده» | **done ✓**
 
 ### اصلاحات:

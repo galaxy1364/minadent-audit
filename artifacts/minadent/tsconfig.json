@@ -11,7 +11,30 @@
     "moduleResolution": "bundler",
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // MOD-BUILD-002 | Pin the React type definitions to this project's own
+      // copies, so the program contains exactly one @types/react.
+      //
+      // Why this is needed: this app is React 18 (@types/react 18.3.x), while
+      // sibling workspaces such as artifacts/mockup-sandbox are React 19. pnpm
+      // keeps those separate, but it also *private-hoists* one copy of every
+      // package into node_modules/.pnpm/node_modules so that packages with
+      // undeclared dependencies can still resolve them. The hoisted copy of
+      // @types/react is 19.3.0, and any dependency that does not declare
+      // @types/react itself — lucide-react, recharts, react-router — resolves
+      // `import ... from 'react'` through that hoisted directory. The result
+      // was two React type definitions in one program: every ForwardRef
+      // component (all lucide icons, all recharts components) failed with
+      // TS2786 "'X' cannot be used as a JSX component" because its ReactNode
+      // came from @types/react 19 while the app's JSX namespace is React 18.
+      //
+      // These paths only affect `tsc`. Vite does not read tsconfig `paths`
+      // (no vite-tsconfig-paths plugin, no resolve.alias in vite.config.ts),
+      // so the runtime bundle still resolves react through normal node
+      // resolution, and mockup-sandbox keeps React 19 untouched.
+      "react": ["./node_modules/@types/react"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/client": ["./node_modules/@types/react-dom/client"]
     }
   }
 }

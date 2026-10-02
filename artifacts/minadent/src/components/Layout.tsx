@@ -653,7 +653,30 @@ function BottomTabBar() {
 
   return (
     <>
-      <nav className="bottom-dock raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0 transition-all duration-300" role="navigation" aria-label="ناوبری اصلی">
+      /* MOD-FIX-023 | The dock is centred with auto margins, never with a
+         translate. It used to carry `sm:left-1/2 sm:-translate-x-1/2`, and
+         `transform` is one property, not a list: the moment the pointer
+         entered the dock, `.raised-surface:hover` (index.css) declares
+         `transform: translateY(-2px)` at a specificity its `:hover` buys it
+         over that utility, so the whole declaration was REPLACED and the
+         `translateX(-50%)` that held the dock on the centre line disappeared
+         with it. `left: 50%` then meant what it says, and the dock jumped
+         half its own width to the right over the 220ms `transition: transform`
+         — the reported "page slides sideways when the mouse reaches the dock".
+
+         `left: 0; right: 0; margin-inline: auto` centres a width-capped box on
+         its own, with no transform for anything to clobber. `.tab-bar` already
+         declared exactly that, so the two translate utilities were fighting it:
+         `left: 50%` also made the box over-constrained against `.tab-bar`'s
+         `right: 0`, and the negative slack landed in its `margin-left: auto`,
+         parking the resting dock ~74px left of true centre.
+
+         The dead `transition-all` went with it. `.raised-surface` (later in
+         index.css) already overrides it, and `transition: all` on a fixed
+         element is a standing invitation to animate left/width on hover.
+
+         Do not reintroduce a positioning transform on this element. */
+      <nav className="bottom-dock raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0" role="navigation" aria-label="ناوبری اصلی">
         <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
           {visiblePrimary.map((item: ModuleIdentity) => {
             const Icon = item.icon

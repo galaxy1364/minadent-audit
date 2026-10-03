@@ -69,8 +69,16 @@ versionJson.buildDate = buildDate
 versionJson.buildTimestamp = buildTimestamp
 versionJson.description = releaseNotes
 versionJson.releaseNotes = releaseNotes
-versionJson.apkUrl = versionJson.apkUrl || '/downloads/minadent.apk'
-versionJson.ipaUrl = versionJson.ipaUrl || '/downloads/minadent.ipa'
+// Native package URLs are carried through from version.json verbatim and are
+// never re-defaulted here. This script bumps the version, not the distribution
+// decision: if version.json says /downloads/minadent.apk, a build must not
+// rewrite that to something else, and if it deliberately withholds the package
+// (apkUrl: null) a build must not silently re-advertise a download. Only a key
+// that is missing entirely — including the corrupt-file case, where the parse
+// failed and we start from {} — is initialised, and it initialises to null so a
+// damaged file withholds the package rather than inventing a URL for it.
+if (!('apkUrl' in versionJson)) versionJson.apkUrl = null
+if (!('ipaUrl' in versionJson)) versionJson.ipaUrl = null
 writeFileSync(versionJsonPath, JSON.stringify(versionJson, null, 2) + '\n')
 
 // 4. Write package.json "version" (cosmetic, keeps npm tooling consistent)

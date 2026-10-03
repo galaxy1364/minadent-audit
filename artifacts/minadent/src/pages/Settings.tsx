@@ -2376,22 +2376,52 @@ function UpdatesTab() {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <a
-            href={result?.apkUrl || '/downloads/minadent.apk'}
-            download="minadent.apk"
-            onClick={() => { h.tap(); chimes.playPop() }}
-            className="flex items-center justify-between p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/40 transition-all hover:scale-[1.02] active:scale-98 group cursor-pointer shadow-xs"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                <Download size={20} />
+          {result?.apkUrl ? (
+            <a
+              href={result.apkUrl}
+              download="minadent.apk"
+              onClick={() => { h.tap(); chimes.playPop() }}
+              className="flex items-center justify-between p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/40 transition-all hover:scale-[1.02] active:scale-98 group cursor-pointer shadow-xs"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                  <Download size={20} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100">فایل نصبی اندروید (APK)</p>
+                  <p className="text-3xs text-emerald-700 dark:text-emerald-400">دانلود و نصب مستقیم روی گوشی‌ها و تبلت‌های اندروید</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">فایل نصبی اندروید (APK)</p>
-                <p className="text-3xs text-emerald-700 dark:text-emerald-400">دانلود و نصب مستقیم روی گوشی‌ها و تبلت‌های اندروید</p>
+            </a>
+          ) : (
+            <div
+              className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 shadow-xs"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-slate-400 text-white flex items-center justify-center shadow-sm">
+                  <Smartphone size={20} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                    {result ? 'نصب روی اندروید' : 'در حال بررسی بسته نصبی اندروید'}
+                  </p>
+                  <p className="text-3xs text-slate-500 dark:text-slate-400">
+                    {result ? (
+                      <>
+                        در حال حاضر بسته نصبی اندروید منتشر نشده است. در Chrome روی گوشی اندروید، منو &larr; سپس
+                        <span className="font-medium"> Add to Home screen</span> را انتخاب کنید؛ مینادنت مثل یک اپلیکیشن
+                        بومی نصب می‌شود و همیشه به‌روز است.
+                      </>
+                    ) : (
+                      <>
+                        در حال استعلام سرور برای بسته نصبی اندروید. اگر بسته‌ای موجود باشد، دکمه دانلود همین‌جا ظاهر می‌شود.
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
-          </a>
+          )}
 
           <div
             className="flex items-center justify-between p-3.5 rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 shadow-xs"
@@ -2407,6 +2437,14 @@ function UpdatesTab() {
             </div>
           </div>
         </div>
+
+        {result?.apkUrl && (
+          <p className="text-3xs text-amber-700 dark:text-amber-400 mt-3 leading-relaxed">
+            اگر پیش‌تر نسخه‌ای از مینادنت را به‌صورت APK نصب کرده‌اید، ابتدا آن را
+            <span className="font-medium"> حذف (Uninstall)</span> کنید و سپس این فایل را نصب کنید. کلید امضای این
+            نسخه با نسخه قبلی متفاوت است و اندروید اجازه نصب روی نسخه قبلی را نمی‌دهد.
+          </p>
+        )}
       </Card>
     </div>
   )

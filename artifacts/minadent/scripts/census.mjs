@@ -13,7 +13,7 @@
  *
  * Usage: SUPABASE_URL=https://xxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node census.mjs
  */
-import { requireEnv, fetchSchema, listTables, getJson, countFrom } from './lib/supabase-inspect.mjs'
+import { requireEnv, fetchSchema, listTables, getJson } from './lib/supabase-inspect.mjs'
 
 const { url, key } = requireEnv()
 const defs = await fetchSchema(url, key)

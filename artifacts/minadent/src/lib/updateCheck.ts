@@ -82,12 +82,31 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
       remoteVersion,
       remoteBuildDate: data.buildDate ?? null,
       remoteTimestamp: data.buildTimestamp ?? null,
-      apkUrl: data.apkUrl ?? '/downloads/minadent.apk',
-      ipaUrl: data.ipaUrl ?? '/downloads/minadent.ipa',
+      // version.json is the single source of truth for the native package
+      // URLs, and it is validated here rather than trusted blindly. Each value
+      // must be a non-empty string; anything else (absent key, null, empty
+      // string, wrong type) resolves to null so the UI degrades to its "no
+      // package available" state. There is deliberately NO hardcoded
+      // `?? '/downloads/minadent.apk'` fallback: a default would re-advertise a
+      // download the server chose to withhold, and would point at a file that
+      // 404s if the path ever changes. Returning null is the safe answer.
+      apkUrl: typeof data.apkUrl === 'string' && data.apkUrl ? data.apkUrl : null,
+      ipaUrl: typeof data.ipaUrl === 'string' && data.ipaUrl ? data.ipaUrl : null,
       description: data.description ?? null,
     }
   } catch {
-    return { updateAvailable: false, remoteVersion: null, remoteBuildDate: null, remoteTimestamp: null }
+    // version.json is missing, unreachable, or malformed (res.json() throws).
+    // Every field, including the package URLs, is explicitly null: the caller
+    // must never have to distinguish "absent" from "withheld", and no URL is
+    // invented on a path where we have no idea what the server is serving.
+    return {
+      updateAvailable: false,
+      remoteVersion: null,
+      remoteBuildDate: null,
+      remoteTimestamp: null,
+      apkUrl: null,
+      ipaUrl: null,
+    }
   }
 }
 

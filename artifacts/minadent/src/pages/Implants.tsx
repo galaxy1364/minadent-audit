@@ -1,5 +1,6 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { ImplantCostItemsEditor, type EditableCostItem } from '../components/ImplantCostItemsEditor'
 import { suggestOpgDate, caseTotal, costKindMeta, describeItem, lineTotal, deriveLabOrderFromImplant } from '../lib/implantCosting'
 import { clinicMilestones, nextClinicAction } from '../lib/labClinicMilestones'
@@ -225,6 +226,7 @@ export default function Implants() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['implant_cases', 'patients', 'doctors', 'inventory_items', 'lab_orders'], loadData)
 
   // Arrived here from a treatment session that included an implant
   // procedure — 'ارسال به ایمپلنت' carries the patient and doctor

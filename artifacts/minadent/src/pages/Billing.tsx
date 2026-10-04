@@ -1,6 +1,7 @@
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
 import { PatientSelect } from '../components/PatientSelect'
@@ -253,6 +254,7 @@ export default function Billing() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['payments', 'treatments', 'implant_cases', 'cheques', 'payment_plans', 'installments', 'expenses', 'patients', 'cash_register_sessions', 'encounters', 'lab_orders'], loadData)
   const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Arrived here from a finished treatment session's 'ارسال به مالی'

@@ -106,6 +106,7 @@ export default function Appointments() {
   // Wizard state
   const [wizardOpen, setWizardOpen] = useState(false)
   const [returnToPatientId, setReturnToPatientId] = useState<string | null>(null)
+  const [activeBookingRequestId, setActiveBookingRequestId] = useState<string | null>(null)
   const [wizardStep, setWizardStep] = useState(0)
   const [patientSearch, setPatientSearch] = useState('')
   const [debouncedPatientSearch, setDebouncedPatientSearch] = useState('')
@@ -324,6 +325,7 @@ export default function Appointments() {
   // ── Wizard ─────────────────────────────────────────────
   const openWizard = (appt?: AppointmentWithRelations | null, prefill?: any) => {
     setReturnToPatientId(null)
+    setActiveBookingRequestId(null)
     if (appt) {
       setEditingAppt(appt)
       // If the stored type isn't one of the predefined values, it was
@@ -372,6 +374,7 @@ export default function Appointments() {
   // reusing the exact same booking flow rather than a separate one.
   const openWizardFromRequest = (req: any) => {
     setReturnToPatientId(null)
+    setActiveBookingRequestId(req.id || null)
     setReqModalOpen(null)
     setEditingAppt(null)
     setWizardData({
@@ -565,9 +568,20 @@ export default function Appointments() {
           } catch {
             // SMS failure is silent — the booking is already saved.
           }
+          // ── Update Online Booking Request if converted ──────────────
+          if (activeBookingRequestId && created?.id) {
+            try {
+              await supabase.from('online_booking_requests')
+                .update({ status: 'converted', converted_appointment_id: created.id, reviewed_at: new Date().toISOString() })
+                .eq('id', activeBookingRequestId)
+            } catch {
+              // Request status update error is non-fatal
+            }
+          }
         }
         chimes.playSuccess()
         setPendingLabOrderId(null)
+        setActiveBookingRequestId(null)
         setWizardOpen(false)
         // The list defaults to "امروز" (today) — a newly-booked appointment
         // for any other date would silently vanish from view even though

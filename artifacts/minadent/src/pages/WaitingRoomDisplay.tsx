@@ -18,6 +18,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { fetchAppointments, fetchDoctors, fetchUnits, fetchPatients } from '../lib/api'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { AppointmentWithRelations, Doctor, Unit, Patient } from '../types'
 import { toJalaliStringPretty, toPersianDigits, formatTime } from '../lib/persianDate'
 import {
@@ -94,10 +95,11 @@ export default function WaitingRoomDisplay() {
 
   useEffect(() => {
     loadData()
-    // Poll updates every 15 seconds
+    // Poll updates every 15 seconds as a secondary fallback
     const interval = setInterval(loadData, 15000)
     return () => clearInterval(interval)
   }, [loadData])
+  useDataRefresh(['appointments', 'patients', 'doctors', 'units'], loadData)
 
   // Subscribe to real-time patient call announcements
   useEffect(() => {

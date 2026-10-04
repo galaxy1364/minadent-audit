@@ -4,6 +4,7 @@
 // calendar alarms (.ics export) and a lead-time setting, instead of
 // each module only surfacing its own reminders separately.
 import { useState, useEffect, useMemo } from 'react'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -220,6 +221,7 @@ export default function Reminders() {
   }
 
   useEffect(() => { loadData() }, [])
+  useDataRefresh(['cheques', 'installments', 'lab_orders', 'implant_cases', 'manual_reminders', 'appointments', 'treatments', 'payments'], loadData)
 
   // The lead-time setting used to be purely local (per-device, display-only).
   // It's now the same clinic_settings row the server-side send-clinical-

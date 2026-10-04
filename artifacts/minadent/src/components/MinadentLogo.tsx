@@ -2,8 +2,8 @@ export function MinadentLogo({ size = 36, className = '' }: { size?: number; cla
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={`shrink-0 ${className}`} role="img" aria-label="مینادنتال" style={{ filter: 'drop-shadow(0 3px 1px rgba(20,61,70,.36)) drop-shadow(0 7px 6px rgba(12,99,105,.25))' }}>
       <defs>
-        <linearGradient id="mina-tooth" x1="9" y1="5" x2="36" y2="43" gradientUnits="userSpaceOnUse"><stop stopColor="#f5f3ff"/><stop offset=".49" stopColor="#ddd6fe"/><stop offset="1" stopColor="#c4b5fd"/></linearGradient>
-        <linearGradient id="mina-inlay" x1="19" y1="16" x2="35" y2="39" gradientUnits="userSpaceOnUse"><stop stopColor="#d8b4fe"/><stop offset=".55" stopColor="#a855f7"/><stop offset="1" stopColor="#7e22ce"/></linearGradient>
+        <linearGradient id="mina-tooth" x1="9" y1="5" x2="36" y2="43" gradientUnits="userSpaceOnUse"><stop stopColor="#ede9fe"/><stop offset=".49" stopColor="#ddd6fe"/><stop offset="1" stopColor="#c4b5fd"/></linearGradient>
+        <linearGradient id="mina-inlay" x1="19" y1="16" x2="35" y2="39" gradientUnits="userSpaceOnUse"><stop stopColor="#c084fc"/><stop offset=".55" stopColor="#9333ea"/><stop offset="1" stopColor="#6d28d9"/></linearGradient>
       </defs>
       <path d="M24 7.4c-4.8-2.7-11.8-2.2-15 2.5-4.1 6.2-.9 13.6 1.2 20.1 1.6 5.2 2.6 11.6 6.5 11.6 4.7 0 3.4-13.4 7.3-13.4s2.6 13.4 7.3 13.4c3.9 0 4.9-6.4 6.5-11.6 2.1-6.5 5.3-13.9 1.2-20.1C35.8 5.2 28.8 4.7 24 7.4Z" fill="url(#mina-tooth)" stroke="#116b75" strokeWidth="1.6" strokeLinejoin="round"/>
       <path d="M14 10.5c3.3-2.4 6.8-1.8 10-.1 3.2-1.7 6.7-2.3 10 .1" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>

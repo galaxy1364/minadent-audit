@@ -169,26 +169,16 @@ function ToothDetailPanel({
   }
 
   return createPortal(
-      <div className="app-modal-overlay fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/30 backdrop-blur-sm" onClick={onClose}>
+      <div className="app-modal-overlay fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-white rounded-t-3xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
+        className="bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto border border-slate-100 dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-100 dark:border-slate-800 px-5 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
-            {/* Compact quadrant indicator — from a direct request with a
-                handwritten diagram: instead of a generic icon, show which
-                of the 4 real jaw quadrants this specific tooth sits in at
-                a glance (matches the number shown right next to it), not
-                the full 32-tooth chart. A text label rather than a
-                spatial grid deliberately — a mirrored left/right grid
-                risks being genuinely misread in a clinical context, and
-                that's worse than not showing one at all. FDI numbering:
-                first digit 1/2 = upper right/left, 3/4 = lower left/
-                right; primary (baby) teeth 5/6/7/8 map the same way. */}
-            <div className="w-12 h-12 rounded-xl bg-primary-50 flex flex-col items-center justify-center px-1 text-center">
-              <span className="text-4xs font-bold text-primary-600 leading-tight">
+            <div className="w-12 h-12 rounded-xl bg-primary-50 dark:bg-primary-950/50 flex flex-col items-center justify-center px-1 text-center border border-primary-100 dark:border-primary-900/40">
+              <span className="text-4xs font-bold text-primary-600 dark:text-primary-400 leading-tight">
                 {(() => {
                   const q = Math.floor(tooth.number / 10)
                   const norm = q >= 5 ? q - 4 : q
@@ -197,8 +187,8 @@ function ToothDetailPanel({
               </span>
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">دندان {toothLabel(tooth.number)}</h3>
-              <p className="text-xs text-slate-500">{conditionMeta[condition].label}</p>
+              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">دندان {toothLabel(tooth.number)}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{conditionMeta[condition].label}</p>
             </div>
           </div>
           <button
@@ -207,7 +197,7 @@ function ToothDetailPanel({
               chimes.playPop()
               onClose()
             }}
-            className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 transition-all press-scale"
+            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 transition-all press-scale"
           >
             <span className="text-xl">✕</span>
           </button>
@@ -216,14 +206,14 @@ function ToothDetailPanel({
         <div className="p-5 space-y-5">
           {/* Tooth Visual */}
           <div className="flex justify-center py-2">
-            <div className="bg-slate-50 rounded-2xl p-4">
+            <div className="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-4 border border-slate-100 dark:border-slate-700/60">
               <ToothSVG number={tooth.number} condition={condition} surfaces={surfaceConditions} size={80} />
             </div>
           </div>
 
           {/* Overall Condition */}
           <div>
-            <h4 className="text-xs font-bold text-slate-500 mb-2">وضعیت کلی دندان</h4>
+            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">وضعیت کلی دندان</h4>
             <div className="grid grid-cols-3 gap-2">
               {conditionOptions.map((opt) => {
                 const meta = conditionMeta[opt.value]
@@ -237,7 +227,7 @@ function ToothDetailPanel({
                       setCondition(opt.value)
                     }}
                     className={`min-h-[48px] flex items-center justify-center px-3 py-2 rounded-xl border-2 text-xs font-medium transition-all-smooth press-scale ${
-                      isActive ? `${meta.bg} ${meta.border} ${meta.color} scale-105` : 'bg-white border-slate-100 text-slate-500 hover:border-slate-200'
+                      isActive ? `${meta.bg} ${meta.border} ${meta.color} scale-105` : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-200 dark:hover:border-slate-600'
                     }`}
                   >
                     <span className={`inline-block w-2 h-2 rounded-full ${meta.dot} ml-1`} />
@@ -427,12 +417,12 @@ function ToothDetailPanel({
 
           {/* Notes */}
           <div>
-            <h4 className="text-xs font-bold text-slate-500 mb-2">یادداشت</h4>
+            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">یادداشت</h4>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="یادداشت درباره این دندان..."
-              className="w-full p-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none resize-none"
+              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:focus:ring-primary-950/50 outline-none resize-none"
               rows={2}
             />
           </div>
@@ -469,7 +459,7 @@ function ToothDetailPanel({
                     onAddTreatment(String(tooth.number), firstSurface, condition)
                     onClose()
                   }}
-                  className="w-full py-3 rounded-xl bg-accent-50 text-accent-700 font-medium text-sm hover:bg-accent-100 transition-all-smooth flex items-center justify-center gap-1.5 border border-accent-200 press-scale"
+                  className="w-full py-3 rounded-xl bg-accent-50 dark:bg-accent-950/40 text-accent-700 dark:text-accent-300 font-medium text-sm hover:bg-accent-100 dark:hover:bg-accent-900/60 transition-all-smooth flex items-center justify-center gap-1.5 border border-accent-200 dark:border-accent-800 press-scale"
                 >
                   <Plus size={16} /> افزودن درمان
                 </button>
@@ -482,7 +472,7 @@ function ToothDetailPanel({
                     onAddLabOrder(String(tooth.number), firstSurface, condition)
                     onClose()
                   }}
-                  className="w-full py-3 rounded-xl bg-primary-50 text-primary-700 font-medium text-sm hover:bg-primary-100 transition-all-smooth flex items-center justify-center gap-1.5 border border-primary-200 press-scale"
+                  className="w-full py-3 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 font-medium text-sm hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-all-smooth flex items-center justify-center gap-1.5 border border-primary-200 dark:border-primary-800 press-scale"
                 >
                   <Plus size={16} /> سفارش لابراتوار
                 </button>
@@ -495,7 +485,7 @@ function ToothDetailPanel({
                     onAddImplantCase(String(tooth.number), firstSurface, condition)
                     onClose()
                   }}
-                  className="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-medium text-sm hover:bg-slate-200 transition-all-smooth flex items-center justify-center gap-1.5 border border-slate-300 press-scale"
+                  className="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth flex items-center justify-center gap-1.5 border border-slate-300 dark:border-slate-700 press-scale"
                 >
                   <Plus size={16} /> مورد ایمپلنت
                 </button>
@@ -508,7 +498,7 @@ function ToothDetailPanel({
                     onViewRadiology(String(tooth.number))
                     onClose()
                   }}
-                  className="w-full py-3 rounded-xl bg-sky-50 text-sky-700 font-medium text-sm hover:bg-sky-100 transition-all-smooth flex items-center justify-center gap-1.5 border border-sky-200 press-scale"
+                  className="w-full py-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 font-medium text-sm hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-all-smooth flex items-center justify-center gap-1.5 border border-sky-200 dark:border-sky-800 press-scale"
                 >
                   <ImageIcon size={16} /> مشاهده تصاویر و رادیولوژی دندان
                   {tooth.radiologyCount ? ` (${toPersianDigits(tooth.radiologyCount)})` : ''}

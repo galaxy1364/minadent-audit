@@ -1,6 +1,7 @@
 // WaitingList.tsx - Persian RTL Dental Clinic Waiting List Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
@@ -114,6 +115,7 @@ export default function WaitingList() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['waiting_list', 'patients', 'appointments'], loadData)
   const ptr = usePullToRefresh(async () => { await loadData() })
 
   // ===========================================================================

@@ -1,6 +1,7 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
@@ -396,6 +397,7 @@ export default function Treatments() {
   }, [])
 
   useEffect(() => { loadData() }, [loadData])
+  useDataRefresh(['treatments', 'patients', 'encounters', 'implant_cases', 'tooth_records', 'lab_orders'], loadData)
   const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Coming from Appointments → 'تکمیل نوبت' opens the encounter it just

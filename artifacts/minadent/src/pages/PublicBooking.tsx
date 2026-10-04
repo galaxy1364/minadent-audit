@@ -7,9 +7,11 @@ import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 
+import { DEFAULT_SUPABASE_ANON_KEY } from '../lib/supabase'
+
 const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://gkxkihdibkmpryopbkkz.supabase.co'
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY
 // A separate, minimal client with NO session persistence — this page
 // is public and unauthenticated by design, so it must never touch the
 // staff app's own login session in localStorage.

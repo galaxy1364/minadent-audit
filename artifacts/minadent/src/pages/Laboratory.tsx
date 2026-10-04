@@ -1,6 +1,7 @@
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { VitaShadePicker } from '../components/VitaShadePicker'
 import { formatSurfaces } from '../lib/toothSurfaces'
@@ -224,6 +225,7 @@ export default function Laboratory() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['lab_orders', 'patients', 'doctors'], loadData)
   const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Auto-fill & auto-launch order wizard from clinical treatments or dental chart handoff

@@ -1,11 +1,11 @@
 {
   "name": "@workspace/minadent",
-  "version": "1.236.53",
+  "version": "1.236.54",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts",
-    "prebuild": "node scripts/sync-version.mjs && node scripts/sync-sw-version.mjs",
+    "prebuild": "node scripts/sync-version.mjs && node scripts/sync-sw-version.mjs && node scripts/apply-brand-logo.mjs",
     "build": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit && vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts",
     "test": "vitest run --config vitest.config.ts",

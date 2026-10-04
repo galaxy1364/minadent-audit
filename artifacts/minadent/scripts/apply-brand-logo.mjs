@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import sharp from 'sharp'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(__dirname, '..')
@@ -12,6 +11,7 @@ async function generateBrandIcons() {
     console.log('[brand-logo] Uploaded image not found, skipping.')
     return
   }
+  const { default: sharp } = await import('sharp')
 
   console.log('[brand-logo] Generating brand icons from official 3D purple tooth logo...')
   const inputBuffer = await fs.promises.readFile(uploadedImage)

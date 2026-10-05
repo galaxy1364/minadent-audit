@@ -10,7 +10,7 @@ import { LEVEL_COLORS } from '../lib/openWork'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
-import { FlaskConical, Plus, Search, Clock, CheckCircle2, AlertCircle, Edit2, Phone, Filter, TrendingUp, Package, CalendarClock, ChevronLeft, RotateCcw, Ban, Archive, MessageSquare, Truck } from 'lucide-react'
+import { FlaskConical, Plus, Search, Clock, CheckCircle2, AlertCircle, Edit2, Phone, Filter, TrendingUp, Package, CalendarClock, ChevronLeft, RotateCcw, Ban, Archive, MessageSquare, Truck, LayoutGrid, List, FileText, User } from 'lucide-react'
 import {
   DISPATCH_TYPE_OPTIONS,
   getDispatchTypeLabel,
@@ -121,6 +121,26 @@ export default function Laboratory() {
 
   // View toggle: 'orders' or 'labs'
   const [view, setView] = useState<'orders' | 'labs'>('orders')
+
+  // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-lab-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-lab-view', mode)
+    } catch {}
+  }
+
+  // Quick filter status pills rail
+  const [quickFilter, setQuickFilter] = useState<'all' | 'in_progress' | 'ready' | 'overdue' | 'transit' | 'delivered'>('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -331,6 +351,20 @@ export default function Laboratory() {
 
   const filteredOrders = useMemo(() => {
     const filtered = labOrders.filter((o) => {
+      // Quick filter
+      if (quickFilter === 'in_progress') {
+        if (o.status !== 'ordered' && o.status !== 'in_progress') return false
+      } else if (quickFilter === 'ready') {
+        if (!readyForDelivery(o)) return false
+      } else if (quickFilter === 'overdue') {
+        if (!isOverdue(o)) return false
+      } else if (quickFilter === 'transit') {
+        const inTransit = Boolean((o.dispatched_at && !o.work_done && !o.delivered) || (o.sent_at && !o.received_at && o.status !== 'delivered' && o.status !== 'cancelled'))
+        if (!inTransit && !isTransitOverdue(o)) return false
+      } else if (quickFilter === 'delivered') {
+        if (o.status !== 'delivered') return false
+      }
+
       // Search
       if (searchQuery) {
         const patientName = getPatientName(o.patient_id).toLowerCase()
@@ -368,14 +402,17 @@ export default function Laboratory() {
       if (pa === 0 || pa === 1) return (a.deadline || '').localeCompare(b.deadline || '')
       return (b.created_at || '').localeCompare(a.created_at || '')
     })
-  }, [labOrders, searchQuery, filterStatus, filterLab, filterOverdue, filterInTransit, patientMap, labMap])
+  }, [labOrders, searchQuery, filterStatus, filterLab, filterOverdue, filterInTransit, quickFilter, patientMap, labMap])
 
   const stats = useMemo(() => {
     const total = labOrders.length
     const inProgress = labOrders.filter((o) => o.status === 'ordered' || o.status === 'in_progress').length
+    const readyCount = labOrders.filter((o) => readyForDelivery(o)).length
     const overdue = labOrders.filter((o) => isOverdue(o)).length
+    const transitCount = labOrders.filter((o) => Boolean((o.dispatched_at && !o.work_done && !o.delivered) || (o.sent_at && !o.received_at && o.status !== 'delivered' && o.status !== 'cancelled'))).length
+    const deliveredCount = labOrders.filter((o) => o.status === 'delivered').length
     const totalCost = labOrders.filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + (o.cost ?? 0), 0)
-    return { total, inProgress, overdue, totalCost }
+    return { total, inProgress, readyCount, overdue, transitCount, deliveredCount, totalCost }
   }, [labOrders])
 
   // ===========================================================================
@@ -959,12 +996,33 @@ export default function Laboratory() {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className={`w-10 h-10 rounded-xl bg-${statusMeta.color}-50 text-${statusMeta.color}-600 flex items-center justify-center flex-shrink-0`}>
-              <FlaskConical size={18} />
-            </div>
+            {(() => {
+              const p = patientMap.get(order.patient_id)
+              const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ب' : 'ل'
+              return (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    h.tap()
+                    if (order.patient_id) appointmentNav(`/patients/${order.patient_id}`, { state: { initialTab: 'labOrders' } })
+                  }}
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-cyan-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                  title="مشاهده پرونده بیمار"
+                  aria-label={`پرونده ${getPatientName(order.patient_id)}`}
+                >
+                  {initials}
+                </button>
+              )
+            })()}
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-slate-800 truncate">
-                {workTypeMeta?.label || 'سفارش'}
+              <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
+                <span>{workTypeMeta?.label || 'سفارش'}</span>
+                {order.tooth_number && (
+                  <span className="text-2xs px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-bold">
+                    دندان {toothLabel(order.tooth_number)}
+                  </span>
+                )}
               </h2>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
@@ -1295,23 +1353,277 @@ export default function Laboratory() {
   // Render: Orders View
   // ===========================================================================
 
+  const renderOrdersTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+            <th className="py-3 px-3">بیمار و پرونده</th>
+            <th className="py-3 px-3">نوع کار و دندان</th>
+            <th className="py-3 px-3">لابراتوار</th>
+            <th className="py-3 px-3">وضعیت و مکان</th>
+            <th className="py-3 px-3">موعد و لجستیک</th>
+            <th className="py-3 px-3">هزینه</th>
+            <th className="py-3 px-3 text-center">عملیات سریع</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {filteredOrders.map((o) => {
+            const p = patientMap.get(o.patient_id)
+            const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ب' : 'ل'
+            const statusMeta = labOrderStatuses.find((s) => s.value === o.status) || labOrderStatuses[0]
+            const workTypeMeta = workTypes.find((w) => w.value === o.work_type)
+            const dl = deadlineState(o as never, todayISO())
+            const next = nextClinicAction(o)
+            const cleanPhone = p?.phone ? p.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+            return (
+              <tr key={o.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); if (o.patient_id) appointmentNav(`/patients/${o.patient_id}`, { state: { initialTab: 'labOrders' } }) }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-cyan-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform"
+                      title="مشاهده پرونده بیمار"
+                    >
+                      {initials}
+                    </button>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); if (o.patient_id) appointmentNav(`/patients/${o.patient_id}`, { state: { initialTab: 'labOrders' } }) }}
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block"
+                      >
+                        {getPatientName(o.patient_id)}
+                      </button>
+                      {p?.file_number && (
+                        <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5" dir="ltr">
+                          #{toPersianDigits(p.file_number)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1">
+                    <span>{workTypeMeta?.label || o.work_type || 'سفارش'}</span>
+                    {o.tooth_number && (
+                      <span className="text-3xs px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-bold">
+                        {toothLabel(o.tooth_number)}
+                      </span>
+                    )}
+                  </div>
+                  {o.shade && <p className="text-3xs text-slate-400 mt-0.5">رنگ: {o.shade}</p>}
+                </td>
+                <td className="py-3 px-3 text-slate-700 dark:text-slate-200">
+                  <span className="font-medium">{getLabName(o.lab_id)}</span>
+                  <p className="text-3xs text-slate-400 mt-0.5">{getDoctorName(o.doctor_id)}</p>
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex flex-col gap-1 items-start">
+                    <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
+                    {formatShelfLocation(o) ? (
+                      <span className="text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80">
+                        قفسه {toPersianDigits(formatShelfLocation(o)!)}
+                      </span>
+                    ) : null}
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  {dl.kind === 'late' ? (
+                    <span className="text-3xs font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 border border-rose-200">
+                      تاخیر {toPersianDigits(dl.days)} روز
+                    </span>
+                  ) : dl.kind === 'due_today' ? (
+                    <span className="text-3xs font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 border border-amber-200">
+                      امروز
+                    </span>
+                  ) : o.deadline ? (
+                    <span className="text-3xs text-slate-600 dark:text-slate-300">
+                      {toJalaliStringPretty(o.deadline)} ({toPersianDigits(dl.days)} روز)
+                    </span>
+                  ) : (
+                    <span className="text-3xs text-slate-400">—</span>
+                  )}
+                </td>
+                <td className="py-3 px-3 font-bold text-slate-700 dark:text-slate-200">
+                  {o.cost != null ? `${formatCurrency(o.cost)} ت` : '—'}
+                </td>
+                <td className="py-3 px-3 text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    {next && (
+                      <button
+                        onClick={() => advanceClinicStep(o, next.key)}
+                        className="press-scale min-h-[38px] px-2.5 rounded-xl text-white text-3xs font-bold shadow-xs flex items-center gap-1"
+                        style={{ backgroundColor: MILESTONE_COLORS[next.key] }}
+                        title={next.label}
+                      >
+                        <span>{next.label}</span>
+                      </button>
+                    )}
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${p ? `${p.first_name} ${p.last_name}` : 'بیمار'} عزیز، وضعیت سفارش کار دندانپزشکی شما: «${statusMeta.label}».`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                        title="پیام در واتساپ"
+                      >
+                        <MessageSquare size={14} />
+                      </a>
+                    )}
+                    <button
+                      onClick={() => openEditOrderModal(o)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      title="ویرایش سفارش"
+                    >
+                      <Edit2 size={14} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
   const renderOrdersView = () => (
-    <div className="space-y-3">
-      {/* Search & Filter */}
+    <div className="space-y-3.5">
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx) */}
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('all') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'all'
+              ? 'bg-teal-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          <span>همه سفارش‌ها</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(stats.total)}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('in_progress') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'in_progress'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+          }`}
+        >
+          <Clock size={14} />
+          <span>در حال ساخت ({toPersianDigits(stats.inProgress)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('ready') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'ready'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+          }`}
+        >
+          <Package size={14} />
+          <span>آماده تحویل ({toPersianDigits(stats.readyCount)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('overdue') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'overdue'
+              ? 'bg-rose-600 text-white shadow-xs'
+              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+          }`}
+        >
+          <AlertCircle size={14} />
+          <span>با تاخیر ({toPersianDigits(stats.overdue)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('transit') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'transit'
+              ? 'bg-cyan-600 text-white shadow-xs'
+              : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
+          }`}
+        >
+          <Truck size={14} />
+          <span>در مسیر پیک ({toPersianDigits(stats.transitCount)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('delivered') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'delivered'
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+          }`}
+        >
+          <CheckCircle2 size={14} />
+          <span>تحویل شده ({toPersianDigits(stats.deliveredCount)})</span>
+        </button>
+      </div>
+
+      {/* Main Toolbar: Search + ViewMode (Grid/Table) + Filter + New Order */}
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="جستجوی بیمار یا لابراتوار..." className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجوی نام بیمار، شماره پرونده یا لابراتوار..."
+            className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
         </div>
-        <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)}>
+
+        {/* Dual View Modes Toggler: Grid vs Table */}
+        <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleViewModeChange('grid')}
+            aria-label="نمای کارتی"
+            title="نمای کارتی"
+            className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale ${
+              viewMode === 'grid'
+                ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+            }`}
+          >
+            <LayoutGrid size={17} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleViewModeChange('table')}
+            aria-label="نمای جدولی"
+            title="نمای جدولی"
+            className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale ${
+              viewMode === 'table'
+                ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+            }`}
+          >
+            <List size={17} />
+          </button>
+        </div>
+
+        <Button variant="secondary" size="md" className="min-h-[44px]" onClick={() => setShowFilters(!showFilters)}>
           <Filter size={16} /> فیلتر
         </Button>
-        <Button onClick={openCreateOrderModal}>
+        <Button onClick={openCreateOrderModal} className="min-h-[44px] bg-gradient-to-r from-teal-600 to-cyan-600">
           <Plus size={16} /> سفارش جدید
         </Button>
       </div>
 
-      {/* Filters */}
+      {/* Advanced Filters Card */}
       {showFilters && (
         <Card className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1338,11 +1650,13 @@ export default function Laboratory() {
         </Card>
       )}
 
-      {/* Orders Grid */}
+      {/* Orders Content: Grid vs Table */}
       {filteredOrders.length === 0 ? (
-        <Card className="p-6">
-          <EmptyState icon={<FlaskConical size={56} />} title="سفارشی یافت نشد" description={searchQuery || filterStatus || filterLab || filterOverdue ? "فیلترها را تغییر دهید" : "برای ثبت سفارش جدید کلیک کنید"} action={!searchQuery && !filterStatus && !filterLab && !filterOverdue ? <Button size="sm" onClick={openCreateOrderModal}><Plus size={16} /> سفارش جدید</Button> : undefined} />
+        <Card className="p-8">
+          <EmptyState icon={<FlaskConical size={56} />} title="سفارشی یافت نشد" description={searchQuery || filterStatus || filterLab || filterOverdue || quickFilter !== 'all' ? "فیلترها را تغییر دهید" : "برای ثبت سفارش جدید کلیک کنید"} action={!searchQuery && !filterStatus && !filterLab && !filterOverdue && quickFilter === 'all' ? <Button size="sm" onClick={openCreateOrderModal}><Plus size={16} /> سفارش جدید</Button> : undefined} />
         </Card>
+      ) : viewMode === 'table' ? (
+        renderOrdersTable()
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredOrders.map((o, idx) => renderOrderCard(o, idx))}

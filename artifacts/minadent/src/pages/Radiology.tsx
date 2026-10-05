@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useNavigate } from 'react-router-dom'
-import { Image, Search, Filter, Eye, XCircle, Smile, Camera, Calendar, User, FileText, Download, ZoomIn, Plus, Edit2, Archive, MessageSquare, CheckSquare, Square, Tags } from 'lucide-react'
+import { Image, Search, Filter, Eye, XCircle, Smile, Camera, Calendar, User, FileText, Download, ZoomIn, Plus, Edit2, Archive, MessageSquare, CheckSquare, Square, Tags, LayoutGrid, List, CheckCircle2 } from 'lucide-react'
 import { PieChart, Pie, Cell, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Legend } from 'recharts'
 import { fetchRadiologyImages, fetchPatients, createRadiologyImage, updateRadiologyImage } from '../lib/api'
 import { toJalaliDisplay, toJalaliString, toJalaliStringPretty, formatNumber, toPersianDigits } from '../lib/persianDate'
@@ -52,6 +52,26 @@ export default function Radiology() {
   const [images, setImages] = useState<RadiologyImage[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [loading, setLoading] = useState(true)
+
+  // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx, Laboratory.tsx & Billing.tsx
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-radiology-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-radiology-view', mode)
+    } catch {}
+  }
+
+  // Quick filter status/type pills rail
+  const [quickFilter, setQuickFilter] = useState<'all' | 'panoramic' | 'periapical' | 'cbct' | 'bitewing' | 'cephalometric' | 'other'>('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -326,23 +346,59 @@ export default function Radiology() {
   const ptr = usePullToRefresh(async () => { await loadData() })
 
   // ===========================================================================
-  // Derived Data
+  // Derived Data & Fast Lookups
   // ===========================================================================
+
+  const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
+
+  const quickCounts = useMemo(() => {
+    const total = images.length
+    const panoramic = images.filter((i) => i.image_type === 'panoramic').length
+    const periapical = images.filter((i) => i.image_type === 'periapical').length
+    const cbct = images.filter((i) => i.image_type === 'cbct').length
+    const bitewing = images.filter((i) => i.image_type === 'bitewing').length
+    const cephalometric = images.filter((i) => i.image_type === 'cephalometric').length
+    const other = images.filter((i) => !['panoramic', 'periapical', 'cbct', 'bitewing', 'cephalometric'].includes(i.image_type || '')).length
+    return { all: total, panoramic, periapical, cbct, bitewing, cephalometric, other }
+  }, [images])
 
   const filteredImages = useMemo(() => {
     return images.filter((img) => {
       if (searchQuery) {
-        const pat = patients.find((p) => p.id === img.patient_id)
+        const pat = patientMap.get(img.patient_id)
         const name = pat ? `${pat.first_name} ${pat.last_name}` : ''
+        const fileNum = pat?.file_number || ''
         const desc = img.description || ''
-        const tooth = img.tooth_number || ''
-        const q = searchQuery.toLowerCase()
-        if (!name.toLowerCase().includes(q) && !desc.toLowerCase().includes(q) && !tooth.toLowerCase().includes(q)) return false
+        const tooth = img.tooth_number ? `${img.tooth_number} دندان ${toothLabel(img.tooth_number)}` : ''
+        const meta = getTypeMeta(img.image_type)
+        const typeStr = `${meta.label} ${meta.value}`
+        const notes = img.notes || ''
+        const q = searchQuery.toLowerCase().trim()
+        
+        const matches =
+          name.toLowerCase().includes(q) ||
+          fileNum.toLowerCase().includes(q) ||
+          `#${fileNum}`.toLowerCase().includes(q) ||
+          desc.toLowerCase().includes(q) ||
+          tooth.toLowerCase().includes(q) ||
+          typeStr.toLowerCase().includes(q) ||
+          notes.toLowerCase().includes(q)
+        
+        if (!matches) return false
       }
+
+      if (quickFilter !== 'all') {
+        if (quickFilter === 'other') {
+          if (['panoramic', 'periapical', 'cbct', 'bitewing', 'cephalometric'].includes(img.image_type || '')) return false
+        } else if (img.image_type !== quickFilter) {
+          return false
+        }
+      }
+
       if (filterType && img.image_type !== filterType) return false
       return true
     })
-  }, [images, patients, searchQuery, filterType])
+  }, [images, patientMap, searchQuery, quickFilter, filterType])
 
   const stats = useMemo(() => {
     const total = images.length
@@ -380,13 +436,260 @@ export default function Radiology() {
   // ===========================================================================
 
   const patientName = (img: RadiologyImage) => {
-    const pat = patients.find((p) => p.id === img.patient_id)
+    const pat = patientMap.get(img.patient_id)
     return pat ? `${pat.first_name} ${pat.last_name}` : 'نامشخص'
   }
 
   const patientPhone = (img: RadiologyImage) => {
-    const pat = patients.find((p) => p.id === img.patient_id)
+    const pat = patientMap.get(img.patient_id)
     return pat?.phone || null
+  }
+
+  // ===========================================================================
+  // Table View Renderer (Standardized with Patients.tsx, Laboratory.tsx & Billing.tsx)
+  // ===========================================================================
+
+  const renderRadiologyTable = () => {
+    return (
+      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+        <table className="w-full text-right border-collapse text-xs">
+          <thead>
+            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold">
+              <th className="py-3 px-3 w-10 text-center">
+                <button
+                  type="button"
+                  onClick={handleSelectAllRad}
+                  className="w-5 h-5 rounded flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  title={selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه'}
+                >
+                  {selectedRadIds.size > 0 && selectedRadIds.size === filteredImages.length ? (
+                    <CheckSquare size={16} className="text-primary-600 dark:text-primary-400" />
+                  ) : (
+                    <Square size={16} />
+                  )}
+                </button>
+              </th>
+              <th className="py-3 px-3">پیش‌نمایش</th>
+              <th className="py-3 px-3">بیمار / پرونده</th>
+              <th className="py-3 px-3">نوع تصویر</th>
+              <th className="py-3 px-3">موضع / دندان</th>
+              <th className="py-3 px-3">تاریخ ثبت</th>
+              <th className="py-3 px-3">توضیحات و یادداشت</th>
+              <th className="py-3 px-3 text-center">عملیات</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {filteredImages.map((img) => {
+              const meta = getTypeMeta(img.image_type)
+              const pat = patientMap.get(img.patient_id)
+              const pName = pat ? `${pat.first_name} ${pat.last_name}` : 'نامشخص'
+              const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ر' : 'ر'
+              const isSelected = selectedRadIds.has(img.id)
+              const phone = pat?.phone
+              const cleanPhone = phone ? phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+              return (
+                <tr
+                  key={img.id}
+                  className={`hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors ${
+                    isSelected ? 'bg-primary-50/20 dark:bg-primary-950/20' : ''
+                  }`}
+                >
+                  {/* Select Checkbox */}
+                  <td className="py-3 px-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRadSelect(img.id)}
+                      className="w-5 h-5 rounded flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    >
+                      {isSelected ? (
+                        <CheckSquare size={16} className="text-primary-600 dark:text-primary-400" />
+                      ) : (
+                        <Square size={16} />
+                      )}
+                    </button>
+                  </td>
+
+                  {/* Thumbnail */}
+                  <td className="py-3 px-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedImage(img)}
+                      className="w-14 h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center hover:ring-2 hover:ring-primary-500 transition-all cursor-pointer group shrink-0 relative"
+                      title="مشاهده در نمایشگر تشخیصی"
+                    >
+                      {img.image_url ? (
+                        <img src={img.image_url} alt={img.description || ''} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      ) : (
+                        <Image size={18} className="text-slate-400" />
+                      )}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 flex items-center justify-center transition-colors">
+                        <ZoomIn size={14} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                    </button>
+                  </td>
+
+                  {/* Patient Info */}
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          if (img.patient_id) navigate(`/patients/${img.patient_id}`)
+                        }}
+                        className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                        title="مشاهده پرونده کامل بیمار"
+                      >
+                        {initials}
+                      </button>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            if (img.patient_id) navigate(`/patients/${img.patient_id}`)
+                          }}
+                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer block text-right"
+                        >
+                          {pName}
+                        </button>
+                        {pat?.file_number && (
+                          <span
+                            onClick={() => {
+                              h.tap()
+                              if (img.patient_id) navigate(`/patients/${img.patient_id}`)
+                            }}
+                            className="inline-flex items-center gap-0.5 text-3xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:text-primary-600 cursor-pointer"
+                            dir="ltr"
+                          >
+                            <span>#{toPersianDigits(pat.file_number)}</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* Image Type */}
+                  <td className="py-3 px-3">
+                    <Badge color={meta.color}>{meta.label}</Badge>
+                  </td>
+
+                  {/* Tooth / Palmer Notation */}
+                  <td className="py-3 px-3 font-medium">
+                    {img.tooth_number ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          if (img.patient_id) navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
+                        }}
+                        className="text-primary-600 dark:text-primary-400 hover:underline cursor-pointer font-bold inline-flex items-center gap-1"
+                        title="مشاهده چارت دندانی در پرونده بیمار"
+                      >
+                        <Smile size={13} />
+                        <span>دندان {toothLabel(img.tooth_number)}</span>
+                      </button>
+                    ) : (
+                      <span className="text-slate-400">-</span>
+                    )}
+                  </td>
+
+                  {/* Date */}
+                  <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-mono text-2xs">
+                    {img.taken_at ? toJalaliDisplay(img.taken_at) : toJalaliDisplay(img.created_at)}
+                  </td>
+
+                  {/* Description / Notes */}
+                  <td className="py-3 px-3 max-w-[200px]">
+                    {img.description ? (
+                      <span className="text-slate-700 dark:text-slate-200 line-clamp-1" title={img.description}>
+                        {img.description}
+                      </span>
+                    ) : img.notes ? (
+                      <span className="text-slate-400 italic line-clamp-1" title={img.notes}>
+                        {img.notes}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">-</span>
+                    )}
+                  </td>
+
+                  {/* Sterile Glove-Friendly Actions */}
+                  <td className="py-3 px-3 text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      {/* Diagnostic Viewer */}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImage(img)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors press-scale cursor-pointer"
+                        title="نمایشگر تشخیصی"
+                        aria-label="نمایشگر تشخیصی"
+                      >
+                        <Eye size={15} />
+                      </button>
+
+                      {/* Download */}
+                      {img.image_url && (
+                        <a
+                          href={img.image_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale"
+                          title="دانلود فایل تصویر"
+                          aria-label="دانلود فایل تصویر"
+                        >
+                          <Download size={15} />
+                        </a>
+                      )}
+
+                      {/* WhatsApp Share */}
+                      {cleanPhone && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            chimes.playPop()
+                            const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${meta.label}${img.tooth_number ? `\nشماره دندان: ${toothLabel(img.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(img.taken_at || img.created_at)}${img.image_url ? `\nلینک تصویر:\n${img.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
+                            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`, '_blank')
+                          }}
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors press-scale cursor-pointer"
+                          title="ارسال در واتساپ"
+                          aria-label="ارسال در واتساپ"
+                        >
+                          <MessageSquare size={15} />
+                        </button>
+                      )}
+
+                      {/* Edit */}
+                      <button
+                        type="button"
+                        onClick={() => openEditImageModal(img)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors press-scale cursor-pointer"
+                        title="ویرایش مشخصات تصویر"
+                        aria-label="ویرایش مشخصات تصویر"
+                      >
+                        <Edit2 size={15} />
+                      </button>
+
+                      {/* Archive */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteImage(img)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors press-scale cursor-pointer"
+                        title="آرشیو تصویر"
+                        aria-label="آرشیو تصویر"
+                      >
+                        <Archive size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
   }
 
   // ===========================================================================
@@ -432,47 +735,179 @@ export default function Radiology() {
         ]}
       />
 
-      {/* Filters */}
+      {/* Quick Type Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx & Laboratory.tsx) */}
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('all') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'all'
+              ? 'bg-primary-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          <span>همه تصاویر</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('panoramic') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'panoramic'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
+          }`}
+        >
+          <Camera size={14} />
+          <span>پانورامیک OPG ({toPersianDigits(quickCounts.panoramic)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('periapical') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'periapical'
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+          }`}
+        >
+          <Smile size={14} />
+          <span>پری‌اپیکال PA ({toPersianDigits(quickCounts.periapical)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('cbct') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'cbct'
+              ? 'bg-rose-600 text-white shadow-xs'
+              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+          }`}
+        >
+          <ZoomIn size={14} />
+          <span>سه‌بعدی CBCT ({toPersianDigits(quickCounts.cbct)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('bitewing') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'bitewing'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 hover:bg-indigo-100'
+          }`}
+        >
+          <Image size={14} />
+          <span>بایت‌وینگ ({toPersianDigits(quickCounts.bitewing)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('cephalometric') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'cephalometric'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+          }`}
+        >
+          <Smile size={14} />
+          <span>سفالومتریک ({toPersianDigits(quickCounts.cephalometric)})</span>
+        </button>
+
+        {quickCounts.other > 0 && (
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('other') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'other'
+                ? 'bg-slate-700 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            <span>سایر ({toPersianDigits(quickCounts.other)})</span>
+          </button>
+        )}
+      </div>
+
+      {/* Filters Toolbar */}
       <Card className="p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="جستجوی بیمار، دندان یا توضیحات..."
-              className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              placeholder="جستجوی بیمار، شماره پرونده (#)، دندان، نوع یا توضیحات..."
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
+
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             aria-label="فیلتر نوع تصویر رادیولوژی"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
-            <option value="">همه انواع</option>
+            <option value="">همه انواع تصویر</option>
             {imageTypes.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
             ))}
           </select>
-          {(searchQuery || filterType) && (
-            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterType('') }}>
+
+          {/* Dual View Modes Toggler: Grid vs Table */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              aria-label="نمای کارتی"
+              title="نمای کارتی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              aria-label="نمای جدولی"
+              title="نمای جدولی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <List size={16} />
+            </button>
+          </div>
+
+          {(searchQuery || filterType || quickFilter !== 'all') && (
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterType(''); setQuickFilter('all') }}>
               پاک کردن
             </Button>
           )}
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Image Grid */}
-        <Card className="p-5 lg:col-span-2">
+      <div className={`grid grid-cols-1 ${viewMode === 'table' ? 'lg:grid-cols-1' : 'lg:grid-cols-3'} gap-6`}>
+        {/* Image Grid or Table */}
+        <Card className={`p-5 ${viewMode === 'table' ? 'lg:col-span-1' : 'lg:col-span-2'}`}>
           <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
-            <h2 className="text-base font-bold text-slate-800">تصاویر رادیولوژی</h2>
+            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">
+              تصاویر رادیولوژی
+              <span className="text-xs font-normal text-slate-500 mr-2">
+                ({toPersianDigits(filteredImages.length)} تصویر)
+              </span>
+            </h2>
             <div className="flex items-center gap-2">
               {filteredImages.length > 0 && (
                 <button
                   onClick={handleSelectAllRad}
-                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer press-scale"
                   title={selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه تصاویر جاری'}
                 >
                   {selectedRadIds.size === filteredImages.length ? <CheckSquare size={14} className="text-primary-600" /> : <Square size={14} />}
@@ -551,11 +986,19 @@ export default function Radiology() {
               title="تصویری یافت نشد"
               description="تصاویر رادیولوژی بیماران در اینجا نمایش داده می‌شوند"
             />
+          ) : viewMode === 'table' ? (
+            renderRadiologyTable()
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {filteredImages.map((img) => {
                 const meta = getTypeMeta(img.image_type)
                 const isSelected = selectedRadIds.has(img.id)
+                const pat = patientMap.get(img.patient_id)
+                const pName = pat ? `${pat.first_name} ${pat.last_name}` : 'نامشخص'
+                const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ر' : 'ر'
+                const phone = pat?.phone
+                const cleanPhone = phone ? phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
                 return (
                   <div
                     key={img.id}
@@ -563,8 +1006,8 @@ export default function Radiology() {
                     tabIndex={0}
                     aria-label={`مشاهده تصویر رادیولوژی ${img.description || meta?.label || ''}`.trim()}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedImage(img) } }}
-                    className={`rounded-xl border overflow-hidden transition-all-smooth cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary-400 ${
-                      isSelected ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/10' : 'border-slate-100 hover:card-shadow'
+                    className={`rounded-2xl border overflow-hidden transition-all-smooth cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white dark:bg-slate-900 ${
+                      isSelected ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/10' : 'border-slate-100 dark:border-slate-800 hover:card-shadow-lg'
                     }`}
                     onClick={() => setSelectedImage(img)}
                   >
@@ -580,82 +1023,175 @@ export default function Radiology() {
                         type="button"
                         aria-label={isSelected ? 'لغو انتخاب تصویر' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
                         aria-pressed={isSelected}
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-primary-700 text-white shadow-sm'
                             : 'bg-black/50 text-white/90 hover:bg-black/70'
                         }`}
                         title={isSelected ? 'لغو انتخاب' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
                       >
-                        {isSelected ? <CheckSquare size={14} /> : <Square size={14} />}
+                        {isSelected ? <CheckSquare size={15} /> : <Square size={15} />}
                       </button>
                     </div>
 
-                    {/* Image placeholder */}
-                    <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center relative">
+                    {/* Image placeholder / Preview */}
+                    <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center relative overflow-hidden group">
                       {img.image_url ? (
-                        <img src={img.image_url} alt={img.description || ''} className="w-full h-full object-cover" />
+                        <img src={img.image_url} alt={img.description || ''} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                       ) : (
                         <Image size={40} className="text-slate-400" />
                       )}
                       <div className="absolute top-2 left-2">
                         <Badge color={meta.color}>{meta.label}</Badge>
                       </div>
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-colors">
+                        <ZoomIn size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
+                      </div>
                     </div>
+
                     <div className="p-3" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-2.5 mb-2">
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation()
                             h.tap()
                             if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                           }}
-                          className="text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right cursor-pointer"
+                          className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-gradient-to-br from-sky-600 to-blue-700 text-white font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                           title="مشاهده پرونده کامل بیمار"
+                          aria-label={`پرونده ${pName}`}
                         >
-                          {patientName(img)}
+                          {initials}
                         </button>
-                        {(() => {
-                          const pat = patients.find((p) => p.id === img.patient_id)
-                          return pat?.file_number ? (
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <button
                               type="button"
                               onClick={() => {
                                 h.tap()
                                 if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                               }}
-                              title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                              dir="ltr"
+                              className="text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right cursor-pointer truncate"
+                              title="مشاهده پرونده کامل بیمار"
                             >
-                              <span>{toPersianDigits(pat.file_number)}</span>
+                              {pName}
                             </button>
-                          ) : null
-                        })()}
+                            {pat?.file_number && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  h.tap()
+                                  if (img.patient_id) navigate(`/patients/${img.patient_id}`)
+                                }}
+                                title="شماره پرونده بیمار"
+                                className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                dir="ltr"
+                              >
+                                <span>#{toPersianDigits(pat.file_number)}</span>
+                              </button>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <span>
+                              {img.tooth_number ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    h.tap()
+                                    if (img.patient_id) navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
+                                  }}
+                                  className="text-primary-600 dark:text-primary-400 hover:underline font-bold cursor-pointer"
+                                  title="مشاهده چارت دندانی"
+                                >
+                                  دندان {toothLabel(img.tooth_number)}
+                                </button>
+                              ) : (
+                                <span className="text-slate-400">-</span>
+                              )}
+                            </span>
+                            <span className="text-slate-400 font-mono">
+                              {img.taken_at ? toJalaliDisplay(img.taken_at) : toJalaliDisplay(img.created_at)}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-xs text-slate-500">
-                          {img.tooth_number ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                h.tap()
-                                if (img.patient_id) navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
-                              }}
-                              className="text-primary-600 dark:text-primary-400 hover:underline font-medium cursor-pointer"
-                              title="مشاهده چارت دندانی"
-                            >
-                              دندان {toothLabel(img.tooth_number)}
-                            </button>
-                          ) : '-'}
-                        </span>
-                        <span className="text-xs text-slate-400">
-                          {img.taken_at ? toJalaliDisplay(img.taken_at) : toJalaliDisplay(img.created_at)}
-                        </span>
-                      </div>
+
                       {img.description && (
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-1">{img.description}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 mb-2.5 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-100 dark:border-slate-800">{img.description}</p>
                       )}
+
+                      {/* Glove-Friendly Quick Action Buttons (Min 38px touch targets) */}
+                      <div className="flex items-center justify-between gap-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            setSelectedImage(img)
+                          }}
+                          className="flex-1 min-h-[38px] py-1.5 px-2 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-xs font-bold flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
+                          title="نمایشگر تشخیصی"
+                        >
+                          <Eye size={14} />
+                          <span>مشاهده</span>
+                        </button>
+
+                        {img.image_url && (
+                          <a
+                            href={img.image_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-9 h-9 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 flex items-center justify-center transition-all press-scale"
+                            title="دانلود فایل تصویر"
+                          >
+                            <Download size={14} />
+                          </a>
+                        )}
+
+                        {cleanPhone && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              chimes.playPop()
+                              const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${meta.label}${img.tooth_number ? `\nشماره دندان: ${toothLabel(img.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(img.taken_at || img.created_at)}${img.image_url ? `\nلینک تصویر:\n${img.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
+                              window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`, '_blank')
+                            }}
+                            className="w-9 h-9 min-h-[38px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                            title="ارسال در واتساپ"
+                          >
+                            <MessageSquare size={14} />
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            openEditImageModal(img)
+                          }}
+                          className="w-9 h-9 min-h-[38px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                          title="ویرایش"
+                        >
+                          <Edit2 size={14} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            handleDeleteImage(img)
+                          }}
+                          className="w-9 h-9 min-h-[38px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                          title="آرشیو"
+                        >
+                          <Archive size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )
@@ -665,7 +1201,7 @@ export default function Radiology() {
         </Card>
 
         {/* Type Distribution Pie + Breakdown */}
-        <div className="space-y-6">
+        <div className={viewMode === 'table' ? 'grid grid-cols-1 md:grid-cols-2 gap-6' : 'space-y-6'}>
           <Card className="p-5">
             <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع تصاویر بر اساس نوع</h3>
             {typeDistributionChart.length === 0 ? (

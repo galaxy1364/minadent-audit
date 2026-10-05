@@ -9,13 +9,24 @@ import { chimes } from '../lib/chimes'
 
 type Mode = 'email' | 'phone'
 
-/** Normalizes an Iranian mobile number (09xxxxxxxxx) to E.164 (+989xxxxxxxxx). */
+function cleanDigits(raw: string): string {
+  return raw
+    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\s]/g, '')
+    .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1776 + 48))
+    .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632 + 48))
+}
+
+/** Normalizes an Iranian mobile number (09xxxxxxxxx) to E.164 (+989xxxxxxxxx) with Persian digits support. */
 function normalizeIranPhone(raw: string): string | null {
-  const digits = raw.replace(/[^\d]/g, '')
+  const digits = cleanDigits(raw).replace(/[^\d+]/g, '')
   if (/^09\d{9}$/.test(digits)) return `+98${digits.slice(1)}`
   if (/^989\d{9}$/.test(digits)) return `+${digits}`
-  if (/^\+989\d{9}$/.test(raw)) return raw
+  if (/^\+989\d{9}$/.test(digits)) return digits
   return null
+}
+
+function normalizeEmail(raw: string): string {
+  return cleanDigits(raw).toLowerCase()
 }
 
 export default function Login() {
@@ -36,8 +47,9 @@ export default function Login() {
 
     let identifier = ''
     if (mode === 'email') {
-      if (!email.trim()) { setError('ایمیل را وارد کنید'); chimes.playWarning(); return }
-      identifier = email.trim().toLowerCase()
+      const emailClean = normalizeEmail(email)
+      if (!emailClean) { setError('ایمیل را وارد کنید'); chimes.playWarning(); return }
+      identifier = emailClean
     } else {
       const normalized = normalizeIranPhone(phone)
       if (!normalized) { setError('شماره موبایل معتبر نیست (مثال: 0912xxxxxxx)'); chimes.playWarning(); return }
@@ -65,9 +77,10 @@ export default function Login() {
       chimes.playWarning()
       return
     }
-    if (!email.trim()) { setError('ابتدا ایمیل خود را وارد کنید'); chimes.playWarning(); return }
+    const emailClean = normalizeEmail(email)
+    if (!emailClean) { setError('ابتدا ایمیل خود را وارد کنید'); chimes.playWarning(); return }
     setResetLoading(true)
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase())
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(emailClean)
     setResetLoading(false)
     if (resetError) {
       setError('خطا در ارسال ایمیل بازیابی')

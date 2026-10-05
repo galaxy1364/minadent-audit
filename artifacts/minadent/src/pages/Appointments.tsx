@@ -809,7 +809,7 @@ export default function Appointments() {
   }
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto" {...ptr.handlers}>
+    <div className="space-y-4 max-w-2xl mx-auto pb-24" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">

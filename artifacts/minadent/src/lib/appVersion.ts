@@ -3,6 +3,6 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '1.236.64'
+export const APP_VERSION = '1.236.66'
 export const BUILD_DATE = '2026-10-05'
-export const RELEASE_NOTES = 'اعمال لوگوی سه‌بعدی بنفش دندان برای وب‌اپلیکیشن، PWA و اندروید و رفع خطای ثبت ایمیل پرسنل'
+export const RELEASE_NOTES = 'استانداردسازی کارت‌ها و جداول لابراتوار، مالی و ایمپلنت با دو نمای کارتی/جدولی، ریل فیلترهای سریع و ارگونومی استریل'

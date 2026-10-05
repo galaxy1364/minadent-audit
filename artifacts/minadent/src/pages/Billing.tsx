@@ -15,7 +15,7 @@ import { findDuplicatePayments, duplicateWarning } from '../lib/duplicatePayment
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
 import { formatCrossFamilyPaymentNote } from '../lib/familyBilling'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { CreditCard, Plus, Search, DollarSign, TrendingUp, Wallet, Calendar, CalendarClock, CheckCircle2, AlertCircle, Edit2, Filter, Receipt, Banknote, Clock, Printer, Ban, Archive, MessageSquare, Users, Sparkles, Loader2, FileText } from 'lucide-react'
+import { CreditCard, Plus, Search, DollarSign, TrendingUp, Wallet, Calendar, CalendarClock, CheckCircle2, AlertCircle, Edit2, Filter, Receipt, Banknote, Clock, Printer, Ban, Archive, MessageSquare, Users, Sparkles, Loader2, FileText, LayoutGrid, List, User } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, PieChart, Pie, Cell as RCell } from 'recharts'
 import { fetchPayments, createPayment, updatePayment, fetchEncounters, fetchCheques, createCheque, updateCheque, fetchPaymentPlans, createPaymentPlan, updatePaymentPlan, updateInstallment, fetchPatients, fetchExpenses, createExpense, updateExpense, deactivateExpense, fetchTreatments, fetchImplantCases, fetchDoctors, fetchLabOrders } from '../lib/api'
@@ -104,6 +104,26 @@ export default function Billing() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState('payments')
+
+  // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-billing-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-billing-view', mode)
+    } catch {}
+  }
+
+  // Quick filter status pills rail
+  const [quickFilter, setQuickFilter] = useState<'all' | 'card' | 'cash' | 'transfer' | 'installment' | 'cheque' | 'debtors'>('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -375,15 +395,31 @@ export default function Billing() {
   // Filtered payments
   const filteredPayments = useMemo(() => {
     return payments.filter((p) => {
+      // Quick filter
+      if (quickFilter === 'card' && p.payment_method !== 'card') return false
+      if (quickFilter === 'cash' && p.payment_method !== 'cash') return false
+      if (quickFilter === 'transfer' && p.payment_method !== 'transfer') return false
+      if (quickFilter === 'installment' && p.payment_method !== 'installment') return false
+      if (quickFilter === 'cheque' && p.payment_method !== 'cheque') return false
+      if (quickFilter === 'debtors') {
+        const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
+        if (bal <= 0) return false
+      }
+
       if (searchQuery) {
         const name = getPatientName(p.patient_id).toLowerCase()
-        if (!name.includes(searchQuery.toLowerCase())) return false
+        const pat = patientMap.get(p.patient_id)
+        const file = (pat?.file_number || '').toLowerCase()
+        const rrn = (p.pos_rrn || '').toLowerCase()
+        const ref = (p.reference || '').toLowerCase()
+        const q = searchQuery.toLowerCase()
+        if (!name.includes(q) && !file.includes(q) && !rrn.includes(q) && !ref.includes(q)) return false
       }
       if (filterMethod && p.payment_method !== filterMethod) return false
       if (filterStatus && p.status !== filterStatus) return false
       return true
     })
-  }, [payments, searchQuery, filterMethod, filterStatus, patientMap])
+  }, [payments, searchQuery, filterMethod, filterStatus, quickFilter, patientMap, patientBalancesMap])
 
   // Filtered cheques
   const filteredCheques = useMemo(() => {
@@ -940,15 +976,307 @@ export default function Billing() {
     win.focus()
   }
 
+  const renderPaymentsTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+            <th className="py-3 px-3">بیمار و پرونده</th>
+            <th className="py-3 px-3">مبلغ دریافتی</th>
+            <th className="py-3 px-3">روش و مرجع / RRN</th>
+            <th className="py-3 px-3">بابت / درمان</th>
+            <th className="py-3 px-3">تاریخ</th>
+            <th className="py-3 px-3">مانده حساب بیمار</th>
+            <th className="py-3 px-3">وضعیت</th>
+            <th className="py-3 px-3 text-center">عملیات سریع</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {filteredPayments.map((p) => {
+            const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
+            const statusMeta = paymentStatuses.find((s) => s.value === p.status) || paymentStatuses[0]
+            const pat = patientMap.get(p.patient_id)
+            const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ب' : 'م'
+            const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
+            const attribution = resolveAttribution(p, treatments as never, doctors as never)
+            const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+            return (
+              <tr key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } }) }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform"
+                      title="مشاهده پرونده بیمار"
+                    >
+                      {initials}
+                    </button>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } }) }}
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block"
+                      >
+                        {getPatientName(p.patient_id)}
+                      </button>
+                      {pat?.file_number && (
+                        <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5" dir="ltr">
+                          #{toPersianDigits(pat.file_number)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  <span className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                    {formatCurrency(p.amount)} <span className="text-3xs font-normal text-slate-500">تومان</span>
+                  </span>
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex flex-col gap-0.5 items-start">
+                    <Badge color={methodMeta.color}>{methodMeta.label}</Badge>
+                    {p.pos_rrn && (
+                      <span className="text-3xs font-mono text-emerald-700 dark:text-emerald-300" dir="ltr">
+                        RRN: {toPersianDigits(p.pos_rrn)}
+                      </span>
+                    )}
+                    {p.reference && !p.pos_rrn && (
+                      <span className="text-3xs text-slate-400 font-mono" dir="ltr">{p.reference}</span>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  <span className="text-xs text-slate-700 dark:text-slate-200 block truncate max-w-[180px]">
+                    {attribution.label}
+                  </span>
+                  {attribution.doctorName && (
+                    <span className="text-3xs text-slate-400">دکتر {attribution.doctorName}</span>
+                  )}
+                </td>
+                <td className="py-3 px-3 text-slate-500 text-3xs">
+                  {toJalaliStringPretty(p.payment_date)}
+                </td>
+                <td className="py-3 px-3">
+                  {bal > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments', openPaymentModal: true } }) }}
+                      className="text-3xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-lg border border-rose-200/80 hover:bg-rose-100 transition-colors flex items-center gap-1"
+                      title="تسویه سریع مانده بدهی"
+                    >
+                      <span>مانده: {formatCurrency(bal)} ت</span>
+                    </button>
+                  ) : (
+                    <span className="text-3xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                      تسویه
+                    </span>
+                  )}
+                </td>
+                <td className="py-3 px-3">
+                  <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
+                </td>
+                <td className="py-3 px-3 text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    <button
+                      onClick={() => handlePrintReceipt(p)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-primary-600 hover:bg-primary-50 transition-colors"
+                      title="چاپ رسید"
+                      aria-label="چاپ رسید"
+                    >
+                      <Printer size={14} />
+                    </button>
+                    {(p.pos_rrn || p.payment_method === 'card') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          chimes.playPop()
+                          h.tap()
+                          const patient = patientMap.get(p.patient_id) || ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
+                          const slipHtml = generatePosReceiptHtml(p, patient, { name: 'کلینیک تخصصی دندانپزشکی مینا' })
+                          const win = window.open('', '_blank', 'width=420,height=600')
+                          if (win) { win.document.write(slipHtml); win.document.close(); win.focus() }
+                        }}
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-colors"
+                        title="چاپ فیش پوز"
+                        aria-label="چاپ فیش پوز"
+                      >
+                        <Receipt size={14} />
+                      </button>
+                    )}
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار'} عزیز، رسید پرداخت: ${formatCurrency(p.amount)} تومان.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                        title="ارسال رسید به واتساپ"
+                      >
+                        <MessageSquare size={14} />
+                      </a>
+                    )}
+                    {bal > 0 && (
+                      <button
+                        onClick={() => { h.tap(); openPaymentModal(p.patient_id) }}
+                        className="min-h-[36px] px-2 rounded-xl text-3xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors flex items-center gap-1"
+                        title="پرداخت جدید برای این پرونده"
+                      >
+                        <Plus size={12} /> پرداخت
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
   const renderPaymentsTab = () => (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx standard) */}
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('all') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'all'
+              ? 'bg-teal-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          <span>همه پرداخت‌ها</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(payments.length)}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('card') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'card'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 hover:bg-indigo-100'
+          }`}
+        >
+          <CreditCard size={14} />
+          <span>کارتخوان POS ({toPersianDigits(payments.filter(p => p.payment_method === 'card').length)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('cash') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'cash'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+          }`}
+        >
+          <Banknote size={14} />
+          <span>نقدی ({toPersianDigits(payments.filter(p => p.payment_method === 'cash').length)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('transfer') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'transfer'
+              ? 'bg-sky-600 text-white shadow-xs'
+              : 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200/80 hover:bg-sky-100'
+          }`}
+        >
+          <span>انتقال بانکی ({toPersianDigits(payments.filter(p => p.payment_method === 'transfer').length)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('installment') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'installment'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+          }`}
+        >
+          <span>اقساط ({toPersianDigits(payments.filter(p => p.payment_method === 'installment').length)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('cheque') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'cheque'
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+          }`}
+        >
+          <span>چک صیاد ({toPersianDigits(payments.filter(p => p.payment_method === 'cheque').length)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('debtors') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
+            quickFilter === 'debtors'
+              ? 'bg-rose-600 text-white shadow-xs'
+              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+          }`}
+        >
+          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+          <span>بدهکاران ({toPersianDigits(patientBalanceList.length)})</span>
+        </button>
+      </div>
+
+      {/* Main Toolbar: Search + ViewMode (Grid/Table) + Filter + New Payment */}
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="جستجوی بیمار..." aria-label="جستجوی بیمار" className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجوی بیمار، شماره پرونده یا RRN شاپرک..."
+            aria-label="جستجوی بیمار، شماره پرونده یا RRN شاپرک"
+            className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
         </div>
-        <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)}><Filter size={16} /> فیلتر</Button>
-        <Button onClick={() => { setPaymentWizardStep(0); setPaymentModalOpen(true) }}><Plus size={16} /> ثبت پرداخت</Button>
+
+        {/* Dual View Modes Toggler: Grid vs Table */}
+        <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleViewModeChange('grid')}
+            aria-label="نمای کارتی"
+            title="نمای کارتی"
+            className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale ${
+              viewMode === 'grid'
+                ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+            }`}
+          >
+            <LayoutGrid size={17} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleViewModeChange('table')}
+            aria-label="نمای جدولی"
+            title="نمای جدولی"
+            className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale ${
+              viewMode === 'table'
+                ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+            }`}
+          >
+            <List size={17} />
+          </button>
+        </div>
+
+        <Button variant="secondary" size="md" className="min-h-[44px]" onClick={() => setShowFilters(!showFilters)}>
+          <Filter size={16} /> فیلتر
+        </Button>
+        <Button onClick={() => { setPaymentWizardStep(0); setPaymentModalOpen(true) }} className="min-h-[44px] bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
+          <Plus size={16} /> ثبت پرداخت
+        </Button>
       </div>
 
       {showFilters && (
@@ -960,8 +1288,11 @@ export default function Billing() {
         </Card>
       )}
 
+      {/* Content: Empty vs Table vs Grid */}
       {filteredPayments.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<CreditCard size={56} />} title="پرداختی یافت نشد" /></Card>
+        <Card className="p-8"><EmptyState icon={<CreditCard size={56} />} title="پرداختی یافت نشد" description={searchQuery || filterMethod || filterStatus || quickFilter !== 'all' ? "فیلترها را تغییر دهید" : "برای ثبت پرداخت جدید کلیک کنید"} /></Card>
+      ) : viewMode === 'table' ? (
+        renderPaymentsTable()
       ) : (
         <div className="space-y-2">
           {filteredPayments.map((p, idx) => {
@@ -969,15 +1300,24 @@ export default function Billing() {
             const statusMeta = paymentStatuses.find((s) => s.value === p.status) || paymentStatuses[0]
             const theme = tileThemes[getHashColor(p.patient_id)]
             const staggerDelay = Math.min(idx, 15) * 0.05
+            const pat = patientMap.get(p.patient_id)
+            const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ب' : 'م'
+
             return (
               <Card key={p.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
                 <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 flex-wrap">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl bg-${methodMeta.color}-50 text-${methodMeta.color}-600 flex items-center justify-center`}>
-                      <CreditCard size={18} />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } }) }}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                      title="مشاهده پرونده مالی بیمار"
+                      aria-label={`پرونده مالی ${getPatientName(p.patient_id)}`}
+                    >
+                      {initials}
+                    </button>
                     <div>
                       <p className="text-sm font-bold text-slate-800">{formatCurrency(p.amount)} تومان</p>
                       {/* MOD-FEAT-031: «وقتی کلیک کنیم، کل پرداختی‌ها،

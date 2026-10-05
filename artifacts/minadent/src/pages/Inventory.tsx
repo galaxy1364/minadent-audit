@@ -63,6 +63,7 @@ export default function Inventory() {
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
   const [lowStockOnly, setLowStockOnly] = useState(false)
+  const [quickFilter, setQuickFilter] = useState<'all' | 'low' | 'out' | 'sufficient'>('all')
   const [filterCategory, setFilterCategory] = useState('')
 
   // Modal state
@@ -120,17 +121,16 @@ export default function Inventory() {
 
   const filteredItems = useMemo(() => {
     let result = items.filter((i) => {
-      if (lowStockOnly) {
+      if (lowStockOnly || quickFilter === 'low') {
         const qty = i.quantity ?? 0
         const min = i.min_quantity ?? 0
-        // Must match stats.lowStock's definition exactly (min > 0 && qty <=
-        // min && qty > 0) — this checkbox is labeled 'فقط رو به اتمام'
-        // (running low), a category the app treats as distinct from
-        // 'ناموجود' (out of stock, its own separate stat card). The old
-        // condition (qty > min) let qty <= 0 items through too, so
-        // checking this box could show more items than the 'رو به اتمام'
-        // stat card it's meant to filter down to.
         if (!(min > 0 && qty <= min && qty > 0)) return false
+      } else if (quickFilter === 'out') {
+        if ((i.quantity ?? 0) > 0) return false
+      } else if (quickFilter === 'sufficient') {
+        const qty = i.quantity ?? 0
+        const min = i.min_quantity ?? 0
+        if (qty <= 0 || (min > 0 && qty <= min)) return false
       }
       if (filterCategory && i.category_id !== filterCategory) return false
       return true
@@ -149,7 +149,7 @@ export default function Inventory() {
       result = scored.map((r) => r.item)
     }
     return result
-  }, [items, searchQuery, lowStockOnly, filterCategory])
+  }, [items, searchQuery, lowStockOnly, quickFilter, filterCategory])
 
   const stats = useMemo(() => {
     const totalItems = items.length
@@ -389,7 +389,7 @@ export default function Inventory() {
   }
 
   return (
-    <div className="space-y-6" {...ptr.handlers}>
+    <div className="space-y-6 pb-24" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
@@ -420,6 +420,63 @@ export default function Inventory() {
           { key: 'value', node: <ModuleStatCard moduleKey="inventory" icon={<PackageCheck size={20} />} label="ارزش انبار" value={`${formatCurrency(stats.totalValue)} ت`} /> },
         ]}
       />
+
+      {/* Quick Stock Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx & Laboratory.tsx) */}
+      {activeTab === 'items' && (
+        <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('all'); setLowStockOnly(false) }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'all' && !lowStockOnly
+                ? 'bg-primary-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }`}
+          >
+            <span>همه اقلام</span>
+            <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(stats.totalItems)}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('low'); setLowStockOnly(false) }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'low'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+            }`}
+          >
+            <TrendingDown size={14} />
+            <span>رو به اتمام ({toPersianDigits(stats.lowStock)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('out'); setLowStockOnly(false) }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'out'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+            }`}
+          >
+            <AlertTriangle size={14} />
+            <span>ناموجود ({toPersianDigits(stats.outOfStock)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('sufficient'); setLowStockOnly(false) }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'sufficient'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+            }`}
+          >
+            <PackageCheck size={14} />
+            <span>موجودی کافی ({toPersianDigits(Math.max(0, stats.totalItems - stats.lowStock - stats.outOfStock))})</span>
+          </button>
+        </div>
+      )}
 
       {/* Tabs */}
       <Tabs
@@ -463,8 +520,8 @@ export default function Inventory() {
             />
             فقط رو به اتمام
           </label>
-          {(searchQuery || filterCategory || lowStockOnly) && (
-            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterCategory(''); setLowStockOnly(false) }}>
+          {(searchQuery || filterCategory || lowStockOnly || quickFilter !== 'all') && (
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterCategory(''); setLowStockOnly(false); setQuickFilter('all') }}>
               پاک کردن
             </Button>
           )}

@@ -11,7 +11,7 @@ import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Smile, Plus, Search, Edit2, Eye, Filter, Package, Calendar, DollarSign, ShieldCheck, AlertTriangle, CheckCircle2, Clock, Activity, Layers, CalendarClock, ScanLine, Archive, Ban, X, ChevronLeft, MessageSquare, Award } from 'lucide-react'
+import { Smile, Plus, Search, Edit2, Eye, Filter, Package, Calendar, DollarSign, ShieldCheck, AlertTriangle, CheckCircle2, Clock, Activity, Layers, CalendarClock, ScanLine, Archive, Ban, X, ChevronLeft, MessageSquare, Award, LayoutGrid, List, FileText, User } from 'lucide-react'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
 import { fetchImplantCases, createImplantCase, updateImplantCase, createImplantComponent, deactivateImplantComponent, fetchPatients, fetchDoctors, createExpense, fetchInventoryItems, fetchImplantCostItems, createImplantCostItem, updateImplantCostItem, fetchLabOrders } from '../lib/api'
@@ -120,6 +120,26 @@ export default function Implants() {
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [inventoryItems, setInventoryItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+
+  // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-implants-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-implants-view', mode)
+    } catch {}
+  }
+
+  // Quick filter status pills rail
+  const [quickFilter, setQuickFilter] = useState<'all' | 'surgery' | 'healing' | 'lab' | 'crown' | 'completed' | 'failed'>('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -257,20 +277,54 @@ export default function Implants() {
   // Derived Data
   // ===========================================================================
 
+  const quickCounts = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10)
+    let surgery = 0, healing = 0, lab = 0, crown = 0, completed = 0, failed = 0
+    for (const c of cases) {
+      if (c.success_status === 'failed') failed++
+      const ph = implantPhase(c as never, today)
+      if (ph === 'planned' || ph === 'surgery_done') surgery++
+      else if (ph === 'healing') healing++
+      else if (ph === 'lab') lab++
+      else if (ph === 'impression' || ph === 'crown_delivery') crown++
+      else if (ph === 'completed') completed++
+    }
+    return { all: cases.length, surgery, healing, lab, crown, completed, failed }
+  }, [cases])
+
   const filteredCases = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10)
     return cases.filter((c) => {
       if (searchQuery) {
         const name = c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : ''
         const tooth = c.tooth_number || ''
-        const q = searchQuery.toLowerCase()
-        if (!name.toLowerCase().includes(q) && !tooth.toLowerCase().includes(q)) return false
+        const fileNo = c.patient?.file_number || ''
+        const brand = c.brand || ''
+        const model = c.model || ''
+        const q = searchQuery.toLowerCase().trim()
+        if (
+          !name.toLowerCase().includes(q) &&
+          !tooth.toLowerCase().includes(q) &&
+          !fileNo.toLowerCase().includes(q) &&
+          !brand.toLowerCase().includes(q) &&
+          !model.toLowerCase().includes(q)
+        ) return false
       }
-      if (filterStage && implantPhase(c as never, new Date().toISOString().slice(0, 10)) !== filterStage) return false
+      if (quickFilter !== 'all') {
+        const phase = implantPhase(c as never, today)
+        if (quickFilter === 'surgery' && phase !== 'planned' && phase !== 'surgery_done') return false
+        if (quickFilter === 'healing' && phase !== 'healing') return false
+        if (quickFilter === 'lab' && phase !== 'lab') return false
+        if (quickFilter === 'crown' && phase !== 'impression' && phase !== 'crown_delivery') return false
+        if (quickFilter === 'completed' && phase !== 'completed') return false
+        if (quickFilter === 'failed' && c.success_status !== 'failed') return false
+      }
+      if (filterStage && implantPhase(c as never, today) !== filterStage) return false
       if (filterBrand && c.brand !== filterBrand) return false
       if (filterSuccess && c.success_status !== filterSuccess) return false
       return true
     })
-  }, [cases, searchQuery, filterStage, filterBrand, filterSuccess])
+  }, [cases, searchQuery, quickFilter, filterStage, filterBrand, filterSuccess])
 
   const stats = useMemo(() => {
     const total = cases.length
@@ -781,6 +835,260 @@ export default function Implants() {
 
 
   // ===========================================================================
+  // Render: Table View (Standardized with Patients.tsx, Laboratory.tsx & Billing.tsx)
+  // ===========================================================================
+
+  const renderCasesTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+            <th className="py-3 px-3">بیمار و پرونده</th>
+            <th className="py-3 px-3">دندان و جراح</th>
+            <th className="py-3 px-3">فیکسچر و ابعاد</th>
+            <th className="py-3 px-3">تورک و پایداری</th>
+            <th className="py-3 px-3">مرحله بالینی</th>
+            <th className="py-3 px-3">هزینه و مانده</th>
+            <th className="py-3 px-3 text-center">عملیات سریع</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {filteredCases.map((c) => {
+            const today = new Date().toISOString().slice(0, 10)
+            const meta = getStageMeta(implantPhase(c as never, today))
+            const successMeta = getSuccessMeta(c.success_status)
+            const total = caseTotal(c.total_cost, allCostItems.filter((i) => i.implant_case_id === c.id))
+            const paid = Number(c.paid_amount || 0)
+            const remaining = total - paid
+            const p = c.patient
+            const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ای' : 'ای'
+            const cleanPhone = p?.phone ? p.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+            return (
+              <tr key={c.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
+                      title="مشاهده پرونده ایمپلنت بیمار"
+                      aria-label={`پرونده ${patientName(c)}`}
+                    >
+                      {initials}
+                    </button>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors block text-right cursor-pointer"
+                      >
+                        {patientName(c)}
+                      </button>
+                      {p?.file_number && (
+                        <button
+                          type="button"
+                          onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`) }}
+                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-indigo-600 cursor-pointer"
+                          dir="ltr"
+                        >
+                          #{toPersianDigits(p.file_number)}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {c.tooth_number ? (
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'teeth' } }) }}
+                        className="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200/60 hover:bg-indigo-100 transition-colors cursor-pointer"
+                        title="مشاهده در چارت دندانی"
+                      >
+                        {toothLabel(c.tooth_number)}
+                      </button>
+                    ) : (
+                      <span className="text-slate-400">-</span>
+                    )}
+                  </div>
+                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                    جراح: {doctorName(c)}
+                  </p>
+                  {c.prosthesis_doctor_id && c.prosthesis_doctor_id !== c.doctor_id && (
+                    <p className="text-3xs text-secondary-600 font-medium">
+                      پروتز: {doctors.find((d) => d.id === c.prosthesis_doctor_id)?.name || '؟'}
+                    </p>
+                  )}
+                </td>
+                <td className="py-3 px-3">
+                  <div className="font-bold text-slate-800 dark:text-slate-100">
+                    {getBrandLabel(c.brand)}
+                  </div>
+                  <div className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                    <span>{c.model || '-'}</span>
+                    {(c.diameter || c.length) && (
+                      <span className="font-mono text-slate-600 dark:text-slate-300" dir="ltr">
+                        {c.diameter ? `Ø${toPersianDigits(c.diameter)}` : ''} {c.length ? `× L${toPersianDigits(c.length)}` : ''}
+                      </span>
+                    )}
+                  </div>
+                  {c.lot_number && (
+                    <span className="text-3xs font-mono text-slate-400 block mt-0.5" dir="ltr">LOT: {c.lot_number}</span>
+                  )}
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex flex-col gap-0.5">
+                    {c.torque_ncm != null ? (
+                      <span className="text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80 inline-block w-fit">
+                        تورک: {toPersianDigits(c.torque_ncm)} N.cm
+                      </span>
+                    ) : null}
+                    {c.isq_value != null ? (
+                      <span className="text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80 inline-block w-fit">
+                        ISQ: {toPersianDigits(c.isq_value)}
+                      </span>
+                    ) : null}
+                    {c.bone_density && (
+                      <span className="text-3xs text-slate-400">تراکم: {c.bone_density}</span>
+                    )}
+                    {c.torque_ncm == null && c.isq_value == null && !c.bone_density && (
+                      <span className="text-slate-400 text-3xs">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex flex-col gap-1 items-start">
+                    <div className="flex items-center gap-1">
+                      <Badge color={meta.color}>{meta.label}</Badge>
+                      <Badge color={successMeta.color}>{successMeta.label}</Badge>
+                    </div>
+                    {c.surgery_date && (
+                      <span className="text-3xs text-slate-400 flex items-center gap-0.5">
+                        <Calendar size={10} />
+                        {toJalaliDisplay(c.surgery_date)}
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                      {formatCurrency(total || c.total_cost || 0)} ت
+                    </span>
+                    {remaining > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          if (c.patient_id) {
+                            navigate(`/patients/${c.patient_id}`, {
+                              state: { initialTab: 'payments', openPaymentModal: true, focusSection: 'section-settlement' },
+                            })
+                          }
+                        }}
+                        className="text-3xs font-bold text-error-700 dark:text-error-300 bg-error-50 dark:bg-error-950/40 border border-error-200/80 px-1.5 py-0.5 rounded hover:bg-error-100 transition-colors w-fit cursor-pointer"
+                        title="تسویه مانده بیمار"
+                      >
+                        مانده: {formatCurrency(remaining)} ت
+                      </button>
+                    ) : (
+                      <span className="text-3xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded w-fit">
+                        تسویه کامل
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3 px-3 text-center">
+                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                    {/* Implant Passport */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        chimes.playSuccess()
+                        h.select()
+                        const patient = patients.find((pat) => pat.id === c.patient_id)
+                        if (!patient) {
+                          showToast('error', 'اطلاعات بیمار یافت نشد')
+                          return
+                        }
+                        const surgeonDoctor = doctors.find((d) => d.id === c.doctor_id)
+                        const prosDoctor = doctors.find((d) => d.id === c.prosthesis_doctor_id)
+                        printImplantPassport({
+                          implantCase: c,
+                          patient,
+                          doctor: surgeonDoctor,
+                          prosthesisDoctor: prosDoctor,
+                        })
+                      }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                      title="صدور و چاپ شناسنامه رسمی ایمپلنت"
+                      aria-label="شناسنامه ایمپلنت"
+                    >
+                      <Award size={15} />
+                    </button>
+
+                    {/* Add Component */}
+                    <button
+                      type="button"
+                      onClick={() => openComponentModal(c.id)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-accent-700 hover:bg-accent-50 dark:hover:bg-accent-950/50 transition-colors press-scale cursor-pointer"
+                      title="افزودن کامپوننت / اباتمنت"
+                      aria-label="افزودن کامپوننت"
+                    >
+                      <Package size={15} />
+                    </button>
+
+                    {/* WhatsApp */}
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                          `سلام ${patientName(c)} عزیز،\nپیگیری درمان ایمپلنت دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'} شما در کلینیک دندانپزشکی مینا:\nمرحله جاری: ${meta.label}\nبرند پایه ایمپلنت: ${getBrandLabel(c.brand)}\nجهت هماهنگی مراحل بعدی درمان با ما در ارتباط باشید.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                        title="پیام در واتساپ"
+                        aria-label="واتساپ بیمار"
+                        onClick={() => chimes.playPop()}
+                      >
+                        <MessageSquare size={15} />
+                      </a>
+                    )}
+
+                    {/* Edit */}
+                    <button
+                      type="button"
+                      onClick={() => openEditCaseModal(c)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="ویرایش مورد ایمپلنت"
+                      aria-label="ویرایش"
+                    >
+                      <Edit2 size={15} />
+                    </button>
+
+                    {/* View Patient file */}
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="پرونده بیمار"
+                      aria-label="پرونده بیمار"
+                    >
+                      <Eye size={15} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  // ===========================================================================
   // Render
   // ===========================================================================
 
@@ -796,7 +1104,7 @@ export default function Implants() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24">
       <ModuleHeader
         moduleKey="implants"
         title="ایمپلنت‌ها"
@@ -817,23 +1125,119 @@ export default function Implants() {
         ]}
       />
 
-      {/* Filters */}
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx, Laboratory.tsx & Billing.tsx) */}
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('all') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'all'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          <span>همه موارد</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('surgery') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'surgery'
+              ? 'bg-primary-600 text-white shadow-xs'
+              : 'bg-primary-50 dark:bg-primary-950/40 text-primary-800 dark:text-primary-300 border border-primary-200/80 hover:bg-primary-100'
+          }`}
+        >
+          <Activity size={14} />
+          <span>جراحی و کاشت ({toPersianDigits(quickCounts.surgery)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('healing') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'healing'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+          }`}
+        >
+          <Clock size={14} />
+          <span>در حال بهبود ({toPersianDigits(quickCounts.healing)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('lab') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'lab'
+              ? 'bg-cyan-600 text-white shadow-xs'
+              : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
+          }`}
+        >
+          <Package size={14} />
+          <span>لابراتوار ({toPersianDigits(quickCounts.lab)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('crown') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'crown'
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+          }`}
+        >
+          <Award size={14} />
+          <span>قالب‌گیری و روکش ({toPersianDigits(quickCounts.crown)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('completed') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'completed'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+          }`}
+        >
+          <CheckCircle2 size={14} />
+          <span>تکمیل شده ({toPersianDigits(quickCounts.completed)})</span>
+        </button>
+
+        {quickCounts.failed > 0 && (
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('failed') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'failed'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+            }`}
+          >
+            <AlertTriangle size={14} />
+            <span>ناموفق ({toPersianDigits(quickCounts.failed)})</span>
+          </button>
+        )}
+      </div>
+
+      {/* Main Toolbar: Search + Selects + Dual ViewMode (Grid/Table) */}
       <Card className="p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="جستجوی بیمار یا شماره دندان..."
-              className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              placeholder="جستجوی نام بیمار، شماره پرونده، دندان یا برند..."
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <select
             value={filterStage}
             onChange={(e) => setFilterStage(e.target.value)}
             aria-label="فیلتر مرحله ایمپلنت"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="">همه مراحل</option>
             {implantStages.map((s) => (
@@ -844,7 +1248,7 @@ export default function Implants() {
             value={filterBrand}
             onChange={(e) => setFilterBrand(e.target.value)}
             aria-label="فیلتر برند ایمپلنت"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="">همه برندها</option>
             {implantBrands.map((b) => (
@@ -855,22 +1259,53 @@ export default function Implants() {
             value={filterSuccess}
             onChange={(e) => setFilterSuccess(e.target.value)}
             aria-label="فیلتر وضعیت نتیجه ایمپلنت"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="">همه وضعیت‌ها</option>
             {successStatuses.map((s) => (
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
           </select>
-          {(searchQuery || filterStage || filterBrand || filterSuccess) && (
-            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterStage(''); setFilterBrand(''); setFilterSuccess('') }}>
+
+          {/* Dual View Modes Toggler: Grid vs Table */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              aria-label="نمای کارتی"
+              title="نمای کارتی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              aria-label="نمای جدولی"
+              title="نمای جدولی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <List size={16} />
+            </button>
+          </div>
+
+          {(searchQuery || filterStage || filterBrand || filterSuccess || quickFilter !== 'all') && (
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterStage(''); setFilterBrand(''); setFilterSuccess(''); setQuickFilter('all') }}>
               پاک کردن
             </Button>
           )}
         </div>
       </Card>
 
-      {/* Case Cards */}
+      {/* Case Listing: Cards vs Table */}
       {filteredCases.length === 0 ? (
         <Card className="p-5">
           <EmptyState
@@ -880,6 +1315,8 @@ export default function Implants() {
             action={<Button onClick={openCreateCaseModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />ایجاد مورد</Button>}
           />
         </Card>
+      ) : viewMode === 'table' ? (
+        renderCasesTable()
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {filteredCases.map((c) => {
@@ -893,9 +1330,25 @@ export default function Implants() {
                 {/* Header */}
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center text-primary-700">
-                      <Smile size={24} />
-                    </div>
+                    {(() => {
+                      const p = c.patient
+                      const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ای' : 'ای'
+                      return (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                          }}
+                          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-sm flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                          title="مشاهده پرونده ایمپلنت بیمار"
+                          aria-label={`پرونده ${patientName(c)}`}
+                        >
+                          {initials}
+                        </button>
+                      )
+                    })()}
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <button
@@ -1127,26 +1580,26 @@ export default function Implants() {
                       beside it was a second, contradicting truth. */}
                   <button
                     onClick={() => openComponentModal(c.id)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent-50 text-accent-700 text-xs hover:bg-accent-100 transition-all-smooth"
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-accent-50 text-accent-700 text-xs font-bold hover:bg-accent-100 transition-all-smooth press-scale cursor-pointer"
                   >
-                    <Package size={12} />
+                    <Package size={14} />
                     افزودن کامپوننت
                   </button>
                   <button
                     onClick={() => handleSettleSurgery(c)}
                     disabled={!!c.surgery_settled}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-success-50 text-success-700 text-xs hover:bg-success-100 transition-all-smooth disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-success-50 text-success-700 text-xs font-bold hover:bg-success-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
                   >
-                    <DollarSign size={12} />
+                    <DollarSign size={14} />
                     {c.surgery_settled ? 'جراحی تسویه شده' : 'ثبت تسویه جراحی'}
                   </button>
                   {c.prosthesis_doctor_id && (
                     <button
                       onClick={() => handleSettleProsthesis(c)}
                       disabled={!!c.prosthesis_settled}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary-50 text-secondary-700 text-xs hover:bg-secondary-100 transition-all-smooth disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-secondary-50 text-secondary-700 text-xs font-bold hover:bg-secondary-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
                     >
-                      <DollarSign size={12} />
+                      <DollarSign size={14} />
                       {c.prosthesis_settled ? 'پروتز تسویه شده' : 'ثبت تسویه پروتز'}
                     </button>
                   )}
@@ -1159,11 +1612,11 @@ export default function Implants() {
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-600 text-xs hover:bg-emerald-100 transition-all-smooth press-scale"
+                        className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer"
                         title="ارسال گزارش وضعیت ایمپلنت در واتساپ"
                         onClick={() => chimes.playPop()}
                       >
-                        <MessageSquare size={12} />
+                        <MessageSquare size={14} />
                         واتساپ
                       </a>
                     )
@@ -1187,17 +1640,17 @@ export default function Implants() {
                         prosthesisDoctor: prosDoctor,
                       })
                     }}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition-all-smooth press-scale border border-teal-200"
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition-all-smooth press-scale border border-teal-200 cursor-pointer"
                     title="صدور و چاپ شناسنامه رسمی ایمپلنت (پروتکل ITI)"
                   >
-                    <Award size={12} className="text-teal-600" />
+                    <Award size={14} className="text-teal-600" />
                     شناسنامه
                   </button>
                   <button
                     onClick={() => openEditCaseModal(c)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-50 text-primary-700 text-xs hover:bg-primary-100 transition-all-smooth"
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-primary-50 text-primary-700 text-xs font-bold hover:bg-primary-100 transition-all-smooth press-scale cursor-pointer"
                   >
-                    <Edit2 size={12} />
+                    <Edit2 size={14} />
                     ویرایش
                   </button>
                   <button
@@ -1226,16 +1679,16 @@ export default function Implants() {
                         },
                       })
                     }}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-error-50 text-error-600 text-xs hover:bg-error-100 transition-all-smooth"
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-error-50 text-error-600 text-xs font-bold hover:bg-error-100 transition-all-smooth press-scale cursor-pointer"
                   >
-                    <Archive size={12} />
+                    <Archive size={14} />
                     آرشیو
                   </button>
                   <button
-                    onClick={() => navigate(`/patients/${c.patient_id}`)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 text-slate-600 text-xs hover:bg-slate-100 transition-all-smooth mr-auto"
+                    onClick={() => { h.tap(); navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth mr-auto press-scale cursor-pointer"
                   >
-                    <Eye size={12} />
+                    <Eye size={14} />
                     پرونده
                   </button>
                 </div>

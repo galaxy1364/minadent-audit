@@ -6,7 +6,7 @@ import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPrintDocument } from '../lib/printDocument'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { readChartHandoff } from '../lib/chartHandoff'
-import { Pill, FileText, Search, Plus, Eye, Edit2, TrendingUp, Smile, Printer, Ban, AlertTriangle, Calculator, ShieldAlert, MessageSquare, FileHeart, Copy } from 'lucide-react'
+import { Pill, FileText, Search, Plus, Eye, Edit2, TrendingUp, Smile, Printer, Ban, AlertTriangle, Calculator, ShieldAlert, MessageSquare, FileHeart, Copy, LayoutGrid, List, CheckCircle2, User, Clock } from 'lucide-react'
 import { checkDrugInteractions, calculatePediatricDosage } from '../lib/drugSafety'
 import { buildPatientMedicationGuideDocument } from '../lib/patientMedicationGuide'
 import {
@@ -70,6 +70,30 @@ export default function Prescriptions() {
   const [patients, setPatients] = useState<Patient[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [loading, setLoading] = useState(true)
+
+  // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-prescriptions-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-prescriptions-view', mode)
+    } catch {}
+  }
+
+  // Quick filter status pills rail
+  const [quickFilter, setQuickFilter] = useState<'all' | 'active' | 'completed' | 'electronic' | 'cancelled'>('all')
+
+  // Fast O(1) Lookups
+  const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
+  const doctorMap = useMemo(() => new Map(doctors.map((d) => [d.id, d])), [doctors])
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -168,17 +192,42 @@ export default function Prescriptions() {
   // Derived Data
   // ===========================================================================
 
+  const quickCounts = useMemo(() => {
+    let active = 0, completed = 0, electronic = 0, cancelled = 0
+    for (const rx of prescriptions) {
+      if (rx.status === 'active') active++
+      else if (rx.status === 'completed') completed++
+      else if (rx.status === 'cancelled') cancelled++
+      if (rx.electronic_tracking_code && rx.electronic_tracking_code.trim()) electronic++
+    }
+    return { all: prescriptions.length, active, completed, electronic, cancelled }
+  }, [prescriptions])
+
   const filteredPrescriptions = useMemo(() => {
-    if (!searchQuery) return prescriptions
-    const q = searchQuery.toLowerCase()
     return prescriptions.filter((p) => {
-      const pat = patients.find((pt) => pt.id === p.patient_id)
-      const name = pat ? `${pat.first_name} ${pat.last_name}` : ''
-      const code = p.electronic_tracking_code || ''
-      const medsText = p.medications ? JSON.stringify(p.medications).toLowerCase() : ''
-      return name.toLowerCase().includes(q) || code.toLowerCase().includes(q) || medsText.includes(q)
+      const pat = patientMap.get(p.patient_id)
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase().trim()
+        const name = pat ? `${pat.first_name} ${pat.last_name}` : ''
+        const fileNo = pat?.file_number || ''
+        const code = p.electronic_tracking_code || ''
+        const medsText = p.medications ? JSON.stringify(p.medications).toLowerCase() : ''
+        if (
+          !name.toLowerCase().includes(q) &&
+          !fileNo.toLowerCase().includes(q) &&
+          !code.toLowerCase().includes(q) &&
+          !medsText.includes(q)
+        ) return false
+      }
+      if (quickFilter !== 'all') {
+        if (quickFilter === 'active' && p.status !== 'active') return false
+        if (quickFilter === 'completed' && p.status !== 'completed') return false
+        if (quickFilter === 'cancelled' && p.status !== 'cancelled') return false
+        if (quickFilter === 'electronic' && (!p.electronic_tracking_code || !p.electronic_tracking_code.trim())) return false
+      }
+      return true
     })
-  }, [prescriptions, searchQuery])
+  }, [prescriptions, patientMap, searchQuery, quickFilter])
 
   const stats = useMemo(() => {
     const total = prescriptions.length
@@ -472,6 +521,199 @@ export default function Prescriptions() {
   }
 
   // ===========================================================================
+  // Render: Table View (Standardized with Patients.tsx, Laboratory.tsx & Billing.tsx)
+  // ===========================================================================
+
+  const renderPrescriptionsTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+            <th className="py-3 px-3">بیمار و پرونده</th>
+            <th className="py-3 px-3">پزشک تجویزکننده</th>
+            <th className="py-3 px-3">اقلام دارویی و دستور مصرف</th>
+            <th className="py-3 px-3">کد رهگیری الکترونیک بیمه</th>
+            <th className="py-3 px-3">وضعیت و تاریخ</th>
+            <th className="py-3 px-3 text-center">عملیات سریع</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {filteredPrescriptions.map((p) => {
+            const pat = patientMap.get(p.patient_id)
+            const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ن' : 'ن'
+            const meta = getStatusMeta(p.status)
+            const items = medicationsList(p)
+            const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+            return (
+              <tr key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
+                      title="مشاهده پرونده بیمار"
+                      aria-label={`پرونده ${patientName(p)}`}
+                    >
+                      {initials}
+                    </button>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors block text-right cursor-pointer"
+                      >
+                        {patientName(p)}
+                      </button>
+                      {pat?.file_number && (
+                        <button
+                          type="button"
+                          onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`) }}
+                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-teal-600 cursor-pointer"
+                          dir="ltr"
+                        >
+                          #{toPersianDigits(pat.file_number)}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </td>
+                <td className="py-3 px-3 text-slate-700 dark:text-slate-200">
+                  <span className="font-medium">{doctorName(p)}</span>
+                </td>
+                <td className="py-3 px-3">
+                  {items.length > 0 ? (
+                    <div className="flex flex-col gap-1 max-w-xs">
+                      {items.slice(0, 3).map((m, idx) => (
+                        <div key={idx} className="flex items-center gap-1 text-3xs text-slate-700 dark:text-slate-300">
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                          <span className="font-bold">{m.name}</span>
+                          {m.dose && <span className="text-slate-400 font-mono">({m.dose})</span>}
+                          {m.frequency && <span className="text-slate-500 truncate">- {m.frequency}</span>}
+                        </div>
+                      ))}
+                      {items.length > 3 && (
+                        <span className="text-3xs text-teal-600 font-medium">+{toPersianDigits(items.length - 3)} داروی دیگر...</span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-slate-400 text-3xs">-</span>
+                  )}
+                  {p.notes && <p className="text-3xs text-slate-400 mt-1 line-clamp-1">{p.notes}</p>}
+                </td>
+                <td className="py-3 px-3">
+                  {p.electronic_tracking_code ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-3xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 px-2 py-0.5 rounded-lg" dir="ltr">
+                        {p.electronic_tracking_code}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyElectronicRx(p)}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors press-scale cursor-pointer"
+                        title="کپی برای سامانه بیمه"
+                        aria-label="کپی کد رهگیری"
+                      >
+                        <Copy size={13} />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-3xs text-slate-400">نسخه دستی (بدون کد)</span>
+                  )}
+                </td>
+                <td className="py-3 px-3">
+                  <div className="flex flex-col gap-1 items-start">
+                    <Badge color={meta.color}>{meta.label}</Badge>
+                    <span className="text-3xs text-slate-400">{toJalaliStringPretty(p.created_at)}</span>
+                  </div>
+                </td>
+                <td className="py-3 px-3 text-center">
+                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                    {/* Print Prescription */}
+                    <button
+                      type="button"
+                      onClick={() => handlePrint(p)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                      title="چاپ نسخه رسمی سربرگ‌دار"
+                      aria-label="چاپ نسخه"
+                    >
+                      <Printer size={15} />
+                    </button>
+
+                    {/* Print Patient Medication Guide */}
+                    <button
+                      type="button"
+                      onClick={() => handlePrintGuide(p)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                      title="چاپ راهنمای مصرف دارو برای بیمار"
+                      aria-label="راهنمای بیمار"
+                    >
+                      <FileHeart size={15} />
+                    </button>
+
+                    {/* WhatsApp */}
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                          `سلام ${patientName(p)} عزیز،\nاقلام نسخه‌ی دارویی شما در کلینیک دندانپزشکی مینادنت:\nپزشک: ${doctorName(p)}\nتاریخ: ${toJalaliStringPretty(p.created_at)}\n\n${items.map((m, idx) => `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`).join('\n')}${p.notes ? `\n\nتوضیحات: ${p.notes}` : ''}\n\nلطفاً طبق دستور مصرف نمایید - کلینیک مینادنت`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                        title="ارسال اقلام نسخه در واتساپ"
+                        aria-label="واتساپ بیمار"
+                        onClick={() => chimes.playPop()}
+                      >
+                        <MessageSquare size={15} />
+                      </a>
+                    )}
+
+                    {/* Edit */}
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(p)}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="ویرایش نسخه"
+                      aria-label="ویرایش"
+                    >
+                      <Edit2 size={15} />
+                    </button>
+
+                    {/* View Patient file */}
+                    <button
+                      type="button"
+                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="پرونده بیمار"
+                      aria-label="پرونده بیمار"
+                    >
+                      <Eye size={15} />
+                    </button>
+
+                    {/* Cancel/Ban */}
+                    {p.status !== 'cancelled' && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(p)}
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-error-500 hover:bg-error-50 dark:hover:bg-error-950/50 transition-colors cursor-pointer"
+                        title="لغو نسخه"
+                        aria-label="لغو نسخه"
+                      >
+                        <Ban size={15} />
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  // ===========================================================================
   // Render
   // ===========================================================================
 
@@ -487,7 +729,7 @@ export default function Prescriptions() {
   }
 
   return (
-    <div className="space-y-6" {...ptr.handlers}>
+    <div className="space-y-6 pb-24" {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
@@ -514,20 +756,128 @@ export default function Prescriptions() {
         ]}
       />
 
-      {/* Filters */}
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx, Laboratory.tsx & Billing.tsx) */}
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('all') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'all'
+              ? 'bg-teal-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          <span>همه نسخه‌ها</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('active') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'active'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+          }`}
+        >
+          <Clock size={14} />
+          <span>نسخه‌های فعال ({toPersianDigits(quickCounts.active)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('completed') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'completed'
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+          }`}
+        >
+          <CheckCircle2 size={14} />
+          <span>تکمیل شده ({toPersianDigits(quickCounts.completed)})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.select(); setQuickFilter('electronic') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            quickFilter === 'electronic'
+              ? 'bg-cyan-600 text-white shadow-xs'
+              : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
+          }`}
+        >
+          <FileText size={14} />
+          <span>بیمه آنلاین ({toPersianDigits(quickCounts.electronic)})</span>
+        </button>
+
+        {quickCounts.cancelled > 0 && (
+          <button
+            type="button"
+            onClick={() => { h.select(); setQuickFilter('cancelled') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              quickFilter === 'cancelled'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+            }`}
+          >
+            <Ban size={14} />
+            <span>لغو شده ({toPersianDigits(quickCounts.cancelled)})</span>
+          </button>
+        )}
+      </div>
+
+      {/* Main Toolbar: Search + Dual ViewMode (Grid/Table) */}
       <Card className="p-4">
-        <div className="relative">
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجوی بیمار یا دارو..."
-            className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-          />
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جستجوی نام بیمار، شماره پرونده، دارو یا کدرهگیری بیمه..."
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+
+          {/* Dual View Modes Toggler: Grid vs Table */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              aria-label="نمای کارتی"
+              title="نمای کارتی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              aria-label="نمای جدولی"
+              title="نمای جدولی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <List size={16} />
+            </button>
+          </div>
+
+          {(searchQuery || quickFilter !== 'all') && (
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setQuickFilter('all') }}>
+              پاک کردن
+            </Button>
+          )}
         </div>
       </Card>
 
-      {/* Prescriptions List */}
+      {/* Prescriptions List: Cards vs Table */}
       {filteredPrescriptions.length === 0 ? (
         <Card className="p-5">
           <EmptyState
@@ -537,6 +887,8 @@ export default function Prescriptions() {
             action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />افزودن نسخه</Button>}
           />
         </Card>
+      ) : viewMode === 'table' ? (
+        renderPrescriptionsTable()
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredPrescriptions.map((p) => {
@@ -545,9 +897,25 @@ export default function Prescriptions() {
               <Card key={p.id} className="p-5 hover:card-shadow-lg transition-all-smooth">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center text-primary-700">
-                      <Pill size={20} />
-                    </div>
+                    {(() => {
+                      const pat = patientMap.get(p.patient_id)
+                      const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ن' : 'ن'
+                      return (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
+                          }}
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                          title="مشاهده پرونده کامل بیمار"
+                          aria-label={`پرونده ${patientName(p)}`}
+                        >
+                          {initials}
+                        </button>
+                      )
+                    })()}
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <button
@@ -557,7 +925,7 @@ export default function Prescriptions() {
                             h.tap()
                             if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
-                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer"
+                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 hover:underline cursor-pointer"
                           title="مشاهده پرونده کامل بیمار"
                         >
                           {patientName(p)}

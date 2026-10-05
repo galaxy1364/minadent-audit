@@ -3,6 +3,6 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '1.236.62'
-export const BUILD_DATE = '2026-10-04'
-export const RELEASE_NOTES = 'اتصال این نسخه به دیپلوی Vercel برای دریافت خودکار آپدیت روی همه پلتفرم‌ها'
+export const APP_VERSION = '1.236.64'
+export const BUILD_DATE = '2026-10-05'
+export const RELEASE_NOTES = 'اعمال لوگوی سه‌بعدی بنفش دندان برای وب‌اپلیکیشن، PWA و اندروید و رفع خطای ثبت ایمیل پرسنل'

@@ -59,6 +59,39 @@ function getRoleMeta(role: string | null) {
   return staffRoles.find((r) => r.value === role) || staffRoles[staffRoles.length - 1]
 }
 
+/**
+ * Normalizes an email address:
+ * - Trims whitespace and hidden Unicode marks (ZWNJ, LRM, RLM, etc.).
+ * - Converts Persian and Arabic digits to English digits.
+ * - Converts to lowercase.
+ */
+export function normalizeEmail(raw: string): string {
+  if (!raw) return ''
+  let cleaned = raw.replace(/[\u200B-\u200D\uFEFF\u200E\u200F\s]/g, '').trim().toLowerCase()
+  cleaned = cleaned
+    .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1776 + 48))
+    .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632 + 48))
+  return cleaned
+}
+
+/**
+ * Normalizes an Iranian mobile number:
+ * - Converts Persian/Arabic digits.
+ * - Formats to E.164 (+989...) if valid.
+ */
+export function normalizeIranPhone(raw: string): string | null {
+  if (!raw) return null
+  let digits = raw.replace(/[\u200B-\u200D\uFEFF\u200E\u200F\s]/g, '').trim()
+  digits = digits
+    .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1776 + 48))
+    .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632 + 48))
+    .replace(/[^\d+]/g, '')
+  if (/^09\d{9}$/.test(digits)) return `+98${digits.slice(1)}`
+  if (/^989\d{9}$/.test(digits)) return `+${digits}`
+  if (/^\+989\d{9}$/.test(digits)) return digits
+  return digits
+}
+
 interface ShareResult {
   doctorId: string
   doctorName: string
@@ -356,12 +389,37 @@ export default function Staff() {
       chimes.playWarning()
       return
     }
+
+    const emailClean = formData.email ? normalizeEmail(formData.email) : ''
+    const phoneClean = formData.phone ? normalizeIranPhone(formData.phone) : ''
+
+    if (formData.create_login) {
+      if (emailClean) {
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+        if (!emailRegex.test(emailClean)) {
+          showToast('error', 'قالب ایمیل نامعتبر است (مثال: user@gmail.com)')
+          chimes.playWarning()
+          return
+        }
+      } else if (!phoneClean) {
+        showToast('error', 'برای ساخت حساب ورود، وارد کردن ایمیل یا شماره موبایل الزامی است')
+        chimes.playWarning()
+        return
+      }
+
+      if (!formData.login_password || formData.login_password.length < 6) {
+        showToast('error', 'رمز عبور موقت باید حداقل ۶ کاراکتر باشد')
+        chimes.playWarning()
+        return
+      }
+    }
+
     const payload: StaffInput = {
       clinic_id: CLINIC_ID,
       full_name: formData.full_name.trim(),
       role: formData.role,
-      phone: formData.phone || null,
-      email: formData.email || null,
+      phone: formData.phone.trim() || null,
+      email: emailClean || null,
       hire_date: formData.hire_date || null,
       salary: formData.salary ? Number(formData.salary) : null,
       is_active: true,
@@ -379,9 +437,9 @@ export default function Staff() {
       { label: 'نام و نام خانوادگی', value: formData.full_name.trim(), highlight: true },
       { label: 'نقش', value: roleLabel },
       { label: 'تلفن', value: formData.phone || '-' },
-      { label: 'ایمیل', value: formData.email || '-' },
+      { label: 'ایمیل', value: emailClean || '-' },
       ...(formData.is_doctor ? [{ label: 'سهم', value: formData.share_type === 'fixed' ? `${formatCurrency(Number(formData.fixed_share_amount))} ت (ثابت)` : `${toPersianDigits(formData.share_percentage)}٪` }] : []),
-      ...(formData.create_login ? [{ label: 'حساب ورود', value: `${formData.email || formData.phone} — نقش: ${ROLES[formData.access_role as keyof typeof ROLES] || formData.access_role}` }] : []),
+      ...(formData.create_login ? [{ label: 'حساب ورود', value: `${emailClean || formData.phone} — نقش: ${ROLES[formData.access_role as keyof typeof ROLES] || formData.access_role}` }] : []),
     ]
 
     confirmAction({
@@ -408,7 +466,7 @@ export default function Staff() {
           }
 
           if (formData.create_login) {
-            if (!formData.email && !formData.phone) {
+            if (!emailClean && !phoneClean) {
               loginOutcome = 'failed'; loginFailureReason = 'ایمیل یا موبایل وارد نشده بود'
             } else if (!formData.login_password || formData.login_password.length < 6) {
               loginOutcome = 'failed'; loginFailureReason = 'رمز عبور موقت باید حداقل ۶ کاراکتر باشد'
@@ -424,10 +482,18 @@ export default function Staff() {
                   const allDoctors = await fetchDoctors()
                   linkedDoctorId = allDoctors.find((d) => d.staff_id === savedStaff.id)?.id || null
                 }
+
+                // CRITICAL FIX: If an email is provided, that is the primary Auth login identifier.
+                // We pass phone as null to auth so GoTrue does NOT attempt international SMS
+                // validation on Iranian local phone numbers, which was causing GoTrue to throw
+                // "Invalid phone number format" and the app to falsely report "قالب ایمیل معتبر نیست".
+                const authEmail = emailClean || null
+                const authPhone = authEmail ? null : (phoneClean || null)
+
                 const { data: inviteData, error: inviteError } = await supabase.functions.invoke('invite-staff', {
                   body: {
-                    email: formData.email || null,
-                    phone: formData.phone || null,
+                    email: authEmail,
+                    phone: authPhone,
                     password: formData.login_password,
                     full_name: formData.full_name.trim(),
                     access_role: formData.access_role,

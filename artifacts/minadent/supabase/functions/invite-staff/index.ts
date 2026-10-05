@@ -45,7 +45,7 @@ function fail(message: string, status: number, code?: string) {
  * Anything unrecognised keeps its original text — a strange English
  * message beats a friendly Persian one that hides which thing broke.
  */
-function explainCreateError(message: string, hasEmail: boolean): string {
+function explainCreateError(message: string, hasEmail: boolean, hasPhone: boolean): string {
   const m = message.toLowerCase();
   if (m.includes('already been registered') || m.includes('email_exists')) {
     return 'این ایمیل از قبل یک حساب ورود دارد. اگر این شخص باید با همین ایمیل وارد شود، از همان حساب استفاده کند؛ برای شخص جدید یک ایمیل دیگر بگذارید.';
@@ -59,8 +59,16 @@ function explainCreateError(message: string, hasEmail: boolean): string {
   if (m.includes('weak') || m.includes('password')) {
     return 'رمز عبور ضعیف است — رمز طولانی‌تری انتخاب کنید.';
   }
-  if (m.includes('invalid') && hasEmail) {
+  if (m.includes('phone') && (m.includes('invalid') || m.includes('format'))) {
+    return 'قالب شماره موبایل نامعتبر است (فرمت بین‌المللی مانند +98912...).';
+  }
+  if (m.includes('email') && (m.includes('invalid') || m.includes('format'))) {
     return 'قالب ایمیل معتبر نیست.';
+  }
+  if (m.includes('invalid')) {
+    if (hasEmail && !hasPhone) return 'قالب ایمیل معتبر نیست.';
+    if (hasPhone && !hasEmail) return 'قالب شماره موبایل معتبر نیست.';
+    return 'اطلاعات وارد شده نامعتبر است.';
   }
   return message;
 }
@@ -114,16 +122,22 @@ Deno.serve(async (req) => {
       }
     }
 
+    const authPhone = email ? undefined : (phone || undefined);
+
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email: email || undefined,
-      phone: phone || undefined,
+      phone: authPhone,
       password: body.password,
       email_confirm: !!email,
-      phone_confirm: !!phone,
+      phone_confirm: !!authPhone,
+      user_metadata: {
+        full_name: body.full_name,
+        phone: phone || undefined,
+      },
     });
     if (createErr || !created?.user) {
       const raw = createErr?.message || 'ساخت کاربر ناموفق بود';
-      return fail(explainCreateError(raw, !!email), 400, 'create_user_failed');
+      return fail(explainCreateError(raw, !!email, !!authPhone), 400, 'create_user_failed');
     }
 
     const { error: rowErr } = await admin.from('users').insert({

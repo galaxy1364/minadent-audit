@@ -3,14 +3,16 @@
 // deadlines, implant surgeries) into one place, with real phone-
 // calendar alarms (.ics export) and a lead-time setting, instead of
 // each module only surfacing its own reminders separately.
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
   CalendarClock, Banknote, CreditCard, FlaskConical, Bone, Settings2,
   Bell, BellOff, Plus, StickyNote, Check, X as XIcon, Send, MessageSquare,
-  HeartPulse, Scissors, Smile, Users, AlertTriangle, ChevronRight, ExternalLink, Phone, Share
+  HeartPulse, Scissors, Smile, Users, AlertTriangle, ChevronRight, ExternalLink, Phone, Share,
+  LayoutGrid, List, Search, X, CheckCircle2, Clock
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { Card, Button, Badge, Spinner, EmptyState, Select, Modal, Input, Textarea, showToast } from '../components/ui'
@@ -26,7 +28,7 @@ import {
   findPostOpCheckups, findSutureRemovalReminders, findHygieneRecalls,
   calculateClinicRetentionSummary, type ClinicRetentionSummary
 } from '../lib/patientRecallChurn'
-import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { toJalaliStringPretty, toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { downloadICSReminder } from '../lib/icsReminder'
 import {
   requestNotificationPermission, getNotificationPermission, notifyOnceForReminder,
@@ -40,11 +42,38 @@ import type { Patient, ManualReminder, Treatment } from '../types'
 
 const LEAD_DAYS_KEY = 'minadent-reminder-lead-days'
 
+const AVATAR_BG_COLORS = [
+  'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+  'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+  'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+  'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+  'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+  'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+  'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
+]
+
+function getAvatarColor(idOrName: string) {
+  let hash = 0
+  for (let i = 0; i < idOrName.length; i++) {
+    hash = (hash << 5) - hash + idOrName.charCodeAt(i)
+    hash |= 0
+  }
+  return AVATAR_BG_COLORS[Math.abs(hash) % AVATAR_BG_COLORS.length]
+}
+
+function getInitials(name?: string) {
+  if (!name) return '?'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length >= 2) return `${parts[0][0]} ${parts[1][0]}`
+  return name.slice(0, 2)
+}
+
 interface ReminderItem {
   id: string
   category: 'cheque' | 'installment' | 'lab' | 'implant' | 'manual' | 'appointment' | 'personal' | 'post_op' | 'suture' | 'hygiene'
   title: string
   patientName: string
+  patientId?: string
   dueDate: string
   amount?: number
   daysLeft: number
@@ -53,10 +82,15 @@ interface ReminderItem {
   actionNeeded?: string
   smsTemplate?: string
   priority?: number
-  /** Set for lab/implant/manual items once the server-side
-   * send-clinical-reminders scheduler has actually sent an SMS for them —
-   * real delivery proof, not just "this is due". */
   reminderSentAt?: string | null
+}
+
+interface ReminderDeliveryLog {
+  id: string
+  recipient: string
+  status: string
+  error: string | null
+  sent_at: string
 }
 
 export default function Reminders() {
@@ -67,7 +101,28 @@ export default function Reminders() {
   const [leadDays, setLeadDays] = useState(() => localStorage.getItem(LEAD_DAYS_KEY) || '3')
   const [deliveryLogs, setDeliveryLogs] = useState<ReminderDeliveryLog[]>([])
   const [deliveryLogsOpen, setDeliveryLogsOpen] = useState(false)
+  
+  // Dual View Mode (Persisted in localStorage)
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-reminders-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-reminders-view', mode)
+    } catch {}
+  }
+
+  // Filters
   const [filter, setFilter] = useState<'all' | ReminderItem['category']>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
   const [pushSubscribed, setPushSubscribed] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
@@ -82,7 +137,23 @@ export default function Reminders() {
   const [form, setForm] = useState({ patient_id: '', title: '', amount: '', due_date: '', notes: '' })
   const [sendingSmsId, setSendingSmsId] = useState<string | null>(null)
 
-  const loadData = () => {
+  // O(1) patient map
+  const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
+
+  const categoryMeta: Record<ReminderItem['category'], { label: string; icon: JSX.Element; color: string }> = {
+    post_op: { label: 'پیگیری پس از جراحی', icon: <HeartPulse size={14} />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30' },
+    suture: { label: 'کشیدن بخیه', icon: <Scissors size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30' },
+    hygiene: { label: 'چکاپ دوره‌ای ۶ ماهه', icon: <Smile size={14} />, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30' },
+    implant: { label: 'مرحله ایمپلنت', icon: <Bone size={14} />, color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' },
+    lab: { label: 'سفارش لابراتوار', icon: <FlaskConical size={14} />, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-900/30' },
+    cheque: { label: 'سررسید چک', icon: <Banknote size={14} />, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30' },
+    installment: { label: 'اقساط درمانی', icon: <CreditCard size={14} />, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30' },
+    appointment: { label: 'نوبت‌های نزدیک', icon: <CalendarClock size={14} />, color: 'text-teal-600 bg-teal-50 dark:bg-teal-900/30' },
+    manual: { label: 'یادآوری دستی', icon: <StickyNote size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30' },
+    personal: { label: 'مالی شخصی کلینیک', icon: <Banknote size={14} />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30' },
+  }
+
+  const loadData = useCallback(() => {
     setLoading(true)
     const today = new Date().toISOString().slice(0, 10)
     return Promise.all([
@@ -110,47 +181,137 @@ export default function Reminders() {
         const list: ReminderItem[] = []
         for (const c of cheques) {
           if (c.status !== 'pending') continue
-          list.push({ id: `cheque-${c.id}`, category: 'cheque', title: `سررسید چک`, patientName: patientName(c.patient_id), dueDate: c.due_date, amount: c.amount, daysLeft: daysLeft(c.due_date) })
+          list.push({
+            id: `cheque-${c.id}`,
+            category: 'cheque',
+            title: `سررسید چک`,
+            patientName: patientName(c.patient_id),
+            patientId: c.patient_id || undefined,
+            dueDate: c.due_date,
+            amount: c.amount,
+            daysLeft: daysLeft(c.due_date),
+          })
         }
         for (const inst of installments as any[]) {
           if (inst.status !== 'pending') continue
-          list.push({ id: `inst-${inst.id}`, category: 'installment', title: `قسط شماره ${inst.installment_number}`, patientName: patientName(inst.patient_id), dueDate: inst.due_date, amount: inst.amount, daysLeft: daysLeft(inst.due_date) })
+          list.push({
+            id: `inst-${inst.id}`,
+            category: 'installment',
+            title: `قسط شماره ${inst.installment_number}`,
+            patientName: patientName(inst.patient_id),
+            patientId: inst.patient_id || undefined,
+            dueDate: inst.due_date,
+            amount: inst.amount,
+            daysLeft: daysLeft(inst.due_date),
+          })
         }
         for (const l of labOrders as any[]) {
           if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
-          list.push({ id: `lab-${l.id}`, category: 'lab', title: 'موعد تحویل لابراتوار', patientName: patientName(l.patient_id), dueDate: l.deadline, daysLeft: daysLeft(l.deadline), reminderSentAt: l.reminder_sent_at || null })
+          list.push({
+            id: `lab-${l.id}`,
+            category: 'lab',
+            title: 'موعد تحویل لابراتوار',
+            patientName: patientName(l.patient_id),
+            patientId: l.patient_id || undefined,
+            dueDate: l.deadline,
+            daysLeft: daysLeft(l.deadline),
+            reminderSentAt: l.reminder_sent_at || null,
+          })
         }
         for (const im of implantCases as any[]) {
           if (im.surgery_date && im.surgery_date >= today) {
-            list.push({ id: `implant-surgery-${im.id}`, category: 'implant', title: 'جراحی ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.surgery_date, daysLeft: daysLeft(im.surgery_date), reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null })
+            list.push({
+              id: `implant-surgery-${im.id}`,
+              category: 'implant',
+              title: 'جراحی ایمپلنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.surgery_date,
+              daysLeft: daysLeft(im.surgery_date),
+              reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null,
+            })
           }
           if (im.healing_abutment_date && im.healing_abutment_date >= today) {
-            list.push({ id: `implant-healing-${im.id}`, category: 'implant', title: 'نصب هیلینگ آباتمنت', patientName: patientName(im.patient_id), dueDate: im.healing_abutment_date, daysLeft: daysLeft(im.healing_abutment_date), reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null })
+            list.push({
+              id: `implant-healing-${im.id}`,
+              category: 'implant',
+              title: 'نصب هیلینگ آباتمنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.healing_abutment_date,
+              daysLeft: daysLeft(im.healing_abutment_date),
+              reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null,
+            })
           }
           if (im.impression_date && im.impression_date >= today) {
-            list.push({ id: `implant-impression-${im.id}`, category: 'implant', title: 'قالب‌گیری ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.impression_date, daysLeft: daysLeft(im.impression_date), reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null })
+            list.push({
+              id: `implant-impression-${im.id}`,
+              category: 'implant',
+              title: 'قالب‌گیری ایمپلنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.impression_date,
+              daysLeft: daysLeft(im.impression_date),
+              reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null,
+            })
           }
           if (im.crown_delivery_date && im.crown_delivery_date >= today) {
-            list.push({ id: `implant-crown-${im.id}`, category: 'implant', title: 'تحویل روکش ایمپلنت', patientName: patientName(im.patient_id), dueDate: im.crown_delivery_date, daysLeft: daysLeft(im.crown_delivery_date), reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null })
+            list.push({
+              id: `implant-crown-${im.id}`,
+              category: 'implant',
+              title: 'تحویل روکش ایمپلنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.crown_delivery_date,
+              daysLeft: daysLeft(im.crown_delivery_date),
+              reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null,
+            })
           }
         }
         // Manual reminders
         for (const mr of manualReminders) {
           if (mr.status !== 'pending') continue
-          list.push({ id: `manual-${mr.id}`, category: 'manual', title: mr.title, patientName: patientName(mr.patient_id), dueDate: mr.due_date, amount: mr.amount || undefined, daysLeft: daysLeft(mr.due_date), manualSource: mr, reminderSentAt: (mr as any).reminder_sent_at || null })
+          list.push({
+            id: `manual-${mr.id}`,
+            category: 'manual',
+            title: mr.title,
+            patientName: patientName(mr.patient_id),
+            patientId: mr.patient_id || undefined,
+            dueDate: mr.due_date,
+            amount: mr.amount || undefined,
+            daysLeft: daysLeft(mr.due_date),
+            manualSource: mr,
+            reminderSentAt: (mr as any).reminder_sent_at || null,
+          })
         }
         // Upcoming appointments (within 14 days)
         for (const a of appointments as any[]) {
           if (a.status === 'cancelled' || a.status === 'completed' || a.status === 'no_show') continue
           const dl = daysLeft(a.date)
           if (dl > 14) continue
-          list.push({ id: `appt-${a.id}`, category: 'appointment', title: 'نوبت', patientName: patientName(a.patient_id), dueDate: a.date, daysLeft: dl })
+          list.push({
+            id: `appt-${a.id}`,
+            category: 'appointment',
+            title: 'نوبت ویزیت',
+            patientName: patientName(a.patient_id),
+            patientId: a.patient_id || undefined,
+            dueDate: a.date,
+            daysLeft: dl,
+          })
         }
         // Personal finance
         for (const pf of personalItems as any[]) {
           if (pf.status !== 'active' || !pf.due_date) continue
           const typeLabel = { loan: 'وام', rent: 'اجاره', cheque: 'چک شخصی', debt: 'بدهی', other: 'مالی شخصی' }[pf.item_type as string] || 'مالی شخصی'
-          list.push({ id: `personal-${pf.id}`, category: 'personal', title: `${typeLabel} — ${pf.title}`, patientName: pf.counterparty || '-', dueDate: pf.due_date, amount: pf.monthly_amount || (pf.total_amount - pf.paid_amount) || undefined, daysLeft: daysLeft(pf.due_date) })
+          list.push({
+            id: `personal-${pf.id}`,
+            category: 'personal',
+            title: `${typeLabel} — ${pf.title}`,
+            patientName: pf.counterparty || '-',
+            dueDate: pf.due_date,
+            amount: pf.monthly_amount || (pf.total_amount - pf.paid_amount) || undefined,
+            daysLeft: daysLeft(pf.due_date),
+          })
         }
 
         // Post-Operative Checkups (24 to 48 hours post surgery)
@@ -161,6 +322,7 @@ export default function Reminders() {
             category: 'post_op',
             title: po.detail || po.title || 'پیگیری پس از جراحی',
             patientName: po.patientName || `${po.patient.first_name} ${po.patient.last_name}`,
+            patientId: po.patient.id,
             dueDate: today,
             daysLeft: 0,
             actionPath: po.actionPath,
@@ -178,6 +340,7 @@ export default function Reminders() {
             category: 'suture',
             title: sr.detail || sr.title || 'موعد کشیدن بخیه',
             patientName: sr.patientName || `${sr.patient.first_name} ${sr.patient.last_name}`,
+            patientId: sr.patient.id,
             dueDate: today,
             daysLeft: 0,
             actionPath: sr.actionPath,
@@ -195,6 +358,7 @@ export default function Reminders() {
             category: 'hygiene',
             title: hr.detail || hr.title || 'چکاپ دوره‌ای ۶ ماهه',
             patientName: hr.patientName || `${hr.patient.first_name} ${hr.patient.last_name}`,
+            patientId: hr.patient.id,
             dueDate: today,
             daysLeft: 0,
             actionPath: hr.actionPath,
@@ -218,15 +382,12 @@ export default function Reminders() {
         setRetentionSummary(summary)
       })
       .finally(() => setLoading(false))
-  }
+  }, [])
 
-  useEffect(() => { loadData() }, [])
+  useEffect(() => { loadData() }, [loadData])
   useDataRefresh(['cheques', 'installments', 'lab_orders', 'implant_cases', 'manual_reminders', 'appointments', 'treatments', 'payments'], loadData)
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
-  // The lead-time setting used to be purely local (per-device, display-only).
-  // It's now the same clinic_settings row the server-side send-clinical-
-  // reminders scheduler reads, so it's loaded from there (cross-device,
-  // authoritative) with localStorage as an instant/offline fallback.
   useEffect(() => {
     getClinicSetting<{ value: number }>('reminder_lead_days').then((setting) => {
       if (setting?.value != null) {
@@ -251,25 +412,62 @@ export default function Reminders() {
   const updateLeadDays = (v: string) => {
     setLeadDays(v)
     localStorage.setItem(LEAD_DAYS_KEY, v)
-    // Persist clinic-wide so the server-side scheduler (send-clinical-
-    // reminders) honours the same threshold, not just this device's display.
     setClinicSetting('reminder_lead_days', { value: Number(v) })
   }
 
-  const filteredItems = useMemo(() => items.filter((it) => filter === 'all' || it.category === filter), [items, filter])
+  // Dynamic live count badges for categories
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: items.length,
+      post_op: 0,
+      suture: 0,
+      hygiene: 0,
+      implant: 0,
+      lab: 0,
+      cheque: 0,
+      installment: 0,
+      appointment: 0,
+      manual: 0,
+      personal: 0,
+    }
+    for (const it of items) {
+      if (counts[it.category] !== undefined) {
+        counts[it.category]++
+      }
+    }
+    return counts
+  }, [items])
+
+  const filteredItems = useMemo(() => {
+    return items.filter((it) => {
+      if (filter !== 'all' && it.category !== filter) return false
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase().trim()
+        const pat = it.patientId ? patientMap.get(it.patientId) : null
+        const pName = it.patientName.toLowerCase()
+        const title = it.title.toLowerCase()
+        const fileNo = pat?.file_number ? String(pat.file_number).toLowerCase() : ''
+        const amountStr = it.amount ? String(it.amount) : ''
+        const notes = (it.manualSource?.notes || '').toLowerCase()
+
+        const cleanQ = q.replace(/^#/, '')
+        const matchesFile = fileNo && (fileNo === cleanQ || fileNo.includes(cleanQ))
+        const matchesName = pName.includes(q)
+        const matchesTitle = title.includes(q)
+        const matchesAmount = amountStr.includes(q)
+        const matchesNotes = notes.includes(q)
+
+        if (!matchesFile && !matchesName && !matchesTitle && !matchesAmount && !matchesNotes) {
+          return false
+        }
+      }
+      return true
+    })
+  }, [items, filter, searchQuery, patientMap])
+
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length
 
-  // Staff-visible early warning: if the server-side reminder schedulers are
-  // failing because the SMS provider isn't configured (missing API key/
-  // credentials), every attempt fails the same way and patients never get
-  // reminded — surface that loudly instead of letting it hide in the
-  // collapsed delivery log panel.
   const providerConfigIssue = useMemo(() => {
-    // A missing API key/credentials fails deterministically — every attempt
-    // fails the same way until it's fixed. So a single recent occurrence is
-    // enough signal; don't require the whole recent window to have failed,
-    // since that would let one config-error entry hide behind unrelated
-    // successful sends elsewhere in the log.
     const configError = deliveryLogs.find((l) => l.status === 'failed' && l.error && /not set|credentials/i.test(l.error))
     return configError ? configError.error : null
   }, [deliveryLogs])
@@ -336,25 +534,11 @@ export default function Reminders() {
     }
   }
 
-  // Fires a real push through the same server path as the daily/clinical
-  // reminder crons, scoped to this user's own devices only (onlySelf).
-  // The actual send is delayed server-side (delaySeconds) so this is a
-  // genuine closed-app test: the request leaves the device immediately,
-  // then the staff member has TEST_PUSH_DELAY_SECONDS to fully close the
-  // app before the Edge Function dispatches the notification. An
-  // undelayed send-then-close can't prove anything about delivery while
-  // closed, since the app was still open when the push was accepted —
-  // see task #45.
   const TEST_PUSH_DELAY_SECONDS = 12
 
   const handleTestPush = async () => {
     h.tap()
     setTestPushBusy(true)
-    // Awaited on purpose: the server only starts its delaySeconds wait
-    // AFTER accepting and validating the request, so staff must not be
-    // told to close the app until this resolves — otherwise a rejected or
-    // failed request (network error, expired session, no subscription)
-    // would look identical to a failed push delivery.
     try {
       const { data, error } = await supabase.functions.invoke('send-push', {
         body: {
@@ -380,19 +564,6 @@ export default function Reminders() {
     } finally {
       setTestPushBusy(false)
     }
-  }
-
-  const categoryMeta: Record<ReminderItem['category'], { label: string; icon: JSX.Element; color: string }> = {
-    cheque: { label: 'چک', icon: <Banknote size={14} />, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30' },
-    installment: { label: 'قسط', icon: <CreditCard size={14} />, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30' },
-    lab: { label: 'لابراتوار', icon: <FlaskConical size={14} />, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-900/30' },
-    implant: { label: 'ایمپلنت', icon: <Bone size={14} />, color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' },
-    manual: { label: 'یادآوری دستی', icon: <StickyNote size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30' },
-    appointment: { label: 'نوبت', icon: <CalendarClock size={14} />, color: 'text-teal-600 bg-teal-50 dark:bg-teal-900/30' },
-    personal: { label: 'مالی شخصی', icon: <Banknote size={14} />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30' },
-    post_op: { label: 'پیگیری جراحی (۲۴-۴۸h)', icon: <HeartPulse size={14} />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30' },
-    suture: { label: 'کشیدن بخیه', icon: <Scissors size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30' },
-    hygiene: { label: 'چکاپ دوره‌ای ۶ ماهه', icon: <Smile size={14} />, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30' },
   }
 
   const openCreateModal = () => {
@@ -436,12 +607,11 @@ export default function Reminders() {
     } catch { 
       chimes.playWarning()
       showToast('error', 'خطا در ذخیره') 
+    } finally {
+      setSaving(false)
     }
-    finally { setSaving(false) }
   }
 
-  // Marking done/cancelled keeps the record forever (clinic policy: never
-  // delete) — it just leaves the active reminders list.
   const handleResolve = async (mr: ManualReminder, status: 'completed' | 'cancelled') => {
     h.tap()
     try {
@@ -456,7 +626,8 @@ export default function Reminders() {
   }
 
   const handleSendSms = async (it: ReminderItem) => {
-    const phone = patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)?.phone
+    const pat = (it.patientId ? patientMap.get(it.patientId) : null) || patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
+    const phone = pat?.phone
     if (!phone) { showToast('error', 'شماره تلفن این بیمار ثبت نشده'); return }
     setSendingSmsId(it.id)
     h.tap()
@@ -466,7 +637,7 @@ export default function Reminders() {
       post_op: 'پیگیری جراحی', suture: 'کشیدن بخیه', hygiene: 'چکاپ دوره‌ای',
     }
     const when = it.daysLeft === 0 ? 'امروز' : it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش` : `${toPersianDigits(it.daysLeft)} روز دیگر`
-    const message = it.smsTemplate || `${it.patientName} عزیز، یادآوری ${categoryLabel[it.category]}: ${it.title} — سررسید ${when}${it.amount ? ' — مبلغ ' + formatCurrency(it.amount) + ' تومان' : ''}. کلینیک دندانپزشکی مینا`
+    const message = it.smsTemplate || `${it.patientName} عزیز، یادآوری ${categoryLabel[it.category]}: ${it.title} — سررسید ${when}${it.amount ? ' — مبلغ ' + formatCurrency(it.amount) + ' تومان' : ''}. کلینیک دندانپزشکی مینادنت`
     try {
       const { error } = await supabase.functions.invoke('send-sms', { body: { to: phone, message, type: 'reminder' } })
       if (error) throw error
@@ -475,18 +646,432 @@ export default function Reminders() {
     } catch { 
       chimes.playWarning()
       showToast('error', 'خطا در ارسال پیامک') 
+    } finally {
+      setSendingSmsId(null)
     }
-    finally { setSendingSmsId(null) }
   }
 
+  // ===========================================================================
+  // Table View
+  // ===========================================================================
+  const renderRemindersTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold">
+            <th className="py-3 px-3 text-center">نوع</th>
+            <th className="py-3 px-3 text-right">بیمار و پرونده</th>
+            <th className="py-3 px-3 text-right">عنوان یادآوری</th>
+            <th className="py-3 px-3 text-center">موعد سررسید</th>
+            <th className="py-3 px-3 text-right">مبلغ</th>
+            <th className="py-3 px-3 text-center">پیامک سرور</th>
+            <th className="py-3 px-3 text-center min-w-[150px]">عملیات</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+          {filteredItems.map((it) => {
+            const meta = categoryMeta[it.category]
+            const isUrgent = it.daysLeft <= Number(leadDays)
+            const pat = it.patientId ? patientMap.get(it.patientId) : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
+            const initials = getInitials(it.patientName)
+            const colorClass = getAvatarColor(pat?.id || it.patientId || it.patientName)
+            const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+            return (
+              <tr
+                key={it.id}
+                className={`hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors ${
+                  isUrgent ? 'bg-rose-50/30 dark:bg-rose-950/10' : ''
+                }`}
+              >
+                {/* Category */}
+                <td className="py-3 px-3 text-center">
+                  <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold">
+                    <span className={`p-1 rounded-lg ${meta.color}`}>{meta.icon}</span>
+                    <span className="hidden sm:inline">{meta.label}</span>
+                  </div>
+                </td>
+
+                {/* Patient & File No */}
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-2">
+                    {it.patientId ? (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/patients/${it.patientId}`)}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                        title="مشاهده پرونده"
+                      >
+                        {initials}
+                      </button>
+                    ) : (
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 ${colorClass}`}>
+                        {initials}
+                      </div>
+                    )}
+
+                    <div className="flex flex-col min-w-0">
+                      {it.patientId ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/patients/${it.patientId}`)}
+                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-right truncate cursor-pointer"
+                        >
+                          {it.patientName}
+                        </button>
+                      ) : (
+                        <span className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                          {it.patientName}
+                        </span>
+                      )}
+
+                      {pat?.file_number && (
+                        <button
+                          type="button"
+                          onClick={() => it.patientId && navigate(`/patients/${it.patientId}`)}
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                        >
+                          #{toPersianDigits(pat.file_number)}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </td>
+
+                {/* Title */}
+                <td className="py-3 px-3 text-slate-700 dark:text-slate-200">
+                  <span className="font-bold block">{it.title}</span>
+                  {it.manualSource?.notes && (
+                    <span className="text-3xs text-slate-400 block line-clamp-1">{it.manualSource.notes}</span>
+                  )}
+                </td>
+
+                {/* Due Date & Urgency */}
+                <td className="py-3 px-3 text-center whitespace-nowrap">
+                  <div className="flex flex-col items-center">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      {toJalaliString(it.dueDate)}
+                    </span>
+                    {isUrgent ? (
+                      <span className="text-3xs font-bold text-rose-600 dark:text-rose-400">
+                        {it.daysLeft < 0
+                          ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر`
+                          : it.daysLeft === 0
+                          ? 'امروز'
+                          : `${toPersianDigits(it.daysLeft)} روز مانده`}
+                      </span>
+                    ) : (
+                      <span className="text-3xs text-slate-400">
+                        {it.daysLeft} روز دیگر
+                      </span>
+                    )}
+                  </div>
+                </td>
+
+                {/* Amount */}
+                <td className="py-3 px-3 text-slate-700 dark:text-slate-200 font-bold whitespace-nowrap">
+                  {it.amount ? `${formatCurrency(it.amount)} ت` : '-'}
+                </td>
+
+                {/* SMS Status */}
+                <td className="py-3 px-3 text-center text-3xs">
+                  {it.reminderSentAt ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                      <CheckCircle2 size={12} /> ارسال شده
+                    </span>
+                  ) : (
+                    <span className="text-slate-400">-</span>
+                  )}
+                </td>
+
+                {/* Actions */}
+                <td className="py-3 px-3 text-center">
+                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                    {/* Manual resolve */}
+                    {it.manualSource && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleResolve(it.manualSource!, 'completed')}
+                          title="انجام شد"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
+                        >
+                          <Check size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleResolve(it.manualSource!, 'cancelled')}
+                          title="لغو"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                        >
+                          <XIcon size={14} />
+                        </button>
+                      </>
+                    )}
+
+                    {/* Action link */}
+                    {it.actionPath && (
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate(it.actionPath!) }}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
+                        title={it.actionNeeded || 'انتقال به پرونده یا نوبت'}
+                      >
+                        <ExternalLink size={14} />
+                      </button>
+                    )}
+
+                    {/* WhatsApp */}
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                          it.smsTemplate || `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
+                        title="پیام در واتساپ"
+                      >
+                        <MessageSquare size={14} />
+                      </a>
+                    )}
+
+                    {/* Send SMS */}
+                    <button
+                      type="button"
+                      onClick={() => handleSendSms(it)}
+                      disabled={sendingSmsId === it.id}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
+                      title="ارسال پیامک یادآوری"
+                    >
+                      {sendingSmsId === it.id ? <Spinner size={13} /> : <Send size={13} />}
+                    </button>
+
+                    {/* ICS export */}
+                    <button
+                      type="button"
+                      onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      title="افزودن به تقویم گوشی"
+                    >
+                      <CalendarClock size={13} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  // ===========================================================================
+  // Grid View
+  // ===========================================================================
+  const renderRemindersGrid = () => (
+    <div className="space-y-3">
+      {filteredItems.map((it) => {
+        const meta = categoryMeta[it.category]
+        const isUrgent = it.daysLeft <= Number(leadDays)
+        const pat = it.patientId ? patientMap.get(it.patientId) : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
+        const initials = getInitials(it.patientName)
+        const colorClass = getAvatarColor(pat?.id || it.patientId || it.patientName)
+        const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+
+        return (
+          <Card
+            key={it.id}
+            className={`p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border ${
+              isUrgent
+                ? 'border-2 border-rose-300 dark:border-rose-700/80 shadow-xs'
+                : 'border-slate-200/80 dark:border-slate-800'
+            } hover:shadow-md transition-all`}
+          >
+            <div className="flex items-start gap-3">
+              {/* Patient Avatar or Category Icon */}
+              {it.patientId ? (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/patients/${it.patientId}`)}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                  title="مشاهده پرونده بیمار"
+                >
+                  {initials}
+                </button>
+              ) : (
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${meta.color}`}>
+                  {meta.icon}
+                </div>
+              )}
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap mb-1">
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-3xs font-bold text-slate-700 dark:text-slate-300">
+                    <span className={meta.color}>{meta.icon}</span>
+                    <span>{meta.label}</span>
+                  </div>
+
+                  {it.patientId ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/patients/${it.patientId}`)}
+                      className="font-bold text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors truncate cursor-pointer text-right"
+                    >
+                      {it.patientName}
+                    </button>
+                  ) : (
+                    <span className="font-bold text-sm text-slate-800 dark:text-slate-100 truncate">
+                      {it.patientName}
+                    </span>
+                  )}
+
+                  {pat?.file_number && (
+                    <button
+                      type="button"
+                      onClick={() => it.patientId && navigate(`/patients/${it.patientId}`)}
+                      className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                    >
+                      #{toPersianDigits(pat.file_number)}
+                    </button>
+                  )}
+
+                  {isUrgent && (
+                    <Badge color="error">
+                      {it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر` : it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز مانده`}
+                    </Badge>
+                  )}
+                </div>
+
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+                  {it.title}
+                </p>
+
+                <div className="flex items-center gap-3 text-3xs text-slate-400 mt-1 flex-wrap">
+                  <span>سررسید: {toJalaliStringPretty(it.dueDate)}</span>
+                  {it.amount && (
+                    <span className="font-bold text-teal-600 dark:text-teal-400">
+                      مبلغ: {formatCurrency(it.amount)} تومان
+                    </span>
+                  )}
+                  {it.reminderSentAt && (
+                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                      <CheckCircle2 size={11} /> پیامک ارسال شد ({toJalaliString(it.reminderSentAt)})
+                    </span>
+                  )}
+                </div>
+
+                {it.manualSource?.notes && (
+                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1.5 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                    {it.manualSource.notes}
+                  </p>
+                )}
+              </div>
+
+              {/* Glove-friendly action buttons */}
+              <div className="flex items-center gap-1.5 shrink-0 self-center">
+                {it.manualSource ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleResolve(it.manualSource!, 'completed')}
+                      title="انجام شد"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
+                    >
+                      <Check size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleResolve(it.manualSource!, 'cancelled')}
+                      title="لغو"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                    >
+                      <XIcon size={18} />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {it.actionPath && (
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate(it.actionPath!) }}
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
+                        title={it.actionNeeded || 'انتقال به بخش مربوطه'}
+                      >
+                        <ExternalLink size={16} />
+                      </button>
+                    )}
+
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                          it.smsTemplate || `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
+                        title="پیام در واتساپ"
+                      >
+                        <MessageSquare size={16} />
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleSendSms(it)}
+                      disabled={sendingSmsId === it.id}
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
+                      title="ارسال پیامک یادآوری"
+                    >
+                      {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      title="افزودن به تقویم گوشی"
+                    >
+                      <CalendarClock size={16} />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </Card>
+        )
+      })}
+    </div>
+  )
+
+  // ===========================================================================
+  // Main Render
+  // ===========================================================================
 
   return (
-    <div className="space-y-4" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
+    <div
+      className="space-y-6 pb-24"
+      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      {...ptr.handlers}
+    >
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="flex flex-col items-center gap-1">
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+          </div>
+        </div>
+      )}
+
       <ModuleHeader
         moduleKey="reminders"
-        title="یادآوری‌ها"
-        subtitle="همه‌ی سررسیدهای فعال، یک‌جا"
-        action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={16} className="inline ml-1" /> یادآوری دستی</Button>}
+        title="مرکز یادآوری‌ها و پیگیری‌های بالینی"
+        subtitle="مدیریت یکپارچه سررسیدهای چک، اقساط، لابراتوار، ایمپلنت و فراخوان‌های دوره‌ای CRM"
+        action={
+          <Button onClick={openCreateModal} variant="primary" size="sm" className="press-scale">
+            <Plus size={16} className="inline ml-1" /> یادآوری دستی جدید
+          </Button>
+        }
       />
 
       {providerConfigIssue && (
@@ -498,62 +1083,14 @@ export default function Reminders() {
             <div className="flex-1">
               <p className="text-sm font-bold text-error-700 dark:text-error-400">پیامک‌های یادآوری به بیماران نمی‌رسد</p>
               <p className="text-2xs text-error-600 dark:text-error-500 mt-0.5">
-                سرویس پیامک تنظیم نشده است ({providerConfigIssue}). همه‌ی یادآوری‌های خودکار سرور (نوبت، لابراتوار، ایمپلنت) در حال شکست خوردن هستند و به دست بیمار نمی‌رسند — تا زمانی که کلید سرویس پیامک (کاوه‌نگار یا مگفا) تنظیم شود.
+                سرویس پیامک تنظیم نشده است ({providerConfigIssue}). همه‌ی یادآوری‌های خودکار سرور در حال شکست خوردن هستند.
               </p>
             </div>
           </div>
         </Card>
       )}
 
-      {notifPermission !== 'unsupported' && notifPermission !== 'granted' && (
-        <Card className="p-4 border-2 border-warning-200 bg-warning-50 dark:bg-warning-900/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-warning-100 dark:bg-warning-900/30 flex items-center justify-center shrink-0">
-              <Bell size={18} className="text-warning-600" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold text-warning-700 dark:text-warning-400">نوتیفیکیشن واقعی گوشی</p>
-              <p className="text-2xs text-warning-600 dark:text-warning-500">برای دریافت هشدار فوری روی گوشی، اجازه‌ی نوتیفیکیشن را فعال کنید</p>
-            </div>
-            <Button size="sm" variant="primary" onClick={handleEnableNotifications}>فعال‌سازی</Button>
-          </div>
-        </Card>
-      )}
-      {notifPermission === 'denied' && (
-        <Card className="p-3 bg-slate-50 dark:bg-slate-800/60">
-          <p className="text-2xs text-slate-500 flex items-center gap-1.5"><BellOff size={14} /> نوتیفیکیشن مسدود شده — از تنظیمات مرورگر/گوشی فعالش کنید</p>
-        </Card>
-      )}
-
-      {!isPushSupported() && getIOSPushUnavailableReason() && (
-        <Card className="p-4 border-2 border-warning-200 bg-warning-50 dark:bg-warning-900/10">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-warning-100 dark:bg-warning-900/30 flex items-center justify-center shrink-0">
-              <Bell size={18} className="text-warning-600" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold text-warning-700 dark:text-warning-400">اعلان Push روی این آیفون/آیپد فعال نیست</p>
-              {getIOSPushUnavailableReason() === 'needs_home_screen' ? (
-                <>
-                  <p className="text-2xs text-warning-600 dark:text-warning-500 mt-0.5">
-                    در سافاری معمولی، اعلان Push در iOS کار نمی‌کند. برنامه را به صفحه‌ی اصلی اضافه کنید و از همان آیکون بازش کنید:
-                  </p>
-                  <ol className="text-2xs text-warning-600 dark:text-warning-500 mt-1.5 space-y-0.5 list-decimal list-inside">
-                    <li>روی دکمه‌ی اشتراک‌گذاری <Share size={12} className="inline align-text-bottom" /> در نوار پایین سافاری بزنید</li>
-                    <li>گزینه‌ی «Add to Home Screen» را انتخاب کنید</li>
-                    <li>برنامه را از آیکون روی صفحه‌ی اصلی باز کنید، نه از سافاری</li>
-                  </ol>
-                </>
-              ) : (
-                <p className="text-2xs text-warning-600 dark:text-warning-500 mt-0.5">
-                  اعلان Push در iOS به نسخه‌ی ۱۶.۴ یا بالاتر نیاز دارد. نسخه‌ی iOS این دستگاه را از Settings ← General ← Software Update به‌روزرسانی کنید تا این بخش فعال شود.
-                </p>
-              )}
-            </div>
-          </div>
-        </Card>
-      )}
-
+      {/* Push Notifications Configuration */}
       {isPushSupported() && (
         <Card className={`p-4 border-2 ${pushSubscribed ? 'border-success-200 bg-success-50 dark:bg-success-900/10' : 'border-slate-200 dark:border-slate-700'}`}>
           <div className="flex items-center gap-3">
@@ -561,11 +1098,11 @@ export default function Reminders() {
               <Bell size={18} className={pushSubscribed ? 'text-success-600' : 'text-slate-500'} />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">اعلان Push حتی وقتی برنامه بسته است</p>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">اعلان هشدارهای بالینی روی گوشی</p>
               <p className="text-2xs text-slate-500">
                 {pushSubscribed
-                  ? 'این دستگاه برای دریافت هشدارهای واقعی (حتی وقتی مرورگر بسته است) ثبت شده'
-                  : 'با فعال‌سازی، یادآوری‌ها حتی وقتی برنامه یا مرورگر بسته باشد به این دستگاه می‌رسد'}
+                  ? 'این دستگاه برای دریافت هشدارهای فوری ثبت شده است'
+                  : 'با فعال‌سازی، یادآوری‌ها حتی وقتی برنامه بسته باشد به این دستگاه می‌رسد'}
               </p>
             </div>
             <Button size="sm" variant={pushSubscribed ? 'secondary' : 'primary'} onClick={handleTogglePush} disabled={pushBusy}>
@@ -575,7 +1112,7 @@ export default function Reminders() {
           {pushSubscribed && (
             <div className="mt-3 pt-3 border-t border-success-200 dark:border-success-900/30 flex items-center justify-between gap-3">
               <p className="text-2xs text-slate-500">
-                با تأخیر ۱۲ ثانیه‌ای ارسال می‌شود تا فرصت کنید برنامه را کامل ببندید
+                ارسال با تأخیر ۱۲ ثانیه‌ای جهت تست واقعی بسته بودن برنامه
               </p>
               <Button size="sm" variant="secondary" onClick={handleTestPush} disabled={testPushBusy}>
                 {testPushBusy ? <Spinner size={14} /> : 'ارسال اعلان آزمایشی'}
@@ -585,60 +1122,33 @@ export default function Reminders() {
         </Card>
       )}
 
-      <Card className="p-4">
-        <div className="flex items-center gap-2 mb-1">
-          <Settings2 size={14} className="text-slate-400" />
-          <p className="text-xs font-bold text-slate-600 dark:text-slate-300">آستانه‌ی هشدار فوری</p>
-        </div>
-        <Select
-          value={leadDays}
-          onChange={updateLeadDays}
-          options={[{ value: '1', label: '۱ روز قبل' }, { value: '3', label: '۳ روز قبل' }, { value: '7', label: '۷ روز قبل' }, { value: '14', label: '۱۴ روز قبل' }]}
-        />
-        <p className="text-2xs text-slate-400 mt-1.5">مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند. این آستانه روی همه‌ی دستگاه‌ها یکسان است و سرور طبق همین فاصله برای لابراتوار، ایمپلنت و یادآوری‌های دستی پیامک ارسال می‌کند.</p>
-      </Card>
-
-      <Card className="p-4">
-        <button
-          className="w-full flex items-center justify-between text-right"
-          onClick={() => { h.tap(); setDeliveryLogsOpen((v) => !v) }}
-        >
-          <div className="flex items-center gap-2">
-            <Send size={14} className="text-slate-400" />
-            <p className="text-xs font-bold text-slate-600 dark:text-slate-300">لاگ ارسال پیامک‌های یادآوری سرور</p>
-          </div>
-          <ChevronRight size={14} className={`text-slate-400 transition-transform ${deliveryLogsOpen ? '-rotate-90' : ''}`} />
-        </button>
-        {deliveryLogsOpen && (
-          deliveryLogs.length === 0 ? (
-            <p className="text-2xs text-slate-400 mt-2">هنوز پیامک یادآوری‌ای توسط سرور ثبت نشده است.</p>
-          ) : (
-            <div className="mt-2 space-y-1.5 max-h-64 overflow-y-auto">
-              {deliveryLogs.map((log) => (
-                <div key={log.id} className="flex items-center justify-between gap-2 text-2xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
-                  <span className="text-slate-600 dark:text-slate-300 truncate">{log.recipient || 'بدون شماره'}</span>
-                  <span className="text-slate-400 shrink-0">{new Date(log.sent_at).toLocaleString('fa-IR')}</span>
-                  <Badge color={log.status === 'sent' ? 'success' : 'error'}>{log.status === 'sent' ? 'ارسال شد' : 'ناموفق'}</Badge>
-                </div>
-              ))}
-            </div>
-          )
-        )}
-      </Card>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <Card className="p-3.5">
+      {/* KPI Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <Card className="p-3.5 border border-slate-200/80 dark:border-slate-800">
           <p className="text-2xs text-slate-400">کل یادآوری‌های فعال</p>
           <p className="text-xl font-extrabold text-slate-800 dark:text-slate-100">{toPersianDigits(items.length)}</p>
         </Card>
-        <Card className="p-3.5 border-2 border-error-200">
-          <p className="text-2xs text-error-500">فوری (زیر آستانه)</p>
-          <p className="text-xl font-extrabold text-error-600">{toPersianDigits(urgentCount)}</p>
+        <Card className="p-3.5 border-2 border-rose-300 dark:border-rose-800 bg-rose-50/20">
+          <p className="text-2xs text-rose-600">فوری و گذشته از موعد</p>
+          <p className="text-xl font-extrabold text-rose-600">{toPersianDigits(urgentCount)}</p>
+        </Card>
+        <Card className="p-3.5 border border-slate-200/80 dark:border-slate-800">
+          <p className="text-2xs text-teal-600">پیگیری‌های بالینی جراحی</p>
+          <p className="text-xl font-extrabold text-teal-600">
+            {toPersianDigits(categoryCounts.post_op + categoryCounts.suture)}
+          </p>
+        </Card>
+        <Card className="p-3.5 border border-slate-200/80 dark:border-slate-800">
+          <p className="text-2xs text-indigo-600">سررسیدهای مالی و چک</p>
+          <p className="text-xl font-extrabold text-indigo-600">
+            {toPersianDigits(categoryCounts.cheque + categoryCounts.installment)}
+          </p>
         </Card>
       </div>
 
+      {/* CRM Retention Summary */}
       {retentionSummary && (
-        <Card className="p-4 bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/40 shadow-sm">
+        <Card className="p-4 bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/40 shadow-xs">
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 flex items-center justify-center">
@@ -674,7 +1184,7 @@ export default function Reminders() {
           </div>
 
           {retentionSummary.atRiskPatients.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-indigo-100/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+            <div className="mt-3 pt-3 border-t border-indigo-100/60 dark:border-slate-700/60 flex items-center justify-between text-xs flex-wrap gap-2">
               <span className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1">
                 <AlertTriangle size={14} className="shrink-0" />
                 {toPersianDigits(retentionSummary.atRiskPatients.length)} بیمار نیازمند ارتباط و پیگیری ویژه جهت پیشگیری از ریزش
@@ -695,131 +1205,178 @@ export default function Reminders() {
         </Card>
       )}
 
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {(['all', 'cheque', 'installment', 'lab', 'implant', 'manual', 'appointment', 'personal', 'post_op', 'suture', 'hygiene'] as const).map((f) => (
-          <button key={f} onClick={() => { h.select(); setFilter(f) }} className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === f ? 'bg-primary-700 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-650'}`}>
-            {f === 'all' ? 'همه' : categoryMeta[f].label}
-          </button>
-        ))}
+      {/* Horizontal Quick Filter Scroll Rail with live badges */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
+        <button
+          type="button"
+          onClick={() => { h.select(); setFilter('all') }}
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            filter === 'all'
+              ? 'bg-teal-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+          }`}
+        >
+          <span>همه یادآوری‌ها ({toPersianDigits(categoryCounts.all)})</span>
+        </button>
+
+        {(['post_op', 'suture', 'hygiene', 'implant', 'lab', 'cheque', 'installment', 'appointment', 'manual', 'personal'] as const).map((cat) => {
+          const meta = categoryMeta[cat]
+          const count = categoryCounts[cat] || 0
+          if (count === 0 && filter !== cat) return null
+
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => { h.select(); setFilter(cat) }}
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+                filter === cat
+                  ? 'bg-teal-600 text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
+            >
+              <span>{meta.icon}</span>
+              <span>{meta.label} ({toPersianDigits(count)})</span>
+            </button>
+          )
+        })}
       </div>
 
+      {/* Main Filter & ViewMode Toolbar */}
+      <Card className="p-4">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جستجوی نام بیمار، شماره پرونده #، موضوع یا یادداشت..."
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          {/* Dual View Modes Toggler: Grid vs Table */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              aria-label="نمای کارتی"
+              title="نمای کارتی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              aria-label="نمای جدولی"
+              title="نمای جدولی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <List size={16} />
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Reminders List (Table or Grid) */}
       {loading ? (
         <div className="space-y-2" aria-busy="true" aria-live="polite">
-          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
         </div>
       ) : filteredItems.length === 0 ? (
-        <EmptyState icon={<CalendarClock size={56} />} title="یادآوری فعالی نیست" description="همه‌چیز تسویه و به‌روز است" />
+        <Card className="p-8">
+          <EmptyState
+            icon={<CalendarClock size={56} />}
+            title="هیچ یادآوری فعالی یافت نشد"
+            description={searchQuery ? 'با این مشخصات موردی یافت نشد' : 'همه‌چیز تسویه و به‌روز است'}
+            action={
+              <Button onClick={openCreateModal} variant="primary" size="sm" className="press-scale">
+                <Plus size={14} className="inline ml-1" /> یادآوری دستی جدید
+              </Button>
+            }
+          />
+        </Card>
+      ) : viewMode === 'table' ? (
+        renderRemindersTable()
       ) : (
-        <div className="space-y-2">
-          {filteredItems.map((it) => {
-            const meta = categoryMeta[it.category]
-            const isUrgent = it.daysLeft <= Number(leadDays)
-            return (
-              <Card key={it.id} className={`p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border ${isUrgent ? 'border-2 border-error-300 dark:border-error-700/80 shadow-sm' : 'border-slate-200/80 dark:border-slate-800'} hover:shadow-md transition-all`}>
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${meta.color} ${it.manualSource ? 'cursor-pointer' : ''}`}
-                    onClick={it.manualSource ? () => openEditModal(it.manualSource!) : undefined}
-                  >
-                    {meta.icon}
-                  </div>
-                  <div
-                    className={`flex-1 min-w-0 ${it.manualSource ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg' : ''}`}
-                    role={it.manualSource ? 'button' : undefined}
-                    tabIndex={it.manualSource ? 0 : undefined}
-                    aria-label={it.manualSource ? `ویرایش یادآوری ${it.title} — ${it.patientName}` : undefined}
-                    onClick={it.manualSource ? () => openEditModal(it.manualSource!) : undefined}
-                    onKeyDown={it.manualSource ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEditModal(it.manualSource!) } } : undefined}
-                  >
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{it.title} — {it.patientName}</p>
-                    <p className="text-2xs text-slate-400">
-                      {toJalaliStringPretty(it.dueDate)}
-                      {it.amount ? ` — ${formatCurrency(it.amount)} ت` : ''}
-                      {isUrgent && <span className="text-error-600 font-bold"> — {it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر` : it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز مانده`}</span>}
-                    </p>
-                    {(it.category === 'lab' || it.category === 'implant' || it.category === 'manual') && (
-                      it.reminderSentAt ? (
-                        <p className="text-3xs text-success-600 dark:text-success-400 mt-0.5">✓ پیامک سرور ارسال شد — {new Date(it.reminderSentAt).toLocaleString('fa-IR')}</p>
-                      ) : (
-                        <p className="text-3xs text-slate-400 mt-0.5">پیامک سرور هنوز ارسال نشده</p>
-                      )
-                    )}
-                    {it.manualSource?.notes && <p className="text-2xs text-slate-400 mt-0.5">{it.manualSource.notes}</p>}
-                  </div>
-                  {it.manualSource ? (
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button onClick={() => handleResolve(it.manualSource!, 'completed')} title="انجام شد" aria-label={`علامت‌گذاری یادآوری ${it.title} برای ${it.patientName} به‌عنوان انجام‌شده`} className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-success-50 dark:bg-success-900/30 text-success-600"><Check size={16} /></button>
-                      <button onClick={() => handleResolve(it.manualSource!, 'cancelled')} title="لغو" aria-label={`لغو یادآوری ${it.title} برای ${it.patientName}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500"><XIcon size={16} /></button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-1 shrink-0">
-                      {it.actionPath && (
-                        <button
-                          onClick={() => { h.tap(); navigate(it.actionPath!) }}
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
-                          title={it.actionNeeded || 'انتقال به بخش مربوطه'}
-                          aria-label={`${it.actionNeeded || 'انتقال به بخش مربوطه'} — ${it.title}، ${it.patientName}`}
-                        >
-                          <ExternalLink size={16} />
-                        </button>
-                      )}
-                      {(() => {
-                        const pat = patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
-                        if (!pat?.phone) return null
-                        const cleanPhone = pat.phone.replace(/\D/g, '').replace(/^0/, '98')
-                        const when = it.daysLeft === 0 ? 'امروز' : it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش` : `${toPersianDigits(it.daysLeft)} روز دیگر`
-                        const categoryLabel: Record<ReminderItem['category'], string> = {
-                          cheque: 'چک', installment: 'قسط', lab: 'سفارش لابراتوار',
-                          implant: 'مرحله ایمپلنت', manual: 'یادآوری', appointment: 'نوبت', personal: 'مالی',
-                          post_op: 'پیگیری جراحی', suture: 'کشیدن بخیه', hygiene: 'چکاپ دوره‌ای',
-                        }
-                        const waText = it.smsTemplate || `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینا (${categoryLabel[it.category]}): ${it.title} — سررسید ${when}${it.amount ? ' — مبلغ ' + formatCurrency(it.amount) + ' تومان' : ''}.`
-                        return (
-                          <a
-                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors"
-                            title="ارسال پیام سریع در واتساپ / پیام‌رسان"
-                            aria-label={`ارسال پیام یادآوری ${it.title} برای ${it.patientName} در واتساپ`}
-                          >
-                            <MessageSquare size={16} />
-                          </a>
-                        )
-                      })()}
-                      <button
-                        onClick={() => handleSendSms(it)}
-                        disabled={sendingSmsId === it.id}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-success-50 dark:bg-success-900/30 text-success-600 disabled:opacity-50"
-                        title="ارسال پیامک یادآوری"
-                        aria-label={`ارسال پیامک یادآوری ${it.title} برای ${it.patientName}`}
-                      >
-                        {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
-                      </button>
-                      <button
-                        onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600"
-                        title="افزودن به تقویم گوشی"
-                        aria-label={`افزودن یادآوری ${it.title} برای ${it.patientName} به تقویم گوشی`}
-                      >
-                        <CalendarClock size={16} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </Card>
-            )
-          })}
-        </div>
+        renderRemindersGrid()
       )}
 
+      {/* Lead days setting & SMS log collapsible */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="p-4 border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center gap-2 mb-1">
+            <Settings2 size={14} className="text-slate-400" />
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-200">آستانه‌ی هشدار فوری</p>
+          </div>
+          <Select
+            value={leadDays}
+            onChange={updateLeadDays}
+            options={[
+              { value: '1', label: '۱ روز قبل' },
+              { value: '3', label: '۳ روز قبل' },
+              { value: '7', label: '۷ روز قبل' },
+              { value: '14', label: '۱۴ روز قبل' },
+            ]}
+          />
+          <p className="text-3xs text-slate-400 mt-1.5">مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند. این آستانه روی همه‌ی دستگاه‌ها یکسان است و سرور طبق همین فاصله برای لابراتوار، ایمپلنت و یادآوری‌های دستی پیامک ارسال می‌کند.</p>
+        </Card>
+
+        <Card className="p-4 border border-slate-200/80 dark:border-slate-800">
+          <button
+            className="w-full flex items-center justify-between text-right cursor-pointer"
+            onClick={() => { h.tap(); setDeliveryLogsOpen((v) => !v) }}
+          >
+            <div className="flex items-center gap-2">
+              <Send size={14} className="text-slate-400" />
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">لاگ ارسال پیامک‌های یادآوری سرور</p>
+            </div>
+            <ChevronRight size={14} className={`text-slate-400 transition-transform ${deliveryLogsOpen ? '-rotate-90' : ''}`} />
+          </button>
+          {deliveryLogsOpen && (
+            deliveryLogs.length === 0 ? (
+              <p className="text-3xs text-slate-400 mt-2">هنوز پیامک یادآوری‌ای توسط سرور ثبت نشده است.</p>
+            ) : (
+              <div className="mt-2 space-y-1.5 max-h-64 overflow-y-auto">
+                {deliveryLogs.map((log) => (
+                  <div key={log.id} className="flex items-center justify-between gap-2 text-3xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                    <span className="text-slate-600 dark:text-slate-300 truncate">{log.recipient || 'بدون شماره'}</span>
+                    <span className="text-slate-400 shrink-0">{new Date(log.sent_at).toLocaleString('fa-IR')}</span>
+                    <Badge color={log.status === 'sent' ? 'success' : 'error'}>{log.status === 'sent' ? 'ارسال شد' : 'ناموفق'}</Badge>
+                  </div>
+                ))}
+              </div>
+            )
+          )}
+        </Card>
+      </div>
+
+      {/* Manual Reminder Modal */}
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editingReminder ? 'ویرایش یادآوری' : 'یادآوری دستی جدید'}>
         <div className="space-y-3 p-1">
           <p className="text-xs text-slate-500">مثلاً: «بیمار گفت بیستم ماه بعد ۵۰ میلیون تومان می‌آورد» — بدون نیاز به ثبت چک یا قسط رسمی.</p>
           <PatientSelect label="بیمار (اختیاری)" allowEmpty value={form.patient_id} onChange={(v) => setForm((p) => ({ ...p, patient_id: v }))} patients={patients} />
-          <Input label="عنوان یادآوری" value={form.title} onChange={(v) => setForm((p) => ({ ...p, title: v }))} placeholder="مثلاً: قول پرداخت نقدی" />
+          <Input label="عنوان یادآوری *" value={form.title} onChange={(v) => setForm((p) => ({ ...p, title: v }))} placeholder="مثلاً: قول پرداخت نقدی" />
           <CurrencyInput label="مبلغ (تومان، اختیاری)" value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} />
-          <PersianDateInput label="تاریخ سررسید" value={form.due_date} onChange={(v) => setForm((p) => ({ ...p, due_date: v }))} />
+          <PersianDateInput label="تاریخ سررسید *" value={form.due_date} onChange={(v) => setForm((p) => ({ ...p, due_date: v }))} />
           <Textarea label="یادداشت (اختیاری)" value={form.notes} onChange={(v) => setForm((p) => ({ ...p, notes: v }))} rows={3} />
           <Button onClick={handleSave} disabled={saving} className="w-full">
             {saving ? <Spinner size={16} /> : editingReminder ? 'ذخیره‌ی تغییرات' : 'ثبت یادآوری'}
@@ -846,7 +1403,7 @@ export default function Reminders() {
                 const fullName = `${pat.first_name} ${pat.last_name}`
                 const isChurned = profile.tier === 'churned'
                 const cleanPhone = pat.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : ''
-                const waMessage = `${pat.first_name} عزیز، از کلینیک دندانپزشکی مینا با شما در تماس هستیم. پیرو روند درمانی قبلی و جهت بررسی وضعیت سلامت دندان‌ها، مایل به تنظیم نوبت جدید برای شما هستیم.`
+                const waMessage = `${pat.first_name} عزیز، از کلینیک دندانپزشکی مینادنت با شما در تماس هستیم. پیرو روند درمانی قبلی و جهت بررسی وضعیت سلامت دندان‌ها، مایل به تنظیم نوبت جدید برای شما هستیم.`
 
                 return (
                   <Card
@@ -876,9 +1433,8 @@ export default function Reminders() {
                           <>
                             <a
                               href={`tel:${pat.phone}`}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
+                              className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
                               title={`تماس تلفنی با ${fullName}`}
-                              aria-label={`تماس تلفنی با ${fullName}`}
                             >
                               <Phone size={14} />
                             </a>
@@ -887,9 +1443,8 @@ export default function Reminders() {
                                 href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
-                                title="پیامک / پیام در واتساپ"
-                                aria-label={`ارسال پیام به ${fullName} در واتساپ`}
+                                className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                                title="پیام در واتساپ"
                               >
                                 <MessageSquare size={14} />
                               </a>
@@ -902,9 +1457,8 @@ export default function Reminders() {
                             setAtRiskModalOpen(false)
                             navigate(`/patients/${profile.patientId}`)
                           }}
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 hover:bg-primary-200 transition-colors"
+                          className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-200 transition-colors cursor-pointer"
                           title="مشاهده پرونده کامل بیمار"
-                          aria-label={`مشاهده پرونده کامل ${fullName}`}
                         >
                           <ExternalLink size={14} />
                         </button>
@@ -925,7 +1479,7 @@ export default function Reminders() {
                     )}
 
                     <div className="mt-2 text-2xs text-slate-500 dark:text-slate-400 flex items-center gap-1 bg-white/60 dark:bg-slate-850/60 p-2 rounded-xl">
-                      <span className="font-bold text-primary-600 dark:text-primary-400 shrink-0">اقدام پیشنهادی هوش بالینی:</span>
+                      <span className="font-bold text-teal-600 dark:text-teal-400 shrink-0">اقدام پیشنهادی هوش بالینی:</span>
                       <span className="truncate">{profile.recommendedAction}</span>
                     </div>
                   </Card>
@@ -939,12 +1493,4 @@ export default function Reminders() {
       </Modal>
     </div>
   )
-}
-
-interface ReminderDeliveryLog {
-  id: string
-  recipient: string
-  status: string
-  error: string | null
-  sent_at: string
 }

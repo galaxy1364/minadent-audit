@@ -1,20 +1,55 @@
+// Archive.tsx - Persian RTL Dental Clinic Archive Management
 import { useState, useEffect, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
-import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
+import { toothLabel } from '../lib/toothLabel'
 import { useNavigate } from 'react-router-dom'
-import { Archive as ArchiveIcon, Search, Users, IdCard, RotateCcw, User, Building2, Syringe, FlaskConical, Settings2, Download, Calendar } from 'lucide-react'
-import { fetchPatients, fetchStaff, updatePatient, updateStaff, fetchInsuranceCompanies, updateInsuranceCompany, fetchImplantCases, updateImplantCase, fetchLabs, updateLab,
-  fetchDoctors, updateDoctor, fetchUnits, updateUnit, fetchProcedures, updateProcedure,
-  fetchInventoryItems, updateInventoryItem, fetchTreatmentPackages, updateTreatmentPackage,
-  fetchSmsTemplates, updateSmsTemplate } from '../lib/api'
+import {
+  Archive as ArchiveIcon, Search, Users, IdCard, RotateCcw, User, Building2,
+  Syringe, FlaskConical, Settings2, Download, Calendar, LayoutGrid, List,
+  Eye, Phone, PhoneCall, X
+} from 'lucide-react'
+import {
+  fetchPatients, fetchStaff, updatePatient, updateStaff,
+  fetchInsuranceCompanies, updateInsuranceCompany, fetchImplantCases,
+  updateImplantCase, fetchLabs, updateLab, fetchDoctors, updateDoctor,
+  fetchUnits, updateUnit, fetchProcedures, updateProcedure,
+  fetchInventoryItems, updateInventoryItem, fetchTreatmentPackages,
+  updateTreatmentPackage, fetchSmsTemplates, updateSmsTemplate
+} from '../lib/api'
 import { toJalaliStringPretty, toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import type { Patient, Staff as StaffType, InsuranceCompany, ImplantCaseWithRelations, Laboratory } from '../types'
-import { Card, Button, Spinner, EmptyState, Tabs, showToast, HighlightText } from '../components/ui'
+import { Card, Button, Tabs, showToast, HighlightText, Badge, EmptyState } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { scoreFields } from '../lib/fuzzySearch'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+
+const AVATAR_BG_COLORS = [
+  'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+  'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+  'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+  'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+  'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+  'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+  'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
+]
+
+function getAvatarColor(idOrName: string) {
+  let hash = 0
+  for (let i = 0; i < idOrName.length; i++) {
+    hash = (hash << 5) - hash + idOrName.charCodeAt(i)
+    hash |= 0
+  }
+  return AVATAR_BG_COLORS[Math.abs(hash) % AVATAR_BG_COLORS.length]
+}
+
+function getInitials(name?: string) {
+  if (!name) return '?'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length >= 2) return `${parts[0][0]} ${parts[1][0]}`
+  return name.slice(0, 2)
+}
 
 export default function Archive() {
   const navigate = useNavigate()
@@ -26,10 +61,24 @@ export default function Archive() {
   const [implantCases, setImplantCases] = useState<ImplantCaseWithRelations[]>([])
   const [labs, setLabs] = useState<Laboratory[]>([])
   const [selectedYear, setSelectedYear] = useState<string>('all')
-  /** Everything deactivated in Settings. Migration 026 stopped these
-   * being deleted, which left them one-way: you could retire a procedure
-   * or a doctor and had no way to bring it back except through the
-   * database. That is not a safe thing to ship. */
+
+  // Dual View Mode (Persisted in localStorage)
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-archive-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-archive-view', mode)
+    } catch {}
+  }
+
   const [configRows, setConfigRows] = useState<{ kind: string; label: string; id: string; name: string; restore: (id: string) => Promise<unknown> }[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -37,7 +86,13 @@ export default function Archive() {
   const loadData = async () => {
     setLoading(true)
     try {
-      const [pats, st, comps, cases, labList] = await Promise.all([fetchPatients(), fetchStaff(), fetchInsuranceCompanies(), fetchImplantCases(), fetchLabs()])
+      const [pats, st, comps, cases, labList] = await Promise.all([
+        fetchPatients(),
+        fetchStaff(),
+        fetchInsuranceCompanies(),
+        fetchImplantCases(),
+        fetchLabs(),
+      ])
       setPatients(pats.filter((p) => !p.is_active))
       setStaff(st.filter((s) => !s.is_active))
       setCompanies(comps.filter((c) => !c.is_active))
@@ -45,9 +100,12 @@ export default function Archive() {
       setLabs(labList.filter((l) => !l.is_active))
 
       const [docs, units, procs, inv, packs, tmpl] = await Promise.all([
-        fetchDoctors().catch(() => []), fetchUnits().catch(() => []),
-        fetchProcedures().catch(() => []), fetchInventoryItems().catch(() => []),
-        fetchTreatmentPackages().catch(() => []), fetchSmsTemplates().catch(() => []),
+        fetchDoctors().catch(() => []),
+        fetchUnits().catch(() => []),
+        fetchProcedures().catch(() => []),
+        fetchInventoryItems().catch(() => []),
+        fetchTreatmentPackages().catch(() => []),
+        fetchSmsTemplates().catch(() => []),
       ])
       const inactive = <T extends { id: string; is_active?: boolean | null }>(
         rows: T[], kind: string, label: string,
@@ -93,7 +151,14 @@ export default function Archive() {
     }
     if (!search.trim()) return list
     return list
-      .map((p) => ({ p, score: scoreFields(search, [{ value: `${p.first_name} ${p.last_name}`, weight: 1.2 }, { value: p.phone || '' }, { value: p.file_number || '' }]) }))
+      .map((p) => ({
+        p,
+        score: scoreFields(search, [
+          { value: `${p.first_name} ${p.last_name}`, weight: 1.2 },
+          { value: p.phone || '' },
+          { value: p.file_number ? String(p.file_number) : '' },
+        ]),
+      }))
       .filter((r) => r.score !== null)
       .sort((a, b) => (b.score as number) - (a.score as number))
       .map((r) => r.p)
@@ -162,13 +227,13 @@ export default function Archive() {
     h.tap()
     confirmAction({
       type: 'status',
-      title: 'بازگردانی بیمار',
-      fields: [{ label: 'نام', value: `${p.first_name} ${p.last_name}`, icon: <User size={16} />, highlight: true }],
-      confirmLabel: 'بازگردانی به لیست فعال',
+      title: 'بازگردانی پرونده بیمار',
+      fields: [{ label: 'نام بیمار', value: `${p.first_name} ${p.last_name}`, icon: <User size={16} />, highlight: true }],
+      confirmLabel: 'بازگردانی به لیست بیماران فعال',
       onConfirm: async () => {
         await updatePatient(p.id, { is_active: true })
         chimes.playSuccess()
-        showToast('success', 'بیمار بازگردانی شد')
+        showToast('success', 'بیمار با موفقیت به لیست فعال بازگردانی شد')
         loadData()
       },
     })
@@ -179,12 +244,12 @@ export default function Archive() {
     confirmAction({
       type: 'status',
       title: 'بازگردانی پرسنل',
-      fields: [{ label: 'نام', value: s.full_name, icon: <User size={16} />, highlight: true }],
-      confirmLabel: 'بازگردانی به لیست فعال',
+      fields: [{ label: 'نام پرسنل', value: s.full_name, icon: <User size={16} />, highlight: true }],
+      confirmLabel: 'بازگردانی به لیست پرسنل فعال',
       onConfirm: async () => {
         await updateStaff(s.id, { is_active: true })
         chimes.playSuccess()
-        showToast('success', 'پرسنل بازگردانی شد')
+        showToast('success', 'پرسنل با موفقیت بازگردانی شد')
         loadData()
       },
     })
@@ -195,12 +260,12 @@ export default function Archive() {
     confirmAction({
       type: 'status',
       title: 'بازگردانی شرکت بیمه',
-      fields: [{ label: 'نام', value: c.name, icon: <Building2 size={16} />, highlight: true }],
-      confirmLabel: 'بازگردانی به لیست فعال',
+      fields: [{ label: 'نام شرکت', value: c.name, icon: <Building2 size={16} />, highlight: true }],
+      confirmLabel: 'بازگردانی به لیست شرکت‌های فعال',
       onConfirm: async () => {
         await updateInsuranceCompany(c.id, { is_active: true })
         chimes.playSuccess()
-        showToast('success', 'شرکت بیمه بازگردانی شد')
+        showToast('success', 'شرکت بیمه با موفقیت فعال شد')
         loadData()
       },
     })
@@ -210,13 +275,13 @@ export default function Archive() {
     h.tap()
     confirmAction({
       type: 'status',
-      title: 'بازگردانی مورد ایمپلنت',
+      title: 'بازگردانی پرونده ایمپلنت',
       fields: [{ label: 'بیمار', value: c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : '-', icon: <User size={16} />, highlight: true }],
-      confirmLabel: 'بازگردانی به لیست فعال',
+      confirmLabel: 'بازگردانی به لیست موارد فعال',
       onConfirm: async () => {
         await updateImplantCase(c.id, { is_active: true } as any)
         chimes.playSuccess()
-        showToast('success', 'مورد ایمپلنت بازگردانی شد')
+        showToast('success', 'مورد ایمپلنت با موفقیت بازگردانی شد')
         loadData()
       },
     })
@@ -227,12 +292,12 @@ export default function Archive() {
     confirmAction({
       type: 'status',
       title: 'بازگردانی لابراتوار',
-      fields: [{ label: 'نام', value: l.name, icon: <Building2 size={16} />, highlight: true }],
-      confirmLabel: 'بازگردانی به لیست فعال',
+      fields: [{ label: 'نام لابراتوار', value: l.name, icon: <Building2 size={16} />, highlight: true }],
+      confirmLabel: 'بازگردانی به لیست همکاران فعال',
       onConfirm: async () => {
         await updateLab(l.id, { is_active: true } as any)
         chimes.playSuccess()
-        showToast('success', 'لابراتوار بازگردانی شد')
+        showToast('success', 'لابراتوار با موفقیت بازگردانی شد')
         loadData()
       },
     })
@@ -251,7 +316,11 @@ export default function Archive() {
   }
 
   return (
-    <div className="space-y-4" {...ptr.handlers}>
+    <div
+      className="space-y-6 pb-24"
+      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      {...ptr.handlers}
+    >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
@@ -260,46 +329,98 @@ export default function Archive() {
           </div>
         </div>
       )}
+
       <ModuleHeader
         moduleKey="archive"
-        title="بایگانی"
-        subtitle={`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length)} مورد غیرفعال‌شده`}
+        title="بایگانی کلینیک"
+        subtitle={`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} مورد غیرفعال‌شده در کل سیستم`}
       />
 
-      <div className="relative">
-        <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="جستجو در بایگانی..."
-          aria-label="جستجو در بایگانی"
-          className="w-full pr-10 pl-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-        />
-      </div>
-
+      {/* Tabs with Live Count Badges */}
       <Tabs
         tabs={[
-          { key: 'patients', label: 'بیماران', icon: <Users size={16} /> },
-          { key: 'staff', label: 'پرسنل', icon: <IdCard size={16} /> },
-          { key: 'insurance', label: 'بیمه', icon: <Building2 size={16} /> },
-          { key: 'implants', label: 'ایمپلنت', icon: <Syringe size={16} /> },
-          { key: 'labs', label: 'لابراتوار', icon: <FlaskConical size={16} /> },
-          { key: 'config', label: 'تنظیمات', icon: <Settings2 size={16} /> },
+          { key: 'patients', label: `بیماران (${toPersianDigits(patients.length)})`, icon: <Users size={16} /> },
+          { key: 'staff', label: `پرسنل (${toPersianDigits(staff.length)})`, icon: <IdCard size={16} /> },
+          { key: 'insurance', label: `بیمه (${toPersianDigits(companies.length)})`, icon: <Building2 size={16} /> },
+          { key: 'implants', label: `ایمپلنت (${toPersianDigits(implantCases.length)})`, icon: <Syringe size={16} /> },
+          { key: 'labs', label: `لابراتوار (${toPersianDigits(labs.length)})`, icon: <FlaskConical size={16} /> },
+          { key: 'config', label: `تنظیمات (${toPersianDigits(configRows.length)})`, icon: <Settings2 size={16} /> },
         ]}
         active={tab}
-        onChange={(k) => setTab(k as typeof tab)}
+        onChange={(k) => {
+          h.select()
+          setTab(k as typeof tab)
+        }}
       />
 
+      {/* Main Filter & ViewMode Toolbar */}
+      <Card className="p-4">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="جستجو در سوابق بایگانی‌شده..."
+              aria-label="جستجو در بایگانی"
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          {/* Dual View Modes Toggler: Grid vs Table */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              aria-label="نمای کارتی"
+              title="نمای کارتی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              aria-label="نمای جدولی"
+              title="نمای جدولی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <List size={16} />
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Tab: Config */}
       {tab === 'config' && (
         configRows.length === 0 ? (
-          <EmptyState icon={<Settings2 size={56} />} title="مورد غیرفعالی نیست" description="پزشک، یونیت، رویه، کالا، پکیج و قالب پیامکِ غیرفعال‌شده اینجا برمی‌گردند" />
+          <Card className="p-8">
+            <EmptyState icon={<Settings2 size={56} />} title="مورد غیرفعالی در تنظیمات نیست" description="پزشک، یونیت، رویه، کالا، پکیج و قالب پیامک غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          </Card>
         ) : (
           <div className="space-y-2">
             {configRows.map((r) => (
-              <Card key={`${r.kind}:${r.id}`} className="p-3.5 flex items-center gap-3">
+              <Card key={`${r.kind}:${r.id}`} className="p-3.5 flex items-center justify-between gap-3 border border-slate-200/80 dark:border-slate-800">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.name}</p>
-                  <p className="text-xs text-slate-500">{r.label}</p>
+                  <p className="text-3xs text-slate-400">{r.label}</p>
                 </div>
                 <Button
                   size="sm"
@@ -310,16 +431,16 @@ export default function Archive() {
                       type: 'status',
                       title: 'فعال‌سازی دوباره',
                       fields: [{ label: r.label, value: r.name, highlight: true }],
-                      confirmLabel: 'فعال کن',
+                      confirmLabel: 'فعال‌سازی مجدد',
                       onConfirm: async () => {
                         await r.restore(r.id)
                         chimes.playSuccess()
-                        showToast('success', 'فعال شد')
+                        showToast('success', 'با موفقیت فعال شد')
                         await loadData()
                       },
                     })
                   }}
-                  className="flex items-center gap-1.5 shrink-0"
+                  className="flex items-center gap-1.5 shrink-0 press-scale"
                 >
                   <RotateCcw size={14} /> فعال‌سازی
                 </Button>
@@ -329,21 +450,22 @@ export default function Archive() {
         )
       )}
 
+      {/* Tab: Patients */}
       {tab === 'patients' && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {/* Year Filter & Export Actions Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 pl-1">
-                <Calendar size={14} className="text-primary-600" />
+                <Calendar size={14} className="text-teal-600" />
                 سال پذیرش / ثبت:
               </span>
               <button
                 type="button"
                 onClick={() => { h.tap(); setSelectedYear('all') }}
-                className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   selectedYear === 'all'
-                    ? 'bg-primary-700 text-white shadow-xs'
+                    ? 'bg-teal-600 text-white shadow-xs'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
                 }`}
               >
@@ -354,9 +476,9 @@ export default function Archive() {
                   key={yr}
                   type="button"
                   onClick={() => { h.tap(); setSelectedYear(yr) }}
-                  className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     selectedYear === yr
-                      ? 'bg-primary-700 text-white shadow-xs'
+                      ? 'bg-teal-600 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
@@ -370,63 +492,194 @@ export default function Archive() {
               variant="secondary"
               onClick={handleExportCsv}
               disabled={filteredPatients.length === 0}
-              className="text-xs"
+              className="text-xs press-scale"
             >
-              <Download size={14} className="inline ml-1 text-primary-600" />
+              <Download size={14} className="inline ml-1 text-teal-600" />
               خروجی اکسل / CSV ({toPersianDigits(filteredPatients.length)})
             </Button>
           </div>
 
           {filteredPatients.length === 0 ? (
-            <EmptyState icon={<ArchiveIcon size={56} />} title="بیماری با این مشخصات در بایگانی یافت نشد" description="فیلتر سال یا متن جستجو را تغییر دهید" />
+            <Card className="p-8">
+              <EmptyState icon={<ArchiveIcon size={56} />} title="بیماری در این فیلتر بایگانی یافت نشد" description="فیلتر سال یا عبارت جستجو را تغییر دهید" />
+            </Card>
+          ) : viewMode === 'table' ? (
+            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+              <table className="w-full text-right text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold">
+                    <th className="py-3 px-3 text-right">بیمار و پرونده</th>
+                    <th className="py-3 px-3 text-right">شماره تماس</th>
+                    <th className="py-3 px-3 text-center">کد ملی</th>
+                    <th className="py-3 px-3 text-center">تاریخ بایگانی</th>
+                    <th className="py-3 px-3 text-center min-w-[120px]">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+                  {filteredPatients.map((p) => {
+                    const fullName = `${p.first_name} ${p.last_name}`
+                    const initials = getInitials(fullName)
+                    const colorClass = getAvatarColor(p.id || fullName)
+
+                    return (
+                      <tr key={p.id} className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors">
+                        <td className="py-3 px-3">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/patients/${p.id}`)}
+                              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                              title="مشاهده پرونده"
+                            >
+                              {initials}
+                            </button>
+                            <div className="flex flex-col min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/patients/${p.id}`)}
+                                className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors text-right truncate cursor-pointer"
+                              >
+                                <HighlightText text={fullName} query={search} />
+                              </button>
+                              {p.file_number && (
+                                <button
+                                  type="button"
+                                  onClick={() => navigate(`/patients/${p.id}`)}
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                                >
+                                  #{toPersianDigits(p.file_number)}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-mono">
+                          {p.phone ? toPersianDigits(p.phone) : '-'}
+                        </td>
+                        <td className="py-3 px-3 text-center text-slate-500 font-mono">
+                          {p.national_id ? toPersianDigits(p.national_id) : '-'}
+                        </td>
+                        <td className="py-3 px-3 text-center text-3xs text-slate-400">
+                          {p.updated_at ? toJalaliString(p.updated_at) : '-'}
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleRestorePatient(p)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 transition-colors text-3xs font-bold press-scale cursor-pointer"
+                              title="بازگردانی بیمار"
+                            >
+                              <RotateCcw size={13} />
+                              <span>بازگردانی</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/patients/${p.id}`)}
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer"
+                              title="مشاهده پرونده"
+                            >
+                              <Eye size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           ) : (
-            <div className="space-y-2">
-            {filteredPatients.map((p) => (
-              <Card key={p.id} className="p-3.5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 font-bold text-sm shrink-0">
-                  {p.first_name[0]}
-                </div>
-                <div
-                  className="flex-1 min-w-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`مشاهده پرونده ${p.first_name} ${p.last_name}`}
-                  onClick={() => navigate(`/patients/${p.id}`)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${p.id}`) } }}
-                >
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                    <HighlightText text={`${p.first_name} ${p.last_name}`} query={search} />
-                  </p>
-                  <p className="text-2xs text-slate-400">{p.file_number || 'بدون پرونده'} — غیرفعال از {toJalaliStringPretty(p.updated_at)}</p>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => handleRestorePatient(p)}>
-                  <RotateCcw size={14} className="inline ml-1" /> بازگردانی
-                </Button>
-              </Card>
-            ))}
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredPatients.map((p) => {
+                const fullName = `${p.first_name} ${p.last_name}`
+                const initials = getInitials(fullName)
+                const colorClass = getAvatarColor(p.id || fullName)
+
+                return (
+                  <Card key={p.id} className="p-4 border border-slate-200/80 dark:border-slate-800 hover:card-shadow-lg transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/patients/${p.id}`)}
+                            className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                          >
+                            {initials}
+                          </button>
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/patients/${p.id}`)}
+                              className="font-bold text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors truncate block text-right cursor-pointer"
+                            >
+                              <HighlightText text={fullName} query={search} />
+                            </button>
+                            {p.file_number && (
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/patients/${p.id}`)}
+                                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                              >
+                                #{toPersianDigits(p.file_number)}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <Badge color="slate">بایگانی‌شده</Badge>
+                      </div>
+
+                      <div className="text-3xs text-slate-400 space-y-1 mt-2">
+                        {p.phone && <p className="flex items-center gap-1 font-mono"><Phone size={11} /> {toPersianDigits(p.phone)}</p>}
+                        <p>تاریخ بایگانی: {p.updated_at ? toJalaliStringPretty(p.updated_at) : '-'}</p>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <Button size="sm" variant="secondary" onClick={() => handleRestorePatient(p)} className="flex items-center gap-1 text-xs press-scale">
+                        <RotateCcw size={13} /> بازگردانی
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/patients/${p.id}`)}
+                        className="w-9 h-9 rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                        title="مشاهده پرونده"
+                      >
+                        <Eye size={15} />
+                      </button>
+                    </div>
+                  </Card>
+                )
+              })}
+            </div>
           )}
         </div>
       )}
 
+      {/* Tab: Staff */}
       {tab === 'staff' && (
         filteredStaff.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی پرسنل خالی است" description="پرسنل غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          <Card className="p-8">
+            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی پرسنل خالی است" description="پرسنل غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          </Card>
         ) : (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredStaff.map((s) => (
-              <Card key={s.id} className="p-3.5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 font-bold text-sm shrink-0">
-                  {s.full_name[0]}
+              <Card key={s.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-sm shrink-0">
+                    {s.full_name[0]}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <HighlightText text={s.full_name} query={search} />
+                    </p>
+                    <p className="text-3xs text-slate-400">غیرفعال از {toJalaliStringPretty(s.updated_at)}</p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                    <HighlightText text={s.full_name} query={search} />
-                  </p>
-                  <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(s.updated_at)}</p>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => handleRestoreStaff(s)}>
-                  <RotateCcw size={14} className="inline ml-1" /> بازگردانی
+                <Button size="sm" variant="secondary" onClick={() => handleRestoreStaff(s)} className="press-scale">
+                  <RotateCcw size={13} className="inline ml-1" /> بازگردانی
                 </Button>
               </Card>
             ))}
@@ -434,24 +687,29 @@ export default function Archive() {
         )
       )}
 
+      {/* Tab: Insurance */}
       {tab === 'insurance' && (
         filteredCompanies.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی بیمه خالی است" description="شرکت‌های بیمه‌ی غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          <Card className="p-8">
+            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی بیمه خالی است" description="شرکت‌های بیمه‌ی غیرفعال‌شده در اینجا نگهداری می‌شوند" />
+          </Card>
         ) : (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredCompanies.map((c) => (
-              <Card key={c.id} className="p-3.5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-                  <Building2 size={18} />
+              <Card key={c.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/60 flex items-center justify-center text-teal-700 dark:text-teal-300 shrink-0">
+                    <Building2 size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <HighlightText text={c.name} query={search} />
+                    </p>
+                    <p className="text-3xs text-slate-400">غیرفعال از {toJalaliStringPretty(c.updated_at)}</p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                    <HighlightText text={c.name} query={search} />
-                  </p>
-                  <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(c.updated_at)}</p>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => handleRestoreCompany(c)}>
-                  <RotateCcw size={14} className="inline ml-1" /> بازگردانی
+                <Button size="sm" variant="secondary" onClick={() => handleRestoreCompany(c)} className="press-scale">
+                  <RotateCcw size={13} className="inline ml-1" /> بازگردانی
                 </Button>
               </Card>
             ))}
@@ -459,33 +717,31 @@ export default function Archive() {
         )
       )}
 
+      {/* Tab: Implants */}
       {tab === 'implants' && (
         filteredImplantCases.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی ایمپلنت خالی است" description="موارد ایمپلنت آرشیوشده اینجا نمایش داده می‌شوند" />
+          <Card className="p-8">
+            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی ایمپلنت خالی است" description="موارد ایمپلنت آرشیوشده اینجا نمایش داده می‌شوند" />
+          </Card>
         ) : (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredImplantCases.map((c) => (
-              <Card key={c.id} className="p-3.5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-                  <Syringe size={18} />
+              <Card key={c.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
+                    <Syringe size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <HighlightText text={c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'} query={search} />
+                    </p>
+                    <p className="text-3xs text-slate-400">
+                      {c.brand || 'بدون برند'} — دندان {toothLabel(c.tooth_number) || '-'} — {formatCurrency(c.total_cost || 0)} ت
+                    </p>
+                  </div>
                 </div>
-                <div
-                  className="flex-1 min-w-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`مشاهده پرونده ${c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'}`}
-                  onClick={() => navigate(`/patients/${c.patient_id}`)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${c.patient_id}`) } }}
-                >
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                    <HighlightText text={c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'} query={search} />
-                  </p>
-                  <p className="text-2xs text-slate-400">
-                    {c.brand || 'بدون برند'} — دندان {toothLabel(c.tooth_number) || '-'} — {formatCurrency(c.total_cost || 0)} ت — آرشیو از {toJalaliStringPretty(c.updated_at)}
-                  </p>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => handleRestoreImplantCase(c)}>
-                  <RotateCcw size={14} className="inline ml-1" /> بازگردانی
+                <Button size="sm" variant="secondary" onClick={() => handleRestoreImplantCase(c)} className="press-scale">
+                  <RotateCcw size={13} className="inline ml-1" /> بازگردانی
                 </Button>
               </Card>
             ))}
@@ -493,24 +749,29 @@ export default function Archive() {
         )
       )}
 
+      {/* Tab: Labs */}
       {tab === 'labs' && (
         filteredLabs.length === 0 ? (
-          <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی لابراتوار خالی است" description="لابراتوارهای غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          <Card className="p-8">
+            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی لابراتوار خالی است" description="لابراتوارهای غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+          </Card>
         ) : (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredLabs.map((l) => (
-              <Card key={l.id} className="p-3.5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-                  <FlaskConical size={18} />
+              <Card key={l.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
+                    <FlaskConical size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <HighlightText text={l.name} query={search} />
+                    </p>
+                    <p className="text-3xs text-slate-400">غیرفعال از {toJalaliStringPretty(l.updated_at)}</p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                    <HighlightText text={l.name} query={search} />
-                  </p>
-                  <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(l.updated_at)}</p>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => handleRestoreLab(l)}>
-                  <RotateCcw size={14} className="inline ml-1" /> بازگردانی
+                <Button size="sm" variant="secondary" onClick={() => handleRestoreLab(l)} className="press-scale">
+                  <RotateCcw size={13} className="inline ml-1" /> بازگردانی
                 </Button>
               </Card>
             ))}

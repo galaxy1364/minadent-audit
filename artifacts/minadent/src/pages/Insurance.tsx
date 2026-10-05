@@ -2,9 +2,13 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Shield, FileText, Search, Building2, Percent, Eye, Plus, Edit2, Phone, MapPin, Wallet, CheckCircle2, Ban, Archive, MessageSquare, Printer } from 'lucide-react'
+import {
+  Shield, FileText, Search, Building2, Percent, Eye, Plus, Edit2, Phone, MapPin,
+  Wallet, CheckCircle2, Ban, Archive, MessageSquare, Printer, LayoutGrid, List,
+  Clock, AlertCircle, X, ChevronRight, Check
+} from 'lucide-react'
 import { generateInsuranceClaimPrintData } from '../lib/insurance'
-import { PieChart, Pie, Cell, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Legend } from 'recharts'
+import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
 import {
   fetchInsuranceCompanies, fetchInsuranceClaims,
   createInsuranceCompany, updateInsuranceCompany, deactivateInsuranceCompany,
@@ -13,7 +17,7 @@ import {
 } from '../lib/api'
 import { toJalaliString, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
 import {
-  InsuranceCompany, InsuranceCompanyInput, InsuranceClaim, InsuranceClaimWithRelations,
+  InsuranceCompany, InsuranceCompanyInput, InsuranceClaimWithRelations,
   Patient,
 } from '../types'
 import { Card, Button, Badge, Spinner, EmptyState, Tabs, Wizard, Input, Select, Textarea, showToast } from '../components/ui'
@@ -35,7 +39,33 @@ const claimStatuses: { value: string; label: string; color: string }[] = [
   { value: 'cancelled', label: 'لغو شده', color: 'error' },
 ]
 
-const CHART_COLORS = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#6366f1', '#ec4899']
+const CHART_COLORS = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#6366f1', '#ec4899', '#64748b']
+
+const AVATAR_BG_COLORS = [
+  'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+  'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+  'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+  'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+  'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+  'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+  'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
+]
+
+function getAvatarColor(idOrName: string) {
+  let hash = 0
+  for (let i = 0; i < idOrName.length; i++) {
+    hash = (hash << 5) - hash + idOrName.charCodeAt(i)
+    hash |= 0
+  }
+  return AVATAR_BG_COLORS[Math.abs(hash) % AVATAR_BG_COLORS.length]
+}
+
+function getInitials(name?: string) {
+  if (!name) return '?'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length >= 2) return `${parts[0][0]} ${parts[1][0]}`
+  return name.slice(0, 2)
+}
 
 function getClaimStatusMeta(status: string) {
   return claimStatuses.find((s) => s.value === status) || claimStatuses[0]
@@ -46,14 +76,34 @@ export default function Insurance() {
   const location = useLocation()
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
 
-  const [activeTab, setActiveTab] = useState('companies')
+  const [activeTab, setActiveTab] = useState<'companies' | 'claims'>('companies')
   const [companies, setCompanies] = useState<InsuranceCompany[]>([])
   const [claims, setClaims] = useState<InsuranceClaimWithRelations[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [loading, setLoading] = useState(true)
 
+  // Dual View Mode: Grid (Cards) vs Table (Persisted in localStorage)
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-insurance-view') as 'grid' | 'table') || 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-insurance-view', mode)
+    } catch {}
+  }
+
+  // Quick Filter Rails
+  const [claimStatusFilter, setClaimStatusFilter] = useState<string>('all')
+  const [companyTierFilter, setCompanyTierFilter] = useState<'all' | 'supplementary' | 'primary' | 'active' | 'inactive'>('all')
+
   const [searchQuery, setSearchQuery] = useState('')
-  const [filterStatus, setFilterStatus] = useState('')
 
   // Company modal
   const [companyModalOpen, setCompanyModalOpen] = useState(false)
@@ -68,6 +118,10 @@ export default function Insurance() {
   const [editingClaim, setEditingClaim] = useState<InsuranceClaimWithRelations | null>(null)
   const [claimForm, setClaimForm] = useState({ patient_id: '', company_id: '', amount: '', approved_amount: '', status: 'draft', notes: '' })
   const [savingClaim, setSavingClaim] = useState(false)
+
+  // Fast O(1) Lookups
+  const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
+  const companyMap = useMemo(() => new Map(companies.map((c) => [c.id, c])), [companies])
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -91,43 +145,100 @@ export default function Insurance() {
   useEffect(() => { loadData() }, [loadData])
   const ptr = usePullToRefresh(async () => { await loadData() })
 
-  // Arrived here from the quick-payment wizard's 'روش پرداخت: بیمه'
-  // selection — carries the patient (and suggested amount) straight
-  // into a new claim instead of leaving staff to re-find the patient
-  // and pick everything from scratch.
+  // Arrived here from quick-payment wizard
   useEffect(() => {
     const state = location.state as { quickStartPatientId?: string; quickStartAmount?: string } | null
     if (!state?.quickStartPatientId) return
+    setActiveTab('claims')
     setClaimForm({ patient_id: state.quickStartPatientId, company_id: '', amount: state.quickStartAmount || '', approved_amount: '', status: 'draft', notes: '' })
     setClaimWizardStep(0)
     setClaimModalOpen(true)
     window.history.replaceState({}, '')
   }, [location.state])
 
+  // Dynamic Badges & Counters for Quick Filter Rails
+  const claimCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: claims.length,
+      submitted: 0,
+      under_review: 0,
+      approved: 0,
+      partially_approved: 0,
+      paid: 0,
+      draft: 0,
+      rejected: 0,
+      cancelled: 0,
+    }
+    for (const c of claims) {
+      if (counts[c.status] !== undefined) {
+        counts[c.status]++
+      }
+    }
+    return counts
+  }, [claims])
 
+  const companyCounts = useMemo(() => {
+    return {
+      all: companies.length,
+      supplementary: companies.filter((c) => c.tier === 'supplementary').length,
+      primary: companies.filter((c) => c.tier === 'primary').length,
+      active: companies.filter((c) => c.is_active).length,
+      inactive: companies.filter((c) => !c.is_active).length,
+    }
+  }, [companies])
+
+  // Filtered Companies
   const filteredCompanies = useMemo(() => {
-    if (!searchQuery) return companies
-    const q = searchQuery.toLowerCase()
-    return companies.filter((c) =>
-      c.name.toLowerCase().includes(q) ||
-      (c.code || '').toLowerCase().includes(q)
-    )
-  }, [companies, searchQuery])
+    return companies.filter((c) => {
+      if (companyTierFilter === 'supplementary' && c.tier !== 'supplementary') return false
+      if (companyTierFilter === 'primary' && c.tier !== 'primary') return false
+      if (companyTierFilter === 'active' && !c.is_active) return false
+      if (companyTierFilter === 'inactive' && c.is_active) return false
 
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase().trim()
+        const name = c.name.toLowerCase()
+        const code = (c.code || '').toLowerCase()
+        const phone = (c.phone || '').toLowerCase()
+        const address = (c.address || '').toLowerCase()
+        if (!name.includes(q) && !code.includes(q) && !phone.includes(q) && !address.includes(q)) {
+          return false
+        }
+      }
+      return true
+    })
+  }, [companies, companyTierFilter, searchQuery])
+
+  // Filtered Claims
   const filteredClaims = useMemo(() => {
-    let result = claims
-    if (filterStatus) {
-      result = result.filter((c) => c.status === filterStatus)
-    }
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase()
-      result = result.filter((c) =>
-        (c.patient ? `${c.patient.first_name} ${c.patient.last_name}`.toLowerCase() : '').includes(q) ||
-        (c.company?.name || '').toLowerCase().includes(q)
-      )
-    }
-    return result
-  }, [claims, filterStatus, searchQuery])
+    return claims.filter((c) => {
+      if (claimStatusFilter !== 'all' && c.status !== claimStatusFilter) return false
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase().trim()
+        const pat = c.patient || patientMap.get(c.patient_id)
+        const patName = pat ? `${pat.first_name} ${pat.last_name}`.toLowerCase() : ''
+        const fileNo = pat?.file_number ? String(pat.file_number).toLowerCase() : ''
+        const comp = c.company || companyMap.get(c.company_id || '')
+        const compName = comp ? comp.name.toLowerCase() : ''
+        const compCode = comp?.code ? comp.code.toLowerCase() : ''
+        const notes = (c.notes || '').toLowerCase()
+        const claimNum = (c.claim_number || '').toLowerCase()
+
+        const cleanQ = q.replace(/^#/, '')
+        const matchesFile = fileNo && (fileNo === cleanQ || fileNo.includes(cleanQ))
+        const matchesName = patName.includes(q)
+        const matchesComp = compName.includes(q) || compCode.includes(q)
+        const matchesNotes = notes.includes(q)
+        const matchesClaimNum = claimNum.includes(q)
+
+        if (!matchesFile && !matchesName && !matchesComp && !matchesNotes && !matchesClaimNum) {
+          return false
+        }
+      }
+      return true
+    })
+  }, [claims, claimStatusFilter, searchQuery, patientMap, companyMap])
 
   const claimStats = useMemo(() => {
     const totalClaims = claims.length
@@ -147,11 +258,13 @@ export default function Insurance() {
   }, [claims])
 
   const claimPatientName = (c: InsuranceClaimWithRelations) => {
-    return c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'نامشخص'
+    const pat = c.patient || patientMap.get(c.patient_id)
+    return pat ? `${pat.first_name} ${pat.last_name}` : 'نامشخص'
   }
 
   // ── Company CRUD ──────────────────────────────────────────
   const openCreateCompany = () => {
+    h.tap()
     setEditingCompany(null)
     setCompanyWizardStep(0)
     setCompanyForm({ name: '', code: '', phone: '', address: '', coverage_percentage: '', discount_percentage: '', tier: 'supplementary', is_active: 'true' })
@@ -159,6 +272,7 @@ export default function Insurance() {
   }
 
   const openEditCompany = (c: InsuranceCompany) => {
+    h.tap()
     setEditingCompany(c)
     setCompanyForm({
       name: c.name,
@@ -173,7 +287,6 @@ export default function Insurance() {
     setCompanyWizardStep(0)
     setCompanyModalOpen(true)
   }
-
 
   const handleSaveCompany = () => {
     if (!companyForm.name.trim()) {
@@ -233,10 +346,6 @@ export default function Insurance() {
     const hasHistory = claims.some((cl) => cl.company_id === c.id)
 
     if (hasHistory) {
-      // A company with existing claims must not be hard-deleted — those
-      // claims would lose their company reference (showing as
-      // 'نامشخص' everywhere) and the record of what was submitted/
-      // approved with that insurer would effectively be orphaned.
       confirmAction({
         type: 'status',
         title: 'این شرکت بیمه قابل حذف نیست',
@@ -273,6 +382,7 @@ export default function Insurance() {
 
   // ── Claim CRUD ────────────────────────────────────────────
   const openCreateClaim = () => {
+    h.tap()
     setEditingClaim(null)
     setClaimWizardStep(0)
     setClaimForm({ patient_id: '', company_id: '', amount: '', approved_amount: '', status: 'draft', notes: '' })
@@ -280,6 +390,7 @@ export default function Insurance() {
   }
 
   const openEditClaim = (c: InsuranceClaimWithRelations) => {
+    h.tap()
     setEditingClaim(c)
     setClaimForm({
       patient_id: c.patient_id,
@@ -312,8 +423,8 @@ export default function Insurance() {
       response_at: null,
       notes: claimForm.notes || null,
     }
-    const patientObj = patients.find((p) => p.id === claimForm.patient_id)
-    const companyObj = companies.find((c) => c.id === claimForm.company_id)
+    const patientObj = patientMap.get(claimForm.patient_id) || patients.find((p) => p.id === claimForm.patient_id)
+    const companyObj = companyMap.get(claimForm.company_id) || companies.find((c) => c.id === claimForm.company_id)
     confirmAction({
       type: editingClaim ? 'edit' : 'create',
       title: editingClaim ? 'ویرایش ادعا' : 'ادعای بیمه جدید',
@@ -350,8 +461,6 @@ export default function Insurance() {
 
   const handleDeleteClaim = (c: InsuranceClaimWithRelations) => {
     h.tap()
-    // Per clinic policy: an insurance claim (a real financial record) is
-    // never permanently deleted, only marked cancelled.
     confirmAction({
       type: 'status',
       title: 'لغو ادعای بیمه',
@@ -367,17 +476,7 @@ export default function Insurance() {
     })
   }
 
-  // Whether an approved insurance amount reduces the patient's own
-  // balance (discount-at-source model) or is settled separately with the
-  // insurer (full-charge-to-patient model) genuinely varies by clinic and
-  // even by case — so this is a deliberate one-tap choice per claim
-  // rather than a fixed rule. Recording it as a real Payment reuses the
-  // exact same ledger every other balance calculation already reads
-  // from, instead of a separate flag that would need its own logic.
   const handleRecordClaimAsPayment = (c: InsuranceClaimWithRelations) => {
-    // Guard: this claim's approved_amount has already been recorded as a
-    // Payment once — recording it again would reduce the patient's
-    // balance twice for the same insurance settlement.
     if (c.payment_recorded_at) {
       showToast('error', `این مبلغ قبلاً در ${toJalaliStringPretty(c.payment_recorded_at)} ثبت شده است`)
       chimes.playWarning()
@@ -419,7 +518,7 @@ export default function Insurance() {
   const handleSendWhatsAppClaim = (c: InsuranceClaimWithRelations) => {
     h.tap()
     chimes.playPop()
-    const patient = patients.find((p) => p.id === c.patient_id) || c.patient
+    const patient = patientMap.get(c.patient_id) || c.patient
     const phone = patient?.phone
     if (!phone) {
       showToast('info', 'شماره تماس بیمار ثبت نشده است')
@@ -429,7 +528,8 @@ export default function Insurance() {
     const cleanPhone = phone.replace(/\D/g, '')
     const formattedPhone = cleanPhone.startsWith('0') ? '98' + cleanPhone.slice(1) : cleanPhone
     const meta = getClaimStatusMeta(c.status)
-    const companyName = c.company?.name || 'بیمه تکمیلی'
+    const companyObj = companyMap.get(c.company_id || '') || c.company
+    const companyName = companyObj?.name || 'بیمه تکمیلی'
     const amountStr = c.amount ? `${formatCurrency(c.amount)} تومان` : 'مشخص نشده'
     const approvedStr = c.approved_amount != null ? `${formatCurrency(c.approved_amount)} تومان` : 'در حال بررسی'
 
@@ -441,8 +541,8 @@ export default function Insurance() {
   const handlePrintClaimCertificate = (c: InsuranceClaimWithRelations) => {
     h.tap()
     chimes.playPop()
-    const patientObj = patients.find((p) => p.id === c.patient_id) || c.patient
-    const companyObj = companies.find((comp) => comp.id === c.company_id) || c.company
+    const patientObj = patientMap.get(c.patient_id) || c.patient
+    const companyObj = companyMap.get(c.company_id || '') || c.company
 
     const claimTotal = c.amount || 0
     const approvedTotal = c.approved_amount || 0
@@ -485,6 +585,497 @@ export default function Insurance() {
     win.focus()
   }
 
+  // ── Render Claims Table ─────────────────────────────────────
+  const renderClaimsTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold">
+            <th className="py-3 px-3 text-right">بیمار و پرونده</th>
+            <th className="py-3 px-3 text-right">شرکت بیمه</th>
+            <th className="py-3 px-3 text-right">مبلغ درخواستی</th>
+            <th className="py-3 px-3 text-right">مبلغ تایید شده</th>
+            <th className="py-3 px-3 text-center">وضعیت</th>
+            <th className="py-3 px-3 text-center">تسویه حساب</th>
+            <th className="py-3 px-3 text-center">تاریخ</th>
+            <th className="py-3 px-3 text-center min-w-[140px]">عملیات</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+          {filteredClaims.map((c) => {
+            const meta = getClaimStatusMeta(c.status)
+            const patient = patientMap.get(c.patient_id) || c.patient
+            const company = companyMap.get(c.company_id || '') || c.company
+            const patientNameStr = claimPatientName(c)
+            const initials = getInitials(patientNameStr)
+            const colorClass = getAvatarColor(patient?.id || c.patient_id || patientNameStr)
+
+            return (
+              <tr
+                key={c.id}
+                className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group"
+              >
+                {/* Patient & File No */}
+                <td className="py-3 px-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/patients/${c.patient_id}`)}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                      title="مشاهده پرونده بیمار"
+                      aria-label={patientNameStr}
+                    >
+                      {initials}
+                    </button>
+                    <div className="flex flex-col min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/patients/${c.patient_id}`)}
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-right truncate cursor-pointer"
+                        title="مشاهده پرونده جامع بیمار"
+                      >
+                        {patientNameStr}
+                      </button>
+                      {patient?.file_number && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/patients/${c.patient_id}`)}
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          title="شماره پرونده بیمار"
+                        >
+                          #{toPersianDigits(patient.file_number)}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </td>
+
+                {/* Insurance Company */}
+                <td className="py-3 px-3">
+                  <div className="flex flex-col">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      {company?.name || 'بیمه تکمیلی'}
+                    </span>
+                    <span className="text-3xs text-slate-400">
+                      {company?.tier === 'primary' ? 'بیمه پایه' : 'بیمه تکمیلی'}
+                    </span>
+                  </div>
+                </td>
+
+                {/* Amount Requested */}
+                <td className="py-3 px-3 text-slate-700 dark:text-slate-200 font-medium">
+                  {c.amount ? `${formatCurrency(c.amount)} ت` : '-'}
+                </td>
+
+                {/* Approved Amount */}
+                <td className="py-3 px-3 font-bold text-emerald-600 dark:text-emerald-400">
+                  {c.approved_amount != null ? `${formatCurrency(c.approved_amount)} ت` : '-'}
+                </td>
+
+                {/* Status */}
+                <td className="py-3 px-3 text-center">
+                  <Badge color={meta.color}>{meta.label}</Badge>
+                </td>
+
+                {/* Payment settlement */}
+                <td className="py-3 px-3 text-center">
+                  {c.approved_amount != null && c.approved_amount > 0 ? (
+                    c.payment_recorded_at ? (
+                      <span
+                        title={`ثبت‌شده در حساب بیمار در ${toJalaliStringPretty(c.payment_recorded_at)}`}
+                        className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-3xs font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60"
+                      >
+                        <Check size={11} /> تسویه شده
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleRecordClaimAsPayment(c)}
+                        title="ثبت به‌عنوان پرداخت و کسر از مانده‌حساب بیمار"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-3xs font-bold border border-teal-200/60 press-scale cursor-pointer"
+                      >
+                        <Wallet size={12} /> ثبت پرداخت
+                      </button>
+                    )
+                  ) : (
+                    <span className="text-3xs text-slate-400">-</span>
+                  )}
+                </td>
+
+                {/* Date */}
+                <td className="py-3 px-3 text-center text-3xs text-slate-400 whitespace-nowrap">
+                  {c.created_at ? toJalaliString(c.created_at) : '-'}
+                </td>
+
+                {/* Actions */}
+                <td className="py-3 px-3 text-center">
+                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                    {/* WhatsApp */}
+                    <button
+                      type="button"
+                      onClick={() => handleSendWhatsAppClaim(c)}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      title="ارسال وضعیت به واتساپ بیمار"
+                      aria-label="واتساپ"
+                    >
+                      <MessageSquare size={13} />
+                    </button>
+
+                    {/* Print Certificate */}
+                    <button
+                      type="button"
+                      onClick={() => handlePrintClaimCertificate(c)}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      title="چاپ گواهی ادعای بیمه"
+                      aria-label="چاپ گواهی"
+                    >
+                      <Printer size={13} />
+                    </button>
+
+                    {/* Edit */}
+                    <button
+                      type="button"
+                      onClick={() => openEditClaim(c)}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      title="ویرایش ادعا"
+                      aria-label="ویرایش"
+                    >
+                      <Edit2 size={13} />
+                    </button>
+
+                    {/* Cancel */}
+                    {c.status !== 'cancelled' && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClaim(c)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                        title="لغو ادعا"
+                        aria-label="لغو ادعا"
+                      >
+                        <Ban size={13} />
+                      </button>
+                    )}
+
+                    {/* View Patient */}
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/patients/${c.patient_id}`)}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      title="مشاهده پرونده بیمار"
+                      aria-label="مشاهده پرونده"
+                    >
+                      <Eye size={13} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  // ── Render Claims Grid ──────────────────────────────────────
+  const renderClaimsGrid = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      {filteredClaims.map((c) => {
+        const meta = getClaimStatusMeta(c.status)
+        const patient = patientMap.get(c.patient_id) || c.patient
+        const company = companyMap.get(c.company_id || '') || c.company
+        const patientNameStr = claimPatientName(c)
+        const initials = getInitials(patientNameStr)
+        const colorClass = getAvatarColor(patient?.id || c.patient_id || patientNameStr)
+
+        return (
+          <Card
+            key={c.id}
+            className="p-4 hover:card-shadow-lg transition-all-smooth border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+          >
+            <div>
+              {/* Header: Patient Avatar + Name + FileNo + Status */}
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/patients/${c.patient_id}`)}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                    title="مشاهده پرونده بیمار"
+                  >
+                    {initials}
+                  </button>
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/patients/${c.patient_id}`)}
+                      className="font-bold text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-right truncate block cursor-pointer"
+                      title="مشاهده پرونده"
+                    >
+                      {patientNameStr}
+                    </button>
+                    {patient?.file_number && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/patients/${c.patient_id}`)}
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                        title="شماره پرونده"
+                      >
+                        #{toPersianDigits(patient.file_number)}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <Badge color={meta.color}>{meta.label}</Badge>
+              </div>
+
+              {/* Insurer info */}
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl mb-3 border border-slate-100 dark:border-slate-700/50">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Building2 size={14} className="text-teal-600 shrink-0" />
+                  <span className="font-bold truncate">{company?.name || 'بیمه تکمیلی'}</span>
+                </div>
+                <Badge color={company?.tier === 'primary' ? 'accent' : 'primary'}>
+                  {company?.tier === 'primary' ? 'پایه' : 'تکمیلی'}
+                </Badge>
+              </div>
+
+              {/* Financial Tiles */}
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                <div className="bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700/40">
+                  <span className="text-3xs text-slate-400 block mb-0.5">مبلغ درخواستی</span>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    {c.amount ? `${formatCurrency(c.amount)} ت` : '-'}
+                  </span>
+                </div>
+                <div className="bg-emerald-50/50 dark:bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-100/60 dark:border-emerald-800/40">
+                  <span className="text-3xs text-emerald-600 dark:text-emerald-400 block mb-0.5">تایید شده</span>
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    {c.approved_amount != null ? `${formatCurrency(c.approved_amount)} ت` : '-'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Settlement indicator */}
+              {c.approved_amount != null && c.approved_amount > 0 && (
+                <div className="mb-3">
+                  {c.payment_recorded_at ? (
+                    <div className="flex items-center gap-1.5 text-3xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 px-2.5 py-1.5 rounded-xl font-medium">
+                      <CheckCircle2 size={13} className="shrink-0" />
+                      <span>ثبت‌شده در حساب بیمار در {toJalaliStringPretty(c.payment_recorded_at)}</span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleRecordClaimAsPayment(c)}
+                      className="w-full flex items-center justify-center gap-1.5 text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/50 border border-teal-200/80 px-3 py-2 rounded-xl hover:bg-teal-100 transition-colors press-scale cursor-pointer"
+                    >
+                      <Wallet size={13} />
+                      <span>ثبت به‌عنوان پرداخت (کاهش مانده‌حساب بیمار)</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Notes */}
+              {c.notes && (
+                <p className="text-3xs text-slate-500 dark:text-slate-400 line-clamp-2 bg-slate-50/60 dark:bg-slate-800/30 p-2 rounded-lg mb-3">
+                  {c.notes}
+                </p>
+              )}
+            </div>
+
+            {/* Footer Bar: Date & Glove-friendly Sterile Actions */}
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 mt-1">
+              <span className="text-3xs text-slate-400 font-mono">
+                {c.created_at ? toJalaliStringPretty(c.created_at) : ''}
+              </span>
+
+              <div className="flex items-center gap-1">
+                {/* WhatsApp */}
+                <button
+                  type="button"
+                  onClick={() => handleSendWhatsAppClaim(c)}
+                  className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                  title="ارسال وضعیت به واتساپ بیمار"
+                  aria-label="واتساپ"
+                >
+                  <MessageSquare size={14} />
+                </button>
+
+                {/* Print Certificate */}
+                <button
+                  type="button"
+                  onClick={() => handlePrintClaimCertificate(c)}
+                  className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                  title="چاپ گواهی ادعای بیمه"
+                  aria-label="چاپ گواهی"
+                >
+                  <Printer size={14} />
+                </button>
+
+                {/* Edit */}
+                <button
+                  type="button"
+                  onClick={() => openEditClaim(c)}
+                  className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                  title="ویرایش ادعا"
+                  aria-label="ویرایش"
+                >
+                  <Edit2 size={14} />
+                </button>
+
+                {/* Cancel */}
+                {c.status !== 'cancelled' && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteClaim(c)}
+                    className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                    title="لغو ادعا"
+                    aria-label="لغو ادعا"
+                  >
+                    <Ban size={14} />
+                  </button>
+                )}
+
+                {/* View Patient */}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/patients/${c.patient_id}`)}
+                  className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                  title="مشاهده پرونده بیمار"
+                  aria-label="مشاهده پرونده"
+                >
+                  <Eye size={14} />
+                </button>
+              </div>
+            </div>
+          </Card>
+        )
+      })}
+    </div>
+  )
+
+  // ── Render Companies Table ──────────────────────────────────
+  const renderCompaniesTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold">
+            <th className="py-3 px-3 text-right">شرکت بیمه</th>
+            <th className="py-3 px-3 text-center">سطح بیمه</th>
+            <th className="py-3 px-3 text-center">پوشش</th>
+            <th className="py-3 px-3 text-center">تخفیف</th>
+            <th className="py-3 px-3 text-right">تماس و نشانی</th>
+            <th className="py-3 px-3 text-center">وضعیت</th>
+            <th className="py-3 px-3 text-center min-w-[100px]">عملیات</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+          {filteredCompanies.map((c) => (
+            <tr key={c.id} className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group">
+              <td className="py-3 px-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <Shield size={16} />
+                  </div>
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-100 block">{c.name}</span>
+                    {c.code && <span className="text-3xs text-slate-400 font-mono">کد: {toPersianDigits(c.code)}</span>}
+                  </div>
+                </div>
+              </td>
+              <td className="py-3 px-3 text-center">
+                <Badge color={c.tier === 'primary' ? 'accent' : 'primary'}>
+                  {c.tier === 'primary' ? 'پایه' : 'تکمیلی'}
+                </Badge>
+              </td>
+              <td className="py-3 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">
+                {c.coverage_percentage != null ? `${toPersianDigits(c.coverage_percentage)}٪` : '-'}
+              </td>
+              <td className="py-3 px-3 text-center font-bold text-purple-600 dark:text-purple-400">
+                {c.discount_percentage != null ? `${toPersianDigits(c.discount_percentage)}٪` : '-'}
+              </td>
+              <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                <div className="flex flex-col gap-0.5">
+                  {c.phone && <span className="text-3xs flex items-center gap-1"><Phone size={10} /> {toPersianDigits(c.phone)}</span>}
+                  {c.address && <span className="text-3xs text-slate-400 truncate max-w-[200px] flex items-center gap-1"><MapPin size={10} /> {c.address}</span>}
+                </div>
+              </td>
+              <td className="py-3 px-3 text-center">
+                <Badge color={c.is_active ? 'success' : 'slate'}>{c.is_active ? 'فعال' : 'غیرفعال'}</Badge>
+              </td>
+              <td className="py-3 px-3 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEditCompany(c)}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                    title="ویرایش"
+                  >
+                    <Edit2 size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCompany(c)}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                    title="غیرفعال کردن"
+                  >
+                    <Archive size={13} />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  // ── Render Companies Grid ───────────────────────────────────
+  const renderCompaniesGrid = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {filteredCompanies.map((c) => (
+        <Card key={c.id} className="p-5 hover:card-shadow-lg transition-all-smooth border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-start justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-950/60 flex items-center justify-center text-teal-700 dark:text-teal-300">
+                <Shield size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{c.name}</h3>
+                {c.code && <p className="text-3xs text-slate-400 font-mono">کد: {toPersianDigits(c.code)}</p>}
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <Badge color={c.tier === 'primary' ? 'accent' : 'primary'}>
+                {c.tier === 'primary' ? 'پایه' : 'تکمیلی'}
+              </Badge>
+              <Badge color={c.is_active ? 'success' : 'slate'}>{c.is_active ? 'فعال' : 'غیرفعال'}</Badge>
+              <button onClick={() => openEditCompany(c)} className="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition-colors cursor-pointer"><Edit2 size={14} /></button>
+              <button onClick={() => handleDeleteCompany(c)} aria-label="غیرفعال کردن شرکت بیمه" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"><Archive size={14} /></button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-700/40">
+              <p className="text-3xs text-slate-400 mb-1">درصد پوشش</p>
+              <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">{c.coverage_percentage != null ? `${toPersianDigits(c.coverage_percentage)}٪` : '-'}</p>
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-700/40">
+              <p className="text-3xs text-slate-400 mb-1">درصد تخفیف</p>
+              <p className="text-base font-bold text-purple-600 dark:text-purple-400">{c.discount_percentage != null ? `${toPersianDigits(c.discount_percentage)}٪` : '-'}</p>
+            </div>
+          </div>
+          {(c.phone || c.address) && (
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
+              {c.phone && <p className="text-3xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5"><Phone size={11} /> {toPersianDigits(c.phone)}</p>}
+              {c.address && <p className="text-3xs text-slate-400 truncate flex items-center gap-1.5"><MapPin size={11} /> {c.address}</p>}
+            </div>
+          )}
+        </Card>
+      ))}
+    </div>
+  )
+
   if (loading) {
     return (
       <div className="space-y-4" aria-busy="true" aria-live="polite">
@@ -497,7 +1088,11 @@ export default function Insurance() {
   }
 
   return (
-    <div className="space-y-6" {...ptr.handlers}>
+    <div
+      className="space-y-6 pb-24"
+      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      {...ptr.handlers}
+    >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
@@ -506,11 +1101,21 @@ export default function Insurance() {
           </div>
         </div>
       )}
+
+      {/* Header */}
       <ModuleHeader
         moduleKey="insurance"
-        title="بیمه"
-        subtitle="مدیریت شرکت‌های بیمه و ادعای بیمه"
-        action={activeTab === 'companies' ? <Button variant="primary" onClick={openCreateCompany}><Plus size={16} className="inline ml-1" /> شرکت جدید</Button> : <Button variant="primary" onClick={openCreateClaim}><Plus size={16} className="inline ml-1" /> ادعای جدید</Button>}
+        title="بیمه و مطالبات"
+        subtitle="مدیریت شرکت‌های بیمه پایه و تکمیلی، ثبت و پیگیری ادعاها و تسویه مطالبات"
+        action={activeTab === 'companies' ? (
+          <Button variant="primary" onClick={openCreateCompany}>
+            <Plus size={16} className="inline ml-1" /> شرکت جدید
+          </Button>
+        ) : (
+          <Button variant="primary" onClick={openCreateClaim}>
+            <Plus size={16} className="inline ml-1" /> ادعای جدید
+          </Button>
+        )}
       />
 
       {/* Stats Cards */}
@@ -524,183 +1129,384 @@ export default function Insurance() {
         ]}
       />
 
-      {/* Tabs */}
+      {/* Primary Tabs */}
       <Tabs
         tabs={[
-          { key: 'companies', label: 'شرکت‌های بیمه', icon: <Building2 size={16} /> },
-          { key: 'claims', label: 'ادعاها', icon: <FileText size={16} /> },
+          { key: 'companies', label: 'شرکت‌های طرف قرارداد', icon: <Building2 size={16} /> },
+          { key: 'claims', label: 'ادعاها و مطالبات مالی', icon: <FileText size={16} /> },
         ]}
         active={activeTab}
-        onChange={setActiveTab}
+        onChange={(tab) => {
+          h.select()
+          setActiveTab(tab as 'companies' | 'claims')
+        }}
       />
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={activeTab === 'companies' ? 'جستجوی نام یا کد شرکت...' : 'جستجوی بیمار یا شرکت...'}
-              className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
-          </div>
-          {activeTab === 'claims' && (
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400">
-              <option value="">همه وضعیت‌ها</option>
-              {claimStatuses.map((s) => (<option key={s.value} value={s.value}>{s.label}</option>))}
-            </select>
+      {/* Horizontal Quick Filter Scroll Rail */}
+      {activeTab === 'claims' ? (
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('all') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'all'
+                ? 'bg-teal-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+            }`}
+          >
+            <span>همه ادعاها ({toPersianDigits(claimCounts.all)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('submitted') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'submitted'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
+            }`}
+          >
+            <Clock size={14} />
+            <span>ارسال شده ({toPersianDigits(claimCounts.submitted)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('under_review') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'under_review'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+            }`}
+          >
+            <AlertCircle size={14} />
+            <span>در حال بررسی ({toPersianDigits(claimCounts.under_review)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('approved') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'approved'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+            }`}
+          >
+            <CheckCircle2 size={14} />
+            <span>تایید شده ({toPersianDigits(claimCounts.approved)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('partially_approved') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'partially_approved'
+                ? 'bg-cyan-600 text-white shadow-xs'
+                : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
+            }`}
+          >
+            <Percent size={14} />
+            <span>تایید بخشی ({toPersianDigits(claimCounts.partially_approved)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('paid') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'paid'
+                ? 'bg-purple-600 text-white shadow-xs'
+                : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+            }`}
+          >
+            <Wallet size={14} />
+            <span>تسویه شده ({toPersianDigits(claimCounts.paid)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setClaimStatusFilter('draft') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              claimStatusFilter === 'draft'
+                ? 'bg-slate-700 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 hover:bg-slate-200'
+            }`}
+          >
+            <span>پیش‌نویس ({toPersianDigits(claimCounts.draft)})</span>
+          </button>
+
+          {claimCounts.rejected > 0 && (
+            <button
+              type="button"
+              onClick={() => { h.select(); setClaimStatusFilter('rejected') }}
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+                claimStatusFilter === 'rejected'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+              }`}
+            >
+              <Ban size={14} />
+              <span>رد شده ({toPersianDigits(claimCounts.rejected)})</span>
+            </button>
           )}
-          {(searchQuery || filterStatus) && (
-            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterStatus('') }}>پاک کردن</Button>
+
+          {claimCounts.cancelled > 0 && (
+            <button
+              type="button"
+              onClick={() => { h.select(); setClaimStatusFilter('cancelled') }}
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+                claimStatusFilter === 'cancelled'
+                  ? 'bg-slate-600 text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/80 hover:bg-slate-200'
+              }`}
+            >
+              <Ban size={14} />
+              <span>لغو شده ({toPersianDigits(claimCounts.cancelled)})</span>
+            </button>
           )}
         </div>
-      </Card>
+      ) : (
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
+          <button
+            type="button"
+            onClick={() => { h.select(); setCompanyTierFilter('all') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              companyTierFilter === 'all'
+                ? 'bg-teal-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+            }`}
+          >
+            <span>همه شرکت‌ها ({toPersianDigits(companyCounts.all)})</span>
+          </button>
 
-      {/* Companies Tab */}
-      {activeTab === 'companies' && (
-        <div>
-          {filteredCompanies.length === 0 ? (
-            <Card className="p-5">
-              <EmptyState icon={<Building2 size={56} />} title="شرکت بیمه‌ای ثبت نشده است" description="برای افزودن شرکت بیمه کلیک کنید" action={<Button size="sm" onClick={openCreateCompany}><Plus size={16} /> افزودن</Button>} />
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredCompanies.map((c) => (
-                <Card key={c.id} className="p-5 hover:card-shadow-lg transition-all-smooth">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center text-primary-700">
-                        <Shield size={20} />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-slate-800">{c.name}</h3>
-                        {c.code && <p className="text-xs text-slate-500">کد: {toPersianDigits(c.code)}</p>}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Badge color={c.tier === 'primary' ? 'accent' : 'primary'}>
-                        {c.tier === 'primary' ? 'پایه' : 'تکمیلی'}
-                      </Badge>
-                      <Badge color={c.is_active ? 'success' : 'slate'}>{c.is_active ? 'فعال' : 'غیرفعال'}</Badge>
-                      <button onClick={() => openEditCompany(c)} className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"><Edit2 size={14} /></button>
-                      <button onClick={() => handleDeleteCompany(c)} aria-label="غیرفعال کردن شرکت بیمه" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Archive size={14} /></button>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 mt-4">
-                    <div className="bg-slate-50 rounded-xl p-3">
-                      <p className="text-xs text-slate-500 mb-1">درصد پوشش</p>
-                      <p className="text-lg font-bold text-success-600">{c.coverage_percentage != null ? `${toPersianDigits(c.coverage_percentage)}٪` : '-'}</p>
-                    </div>
-                    <div className="bg-slate-50 rounded-xl p-3">
-                      <p className="text-xs text-slate-500 mb-1">درصد تخفیف</p>
-                      <p className="text-lg font-bold text-accent-600">{c.discount_percentage != null ? `${toPersianDigits(c.discount_percentage)}٪` : '-'}</p>
-                    </div>
-                  </div>
-                  {(c.phone || c.address) && (
-                    <div className="mt-3 pt-3 border-t border-slate-100 space-y-1">
-                      {c.phone && <p className="text-xs text-slate-500 flex items-center gap-1"><Phone size={10} /> {toPersianDigits(c.phone)}</p>}
-                      {c.address && <p className="text-xs text-slate-500 truncate flex items-center gap-1"><MapPin size={10} /> {c.address}</p>}
-                    </div>
-                  )}
-                </Card>
-              ))}
-            </div>
+          <button
+            type="button"
+            onClick={() => { h.select(); setCompanyTierFilter('supplementary') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              companyTierFilter === 'supplementary'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
+            }`}
+          >
+            <Shield size={14} />
+            <span>بیمه تکمیلی ({toPersianDigits(companyCounts.supplementary)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setCompanyTierFilter('primary') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              companyTierFilter === 'primary'
+                ? 'bg-purple-600 text-white shadow-xs'
+                : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
+            }`}
+          >
+            <Building2 size={14} />
+            <span>بیمه پایه درمان ({toPersianDigits(companyCounts.primary)})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { h.select(); setCompanyTierFilter('active') }}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              companyTierFilter === 'active'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+            }`}
+          >
+            <CheckCircle2 size={14} />
+            <span>فعال ({toPersianDigits(companyCounts.active)})</span>
+          </button>
+
+          {companyCounts.inactive > 0 && (
+            <button
+              type="button"
+              onClick={() => { h.select(); setCompanyTierFilter('inactive') }}
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+                companyTierFilter === 'inactive'
+                  ? 'bg-slate-600 text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/80 hover:bg-slate-200'
+              }`}
+            >
+              <span>غیرفعال ({toPersianDigits(companyCounts.inactive)})</span>
+            </button>
           )}
         </div>
       )}
 
-      {/* Claims Tab */}
-      {activeTab === 'claims' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Card className="p-0 overflow-hidden lg:col-span-2">
-            {filteredClaims.length === 0 ? (
-              <EmptyState icon={<FileText size={56} />} title="ادعایی ثبت نشده است" description="برای ثبت ادعای جدید کلیک کنید" action={<Button size="sm" onClick={openCreateClaim}><Plus size={16} /> افزودن</Button>} />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50">
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">بیمار</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">شرکت بیمه</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">مبلغ</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">تایید شده</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">وضعیت</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredClaims.map((c) => {
-                      const meta = getClaimStatusMeta(c.status)
-                      return (
-                        <tr key={c.id} className="border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all-smooth">
-                          <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => navigate(`/patients/${c.patient_id}`)}
-                                className="font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-right"
-                                title="مشاهده پرونده جامع بیمار"
-                              >
-                                {claimPatientName(c)}
-                              </button>
-                              {c.patient?.file_number && (
-                                <button
-                                  type="button"
-                                  onClick={() => navigate(`/patients/${c.patient_id}`)}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold cursor-pointer hover:bg-primary-50 hover:text-primary-600 transition-colors"
-                                  title="شماره پرونده بیمار"
-                                >
-                                  #{toPersianDigits(c.patient.file_number)}
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{c.company?.name || '-'}</td>
-                          <td className="px-4 py-3 text-slate-700 dark:text-slate-200 font-medium">{c.amount ? `${formatCurrency(c.amount)} ت` : '-'}</td>
-                          <td className="px-4 py-3 text-slate-700 dark:text-slate-200 font-bold">{c.approved_amount != null ? `${formatCurrency(c.approved_amount)} ت` : '-'}</td>
-                          <td className="px-4 py-3"><Badge color={meta.color}>{meta.label}</Badge></td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-1 justify-end">
-                              {c.approved_amount != null && c.approved_amount > 0 && (
-                                c.payment_recorded_at ? (
-                                  <span title={`ثبت‌شده در ${toJalaliStringPretty(c.payment_recorded_at)}`} className="text-success-600 p-1.5 flex items-center justify-center"><CheckCircle2 size={16} /></span>
-                                ) : (
-                                  <button onClick={() => handleRecordClaimAsPayment(c)} title="ثبت به‌عنوان پرداخت (کاهش مانده‌حساب بیمار)" className="w-8 h-8 rounded-xl bg-success-50 dark:bg-success-950/40 text-success-600 dark:text-success-400 hover:bg-success-100 dark:hover:bg-success-900/50 flex items-center justify-center transition-all-smooth press-scale border border-success-200/60 dark:border-success-800/40"><Wallet size={14} /></button>
-                                )
-                              )}
-                              <button onClick={() => handlePrintClaimCertificate(c)} aria-label="چاپ گواهی ادعای بیمه" title="چاپ گواهی تأیید خدمات و ادعای بیمه" className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 flex items-center justify-center transition-all-smooth press-scale border border-blue-200/60 dark:border-blue-800/40"><Printer size={14} /></button>
-                              <button onClick={() => handleSendWhatsAppClaim(c)} aria-label="ارسال وضعیت به واتساپ بیمار" title="ارسال وضعیت ادعای بیمه به واتساپ بیمار" className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition-all-smooth press-scale border border-emerald-200/60 dark:border-emerald-800/40"><MessageSquare size={14} /></button>
-                              <button onClick={() => openEditClaim(c)} aria-label="ویرایش ادعای بیمه" title="ویرایش" className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/60"><Edit2 size={14} /></button>
-                              <button onClick={() => handleDeleteClaim(c)} aria-label="لغو ادعای بیمه" title="لغو ادعا" className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition-all-smooth press-scale border border-rose-200/60 dark:border-rose-800/40"><Ban size={14} /></button>
-                              <button onClick={() => navigate(`/patients/${c.patient_id}`)} aria-label="مشاهده پرونده بیمار" title="مشاهده پرونده" className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/50 flex items-center justify-center transition-all-smooth press-scale border border-primary-200/60 dark:border-primary-800/40"><Eye size={14} /></button>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+      {/* Main Filter & ViewMode Toolbar */}
+      <Card className="p-4">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                activeTab === 'companies'
+                  ? 'جستجوی نام، کد، تلفن یا نشانی شرکت بیمه...'
+                  : 'جستجوی نام بیمار، شماره پرونده #، شرکت بیمه یا یادداشت...'
+              }
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X size={15} />
+              </button>
             )}
-          </Card>
+          </div>
 
-          <Card className="p-5">
-            <h3 className="text-sm font-bold text-slate-800 mb-4">توزیع ادعاها بر اساس وضعیت</h3>
-            {claimsByStatusChart.length === 0 ? (
-              <EmptyState icon={<Percent size={56} />} title="داده‌ای موجود نیست" />
-            ) : (
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie data={claimsByStatusChart} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(entry: any) => `${entry.name}: ${toPersianDigits(entry.value)}`}>
-                    {claimsByStatusChart.map((_, i) => (<Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />))}
-                  </Pie>
-                  <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={{ direction: 'rtl', fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
+          {/* Dual View Modes Toggler: Grid vs Table */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              aria-label="نمای کارتی"
+              title="نمای کارتی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              aria-label="نمای جدولی"
+              title="نمای جدولی"
+              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              }`}
+            >
+              <List size={16} />
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Tab: Companies */}
+      {activeTab === 'companies' && (
+        <div>
+          {filteredCompanies.length === 0 ? (
+            <Card className="p-8">
+              <EmptyState
+                icon={<Building2 size={56} />}
+                title="شرکت بیمه‌ای یافت نشد"
+                description={searchQuery ? 'هیچ شرکت بیمه‌ای با این مشخصات یافت نشد' : 'برای افزودن شرکت بیمه جدید کلیک کنید'}
+                action={
+                  <Button size="sm" onClick={openCreateCompany}>
+                    <Plus size={16} /> افزودن شرکت
+                  </Button>
+                }
+              />
+            </Card>
+          ) : viewMode === 'table' ? (
+            renderCompaniesTable()
+          ) : (
+            renderCompaniesGrid()
+          )}
+        </div>
+      )}
+
+      {/* Tab: Claims */}
+      {activeTab === 'claims' && (
+        <div className="space-y-6">
+          {filteredClaims.length === 0 ? (
+            <Card className="p-8">
+              <EmptyState
+                icon={<FileText size={56} />}
+                title="ادعایی یافت نشد"
+                description={searchQuery ? 'هیچ ادعای بیمه‌ای با این مشخصات یافت نشد' : 'برای ثبت ادعای جدید کلیک کنید'}
+                action={
+                  <Button size="sm" onClick={openCreateClaim}>
+                    <Plus size={16} /> افزودن ادعا
+                  </Button>
+                }
+              />
+            </Card>
+          ) : viewMode === 'table' ? (
+            renderClaimsTable()
+          ) : (
+            renderClaimsGrid()
+          )}
+
+          {/* Claims Distribution Analytics Card */}
+          {claimsByStatusChart.length > 0 && (
+            <Card className="p-5 border border-slate-200/80 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Percent size={18} className="text-teal-600" />
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                    توزیع آماری ادعاهای بیمه بر اساس وضعیت
+                  </h3>
+                </div>
+                <span className="text-3xs text-slate-400">
+                  مجموع: {toPersianDigits(claims.length)} فقره
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                <div className="md:col-span-1 h-56 flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={claimsByStatusChart}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={75}
+                        innerRadius={45}
+                        paddingAngle={3}
+                        label={(entry: any) => `${toPersianDigits(entry.value)}`}
+                      >
+                        {claimsByStatusChart.map((_, i) => (
+                          <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <RTooltip
+                        formatter={(v: number) => formatNumber(v)}
+                        contentStyle={{
+                          direction: 'rtl',
+                          fontSize: 12,
+                          borderRadius: 12,
+                          border: 'none',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {claimsByStatusChart.map((item, idx) => (
+                    <div
+                      key={item.name}
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700/40"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0"
+                          style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
+                        />
+                        <span className="text-3xs font-medium text-slate-700 dark:text-slate-300 truncate">
+                          {item.name}
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono">
+                        {toPersianDigits(item.value)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          )}
         </div>
       )}
 

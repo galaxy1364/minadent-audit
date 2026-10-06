@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   formatShelfLocation, hasShelfLocation, validateShelf, daysBetween,
-  alarmInfo, suggestAlarmDate, readyForDelivery, sortByUrgency, summariseLab,
+  alarmInfo, suggestAlarmDate, isReadyForDelivery, readyForDelivery, sortByUrgency, summariseLab,
   deliveryPatch,
 } from './labShelf'
 
@@ -151,6 +151,15 @@ describe('readyForDelivery', () => {
 
   it('excludes cancelled cases', () => {
     expect(readyForDelivery([order({ work_done: true, status: 'cancelled' })])).toEqual([])
+  })
+
+  it('correctly evaluates isReadyForDelivery for single orders', () => {
+    expect(isReadyForDelivery(order({ work_done: true }))).toBe(true)
+    expect(isReadyForDelivery(order({ status: 'ready' }))).toBe(true)
+    expect(isReadyForDelivery(order({ status: 'received' }))).toBe(true)
+    expect(isReadyForDelivery(order({ work_done: true, delivered: true }))).toBe(false)
+    expect(isReadyForDelivery(order({ work_done: true, status: 'cancelled' }))).toBe(false)
+    expect(isReadyForDelivery(order({ status: 'ordered', work_done: false }))).toBe(false)
   })
 })
 

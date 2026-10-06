@@ -43,7 +43,8 @@ if (!currentVersionMatch) {
   process.exit(1)
 }
 const currentVersion = currentVersionMatch[1]
-const newVersion = bump(currentVersion)
+const shouldBump = process.env.MINADENT_BUMP === 'true'
+const newVersion = shouldBump ? bump(currentVersion) : currentVersion
 const buildDate = todayISO()
 const buildTimestamp = Date.now()
 

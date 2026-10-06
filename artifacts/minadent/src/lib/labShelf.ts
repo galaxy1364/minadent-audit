@@ -95,6 +95,15 @@ export function suggestAlarmDate(deadlineISO: string | null, todayISO: string, l
   return daysBetween(todayISO, suggested) < 0 ? null : suggested
 }
 
+/** Predicate for a single lab order being ready for delivery to the patient. */
+export function isReadyForDelivery<T extends { status: string; work_done?: boolean | null; delivered?: boolean | null }>(
+  order: T,
+): boolean {
+  if (order.status === 'cancelled') return false
+  if (order.delivered) return false
+  return Boolean(order.work_done) || order.status === 'ready' || order.status === 'received'
+}
+
 /** Cases the lab has finished but that have not reached the patient yet —
  * the "ready for delivery" worklist the competitor surfaces on its
  * dashboard. This is where cases quietly rot: the lab is done, so it
@@ -102,11 +111,7 @@ export function suggestAlarmDate(deadlineISO: string | null, todayISO: string, l
 export function readyForDelivery<T extends { status: string; work_done?: boolean | null; delivered?: boolean | null }>(
   orders: T[],
 ): T[] {
-  return orders.filter((o) => {
-    if (o.status === 'cancelled') return false
-    if (o.delivered) return false
-    return Boolean(o.work_done) || o.status === 'ready' || o.status === 'received'
-  })
+  return orders.filter(isReadyForDelivery)
 }
 
 /** The complete patch for marking a case delivered.

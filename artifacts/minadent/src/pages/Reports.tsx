@@ -1301,7 +1301,7 @@ export default function Reports() {
                       {toJalaliString(p.created_at)}
                     </td>
                     <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
-                      {p.insurance_provider || 'آزاد'}
+                      {p.insurance_info || (p as any).insurance_provider || 'آزاد'}
                     </td>
                     <td className="py-3 px-3">
                       <Badge color={p.is_active ? 'success' : 'slate'}>

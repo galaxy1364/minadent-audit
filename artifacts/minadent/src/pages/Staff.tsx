@@ -107,6 +107,7 @@ export default function Staff() {
   const navigate = useNavigate()
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
   const [staff, setStaff] = useState<StaffType[]>([])
+  const [loading, setLoading] = useState(true)
   const [staffLoginMap, setStaffLoginMap] = useState<Map<string, { userId: string; isActive: boolean }>>(new Map())
   const [encounters, setEncounters] = useState<EncounterWithRelations[]>([])
   const [labOrders, setLabOrders] = useState<LabOrderWithRelations[]>([])
@@ -1482,6 +1483,7 @@ export default function Staff() {
           )}
         </Card>
       </div>
+      )}
 
       {/* Create/Edit Modal */}
       <Wizard

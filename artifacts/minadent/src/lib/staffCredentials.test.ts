@@ -47,13 +47,13 @@ describe('تفکیک گزارش خطای ساخت اکانت', () => {
   it('وقتی هر دو بخش با موفقیت انجام شد توست سبز بازگردانده می‌شود', () => {
     const res = staffSaveMessage('created', 'created')
     expect(res.type).toBe('success')
-    expect(res.text).toContain('پرسنل و حساب ورود با موفقیت ساخته شد')
+    expect(res.text).toContain('پرسنل ثبت شد و حساب ورود ساخته شد')
   })
 
   it('وقتی ساخت حساب به علت خطای سرور با شکست مواجه شود پیام تفکیک‌شده شفاف است', () => {
     const res = staffSaveMessage('created', 'failed', 'این ایمیل از قبل یک حساب ورود دارد')
     expect(res.type).toBe('error')
-    expect(res.text).toContain('پرسنل ثبت شد، ولی ساخت حساب ورود انجام نشد')
+    expect(res.text).toContain('پرسنل ثبت شد — اما حساب ورود ساخته نشد')
     expect(res.text).toContain('این ایمیل از قبل یک حساب ورود دارد')
   })
 })

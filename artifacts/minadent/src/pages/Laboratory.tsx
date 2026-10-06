@@ -23,7 +23,7 @@ import { downloadICSReminder } from '../lib/icsReminder'
 import { fetchLabOrders, createLabOrder, updateLabOrder, fetchLabs, createLab, updateLab, fetchPatients, fetchDoctors, fetchTreatments, updateTreatment, updateImplantCase } from '../lib/api'
 import {
   formatShelfLocation, validateShelf, alarmInfo, suggestAlarmDate,
-  readyForDelivery, sortByUrgency, summariseLab, deliveryPatch,
+  isReadyForDelivery, readyForDelivery, sortByUrgency, summariseLab, deliveryPatch,
 } from '../lib/labShelf'
 import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -355,7 +355,7 @@ export default function Laboratory() {
       if (quickFilter === 'in_progress') {
         if (o.status !== 'ordered' && o.status !== 'in_progress') return false
       } else if (quickFilter === 'ready') {
-        if (!readyForDelivery(o)) return false
+        if (!isReadyForDelivery(o)) return false
       } else if (quickFilter === 'overdue') {
         if (!isOverdue(o)) return false
       } else if (quickFilter === 'transit') {
@@ -407,7 +407,7 @@ export default function Laboratory() {
   const stats = useMemo(() => {
     const total = labOrders.length
     const inProgress = labOrders.filter((o) => o.status === 'ordered' || o.status === 'in_progress').length
-    const readyCount = labOrders.filter((o) => readyForDelivery(o)).length
+    const readyCount = readyForDelivery(labOrders).length
     const overdue = labOrders.filter((o) => isOverdue(o)).length
     const transitCount = labOrders.filter((o) => Boolean((o.dispatched_at && !o.work_done && !o.delivered) || (o.sent_at && !o.received_at && o.status !== 'delivered' && o.status !== 'cancelled'))).length
     const deliveredCount = labOrders.filter((o) => o.status === 'delivered').length

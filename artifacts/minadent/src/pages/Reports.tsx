@@ -1,17 +1,78 @@
 // Reports.tsx - Persian RTL Dental Clinic Reports & Analytics
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { TrendingUp, Users, Activity, Calendar, DollarSign, BarChart3, PieChart as PieIcon, Smile, ArrowUp, ArrowDown, Download, FileSpreadsheet, AlertTriangle, Printer } from 'lucide-react'
-import { AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Legend } from 'recharts'
-import { fetchPayments, fetchPatients, fetchEncounters, fetchTreatments, fetchProcedures, fetchAppointments, fetchExpenses, fetchImplantCases } from '../lib/api'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
+import {
+  TrendingUp,
+  Users,
+  Activity,
+  Calendar,
+  DollarSign,
+  BarChart3,
+  PieChart as PieIcon,
+  Smile,
+  ArrowUp,
+  ArrowDown,
+  Download,
+  FileSpreadsheet,
+  AlertTriangle,
+  Printer,
+  LayoutGrid,
+  List,
+  Search,
+  Eye,
+  Phone,
+  Receipt,
+  FileText,
+  CheckCircle2,
+  Clock,
+} from 'lucide-react'
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip as RTooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts'
+import {
+  fetchPayments,
+  fetchPatients,
+  fetchEncounters,
+  fetchTreatments,
+  fetchProcedures,
+  fetchAppointments,
+  fetchExpenses,
+  fetchImplantCases,
+  fetchDoctors,
+} from '../lib/api'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { calcAllPatientBalances } from '../lib/finance'
 import { toothCode } from '../lib/toothLabel'
-import { toJalaliString, toJalaliStringPretty, getJalaliMonthYear, formatCurrency, formatNumber, toPersianDigits, persianMonths, jsDateToPersianWeekday, toJalaliDisplay, formatTime } from '../lib/persianDate'
+import {
+  toJalaliString,
+  toJalaliStringPretty,
+  getJalaliMonthYear,
+  formatCurrency,
+  formatNumber,
+  toPersianDigits,
+  persianMonths,
+  jsDateToPersianWeekday,
+  toJalaliDisplay,
+  formatTime,
+} from '../lib/persianDate'
 import { buildPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-import { Payment, Patient, Encounter, Treatment, Procedure, Appointment, Expense } from '../types'
+import { Payment, Patient, Encounter, Treatment, Procedure, Appointment, Expense, Doctor } from '../types'
 import { Card, Button, Badge, Spinner, EmptyState, Tabs, showToast } from '../components/ui'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { PatientDebtBar } from '../components/PatientDebtBar'
@@ -63,6 +124,8 @@ const procedureCategoryLabels: Record<string, string> = {
   other: 'سایر',
 }
 
+type PeriodFilter = 'all' | 'this_month' | 'last_month' | 'this_quarter' | 'this_year'
+
 // ============================================================================
 // Main Component
 // ============================================================================
@@ -79,7 +142,31 @@ export default function Reports() {
   const [procedures, setProcedures] = useState<Procedure[]>([])
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
+  const [doctors, setDoctors] = useState<Doctor[]>([])
   const [loading, setLoading] = useState(true)
+
+  // Dual View Mode ('charts' vs 'table') persisted in localStorage
+  const [viewMode, setViewMode] = useState<'charts' | 'table'>(() => {
+    try {
+      return (localStorage.getItem('minadent-reports-view') as 'charts' | 'table') || 'charts'
+    } catch {
+      return 'charts'
+    }
+  })
+
+  const handleViewModeChange = (mode: 'charts' | 'table') => {
+    h.tap()
+    setViewMode(mode)
+    try {
+      localStorage.setItem('minadent-reports-view', mode)
+    } catch {}
+  }
+
+  // Quick filter reporting period rail
+  const [quickPeriod, setQuickPeriod] = useState<PeriodFilter>('all')
+
+  // Table search query
+  const [tableSearch, setTableSearch] = useState('')
 
   // ===========================================================================
   // Data Fetching
@@ -88,7 +175,7 @@ export default function Reports() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [pays, pats, encs, trets, procs, appts, exps, implCases] = await Promise.all([
+      const [pays, pats, encs, trets, procs, appts, exps, implCases, docs] = await Promise.all([
         fetchPayments(),
         fetchPatients(),
         fetchEncounters(),
@@ -97,6 +184,7 @@ export default function Reports() {
         fetchAppointments(),
         fetchExpenses(),
         fetchImplantCases(),
+        fetchDoctors().catch(() => [] as Doctor[]),
       ])
       setPayments(pays)
       setPatients(pats)
@@ -106,6 +194,7 @@ export default function Reports() {
       setAppointments(appts)
       setExpenses(exps)
       setImplantCases(implCases)
+      setDoctors(docs || [])
     } catch (err) {
       console.error('Error loading reports:', err)
       showToast('error', 'خطا در بارگذاری گزارش‌ها')
@@ -117,6 +206,36 @@ export default function Reports() {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  const ptr = usePullToRefresh(async () => {
+    await loadData()
+  })
+
+  // Date filtering helper for quick periods
+  const isDateInPeriod = useCallback((dateStr?: string | null, period: PeriodFilter = quickPeriod): boolean => {
+    if (period === 'all' || !dateStr) return true
+    const d = new Date(dateStr)
+    if (isNaN(d.getTime())) return true
+    const now = new Date()
+    if (period === 'this_month') {
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+    }
+    if (period === 'last_month') {
+      const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+      return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()
+    }
+    if (period === 'this_quarter') {
+      const qStart = new Date(now.getTime() - 90 * 24 * 3600 * 1000)
+      return d >= qStart && d <= now
+    }
+    if (period === 'this_year') {
+      return d.getFullYear() === now.getFullYear()
+    }
+    return true
+  }, [quickPeriod])
+
+  const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
+  const doctorMap = useMemo(() => new Map(doctors.map((d) => [d.id, d.name || 'نامشخص'])), [doctors])
 
   // ===========================================================================
   // Revenue Tab Data
@@ -235,9 +354,6 @@ export default function Reports() {
     const total = treatments.length
     const completed = treatments.filter((t) => t.status === 'completed').length
     const inProgress = treatments.filter((t) => t.status === 'in_progress' || t.status === 'planned').length
-    // Cancelled treatments never counted toward revenue value before
-    // (deleting one removed the row entirely); now that cancelling keeps
-    // the row, it has to be excluded explicitly here too.
     const totalValue = treatments.filter((t) => t.status !== 'cancelled').reduce((sum, t) => sum + (t.total_price || 0), 0)
     return { total, completed, inProgress, totalValue }
   }, [treatments])
@@ -290,8 +406,176 @@ export default function Reports() {
   }, [appointments])
 
   // ===========================================================================
-  // Render
+  // Aging Report (سن بدهی) - CRITICAL: Kept ABOVE loading early return
   // ===========================================================================
+
+  const agingData = useMemo(() => {
+    const { byPatient } = calcAllPatientBalances(payments, treatments, implantCases)
+    const encMap = new Map(encounters.map((e) => [e.id, e]))
+    const todayStr = new Date().toISOString().slice(0, 10)
+    const daysSince = (dateStr: string) => Math.floor((new Date(todayStr).getTime() - new Date(dateStr).getTime()) / 86400000)
+
+    const rows: { patientId: string; name: string; balance: number; days: number; bucket: '0-30' | '31-60' | '61-90' | '90+' }[] = []
+    for (const [patientId, fin] of byPatient.entries()) {
+      if (fin.balance <= 0) continue
+      const patient = patients.find((p) => p.id === patientId)
+      if (!patient) continue
+      const patientTreatments = treatments.filter((t) => t.patient_id === patientId)
+      const dates = patientTreatments.map((t) => encMap.get(t.encounter_id)?.encounter_date).filter(Boolean) as string[]
+      const mostRecent = dates.length > 0 ? dates.sort().reverse()[0] : todayStr
+      const days = Math.max(0, daysSince(mostRecent))
+      const bucket = days <= 30 ? '0-30' : days <= 60 ? '31-60' : days <= 90 ? '61-90' : '90+'
+      rows.push({ patientId, name: `${patient.first_name} ${patient.last_name}`, balance: fin.balance, days, bucket })
+    }
+    rows.sort((a, b) => b.days - a.days)
+    const totals = { '0-30': 0, '31-60': 0, '61-90': 0, '90+': 0 } as Record<string, number>
+    for (const r of rows) totals[r.bucket] += r.balance
+    return { rows, totals, grandTotal: rows.reduce((s, r) => s + r.balance, 0) }
+  }, [payments, treatments, implantCases, patients, encounters])
+
+  // Live badge counts for the quick filter rail
+  const periodCounts = useMemo(() => {
+    const periods: PeriodFilter[] = ['all', 'this_month', 'last_month', 'this_quarter', 'this_year']
+    const res: Record<PeriodFilter, number> = { all: 0, this_month: 0, last_month: 0, this_quarter: 0, this_year: 0 }
+    for (const p of periods) {
+      if (activeTab === 'revenue') {
+        res[p] = payments.filter((pay) => isDateInPeriod(pay.payment_date, p)).length
+      } else if (activeTab === 'patients') {
+        res[p] = patients.filter((pat) => isDateInPeriod(pat.created_at, p)).length
+      } else if (activeTab === 'treatments') {
+        res[p] = treatments.filter((trt) => isDateInPeriod(trt.created_at, p)).length
+      } else if (activeTab === 'appointments') {
+        res[p] = appointments.filter((apt) => isDateInPeriod(apt.date, p)).length
+      } else if (activeTab === 'cashflow') {
+        res[p] = payments.filter((pay) => isDateInPeriod(pay.payment_date, p)).length + expenses.filter((e) => isDateInPeriod(e.date, p)).length
+      } else if (activeTab === 'aging') {
+        res[p] = agingData.rows.length
+      }
+    }
+    return res
+  }, [activeTab, payments, patients, treatments, appointments, expenses, agingData, isDateInPeriod])
+
+  // Filtered lists for table view
+  const filteredPayments = useMemo(() => {
+    return payments
+      .filter((p) => isDateInPeriod(p.payment_date))
+      .filter((p) => {
+        if (!tableSearch.trim()) return true
+        const pat = patientMap.get(p.patient_id)
+        const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}` : ''
+        const fileNo = pat?.file_number || ''
+        const query = tableSearch.toLowerCase()
+        return (
+          patName.toLowerCase().includes(query) ||
+          fileNo.toLowerCase().includes(query) ||
+          (p.reference || '').toLowerCase().includes(query) ||
+          (p.pos_rrn || '').toLowerCase().includes(query) ||
+          (p.notes || '').toLowerCase().includes(query) ||
+          String(p.amount).includes(query)
+        )
+      })
+      .sort((a, b) => new Date(b.payment_date).getTime() - new Date(a.payment_date).getTime())
+  }, [payments, isDateInPeriod, tableSearch, patientMap])
+
+  const filteredPatients = useMemo(() => {
+    return patients
+      .filter((p) => isDateInPeriod(p.created_at))
+      .filter((p) => {
+        if (!tableSearch.trim()) return true
+        const name = `${p.first_name || ''} ${p.last_name || ''}`.toLowerCase()
+        const fileNo = (p.file_number || '').toLowerCase()
+        const phone = p.phone || ''
+        const q = tableSearch.toLowerCase()
+        return name.includes(q) || fileNo.includes(q) || phone.includes(q)
+      })
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+  }, [patients, isDateInPeriod, tableSearch])
+
+  const filteredTreatments = useMemo(() => {
+    return treatments
+      .filter((t) => isDateInPeriod(t.created_at))
+      .filter((t) => {
+        if (!tableSearch.trim()) return true
+        const pat = patientMap.get(t.patient_id)
+        const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}` : ''
+        const proc = t.procedure_name || ''
+        const docName = t.doctor_id ? doctorMap.get(t.doctor_id) || '' : ''
+        const q = tableSearch.toLowerCase()
+        return patName.toLowerCase().includes(q) || proc.toLowerCase().includes(q) || (t.tooth_number || '').includes(q) || docName.toLowerCase().includes(q)
+      })
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+  }, [treatments, isDateInPeriod, tableSearch, patientMap, doctorMap])
+
+  const filteredAppointments = useMemo(() => {
+    return appointments
+      .filter((a) => isDateInPeriod(a.date))
+      .filter((a) => {
+        if (!tableSearch.trim()) return true
+        const pat = patientMap.get(a.patient_id)
+        const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}` : ''
+        const docName = a.doctor_id ? doctorMap.get(a.doctor_id) || '' : ''
+        const q = tableSearch.toLowerCase()
+        return patName.toLowerCase().includes(q) || (a.date || '').includes(q) || (a.start_time || '').includes(q) || docName.toLowerCase().includes(q)
+      })
+      .sort((a, b) => new Date(b.date + 'T' + (b.start_time || '00:00')).getTime() - new Date(a.date + 'T' + (a.start_time || '00:00')).getTime())
+  }, [appointments, isDateInPeriod, tableSearch, patientMap, doctorMap])
+
+  const filteredAging = useMemo(() => {
+    if (!tableSearch.trim()) return agingData.rows
+    const q = tableSearch.toLowerCase()
+    return agingData.rows.filter((r) => {
+      const pat = patientMap.get(r.patientId)
+      const fileNo = pat?.file_number || ''
+      const phone = pat?.phone || ''
+      return r.name.toLowerCase().includes(q) || fileNo.toLowerCase().includes(q) || phone.includes(q)
+    })
+  }, [agingData.rows, tableSearch, patientMap])
+
+  // Quick payment receipt printing
+  const handlePrintPaymentReceipt = useCallback((p: Payment) => {
+    h.tap()
+    chimes.playPop()
+    const win = window.open('', '_blank', 'width=450,height=600')
+    if (!win) return
+    const pat = patientMap.get(p.patient_id)
+    const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار آزاد'
+    const methodLabels: Record<string, string> = {
+      pos: 'کارتخوان (POS)',
+      cash: 'نقدی',
+      card: 'کارت‌به‌کارت',
+      cheque: 'چک صیادی',
+      installment: 'اقساط',
+      insurance: 'سهم بیمه',
+      other: 'سایر',
+    }
+    const receiptBody = `
+      <div style="font-family: Tahoma, 'IRANSans', sans-serif; direction: rtl; padding: 24px; font-size: 13px; line-height: 1.6;">
+        <div style="text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 16px;">
+          <h2 style="margin: 0; font-size: 16px; color: #0f172a; font-weight: bold;">کلینیک دندانپزشکی مینادنت</h2>
+          <p style="margin: 4px 0 0; font-size: 11px; color: #64748b;">رسید دریافت وجه و تسویه‌حساب امور مالی</p>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px;">
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">نام و نشان بیمار:</td><td style="font-weight: bold; text-align: left;">${patName}</td></tr>
+          ${pat?.file_number ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شماره پرونده:</td><td style="text-align: left; font-family: monospace;">#${pat.file_number}</td></tr>` : ''}
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">مبلغ پرداختی:</td><td style="font-weight: bold; text-align: left; color: #059669; font-size: 14px;">${formatCurrency(p.amount)} تومان</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شیوه تسویه:</td><td style="text-align: left;">${methodLabels[p.payment_method] || p.payment_method}</td></tr>
+          ${p.pos_rrn ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شماره مرجع شاپرک (RRN):</td><td style="text-align: left; font-family: monospace;" dir="ltr">${p.pos_rrn}</td></tr>` : ''}
+          ${p.reference ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">کد ارجاع / شناسه:</td><td style="text-align: left; font-family: monospace;" dir="ltr">${p.reference}</td></tr>` : ''}
+          <tr><td style="padding: 6px 0; color: #64748b;">تاریخ ثبت تراکنش:</td><td style="text-align: left;">${toJalaliStringPretty(p.payment_date)}</td></tr>
+        </table>
+        <div style="text-align: center; border-top: 2px dashed #cbd5e1; padding-top: 12px; font-size: 11px; color: #94a3b8;">
+          تاییدیه واحد حسابداری و پذیرش — کلینیک مینادنت
+        </div>
+      </div>
+    `
+    win.document.write(buildPrintDocument({
+      title: `رسید پرداخت — ${patName}`,
+      styles: 'body { margin: 0; background: #fff; } @media print { @page { size: 80mm auto; margin: 0; } }',
+      bodyHtml: receiptBody,
+    }))
+    win.document.close()
+    chimes.playSuccess()
+  }, [patientMap])
 
   // ===========================================================================
   // CSV Export
@@ -324,7 +608,7 @@ export default function Reports() {
       chimes.playWarning()
       showToast('error', 'خطا در ایجاد فایل')
     }
-  }, [h])
+  }, [])
 
   const handleExportRevenue = () => {
     exportToCSV(revenue12MonthData, 'گزارش-درآمد', [
@@ -363,41 +647,6 @@ export default function Reports() {
       { key: 'type', label: 'نوع' },
     ])
   }
-
-  /*
-   * MOD-FIX-024: this useMemo has to stay ABOVE the `loading` early
-   * return. React counts hooks per render, so while loading was true the
-   * component ran one hook fewer than after the data arrived — "Rendered
-   * more hooks than during the previous render", straight into the error
-   * boundary. Every visit to گزارش‌ها crashed the moment loading flipped.
-   */
-  // ── Aging Report (سن بدهی) ──────────────────────────────────────
-  // Buckets each patient's outstanding balance by days since their
-  // most recent treatment activity — the standard 30/60/90-day aging
-  // view real clinics use to prioritize collection follow-ups.
-  const agingData = useMemo(() => {
-    const { byPatient } = calcAllPatientBalances(payments, treatments, implantCases)
-    const encMap = new Map(encounters.map((e) => [e.id, e]))
-    const todayStr = new Date().toISOString().slice(0, 10)
-    const daysSince = (dateStr: string) => Math.floor((new Date(todayStr).getTime() - new Date(dateStr).getTime()) / 86400000)
-
-    const rows: { patientId: string; name: string; balance: number; days: number; bucket: '0-30' | '31-60' | '61-90' | '90+' }[] = []
-    for (const [patientId, fin] of byPatient.entries()) {
-      if (fin.balance <= 0) continue
-      const patient = patients.find((p) => p.id === patientId)
-      if (!patient) continue
-      const patientTreatments = treatments.filter((t) => t.patient_id === patientId)
-      const dates = patientTreatments.map((t) => encMap.get(t.encounter_id)?.encounter_date).filter(Boolean) as string[]
-      const mostRecent = dates.length > 0 ? dates.sort().reverse()[0] : todayStr
-      const days = Math.max(0, daysSince(mostRecent))
-      const bucket = days <= 30 ? '0-30' : days <= 60 ? '31-60' : days <= 90 ? '61-90' : '90+'
-      rows.push({ patientId, name: `${patient.first_name} ${patient.last_name}`, balance: fin.balance, days, bucket })
-    }
-    rows.sort((a, b) => b.days - a.days)
-    const totals = { '0-30': 0, '31-60': 0, '61-90': 0, '90+': 0 } as Record<string, number>
-    for (const r of rows) totals[r.bucket] += r.balance
-    return { rows, totals, grandTotal: rows.reduce((s, r) => s + r.balance, 0) }
-  }, [payments, treatments, implantCases, patients, encounters])
 
   // ── Official Executive Print Report ─────────────────────────────
   const handlePrintOfficialReport = useCallback(() => {
@@ -709,6 +958,547 @@ export default function Reports() {
     chimes.playSuccess()
   }, [revenueStats, agingData, appointmentStats, treatmentDistributionData, treatmentStats])
 
+  // ===========================================================================
+  // Table View Renderers
+  // ===========================================================================
+
+  const renderRevenueTable = () => {
+    const totalFiltered = filteredPayments.reduce((s, p) => s + (p.amount || 0), 0)
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
+          <span>مجموع دریافتی دوره انتخابی: <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">{formatCurrency(totalFiltered)} تومان</strong></span>
+          <span>تعداد تراکنش‌ها: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredPayments.length)}</strong></span>
+        </div>
+        {filteredPayments.length === 0 ? (
+          <EmptyState icon={<DollarSign size={56} />} title="تراکنشی یافت نشد" description="هیچ پرداختی مطابق با فیلترها و جستجوی جاری پیدا نشد." />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+            <table className="w-full text-right border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+                  <th className="py-3 px-3">بیمار و پرونده</th>
+                  <th className="py-3 px-3">مبلغ پرداختی</th>
+                  <th className="py-3 px-3">شیوه پرداخت</th>
+                  <th className="py-3 px-3">مرجع / پیگیری شاپرک</th>
+                  <th className="py-3 px-3">تاریخ و ساعت</th>
+                  <th className="py-3 px-3">وضعیت</th>
+                  <th className="py-3 px-3 text-center">عملیات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {filteredPayments.map((p) => {
+                  const pat = patientMap.get(p.patient_id)
+                  const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار آزاد'
+                  const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ب' : 'م'
+                  const theme = tileThemes[getHashColor(p.patient_id || p.id)]
+                  const methodLabels: Record<string, { label: string; color: string }> = {
+                    pos: { label: 'کارتخوان', color: 'primary' },
+                    cash: { label: 'نقدی', color: 'success' },
+                    card: { label: 'کارت‌به‌کارت', color: 'accent' },
+                    cheque: { label: 'چک صیادی', color: 'warning' },
+                    installment: { label: 'اقساط', color: 'secondary' },
+                    insurance: { label: 'سهم بیمه', color: 'primary' },
+                    other: { label: 'سایر', color: 'slate' },
+                  }
+                  const method = methodLabels[p.payment_method] || { label: p.payment_method || 'سایر', color: 'slate' }
+                  return (
+                    <tr key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`) }}
+                            className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
+                            title="مشاهده پرونده بیمار"
+                          >
+                            {initials}
+                          </button>
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`) }}
+                              className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
+                            >
+                              {patName}
+                            </button>
+                            {pat?.file_number && (
+                              <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                                #{toPersianDigits(pat.file_number)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                          {formatCurrency(p.amount)} <span className="text-3xs font-normal text-slate-400">ت</span>
+                        </span>
+                      </td>
+                      <td className="py-3 px-3">
+                        <Badge color={method.color as any}>{method.label}</Badge>
+                      </td>
+                      <td className="py-3 px-3">
+                        {p.pos_rrn ? (
+                          <div className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-300" dir="ltr">
+                            RRN: {toPersianDigits(p.pos_rrn)}
+                          </div>
+                        ) : p.reference ? (
+                          <div className="text-3xs font-mono text-slate-500" dir="ltr">{p.reference}</div>
+                        ) : (
+                          <span className="text-slate-400 text-3xs">---</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        {toJalaliStringPretty(p.payment_date)}
+                      </td>
+                      <td className="py-3 px-3">
+                        <Badge color={p.status === 'completed' ? 'success' : p.status === 'refunded' ? 'error' : 'warning'}>
+                          {p.status === 'completed' ? 'پرداخت شده' : p.status === 'refunded' ? 'مسترد شده' : 'معلق'}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handlePrintPaymentReceipt(p)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 transition-colors press-scale"
+                          title="چاپ رسید رسمی پرداخت"
+                        >
+                          <Printer size={15} />
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const renderCashflowTable = () => (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+      <table className="w-full text-right border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+            <th className="py-3 px-3">دوره / ماه شمسی</th>
+            <th className="py-3 px-3">ورودی نقدینگی (درآمد)</th>
+            <th className="py-3 px-3">خروجی نقدینگی (هزینه‌ها)</th>
+            <th className="py-3 px-3">تراز خالص نقدینگی</th>
+            <th className="py-3 px-3">وضعیت تراز</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {revenue12MonthData.map((d, i) => {
+            const net = d.revenue - d.expenses
+            const isPositive = net >= 0
+            return (
+              <tr key={i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                <td className="py-3 px-3 font-bold text-slate-800 dark:text-slate-100">
+                  {d.label}
+                </td>
+                <td className="py-3 px-3 font-semibold text-emerald-600 dark:text-emerald-400">
+                  {formatCurrency(d.revenue)} تومان
+                </td>
+                <td className="py-3 px-3 font-semibold text-rose-600 dark:text-rose-400">
+                  {formatCurrency(d.expenses)} تومان
+                </td>
+                <td className="py-3 px-3">
+                  <span className={`text-sm font-extrabold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    {isPositive ? '+' : ''}{formatCurrency(net)} تومان
+                  </span>
+                </td>
+                <td className="py-3 px-3">
+                  <Badge color={isPositive ? 'success' : 'error'}>
+                    {isPositive ? 'مازاد مثبت' : 'کسری / منفی'}
+                  </Badge>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  const renderAgingTable = () => (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
+        <span>مجموع کل بدهی‌های معوق: <strong className="text-rose-600 dark:text-rose-400 font-extrabold text-sm">{formatCurrency(agingData.grandTotal)} تومان</strong></span>
+        <span>تعداد بیماران بدهکار: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredAging.length)}</strong></span>
+      </div>
+      {filteredAging.length === 0 ? (
+        <EmptyState icon={<AlertTriangle size={56} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند یا موردی یافت نشد." />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+          <table className="w-full text-right border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+                <th className="py-3 px-3">بیمار و پرونده</th>
+                <th className="py-3 px-3">شماره تماس</th>
+                <th className="py-3 px-3">تعداد روز معوق</th>
+                <th className="py-3 px-3">رده سنی بدهی</th>
+                <th className="py-3 px-3">مبلغ بدهی معوق</th>
+                <th className="py-3 px-3">نوار بدهی</th>
+                <th className="py-3 px-3 text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {filteredAging.map((r) => {
+                const pat = patientMap.get(r.patientId)
+                const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ب' : 'م'
+                const theme = tileThemes[getHashColor(r.patientId)]
+                return (
+                  <tr key={r.patientId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => { h.tap(); navigate(`/patients/${r.patientId}`) }}
+                          className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
+                          title="مشاهده پرونده بیمار"
+                        >
+                          {initials}
+                        </button>
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => { h.tap(); navigate(`/patients/${r.patientId}`) }}
+                            className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
+                          >
+                            {r.name}
+                          </button>
+                          {pat?.file_number && (
+                            <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                              #{toPersianDigits(pat.file_number)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3">
+                      {pat?.phone ? (
+                        <a
+                          href={`tel:${pat.phone}`}
+                          onClick={() => h.tap()}
+                          className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-teal-600 font-mono text-3xs"
+                          dir="ltr"
+                        >
+                          <Phone size={12} className="text-teal-600" />
+                          {toPersianDigits(pat.phone)}
+                        </a>
+                      ) : (
+                        <span className="text-slate-400 text-3xs">---</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 font-semibold text-slate-700 dark:text-slate-300">
+                      {toPersianDigits(r.days)} روز
+                    </td>
+                    <td className="py-3 px-3">
+                      <Badge color={r.bucket === '90+' ? 'error' : r.bucket === '61-90' ? 'warning' : 'slate'}>
+                        {r.bucket === '0-30' ? '۰ تا ۳۰ روز' : r.bucket === '31-60' ? '۳۱ تا ۶۰ روز' : r.bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز (بحرانی)'}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className="text-sm font-extrabold text-rose-600 dark:text-rose-400">
+                        {formatCurrency(r.balance)} <span className="text-3xs font-normal text-slate-400">ت</span>
+                      </span>
+                    </td>
+                    <td className="py-3 px-3">
+                      <PatientDebtBar patientId={r.patientId} balance={{ balance: r.balance, paid: 0, totalCost: 0 }} variant="compact" />
+                    </td>
+                    <td className="py-3 px-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate(`/patients/${r.patientId}`, { state: { initialTab: 'payments' } }) }}
+                        className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
+                      >
+                        پرونده مالی
+                      </button>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+
+  const renderPatientsTable = () => (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
+        <span>تعداد بیماران دوره: <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">{toPersianDigits(filteredPatients.length)} نفر</strong></span>
+        <span>بیماران جدید این ماه: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(patientStats.thisMonth)}</strong></span>
+      </div>
+      {filteredPatients.length === 0 ? (
+        <EmptyState icon={<Users size={56} />} title="بیماری یافت نشد" description="هیچ پرونده‌ای منطبق با فیلتر جاری یافت نشد." />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+          <table className="w-full text-right border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+                <th className="py-3 px-3">شماره پرونده و بیمار</th>
+                <th className="py-3 px-3">شماره تماس</th>
+                <th className="py-3 px-3">تاریخ ثبت پرونده</th>
+                <th className="py-3 px-3">بیمه</th>
+                <th className="py-3 px-3">وضعیت پرونده</th>
+                <th className="py-3 px-3 text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {filteredPatients.map((p) => {
+                const fullName = `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'بدون نام'
+                const initials = ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ب'
+                const theme = tileThemes[getHashColor(p.id)]
+                return (
+                  <tr key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
+                          className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
+                          title="مشاهده پرونده بیمار"
+                        >
+                          {initials}
+                        </button>
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
+                            className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
+                          >
+                            {fullName}
+                          </button>
+                          {p.file_number && (
+                            <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                              #{toPersianDigits(p.file_number)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3">
+                      {p.phone ? (
+                        <a
+                          href={`tel:${p.phone}`}
+                          onClick={() => h.tap()}
+                          className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-teal-600 font-mono text-3xs"
+                          dir="ltr"
+                        >
+                          <Phone size={12} className="text-teal-600" />
+                          {toPersianDigits(p.phone)}
+                        </a>
+                      ) : (
+                        <span className="text-slate-400 text-3xs">---</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                      {toJalaliString(p.created_at)}
+                    </td>
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                      {p.insurance_provider || 'آزاد'}
+                    </td>
+                    <td className="py-3 px-3">
+                      <Badge color={p.is_active ? 'success' : 'slate'}>
+                        {p.is_active ? 'فعال' : 'راکد'}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
+                        className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
+                      >
+                        ورود به پرونده
+                      </button>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+
+  const renderTreatmentsTable = () => {
+    const totalVal = filteredTreatments.filter((t) => t.status !== 'cancelled').reduce((s, t) => s + (t.total_price || 0), 0)
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
+          <span>ارزش کل درمان‌های دوره: <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">{formatCurrency(totalVal)} تومان</strong></span>
+          <span>تعداد اقدامات: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredTreatments.length)}</strong></span>
+        </div>
+        {filteredTreatments.length === 0 ? (
+          <EmptyState icon={<Activity size={56} />} title="درمانی یافت نشد" description="هیچ رویه درمانی با فیلتر جاری ثبت نشده است." />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+            <table className="w-full text-right border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+                  <th className="py-3 px-3">دندان</th>
+                  <th className="py-3 px-3">رویه و درمان</th>
+                  <th className="py-3 px-3">بیمار</th>
+                  <th className="py-3 px-3">دسته تخصصی</th>
+                  <th className="py-3 px-3">پزشک معالج</th>
+                  <th className="py-3 px-3">مبلغ درمان</th>
+                  <th className="py-3 px-3">وضعیت</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {filteredTreatments.map((t) => {
+                  const pat = patientMap.get(t.patient_id)
+                  const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار نامشخص'
+                  const cat = t.procedure_category ? (procedureCategoryLabels[t.procedure_category] || t.procedure_category) : 'سایر'
+                  const docName = t.doctor_id ? doctorMap.get(t.doctor_id) || '---' : '---'
+                  return (
+                    <tr key={t.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="py-3 px-3">
+                        {t.tooth_number ? (
+                          <span className="font-mono font-bold text-3xs px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/80">
+                            {toothCode(t.tooth_number)}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-3xs">کلی</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 font-bold text-slate-800 dark:text-slate-100">
+                        {t.procedure_name || 'درمان دندانپزشکی'}
+                      </td>
+                      <td className="py-3 px-3">
+                        <button
+                          type="button"
+                          onClick={() => { h.tap(); if (t.patient_id) navigate(`/patients/${t.patient_id}`) }}
+                          className="font-medium text-slate-700 dark:text-slate-300 hover:text-teal-600 transition-colors text-right"
+                        >
+                          {patName}
+                        </button>
+                      </td>
+                      <td className="py-3 px-3">
+                        <Badge color="slate">{cat}</Badge>
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                        {docName}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                          {formatCurrency(t.total_price || 0)} <span className="text-3xs font-normal text-slate-400">ت</span>
+                        </span>
+                      </td>
+                      <td className="py-3 px-3">
+                        <Badge color={t.status === 'completed' ? 'success' : t.status === 'cancelled' ? 'error' : 'primary'}>
+                          {t.status === 'completed' ? 'تکمیل شده' : t.status === 'cancelled' ? 'لغو شده' : 'در حال انجام'}
+                        </Badge>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const renderAppointmentsTable = () => (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
+        <span>تعداد نوبت‌های دوره: <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">{toPersianDigits(filteredAppointments.length)}</strong></span>
+        <span>نرخ تکمیل: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(Math.round(appointmentStats.completionRate))}٪</strong></span>
+      </div>
+      {filteredAppointments.length === 0 ? (
+        <EmptyState icon={<Calendar size={56} />} title="نوبتی یافت نشد" description="هیچ نوبتی در این بازه ثبت نشده است." />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+          <table className="w-full text-right border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
+                <th className="py-3 px-3">تاریخ و ساعت نوبت</th>
+                <th className="py-3 px-3">بیمار و پرونده</th>
+                <th className="py-3 px-3">پزشک معالج</th>
+                <th className="py-3 px-3">نوع نوبت</th>
+                <th className="py-3 px-3">وضعیت نوبت</th>
+                <th className="py-3 px-3 text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {filteredAppointments.map((a) => {
+                const pat = patientMap.get(a.patient_id)
+                const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار نامشخص'
+                const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ب' : 'م'
+                const theme = tileThemes[getHashColor(a.patient_id || a.id)]
+                const docName = a.doctor_id ? doctorMap.get(a.doctor_id) || '---' : '---'
+                const typeLabel = appointmentTypeLabels[a.type || 'other'] || a.type || 'ویزیت'
+                const statusLabel = appointmentStatusLabels[a.status] || a.status
+                return (
+                  <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <div className="font-bold text-slate-800 dark:text-slate-100">{toJalaliDisplay(a.date)}</div>
+                      <div className="text-3xs text-slate-400 font-mono">{a.start_time || '---'}</div>
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => { h.tap(); if (a.patient_id) navigate(`/patients/${a.patient_id}`) }}
+                          className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
+                          title="مشاهده پرونده بیمار"
+                        >
+                          {initials}
+                        </button>
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => { h.tap(); if (a.patient_id) navigate(`/patients/${a.patient_id}`) }}
+                            className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
+                          >
+                            {patName}
+                          </button>
+                          {pat?.file_number && (
+                            <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                              #{toPersianDigits(pat.file_number)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                      {docName}
+                    </td>
+                    <td className="py-3 px-3">
+                      <Badge color="primary">{typeLabel}</Badge>
+                    </td>
+                    <td className="py-3 px-3">
+                      <Badge color={a.status === 'completed' ? 'success' : a.status === 'cancelled' ? 'error' : a.status === 'confirmed' ? 'primary' : 'warning'}>
+                        {statusLabel}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate('/appointments') }}
+                        className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
+                      >
+                        مدیریت نوبت
+                      </button>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+
   if (loading) {
     return (
       <div className="space-y-4" aria-busy="true" aria-live="polite">
@@ -727,26 +1517,91 @@ export default function Reports() {
   const tooltipStyle = { direction: 'rtl' as const, fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }
 
   return (
-    <div className="space-y-6" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
+    <div className="space-y-6" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="flex flex-col items-center gap-1">
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+          </div>
+        </div>
+      )}
+
       <ModuleHeader
         moduleKey="reports"
-        title="گزارش‌ها"
-        subtitle="تحلیل و گزارش‌گیری عملکرد کلینیک"
+        title="گزارش‌ها و هوش مدیریتی"
+        subtitle="تحلیل یکپارچه مالی، بالینی، بیماران و گردش نقدینگی کلینیک"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Dual View Modes Toggler: Charts vs Table */}
+            <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('charts')}
+                aria-label="نمای نمودارها و آمار"
+                title="نمای نمودارها و آمار"
+                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                  viewMode === 'charts'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                }`}
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('table')}
+                aria-label="نمای جدول و جزئیات"
+                title="نمای جدول و جزئیات"
+                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                }`}
+              >
+                <List size={16} />
+              </button>
+            </div>
+
             <button
               onClick={handlePrintOfficialReport}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-500/90 text-white text-xs font-bold shadow-sm hover:bg-primary-600 transition-all-smooth press-scale"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold shadow-sm hover:bg-primary-700 transition-all-smooth press-scale min-h-[38px]"
               title="چاپ کارنامه رسمی و مدیریت کلینیک در فرمت استاندارد A4"
             >
-              <Printer size={14} /> چاپ کارنامه رسمی
+              <Printer size={15} /> چاپ کارنامه رسمی
             </button>
             <button
               onClick={() => {
                 if (activeTab === 'revenue') handleExportRevenue()
                 else if (activeTab === 'patients') handleExportPatients()
                 else if (activeTab === 'appointments') handleExportAppointments()
-                else if (activeTab === 'treatments') {
+                else if (activeTab === 'cashflow') {
+                  const data = revenue12MonthData.map((d) => ({
+                    label: d.label,
+                    revenue: d.revenue,
+                    expenses: d.expenses,
+                    profit: d.revenue - d.expenses,
+                  }))
+                  exportToCSV(data, 'گزارش-جریان-نقدینگی', [
+                    { key: 'label', label: 'ماه' },
+                    { key: 'revenue', label: 'درآمد (ورودی)' },
+                    { key: 'expenses', label: 'هزینه‌ها (خروجی)' },
+                    { key: 'profit', label: 'تراز خالص' },
+                  ])
+                } else if (activeTab === 'aging') {
+                  const data = agingData.rows.map((r) => ({
+                    name: r.name,
+                    balance: r.balance,
+                    days: r.days,
+                    bucket: r.bucket,
+                  }))
+                  exportToCSV(data, 'گزارش-سن-بدهی', [
+                    { key: 'name', label: 'نام بیمار' },
+                    { key: 'balance', label: 'مبلغ بدهی (تومان)' },
+                    { key: 'days', label: 'روزهای معوق' },
+                    { key: 'bucket', label: 'رده سنی' },
+                  ])
+                } else if (activeTab === 'treatments') {
                   const data = treatments.map((t) => ({
                     procedure: t.procedure_name || '',
                     category: t.procedure_category ? (procedureCategoryLabels[t.procedure_category] || t.procedure_category) : 'سایر',
@@ -763,9 +1618,9 @@ export default function Reports() {
                   ])
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 text-xs font-bold transition-all-smooth press-scale"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-all-smooth press-scale min-h-[38px] border border-slate-200 dark:border-slate-700"
             >
-              <Download size={14} /> خروجی CSV
+              <Download size={15} /> خروجی CSV
             </button>
           </div>
         }
@@ -774,147 +1629,217 @@ export default function Reports() {
       {/* Tabs */}
       <Tabs
         tabs={[
-          { key: 'revenue', label: 'درآمد', icon: <DollarSign size={16} /> },
-          { key: 'cashflow', label: 'نقدینگی', icon: <TrendingUp size={16} /> },
-          { key: 'aging', label: 'سن بدهی', icon: <AlertTriangle size={16} /> },
-          { key: 'patients', label: 'بیماران', icon: <Users size={16} /> },
-          { key: 'treatments', label: 'درمان‌ها', icon: <Activity size={16} /> },
-          { key: 'appointments', label: 'نوبت‌ها', icon: <Calendar size={16} /> },
+          { key: 'revenue', label: 'درآمد و دریافتی', icon: <DollarSign size={16} /> },
+          { key: 'cashflow', label: 'جریان نقدینگی', icon: <TrendingUp size={16} /> },
+          { key: 'aging', label: 'سن مطالبات معوق', icon: <AlertTriangle size={16} /> },
+          { key: 'patients', label: 'رشد و مراجعین', icon: <Users size={16} /> },
+          { key: 'treatments', label: 'اقدامات درمانی', icon: <Activity size={16} /> },
+          { key: 'appointments', label: 'تحلیل نوبت‌ها', icon: <Calendar size={16} /> },
         ]}
         active={activeTab}
         onChange={(t) => { h.select(); setActiveTab(t) }}
       />
 
+      {/* Quick Filter Periods Rail */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs font-medium">
+        {[
+          { key: 'all' as const, label: 'همه دوره‌ها' },
+          { key: 'this_month' as const, label: 'این ماه' },
+          { key: 'last_month' as const, label: 'ماه قبل' },
+          { key: 'this_quarter' as const, label: '۳ ماه اخیر' },
+          { key: 'this_year' as const, label: 'امسال' },
+        ].map((period) => {
+          const isActive = quickPeriod === period.key
+          const count = periodCounts[period.key] || 0
+          return (
+            <button
+              key={period.key}
+              onClick={() => {
+                h.select()
+                setQuickPeriod(period.key)
+              }}
+              className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl flex items-center gap-2 transition-all-smooth press-scale cursor-pointer ${
+                isActive
+                  ? 'bg-teal-600 text-white shadow-sm font-bold'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
+              }`}
+            >
+              <span>{period.label}</span>
+              <span
+                className={`text-3xs px-1.5 py-0.5 rounded-full font-bold ${
+                  isActive
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                {toPersianDigits(count)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Table Mode Search Bar */}
+      {viewMode === 'table' && (
+        <Card className="p-3">
+          <div className="relative">
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={tableSearch}
+              onChange={(e) => setTableSearch(e.target.value)}
+              placeholder="جستجو در سوابق، نام بیمار، شماره پرونده، مبالغ، کد پیگیری..."
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+        </Card>
+      )}
+
       {/* Cash Flow Tab */}
       {activeTab === 'cashflow' && (
         <div className="space-y-6">
-          <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
-              <TrendingUp size={18} className="text-primary-600" />
-              روند نقدینگی ماهانه
-            </h2>
-            <CashFlowChart payments={payments} expenses={expenses} />
-          </Card>
+          {viewMode === 'table' ? (
+            renderCashflowTable()
+          ) : (
+            <Card className="p-5">
+              <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+                <TrendingUp size={18} className="text-primary-600" />
+                روند نقدینگی ماهانه
+              </h2>
+              <CashFlowChart payments={payments} expenses={expenses} />
+            </Card>
+          )}
         </div>
       )}
 
       {/* Revenue Tab */}
       {activeTab === 'revenue' && (
         <div className="space-y-6">
-          <ReorderableStatGrid
-            storageKey="reports-revenue"
-            items={[
-              { key: 'total', node: <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="درآمد کل" value={`${formatCurrency(revenueStats.totalRevenue)} ت`} /> },
-              { key: 'expenses', node: <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="هزینه‌های کل" value={`${formatCurrency(revenueStats.totalExpenses)} ت`} /> },
-              { key: 'profit', node: <ModuleStatCard moduleKey="reports" icon={<DollarSign size={20} />} label="سود خالص" value={`${formatCurrency(revenueStats.profit)} ت`} /> },
-              { key: 'avg', node: <ModuleStatCard moduleKey="reports" icon={<BarChart3 size={20} />} label="میانگین ماهانه" value={`${formatCurrency(Math.round(revenueStats.avgMonthlyRevenue))} ت`} /> },
-            ]}
-          />
+          {viewMode === 'table' ? (
+            renderRevenueTable()
+          ) : (
+            <>
+              <ReorderableStatGrid
+                storageKey="reports-revenue"
+                items={[
+                  { key: 'total', node: <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="درآمد کل" value={`${formatCurrency(revenueStats.totalRevenue)} ت`} /> },
+                  { key: 'expenses', node: <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="هزینه‌های کل" value={`${formatCurrency(revenueStats.totalExpenses)} ت`} /> },
+                  { key: 'profit', node: <ModuleStatCard moduleKey="reports" icon={<DollarSign size={20} />} label="سود خالص" value={`${formatCurrency(revenueStats.profit)} ت`} /> },
+                  { key: 'avg', node: <ModuleStatCard moduleKey="reports" icon={<BarChart3 size={20} />} label="میانگین ماهانه" value={`${formatCurrency(Math.round(revenueStats.avgMonthlyRevenue))} ت`} /> },
+                ]}
+              />
 
-          <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <TrendingUp size={18} className="text-success-600" />
-              درآمد و هزینه‌های ۱۲ ماه اخیر
-            </h2>
-            {revenue12MonthData.every((d) => d.revenue === 0 && d.expenses === 0) ? (
-              <EmptyState icon={<TrendingUp size={56} />} title="داده‌ای موجود نیست" />
-            ) : (
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={revenue12MonthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={colorTokens.success[500]} stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={colorTokens.error[500]} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={colorTokens.error[500]} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
-                  <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
-                  <Legend />
-                  <Area type="monotone" dataKey="revenue" name="درآمد" stroke={colorTokens.success[500]} strokeWidth={2} fill="url(#revGrad)" />
-                  <Area type="monotone" dataKey="expenses" name="هزینه" stroke={colorTokens.error[500]} strokeWidth={2} fill="url(#expGrad)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
+              <Card className="p-5">
+                <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <TrendingUp size={18} className="text-success-600" />
+                  درآمد و هزینه‌های ۱۲ ماه اخیر
+                </h2>
+                {revenue12MonthData.every((d) => d.revenue === 0 && d.expenses === 0) ? (
+                  <EmptyState icon={<TrendingUp size={56} />} title="داده‌ای موجود نیست" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <AreaChart data={revenue12MonthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={colorTokens.success[500]} stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={colorTokens.error[500]} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={colorTokens.error[500]} stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
+                      <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
+                      <Legend />
+                      <Area type="monotone" dataKey="revenue" name="درآمد" stroke={colorTokens.success[500]} strokeWidth={2} fill="url(#revGrad)" />
+                      <Area type="monotone" dataKey="expenses" name="هزینه" stroke={colorTokens.error[500]} strokeWidth={2} fill="url(#expGrad)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
+              </Card>
 
-          <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <BarChart3 size={18} className="text-primary-600" />
-              سود ماهانه
-            </h2>
-            {profitBarData.every((d) => d.profit === 0) ? (
-              <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
-            ) : (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={profitBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
-                  <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
-                  <Bar dataKey="profit" name="سود" radius={[6, 6, 0, 0]}>
-                    {profitBarData.map((d, i) => (
-                      <Cell key={i} fill={d.profit >= 0 ? colorTokens.success[500] : colorTokens.error[500]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
+              <Card className="p-5">
+                <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <BarChart3 size={18} className="text-primary-600" />
+                  سود ماهانه
+                </h2>
+                {profitBarData.every((d) => d.profit === 0) ? (
+                  <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={profitBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
+                      <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
+                      <Bar dataKey="profit" name="سود" radius={[6, 6, 0, 0]}>
+                        {profitBarData.map((d, i) => (
+                          <Cell key={i} fill={d.profit >= 0 ? colorTokens.success[500] : colorTokens.error[500]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </Card>
+            </>
+          )}
         </div>
       )}
 
       {/* Aging Tab */}
       {activeTab === 'aging' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2.5">
-            {(['0-30', '31-60', '61-90', '90+'] as const).map((bucket) => (
-              <Card key={bucket} className={`p-3.5 ${bucket === '90+' ? 'border-2 border-error-200' : ''}`}>
-                <p className="text-2xs text-slate-400">{bucket === '0-30' ? '۰ تا ۳۰ روز' : bucket === '31-60' ? '۳۱ تا ۶۰ روز' : bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز'}</p>
-                <p className={`text-base font-extrabold ${bucket === '90+' ? 'text-error-600' : 'text-slate-700'}`}>{formatCurrency(agingData.totals[bucket])} ت</p>
-              </Card>
-            ))}
-          </div>
-          <Card className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-bold text-slate-700">مجموع بدهی معوق</p>
-              <p className="text-lg font-extrabold text-error-600">{formatCurrency(agingData.grandTotal)} تومان</p>
-            </div>
-          </Card>
-          {agingData.rows.length === 0 ? (
-            <EmptyState icon={<AlertTriangle size={56} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند" />
+          {viewMode === 'table' ? (
+            renderAgingTable()
           ) : (
-            <div className="space-y-2">
-              {agingData.rows.map((r, idx) => {
-                const theme = tileThemes[getHashColor(r.patientId)]
-                const staggerDelay = Math.min(idx, 15) * 0.05
-                return (
-                <Card key={r.patientId} className={`p-3.5 relative overflow-hidden transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
-                  <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`} />
-                  <div
-                    className="relative z-10 flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`مشاهده پرونده ${r.name}`}
-                    onClick={() => navigate(`/patients/${r.patientId}`)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${r.patientId}`) } }}
-                  >
-                  <div>
-                    <p className="text-sm font-bold text-slate-800">{r.name}</p>
-                    <p className="text-2xs text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>
-                  </div>
-                  <div className="text-left flex flex-col items-end gap-1">
-                    <PatientDebtBar patientId={r.patientId} balance={{ balance: r.balance, paid: 0, totalCost: 0 }} variant="compact" />
-                    <Badge color={r.bucket === '90+' ? 'error' : r.bucket === '61-90' ? 'warning' : 'slate'}>{r.bucket === '0-30' ? 'جدید' : r.bucket === '90+' ? 'بحرانی' : 'پیگیری'}</Badge>
-                  </div>
-                  </div>
-                </Card>
-                )
-              })}
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                {(['0-30', '31-60', '61-90', '90+'] as const).map((bucket) => (
+                  <Card key={bucket} className={`p-3.5 ${bucket === '90+' ? 'border-2 border-error-200' : ''}`}>
+                    <p className="text-2xs text-slate-400">{bucket === '0-30' ? '۰ تا ۳۰ روز' : bucket === '31-60' ? '۳۱ تا ۶۰ روز' : bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز'}</p>
+                    <p className={`text-base font-extrabold ${bucket === '90+' ? 'text-error-600' : 'text-slate-700'}`}>{formatCurrency(agingData.totals[bucket])} ت</p>
+                  </Card>
+                ))}
+              </div>
+              <Card className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-sm font-bold text-slate-700">مجموع بدهی معوق</p>
+                  <p className="text-lg font-extrabold text-error-600">{formatCurrency(agingData.grandTotal)} تومان</p>
+                </div>
+              </Card>
+              {agingData.rows.length === 0 ? (
+                <EmptyState icon={<AlertTriangle size={56} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند" />
+              ) : (
+                <div className="space-y-2">
+                  {agingData.rows.map((r, idx) => {
+                    const theme = tileThemes[getHashColor(r.patientId)]
+                    const staggerDelay = Math.min(idx, 15) * 0.05
+                    return (
+                    <Card key={r.patientId} className={`p-3.5 relative overflow-hidden transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
+                      <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`} />
+                      <div
+                        className="relative z-10 flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`مشاهده پرونده ${r.name}`}
+                        onClick={() => navigate(`/patients/${r.patientId}`)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${r.patientId}`) } }}
+                      >
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">{r.name}</p>
+                        <p className="text-2xs text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>
+                      </div>
+                      <div className="text-left flex flex-col items-end gap-1">
+                        <PatientDebtBar patientId={r.patientId} balance={{ balance: r.balance, paid: 0, totalCost: 0 }} variant="compact" />
+                        <Badge color={r.bucket === '90+' ? 'error' : r.bucket === '61-90' ? 'warning' : 'slate'}>{r.bucket === '0-30' ? 'جدید' : r.bucket === '90+' ? 'بحرانی' : 'پیگیری'}</Badge>
+                      </div>
+                      </div>
+                    </Card>
+                    )
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -922,180 +1847,198 @@ export default function Reports() {
       {/* Patients Tab */}
       {activeTab === 'patients' && (
         <div className="space-y-6">
-          <ReorderableStatGrid
-            storageKey="reports-patients"
-            items={[
-              { key: 'total', node: <ModuleStatCard moduleKey="reports" icon={<Users size={20} />} label="کل بیماران" value={formatNumber(patientStats.total)} /> },
-              { key: 'month', node: <ModuleStatCard moduleKey="reports" icon={<ArrowUp size={20} />} label="بیماران این ماه" value={formatNumber(patientStats.thisMonth)} /> },
-              { key: 'lastmonth', node: <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="بیماران ماه قبل" value={formatNumber(patientStats.lastMonth)} /> },
-              { key: 'growth', node: <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="نرخ رشد" value={`${toPersianDigits(Math.round(patientStats.growth))}٪`} /> },
-            ]}
-          />
+          {viewMode === 'table' ? (
+            renderPatientsTable()
+          ) : (
+            <>
+              <ReorderableStatGrid
+                storageKey="reports-patients"
+                items={[
+                  { key: 'total', node: <ModuleStatCard moduleKey="reports" icon={<Users size={20} />} label="کل بیماران" value={formatNumber(patientStats.total)} /> },
+                  { key: 'month', node: <ModuleStatCard moduleKey="reports" icon={<ArrowUp size={20} />} label="بیماران این ماه" value={formatNumber(patientStats.thisMonth)} /> },
+                  { key: 'lastmonth', node: <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="بیماران ماه قبل" value={formatNumber(patientStats.lastMonth)} /> },
+                  { key: 'growth', node: <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="نرخ رشد" value={`${toPersianDigits(Math.round(patientStats.growth))}٪`} /> },
+                ]}
+              />
 
-          <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <TrendingUp size={18} className="text-primary-600" />
-              رشد بیماران (۱۲ ماه)
-            </h2>
-            {patientGrowthData.every((d) => d.total === 0) ? (
-              <EmptyState icon={<Users size={56} />} title="داده‌ای موجود نیست" />
-            ) : (
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={patientGrowthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(v)} width={50} />
-                  <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                  <Line type="monotone" dataKey="total" name="کل بیماران" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
+              <Card className="p-5">
+                <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <TrendingUp size={18} className="text-primary-600" />
+                  رشد بیماران (۱۲ ماه)
+                </h2>
+                {patientGrowthData.every((d) => d.total === 0) ? (
+                  <EmptyState icon={<Users size={56} />} title="داده‌ای موجود نیست" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={patientGrowthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(v)} width={50} />
+                      <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                      <Line type="monotone" dataKey="total" name="کل بیماران" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                )}
+              </Card>
 
-          <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <BarChart3 size={18} className="text-accent-600" />
-              بیماران جدید ماهانه
-            </h2>
-            {newPatientsBarData.every((d) => d.count === 0) ? (
-              <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
-            ) : (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={newPatientsBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} allowDecimals={false} width={40} />
-                  <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                  <Bar dataKey="count" name="بیماران جدید" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
+              <Card className="p-5">
+                <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <BarChart3 size={18} className="text-accent-600" />
+                  بیماران جدید ماهانه
+                </h2>
+                {newPatientsBarData.every((d) => d.count === 0) ? (
+                  <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={newPatientsBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
+                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} allowDecimals={false} width={40} />
+                      <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                      <Bar dataKey="count" name="بیماران جدید" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </Card>
+            </>
+          )}
         </div>
       )}
 
       {/* Treatments Tab */}
       {activeTab === 'treatments' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <ModuleStatCard moduleKey="reports" icon={<Activity size={20} />} label="کل درمان‌ها" value={formatNumber(treatmentStats.total)} />
-            <ModuleStatCard moduleKey="reports" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(treatmentStats.completed)} />
-            <ModuleStatCard moduleKey="reports" icon={<BarChart3 size={20} />} label="در حال انجام" value={formatNumber(treatmentStats.inProgress)} />
-            <ModuleStatCard moduleKey="reports" icon={<DollarSign size={20} />} label="ارزش کل" value={`${formatCurrency(treatmentStats.totalValue)} ت`} />
-          </div>
+          {viewMode === 'table' ? (
+            renderTreatmentsTable()
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <ModuleStatCard moduleKey="reports" icon={<Activity size={20} />} label="کل درمان‌ها" value={formatNumber(treatmentStats.total)} />
+                <ModuleStatCard moduleKey="reports" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(treatmentStats.completed)} />
+                <ModuleStatCard moduleKey="reports" icon={<BarChart3 size={20} />} label="در حال انجام" value={formatNumber(treatmentStats.inProgress)} />
+                <ModuleStatCard moduleKey="reports" icon={<DollarSign size={20} />} label="ارزش کل" value={`${formatCurrency(treatmentStats.totalValue)} ت`} />
+              </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="p-5">
-              <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <PieIcon size={18} className="text-primary-600" />
-                توزیع درمان‌ها
-              </h2>
-              {treatmentDistributionData.length === 0 ? (
-                <EmptyState icon={<PieIcon size={56} />} title="داده‌ای موجود نیست" />
-              ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie data={treatmentDistributionData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}>
-                      {treatmentDistributionData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
-                    </Pie>
-                    <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                  </PieChart>
-                </ResponsiveContainer>
-              )}
-            </Card>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="p-5">
+                  <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <PieIcon size={18} className="text-primary-600" />
+                    توزیع درمان‌ها
+                  </h2>
+                  {treatmentDistributionData.length === 0 ? (
+                    <EmptyState icon={<PieIcon size={56} />} title="داده‌ای موجود نیست" />
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <PieChart>
+                        <Pie data={treatmentDistributionData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}>
+                          {treatmentDistributionData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                        </Pie>
+                        <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  )}
+                </Card>
 
-            <Card className="p-5">
-              <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <BarChart3 size={18} className="text-accent-600" />
-                رویه‌ها بر اساس دسته
-              </h2>
-              {treatmentCategoryBarData.length === 0 ? (
-                <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
-              ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={treatmentCategoryBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
-                    <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
-                    <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                    <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                      {treatmentCategoryBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </Card>
-          </div>
+                <Card className="p-5">
+                  <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <BarChart3 size={18} className="text-accent-600" />
+                    رویه‌ها بر اساس دسته
+                  </h2>
+                  {treatmentCategoryBarData.length === 0 ? (
+                    <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={treatmentCategoryBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
+                        <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                        <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
+                        <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                        <Bar dataKey="count" radius={[0, 6, 6, 0]}>
+                          {treatmentCategoryBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
+                </Card>
+              </div>
+            </>
+          )}
         </div>
       )}
 
       {/* Appointments Tab */}
       {activeTab === 'appointments' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <ModuleStatCard moduleKey="reports" icon={<Calendar size={20} />} label="کل نوبت‌ها" value={formatNumber(appointmentStats.total)} />
-            <ModuleStatCard moduleKey="reports" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(appointmentStats.completed)} />
-            <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="لغو شده" value={formatNumber(appointmentStats.cancelled)} />
-            <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="نرخ تکمیل" value={`${toPersianDigits(Math.round(appointmentStats.completionRate))}٪`} />
-          </div>
+          {viewMode === 'table' ? (
+            renderAppointmentsTable()
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <ModuleStatCard moduleKey="reports" icon={<Calendar size={20} />} label="کل نوبت‌ها" value={formatNumber(appointmentStats.total)} />
+                <ModuleStatCard moduleKey="reports" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(appointmentStats.completed)} />
+                <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="لغو شده" value={formatNumber(appointmentStats.cancelled)} />
+                <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="نرخ تکمیل" value={`${toPersianDigits(Math.round(appointmentStats.completionRate))}٪`} />
+              </div>
 
-          <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <BarChart3 size={18} className="text-primary-600" />
-              نوبت‌های هفته جاری
-            </h2>
-            {weeklyAppointmentData.every((d) => d.count === 0) ? (
-              <EmptyState icon={<Calendar size={56} />} title="داده‌ای موجود نیست" />
-            ) : (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={weeklyAppointmentData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} allowDecimals={false} width={40} />
-                  <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                  <Bar dataKey="count" name="نوبت" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
+              <Card className="p-5">
+                <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <BarChart3 size={18} className="text-primary-600" />
+                  نوبت‌های هفته جاری
+                </h2>
+                {weeklyAppointmentData.every((d) => d.count === 0) ? (
+                  <EmptyState icon={<Calendar size={56} />} title="داده‌ای موجود نیست" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={weeklyAppointmentData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                      <XAxis dataKey="day" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} allowDecimals={false} width={40} />
+                      <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                      <Bar dataKey="count" name="نوبت" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </Card>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="p-5">
-              <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <PieIcon size={18} className="text-accent-600" />
-                نوبت‌ها بر اساس وضعیت
-              </h2>
-              {appointmentStatusPieData.length === 0 ? (
-                <EmptyState icon={<PieIcon size={56} />} title="داده‌ای موجود نیست" />
-              ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie data={appointmentStatusPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}>
-                      {appointmentStatusPieData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
-                    </Pie>
-                    <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                  </PieChart>
-                </ResponsiveContainer>
-              )}
-            </Card>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="p-5">
+                  <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <PieIcon size={18} className="text-accent-600" />
+                    نوبت‌ها بر اساس وضعیت
+                  </h2>
+                  {appointmentStatusPieData.length === 0 ? (
+                    <EmptyState icon={<PieIcon size={56} />} title="داده‌ای موجود نیست" />
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <PieChart>
+                        <Pie data={appointmentStatusPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}>
+                          {appointmentStatusPieData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                        </Pie>
+                        <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  )}
+                </Card>
 
-            <Card className="p-5">
-              <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <BarChart3 size={18} className="text-warning-600" />
-                نوبت‌ها بر اساس نوع
-              </h2>
-              {appointmentTypeBarData.length === 0 ? (
-                <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
-              ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={appointmentTypeBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
-                    <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
-                    <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                    <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                      {appointmentTypeBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </Card>
-          </div>
+                <Card className="p-5">
+                  <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <BarChart3 size={18} className="text-warning-600" />
+                    نوبت‌ها بر اساس نوع
+                  </h2>
+                  {appointmentTypeBarData.length === 0 ? (
+                    <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={appointmentTypeBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
+                        <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
+                        <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
+                        <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
+                        <Bar dataKey="count" radius={[0, 6, 6, 0]}>
+                          {appointmentTypeBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
+                </Card>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

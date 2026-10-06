@@ -617,14 +617,25 @@ export default function PatientDetail() {
       if (data.condition !== undefined) payload.condition = data.condition
       if (data.surfaces !== undefined) payload.surfaces = data.surfaces
 
+      let savedRecord: ToothRecord
       if (existing) {
-        await updateToothRecord(existing.id, payload as any)
+        savedRecord = await updateToothRecord(existing.id, payload as any)
       } else {
-        await createToothRecord({ patient_id: patient.id, tooth_number: toothNumber, ...payload } as any)
+        savedRecord = await createToothRecord({ patient_id: patient.id, tooth_number: toothNumber, ...payload } as any)
       }
+      setToothRecords((prev) => {
+        const idx = prev.findIndex((r) => r.tooth_number === toothNumber)
+        if (idx >= 0) {
+          const next = [...prev]
+          next[idx] = savedRecord
+          return next
+        }
+        return [...prev, savedRecord]
+      })
       chimes.playSuccess()
       showToast('success', 'رکورد دندان ذخیره شد')
-      await loadTabData()
+      // Refresh clinical timeline in background without blocking chart UI with full table scans
+      fetchTimeline(patient.id).then(setTimeline).catch(() => {})
     } catch (err) {
       chimes.playWarning()
       showToast('error', 'خطا در ذخیره رکورد دندان')

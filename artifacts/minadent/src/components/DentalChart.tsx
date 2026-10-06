@@ -863,10 +863,10 @@ export default function DentalChart({
   // (a normal CSS grid, no scrolling needed to reach any tooth) and
   // only becomes a single scrollable row again at the `sm` breakpoint
   // and up, where there is room for it.
-  const glyphSize = jawView === 'all' ? 26 : 36
+  const glyphSize = jawView === 'all' ? 28 : 38
 
   const renderQuadrant = (teeth: number[], jaw: 'upper' | 'lower') => (
-    <div className="grid grid-cols-4 gap-0.5 sm:flex sm:items-center sm:gap-0.5 relative shrink-0">
+    <div className="flex items-center gap-0.5 sm:gap-1 relative shrink-0">
       {teeth.map((num) => {
         const data = getToothData(num)
         const palmerText = fdiToPalmer(num)
@@ -881,13 +881,13 @@ export default function DentalChart({
             aria-pressed={selectedTooth?.number === num}
             onClick={() => handleToothClick(data, num)}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToothClick(data, num) } }}
-            className={`flex flex-col items-center relative rounded-xl p-0.5 sm:p-1 cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
+            className={`flex flex-col items-center justify-center relative rounded-xl p-0.5 sm:p-1 cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
               selectedTooth?.number === num ? 'bg-primary-50 ring-2 ring-primary-400 dark:bg-primary-950/40' : ''
             } ${data.isPlannedOnly ? 'opacity-60' : ''}`}
           >
             {/* For lower jaw, Palmer number sits above the tooth toward occlusal line */}
             {jaw === 'lower' && (
-              <span className="text-2xs font-extrabold text-slate-600 dark:text-slate-300 select-none mb-0.5 leading-none">
+              <span className="text-3xs font-extrabold text-slate-600 dark:text-slate-300 select-none mb-0.5 leading-none">
                 {displayLabel}
               </span>
             )}
@@ -900,7 +900,7 @@ export default function DentalChart({
             />
             {/* For upper jaw, Palmer number sits below the tooth toward occlusal line */}
             {jaw === 'upper' && (
-              <span className="text-2xs font-extrabold text-slate-600 dark:text-slate-300 select-none mt-0.5 leading-none">
+              <span className="text-3xs font-extrabold text-slate-600 dark:text-slate-300 select-none mt-0.5 leading-none">
                 {displayLabel}
               </span>
             )}
@@ -917,7 +917,6 @@ export default function DentalChart({
                 <ImageIcon size={8} className="text-white" />
               </span>
             ) : null}
-            {selectedTooth?.number === num && renderSurfaceGlyph(num, data)}
           </div>
         )
       })}
@@ -1158,7 +1157,7 @@ export default function DentalChart({
                 {renderQuadrant(upperRight, 'upper')}
                 <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.upperRight}</span>
               </div>
-              <div className="w-0.5 h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full hidden sm:block" />
+              <div className="w-0.5 h-10 sm:h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
               <div className="flex items-center gap-0.5 shrink-0">
                 <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.upperLeft}</span>
                 {renderQuadrant(upperLeft, 'upper')}
@@ -1180,7 +1179,7 @@ export default function DentalChart({
                 {renderQuadrant(lowerRight, 'lower')}
                 <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.lowerRight}</span>
               </div>
-              <div className="w-0.5 h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full hidden sm:block" />
+              <div className="w-0.5 h-10 sm:h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
               <div className="flex items-center gap-0.5 shrink-0">
                 <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.lowerLeft}</span>
                 {renderQuadrant(lowerLeft, 'lower')}
@@ -1201,7 +1200,7 @@ export default function DentalChart({
                   {renderQuadrant(primaryUpperRight, 'upper')}
                   <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryUpperRight}</span>
                 </div>
-                <div className="w-0.5 h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full hidden sm:block" />
+                <div className="w-0.5 h-8 sm:h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
                 <div className="flex items-center gap-0.5 shrink-0">
                   <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryUpperLeft}</span>
                   {renderQuadrant(primaryUpperLeft, 'upper')}
@@ -1216,7 +1215,7 @@ export default function DentalChart({
                   {renderQuadrant(primaryLowerRight, 'lower')}
                   <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryLowerRight}</span>
                 </div>
-                <div className="w-0.5 h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full hidden sm:block" />
+                <div className="w-0.5 h-8 sm:h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
                 <div className="flex items-center gap-0.5 shrink-0">
                   <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryLowerLeft}</span>
                   {renderQuadrant(primaryLowerLeft, 'lower')}

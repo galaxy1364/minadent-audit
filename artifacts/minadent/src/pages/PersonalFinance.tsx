@@ -1,8 +1,12 @@
 // PersonalFinance.tsx — مالی شخصی: وام، اجاره، چک شخصی، بدهی
 // Deliberately separate from Billing.tsx (clinic business finances) —
 // this tracks the owner's personal financial obligations.
-import { useState, useEffect, useMemo } from 'react'
-import { PiggyBank, Plus, Landmark, Home, Banknote, HandCoins, Edit2, CalendarClock, Ban } from 'lucide-react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
+import {
+  PiggyBank, Plus, Landmark, Home, Banknote, HandCoins, Edit2, CalendarClock, Ban,
+  Search, LayoutGrid, List, X, CheckCircle2, AlertCircle, ArrowUpRight
+} from 'lucide-react'
 import {
   fetchPersonalFinanceItems, createPersonalFinanceItem, updatePersonalFinanceItem, cancelPersonalFinanceItem,
 } from '../lib/api'
@@ -36,6 +40,17 @@ export default function PersonalFinance() {
   const [items, setItems] = useState<PersonalFinanceItem[]>([])
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<PersonalFinanceItem['item_type']>('loan')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'overdue' | 'completed' | 'cancelled'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    return (localStorage.getItem('minadent-personal-finance-view') as 'grid' | 'table') || 'grid'
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.select()
+    setViewMode(mode)
+    localStorage.setItem('minadent-personal-finance-view', mode)
+  }
   const [modalOpen, setModalOpen] = useState(false)
   const [wizardStep, setWizardStep] = useState(0)
   const [editing, setEditing] = useState<PersonalFinanceItem | null>(null)
@@ -48,13 +63,47 @@ export default function PersonalFinance() {
   }
   const [form, setForm] = useState(emptyForm)
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try { setItems(await fetchPersonalFinanceItems()) } finally { setLoading(false) }
-  }
-  useEffect(() => { loadData() }, [])
+  }, [])
+  useEffect(() => { loadData() }, [loadData])
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
-  const itemsForTab = useMemo(() => items.filter((i) => i.item_type === tab), [items, tab])
+  const itemsForTab = useMemo(() => {
+    const todayStr = new Date().toISOString().slice(0, 10)
+    return items.filter((i) => {
+      if (i.item_type !== tab) return false
+      if (statusFilter === 'active' && i.status !== 'active') return false
+      if (statusFilter === 'completed' && i.status !== 'completed') return false
+      if (statusFilter === 'cancelled' && i.status !== 'cancelled') return false
+      if (statusFilter === 'overdue') {
+        const isOverdue = i.status === 'overdue' || (i.due_date && i.due_date < todayStr && i.status === 'active')
+        if (!isOverdue) return false
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase()
+        const matchesTitle = i.title.toLowerCase().includes(q)
+        const matchesParty = (i.counterparty || '').toLowerCase().includes(q)
+        const matchesCheque = (i.cheque_number || '').includes(q)
+        const matchesBank = (i.bank_name || '').toLowerCase().includes(q)
+        if (!matchesTitle && !matchesParty && !matchesCheque && !matchesBank) return false
+      }
+      return true
+    })
+  }, [items, tab, statusFilter, searchQuery])
+
+  const tabStatusCounts = useMemo(() => {
+    const tabItems = items.filter((i) => i.item_type === tab)
+    const todayStr = new Date().toISOString().slice(0, 10)
+    return {
+      all: tabItems.length,
+      active: tabItems.filter((i) => i.status === 'active').length,
+      overdue: tabItems.filter((i) => i.status === 'overdue' || (i.due_date && i.due_date < todayStr && i.status === 'active')).length,
+      completed: tabItems.filter((i) => i.status === 'completed').length,
+      cancelled: tabItems.filter((i) => i.status === 'cancelled').length,
+    }
+  }, [items, tab])
 
   const stats = useMemo(() => {
     const totalOwed = items.filter((i) => i.status === 'active').reduce((s, i) => s + (i.total_amount - i.paid_amount), 0)
@@ -211,7 +260,15 @@ export default function PersonalFinance() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="flex flex-col items-center gap-1">
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+          </div>
+        </div>
+      )}
       <ModuleHeader moduleKey="personalFinance" title="مالی شخصی" subtitle="وام، اجاره، چک و بدهی‌های شخصی — جدا از حساب کلینیک" />
 
       <ReorderableStatGrid
@@ -226,15 +283,258 @@ export default function PersonalFinance() {
 
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <Tabs tabs={typeTabs} active={tab} onChange={(k) => setTab(k as PersonalFinanceItem['item_type'])} />
+          <Tabs tabs={typeTabs} active={tab} onChange={(k) => { h.tap(); setTab(k as PersonalFinanceItem['item_type']) }} />
         </div>
         <Button variant="primary" size="sm" onClick={openCreate} className="shrink-0"><Plus size={14} className="inline ml-1" /> افزودن</Button>
       </div>
 
+      {/* Quick Filter Status Rail */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+        {[
+          { key: 'all', label: 'همه موارد', count: tabStatusCounts.all },
+          { key: 'active', label: 'فعال', count: tabStatusCounts.active },
+          { key: 'overdue', label: 'سررسید گذشته', count: tabStatusCounts.overdue },
+          { key: 'completed', label: 'تسویه شده', count: tabStatusCounts.completed },
+          { key: 'cancelled', label: 'لغو شده', count: tabStatusCounts.cancelled },
+        ].map((f) => {
+          const isActive = statusFilter === f.key
+          return (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => {
+                h.tap()
+                setStatusFilter(f.key as any)
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
+                isActive
+                  ? 'bg-teal-600 text-white shadow-sm ring-2 ring-teal-600/30'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
+              }`}
+            >
+              <span>{f.label}</span>
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
+                  isActive
+                    ? 'bg-white/25 text-white'
+                    : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {toPersianDigits(f.count)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Search and View Switcher */}
+      <Card className="p-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="relative flex-1">
+            <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جستجو در عنوان، طرف حساب، شماره چک یا بانک..."
+              className="w-full pr-8 pl-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                title="پاک کردن"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          {/* View Mode Toggle */}
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('grid')}
+              className={`p-1.5 rounded-lg transition-all press-scale cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              }`}
+              title="نمایش کارتی"
+              aria-label="نمایش کارتی"
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('table')}
+              className={`p-1.5 rounded-lg transition-all press-scale cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              }`}
+              title="نمایش جدولی"
+              aria-label="نمایش جدولی"
+            >
+              <List size={15} />
+            </button>
+          </div>
+        </div>
+      </Card>
+
       {itemsForTab.length === 0 ? (
-        <EmptyState icon={<PiggyBank size={56} />} title="موردی ثبت نشده" description="وام، اجاره، چک یا بدهی شخصی خود را اینجا ثبت و پیگیری کنید" />
+        <EmptyState icon={<PiggyBank size={56} />} title="موردی یافت نشد" description="با فیلترهای دیگر جستجو کنید یا مورد جدیدی ثبت نمایید" />
+      ) : viewMode === 'table' ? (
+        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
+          <table className="w-full text-xs text-right">
+            <thead>
+              <tr className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold">
+                <th className="py-3 px-3">عنوان و طرف حساب</th>
+                <th className="py-3 px-3">مبلغ کل / پرداختی</th>
+                <th className="py-3 px-3">مانده و پیشرفت</th>
+                <th className="py-3 px-3">موعد سررسید</th>
+                <th className="py-3 px-3">اطلاعات قسط / چک</th>
+                <th className="py-3 px-3">وضعیت</th>
+                <th className="py-3 px-3 text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {itemsForTab.map((item) => {
+                const remaining = item.total_amount - item.paid_amount
+                const progress = item.total_amount > 0 ? Math.min(100, (item.paid_amount / item.total_amount) * 100) : 0
+                const meta = statusMeta[item.status] || statusMeta.active
+                const todayStr = new Date().toISOString().slice(0, 10)
+                const isOverdue = item.due_date && item.due_date < todayStr && item.status === 'active'
+
+                return (
+                  <tr key={item.id} className="hover:bg-teal-50/30 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3 px-3">
+                      <div className="font-bold text-slate-800 dark:text-slate-100">
+                        {item.title}
+                      </div>
+                      {item.counterparty && (
+                        <div className="text-3xs text-slate-400 mt-0.5">
+                          طرف حساب: {item.counterparty}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="font-bold text-slate-800 dark:text-slate-100">
+                        {formatCurrency(item.total_amount)} ت
+                      </div>
+                      <div className="text-3xs text-emerald-600 dark:text-emerald-400 mt-0.5">
+                        پرداختی: {formatCurrency(item.paid_amount)} ت
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 min-w-[130px]">
+                      <div className="flex items-center justify-between text-3xs font-mono text-slate-500 mb-1">
+                        <span>مانده: {formatCurrency(remaining)} ت</span>
+                        <span>{toPersianDigits(Math.round(progress))}٪</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-emerald-500 transition-all-smooth"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      {item.due_date ? (
+                        <div className={`font-mono text-2xs ${isOverdue ? 'text-rose-600 font-bold' : 'text-slate-600 dark:text-slate-300'}`}>
+                          {toJalaliStringPretty(item.due_date)}
+                          {isOverdue && <span className="text-3xs block text-rose-500">(گذشته)</span>}
+                        </div>
+                      ) : (
+                        <span className="text-slate-300">-</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3">
+                      {item.monthly_amount != null && item.monthly_amount > 0 ? (
+                        <div className="text-3xs text-slate-600 dark:text-slate-300">
+                          قسط: {formatCurrency(item.monthly_amount)} ت
+                        </div>
+                      ) : item.cheque_number ? (
+                        <div className="text-3xs text-slate-600 dark:text-slate-300 font-mono">
+                          چک #{toPersianDigits(item.cheque_number)} {item.bank_name && `(${item.bank_name})`}
+                        </div>
+                      ) : (
+                        <span className="text-slate-300">-</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <Badge color={isOverdue ? 'error' : meta.color}>
+                        {isOverdue ? 'سررسید گذشته' : meta.label}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-3 text-center">
+                      <div className="flex items-center justify-center gap-1">
+                        {remaining > 0 && item.status === 'active' && item.monthly_amount != null && item.monthly_amount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => quickMarkMonthPaid(item)}
+                            className="px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-3xs font-bold hover:bg-teal-100 transition-colors press-scale cursor-pointer border border-teal-200/60 dark:border-teal-800/60"
+                            title="ثبت پرداخت این ماه"
+                          >
+                            پرداخت قسط
+                          </button>
+                        )}
+                        {remaining > 0 && item.status === 'active' && (
+                          <button
+                            type="button"
+                            onClick={() => quickMarkPaid(item)}
+                            className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-3xs font-bold hover:bg-emerald-100 transition-colors press-scale cursor-pointer border border-emerald-200/60 dark:border-emerald-800/60"
+                            title="تسویه کامل"
+                          >
+                            تسویه
+                          </button>
+                        )}
+                        {item.due_date && item.status === 'active' && (
+                          <button
+                            type="button"
+                            onClick={() => downloadICSReminder({
+                              title: `سررسید ${typeTabs.find((t) => t.key === item.item_type)?.label} — ${item.title}`,
+                              description: `مبلغ باقی‌مانده: ${formatCurrency(remaining)} تومان`,
+                              dueDate: item.due_date!,
+                              filename: `finance-reminder-${item.id}.ics`,
+                            })}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer"
+                            title="دانلود یادآوری تقویم ICS"
+                            aria-label="یادآوری"
+                          >
+                            <CalendarClock size={13} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEdit(item)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer"
+                          title="ویرایش"
+                          aria-label="ویرایش"
+                        >
+                          <Edit2 size={13} />
+                        </button>
+                        {item.status === 'active' && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer"
+                            title="لغو"
+                            aria-label="لغو"
+                          >
+                            <Ban size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {itemsForTab.map((item) => {
             const remaining = item.total_amount - item.paid_amount
             const progress = item.total_amount > 0 ? Math.min(100, (item.paid_amount / item.total_amount) * 100) : 0

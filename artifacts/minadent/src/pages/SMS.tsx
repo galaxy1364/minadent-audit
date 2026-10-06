@@ -3,7 +3,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import {
   Megaphone, MessageSquareText, Plus, Edit2, Archive, History,
-  CheckCheck, Clock, AlertCircle, Search, RefreshCw, Trash2, Send
+  CheckCheck, Clock, AlertCircle, Search, RefreshCw, Trash2, Send,
+  LayoutGrid, List, RotateCcw, X, Phone, User, MessageSquare
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { Card, Button, Input, Textarea, Select, Badge, Tabs, EmptyState, Spinner, Modal, showToast } from '../components/ui'
@@ -482,6 +483,47 @@ function DeliveryLogsTab({
 }) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'delivered' | 'queued' | 'failed'>('all')
   const [search, setSearch] = useState('')
+  const [retryingId, setRetryingId] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    return (localStorage.getItem('minadent-sms-logs-view') as 'grid' | 'table') || 'table'
+  })
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    h.select()
+    setViewMode(mode)
+    localStorage.setItem('minadent-sms-logs-view', mode)
+  }
+
+  const handleRetrySms = async (log: SmsDeliveryLog) => {
+    h.tap()
+    setRetryingId(log.id)
+    try {
+      const { error } = await supabase.functions.invoke('send-sms', {
+        body: { to: log.recipientPhone, message: log.message, type: log.type || 'direct' },
+      })
+      if (error) throw error
+      chimes.playSuccess()
+      showToast('success', `پیامک به ${log.recipientName} مجدداً ارسال شد`)
+      const current = getStoredSmsLogs()
+      const updated = current.map((l) =>
+        l.id === log.id
+          ? {
+              ...l,
+              status: 'delivered' as const,
+              statusText: 'تحویل داده شد به گوشی (ارسال مجدد)',
+              deliveredAt: new Date().toISOString(),
+            }
+          : l
+      )
+      localStorage.setItem(STORAGE_KEY_SMS_LOGS, JSON.stringify(updated))
+      onRefresh()
+    } catch {
+      chimes.playWarning()
+      showToast('error', 'خطا در ارسال مجدد پیامک')
+    } finally {
+      setRetryingId(null)
+    }
+  }
 
   const filteredLogs = useMemo(() => {
     return logs.filter((log) => {
@@ -513,34 +555,34 @@ function DeliveryLogsTab({
     onRefresh()
   }
 
-  const renderDeliveryBadge = (status: SmsDeliveryLog['status'], statusText: string) => {
+  const renderDeliveryBadge = (status: SmsDeliveryLog['status'], statusText?: string) => {
     switch (status) {
       case 'delivered':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-            <CheckCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
-            تحویل به گوشی (موفق)
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 whitespace-nowrap">
+            <CheckCheck size={12} className="text-emerald-600 dark:text-emerald-400" />
+            تحویل‌شده
           </span>
         )
       case 'queued':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-            <Clock size={14} className="text-amber-600 dark:text-amber-400" />
-            در صف ارسال مخابرات
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 whitespace-nowrap">
+            <Clock size={12} className="text-amber-600 dark:text-amber-400" />
+            در صف دکل
           </span>
         )
       case 'failed':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
-            <AlertCircle size={14} className="text-rose-600 dark:text-rose-400" />
-            نرسیده / ناموفق
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 whitespace-nowrap">
+            <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
+            ناموفق / بلک‌لیست
           </span>
         )
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-2xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
-            <Send size={14} className="text-blue-600 dark:text-blue-400" />
-            ارسال‌شده به مرکز
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800 whitespace-nowrap">
+            <Send size={12} className="text-blue-600 dark:text-blue-400" />
+            ارسال‌شده
           </span>
         )
     }
@@ -568,7 +610,45 @@ function DeliveryLogsTab({
         </Card>
       </div>
 
-      {/* Control Bar: Filters & Search */}
+      {/* Quick Filter Rail */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+        {[
+          { key: 'all', label: 'همه گزارش‌ها', count: stats.total },
+          { key: 'delivered', label: 'تحویل داده شده', count: stats.delivered },
+          { key: 'queued', label: 'در صف ارسال', count: stats.queued },
+          { key: 'failed', label: 'ناموفق / بلک‌لیست', count: stats.failed },
+        ].map((f) => {
+          const isActive = statusFilter === f.key
+          return (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => {
+                h.tap()
+                setStatusFilter(f.key as any)
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
+                isActive
+                  ? 'bg-teal-600 text-white shadow-sm ring-2 ring-teal-600/30'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
+              }`}
+            >
+              <span>{f.label}</span>
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
+                  isActive
+                    ? 'bg-white/25 text-white'
+                    : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {toPersianDigits(f.count)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Control Bar: Filters, Search & View Switcher */}
       <Card className="p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
@@ -578,114 +658,222 @@ function DeliveryLogsTab({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجو بر اساس نام گیرنده، شماره موبایل یا متن پیام..."
-              className="w-full pr-9 pl-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
+              className="w-full pr-9 pl-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                title="پاک کردن جستجو"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* View Mode Toggle */}
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('table')}
+                className={`p-1.5 rounded-lg transition-all press-scale cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                }`}
+                title="نمایش جدولی"
+                aria-label="نمایش جدولی"
+              >
+                <List size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('grid')}
+                className={`p-1.5 rounded-lg transition-all press-scale cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                }`}
+                title="نمایش کارتی"
+                aria-label="نمایش کارتی"
+              >
+                <LayoutGrid size={15} />
+              </button>
+            </div>
+
             <Button size="sm" variant="secondary" onClick={onRefresh} className="text-xs">
-              <RefreshCw size={14} className="inline ml-1" /> به‌روزرسانی وضعیت
+              <RefreshCw size={14} className="inline ml-1" /> به‌روزرسانی
             </Button>
             <Button size="sm" variant="danger" onClick={handleClearLogs} className="text-xs">
               <Trash2 size={14} className="inline ml-1" /> پاک‌سازی
             </Button>
           </div>
         </div>
-
-        {/* Status Filter Badges */}
-        <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-100 dark:border-slate-800">
-          <span className="text-xs font-semibold text-slate-500 pl-1">فیلتر وضعیت دلیوری:</span>
-          <button
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'all'
-                ? 'bg-primary-700 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            همه ({toPersianDigits(logs.length)})
-          </button>
-          <button
-            onClick={() => setStatusFilter('delivered')}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'delivered'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            تحویل‌شده ({toPersianDigits(stats.delivered)})
-          </button>
-          <button
-            onClick={() => setStatusFilter('queued')}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'queued'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            در صف ({toPersianDigits(stats.queued)})
-          </button>
-          <button
-            onClick={() => setStatusFilter('failed')}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'failed'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            ناموفق / بلک‌لیست ({toPersianDigits(stats.failed)})
-          </button>
-        </div>
       </Card>
 
-      {/* Log Entries Table / List */}
+      {/* Log Entries: Table or Grid */}
       {filteredLogs.length === 0 ? (
         <EmptyState
           icon={<History size={56} />}
           title="هیچ گزارشی با این شرایط یافت نشد"
           description="فیلتر وضعیت یا متن جستجو را تغییر دهید."
         />
+      ) : viewMode === 'table' ? (
+        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
+          <table className="w-full text-xs text-right">
+            <thead>
+              <tr className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold">
+                <th className="py-3 px-3">گیرنده پیامک</th>
+                <th className="py-3 px-3">نوع پیامک</th>
+                <th className="py-3 px-3">متن پیامک</th>
+                <th className="py-3 px-3">اپراتور</th>
+                <th className="py-3 px-3">وضعیت مخابرات</th>
+                <th className="py-3 px-3">زمان ارسال</th>
+                <th className="py-3 px-3 text-center">عملیات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {filteredLogs.map((log) => (
+                <tr key={log.id} className="hover:bg-teal-50/30 dark:hover:bg-slate-800/50 transition-colors">
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200 dark:border-slate-700">
+                        {toPersianDigits(log.recipientName?.charAt(0) || '؟')}
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-800 dark:text-slate-100 block">
+                          {log.recipientName}
+                        </span>
+                        <a
+                          href={`tel:${log.recipientPhone}`}
+                          dir="ltr"
+                          className="font-mono text-3xs text-teal-600 dark:text-teal-400 hover:underline block"
+                        >
+                          {toPersianDigits(log.recipientPhone)}
+                        </a>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 px-3">
+                    <Badge color="accent">{getTemplateTypeLabel(log.type)}</Badge>
+                  </td>
+                  <td className="py-3 px-3 max-w-[280px]">
+                    <p className="text-slate-700 dark:text-slate-300 truncate" title={log.message}>
+                      {log.message}
+                    </p>
+                    {log.statusText && log.status !== 'delivered' && (
+                      <span className="text-3xs text-rose-500 block mt-0.5 truncate" title={log.statusText}>
+                        علت: {log.statusText}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-3 px-3 text-slate-500 font-medium whitespace-nowrap">
+                    {log.carrier || 'همراه اول'}
+                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap">
+                    {renderDeliveryBadge(log.status, log.statusText)}
+                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap font-mono text-3xs text-slate-500">
+                    <div>{toJalaliStringPretty(log.sentAt)}</div>
+                    {log.deliveredAt && (
+                      <span className="text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                        تحویل: {log.deliveredAt.slice(11, 16)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-3 px-3 text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      {log.status === 'failed' && (
+                        <button
+                          type="button"
+                          onClick={() => handleRetrySms(log)}
+                          disabled={retryingId === log.id}
+                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-800 transition-colors press-scale cursor-pointer"
+                          title="تلاش مجدد برای ارسال پیامک"
+                          aria-label="تلاش مجدد"
+                        >
+                          <RotateCcw size={13} className={retryingId === log.id ? 'animate-spin' : ''} />
+                        </button>
+                      )}
+                      <a
+                        href={`tel:${log.recipientPhone}`}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/80 dark:border-slate-700 transition-colors press-scale"
+                        title="تماس تلفنی با گیرنده"
+                        aria-label="تماس تلفنی"
+                      >
+                        <Phone size={13} />
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filteredLogs.map((log) => (
-            <Card key={log.id} className="p-4 transition-all hover:shadow-sm">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-slate-800 dark:text-slate-100">
-                    {log.recipientName}
-                  </span>
-                  <span className="text-xs font-mono text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg">
-                    {toPersianDigits(log.recipientPhone)}
-                  </span>
-                  {log.carrier && (
-                    <span className="text-3xs text-slate-400 font-medium">
-                      ({log.carrier})
-                    </span>
-                  )}
+            <Card key={log.id} className="p-4 transition-all hover:shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200 dark:border-slate-700">
+                      {toPersianDigits(log.recipientName?.charAt(0) || '؟')}
+                    </div>
+                    <div>
+                      <span className="font-bold text-sm text-slate-800 dark:text-slate-100 block">
+                        {log.recipientName}
+                      </span>
+                      <a
+                        href={`tel:${log.recipientPhone}`}
+                        dir="ltr"
+                        className="text-xs font-mono text-teal-600 dark:text-teal-400 hover:underline block"
+                      >
+                        {toPersianDigits(log.recipientPhone)}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <Badge color="accent">{getTemplateTypeLabel(log.type)}</Badge>
+                    {renderDeliveryBadge(log.status, log.statusText)}
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Badge color="accent">{getTemplateTypeLabel(log.type)}</Badge>
-                  {renderDeliveryBadge(log.status, log.statusText)}
+                <div className="pt-2.5">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50/70 dark:bg-slate-800/40 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                    {log.message}
+                  </p>
+                  {log.statusText && log.status !== 'delivered' && (
+                    <p className="text-2xs text-rose-600 dark:text-rose-400 mt-1.5 font-medium">
+                      علت: {log.statusText}
+                    </p>
+                  )}
                 </div>
               </div>
 
-              <div className="pt-2">
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {log.message}
-                </p>
-                <div className="flex items-center justify-between mt-2 pt-1 text-2xs text-slate-400">
-                  <span>ارسال: {toJalaliStringPretty(log.sentAt)}</span>
-                  {log.deliveredAt && (
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      زمان تحویل: {toJalaliStringPretty(log.deliveredAt)}
-                    </span>
+              <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 text-3xs text-slate-400">
+                <span>ارسال: {toJalaliStringPretty(log.sentAt)}</span>
+                <div className="flex items-center gap-1">
+                  {log.status === 'failed' && (
+                    <button
+                      type="button"
+                      onClick={() => handleRetrySms(log)}
+                      disabled={retryingId === log.id}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-3xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors press-scale cursor-pointer"
+                    >
+                      <RotateCcw size={11} className={retryingId === log.id ? 'animate-spin' : ''} /> ارسال مجدد
+                    </button>
                   )}
-                  {log.statusText && log.status !== 'delivered' && (
-                    <span className="text-rose-600 dark:text-rose-400">
-                      علت: {log.statusText}
-                    </span>
-                  )}
+                  <a
+                    href={`tel:${log.recipientPhone}`}
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-slate-100 transition-colors press-scale"
+                    title="تماس تلفنی"
+                  >
+                    <Phone size={13} />
+                  </a>
                 </div>
               </div>
             </Card>

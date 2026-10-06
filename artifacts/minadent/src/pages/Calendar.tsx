@@ -2,10 +2,10 @@
 // appointments, lab order deadlines, treatment-phase timelines, and
 // implant surgery dates into one place, per the user's explicit request
 // for this to be "مغز برنامه" (the brain of the app).
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
 import { useNavigate } from 'react-router-dom'
-import { Calendar as CalIcon, Clock, FlaskConical, Layers, Bone, User, Users, CalendarPlus, DollarSign, BellRing, Stethoscope } from 'lucide-react'
+import { Calendar as CalIcon, Clock, FlaskConical, Layers, Bone, User, Users, CalendarPlus, DollarSign, BellRing, Stethoscope, RefreshCw } from 'lucide-react'
 import { fetchAppointments, fetchLabOrders, fetchTreatmentPhases, fetchImplantCases, fetchPatients, fetchDoctors, fetchDoctorSchedules } from '../lib/api'
 import { toJalaliStringPretty, toPersianDigits, toJalaliString, getHoliday, todayLocalISO } from '../lib/persianDate'
 import { PersianCalendar } from '../components/PersianCalendar'
@@ -14,6 +14,8 @@ import { ModuleHeader } from '../components/ModuleHeader'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { detectSpecialty } from '../lib/appointmentColorMap'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import type { AppointmentWithRelations, LabOrder, TreatmentPhase, ImplantCaseWithRelations, Patient, Doctor, DoctorSchedule } from '../types'
 
 type CalEvent = {
@@ -39,27 +41,31 @@ export default function CalendarPage() {
   const [doctorSchedules, setDoctorSchedules] = useState<DoctorSchedule[]>([])
   const [selectedDate, setSelectedDate] = useState(todayLocalISO())
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true)
-      try {
-        const [appts, labs, ph, impl, pats, docs, scs] = await Promise.all([
-          fetchAppointments(), fetchLabOrders(), fetchTreatmentPhases(), fetchImplantCases(), fetchPatients(),
-          fetchDoctors().catch(() => []), fetchDoctorSchedules().catch(() => []),
-        ])
-        setAppointments(appts)
-        setLabOrders(labs as unknown as LabOrder[])
-        setPhases(ph)
-        setImplantCases(impl)
-        setPatients(pats)
-        setDoctors(docs)
-        setDoctorSchedules(scs)
-      } finally {
-        setLoading(false)
-      }
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [appts, labs, ph, impl, pats, docs, scs] = await Promise.all([
+        fetchAppointments(), fetchLabOrders(), fetchTreatmentPhases(), fetchImplantCases(), fetchPatients(),
+        fetchDoctors().catch(() => []), fetchDoctorSchedules().catch(() => []),
+      ])
+      setAppointments(appts)
+      setLabOrders(labs as unknown as LabOrder[])
+      setPhases(ph)
+      setImplantCases(impl)
+      setPatients(pats)
+      setDoctors(docs)
+      setDoctorSchedules(scs)
+    } finally {
+      setLoading(false)
     }
-    load()
   }, [])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  useDataRefresh(['appointments', 'lab_orders', 'treatments', 'patients'], loadData)
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   const patientName = (id: string) => {
     const p = patients.find((pp) => pp.id === id)
@@ -177,7 +183,30 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div ref={ptr.containerRef} className="space-y-4">
+      {/* Pull To Refresh Animation Banner */}
+      <div
+        className="overflow-hidden transition-all duration-200 flex items-center justify-center text-xs text-primary-600 dark:text-primary-400 font-bold"
+        style={{
+          height: `${ptr.pullDistance}px`,
+          opacity: Math.min(ptr.pullDistance / 50, 1),
+        }}
+      >
+        <span className="flex items-center gap-2">
+          <RefreshCw
+            size={14}
+            className={`transition-transform duration-200 ${
+              ptr.isRefreshing ? 'animate-spin' : ptr.pullDistance > 60 ? 'rotate-180' : ''
+            }`}
+          />
+          {ptr.isRefreshing
+            ? 'در حال به‌روزرسانی تقویم...'
+            : ptr.pullDistance > 60
+              ? 'رها کنید برای تازه‌سازی'
+              : 'به پایین بکشید...'}
+        </span>
+      </div>
+
       <ModuleHeader
         moduleKey="calendar"
         title="تقویم"

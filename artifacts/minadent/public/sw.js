@@ -149,16 +149,38 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
+      // MOD-PERF-071: network-first with no timeout meant a *slow* (not
+      // offline) clinic connection left the user staring at a blank screen
+      // until the request eventually failed. Give the network 3s, then
+      // serve the cached shell; the fresh response still updates the cache.
+      const network = fetch(request).then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+        }
+        return response
+      })
+      const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
       event.respondWith(
-        fetch(request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const clone = response.clone()
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
-            }
-            return response
-          })
+        Promise.race([network, timeout])
+          .then((r) => r || caches.match('/index.html').then((c) => c || network))
           .catch(() => caches.match('/index.html').then((r) => r || caches.match('/')))
+      )
+      return
+    }
+
+    // MOD-PERF-071: Vite emits content-hashed files under /assets/ — a given
+    // URL can never change, so the cached copy is always correct. Serving it
+    // cache-first removes a network round-trip from every lazy-loaded page.
+    if (url.pathname.startsWith('/assets/')) {
+      event.respondWith(
+        caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone()
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+          }
+          return response
+        }))
       )
       return
     }

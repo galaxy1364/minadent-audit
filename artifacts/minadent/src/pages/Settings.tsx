@@ -318,25 +318,27 @@ export default function Settings() {
           // did. A partially-applied restore must read as a partial restore,
           // because that is the truth and the user needs it to know what is
           // still missing.
-          const failed: string[] = []
-          for (const t of TABLE_NAMES) {
-            if (!parsed.data[t]) continue
-            try {
-              await (db as any)[t].clear()
-              await (db as any)[t].bulkPut(parsed.data[t])
-            } catch (err) {
-              // This table is now empty. Say so, loudly and by name.
-              console.error(`[restore] table "${t}" was cleared but not repopulated:`, err)
-              failed.push(t)
-            }
-          }
-
-          if (failed.length === 0) {
+          // MOD-DATA-071: the per-table loop above could still leave a table
+          // empty on device (cleared, then bulkPut failed) — it was reported,
+          // but the data was gone. One read-write transaction over every
+          // table makes the restore all-or-nothing: any failure aborts it and
+          // IndexedDB rolls every table back to what it held before.
+          const present = TABLE_NAMES.filter((t) => Array.isArray(parsed.data[t]))
+          let failedTable = ''
+          try {
+            await db.transaction('rw', present.map((t) => (db as any)[t]), async () => {
+              for (const t of present) {
+                failedTable = t
+                await (db as any)[t].clear()
+                await (db as any)[t].bulkPut(parsed.data[t])
+              }
+            })
             showToast('success', 'بازیابی انجام شد')
-          } else {
+          } catch (err) {
+            console.error(`[restore] aborted at table "${failedTable}", all tables rolled back:`, err)
             showToast(
               'error',
-              `بازیابی ناقص بود: ${toPersianDigits(failed.length)} جدول خالی شد و داده‌ی آن بازنشانده نشد. از فایل پشتیبان دیگری استفاده کنید یا با پشتیبانی تماس بگیرید.`,
+              `بازیابی انجام نشد (خطا در جدول ${failedTable}). هیچ داده‌ای تغییر نکرد — اطلاعات فعلی دست‌نخورده باقی ماند.`,
             )
           }
           await loadData()
@@ -428,24 +430,21 @@ export default function Settings() {
       // plays a success chime. `clear()` before `bulkPut` means a throw leaves
       // the table empty, and the catch was `{}`, so the user heard confirmation
       // that the encrypted backup was applied while their records were gone.
-      const failedTables: string[] = []
-      for (const t of TABLE_NAMES) {
-        if (decryptedPayload.data[t]) {
-          try {
+      // MOD-DATA-071: all-or-nothing, same as the plain restore.
+      const present = TABLE_NAMES.filter((t) => Array.isArray(decryptedPayload.data[t]))
+      let failedTable = ''
+      try {
+        await db.transaction('rw', present.map((t) => (db as any)[t]), async () => {
+          for (const t of present) {
+            failedTable = t
             await (db as any)[t].clear()
             await (db as any)[t].bulkPut(decryptedPayload.data[t])
-          } catch (err) {
-            console.error(`[restore:encrypted] table "${t}" was cleared but not repopulated:`, err)
-            failedTables.push(t)
           }
-        }
-      }
-
-      if (failedTables.length > 0) {
-        // Do not close the dialog and do not play the success chime: the restore
-        // is partial and the user still has to do something about it.
+        })
+      } catch (err) {
+        console.error(`[restore:encrypted] aborted at table "${failedTable}", all tables rolled back:`, err)
         throw new Error(
-          `بازیابی ناقص بود: ${toPersianDigits(failedTables.length)} جدول خالی شد و داده‌ی آن بازنشانده نشد. از فایل پشتیبان دیگری استفاده کنید یا با پشتیبانی تماس بگیرید.`,
+          `بازیابی انجام نشد (خطا در جدول ${failedTable}). هیچ داده‌ای تغییر نکرد — اطلاعات فعلی دست‌نخورده باقی ماند.`,
         )
       }
 

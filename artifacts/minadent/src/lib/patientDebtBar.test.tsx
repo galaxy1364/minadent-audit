@@ -16,10 +16,10 @@ import { MemoryRouter } from 'react-router-dom'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 
 const navigate = vi.fn()
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
-  return { ...actual, useNavigate: () => navigate }
-})
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => navigate,
+  MemoryRouter: ({ children }: { children: React.ReactNode }) => children,
+}))
 
 afterEach(() => { cleanup(); navigate.mockClear() })
 

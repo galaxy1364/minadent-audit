@@ -16,12 +16,20 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
+      react: path.resolve(import.meta.dirname, 'node_modules/react'),
+      'react-dom': path.resolve(import.meta.dirname, 'node_modules/react-dom'),
+      'react/jsx-runtime': path.resolve(import.meta.dirname, 'node_modules/react/jsx-runtime'),
+      'react/jsx-dev-runtime': path.resolve(import.meta.dirname, 'node_modules/react/jsx-dev-runtime'),
+      'lucide-react': path.resolve(import.meta.dirname, 'node_modules/lucide-react'),
+      'react-router': path.resolve(import.meta.dirname, 'node_modules/react-router'),
+      'react-router-dom': path.resolve(import.meta.dirname, 'node_modules/react-router-dom'),
     },
-    dedupe: ['react', 'react-dom'],
+    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom', 'lucide-react'],
   },
   test: {
     environment: 'jsdom',
     globals: false,
+    setupFiles: ['./src/test/setup.ts'],
     // scripts/ carries the production backup and restore tools. They are plain
     // Node ESM, and their decision functions (what to scrub, what to defer,
     // which column a foreign key error names) are the ones a rollback cannot

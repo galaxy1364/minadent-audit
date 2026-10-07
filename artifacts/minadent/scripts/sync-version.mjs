@@ -13,7 +13,7 @@
  * Does NOT run on `pnpm dev` — only on `build`, so local iteration doesn't
  * spam version bumps; only real releases increment the build number.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -43,7 +43,7 @@ if (!currentVersionMatch) {
   process.exit(1)
 }
 const currentVersion = currentVersionMatch[1]
-const shouldBump = process.env.MINADENT_BUMP === 'true'
+const shouldBump = process.env.MINADENT_BUMP === 'true' || Boolean(process.env.VERCEL && process.env.MINADENT_NO_BUMP !== 'true')
 const newVersion = shouldBump ? bump(currentVersion) : currentVersion
 const buildDate = todayISO()
 const buildTimestamp = Date.now()
@@ -86,5 +86,21 @@ writeFileSync(versionJsonPath, JSON.stringify(versionJson, null, 2) + '\n')
 const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
 packageJson.version = newVersion
 writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + '\n')
+
+// 5. Keep android/app/build.gradle in sync with the PWA version
+const androidGradlePath = join(root, '../../android/app/build.gradle')
+if (existsSync(androidGradlePath)) {
+  try {
+    let gradleSrc = readFileSync(androidGradlePath, 'utf8')
+    const vParts = newVersion.split('.').map((n) => parseInt(n, 10) || 0)
+    const vCode = vParts[0] * 100000 + vParts[1] * 100 + vParts[2]
+    gradleSrc = gradleSrc.replace(/versionCode \d+/, `versionCode ${vCode}`)
+    gradleSrc = gradleSrc.replace(/versionName "[^"]+"/, `versionName "${newVersion}"`)
+    writeFileSync(androidGradlePath, gradleSrc)
+    console.log(`[sync-version] Synced android/app/build.gradle to ${newVersion} (${vCode})`)
+  } catch (err) {
+    console.warn('[sync-version] Could not sync android/app/build.gradle:', err.message)
+  }
+}
 
 console.log(`[sync-version] ${currentVersion} -> ${newVersion} (build ${buildDate})`)

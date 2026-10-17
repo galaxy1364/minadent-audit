@@ -1,0 +1,11 @@
+relative_path,size_bytes,sha256_hash,description
+e2e-phase-a-safe/network-guard.spec.ts,2739,51ac8ec8028ad2aaf814e550d6927427aa98f1c93529056665cba00f607980aa,Negative network control test specifications
+e2e-phase-a-safe/network-guard.ts,6999,020584d69b1643d22fa26e53b4b5f546b1f55d88ae215d8520d3484ed8438f23,In-memory network interception and strict offline routing guard
+e2e-phase-a-safe/sandbox-isolation.spec.ts,4248,67ed207f847929b7a833f99e6e4f8d5055519ed0b106360a426f0097aa602c7d,Clinical demo module navigation and DB isolation tests
+index.html,3510,f93e783dca617e488aad59a14126b9bc5a0e38e7e9dc729d4793e85948efb261,Sanitized SPA entry point without external CDN fonts
+playwright.audit-isolation.config.ts,1491,30d80492a873370e79ffe7d44e099796555ac831ec037a3291557ee30727079a,Fail-closed Playwright test runner configuration
+src/components/DemoBanner.tsx,2783,50af261695e8c6b823c48ffe902c88c3467452184363cca8e89ca70c6a94e103,Demo banner with isolated session exit handler
+src/lib/demoMode.test.ts,5316,6b56827e9e14cc58e0953169fcfb007d1dba8dab218be975f776881e3e1eacaf,Unit tests for demo mode network guard and session isolation
+src/lib/demoMode.ts,8746,fa5192684632cec69ab4c197191ab4b7847d0ccd7a250eadd2a21accf2f9edbd,Client-side demo interceptor and database namer
+src/lib/supabase.ts,2438,329ecfbdef38eafc121eadda5b66f75aaf39d47f591117c46f8b1a2148c57280,Supabase client with compile-time config and demo rerouting
+vite.audit.config.ts,1012,96e4fcdafbcc0dbf88ee9c82c3c12658897faee1a7ff7c3ec1e9565576133efb,Isolated build configuration targeting dist/audit-public with .invalid stubs

@@ -24,27 +24,16 @@ const toothAccent = (
 export function GlyphAppointments({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <path d="M5 6.5h22v19.2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6.5Z" fill="#fffaf1" stroke="#49357e" strokeWidth="1.6" />
-      <path
-        d="M5 8.2c0-1.7 1.1-2.8 2.8-2.8h16.4c1.7 0 2.8 1.1 2.8 2.8v3.4H5V8.2Z"
-        fill="#7c3aed"
-        stroke="#49357e"
-        strokeWidth="1.3"
-      />
-      <path d="M10.5 3.5v4M21.5 3.5v4" stroke="#263a68" strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="8" y="14" width="4" height="4" rx=".8" fill="#e45074" />
-      <rect x="14" y="14" width="4" height="4" rx=".8" fill="#f5a524" />
-      <rect x="20" y="14" width="4" height="4" rx=".8" fill="#2688d6" />
-      <rect x="8" y="20" width="4" height="4" rx=".8" fill="#2aa879" />
-      <rect x="14" y="20" width="4" height="4" rx=".8" fill="#9264d8" />
-      <path
-        d="m20.5 22 1.5 1.5 2.5-3"
-        stroke="#146b69"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M6.8 12.1h18.4" stroke="#e8dcff" strokeWidth=".8" />
+      <path d="M5 6.5h22v19.2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6.5Z" fill="#fffaf1" stroke="#49357e" strokeWidth="1.6"/>
+      <path d="M5 8.2c0-1.7 1.1-2.8 2.8-2.8h16.4c1.7 0 2.8 1.1 2.8 2.8v3.4H5V8.2Z" fill="#7c3aed" stroke="#49357e" strokeWidth="1.3"/>
+      <path d="M10.5 3.5v4M21.5 3.5v4" stroke="#263a68" strokeWidth="2.4" strokeLinecap="round"/>
+      <rect x="8" y="14" width="4" height="4" rx=".8" fill="#e45074"/>
+      <rect x="14" y="14" width="4" height="4" rx=".8" fill="#f5a524"/>
+      <rect x="20" y="14" width="4" height="4" rx=".8" fill="#2688d6"/>
+      <rect x="8" y="20" width="4" height="4" rx=".8" fill="#2aa879"/>
+      <rect x="14" y="20" width="4" height="4" rx=".8" fill="#9264d8"/>
+      <path d="m20.5 22 1.5 1.5 2.5-3" stroke="#146b69" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M6.8 12.1h18.4" stroke="#e8dcff" strokeWidth=".8"/>
     </svg>
   )
 }
@@ -71,13 +60,7 @@ export function GlyphTreatments({ size = 24 }: GlyphProps) {
         strokeLinecap="round"
         fill="none"
       />
-      <path
-        d="M10.6 12.4v2.4c0 2.7 2.2 4.6 4.9 4.6 2.5 0 4.6-1.9 4.8-4.4"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <path d="M10.6 12.4v2.4c0 2.7 2.2 4.6 4.9 4.6 2.5 0 4.6-1.9 4.8-4.4" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" fill="none" />
       <circle cx="20.2" cy="14.6" r="2.3" fill="currentColor" />
       <circle cx="5" cy="2.3" r="1.5" fill="currentColor" />
       <circle cx="11" cy="2.3" r="1.5" fill="currentColor" />
@@ -93,13 +76,7 @@ export function GlyphBilling({ size = 24 }: GlyphProps) {
       <rect x="2" y="6" width="18" height="13.5" rx="2.8" fill="currentColor" />
       <rect x="5" y="3" width="13" height="4.6" rx="2" fill="currentColor" fillOpacity="0.65" />
       <circle cx="15.6" cy="12.9" r="3" fill="white" fillOpacity="0.92" />
-      <path
-        d="M15.6 11.3v3.2M14.7 12v-.1c0-.5.4-.8 1-.8.6 0 1 .3 1 .8 0 1.1-2 .7-2 1.8 0 .5.4.8 1 .8.6 0 1-.3 1-.8"
-        stroke="currentColor"
-        strokeWidth="0.6"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <path d="M15.6 11.3v3.2M14.7 12v-.1c0-.5.4-.8 1-.8.6 0 1 .3 1 .8 0 1.1-2 .7-2 1.8 0 .5.4.8 1 .8.6 0 1-.3 1-.8" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" fill="none" />
       {toothAccent}
     </svg>
   )
@@ -109,10 +86,7 @@ export function GlyphBilling({ size = 24 }: GlyphProps) {
 export function GlyphLaboratory({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path
-        d="M9.5 2.2h5v5.6l4.6 8.6c.9 1.7-.4 3.6-2.3 3.6H7.2c-1.9 0-3.2-1.9-2.3-3.6l4.6-8.6V2.2Z"
-        fill="currentColor"
-      />
+      <path d="M9.5 2.2h5v5.6l4.6 8.6c.9 1.7-.4 3.6-2.3 3.6H7.2c-1.9 0-3.2-1.9-2.3-3.6l4.6-8.6V2.2Z" fill="currentColor" />
       <rect x="8.8" y="1.8" width="6.4" height="1.8" rx="0.9" fill="currentColor" />
       <path d="M6.7 15.3h10.6" stroke="white" strokeOpacity="0.5" strokeWidth="1.3" />
       <circle cx="10" cy="17.6" r="0.9" fill="white" fillOpacity="0.6" />
@@ -127,21 +101,8 @@ export function GlyphLaboratory({ size = 24 }: GlyphProps) {
 export function GlyphDashboard({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path
-        d="M2.2 16A9.8 9.8 0 0 1 21.8 16"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.32"
-      />
-      <path
-        d="M2.2 16A9.8 9.8 0 0 1 16.6 4"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <path d="M2.2 16A9.8 9.8 0 0 1 21.8 16" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" fill="none" opacity="0.32" />
+      <path d="M2.2 16A9.8 9.8 0 0 1 16.6 4" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" fill="none" />
       <circle cx="12" cy="16" r="2" fill="currentColor" />
       <path d="M12 16 17 9.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       {toothAccent}
@@ -154,13 +115,7 @@ export function GlyphImplants({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <path d="M8.5 2h7l1.2 2.2-1.2 13.8a2 2 0 0 1-2 1.8h-1.8a2 2 0 0 1-2-1.8L8.5 4.2 8.5 2Z" fill="currentColor" />
-      <path
-        d="M7.6 6h8.8M7.9 8.3h8.2M8.2 10.6h7.6M8.5 12.9h7M8.8 15.2h6.4"
-        stroke="white"
-        strokeOpacity="0.55"
-        strokeWidth="1"
-        strokeLinecap="round"
-      />
+      <path d="M7.6 6h8.8M7.9 8.3h8.2M8.2 10.6h7.6M8.5 12.9h7M8.8 15.2h6.4" stroke="white" strokeOpacity="0.55" strokeWidth="1" strokeLinecap="round" />
       {toothAccent}
     </svg>
   )
@@ -171,14 +126,7 @@ export function GlyphInsurance({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <path d="M12 2 20 5v6c0 5-3.4 8.4-8 9.6C7.4 19.4 4 16 4 11V5l8-3Z" fill="currentColor" />
-      <path
-        d="M8.4 11.4l2.4 2.4 4.8-5"
-        stroke="white"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
+      <path d="M8.4 11.4l2.4 2.4 4.8-5" stroke="white" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       {toothAccent}
     </svg>
   )
@@ -211,23 +159,9 @@ export function GlyphPrescriptions({ size = 24 }: GlyphProps) {
 export function GlyphRadiology({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path
-        d="M3 7V3.5h4M17 3.5h4V7M3 13v3.5h4M21 13v3.5h-4"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
+      <path d="M3 7V3.5h4M17 3.5h4V7M3 13v3.5h4M21 13v3.5h-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <circle cx="12" cy="10.2" r="3.4" fill="currentColor" />
-      <path
-        d="M10.4 10.2l1.2 1.2 2.2-2.5"
-        stroke="white"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
+      <path d="M10.4 10.2l1.2 1.2 2.2-2.5" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       {toothAccent}
     </svg>
   )
@@ -237,24 +171,10 @@ export function GlyphRadiology({ size = 24 }: GlyphProps) {
 export function GlyphStaff({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path
-        d="M9.5 1.5l2.5 3 2.5-3"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
+      <path d="M9.5 1.5l2.5 3 2.5-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <rect x="5" y="4.5" width="14" height="15" rx="2.6" fill="currentColor" />
       <circle cx="12" cy="9.6" r="2.5" fill="white" fillOpacity="0.9" />
-      <path
-        d="M8 16.2c0-1.9 1.7-3 4-3s4 1.1 4 3"
-        stroke="white"
-        strokeOpacity="0.9"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <path d="M8 16.2c0-1.9 1.7-3 4-3s4 1.1 4 3" stroke="white" strokeOpacity="0.9" strokeWidth="1.4" strokeLinecap="round" fill="none" />
       {toothAccent}
     </svg>
   )
@@ -277,13 +197,7 @@ export function GlyphWaitingList({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <path d="M4.5 2.5h13M4.5 19.5h13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path
-        d="M5.5 2.8c0 4.3 2.7 6.2 5.3 6.2s5.3-1.9 5.3-6.2M5.5 19.2c0-4.3 2.7-6.2 5.3-6.2s5.3 1.9 5.3 6.2"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinejoin="round"
-      />
+      <path d="M5.5 2.8c0 4.3 2.7 6.2 5.3 6.2s5.3-1.9 5.3-6.2M5.5 19.2c0-4.3 2.7-6.2 5.3-6.2s5.3 1.9 5.3 6.2" fill="currentColor" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round" />
       {toothAccent}
     </svg>
   )
@@ -311,11 +225,7 @@ export function GlyphArchive({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <rect x="2.5" y="3" width="16" height="4.6" rx="1.3" fill="currentColor" />
-      <path
-        d="M3.4 8.4h14.2v7.2a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2V8.4Z"
-        fill="currentColor"
-        fillOpacity="0.85"
-      />
+      <path d="M3.4 8.4h14.2v7.2a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2V8.4Z" fill="currentColor" fillOpacity="0.85" />
       <path d="M7.5 11.4h5" stroke="white" strokeOpacity="0.75" strokeWidth="1.4" strokeLinecap="round" />
       {toothAccent}
     </svg>
@@ -329,11 +239,8 @@ export function GlyphCalendar({ size = 24 }: GlyphProps) {
       <rect x="2.5" y="4" width="16.5" height="15" rx="2.6" fill="currentColor" />
       <path d="M6 2v3.6M15.5 2v3.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
       <path d="M2.5 8.6h16.5" stroke="white" strokeOpacity="0.55" strokeWidth="1" />
-      <circle cx="6.2" cy="12" r="1" fill="white" fillOpacity="0.85" />
-      <circle cx="10.7" cy="12" r="1" fill="white" fillOpacity="0.85" />
-      <circle cx="15.2" cy="12" r="1" fill="white" fillOpacity="0.5" />
-      <circle cx="6.2" cy="15.6" r="1" fill="white" fillOpacity="0.85" />
-      <circle cx="10.7" cy="15.6" r="1" fill="white" fillOpacity="0.5" />
+      <circle cx="6.2" cy="12" r="1" fill="white" fillOpacity="0.85" /><circle cx="10.7" cy="12" r="1" fill="white" fillOpacity="0.85" /><circle cx="15.2" cy="12" r="1" fill="white" fillOpacity="0.5" />
+      <circle cx="6.2" cy="15.6" r="1" fill="white" fillOpacity="0.85" /><circle cx="10.7" cy="15.6" r="1" fill="white" fillOpacity="0.5" />
       {toothAccent}
     </svg>
   )
@@ -357,13 +264,8 @@ export function GlyphPersonalFinance({ size = 24 }: GlyphProps) {
 export function GlyphSms({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path
-        d="M2.5 4.8A2.3 2.3 0 0 1 4.8 2.5h14.4a2.3 2.3 0 0 1 2.3 2.3v8.4a2.3 2.3 0 0 1-2.3 2.3H9l-4.6 3.9v-3.9H4.8a2.3 2.3 0 0 1-2.3-2.3V4.8Z"
-        fill="currentColor"
-      />
-      <circle cx="7.5" cy="9" r="1.1" fill="white" />
-      <circle cx="12" cy="9" r="1.1" fill="white" />
-      <circle cx="16.5" cy="9" r="1.1" fill="white" />
+      <path d="M2.5 4.8A2.3 2.3 0 0 1 4.8 2.5h14.4a2.3 2.3 0 0 1 2.3 2.3v8.4a2.3 2.3 0 0 1-2.3 2.3H9l-4.6 3.9v-3.9H4.8a2.3 2.3 0 0 1-2.3-2.3V4.8Z" fill="currentColor" />
+      <circle cx="7.5" cy="9" r="1.1" fill="white" /><circle cx="12" cy="9" r="1.1" fill="white" /><circle cx="16.5" cy="9" r="1.1" fill="white" />
       {toothAccent}
     </svg>
   )
@@ -373,17 +275,8 @@ export function GlyphSms({ size = 24 }: GlyphProps) {
 export function GlyphReminders({ size = 24 }: GlyphProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 2.2c-3.1 0-5.2 2.2-5.2 5.2 0 4.2-1.2 5.6-2.1 6.5-.4.4-.1 1.1.5 1.1h13.6c.6 0 .9-.7.5-1.1-.9-.9-2.1-2.3-2.1-6.5 0-3-2.1-5.2-5.2-5.2z"
-        fill="currentColor"
-      />
-      <path
-        d="M9.6 17.4a2.4 2.4 0 0 0 4.8 0"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <path d="M12 2.2c-3.1 0-5.2 2.2-5.2 5.2 0 4.2-1.2 5.6-2.1 6.5-.4.4-.1 1.1.5 1.1h13.6c.6 0 .9-.7.5-1.1-.9-.9-2.1-2.3-2.1-6.5 0-3-2.1-5.2-5.2-5.2z" fill="currentColor" />
+      <path d="M9.6 17.4a2.4 2.4 0 0 0 4.8 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" fill="none" />
       <circle cx="12" cy="1.7" r="1.3" fill="currentColor" />
       {toothAccent}
     </svg>
@@ -401,3 +294,4 @@ export function GlyphRoadmap({ size = 24 }: GlyphProps) {
     </svg>
   )
 }
+

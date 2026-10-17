@@ -15,7 +15,7 @@ import type { Patient } from '../types'
 afterEach(cleanup)
 
 const patient = (over: Partial<Patient>): Patient =>
-  ({ id: 'p1', first_name: 'مهدی', last_name: 'امیری', file_number: 'MD-1000', is_active: true, ...over }) as Patient
+  ({ id: 'p1', first_name: 'مهدی', last_name: 'امیری', file_number: 'MD-1000', is_active: true, ...over } as Patient)
 
 const balances = (entries: [string, number][]) =>
   new Map(entries.map(([id, balance]) => [id, { balance, paid: 0, totalCost: balance }]))
@@ -33,20 +33,25 @@ describe('قالب برچسب — یکی برای همه', () => {
 describe('🔴 بدهکاری هنگام انتخاب بیمار دیده می‌شود', () => {
   it('مبلغ بدهی کنار نام می‌آید', () => {
     render(
-      <PatientSelect value="" onChange={() => {}} patients={[patient({})]} balances={balances([['p1', 5_000_000]])} />
+      <PatientSelect value="" onChange={() => {}} patients={[patient({})]}
+        balances={balances([['p1', 5_000_000]])} />,
     )
     expect(screen.getByRole('option', { name: /بدهکار/ })).toBeDefined()
   })
 
   it('بیمار تسویه نشان بدهکاری نمی‌گیرد', () => {
-    render(<PatientSelect value="" onChange={() => {}} patients={[patient({})]} balances={balances([['p1', 0]])} />)
+    render(
+      <PatientSelect value="" onChange={() => {}} patients={[patient({})]}
+        balances={balances([['p1', 0]])} />,
+    )
     expect(screen.queryByRole('option', { name: /بدهکار/ })).toBeNull()
   })
 
   it('اضافه‌پرداخت هم بدهکار حساب نمی‌شود', () => {
     // مانده‌ی منفی یعنی کلینیک به بیمار بدهکار است، نه برعکس.
     render(
-      <PatientSelect value="" onChange={() => {}} patients={[patient({})]} balances={balances([['p1', -2_000_000]])} />
+      <PatientSelect value="" onChange={() => {}} patients={[patient({})]}
+        balances={balances([['p1', -2_000_000]])} />,
     )
     expect(screen.queryByRole('option', { name: /بدهکار/ })).toBeNull()
   })
@@ -78,12 +83,9 @@ describe('🔴 هشدار بالینی کنار نام', () => {
 
   it('هشدار بالینی و بدهی با هم دیده می‌شوند', () => {
     render(
-      <PatientSelect
-        value=""
-        onChange={() => {}}
+      <PatientSelect value="" onChange={() => {}}
         patients={[patient({ allergies: 'لاتکس' })]}
-        balances={balances([['p1', 5_000_000]])}
-      />
+        balances={balances([['p1', 5_000_000]])} />,
     )
     const option = screen.getByRole('option', { name: /لاتکس/ })
     expect(option.textContent).toContain('بدهکار')
@@ -117,8 +119,7 @@ describe('گزینه‌ی خالی', () => {
 
 describe('جستجو فقط وقتی لازم است', () => {
   const many = Array.from({ length: 12 }, (_, i) =>
-    patient({ id: `p${i}`, first_name: `بیمار${i}`, file_number: `MD-${1000 + i}` })
-  )
+    patient({ id: `p${i}`, first_name: `بیمار${i}`, file_number: `MD-${1000 + i}` }))
 
   it('با فهرست بلند، جعبه‌ی جستجو ظاهر می‌شود', () => {
     render(<PatientSelect value="" onChange={() => {}} patients={many} />)
@@ -142,12 +143,8 @@ import laboratory from '../pages/Laboratory.tsx?raw'
 
 describe('🔴 یک انتخابگر بیمار در تمام برنامه', () => {
   const PAGES: [string, string][] = [
-    ['Billing', billing],
-    ['Implants', implants],
-    ['Prescriptions', prescriptions],
-    ['WaitingList', waitingList],
-    ['Reminders', reminders],
-    ['Laboratory', laboratory],
+    ['Billing', billing], ['Implants', implants], ['Prescriptions', prescriptions],
+    ['WaitingList', waitingList], ['Reminders', reminders], ['Laboratory', laboratory],
   ]
 
   it('همه از کامپوننت مشترک استفاده می‌کنند', () => {

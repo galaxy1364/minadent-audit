@@ -25,7 +25,9 @@
 export type TreatmentStepId = 'tooth' | 'procedure' | 'handoff' | 'notes'
 
 /** ترتیب گام‌ها — دندان اول، چون کار از دندان شروع می‌شود. */
-export const TREATMENT_STEP_ORDER: readonly TreatmentStepId[] = ['tooth', 'procedure', 'handoff', 'notes'] as const
+export const TREATMENT_STEP_ORDER: readonly TreatmentStepId[] = [
+  'tooth', 'procedure', 'handoff', 'notes',
+] as const
 
 export interface WizardSeed {
   /** دندانی که از چارت انتخاب شده، اگر شده باشد. */
@@ -74,7 +76,10 @@ export function surfaceAlreadyKnown(seed: WizardSeed): boolean {
  * A short line summarising what the chart already told us, so the doctor
  * can see it was carried over instead of wondering whether it was lost.
  */
-export function seededSummary(seed: WizardSeed, surfaceLabel: (value: string) => string): string | null {
+export function seededSummary(
+  seed: WizardSeed,
+  surfaceLabel: (value: string) => string,
+): string | null {
   if (!hasTooth(seed)) return null
   const surface = surfaceAlreadyKnown(seed) ? ` — ${surfaceLabel(seed.toothSurface as string)}` : ''
   return `دندان ${seed.toothNumber}${surface}`
@@ -172,3 +177,4 @@ export function findProcedureChain(procedureNameOrCode: string | null | undefine
   }
   return null
 }
+

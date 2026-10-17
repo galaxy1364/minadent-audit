@@ -79,6 +79,9 @@ test.describe('WCAG — dialogs and wizards', () => {
 
     // A gate that quietly stopped opening anything is worse than no gate.
     expect(opened, `no dialog was opened at all. skipped:\n${skipped.join('\n')}`).toBeGreaterThanOrEqual(3)
-    expect(failures, `${failures.length} نقض دسترس‌پذیری در مودال‌ها:\n${failures.join('\n')}`).toEqual([])
+    expect(
+      failures,
+      `${failures.length} نقض دسترس‌پذیری در مودال‌ها:\n${failures.join('\n')}`,
+    ).toEqual([])
   })
 })

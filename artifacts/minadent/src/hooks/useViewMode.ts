@@ -9,17 +9,14 @@ export function useViewMode<T extends string>(key: string, defaultValue: T): [T,
     }
   })
 
-  const setViewMode = useCallback(
-    (mode: T) => {
-      setViewModeState(mode)
-      try {
-        localStorage.setItem(key, mode)
-      } catch {
-        // localStorage unavailable or full
-      }
-    },
-    [key]
-  )
+  const setViewMode = useCallback((mode: T) => {
+    setViewModeState(mode)
+    try {
+      localStorage.setItem(key, mode)
+    } catch {
+      // localStorage unavailable or full
+    }
+  }, [key])
 
   return [viewMode, setViewMode]
 }

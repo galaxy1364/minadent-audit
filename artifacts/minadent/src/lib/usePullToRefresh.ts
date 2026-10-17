@@ -24,42 +24,36 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
   const containerRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
 
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      if (isAtPageTop() && !isRefreshing) {
-        startYRef.current = e.touches[0].clientY
-        pullingRef.current = true
-      } else {
-        pullingRef.current = false
-      }
-    },
-    [isRefreshing]
-  )
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (isAtPageTop() && !isRefreshing) {
+      startYRef.current = e.touches[0].clientY
+      pullingRef.current = true
+    } else {
+      pullingRef.current = false
+    }
+  }, [isRefreshing])
 
-  const handleTouchMove = useCallback(
-    (e: React.TouchEvent) => {
-      if (!pullingRef.current || isRefreshing) return
-      // Re-check on every move — if the page has scrolled away from the top
-      // (e.g. the user started the gesture right at the top but is now
-      // scrolling normally), stop treating this as a pull gesture.
-      if (!isAtPageTop()) {
-        pullingRef.current = false
-        setPullDistance(0)
-        return
-      }
-      const delta = e.touches[0].clientY - startYRef.current
-      if (delta <= 15) {
-        if (pullDistance !== 0) setPullDistance(0)
-        return
-      }
-      const diminished = Math.min((delta - 15) * 0.5, MAX_PULL)
-      // Batch via rAF instead of setting state synchronously on every touch
-      // event — this is what caused visible jank/stutter on Android.
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-      rafRef.current = requestAnimationFrame(() => setPullDistance(diminished))
-    },
-    [isRefreshing, pullDistance]
-  )
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!pullingRef.current || isRefreshing) return
+    // Re-check on every move — if the page has scrolled away from the top
+    // (e.g. the user started the gesture right at the top but is now
+    // scrolling normally), stop treating this as a pull gesture.
+    if (!isAtPageTop()) {
+      pullingRef.current = false
+      setPullDistance(0)
+      return
+    }
+    const delta = e.touches[0].clientY - startYRef.current
+    if (delta <= 15) {
+      if (pullDistance !== 0) setPullDistance(0)
+      return
+    }
+    const diminished = Math.min((delta - 15) * 0.5, MAX_PULL)
+    // Batch via rAF instead of setting state synchronously on every touch
+    // event — this is what caused visible jank/stutter on Android.
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    rafRef.current = requestAnimationFrame(() => setPullDistance(diminished))
+  }, [isRefreshing])
 
   const handleTouchEnd = useCallback(async () => {
     if (!pullingRef.current) return
@@ -90,10 +84,7 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
   }
 
   useEffect(() => {
-    return () => {
-      pullingRef.current = false
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    }
+    return () => { pullingRef.current = false; if (rafRef.current) cancelAnimationFrame(rafRef.current) }
   }, [])
 
   return { containerRef, pullDistance, pullProgress, isRefreshing, handlers }

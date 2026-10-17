@@ -39,11 +39,7 @@ export const SURFACE_NAMES: Record<SurfaceCode, string> = {
 
 /** نام‌های قدیمی، برای رکوردهای پیش از migration 033. */
 const LEGACY_NAMES: Record<string, SurfaceCode> = {
-  mesial: 'M',
-  occlusal: 'O',
-  distal: 'D',
-  buccal: 'B',
-  lingual: 'L',
+  mesial: 'M', occlusal: 'O', distal: 'D', buccal: 'B', lingual: 'L',
 }
 
 /**
@@ -91,9 +87,7 @@ export function formatSurfaces(surfaces: SurfaceCode[] | string | null | undefin
 /** «مزیال، اکلوزال، دیستال» — برای جایی که کد به‌تنهایی گویا نیست. */
 export function surfacesInPersian(value: string | SurfaceCode[] | null | undefined): string {
   const list = Array.isArray(value) ? value : parseSurfaces(value)
-  return SURFACE_ORDER.filter((s) => list.includes(s))
-    .map((s) => SURFACE_NAMES[s])
-    .join('، ')
+  return SURFACE_ORDER.filter((s) => list.includes(s)).map((s) => SURFACE_NAMES[s]).join('، ')
 }
 
 /** «MOD — مزیال، اکلوزال، دیستال» */

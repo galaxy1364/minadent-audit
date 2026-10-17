@@ -1,0 +1,268 @@
+[2026-09-29T20:56:36.410Z] Attribution v2 hooks installed (claude/cursor/kiro/copilot as enabled).
+[2026-09-29T20:56:36.863Z] Task proposals refreshed locally (4 skills).
+[2026-09-29T20:56:36.948Z] Task skill focus: 9 active, 0 ignored for this task.
+[2026-09-29T20:56:40.882Z] 
+=== Task proposals auto-apply (local workspace) ===
++9 installed, 0 enabled locally: self-learning, file-style-conventions, skill-creator, skill-usage-insights, skill-feedback-adaptation, skill-official-updater, doc-coauthoring, github-actions-ci, vitest-extension-testing
+[2026-09-29T20:56:41.176Z] Official skills SessionStart hook installed.
+[2026-09-29T20:56:41.200Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-09-29T20:56:41.421Z] Propagated workspace skills to 27 other agent path(s) (cursor/kiro/copilot).
+[2026-09-29T20:56:41.426Z] Task proposals auto-applied (9 installed, 0 enabled).
+[2026-09-29T20:56:44.033Z] Filesystem MCP server: active — all agents already configured.
+[2026-09-29T20:56:44.038Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-09-29T20:56:44.042Z] CLI loop-guard hook installed.
+[2026-09-29T20:56:44.042Z] CLI MCP server: already configured — agents can connect.
+[2026-09-29T20:56:44.055Z] Dir cache guard hook installed.
+[2026-09-29T21:35:35.907Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-09-29T21:35:36.889Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:cli-config.json, cursor:daily-stats.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:runs.snapshot.json, cursor:skill-stats.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:task-skill-proposals.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:cli-config.json, kiro:daily-stats.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:runs.snapshot.json, kiro:skill-stats.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:task-skill-proposals.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-09-29T21:35:36.889Z] Propagated focused skill set to 27 Cursor/Kiro/Copilot path(s).
+[2026-09-29T21:35:37.638Z] Filesystem MCP server: active — all agents already configured.
+[2026-09-29T21:35:37.641Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-09-29T21:35:37.643Z] CLI loop-guard hook updated.
+[2026-09-29T21:35:37.643Z] CLI MCP server: already configured — agents can connect.
+[2026-09-29T21:35:37.653Z] Dir cache guard hook updated.
+[2026-09-30T09:55:31.226Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-09-30T09:55:32.453Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-09-30T09:55:32.454Z] Propagated focused skill set to 27 Cursor/Kiro/Copilot path(s).
+[2026-09-30T09:55:35.207Z] Filesystem MCP server: active — all agents already configured.
+[2026-09-30T09:55:35.210Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-09-30T09:55:35.211Z] CLI loop-guard hook updated.
+[2026-09-30T09:55:35.211Z] CLI MCP server: already configured — agents can connect.
+[2026-09-30T09:55:35.245Z] Dir cache guard hook updated.
+[2026-10-01T11:02:44.901Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-01T11:02:45.709Z] Task proposals refreshed locally (6 skills).
+[2026-10-01T11:02:49.195Z] Task skill focus: 10 active, 0 ignored for this task.
+[2026-10-01T11:02:49.922Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:repo-affinity.json, cursor:skills-catalog.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:repo-affinity.json, kiro:skills-catalog.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-01T11:02:49.923Z] Propagated focused skill set to 27 Cursor/Kiro/Copilot path(s).
+[2026-10-01T11:02:51.513Z] 
+=== Task proposals auto-apply (local workspace) ===
++1 installed, 0 enabled locally: extension-value-audit
+[2026-10-01T11:02:52.155Z] Official skills SessionStart hook updated.
+[2026-10-01T11:02:52.240Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-01T11:02:52.265Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-01T11:02:53.793Z] Propagated workspace skills to 30 other agent path(s) (cursor/kiro/copilot).
+[2026-10-01T11:02:53.809Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-01T11:02:53.809Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-01T11:02:53.811Z] Task proposals auto-applied (1 installed, 0 enabled).
+[2026-10-04T14:10:08.229Z] Cost control hooks updated (session-size + budget warnings enabled).
+[2026-10-04T14:10:08.653Z] Task proposals refreshed locally (7 skills).
+[2026-10-04T14:10:10.193Z] Task skill focus: 11 active, 0 ignored for this task.
+[2026-10-04T14:10:10.950Z] Mirrored cost-discipline artifacts: cursor:attribution-trust.json, cursor:pipeline-cycle.json, cursor:repo-affinity.json, cursor:task-proposals-apply-state.json, cursor:today-cost.json, kiro:attribution-trust.json, kiro:pipeline-cycle.json, kiro:repo-affinity.json, kiro:task-proposals-apply-state.json, kiro:today-cost.json.
+[2026-10-04T14:10:10.951Z] Propagated focused skill set to 30 Cursor/Kiro/Copilot path(s).
+[2026-10-04T14:10:12.074Z] 
+=== Task proposals auto-apply (local workspace) ===
++1 installed, 0 enabled locally: deployment-practical
+[2026-10-04T14:10:12.391Z] Official skills SessionStart hook updated.
+[2026-10-04T14:10:12.424Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-04T14:10:12.427Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-04T14:10:12.814Z] Propagated workspace skills to 33 other agent path(s) (cursor/kiro/copilot).
+[2026-10-04T14:10:12.833Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-04T14:10:12.834Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-04T14:10:12.835Z] Task proposals auto-applied (1 installed, 0 enabled).
+[2026-10-04T14:10:13.614Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-04T14:10:13.622Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-04T14:10:13.631Z] CLI loop-guard hook updated.
+[2026-10-04T14:10:13.633Z] CLI MCP server: already configured — agents can connect.
+[2026-10-04T14:10:13.657Z] Dir cache guard hook updated.
+[2026-10-05T09:31:55.185Z] 
+=== Scheduled skill set resolver ===
+[2026-10-05T09:31:55.187Z] ## Skill set resolver plan
+
+### Install (relevant, missing)
+- cross-platform-scripting: matches workspace detect_globs
+
+### Remove
+- skill-creator: not relevant (unused)
+
+### Keep (10 skill(s))
+- deployment-practical: relevant to workspace
+- doc-coauthoring: relevant to workspace
+- extension-value-audit: relevant to workspace
+- file-style-conventions: protected
+- github-actions-ci: relevant to workspace
+- self-learning: protected
+- skill-feedback-adaptation: relevant to workspace
+- skill-official-updater: protected
+- skill-usage-insights: protected
+- vitest-extension-testing: relevant to workspace
+[2026-10-05T09:31:55.188Z] Installed: cross-platform-scripting
+[2026-10-05T09:31:55.189Z] Removed: skill-creator
+[2026-10-05T09:31:55.822Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-05T09:31:55.932Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-05T09:31:55.953Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-05T09:31:56.591Z] Propagated workspace skills to 23 other agent path(s) (cursor/kiro/copilot).
+[2026-10-05T09:31:56.600Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-05T09:31:56.601Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-05T09:31:56.603Z] Skill set resolver — installed 1, removed 1.
+[2026-10-05T09:31:57.443Z] Project profile: Throwaway / scripts — No git repository — treated as a scratch workspace. Scratch or non-git layout — minimal extension overhead.
+[2026-10-05T09:31:58.524Z] Task skill focus: 11 active, 1 ignored for this task.
+[2026-10-05T09:31:59.087Z] Mirrored cost-discipline artifacts: cursor:attribution-trust.json, cursor:repo-affinity.json, cursor:runs.snapshot.json, cursor:task-proposals-apply-state.json, cursor:today-cost.json, kiro:attribution-trust.json, kiro:repo-affinity.json, kiro:runs.snapshot.json, kiro:task-proposals-apply-state.json, kiro:today-cost.json.
+[2026-10-05T09:31:59.087Z] Propagated focused skill set to 30 Cursor/Kiro/Copilot path(s).
+[2026-10-07T19:09:09.043Z] Cost control hooks updated (session-size + budget warnings enabled).
+[2026-10-07T19:09:09.208Z] Task proposals refreshed locally (8 skills).
+[2026-10-07T19:09:10.557Z] Task skill focus: 12 active, 0 ignored for this task.
+[2026-10-07T19:09:11.501Z] Mirrored cost-discipline artifacts: cursor:attribution-trust.json, cursor:pipeline-cycle.json, cursor:repo-affinity.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:attribution-trust.json, kiro:pipeline-cycle.json, kiro:repo-affinity.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-07T19:09:11.502Z] Propagated focused skill set to 33 Cursor/Kiro/Copilot path(s).
+[2026-10-07T19:09:13.619Z] 
+=== Task proposals auto-apply (local workspace) ===
++1 installed, 0 enabled locally: skill-creator
+[2026-10-07T19:09:13.809Z] Official skills SessionStart hook updated.
+[2026-10-07T19:09:13.829Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-07T19:09:13.832Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-07T19:09:14.199Z] Propagated workspace skills to 36 other agent path(s) (cursor/kiro/copilot).
+[2026-10-07T19:09:14.205Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-07T19:09:14.205Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-07T19:09:14.205Z] Task proposals auto-applied (1 installed, 0 enabled).
+[2026-10-07T19:09:15.602Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-07T19:09:15.605Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-07T19:09:15.607Z] CLI loop-guard hook updated.
+[2026-10-07T19:09:15.607Z] CLI MCP server: already configured — agents can connect.
+[2026-10-07T19:09:15.637Z] Dir cache guard hook updated.
+[2026-10-07T19:10:55.041Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-07T19:10:56.413Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-07T19:10:56.413Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-07T19:10:57.185Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-07T19:10:57.188Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-07T19:10:57.190Z] CLI loop-guard hook updated.
+[2026-10-07T19:10:57.191Z] CLI MCP server: already configured — agents can connect.
+[2026-10-07T19:10:57.205Z] Dir cache guard hook updated.
+[2026-10-09T12:53:52.824Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-09T12:53:52.956Z] Task proposals refreshed locally (8 skills).
+[2026-10-09T12:53:54.703Z] Task skill focus: 12 active, 0 ignored for this task.
+[2026-10-09T12:53:55.792Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:repo-affinity.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-skill-proposals.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:repo-affinity.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-skill-proposals.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-09T12:53:55.793Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-09T12:53:56.695Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-09T12:53:56.698Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-09T12:53:56.703Z] CLI loop-guard hook updated.
+[2026-10-09T12:53:56.704Z] CLI MCP server: already configured — agents can connect.
+[2026-10-09T12:53:56.721Z] Dir cache guard hook updated.
+[2026-10-10T10:23:17.077Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-10T10:23:21.021Z] Mirrored cost-discipline artifacts: cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-10T10:23:21.021Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-10T10:23:23.127Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-10T10:23:23.131Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-10T10:23:23.134Z] CLI loop-guard hook updated.
+[2026-10-10T10:23:23.134Z] CLI MCP server: already configured — agents can connect.
+[2026-10-10T10:23:23.146Z] Dir cache guard hook updated.
+[2026-10-10T17:32:30.229Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-10T17:32:30.388Z] Task proposals refreshed locally (8 skills).
+[2026-10-10T17:32:32.655Z] Task skill focus: 12 active, 0 ignored for this task.
+[2026-10-10T17:32:33.777Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:repo-affinity.json, cursor:skills-catalog.json, cursor:task-skill-proposals.json, cursor:team-economics-cache.json, cursor:today-cost.json, cursor:workspace-affinity.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:repo-affinity.json, kiro:skills-catalog.json, kiro:task-skill-proposals.json, kiro:team-economics-cache.json, kiro:today-cost.json, kiro:workspace-affinity.json.
+[2026-10-10T17:32:33.778Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-10T17:32:35.457Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-10T17:32:35.460Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-10T17:32:35.462Z] CLI loop-guard hook updated.
+[2026-10-10T17:32:35.463Z] CLI MCP server: already configured — agents can connect.
+[2026-10-10T17:32:35.469Z] Dir cache guard hook updated.
+[2026-10-10T19:59:22.696Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-10T19:59:25.616Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-10T19:59:25.616Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-10T19:59:27.207Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-10T19:59:27.211Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-10T19:59:27.213Z] CLI loop-guard hook updated.
+[2026-10-10T19:59:27.213Z] CLI MCP server: already configured — agents can connect.
+[2026-10-10T19:59:27.237Z] Dir cache guard hook updated.
+[2026-10-12T06:03:24.386Z] 
+=== Scheduled skill set resolver ===
+[2026-10-12T06:03:24.387Z] ## Skill set resolver plan
+
+### Install (relevant, missing)
+- xlsx: matches workspace detect_globs
+
+### Remove
+- skill-creator: not relevant (unused)
+
+### Keep (11 skill(s))
+- cross-platform-scripting: relevant to workspace
+- deployment-practical: relevant to workspace
+- doc-coauthoring: relevant to workspace
+- extension-value-audit: relevant to workspace
+- file-style-conventions: protected
+- github-actions-ci: relevant to workspace
+- self-learning: protected
+- skill-feedback-adaptation: relevant to workspace
+- skill-official-updater: protected
+- skill-usage-insights: protected
+- vitest-extension-testing: relevant to workspace
+[2026-10-12T06:03:24.387Z] Installed: xlsx
+[2026-10-12T06:03:24.388Z] Removed: skill-creator
+[2026-10-12T06:03:24.449Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-12T06:03:24.556Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-12T06:03:24.651Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-12T06:03:24.652Z] SKILL lint: [warning] xlsx: Description is 943 chars (recommended max 500)
+[2026-10-12T06:03:27.853Z] Propagated workspace skills to 25 other agent path(s) (cursor/kiro/copilot).
+[2026-10-12T06:03:27.859Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-12T06:03:27.860Z] SKILL lint: [warning] xlsx (cursor): Description is 943 chars (recommended max 500)
+[2026-10-12T06:03:27.860Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-12T06:03:27.860Z] SKILL lint: [warning] xlsx (kiro): Description is 943 chars (recommended max 500)
+[2026-10-12T06:03:27.862Z] Skill set resolver — installed 1, removed 1.
+[2026-10-12T06:03:29.029Z] Project profile: Multi-agent team — Git analysis: 653 tracked files, 44 branches (44 local, 1 remote), 121 commits (120 last 30d), 3 authors (30d), high activity, ~135 KB git objects, 4d old. Remote git (https://github.com/galaxy1364/minadent-audit.git): 1 remote branch, 3 remote authors (30d), via remote-tracking. Collaborative or multi-branch product — full sync and attribution.
+[2026-10-12T06:03:29.030Z] Host-only mirror cleanup skipped (multi-agent tier or profile not host-only).
+[2026-10-12T06:03:29.031Z] Project type: TEAM MULTI-AGENT. Tier presets ON — full feature stack for multi-agent teams.
+[2026-10-12T06:03:29.325Z] Task proposals refreshed locally (8 skills).
+[2026-10-12T06:03:30.189Z] Task skill focus: 12 active, 1 ignored for this task.
+[2026-10-12T06:03:31.440Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:task-proposals-apply-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:task-proposals-apply-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-12T06:03:31.441Z] Propagated focused skill set to 33 Cursor/Kiro/Copilot path(s).
+[2026-10-12T06:03:34.954Z] 
+=== Task proposals auto-apply (local workspace) ===
++1 installed, 0 enabled locally: skill-creator
+[2026-10-12T06:03:34.976Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-12T06:03:34.979Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-12T06:03:34.979Z] SKILL lint: [warning] xlsx: Description is 943 chars (recommended max 500)
+[2026-10-12T06:03:35.694Z] Propagated workspace skills to 36 other agent path(s) (cursor/kiro/copilot).
+[2026-10-12T06:03:35.705Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-12T06:03:35.706Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-12T06:03:35.707Z] Task proposals auto-applied (1 installed, 0 enabled).
+[2026-10-13T13:21:42.858Z] Task proposals refreshed locally (8 skills).
+[2026-10-13T13:21:43.857Z] Task skill focus: 12 active, 1 ignored for this task.
+[2026-10-13T13:21:45.131Z] Mirrored cost-discipline artifacts: cursor:attribution-trust.json, cursor:pipeline-cycle.json, cursor:project-profile.json, cursor:remote-repo-probe.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:today-cost.json, cursor:workspace-affinity.json, kiro:attribution-trust.json, kiro:pipeline-cycle.json, kiro:project-profile.json, kiro:remote-repo-probe.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:today-cost.json, kiro:workspace-affinity.json.
+[2026-10-13T13:21:45.132Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-13T13:21:48.606Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-13T13:21:48.609Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-13T13:21:48.611Z] CLI loop-guard hook updated.
+[2026-10-13T13:21:48.611Z] CLI MCP server: already configured — agents can connect.
+[2026-10-13T13:21:48.619Z] Dir cache guard hook updated.
+[2026-10-13T14:18:59.909Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-13T14:19:01.456Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:project-profile.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:project-profile.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-13T14:19:01.457Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-13T14:19:02.003Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-13T14:19:02.006Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-13T14:19:02.008Z] CLI loop-guard hook updated.
+[2026-10-13T14:19:02.009Z] CLI MCP server: already configured — agents can connect.
+[2026-10-13T14:19:02.022Z] Dir cache guard hook updated.
+[2026-10-13T17:44:42.096Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-13T17:44:43.414Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:project-profile.json, cursor:remote-repo-probe.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:project-profile.json, kiro:remote-repo-probe.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-13T17:44:43.414Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-13T17:44:43.771Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-13T17:44:43.773Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-13T17:44:43.776Z] CLI loop-guard hook updated.
+[2026-10-13T17:44:43.777Z] CLI MCP server: already configured — agents can connect.
+[2026-10-13T17:44:43.785Z] Dir cache guard hook updated.
+[2026-10-15T14:59:05.318Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-15T14:59:05.417Z] Task proposals refreshed locally (8 skills).
+[2026-10-15T14:59:06.842Z] Task skill focus: 12 active, 1 ignored for this task.
+[2026-10-15T14:59:07.461Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:project-profile.json, cursor:remote-repo-probe.json, cursor:repo-affinity.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-skill-proposals.json, cursor:team-economics-cache.json, cursor:today-cost.json, cursor:workspace-affinity.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:project-profile.json, kiro:remote-repo-probe.json, kiro:repo-affinity.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-skill-proposals.json, kiro:team-economics-cache.json, kiro:today-cost.json, kiro:workspace-affinity.json.
+[2026-10-15T14:59:07.462Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-15T14:59:08.335Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-15T14:59:08.338Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-15T14:59:08.346Z] CLI loop-guard hook updated.
+[2026-10-15T14:59:08.347Z] CLI MCP server: already configured — agents can connect.
+[2026-10-15T14:59:08.375Z] Dir cache guard hook updated.
+[2026-10-16T20:18:41.310Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-16T20:18:41.558Z] Task proposals refreshed locally (8 skills).
+[2026-10-16T20:18:44.759Z] Task skill focus: 12 active, 1 ignored for this task.
+[2026-10-16T20:18:45.984Z] Mirrored cost-discipline artifacts: cursor:attribution-trust.json, cursor:pipeline-cycle.json, cursor:project-profile.json, cursor:remote-repo-probe.json, cursor:repo-affinity.json, cursor:skills-catalog.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:task-skill-proposals.json, cursor:team-economics-cache.json, cursor:today-cost.json, cursor:workspace-affinity.json, kiro:attribution-trust.json, kiro:pipeline-cycle.json, kiro:project-profile.json, kiro:remote-repo-probe.json, kiro:repo-affinity.json, kiro:skills-catalog.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:task-skill-proposals.json, kiro:team-economics-cache.json, kiro:today-cost.json, kiro:workspace-affinity.json.
+[2026-10-16T20:18:45.984Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-16T20:18:47.577Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-16T20:18:47.582Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-16T20:18:47.585Z] CLI loop-guard hook updated.
+[2026-10-16T20:18:47.585Z] CLI MCP server: already configured — agents can connect.
+[2026-10-16T20:18:47.605Z] Dir cache guard hook updated.
+[2026-10-17T11:19:25.248Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-17T11:19:29.017Z] Mirrored cost-discipline artifacts: cursor:adoption-funnel-summary.json, cursor:attribution-trust.json, cursor:dashboard-snapshot.json, cursor:pipeline-cycle.json, cursor:project-profile.json, cursor:remote-repo-probe.json, cursor:runs.snapshot.json, cursor:skills-catalog.json, cursor:system-state.json, cursor:task-active-skills.json, cursor:task-proposals-apply-state.json, cursor:team-economics-cache.json, cursor:today-cost.json, kiro:adoption-funnel-summary.json, kiro:attribution-trust.json, kiro:dashboard-snapshot.json, kiro:pipeline-cycle.json, kiro:project-profile.json, kiro:remote-repo-probe.json, kiro:runs.snapshot.json, kiro:skills-catalog.json, kiro:system-state.json, kiro:task-active-skills.json, kiro:task-proposals-apply-state.json, kiro:team-economics-cache.json, kiro:today-cost.json.
+[2026-10-17T11:19:29.018Z] Propagated focused skill set to 36 Cursor/Kiro/Copilot path(s).
+[2026-10-17T11:19:29.744Z] Filesystem MCP server: active — all agents already configured.
+[2026-10-17T11:19:29.750Z] CLI MCP server: workspace log path refreshed (1 dir(s)).
+[2026-10-17T11:19:29.754Z] CLI loop-guard hook updated.
+[2026-10-17T11:19:29.755Z] CLI MCP server: already configured — agents can connect.
+[2026-10-17T11:19:29.791Z] Dir cache guard hook updated.

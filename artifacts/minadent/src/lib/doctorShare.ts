@@ -51,7 +51,7 @@ export interface DoctorShareBreakdown {
 export function calculateDoctorShare(
   config: DoctorShareConfig,
   treatments: ShareTreatment[],
-  labOrders: ShareLabOrder[] = []
+  labOrders: ShareLabOrder[] = [],
 ): DoctorShareBreakdown {
   const isDoctor = (t: ShareTreatment) => t.doctor_id === config.doctorId
   const billableTreatments = treatments.filter((t) => isDoctor(t) && t.status !== 'cancelled')

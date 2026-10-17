@@ -9,12 +9,8 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  SURFACE_ORDER,
-  parseSurfaces,
-  formatSurfaces,
-  surfacesInPersian,
-  surfaceLabel,
-  toggleSurface,
+  SURFACE_ORDER, parseSurfaces, formatSurfaces, surfacesInPersian,
+  surfaceLabel, toggleSurface,
 } from './toothSurfaces'
 
 describe('🔴 ترکیب سطوح قابل ثبت است', () => {

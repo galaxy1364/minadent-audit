@@ -61,7 +61,7 @@ export function computeCAL(pd: number, gm: number): number {
 
 export function calculatePerioStatistics(
   teethData: Record<number, PerioToothData>,
-  patient?: Partial<Patient> | null
+  patient?: Partial<Patient> | null,
 ): PerioStatistics {
   const teeth = Object.values(teethData)
   let totalSites = 0
@@ -189,9 +189,7 @@ export function calculatePerioStatistics(
   if (patient?.diabetes_hba1c != null) {
     if (patient.diabetes_hba1c >= 7.0) {
       grade = 'Grade C'
-      riskModifiers.push(
-        `دیابت کنترل‌نشده با شاخص HbA1c: ${toPersianDigits(patient.diabetes_hba1c)}٪ (ریسک پیشرفت سریع)`
-      )
+      riskModifiers.push(`دیابت کنترل‌نشده با شاخص HbA1c: ${toPersianDigits(patient.diabetes_hba1c)}٪ (ریسک پیشرفت سریع)`)
     } else if (patient.diabetes_hba1c > 0) {
       riskModifiers.push(`دیابت کنترل‌شده با HbA1c: ${toPersianDigits(patient.diabetes_hba1c)}٪`)
     }
@@ -199,12 +197,7 @@ export function calculatePerioStatistics(
 
   // Check Smoking in medical history or conditions
   const medText = `${patient?.medical_conditions || ''} ${patient?.medical_history || ''}`.toLowerCase()
-  if (
-    medText.includes('سیگار') ||
-    medText.includes('قلیان') ||
-    medText.includes('smok') ||
-    medText.includes('tobacco')
-  ) {
+  if (medText.includes('سیگار') || medText.includes('قلیان') || medText.includes('smok') || medText.includes('tobacco')) {
     grade = 'Grade C'
     riskModifiers.push('مصرف دخانیات / سیگار (کاهش خون‌رسانی مویرگی لثه و ارتقای ریسک به گرید C)')
   }
@@ -227,7 +220,7 @@ export function calculatePerioStatistics(
       'جرم‌گیری کامل فک بالا و فک پایین (Ultrasonic Scaling)',
       'پالیشینگ دندان‌ها با بروساژ',
       'آموزش دقیق مسواک‌زدن Bass و نخ دندان روزانه',
-      'ویزیت مجدد پس از ۳ الی ۴ هفته'
+      'ویزیت مجدد پس از ۳ الی ۴ هفته',
     )
   } else if (stage === 'Stage I' || stage === 'Stage II') {
     treatmentProtocols.push(
@@ -235,7 +228,7 @@ export function calculatePerioStatistics(
       'شستشوی پاکت‌ها با دهان‌شویه کلرهگزیدین ۰.۲٪',
       'اصلاح پُرکردگی‌های با لبه‌های گیردار (Overhang) و عوامل تجمع پلاک',
       'ارزیابی مجدد عمق پروبینگ پس از ۶ تا ۸ هفته',
-      'نگهداری پریودنتال تخصصی (SPT) هر ۳ ماه یک‌بار'
+      'نگهداری پریودنتال تخصصی (SPT) هر ۳ ماه یک‌بار',
     )
   } else {
     // Stage III & IV
@@ -246,7 +239,7 @@ export function calculatePerioStatistics(
       'بازسازی هدایت‌شده بافت و استخوان (GTR/Bone Graft) در پاکت‌های عمودی',
       'اسپلینت موقت یا دائم دندان‌های دارای لقی درجه ۲ و ۳',
       'اصلاح پلان اکلوژن و تداخلات ترومای اکلوزال',
-      'برنامه فالوآپ و مراقبت پریودنتال فشرده (۳ ماهه)'
+      'برنامه فالوآپ و مراقبت پریودنتال فشرده (۳ ماهه)',
     )
   }
 

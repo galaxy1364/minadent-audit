@@ -25,8 +25,6 @@ const basePath = process.env.BASE_PATH || '/'
 
 process.env.PORT = port
 process.env.BASE_PATH = basePath
-process.env.VITE_SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://gkxkihdibkmpryopbkkz.supabase.co'
-process.env.VITE_SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'e2e-sandbox-anon-key'
 
 // MOD-E2E-002 | Resolve pnpm instead of assuming a `pnpm` shim is on PATH.
 //

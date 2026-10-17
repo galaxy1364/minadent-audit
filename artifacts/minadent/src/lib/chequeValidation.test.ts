@@ -17,14 +17,9 @@ import { describe, it, expect } from 'vitest'
 import { validateCheque, chequeModeHint, validateSayadId, formatSayadId } from './chequeValidation'
 
 const draft = (over: Partial<Parameters<typeof validateCheque>[0]> = {}) => ({
-  patient_id: 'p1',
-  amount: '5000000',
-  isGuarantee: false,
-  cheque_number: '123456',
-  bank_name: 'ملت',
-  due_date: '2026-10-01',
-  payment_plan_id: null,
-  ...over,
+  patient_id: 'p1', amount: '5000000', isGuarantee: false,
+  cheque_number: '123456', bank_name: 'ملت', due_date: '2026-10-01',
+  payment_plan_id: null, ...over,
 })
 
 describe('🔴 چک پرداخت باید کامل باشد — چون قرار است پاس شود', () => {
@@ -67,15 +62,10 @@ describe('🔴 چک ضمانت — طرح قسطی لازم دارد، مشخص�
 
   it('بدون شماره چک و بانک هم قابل ثبت است', () => {
     // نگه داشته می‌شود، خرج نمی‌شود — پس این‌ها لازم نیستند.
-    const v = validateCheque(
-      draft({
-        isGuarantee: true,
-        payment_plan_id: 'plan-1',
-        cheque_number: '',
-        bank_name: '',
-        due_date: '',
-      })
-    )
+    const v = validateCheque(draft({
+      isGuarantee: true, payment_plan_id: 'plan-1',
+      cheque_number: '', bank_name: '', due_date: '',
+    }))
     expect(v.error).toBeNull()
   })
 

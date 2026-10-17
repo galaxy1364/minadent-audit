@@ -55,8 +55,7 @@ describe('انتخابگر دندان — تعامل واقعی', () => {
     // MOD-FIX-013: با dir="ltr" ترتیب DOM همان ترتیب دیداری است، پس
     // این تست واقعاً چیدمان را می‌سنجد نه فقط داده را.
     render(<ToothArchSelect value="" onChange={() => {}} />)
-    const names = screen
-      .getAllByRole('button', { name: /^دندان [۰-۹A-E┌┐└┘]/ })
+    const names = screen.getAllByRole('button', { name: /^دندان [۰-۹A-E┌┐└┘]/ })
       .map((b) => b.getAttribute('aria-label'))
     expect(names[0]).toBe('دندان ۸┘')
     expect(names[15]).toBe('دندان └۸')
@@ -107,9 +106,7 @@ import chart from '../components/DentalChart.tsx?raw'
 
 describe('🔴 یک انتخابگر دندان در تمام برنامه', () => {
   const PAGES: [string, string][] = [
-    ['Treatments', treatments],
-    ['Laboratory', laboratory],
-    ['Implants', implants],
+    ['Treatments', treatments], ['Laboratory', laboratory], ['Implants', implants],
   ]
 
   it('هر سه فرم از قوس مشترک استفاده می‌کنند', () => {
@@ -148,9 +145,7 @@ import treatmentsRaw from '../pages/Treatments.tsx?raw'
 
 describe('🔴 قوس دندان تمام عرض می‌گیرد', () => {
   const PAGES: [string, string][] = [
-    ['Laboratory', laboratoryRaw],
-    ['Implants', implantsRaw],
-    ['Treatments', treatmentsRaw],
+    ['Laboratory', laboratoryRaw], ['Implants', implantsRaw], ['Treatments', treatmentsRaw],
   ]
 
   /** آیا خط قبلِ قوس، یک ردیف چندستونی باز کرده است؟ */

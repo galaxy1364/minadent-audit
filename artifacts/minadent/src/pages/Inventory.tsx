@@ -1,56 +1,27 @@
 // Inventory.tsx - Persian RTL Dental Clinic Inventory Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
-import {
-  Package,
-  Boxes,
-  Search,
-  Plus,
-  Minus,
-  Edit2,
-  AlertTriangle,
-  TrendingDown,
-  PackageCheck,
-  ScanLine,
-  Archive,
-} from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Package, Boxes, Search, Plus, Minus, Edit2, AlertTriangle, TrendingDown, PackageCheck, Smile, ScanLine, Archive } from 'lucide-react'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
-import {
-  fetchInventoryItems,
-  fetchInventoryCategories,
-  createInventoryItem,
-  updateInventoryItem,
-  deactivateInventoryItem,
-} from '../lib/api'
-import { formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
+import { fetchInventoryItems, fetchInventoryCategories, createInventoryItem, updateInventoryItem, deactivateInventoryItem } from '../lib/api'
+import { toJalaliString, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { InventoryItemWithRelations, InventoryCategory } from '../types'
-import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, Tabs, showToast } from '../components/ui'
+import { InventoryItem, InventoryItemWithRelations, InventoryCategory } from '../types'
+import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast } from '../components/ui'
 import { scoreFields } from '../lib/fuzzySearch'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { chimes } from '../lib/chimes'
-import { useDataRefresh } from '../lib/realtimeSync'
 
 // ============================================================================
 // Constants
 // ============================================================================
 
-const CHART_COLORS = [
-  '#0ea5e9',
-  '#8b5cf6',
-  '#f59e0b',
-  '#10b981',
-  '#ef4444',
-  '#6366f1',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316',
-  '#84cc16',
-]
+const CHART_COLORS = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#6366f1', '#ec4899', '#14b8a6', '#f97316', '#84cc16']
 
 const itemUnits = [
   { value: 'piece', label: 'عدد' },
@@ -82,6 +53,7 @@ function getUnitLabel(unit: string | null) {
 
 export default function Inventory() {
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
+  const navigate = useNavigate()
 
   const [activeTab, setActiveTab] = useState('items')
   const [items, setItems] = useState<InventoryItemWithRelations[]>([])
@@ -124,7 +96,10 @@ export default function Inventory() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [its, cats] = await Promise.all([fetchInventoryItems(), fetchInventoryCategories()])
+      const [its, cats] = await Promise.all([
+        fetchInventoryItems(),
+        fetchInventoryCategories(),
+      ])
       setItems(its)
       setCategories(cats)
     } catch (err) {
@@ -138,11 +113,7 @@ export default function Inventory() {
   useEffect(() => {
     loadData()
   }, [loadData])
-
-  useDataRefresh(['inventory_items', 'inventory_categories'], loadData)
-  const ptr = usePullToRefresh(async () => {
-    await loadData()
-  })
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // ===========================================================================
   // Derived Data
@@ -173,7 +144,7 @@ export default function Inventory() {
             { value: i.brand || '', weight: 0.9 },
           ]),
         }))
-        .filter((r) => r.score !== null) as { item: (typeof result)[number]; score: number }[]
+        .filter((r) => r.score !== null) as { item: typeof result[number]; score: number }[]
       scored.sort((a, b) => b.score - a.score)
       result = scored.map((r) => r.item)
     }
@@ -214,17 +185,8 @@ export default function Inventory() {
     setEditingItem(null)
     setInvWizardStep(0)
     setFormData({
-      name: '',
-      brand: '',
-      category_id: '',
-      unit: 'piece',
-      quantity: '',
-      min_quantity: '',
-      unit_cost: '',
-      supplier: '',
-      location: '',
-      notes: '',
-      barcode: '',
+      name: '', brand: '', category_id: '', unit: 'piece',
+      quantity: '', min_quantity: '', unit_cost: '', supplier: '', location: '', notes: '', barcode: '',
     })
     setModalOpen(true)
   }
@@ -267,17 +229,12 @@ export default function Inventory() {
     }
     const payload = {
       name: formData.name.trim(),
-      brand: formData.brand || null,
-      category_id: formData.category_id || null,
-      unit: formData.unit,
-      quantity: formData.quantity ? Number(formData.quantity) : 0,
+      brand: formData.brand || null, category_id: formData.category_id || null,
+      unit: formData.unit, quantity: formData.quantity ? Number(formData.quantity) : 0,
       min_quantity: formData.min_quantity ? Number(formData.min_quantity) : 0,
       unit_cost: formData.unit_cost ? Number(formData.unit_cost) : null,
-      supplier: formData.supplier || null,
-      location: formData.location || null,
-      notes: formData.notes || null,
-      is_active: true,
-      barcode: formData.barcode || null,
+      supplier: formData.supplier || null, location: formData.location || null,
+      notes: formData.notes || null, is_active: true, barcode: formData.barcode || null,
     } as any
     confirmAction({
       type: editingItem ? 'edit' : 'create',
@@ -351,19 +308,7 @@ export default function Inventory() {
     } else {
       chimes.playPop()
       setEditingItem(null)
-      setFormData({
-        name: '',
-        brand: '',
-        category_id: '',
-        unit: 'piece',
-        quantity: '1',
-        min_quantity: '',
-        unit_cost: '',
-        supplier: '',
-        location: '',
-        notes: '',
-        barcode: code,
-      })
+      setFormData({ name: '', brand: '', category_id: '', unit: 'piece', quantity: '1', min_quantity: '', unit_cost: '', supplier: '', location: '', notes: '', barcode: code })
       showToast('success', 'بارکد جدید — اطلاعات اقلام را کامل کنید')
       setModalOpen(true)
     }
@@ -437,30 +382,19 @@ export default function Inventory() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
         </div>
       </div>
     )
   }
 
   return (
-    <div
-      className="space-y-6 pb-24"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
-      {...ptr.handlers}
-    >
+    <div className="space-y-6 pb-24" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
-              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
-            />
-            <span className="text-3xs text-teal-600 font-medium">
-              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
-            </span>
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
@@ -470,19 +404,8 @@ export default function Inventory() {
         subtitle="مدیریت اقلام و مواد مصرفی"
         action={
           <div className="flex items-center gap-2">
-            <Button
-              onClick={() => {
-                h.tap()
-                setScanMode('quick')
-                setScannerOpen(true)
-              }}
-              variant="secondary"
-            >
-              <ScanLine size={16} className="inline ml-1" /> اسکن بارکد
-            </Button>
-            <Button onClick={openCreateModal} variant="primary">
-              <Plus size={16} className="inline ml-1" /> اقلام جدید
-            </Button>
+            <Button onClick={() => { h.tap(); setScanMode('quick'); setScannerOpen(true) }} variant="secondary"><ScanLine size={16} className="inline ml-1" /> اسکن بارکد</Button>
+            <Button onClick={openCreateModal} variant="primary"><Plus size={16} className="inline ml-1" /> اقلام جدید</Button>
           </div>
         }
       />
@@ -491,50 +414,10 @@ export default function Inventory() {
       <ReorderableStatGrid
         storageKey="inventory"
         items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<Package size={20} />}
-                label="کل اقلام"
-                value={formatNumber(stats.totalItems)}
-              />
-            ),
-          },
-          {
-            key: 'low',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<TrendingDown size={20} />}
-                label="رو به اتمام"
-                value={formatNumber(stats.lowStock)}
-              />
-            ),
-          },
-          {
-            key: 'out',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<AlertTriangle size={20} />}
-                label="ناموجود"
-                value={formatNumber(stats.outOfStock)}
-              />
-            ),
-          },
-          {
-            key: 'value',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<PackageCheck size={20} />}
-                label="ارزش انبار"
-                value={`${formatCurrency(stats.totalValue)} ت`}
-              />
-            ),
-          },
+          { key: 'total', node: <ModuleStatCard moduleKey="inventory" icon={<Package size={20} />} label="کل اقلام" value={formatNumber(stats.totalItems)} /> },
+          { key: 'low', node: <ModuleStatCard moduleKey="inventory" icon={<TrendingDown size={20} />} label="رو به اتمام" value={formatNumber(stats.lowStock)} /> },
+          { key: 'out', node: <ModuleStatCard moduleKey="inventory" icon={<AlertTriangle size={20} />} label="ناموجود" value={formatNumber(stats.outOfStock)} /> },
+          { key: 'value', node: <ModuleStatCard moduleKey="inventory" icon={<PackageCheck size={20} />} label="ارزش انبار" value={`${formatCurrency(stats.totalValue)} ت`} /> },
         ]}
       />
 
@@ -543,30 +426,20 @@ export default function Inventory() {
         <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('all')
-              setLowStockOnly(false)
-            }}
+            onClick={() => { h.select(); setQuickFilter('all'); setLowStockOnly(false) }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'all' && !lowStockOnly
-                ? 'bg-primary-700 text-white shadow-xs'
+                ? 'bg-primary-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <span>همه اقلام</span>
-            <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
-              {toPersianDigits(stats.totalItems)}
-            </span>
+            <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(stats.totalItems)}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('low')
-              setLowStockOnly(false)
-            }}
+            onClick={() => { h.select(); setQuickFilter('low'); setLowStockOnly(false) }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'low'
                 ? 'bg-amber-600 text-white shadow-xs'
@@ -579,11 +452,7 @@ export default function Inventory() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('out')
-              setLowStockOnly(false)
-            }}
+            onClick={() => { h.select(); setQuickFilter('out'); setLowStockOnly(false) }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'out'
                 ? 'bg-rose-600 text-white shadow-xs'
@@ -596,11 +465,7 @@ export default function Inventory() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('sufficient')
-              setLowStockOnly(false)
-            }}
+            onClick={() => { h.select(); setQuickFilter('sufficient'); setLowStockOnly(false) }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'sufficient'
                 ? 'bg-emerald-600 text-white shadow-xs'
@@ -608,9 +473,7 @@ export default function Inventory() {
             }`}
           >
             <PackageCheck size={14} />
-            <span>
-              موجودی کافی ({toPersianDigits(Math.max(0, stats.totalItems - stats.lowStock - stats.outOfStock))})
-            </span>
+            <span>موجودی کافی ({toPersianDigits(Math.max(0, stats.totalItems - stats.lowStock - stats.outOfStock))})</span>
           </button>
         </div>
       )}
@@ -645,9 +508,7 @@ export default function Inventory() {
           >
             <option value="">همه دسته‌ها</option>
             {categoryOptions.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
+              <option key={c.value} value={c.value}>{c.label}</option>
             ))}
           </select>
           <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm cursor-pointer">
@@ -660,16 +521,7 @@ export default function Inventory() {
             فقط رو به اتمام
           </label>
           {(searchQuery || filterCategory || lowStockOnly || quickFilter !== 'all') && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearchQuery('')
-                setFilterCategory('')
-                setLowStockOnly(false)
-                setQuickFilter('all')
-              }}
-            >
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterCategory(''); setLowStockOnly(false); setQuickFilter('all') }}>
               پاک کردن
             </Button>
           )}
@@ -685,12 +537,7 @@ export default function Inventory() {
                 icon={<Package size={56} />}
                 title="اقلامی یافت نشد"
                 description="با افزودن اقلام جدید شروع کنید"
-                action={
-                  <Button onClick={openCreateModal} variant="primary" size="sm">
-                    <Plus size={14} className="inline ml-1" />
-                    افزودن اقلام
-                  </Button>
-                }
+                action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />افزودن اقلام</Button>}
               />
             ) : (
               <div className="overflow-x-auto">
@@ -710,10 +557,7 @@ export default function Inventory() {
                     {filteredItems.map((i) => {
                       const stock = getStockStatus(i)
                       return (
-                        <tr
-                          key={i.id}
-                          className="border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all-smooth"
-                        >
+                        <tr key={i.id} className="border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all-smooth">
                           <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">
                             <button
                               type="button"
@@ -722,10 +566,7 @@ export default function Inventory() {
                               title="کلیک جهت مشاهده و ویرایش جزئیات کالا"
                             >
                               <span>{i.name}</span>
-                              <Edit2
-                                size={12}
-                                className="opacity-0 group-hover:opacity-100 text-primary-500 transition-opacity"
-                              />
+                              <Edit2 size={12} className="opacity-0 group-hover:opacity-100 text-primary-500 transition-opacity" />
                             </button>
                             {i.supplier && (
                               <span className="block text-2xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
@@ -735,12 +576,9 @@ export default function Inventory() {
                           </td>
                           <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{i.brand || '-'}</td>
                           <td className="px-4 py-3 text-slate-700 dark:text-slate-200">
-                            <span className="font-extrabold">{formatNumber(i.quantity ?? 0)}</span>{' '}
-                            <span className="text-xs text-slate-400">{getUnitLabel(i.unit)}</span>
+                            <span className="font-extrabold">{formatNumber(i.quantity ?? 0)}</span> <span className="text-xs text-slate-400">{getUnitLabel(i.unit)}</span>
                           </td>
-                          <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">
-                            {formatNumber(i.min_quantity ?? 0)}
-                          </td>
+                          <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">{formatNumber(i.min_quantity ?? 0)}</td>
                           <td className="px-4 py-3 text-slate-700 dark:text-slate-200 font-medium">
                             {i.unit_cost ? `${formatCurrency(i.unit_cost)} ت` : '-'}
                           </td>
@@ -810,32 +648,12 @@ export default function Inventory() {
               <EmptyState icon={<Boxes size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart
-                  data={categoryChartData}
-                  layout="vertical"
-                  margin={{ top: 0, right: 10, left: 10, bottom: 0 }}
-                >
+                <BarChart data={categoryChartData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
                   <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis
-                    dataKey="name"
-                    type="category"
-                    tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
-                    width={90}
-                  />
-                  <RTooltip
-                    formatter={(v: number) => [formatNumber(v), 'تعداد']}
-                    contentStyle={{
-                      direction: 'rtl',
-                      fontSize: 12,
-                      borderRadius: 12,
-                      border: 'none',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                    }}
-                  />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={90} />
+                  <RTooltip formatter={(v: number) => [formatNumber(v), 'تعداد']} contentStyle={{ direction: 'rtl', fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                   <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                    {categoryChartData.map((_, i) => (
-                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                    ))}
+                    {categoryChartData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -849,11 +667,7 @@ export default function Inventory() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.length === 0 ? (
             <Card className="p-5 md:col-span-2 lg:col-span-3">
-              <EmptyState
-                icon={<Boxes size={56} />}
-                title="دسته‌بندی ثبت نشده است"
-                description="دسته‌بندی‌های انبار در اینجا نمایش داده می‌شوند"
-              />
+              <EmptyState icon={<Boxes size={56} />} title="دسته‌بندی ثبت نشده است" description="دسته‌بندی‌های انبار در اینجا نمایش داده می‌شوند" />
             </Card>
           ) : (
             categories.map((c) => {
@@ -880,10 +694,7 @@ export default function Inventory() {
       {/* Create/Edit Wizard */}
       <Wizard
         open={modalOpen}
-        onClose={() => {
-          h.cancel()
-          setModalOpen(false)
-        }}
+        onClose={() => { h.cancel(); setModalOpen(false) }}
         title={editingItem ? 'ویرایش اقلام' : 'افزودن اقلام جدید'}
         step={invWizardStep}
         onStepChange={setInvWizardStep}
@@ -896,46 +707,13 @@ export default function Inventory() {
             validate: () => (!formData.name.trim() ? 'نام اقلام الزامی است' : null),
             content: (
               <>
-                <Input
-                  label="نام اقلام *"
-                  value={formData.name}
-                  onChange={(v) => setFormData({ ...formData, name: v })}
-                  placeholder="مثلا: دستکش نایلکس"
-                />
-                <Input
-                  label="برند"
-                  value={formData.brand}
-                  onChange={(v) => setFormData({ ...formData, brand: v })}
-                  placeholder="برند سازنده"
-                />
+                <Input label="نام اقلام *" value={formData.name} onChange={(v) => setFormData({ ...formData, name: v })} placeholder="مثلا: دستکش نایلکس" />
+                <Input label="برند" value={formData.brand} onChange={(v) => setFormData({ ...formData, brand: v })} placeholder="برند سازنده" />
                 <div className="flex items-end gap-2">
-                  <Input
-                    label="بارکد"
-                    value={formData.barcode}
-                    onChange={(v) => setFormData({ ...formData, barcode: v })}
-                    placeholder="اسکن یا دستی وارد کنید"
-                    dir="ltr"
-                    className="flex-1"
-                  />
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      h.tap()
-                      setScanMode('form')
-                      setScannerOpen(true)
-                    }}
-                    className="shrink-0"
-                  >
-                    <ScanLine size={16} />
-                  </Button>
+                  <Input label="بارکد" value={formData.barcode} onChange={(v) => setFormData({ ...formData, barcode: v })} placeholder="اسکن یا دستی وارد کنید" dir="ltr" className="flex-1" />
+                  <Button variant="secondary" onClick={() => { h.tap(); setScanMode('form'); setScannerOpen(true) }} className="shrink-0"><ScanLine size={16} /></Button>
                 </div>
-                <Select
-                  label="دسته‌بندی"
-                  value={formData.category_id}
-                  onChange={(v) => setFormData({ ...formData, category_id: v })}
-                  options={categoryOptions}
-                  placeholder="بدون دسته"
-                />
+                <Select label="دسته‌بندی" value={formData.category_id} onChange={(v) => setFormData({ ...formData, category_id: v })} options={categoryOptions} placeholder="بدون دسته" />
               </>
             ),
           },
@@ -943,33 +721,12 @@ export default function Inventory() {
             label: 'موجودی و قیمت',
             content: (
               <>
-                <Select
-                  label="واحد"
-                  value={formData.unit}
-                  onChange={(v) => setFormData({ ...formData, unit: v })}
-                  options={itemUnits}
-                />
+                <Select label="واحد" value={formData.unit} onChange={(v) => setFormData({ ...formData, unit: v })} options={itemUnits} />
                 <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    label="تعداد فعلی"
-                    type="number"
-                    value={formData.quantity}
-                    onChange={(v) => setFormData({ ...formData, quantity: v })}
-                    placeholder="0"
-                  />
-                  <Input
-                    label="حداقل موجودی"
-                    type="number"
-                    value={formData.min_quantity}
-                    onChange={(v) => setFormData({ ...formData, min_quantity: v })}
-                    placeholder="0"
-                  />
+                  <Input label="تعداد فعلی" type="number" value={formData.quantity} onChange={(v) => setFormData({ ...formData, quantity: v })} placeholder="0" />
+                  <Input label="حداقل موجودی" type="number" value={formData.min_quantity} onChange={(v) => setFormData({ ...formData, min_quantity: v })} placeholder="0" />
                 </div>
-                <CurrencyInput
-                  label="قیمت واحد (تومان)"
-                  value={formData.unit_cost}
-                  onChange={(v) => setFormData({ ...formData, unit_cost: v })}
-                />
+                <CurrencyInput label="قیمت واحد (تومان)" value={formData.unit_cost} onChange={(v) => setFormData({ ...formData, unit_cost: v })} />
               </>
             ),
           },
@@ -977,24 +734,9 @@ export default function Inventory() {
             label: 'تأمین‌کننده',
             content: (
               <>
-                <Input
-                  label="تأمین‌کننده"
-                  value={formData.supplier}
-                  onChange={(v) => setFormData({ ...formData, supplier: v })}
-                  placeholder="نام تأمین‌کننده"
-                />
-                <Input
-                  label="موقعیت انبار"
-                  value={formData.location}
-                  onChange={(v) => setFormData({ ...formData, location: v })}
-                  placeholder="قفسه یا بخش"
-                />
-                <Textarea
-                  label="توضیحات"
-                  value={formData.notes}
-                  onChange={(v) => setFormData({ ...formData, notes: v })}
-                  placeholder="توضیحات اختیاری"
-                />
+                <Input label="تأمین‌کننده" value={formData.supplier} onChange={(v) => setFormData({ ...formData, supplier: v })} placeholder="نام تأمین‌کننده" />
+                <Input label="موقعیت انبار" value={formData.location} onChange={(v) => setFormData({ ...formData, location: v })} placeholder="قفسه یا بخش" />
+                <Textarea label="توضیحات" value={formData.notes} onChange={(v) => setFormData({ ...formData, notes: v })} placeholder="توضیحات اختیاری" />
               </>
             ),
           },

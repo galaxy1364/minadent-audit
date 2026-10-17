@@ -21,12 +21,12 @@ describe('🔴 شیفت پیش‌فرض هفت‌روزه', () => {
   it('هر هفت روز را پر می‌کند، نه فقط روزهای هفته', () => {
     // مهدی گفت مطب هر روز باز است؛ روزی که واقعاً تعطیل باشد با یک لمس
     // خاموش می‌شود، که ارزان‌تر از اضافه کردن شش روز است.
-    expect(settings).toMatch(/weekdays\.map\(\s*\(_, day\)\s*=>\s*\(\{/)
+    expect(settings).toContain('weekdays.map((_, day) => ({')
   })
 
   it('از همان کدگذاری روز هفته استفاده می‌کند', () => {
     // index آرایه همان day_of_week ذخیره‌شده است — شنبه صفر.
-    expect(settings).toContain('day_of_week: day')
+    expect(settings).toContain("day_of_week: day")
   })
 })
 
@@ -34,8 +34,8 @@ describe('🔴 دو پزشک هم‌زمان، تداخل نیست', () => {
   it('تداخل جدا برای پزشک و جدا برای یونیت سنجیده می‌شود', () => {
     // اگر بررسی سراسری بود، دومین پزشک هرگز نمی‌توانست در همان ساعت
     // نوبت بگیرد — دقیقاً برعکس چیزی که مطب لازم دارد.
-    expect(api).toContain('a.doctor_id === doctorId && overlaps(a)')
-    expect(api).toContain('a.unit_id === unitId && overlaps(a)')
+    expect(api).toContain("a.doctor_id === doctorId && overlaps(a)")
+    expect(api).toContain("a.unit_id === unitId && overlaps(a)")
   })
 
   it('نوبت لغو‌شده تداخل نمی‌سازد', () => {
@@ -71,7 +71,7 @@ describe('🔴 برنامه‌ی کاری با ذخیره‌ی پزشک نوشت
   it('پزشک تازه‌ساخته هم برنامه‌اش نوشته می‌شود', () => {
     // persistSchedule شناسه می‌گیرد، نه editingDoctor — پس پزشکی که در
     // همین نشست ساخته شده، هفته‌اش گم نمی‌شود.
-    expect(settings).toMatch(/const created = await createDoctor\(payload\)\s*;?\s*doctorId = created\.id/)
+    expect(settings).toContain('const created = await createDoctor(payload); doctorId = created.id')
   })
 
   it('کاربر می‌فهمد برنامه با همان دکمه ذخیره می‌شود', () => {

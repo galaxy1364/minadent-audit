@@ -29,32 +29,30 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
     readerRef.current = reader
     let cancelled = false
 
-    reader
-      .decodeFromVideoDevice(null, videoRef.current!, (result, _err) => {
-        if (cancelled) return
-        if (result && scanning) {
-          setScanning(false)
-          h.success()
-          chimes.playSuccess()
-          onScan(result.getText())
-        }
-        // NotFoundException fires continuously while no code is in frame —
-        // that's normal scanning, not a real error, so it's ignored here.
-      })
-      .catch((err) => {
-        if (cancelled) return
-        chimes.playWarning()
-        setError(err?.name === 'NotAllowedError' ? 'اجازه‌ی دسترسی به دوربین داده نشد' : 'دوربین در دسترس نیست')
-      })
+    reader.decodeFromVideoDevice(null, videoRef.current!, (result, err) => {
+      if (cancelled) return
+      if (result && scanning) {
+        setScanning(false)
+        h.success()
+        chimes.playSuccess()
+        onScan(result.getText())
+      }
+      // NotFoundException fires continuously while no code is in frame —
+      // that's normal scanning, not a real error, so it's ignored here.
+    }).catch((err) => {
+      if (cancelled) return
+      chimes.playWarning()
+      setError(err?.name === 'NotAllowedError' ? 'اجازه‌ی دسترسی به دوربین داده نشد' : 'دوربین در دسترس نیست')
+    })
 
     return () => {
       cancelled = true
       reader.reset()
     }
-  }, [onScan, scanning])
+  }, [])
 
   return createPortal(
-    <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col">
+      <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col">
       <div className="flex items-center justify-between p-4">
         <button
           onClick={() => {

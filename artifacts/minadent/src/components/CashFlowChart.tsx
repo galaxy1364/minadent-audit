@@ -66,7 +66,7 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
         date: monthKey,
         income: values.income,
         expense: values.expense,
-        net: values.income - values.expense,
+        net: values.income - values.expense
       })
     }
 
@@ -76,7 +76,7 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
   // Filter by date range if provided
   const filteredData = React.useMemo(() => {
     if (!startDate && !endDate) return monthlyData
-
+    
     return monthlyData.filter((d) => {
       if (startDate && d.date < startDate.slice(0, 7)) return false
       if (endDate && d.date > endDate.slice(0, 7)) return false
@@ -102,10 +102,7 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
             هزینه: <span className="text-error-600 dark:text-error-400 font-medium">{formatCurrency(expense)}</span>
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            خالص:{' '}
-            <span
-              className={`font-medium ${net >= 0 ? 'text-success-600 dark:text-success-400' : 'text-error-600 dark:text-error-400'}`}
-            >
+            خالص: <span className={`font-medium ${net >= 0 ? 'text-success-600 dark:text-success-400' : 'text-error-600 dark:text-error-400'}`}>
               {formatCurrency(net)}
             </span>
           </p>
@@ -116,7 +113,11 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
   }
 
   if (filteredData.length === 0) {
-    return <div className="text-center py-8 text-slate-400 dark:text-slate-500">داده‌ای برای نمایش وجود ندارد</div>
+    return (
+      <div className="text-center py-8 text-slate-400 dark:text-slate-500">
+        داده‌ای برای نمایش وجود ندارد
+      </div>
+    )
   }
 
   return (
@@ -125,23 +126,27 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
         <AreaChart data={filteredData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.3} />
-              <stop offset="95%" stopColor={colorTokens.success[500]} stopOpacity={0} />
+              <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.3}/>
+              <stop offset="95%" stopColor={colorTokens.success[500]} stopOpacity={0}/>
             </linearGradient>
             <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={colorTokens.error[500]} stopOpacity={0.3} />
-              <stop offset="95%" stopColor={colorTokens.error[500]} stopOpacity={0} />
+              <stop offset="5%" stopColor={colorTokens.error[500]} stopOpacity={0.3}/>
+              <stop offset="95%" stopColor={colorTokens.error[500]} stopOpacity={0}/>
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-          <XAxis
-            dataKey="date"
+          <CartesianGrid 
+            strokeDasharray="3 3" 
+            stroke="#e2e8f0" 
+            vertical={false}
+          />
+          <XAxis 
+            dataKey="date" 
             tickFormatter={(value) => toJalaliStringPretty(value).slice(0, 7)}
             tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }}
             tickLine={false}
             axisLine={false}
           />
-          <YAxis
+          <YAxis 
             tickFormatter={(value) => formatCurrency(value)}
             tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }}
             tickLine={false}
@@ -149,25 +154,25 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend wrapperStyle={{ fontSize: 10 }} />
-          <Area
-            type="monotone"
-            dataKey="income"
-            stroke={colorTokens.success[500]}
+          <Area 
+            type="monotone" 
+            dataKey="income" 
+            stroke={colorTokens.success[500]} 
             strokeWidth={2}
-            fill="url(#incomeGradient)"
+            fill="url(#incomeGradient)" 
             name="درآمد"
           />
-          <Area
-            type="monotone"
-            dataKey="expense"
-            stroke={colorTokens.error[500]}
+          <Area 
+            type="monotone" 
+            dataKey="expense" 
+            stroke={colorTokens.error[500]} 
             strokeWidth={2}
-            fill="url(#expenseGradient)"
+            fill="url(#expenseGradient)" 
             name="هزینه"
           />
         </AreaChart>
       </ResponsiveContainer>
-
+      
       {/* Summary */}
       <div className="mt-4 flex items-center justify-between text-xs">
         <div className="text-center">
@@ -184,13 +189,11 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
         </div>
         <div className="text-center">
           <p className="text-slate-500 dark:text-slate-400">خالص</p>
-          <p
-            className={`font-medium ${
-              filteredData.reduce((sum, d) => sum + d.net, 0) >= 0
-                ? 'text-success-600 dark:text-success-400'
-                : 'text-error-600 dark:text-error-400'
-            }`}
-          >
+          <p className={`font-medium ${
+            filteredData.reduce((sum, d) => sum + d.net, 0) >= 0 
+              ? 'text-success-600 dark:text-success-400' 
+              : 'text-error-600 dark:text-error-400'
+          }`}>
             {formatCurrency(filteredData.reduce((sum, d) => sum + d.net, 0))}
           </p>
         </div>

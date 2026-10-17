@@ -58,7 +58,7 @@ export function usedCeiling(claims: InsuranceClaim[], companyId: string | null):
     claims
       .filter((c) => isConsumingClaim(c.status))
       .filter((c) => companyId === null || c.company_id === companyId)
-      .reduce((sum, c) => sum + (c.approved_amount ?? c.amount ?? 0), 0)
+      .reduce((sum, c) => sum + (c.approved_amount ?? c.amount ?? 0), 0),
   )
 }
 
@@ -105,7 +105,7 @@ export function splitCoverage(
   cost: number,
   policy: PatientPolicy | null,
   claims: InsuranceClaim[],
-  onDate: string
+  onDate: string,
 ): CoverageSplit {
   const safeCost = Math.max(0, toRial(cost))
   const none = (warning: string | null): CoverageSplit => ({
@@ -154,7 +154,9 @@ export function splitCoverage(
     uncappedInsuranceShare: uncapped,
     cappedByCeiling: capped,
     remainingAfter: Math.max(0, remaining - insuranceShare),
-    warning: capped ? 'به دلیل محدودیت سقف تعهد، بخشی از هزینه بصورت آزاد محاسبه می‌گردد' : null,
+    warning: capped
+      ? 'به دلیل محدودیت سقف تعهد، بخشی از هزینه بصورت آزاد محاسبه می‌گردد'
+      : null,
   }
 }
 
@@ -172,7 +174,7 @@ export function ceilingUsagePercent(policy: PatientPolicy, claims: InsuranceClai
 export function selectApplicablePolicy(
   policies: PatientPolicy[],
   claims: InsuranceClaim[],
-  onDate: string
+  onDate: string,
 ): PatientPolicy | null {
   const valid = policies.filter((p) => isPolicyValidOn(p, onDate))
   if (valid.length === 0) return null
@@ -238,7 +240,7 @@ export function splitMultiTierCoverage(
   policies: PatientPolicy[],
   claims: InsuranceClaim[],
   onDate: string,
-  companies?: InsuranceCompany[]
+  companies?: InsuranceCompany[],
 ): MultiTierCoverageSplit {
   const safeCost = Math.max(0, toRial(cost))
   const validPolicies = policies.filter((p) => isPolicyValidOn(p, onDate))
@@ -417,11 +419,7 @@ export function generateInsuranceClaimHtml(opts: DentalInsuranceClaimOptions): s
   const tierLabel = escapeHtml(opts.tierLabel || 'بیمه تکمیلی درمان')
   const policyNumber = escapeHtml(toPersianDigits(opts.policyNumber || '-'))
   const claimNumber = escapeHtml(toPersianDigits(opts.claimNumber || 'CLM-' + Date.now().toString().slice(-6)))
-  const claimDate = escapeHtml(
-    toPersianDigits(
-      opts.claimDate ? toJalaliStringPretty(opts.claimDate) : toJalaliStringPretty(new Date().toISOString())
-    )
-  )
+  const claimDate = escapeHtml(toPersianDigits(opts.claimDate ? toJalaliStringPretty(opts.claimDate) : toJalaliStringPretty(new Date().toISOString())))
   const doctorName = escapeHtml(opts.doctorName ? `دکتر ${opts.doctorName}` : 'دندانپزشک معالج')
   const doctorId = escapeHtml(toPersianDigits(opts.doctorMedicalCouncilId || 'نظام‌پزشکی ثبت‌شده'))
   const notes = opts.notes ? escapeHtml(opts.notes) : ''
@@ -429,32 +427,22 @@ export function generateInsuranceClaimHtml(opts: DentalInsuranceClaimOptions): s
   const totalFees = opts.items.reduce((sum, it) => sum + (it.totalFee || 0), 0)
   const totalPrimary = opts.items.reduce((sum, it) => sum + (it.primaryDeduction || 0), 0)
   const totalSupp = opts.items.reduce((sum, it) => sum + (it.supplementaryClaimed || 0), 0)
-  const totalPatient = opts.items.reduce(
-    (sum, it) =>
-      sum + (it.patientPaid ?? Math.max(0, it.totalFee - (it.primaryDeduction || 0) - (it.supplementaryClaimed || 0))),
-    0
-  )
+  const totalPatient = opts.items.reduce((sum, it) => sum + (it.patientPaid ?? Math.max(0, it.totalFee - (it.primaryDeduction || 0) - (it.supplementaryClaimed || 0))), 0)
 
-  const rows = opts.items
-    .map((it, idx) => {
-      const rowNum = toPersianDigits(idx + 1)
-      const tooth = it.toothNumber ? `دندان ${toPersianDigits(it.toothNumber)}` : '-'
-      const code = it.procedureCode ? toPersianDigits(it.procedureCode) : '-'
-      const proc = escapeHtml(it.procedureName)
-      const date = it.date ? toPersianDigits(toJalaliStringPretty(it.date)) : claimDate
-      const fee = toPersianDigits(formatCurrency(it.totalFee))
-      const prim = it.primaryDeduction ? toPersianDigits(formatCurrency(it.primaryDeduction)) : '۰'
-      const supp = it.supplementaryClaimed
-        ? toPersianDigits(formatCurrency(it.supplementaryClaimed))
-        : toPersianDigits(formatCurrency(Math.max(0, it.totalFee - (it.primaryDeduction || 0))))
-      const pat =
-        it.patientPaid !== undefined && it.patientPaid !== null
-          ? toPersianDigits(formatCurrency(it.patientPaid))
-          : toPersianDigits(
-              formatCurrency(Math.max(0, it.totalFee - (it.primaryDeduction || 0) - (it.supplementaryClaimed || 0)))
-            )
+  const rows = opts.items.map((it, idx) => {
+    const rowNum = toPersianDigits(idx + 1)
+    const tooth = it.toothNumber ? `دندان ${toPersianDigits(it.toothNumber)}` : '-'
+    const code = it.procedureCode ? toPersianDigits(it.procedureCode) : '-'
+    const proc = escapeHtml(it.procedureName)
+    const date = it.date ? toPersianDigits(toJalaliStringPretty(it.date)) : claimDate
+    const fee = toPersianDigits(formatCurrency(it.totalFee))
+    const prim = it.primaryDeduction ? toPersianDigits(formatCurrency(it.primaryDeduction)) : '۰'
+    const supp = it.supplementaryClaimed ? toPersianDigits(formatCurrency(it.supplementaryClaimed)) : toPersianDigits(formatCurrency(Math.max(0, it.totalFee - (it.primaryDeduction || 0))))
+    const pat = it.patientPaid !== undefined && it.patientPaid !== null
+      ? toPersianDigits(formatCurrency(it.patientPaid))
+      : toPersianDigits(formatCurrency(Math.max(0, it.totalFee - (it.primaryDeduction || 0) - (it.supplementaryClaimed || 0))))
 
-      return `
+    return `
       <tr>
         <td style="text-align: center; font-weight: bold;">${rowNum}</td>
         <td style="text-align: center; direction: ltr; font-weight: bold;">${tooth}</td>
@@ -467,8 +455,7 @@ export function generateInsuranceClaimHtml(opts: DentalInsuranceClaimOptions): s
         <td style="text-align: left; direction: ltr;">${pat} ت</td>
       </tr>
     `
-    })
-    .join('')
+  }).join('')
 
   return `
     <div class="claim-document" dir="rtl" style="font-family: 'Vazirmatn', system-ui, sans-serif; padding: 24px; max-width: 900px; margin: 0 auto; color: #1e293b;">

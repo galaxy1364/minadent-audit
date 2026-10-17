@@ -9,7 +9,7 @@ import { calcPlanProgress, groupByTooth, nextStatus } from './treatmentPlan'
 import type { Treatment } from '../types'
 
 const t = (status: string, price: number, tooth?: string): Treatment =>
-  ({ status, total_price: price, tooth_number: tooth ?? null }) as Treatment
+  ({ status, total_price: price, tooth_number: tooth ?? null } as Treatment)
 
 describe('پیشرفت طرح — حالت‌های پایه', () => {
   it('بیمار بدون درمان، پیشرفت صفر دارد و تقسیم بر صفر نمی‌شود', () => {
@@ -34,15 +34,9 @@ describe('پیشرفت طرح — حالت‌های پایه', () => {
 
 describe('سناریوی واقعی — ۱۰ کار، ۳ تا انجام شده', () => {
   const plan = [
-    ...Array(3)
-      .fill(null)
-      .map(() => t('completed', 1_000_000)),
-    ...Array(2)
-      .fill(null)
-      .map(() => t('in_progress', 2_000_000)),
-    ...Array(5)
-      .fill(null)
-      .map(() => t('planned', 3_000_000)),
+    ...Array(3).fill(null).map(() => t('completed', 1_000_000)),
+    ...Array(2).fill(null).map(() => t('in_progress', 2_000_000)),
+    ...Array(5).fill(null).map(() => t('planned', 3_000_000)),
   ]
 
   it('شمارش هر وضعیت درست است', () => {
@@ -83,7 +77,9 @@ describe('موارد لغوشده', () => {
 
 describe('مقادیر خراب', () => {
   it('قیمت null نباید NaN بدهد', () => {
-    const p = calcPlanProgress([{ status: 'completed', total_price: null, tooth_number: null } as unknown as Treatment])
+    const p = calcPlanProgress([
+      { status: 'completed', total_price: null, tooth_number: null } as unknown as Treatment,
+    ])
     expect(Number.isNaN(p.totalValue)).toBe(false)
     expect(p.totalValue).toBe(0)
   })

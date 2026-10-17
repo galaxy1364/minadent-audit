@@ -11,42 +11,19 @@ import { supabase, hasSupabaseCredentials } from './supabase'
 export const currentActor: { name: string | null; role: string | null } = { name: null, role: null }
 
 const TABLE_LABELS: Record<string, string> = {
-  patients: 'بیمار',
-  doctors: 'پزشک',
-  units: 'یونیت',
-  appointments: 'نوبت',
-  encounters: 'ویزیت',
-  treatments: 'درمان',
-  payments: 'پرداخت',
-  procedures: 'رویه درمانی',
-  laboratories: 'لابراتوار',
-  lab_orders: 'سفارش لابراتوار',
-  insurance_companies: 'شرکت بیمه',
-  insurance_claims: 'ادعای بیمه',
-  prescriptions: 'نسخه',
-  radiology_images: 'تصویر رادیولوژی',
-  treatment_phases: 'فاز درمان',
-  waiting_list: 'لیست انتظار',
-  staff: 'پرسنل',
-  expenses: 'هزینه',
-  treatment_packages: 'پکیج درمان',
-  consent_forms: 'فرم رضایت',
-  tooth_records: 'رکورد دندان',
-  inventory_items: 'قلم انبار',
-  inventory_categories: 'دسته‌بندی انبار',
-  payment_plans: 'طرح قسطی',
-  installments: 'قسط',
-  cheques: 'چک',
-  doctor_schedules: 'برنامه پزشک',
-  implant_cases: 'مورد ایمپلنت',
-  implant_components: 'کامپوننت ایمپلنت',
-  sms_templates: 'قالب پیامک',
+  patients: 'بیمار', doctors: 'پزشک', units: 'یونیت', appointments: 'نوبت',
+  encounters: 'ویزیت', treatments: 'درمان', payments: 'پرداخت', procedures: 'رویه درمانی',
+  laboratories: 'لابراتوار', lab_orders: 'سفارش لابراتوار', insurance_companies: 'شرکت بیمه',
+  insurance_claims: 'ادعای بیمه', prescriptions: 'نسخه', radiology_images: 'تصویر رادیولوژی',
+  treatment_phases: 'فاز درمان', waiting_list: 'لیست انتظار', staff: 'پرسنل', expenses: 'هزینه',
+  treatment_packages: 'پکیج درمان', consent_forms: 'فرم رضایت', tooth_records: 'رکورد دندان',
+  inventory_items: 'قلم انبار', inventory_categories: 'دسته‌بندی انبار', payment_plans: 'طرح قسطی',
+  installments: 'قسط', cheques: 'چک', doctor_schedules: 'برنامه پزشک', implant_cases: 'مورد ایمپلنت',
+  implant_components: 'کامپوننت ایمپلنت', sms_templates: 'قالب پیامک',
 }
 
 const OPERATION_LABELS: Record<'insert' | 'update' | 'delete', string> = {
-  insert: 'ثبت',
-  update: 'ویرایش',
-  delete: 'حذف',
+  insert: 'ثبت', update: 'ویرایش', delete: 'حذف',
 }
 
 /**
@@ -61,7 +38,7 @@ const OPERATION_LABELS: Record<'insert' | 'update' | 'delete', string> = {
 export async function logAudit(
   tableName: string,
   operation: 'insert' | 'update' | 'delete',
-  recordId: string
+  recordId: string,
 ): Promise<void> {
   try {
     const tableLabel = TABLE_LABELS[tableName] || tableName
@@ -79,87 +56,33 @@ export async function logAudit(
       actor_name: actorName,
       actor_role: actorRole,
       created_at: createdAt,
-      synced: false,
     }
-    const entryId = await db.audit_log.add(entry)
+    await db.audit_log.add(entry)
     // Keep the local log bounded — the server copy is unbounded.
-    // Never prune unsynced offline entries before they have been pushed to the server.
     const count = await db.audit_log.count()
     if (count > 500) {
-      const oldest = await db.audit_log
-        .orderBy('id')
-        .limit(count - 500)
-        .toArray()
-      const pruneIds = oldest.filter((o) => o.synced !== false && o.id != null).map((o) => o.id!)
-      if (pruneIds.length > 0) {
-        await db.audit_log.bulkDelete(pruneIds)
-      }
+      const oldest = await db.audit_log.orderBy('id').limit(count - 500).toArray()
+      await db.audit_log.bulkDelete(oldest.map((o) => o.id!).filter(Boolean))
     }
 
     // 2. Server-side immutable copy (fire-and-forget, non-blocking).
-    if (hasSupabaseCredentials && (typeof navigator === 'undefined' || navigator.onLine)) {
-      supabase
-        .rpc('write_audit_log', {
-          p_table_name: tableName,
-          p_operation: operation,
-          p_record_id: recordId,
-          p_summary: summary,
-          p_actor_name: actorName,
-          p_actor_role: actorRole,
-        })
-        .then(
-          async ({ error }) => {
-            if (error) {
-              // Non-fatal: the local copy exists with synced=false and will be replayed on next sync.
-              console.warn(
-                '[auditLog] server-side write failed (non-fatal, local copy retained for sync):',
-                error.message
-              )
-            } else if (entryId != null) {
-              await db.audit_log.update(entryId, { synced: true }).catch(() => {})
-            }
-          },
-          () => {}
-        )
+    if (hasSupabaseCredentials) {
+      supabase.rpc('write_audit_log', {
+        p_table_name: tableName,
+        p_operation: operation,
+        p_record_id: recordId,
+        p_summary: summary,
+        p_actor_name: actorName,
+        p_actor_role: actorRole,
+      }).then(({ error }) => {
+        if (error) {
+          // Non-fatal: the local copy exists. Log for diagnostics.
+          console.warn('[auditLog] server-side write failed (non-fatal, local copy retained):', error.message)
+        }
+      })
     }
   } catch {
     // Audit logging must never block or crash the actual save operation.
-  }
-}
-
-/**
- * Replays any audit log entries recorded while offline (`synced !== true`)
- * to the immutable server-side `server_audit_log` via `write_audit_log` RPC (DEFECT-05).
- */
-export async function syncPendingAuditLogs(): Promise<number> {
-  if (!hasSupabaseCredentials) return 0
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return 0
-  try {
-    const all = await db.audit_log.toArray()
-    const unsynced = all.filter((e) => !e.synced)
-    if (unsynced.length === 0) return 0
-    let syncedCount = 0
-    for (const entry of unsynced) {
-      const { error } = await supabase.rpc('write_audit_log', {
-        p_table_name: entry.table_name,
-        p_operation: entry.operation,
-        p_record_id: entry.record_id,
-        p_summary: entry.summary,
-        p_actor_name: entry.actor_name,
-        p_actor_role: entry.actor_role,
-        ...(entry.ip_address ? { p_ip_address: entry.ip_address } : {}),
-        ...(entry.user_agent ? { p_user_agent: entry.user_agent } : {}),
-      })
-      if (!error) {
-        if (entry.id != null) {
-          await db.audit_log.update(entry.id, { synced: true })
-        }
-        syncedCount++
-      }
-    }
-    return syncedCount
-  } catch {
-    return 0
   }
 }
 

@@ -10,33 +10,10 @@ import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
-  CalendarClock,
-  Banknote,
-  CreditCard,
-  FlaskConical,
-  Bone,
-  Settings2,
-  Bell,
-  Plus,
-  StickyNote,
-  Check,
-  X as XIcon,
-  Send,
-  MessageSquare,
-  HeartPulse,
-  Scissors,
-  Smile,
-  Users,
-  AlertTriangle,
-  ChevronRight,
-  ExternalLink,
-  Phone,
-  LayoutGrid,
-  List,
-  Search,
-  X,
-  CheckCircle2,
-  Edit2,
+  CalendarClock, Banknote, CreditCard, FlaskConical, Bone, Settings2,
+  Bell, Plus, StickyNote, Check, X as XIcon, Send, MessageSquare,
+  HeartPulse, Scissors, Smile, Users, AlertTriangle, ChevronRight, ExternalLink, Phone,
+  LayoutGrid, List, Search, X, CheckCircle2
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { Card, Button, Badge, Spinner, EmptyState, Select, Modal, Input, Textarea, showToast } from '../components/ui'
@@ -44,37 +21,19 @@ import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { PersianDateInput } from '../components/PersianDateInput'
 import {
-  fetchCheques,
-  fetchAllInstallments,
-  fetchLabOrders,
-  fetchImplantCases,
-  fetchPatients,
-  fetchManualReminders,
-  createManualReminder,
-  updateManualReminder,
-  fetchAppointments,
-  fetchPersonalFinanceItems,
-  fetchTreatments,
-  fetchEncounters,
-  fetchPayments,
+  fetchCheques, fetchAllInstallments, fetchLabOrders, fetchImplantCases,
+  fetchPatients, fetchManualReminders, createManualReminder, updateManualReminder,
+  fetchAppointments, fetchPersonalFinanceItems, fetchTreatments, fetchEncounters, fetchPayments
 } from '../lib/api'
 import {
-  findPostOpCheckups,
-  findSutureRemovalReminders,
-  findHygieneRecalls,
-  calculateClinicRetentionSummary,
-  type ClinicRetentionSummary,
+  findPostOpCheckups, findSutureRemovalReminders, findHygieneRecalls,
+  calculateClinicRetentionSummary, type ClinicRetentionSummary
 } from '../lib/patientRecallChurn'
 import { toJalaliStringPretty, toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { downloadICSReminder } from '../lib/icsReminder'
 import {
-  requestNotificationPermission,
-  getNotificationPermission,
-  notifyOnceForReminder,
-  isPushSupported,
-  getExistingPushSubscription,
-  subscribeToPush,
-  unsubscribeFromPush,
+  requestNotificationPermission, getNotificationPermission, notifyOnceForReminder,
+  isPushSupported, getExistingPushSubscription, subscribeToPush, unsubscribeFromPush,
 } from '../lib/notifications'
 import { getClinicSetting, setClinicSetting } from '../lib/clinicSettings'
 import { h } from '../lib/haptics'
@@ -111,17 +70,7 @@ function getInitials(name?: string) {
 
 interface ReminderItem {
   id: string
-  category:
-    | 'cheque'
-    | 'installment'
-    | 'lab'
-    | 'implant'
-    | 'manual'
-    | 'appointment'
-    | 'personal'
-    | 'post_op'
-    | 'suture'
-    | 'hygiene'
+  category: 'cheque' | 'installment' | 'lab' | 'implant' | 'manual' | 'appointment' | 'personal' | 'post_op' | 'suture' | 'hygiene'
   title: string
   patientName: string
   patientId?: string
@@ -152,7 +101,7 @@ export default function Reminders() {
   const [leadDays, setLeadDays] = useState(() => localStorage.getItem(LEAD_DAYS_KEY) || '3')
   const [deliveryLogs, setDeliveryLogs] = useState<ReminderDeliveryLog[]>([])
   const [deliveryLogsOpen, setDeliveryLogsOpen] = useState(false)
-
+  
   // Dual View Mode (Persisted in localStorage)
   const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-reminders-view', 'grid')
 
@@ -183,56 +132,16 @@ export default function Reminders() {
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
 
   const categoryMeta: Record<ReminderItem['category'], { label: string; icon: JSX.Element; color: string }> = {
-    post_op: {
-      label: 'پیگیری پس از جراحی',
-      icon: <HeartPulse size={14} />,
-      color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30',
-    },
-    suture: {
-      label: 'کشیدن بخیه',
-      icon: <Scissors size={14} />,
-      color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30',
-    },
-    hygiene: {
-      label: 'چکاپ دوره‌ای ۶ ماهه',
-      icon: <Smile size={14} />,
-      color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30',
-    },
-    implant: {
-      label: 'مرحله ایمپلنت',
-      icon: <Bone size={14} />,
-      color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30',
-    },
-    lab: {
-      label: 'سفارش لابراتوار',
-      icon: <FlaskConical size={14} />,
-      color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-900/30',
-    },
-    cheque: {
-      label: 'سررسید چک',
-      icon: <Banknote size={14} />,
-      color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30',
-    },
-    installment: {
-      label: 'اقساط درمانی',
-      icon: <CreditCard size={14} />,
-      color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30',
-    },
-    appointment: {
-      label: 'نوبت‌های نزدیک',
-      icon: <CalendarClock size={14} />,
-      color: 'text-teal-600 bg-teal-50 dark:bg-teal-900/30',
-    },
-    manual: {
-      label: 'یادآوری دستی',
-      icon: <StickyNote size={14} />,
-      color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30',
-    },
-    personal: {
-      label: 'مالی شخصی کلینیک',
-      icon: <Banknote size={14} />,
-      color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30',
-    },
+    post_op: { label: 'پیگیری پس از جراحی', icon: <HeartPulse size={14} />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30' },
+    suture: { label: 'کشیدن بخیه', icon: <Scissors size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30' },
+    hygiene: { label: 'چکاپ دوره‌ای ۶ ماهه', icon: <Smile size={14} />, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30' },
+    implant: { label: 'مرحله ایمپلنت', icon: <Bone size={14} />, color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' },
+    lab: { label: 'سفارش لابراتوار', icon: <FlaskConical size={14} />, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-900/30' },
+    cheque: { label: 'سررسید چک', icon: <Banknote size={14} />, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30' },
+    installment: { label: 'اقساط درمانی', icon: <CreditCard size={14} />, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30' },
+    appointment: { label: 'نوبت‌های نزدیک', icon: <CalendarClock size={14} />, color: 'text-teal-600 bg-teal-50 dark:bg-teal-900/30' },
+    manual: { label: 'یادآوری دستی', icon: <StickyNote size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30' },
+    personal: { label: 'مالی شخصی کلینیک', icon: <Banknote size={14} />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30' },
   }
 
   const loadData = useCallback(() => {
@@ -251,257 +160,224 @@ export default function Reminders() {
       fetchEncounters(),
       fetchPayments(),
     ])
-      .then(
-        ([
-          cheques,
-          installments,
-          labOrders,
-          implantCases,
-          pats,
-          manualReminders,
-          appointments,
-          personalItems,
-          treatments,
-          encounters,
-          payments,
-        ]) => {
-          setPatients(pats)
-          const patientName = (id: string | null) => {
-            if (!id) return 'بدون بیمار'
-            const p = pats.find((pp) => pp.id === id)
-            return p ? `${p.first_name} ${p.last_name}` : 'بیمار'
-          }
-          const daysLeft = (d: string) => Math.floor((new Date(d).getTime() - new Date(today).getTime()) / 86400000)
-
-          const list: ReminderItem[] = []
-          for (const c of cheques) {
-            if (c.status !== 'pending') continue
-            list.push({
-              id: `cheque-${c.id}`,
-              category: 'cheque',
-              title: `سررسید چک`,
-              patientName: patientName(c.patient_id),
-              patientId: c.patient_id || undefined,
-              dueDate: c.due_date,
-              amount: c.amount,
-              daysLeft: daysLeft(c.due_date),
-            })
-          }
-          for (const inst of installments as any[]) {
-            if (inst.status !== 'pending') continue
-            list.push({
-              id: `inst-${inst.id}`,
-              category: 'installment',
-              title: `قسط شماره ${inst.installment_number}`,
-              patientName: patientName(inst.patient_id),
-              patientId: inst.patient_id || undefined,
-              dueDate: inst.due_date,
-              amount: inst.amount,
-              daysLeft: daysLeft(inst.due_date),
-            })
-          }
-          for (const l of labOrders as any[]) {
-            if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
-            list.push({
-              id: `lab-${l.id}`,
-              category: 'lab',
-              title: 'موعد تحویل لابراتوار',
-              patientName: patientName(l.patient_id),
-              patientId: l.patient_id || undefined,
-              dueDate: l.deadline,
-              daysLeft: daysLeft(l.deadline),
-              reminderSentAt: l.reminder_sent_at || null,
-            })
-          }
-          for (const im of implantCases as any[]) {
-            if (im.surgery_date && im.surgery_date >= today) {
-              list.push({
-                id: `implant-surgery-${im.id}`,
-                category: 'implant',
-                title: 'جراحی ایمپلنت',
-                patientName: patientName(im.patient_id),
-                patientId: im.patient_id || undefined,
-                dueDate: im.surgery_date,
-                daysLeft: daysLeft(im.surgery_date),
-                reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null,
-              })
-            }
-            if (im.healing_abutment_date && im.healing_abutment_date >= today) {
-              list.push({
-                id: `implant-healing-${im.id}`,
-                category: 'implant',
-                title: 'نصب هیلینگ آباتمنت',
-                patientName: patientName(im.patient_id),
-                patientId: im.patient_id || undefined,
-                dueDate: im.healing_abutment_date,
-                daysLeft: daysLeft(im.healing_abutment_date),
-                reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null,
-              })
-            }
-            if (im.impression_date && im.impression_date >= today) {
-              list.push({
-                id: `implant-impression-${im.id}`,
-                category: 'implant',
-                title: 'قالب‌گیری ایمپلنت',
-                patientName: patientName(im.patient_id),
-                patientId: im.patient_id || undefined,
-                dueDate: im.impression_date,
-                daysLeft: daysLeft(im.impression_date),
-                reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null,
-              })
-            }
-            if (im.crown_delivery_date && im.crown_delivery_date >= today) {
-              list.push({
-                id: `implant-crown-${im.id}`,
-                category: 'implant',
-                title: 'تحویل روکش ایمپلنت',
-                patientName: patientName(im.patient_id),
-                patientId: im.patient_id || undefined,
-                dueDate: im.crown_delivery_date,
-                daysLeft: daysLeft(im.crown_delivery_date),
-                reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null,
-              })
-            }
-          }
-          // Manual reminders
-          for (const mr of manualReminders) {
-            if (mr.status !== 'pending') continue
-            list.push({
-              id: `manual-${mr.id}`,
-              category: 'manual',
-              title: mr.title,
-              patientName: patientName(mr.patient_id),
-              patientId: mr.patient_id || undefined,
-              dueDate: mr.due_date,
-              amount: mr.amount || undefined,
-              daysLeft: daysLeft(mr.due_date),
-              manualSource: mr,
-              reminderSentAt: (mr as any).reminder_sent_at || null,
-            })
-          }
-          // Upcoming appointments (within 14 days)
-          for (const a of appointments as any[]) {
-            if (a.status === 'cancelled' || a.status === 'completed' || a.status === 'no_show') continue
-            const dl = daysLeft(a.date)
-            if (dl > 14) continue
-            list.push({
-              id: `appt-${a.id}`,
-              category: 'appointment',
-              title: 'نوبت ویزیت',
-              patientName: patientName(a.patient_id),
-              patientId: a.patient_id || undefined,
-              dueDate: a.date,
-              daysLeft: dl,
-            })
-          }
-          // Personal finance
-          for (const pf of personalItems as any[]) {
-            if (pf.status !== 'active' || !pf.due_date) continue
-            const typeLabel =
-              { loan: 'وام', rent: 'اجاره', cheque: 'چک شخصی', debt: 'بدهی', other: 'مالی شخصی' }[
-                pf.item_type as string
-              ] || 'مالی شخصی'
-            list.push({
-              id: `personal-${pf.id}`,
-              category: 'personal',
-              title: `${typeLabel} — ${pf.title}`,
-              patientName: pf.counterparty || '-',
-              dueDate: pf.due_date,
-              amount: pf.monthly_amount || pf.total_amount - pf.paid_amount || undefined,
-              daysLeft: daysLeft(pf.due_date),
-            })
-          }
-
-          // Post-Operative Checkups (24 to 48 hours post surgery)
-          const postOps = findPostOpCheckups(treatments as Treatment[], pats, today)
-          for (const po of postOps) {
-            list.push({
-              id: po.id || `postop-${po.patient.id}`,
-              category: 'post_op',
-              title: po.detail || po.title || 'پیگیری پس از جراحی',
-              patientName: po.patientName || `${po.patient.first_name} ${po.patient.last_name}`,
-              patientId: po.patient.id,
-              dueDate: today,
-              daysLeft: 0,
-              actionPath: po.actionPath,
-              actionNeeded: po.actionNeeded,
-              smsTemplate: po.smsMessage,
-              priority: po.priority,
-            })
-          }
-
-          // Suture Removals (7 to 10 days post-surgery without booked appointment)
-          const sutureRemovals = findSutureRemovalReminders(treatments as Treatment[], pats, appointments as any, today)
-          for (const sr of sutureRemovals) {
-            list.push({
-              id: sr.id || `suture-${sr.patient.id}`,
-              category: 'suture',
-              title: sr.detail || sr.title || 'موعد کشیدن بخیه',
-              patientName: sr.patientName || `${sr.patient.first_name} ${sr.patient.last_name}`,
-              patientId: sr.patient.id,
-              dueDate: today,
-              daysLeft: 0,
-              actionPath: sr.actionPath,
-              actionNeeded: sr.actionNeeded,
-              smsTemplate: sr.smsMessage,
-              priority: sr.priority,
-            })
-          }
-
-          // Preventive Hygiene & Periodontal Recalls (6-month periodic recall)
-          const hygieneRecalls = findHygieneRecalls(pats, encounters as any, appointments as any, 180, today)
-          for (const hr of hygieneRecalls) {
-            list.push({
-              id: hr.id || `recall-${hr.patient.id}`,
-              category: 'hygiene',
-              title: hr.detail || hr.title || 'چکاپ دوره‌ای ۶ ماهه',
-              patientName: hr.patientName || `${hr.patient.first_name} ${hr.patient.last_name}`,
-              patientId: hr.patient.id,
-              dueDate: today,
-              daysLeft: 0,
-              actionPath: hr.actionPath,
-              actionNeeded: hr.actionNeeded,
-              smsTemplate: hr.smsMessage,
-              priority: hr.priority,
-            })
-          }
-
-          list.sort((a, b) => a.daysLeft - b.daysLeft)
-          setItems(list)
-
-          // Calculate clinic-wide retention metrics
-          const summary = calculateClinicRetentionSummary({
-            patients: pats,
-            encounters: encounters as any,
-            appointments: appointments as any,
-            treatments: treatments as any,
-            payments: payments as any,
-          })
-          setRetentionSummary(summary)
+      .then(([cheques, installments, labOrders, implantCases, pats, manualReminders, appointments, personalItems, treatments, encounters, payments]) => {
+        setPatients(pats)
+        const patientName = (id: string | null) => {
+          if (!id) return 'بدون بیمار'
+          const p = pats.find((pp) => pp.id === id)
+          return p ? `${p.first_name} ${p.last_name}` : 'بیمار'
         }
-      )
+        const daysLeft = (d: string) => Math.floor((new Date(d).getTime() - new Date(today).getTime()) / 86400000)
+
+        const list: ReminderItem[] = []
+        for (const c of cheques) {
+          if (c.status !== 'pending') continue
+          list.push({
+            id: `cheque-${c.id}`,
+            category: 'cheque',
+            title: `سررسید چک`,
+            patientName: patientName(c.patient_id),
+            patientId: c.patient_id || undefined,
+            dueDate: c.due_date,
+            amount: c.amount,
+            daysLeft: daysLeft(c.due_date),
+          })
+        }
+        for (const inst of installments as any[]) {
+          if (inst.status !== 'pending') continue
+          list.push({
+            id: `inst-${inst.id}`,
+            category: 'installment',
+            title: `قسط شماره ${inst.installment_number}`,
+            patientName: patientName(inst.patient_id),
+            patientId: inst.patient_id || undefined,
+            dueDate: inst.due_date,
+            amount: inst.amount,
+            daysLeft: daysLeft(inst.due_date),
+          })
+        }
+        for (const l of labOrders as any[]) {
+          if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
+          list.push({
+            id: `lab-${l.id}`,
+            category: 'lab',
+            title: 'موعد تحویل لابراتوار',
+            patientName: patientName(l.patient_id),
+            patientId: l.patient_id || undefined,
+            dueDate: l.deadline,
+            daysLeft: daysLeft(l.deadline),
+            reminderSentAt: l.reminder_sent_at || null,
+          })
+        }
+        for (const im of implantCases as any[]) {
+          if (im.surgery_date && im.surgery_date >= today) {
+            list.push({
+              id: `implant-surgery-${im.id}`,
+              category: 'implant',
+              title: 'جراحی ایمپلنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.surgery_date,
+              daysLeft: daysLeft(im.surgery_date),
+              reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null,
+            })
+          }
+          if (im.healing_abutment_date && im.healing_abutment_date >= today) {
+            list.push({
+              id: `implant-healing-${im.id}`,
+              category: 'implant',
+              title: 'نصب هیلینگ آباتمنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.healing_abutment_date,
+              daysLeft: daysLeft(im.healing_abutment_date),
+              reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null,
+            })
+          }
+          if (im.impression_date && im.impression_date >= today) {
+            list.push({
+              id: `implant-impression-${im.id}`,
+              category: 'implant',
+              title: 'قالب‌گیری ایمپلنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.impression_date,
+              daysLeft: daysLeft(im.impression_date),
+              reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null,
+            })
+          }
+          if (im.crown_delivery_date && im.crown_delivery_date >= today) {
+            list.push({
+              id: `implant-crown-${im.id}`,
+              category: 'implant',
+              title: 'تحویل روکش ایمپلنت',
+              patientName: patientName(im.patient_id),
+              patientId: im.patient_id || undefined,
+              dueDate: im.crown_delivery_date,
+              daysLeft: daysLeft(im.crown_delivery_date),
+              reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null,
+            })
+          }
+        }
+        // Manual reminders
+        for (const mr of manualReminders) {
+          if (mr.status !== 'pending') continue
+          list.push({
+            id: `manual-${mr.id}`,
+            category: 'manual',
+            title: mr.title,
+            patientName: patientName(mr.patient_id),
+            patientId: mr.patient_id || undefined,
+            dueDate: mr.due_date,
+            amount: mr.amount || undefined,
+            daysLeft: daysLeft(mr.due_date),
+            manualSource: mr,
+            reminderSentAt: (mr as any).reminder_sent_at || null,
+          })
+        }
+        // Upcoming appointments (within 14 days)
+        for (const a of appointments as any[]) {
+          if (a.status === 'cancelled' || a.status === 'completed' || a.status === 'no_show') continue
+          const dl = daysLeft(a.date)
+          if (dl > 14) continue
+          list.push({
+            id: `appt-${a.id}`,
+            category: 'appointment',
+            title: 'نوبت ویزیت',
+            patientName: patientName(a.patient_id),
+            patientId: a.patient_id || undefined,
+            dueDate: a.date,
+            daysLeft: dl,
+          })
+        }
+        // Personal finance
+        for (const pf of personalItems as any[]) {
+          if (pf.status !== 'active' || !pf.due_date) continue
+          const typeLabel = { loan: 'وام', rent: 'اجاره', cheque: 'چک شخصی', debt: 'بدهی', other: 'مالی شخصی' }[pf.item_type as string] || 'مالی شخصی'
+          list.push({
+            id: `personal-${pf.id}`,
+            category: 'personal',
+            title: `${typeLabel} — ${pf.title}`,
+            patientName: pf.counterparty || '-',
+            dueDate: pf.due_date,
+            amount: pf.monthly_amount || (pf.total_amount - pf.paid_amount) || undefined,
+            daysLeft: daysLeft(pf.due_date),
+          })
+        }
+
+        // Post-Operative Checkups (24 to 48 hours post surgery)
+        const postOps = findPostOpCheckups(treatments as Treatment[], pats, today)
+        for (const po of postOps) {
+          list.push({
+            id: po.id || `postop-${po.patient.id}`,
+            category: 'post_op',
+            title: po.detail || po.title || 'پیگیری پس از جراحی',
+            patientName: po.patientName || `${po.patient.first_name} ${po.patient.last_name}`,
+            patientId: po.patient.id,
+            dueDate: today,
+            daysLeft: 0,
+            actionPath: po.actionPath,
+            actionNeeded: po.actionNeeded,
+            smsTemplate: po.smsMessage,
+            priority: po.priority,
+          })
+        }
+
+        // Suture Removals (7 to 10 days post-surgery without booked appointment)
+        const sutureRemovals = findSutureRemovalReminders(treatments as Treatment[], pats, appointments as any, today)
+        for (const sr of sutureRemovals) {
+          list.push({
+            id: sr.id || `suture-${sr.patient.id}`,
+            category: 'suture',
+            title: sr.detail || sr.title || 'موعد کشیدن بخیه',
+            patientName: sr.patientName || `${sr.patient.first_name} ${sr.patient.last_name}`,
+            patientId: sr.patient.id,
+            dueDate: today,
+            daysLeft: 0,
+            actionPath: sr.actionPath,
+            actionNeeded: sr.actionNeeded,
+            smsTemplate: sr.smsMessage,
+            priority: sr.priority,
+          })
+        }
+
+        // Preventive Hygiene & Periodontal Recalls (6-month periodic recall)
+        const hygieneRecalls = findHygieneRecalls(pats, encounters as any, appointments as any, 180, today)
+        for (const hr of hygieneRecalls) {
+          list.push({
+            id: hr.id || `recall-${hr.patient.id}`,
+            category: 'hygiene',
+            title: hr.detail || hr.title || 'چکاپ دوره‌ای ۶ ماهه',
+            patientName: hr.patientName || `${hr.patient.first_name} ${hr.patient.last_name}`,
+            patientId: hr.patient.id,
+            dueDate: today,
+            daysLeft: 0,
+            actionPath: hr.actionPath,
+            actionNeeded: hr.actionNeeded,
+            smsTemplate: hr.smsMessage,
+            priority: hr.priority,
+          })
+        }
+
+        list.sort((a, b) => a.daysLeft - b.daysLeft)
+        setItems(list)
+
+        // Calculate clinic-wide retention metrics
+        const summary = calculateClinicRetentionSummary({
+          patients: pats,
+          encounters: encounters as any,
+          appointments: appointments as any,
+          treatments: treatments as any,
+          payments: payments as any,
+        })
+        setRetentionSummary(summary)
+      })
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData])
-  useDataRefresh(
-    [
-      'cheques',
-      'installments',
-      'lab_orders',
-      'implant_cases',
-      'manual_reminders',
-      'appointments',
-      'treatments',
-      'payments',
-    ],
-    loadData
-  )
-  const ptr = usePullToRefresh(async () => {
-    await loadData()
-  })
+  useEffect(() => { loadData() }, [loadData])
+  useDataRefresh(['cheques', 'installments', 'lab_orders', 'implant_cases', 'manual_reminders', 'appointments', 'treatments', 'payments'], loadData)
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   useEffect(() => {
     getClinicSetting<{ value: number }>('reminder_lead_days').then((setting) => {
@@ -583,30 +459,20 @@ export default function Reminders() {
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length
 
   const providerConfigIssue = useMemo(() => {
-    const configError = deliveryLogs.find(
-      (l) => l.status === 'failed' && l.error && /not set|credentials/i.test(l.error)
-    )
+    const configError = deliveryLogs.find((l) => l.status === 'failed' && l.error && /not set|credentials/i.test(l.error))
     return configError ? configError.error : null
   }, [deliveryLogs])
 
   useEffect(() => {
     if (notifPermission !== 'granted') return
     const categoryLabel: Record<ReminderItem['category'], string> = {
-      cheque: 'چک',
-      installment: 'قسط',
-      lab: 'لابراتوار',
-      implant: 'ایمپلنت',
-      manual: 'یادآوری',
-      appointment: 'نوبت',
-      personal: 'مالی شخصی',
-      post_op: 'پیگیری پس از جراحی',
-      suture: 'کشیدن بخیه',
-      hygiene: 'چکاپ دوره‌ای',
+      cheque: 'چک', installment: 'قسط', lab: 'لابراتوار', implant: 'ایمپلنت',
+      manual: 'یادآوری', appointment: 'نوبت', personal: 'مالی شخصی',
+      post_op: 'پیگیری پس از جراحی', suture: 'کشیدن بخیه', hygiene: 'چکاپ دوره‌ای',
     }
     for (const it of items) {
       const label = categoryLabel[it.category]
-      const when =
-        it.daysLeft === 0 ? 'امروز' : it.daysLeft < 0 ? `${Math.abs(it.daysLeft)} روز پیش` : `${it.daysLeft} روز دیگر`
+      const when = it.daysLeft === 0 ? 'امروز' : it.daysLeft < 0 ? `${Math.abs(it.daysLeft)} روز پیش` : `${it.daysLeft} روز دیگر`
       const body = `${it.title} — ${it.patientName} — سررسید: ${when}`
       if (it.daysLeft === 3) {
         notifyOnceForReminder(`${it.id}-3day`, `⏰ ۳ روز تا سررسید ${label}`, body)
@@ -615,11 +481,7 @@ export default function Reminders() {
       } else if (it.daysLeft === 0) {
         notifyOnceForReminder(`${it.id}-dueday`, `🔔 امروز سررسید ${label}`, body)
       } else if (it.daysLeft < 0) {
-        notifyOnceForReminder(
-          `${it.id}-overdue`,
-          `🚨 گذشته از موعد — ${label}`,
-          `${it.title} — ${it.patientName} — ${Math.abs(it.daysLeft)} روز تاخیر`
-        )
+        notifyOnceForReminder(`${it.id}-overdue`, `🚨 گذشته از موعد — ${label}`, `${it.title} — ${it.patientName} — ${Math.abs(it.daysLeft)} روز تاخیر`)
       }
     }
   }, [items, notifPermission])
@@ -685,7 +547,7 @@ export default function Reminders() {
       } else {
         showToast(
           'success',
-          `درخواست پذیرفته شد — تا ${TEST_PUSH_DELAY_SECONDS} ثانیه دیگر ارسال می‌شود، همین حالا برنامه را کامل ببندید`
+          `درخواست پذیرفته شد — تا ${TEST_PUSH_DELAY_SECONDS} ثانیه دیگر ارسال می‌شود، همین حالا برنامه را کامل ببندید`,
         )
       }
     } catch {
@@ -705,25 +567,13 @@ export default function Reminders() {
   const openEditModal = (mr: ManualReminder) => {
     h.tap()
     setEditingReminder(mr)
-    setForm({
-      patient_id: mr.patient_id || '',
-      title: mr.title,
-      amount: mr.amount != null ? String(mr.amount) : '',
-      due_date: mr.due_date,
-      notes: mr.notes || '',
-    })
+    setForm({ patient_id: mr.patient_id || '', title: mr.title, amount: mr.amount != null ? String(mr.amount) : '', due_date: mr.due_date, notes: mr.notes || '' })
     setModalOpen(true)
   }
 
   const handleSave = async () => {
-    if (!form.title.trim()) {
-      showToast('error', 'عنوان یادآوری الزامی است')
-      return
-    }
-    if (!form.due_date) {
-      showToast('error', 'تاریخ سررسید الزامی است')
-      return
-    }
+    if (!form.title.trim()) { showToast('error', 'عنوان یادآوری الزامی است'); return }
+    if (!form.due_date) { showToast('error', 'تاریخ سررسید الزامی است'); return }
     setSaving(true)
     try {
       const payload = {
@@ -745,9 +595,9 @@ export default function Reminders() {
       }
       setModalOpen(false)
       await loadData()
-    } catch {
+    } catch { 
       chimes.playWarning()
-      showToast('error', 'خطا در ذخیره')
+      showToast('error', 'خطا در ذخیره') 
     } finally {
       setSaving(false)
     }
@@ -760,52 +610,33 @@ export default function Reminders() {
       chimes.playPop()
       showToast('success', status === 'completed' ? 'انجام‌شده علامت خورد' : 'لغو شد')
       await loadData()
-    } catch {
+    } catch { 
       chimes.playWarning()
-      showToast('error', 'خطا')
+      showToast('error', 'خطا') 
     }
   }
 
   const handleSendSms = async (it: ReminderItem) => {
-    const pat =
-      (it.patientId ? patientMap.get(it.patientId) : null) ||
-      patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
+    const pat = (it.patientId ? patientMap.get(it.patientId) : null) || patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
     const phone = pat?.phone
-    if (!phone) {
-      showToast('error', 'شماره تلفن این بیمار ثبت نشده')
-      return
-    }
+    if (!phone) { showToast('error', 'شماره تلفن این بیمار ثبت نشده'); return }
     setSendingSmsId(it.id)
     h.tap()
     const categoryLabel: Record<ReminderItem['category'], string> = {
-      cheque: 'چک',
-      installment: 'قسط',
-      lab: 'سفارش لابراتوار',
-      implant: 'مرحله ایمپلنت',
-      manual: 'یادآوری',
-      appointment: 'نوبت',
-      personal: 'مالی',
-      post_op: 'پیگیری جراحی',
-      suture: 'کشیدن بخیه',
-      hygiene: 'چکاپ دوره‌ای',
+      cheque: 'چک', installment: 'قسط', lab: 'سفارش لابراتوار',
+      implant: 'مرحله ایمپلنت', manual: 'یادآوری', appointment: 'نوبت', personal: 'مالی',
+      post_op: 'پیگیری جراحی', suture: 'کشیدن بخیه', hygiene: 'چکاپ دوره‌ای',
     }
-    const when =
-      it.daysLeft === 0
-        ? 'امروز'
-        : it.daysLeft < 0
-          ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش`
-          : `${toPersianDigits(it.daysLeft)} روز دیگر`
-    const message =
-      it.smsTemplate ||
-      `${it.patientName} عزیز، یادآوری ${categoryLabel[it.category]}: ${it.title} — سررسید ${when}${it.amount ? ' — مبلغ ' + formatCurrency(it.amount) + ' تومان' : ''}. کلینیک دندانپزشکی مینادنت`
+    const when = it.daysLeft === 0 ? 'امروز' : it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش` : `${toPersianDigits(it.daysLeft)} روز دیگر`
+    const message = it.smsTemplate || `${it.patientName} عزیز، یادآوری ${categoryLabel[it.category]}: ${it.title} — سررسید ${when}${it.amount ? ' — مبلغ ' + formatCurrency(it.amount) + ' تومان' : ''}. کلینیک دندانپزشکی مینادنت`
     try {
       const { error } = await supabase.functions.invoke('send-sms', { body: { to: phone, message, type: 'reminder' } })
       if (error) throw error
       chimes.playSuccess()
       showToast('success', 'پیامک یادآوری ارسال شد')
-    } catch {
+    } catch { 
       chimes.playWarning()
-      showToast('error', 'خطا در ارسال پیامک')
+      showToast('error', 'خطا در ارسال پیامک') 
     } finally {
       setSendingSmsId(null)
     }
@@ -832,9 +663,7 @@ export default function Reminders() {
           {filteredItems.map((it) => {
             const meta = categoryMeta[it.category]
             const isUrgent = it.daysLeft <= Number(leadDays)
-            const pat = it.patientId
-              ? patientMap.get(it.patientId)
-              : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
+            const pat = it.patientId ? patientMap.get(it.patientId) : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
             const initials = getInitials(it.patientName)
             const colorClass = getAvatarColor(pat?.id || it.patientId || it.patientName)
             const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
@@ -867,9 +696,7 @@ export default function Reminders() {
                         {initials}
                       </button>
                     ) : (
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 ${colorClass}`}
-                      >
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 ${colorClass}`}>
                         {initials}
                       </div>
                     )}
@@ -884,7 +711,9 @@ export default function Reminders() {
                           {it.patientName}
                         </button>
                       ) : (
-                        <span className="font-bold text-slate-800 dark:text-slate-100 truncate">{it.patientName}</span>
+                        <span className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                          {it.patientName}
+                        </span>
                       )}
 
                       {pat?.file_number && (
@@ -911,17 +740,21 @@ export default function Reminders() {
                 {/* Due Date & Urgency */}
                 <td className="py-3 px-3 text-center whitespace-nowrap">
                   <div className="flex flex-col items-center">
-                    <span className="font-bold text-slate-700 dark:text-slate-200">{toJalaliString(it.dueDate)}</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      {toJalaliString(it.dueDate)}
+                    </span>
                     {isUrgent ? (
                       <span className="text-3xs font-bold text-rose-600 dark:text-rose-400">
                         {it.daysLeft < 0
                           ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر`
                           : it.daysLeft === 0
-                            ? 'امروز'
-                            : `${toPersianDigits(it.daysLeft)} روز مانده`}
+                          ? 'امروز'
+                          : `${toPersianDigits(it.daysLeft)} روز مانده`}
                       </span>
                     ) : (
-                      <span className="text-3xs text-slate-400">{it.daysLeft} روز دیگر</span>
+                      <span className="text-3xs text-slate-400">
+                        {it.daysLeft} روز دیگر
+                      </span>
                     )}
                   </div>
                 </td>
@@ -945,17 +778,9 @@ export default function Reminders() {
                 {/* Actions */}
                 <td className="py-3 px-3 text-center">
                   <div className="flex items-center justify-center gap-1 flex-wrap">
-                    {/* Manual resolve & edit */}
+                    {/* Manual resolve */}
                     {it.manualSource && (
                       <>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(it.manualSource!)}
-                          title="ویرایش یادآوری"
-                          className="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 transition-colors press-scale cursor-pointer"
-                        >
-                          <Edit2 size={14} />
-                        </button>
                         <button
                           type="button"
                           onClick={() => handleResolve(it.manualSource!, 'completed')}
@@ -979,10 +804,7 @@ export default function Reminders() {
                     {it.actionPath && (
                       <button
                         type="button"
-                        onClick={() => {
-                          h.tap()
-                          navigate(it.actionPath!)
-                        }}
+                        onClick={() => { h.tap(); navigate(it.actionPath!) }}
                         className="w-8 h-8 rounded-lg flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
                         title={it.actionNeeded || 'انتقال به پرونده یا نوبت'}
                       >
@@ -994,8 +816,7 @@ export default function Reminders() {
                     {cleanPhone && (
                       <a
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                          it.smsTemplate ||
-                            `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
+                          it.smsTemplate || `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -1020,14 +841,7 @@ export default function Reminders() {
                     {/* ICS export */}
                     <button
                       type="button"
-                      onClick={() =>
-                        downloadICSReminder({
-                          title: `${it.title} — ${it.patientName}`,
-                          description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined,
-                          dueDate: it.dueDate,
-                          filename: `reminder-${it.id}.ics`,
-                        })
-                      }
+                      onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
                       className="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                       title="افزودن به تقویم گوشی"
                     >
@@ -1051,9 +865,7 @@ export default function Reminders() {
       {filteredItems.map((it) => {
         const meta = categoryMeta[it.category]
         const isUrgent = it.daysLeft <= Number(leadDays)
-        const pat = it.patientId
-          ? patientMap.get(it.patientId)
-          : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
+        const pat = it.patientId ? patientMap.get(it.patientId) : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
         const initials = getInitials(it.patientName)
         const colorClass = getAvatarColor(pat?.id || it.patientId || it.patientName)
         const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
@@ -1117,16 +929,14 @@ export default function Reminders() {
 
                   {isUrgent && (
                     <Badge color="error">
-                      {it.daysLeft < 0
-                        ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر`
-                        : it.daysLeft === 0
-                          ? 'امروز'
-                          : `${toPersianDigits(it.daysLeft)} روز مانده`}
+                      {it.daysLeft < 0 ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر` : it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز مانده`}
                     </Badge>
                   )}
                 </div>
 
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5">{it.title}</p>
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+                  {it.title}
+                </p>
 
                 <div className="flex items-center gap-3 text-3xs text-slate-400 mt-1 flex-wrap">
                   <span>سررسید: {toJalaliStringPretty(it.dueDate)}</span>
@@ -1150,17 +960,9 @@ export default function Reminders() {
               </div>
 
               {/* Glove-friendly action buttons */}
-              <div className="flex items-center gap-1.5 shrink-0 self-center flex-wrap">
-                {it.manualSource && (
+              <div className="flex items-center gap-1.5 shrink-0 self-center">
+                {it.manualSource ? (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(it.manualSource!)}
-                      title="ویرایش یادآوری"
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 transition-colors press-scale cursor-pointer"
-                    >
-                      <Edit2 size={16} />
-                    </button>
                     <button
                       type="button"
                       onClick={() => handleResolve(it.manualSource!, 'completed')}
@@ -1178,62 +980,53 @@ export default function Reminders() {
                       <XIcon size={18} />
                     </button>
                   </>
+                ) : (
+                  <>
+                    {it.actionPath && (
+                      <button
+                        type="button"
+                        onClick={() => { h.tap(); navigate(it.actionPath!) }}
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
+                        title={it.actionNeeded || 'انتقال به بخش مربوطه'}
+                      >
+                        <ExternalLink size={16} />
+                      </button>
+                    )}
+
+                    {cleanPhone && (
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                          it.smsTemplate || `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
+                        title="پیام در واتساپ"
+                      >
+                        <MessageSquare size={16} />
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleSendSms(it)}
+                      disabled={sendingSmsId === it.id}
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
+                      title="ارسال پیامک یادآوری"
+                    >
+                      {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      title="افزودن به تقویم گوشی"
+                    >
+                      <CalendarClock size={16} />
+                    </button>
+                  </>
                 )}
-
-                {it.actionPath && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      h.tap()
-                      navigate(it.actionPath!)
-                    }}
-                    className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
-                    title={it.actionNeeded || 'انتقال به بخش مربوطه'}
-                  >
-                    <ExternalLink size={16} />
-                  </button>
-                )}
-
-                {cleanPhone && (
-                  <a
-                    href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                      it.smsTemplate ||
-                        `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
-                    title="پیام در واتساپ"
-                  >
-                    <MessageSquare size={16} />
-                  </a>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => handleSendSms(it)}
-                  disabled={sendingSmsId === it.id}
-                  className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
-                  title="ارسال پیامک یادآوری"
-                >
-                  {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadICSReminder({
-                      title: `${it.title} — ${it.patientName}`,
-                      description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined,
-                      dueDate: it.dueDate,
-                      filename: `reminder-${it.id}.ics`,
-                    })
-                  }
-                  className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
-                  title="افزودن به تقویم گوشی"
-                >
-                  <CalendarClock size={16} />
-                </button>
               </div>
             </div>
           </Card>
@@ -1255,13 +1048,8 @@ export default function Reminders() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
-              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
-            />
-            <span className="text-3xs text-teal-600 font-medium">
-              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
-            </span>
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
@@ -1284,58 +1072,39 @@ export default function Reminders() {
               <AlertTriangle size={18} className="text-error-600" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-bold text-error-700 dark:text-error-400">
-                پیامک‌های یادآوری به بیماران نمی‌رسد
-              </p>
+              <p className="text-sm font-bold text-error-700 dark:text-error-400">پیامک‌های یادآوری به بیماران نمی‌رسد</p>
               <p className="text-2xs text-error-600 dark:text-error-500 mt-0.5">
-                سرویس پیامک تنظیم نشده است ({providerConfigIssue}). همه‌ی یادآوری‌های خودکار سرور در حال شکست خوردن
-                هستند.
+                سرویس پیامک تنظیم نشده است ({providerConfigIssue}). همه‌ی یادآوری‌های خودکار سرور در حال شکست خوردن هستند.
               </p>
             </div>
           </div>
         </Card>
       )}
 
-      {/* Push & Browser Notifications Configuration */}
-      {(isPushSupported() || notifPermission !== 'granted') && (
-        <Card
-          className={`p-4 border-2 ${pushSubscribed ? 'border-success-200 bg-success-50 dark:bg-success-900/10' : 'border-slate-200 dark:border-slate-700'}`}
-        >
-          <div className="flex items-center gap-3 flex-wrap">
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${pushSubscribed ? 'bg-success-100 dark:bg-success-900/30' : 'bg-slate-100 dark:bg-slate-800'}`}
-            >
+      {/* Push Notifications Configuration */}
+      {isPushSupported() && (
+        <Card className={`p-4 border-2 ${pushSubscribed ? 'border-success-200 bg-success-50 dark:bg-success-900/10' : 'border-slate-200 dark:border-slate-700'}`}>
+          <div className="flex items-center gap-3">
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${pushSubscribed ? 'bg-success-100 dark:bg-success-900/30' : 'bg-slate-100 dark:bg-slate-800'}`}>
               <Bell size={18} className={pushSubscribed ? 'text-success-600' : 'text-slate-500'} />
             </div>
-            <div className="flex-1 min-w-[180px]">
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">اعلان هشدارهای بالینی روی دستگاه</p>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">اعلان هشدارهای بالینی روی گوشی</p>
               <p className="text-2xs text-slate-500">
                 {pushSubscribed
                   ? 'این دستگاه برای دریافت هشدارهای فوری ثبت شده است'
                   : 'با فعال‌سازی، یادآوری‌ها حتی وقتی برنامه بسته باشد به این دستگاه می‌رسد'}
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              {notifPermission !== 'granted' && (
-                <Button size="sm" variant="secondary" onClick={handleEnableNotifications}>
-                  مجوز اعلان مرورگر
-                </Button>
-              )}
-              {isPushSupported() && (
-                <Button
-                  size="sm"
-                  variant={pushSubscribed ? 'secondary' : 'primary'}
-                  onClick={handleTogglePush}
-                  disabled={pushBusy}
-                >
-                  {pushBusy ? <Spinner size={14} /> : pushSubscribed ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
-                </Button>
-              )}
-            </div>
+            <Button size="sm" variant={pushSubscribed ? 'secondary' : 'primary'} onClick={handleTogglePush} disabled={pushBusy}>
+              {pushBusy ? <Spinner size={14} /> : pushSubscribed ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
+            </Button>
           </div>
           {pushSubscribed && (
             <div className="mt-3 pt-3 border-t border-success-200 dark:border-success-900/30 flex items-center justify-between gap-3">
-              <p className="text-2xs text-slate-500">ارسال با تأخیر ۱۲ ثانیه‌ای جهت تست واقعی بسته بودن برنامه</p>
+              <p className="text-2xs text-slate-500">
+                ارسال با تأخیر ۱۲ ثانیه‌ای جهت تست واقعی بسته بودن برنامه
+              </p>
               <Button size="sm" variant="secondary" onClick={handleTestPush} disabled={testPushBusy}>
                 {testPushBusy ? <Spinner size={14} /> : 'ارسال اعلان آزمایشی'}
               </Button>
@@ -1377,21 +1146,11 @@ export default function Reminders() {
                 <Users size={16} />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                  شاخص وفاداری و ماندگاری بیماران (CRM Retention)
-                </h2>
+                <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">شاخص وفاداری و ماندگاری بیماران (CRM Retention)</h2>
                 <p className="text-2xs text-slate-500">پایش هوشمند مراجعات، نرخ ریزش و یادآوری‌های کلینیکی</p>
               </div>
             </div>
-            <Badge
-              color={
-                retentionSummary.retentionRatePercent >= 80
-                  ? 'success'
-                  : retentionSummary.retentionRatePercent >= 60
-                    ? 'warning'
-                    : 'error'
-              }
-            >
+            <Badge color={retentionSummary.retentionRatePercent >= 80 ? 'success' : retentionSummary.retentionRatePercent >= 60 ? 'warning' : 'error'}>
               نرخ ماندگاری کلینیک: {toPersianDigits(retentionSummary.retentionRatePercent)}٪
             </Badge>
           </div>
@@ -1399,27 +1158,19 @@ export default function Reminders() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60">
               <span className="text-2xs text-slate-500">بیماران وفادار</span>
-              <p className="text-base font-extrabold text-emerald-600 mt-0.5">
-                {toPersianDigits(retentionSummary.loyalCount)}
-              </p>
+              <p className="text-base font-extrabold text-emerald-600 mt-0.5">{toPersianDigits(retentionSummary.loyalCount)}</p>
             </div>
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60">
               <span className="text-2xs text-slate-500">پایدار و عادی</span>
-              <p className="text-base font-extrabold text-primary-600 mt-0.5">
-                {toPersianDigits(retentionSummary.stableCount)}
-              </p>
+              <p className="text-base font-extrabold text-primary-600 mt-0.5">{toPersianDigits(retentionSummary.stableCount)}</p>
             </div>
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-amber-200/60 dark:border-amber-900/40">
               <span className="text-2xs text-amber-600">در معرض ریزش</span>
-              <p className="text-base font-extrabold text-amber-600 mt-0.5">
-                {toPersianDigits(retentionSummary.atRiskCount)}
-              </p>
+              <p className="text-base font-extrabold text-amber-600 mt-0.5">{toPersianDigits(retentionSummary.atRiskCount)}</p>
             </div>
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-200/60 dark:border-rose-900/40">
               <span className="text-2xs text-rose-600">ریزش‌کرده (بازگشت)</span>
-              <p className="text-base font-extrabold text-rose-600 mt-0.5">
-                {toPersianDigits(retentionSummary.churnedCount)}
-              </p>
+              <p className="text-base font-extrabold text-rose-600 mt-0.5">{toPersianDigits(retentionSummary.churnedCount)}</p>
             </div>
           </div>
 
@@ -1427,8 +1178,7 @@ export default function Reminders() {
             <div className="mt-3 pt-3 border-t border-indigo-100/60 dark:border-slate-700/60 flex items-center justify-between text-xs flex-wrap gap-2">
               <span className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1">
                 <AlertTriangle size={14} className="shrink-0" />
-                {toPersianDigits(retentionSummary.atRiskPatients.length)} بیمار نیازمند ارتباط و پیگیری ویژه جهت پیشگیری
-                از ریزش
+                {toPersianDigits(retentionSummary.atRiskPatients.length)} بیمار نیازمند ارتباط و پیگیری ویژه جهت پیشگیری از ریزش
               </span>
               <Button
                 size="sm"
@@ -1439,8 +1189,7 @@ export default function Reminders() {
                   setAtRiskModalOpen(true)
                 }}
               >
-                مشاهده لیست بیماران ({toPersianDigits(retentionSummary.atRiskPatients.length)}){' '}
-                <ChevronRight size={14} className="mr-0.5 inline" />
+                مشاهده لیست بیماران ({toPersianDigits(retentionSummary.atRiskPatients.length)}) <ChevronRight size={14} className="mr-0.5 inline" />
               </Button>
             </div>
           )}
@@ -1451,33 +1200,17 @@ export default function Reminders() {
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
         <button
           type="button"
-          onClick={() => {
-            h.select()
-            setFilter('all')
-          }}
+          onClick={() => { h.select(); setFilter('all') }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filter === 'all'
-              ? 'bg-teal-700 text-white shadow-xs'
+              ? 'bg-teal-600 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
           }`}
         >
           <span>همه یادآوری‌ها ({toPersianDigits(categoryCounts.all)})</span>
         </button>
 
-        {(
-          [
-            'post_op',
-            'suture',
-            'hygiene',
-            'implant',
-            'lab',
-            'cheque',
-            'installment',
-            'appointment',
-            'manual',
-            'personal',
-          ] as const
-        ).map((cat) => {
+        {(['post_op', 'suture', 'hygiene', 'implant', 'lab', 'cheque', 'installment', 'appointment', 'manual', 'personal'] as const).map((cat) => {
           const meta = categoryMeta[cat]
           const count = categoryCounts[cat] || 0
           if (count === 0 && filter !== cat) return null
@@ -1486,20 +1219,15 @@ export default function Reminders() {
             <button
               key={cat}
               type="button"
-              onClick={() => {
-                h.select()
-                setFilter(cat)
-              }}
+              onClick={() => { h.select(); setFilter(cat) }}
               className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 filter === cat
-                  ? 'bg-teal-700 text-white shadow-xs'
+                  ? 'bg-teal-600 text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
               }`}
             >
               <span>{meta.icon}</span>
-              <span>
-                {meta.label} ({toPersianDigits(count)})
-              </span>
+              <span>{meta.label} ({toPersianDigits(count)})</span>
             </button>
           )
         })}
@@ -1562,9 +1290,7 @@ export default function Reminders() {
       {/* Reminders List (Table or Grid) */}
       {loading ? (
         <div className="space-y-2" aria-busy="true" aria-live="polite">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
         </div>
       ) : filteredItems.length === 0 ? (
         <Card className="p-8">
@@ -1602,90 +1328,47 @@ export default function Reminders() {
               { value: '14', label: '۱۴ روز قبل' },
             ]}
           />
-          <p className="text-3xs text-slate-400 mt-1.5">
-            مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند. این آستانه روی همه‌ی دستگاه‌ها
-            یکسان است و سرور طبق همین فاصله برای لابراتوار، ایمپلنت و یادآوری‌های دستی پیامک ارسال می‌کند.
-          </p>
+          <p className="text-3xs text-slate-400 mt-1.5">مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند. این آستانه روی همه‌ی دستگاه‌ها یکسان است و سرور طبق همین فاصله برای لابراتوار، ایمپلنت و یادآوری‌های دستی پیامک ارسال می‌کند.</p>
         </Card>
 
         <Card className="p-4 border border-slate-200/80 dark:border-slate-800">
           <button
             className="w-full flex items-center justify-between text-right cursor-pointer"
-            onClick={() => {
-              h.tap()
-              setDeliveryLogsOpen((v) => !v)
-            }}
+            onClick={() => { h.tap(); setDeliveryLogsOpen((v) => !v) }}
           >
             <div className="flex items-center gap-2">
               <Send size={14} className="text-slate-400" />
               <p className="text-xs font-bold text-slate-700 dark:text-slate-200">لاگ ارسال پیامک‌های یادآوری سرور</p>
             </div>
-            <ChevronRight
-              size={14}
-              className={`text-slate-400 transition-transform ${deliveryLogsOpen ? '-rotate-90' : ''}`}
-            />
+            <ChevronRight size={14} className={`text-slate-400 transition-transform ${deliveryLogsOpen ? '-rotate-90' : ''}`} />
           </button>
-          {deliveryLogsOpen &&
-            (deliveryLogs.length === 0 ? (
+          {deliveryLogsOpen && (
+            deliveryLogs.length === 0 ? (
               <p className="text-3xs text-slate-400 mt-2">هنوز پیامک یادآوری‌ای توسط سرور ثبت نشده است.</p>
             ) : (
               <div className="mt-2 space-y-1.5 max-h-64 overflow-y-auto">
                 {deliveryLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex items-center justify-between gap-2 text-3xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"
-                  >
+                  <div key={log.id} className="flex items-center justify-between gap-2 text-3xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                     <span className="text-slate-600 dark:text-slate-300 truncate">{log.recipient || 'بدون شماره'}</span>
                     <span className="text-slate-400 shrink-0">{new Date(log.sent_at).toLocaleString('fa-IR')}</span>
-                    <Badge color={log.status === 'sent' ? 'success' : 'error'}>
-                      {log.status === 'sent' ? 'ارسال شد' : 'ناموفق'}
-                    </Badge>
+                    <Badge color={log.status === 'sent' ? 'success' : 'error'}>{log.status === 'sent' ? 'ارسال شد' : 'ناموفق'}</Badge>
                   </div>
                 ))}
               </div>
-            ))}
+            )
+          )}
         </Card>
       </div>
 
       {/* Manual Reminder Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingReminder ? 'ویرایش یادآوری' : 'یادآوری دستی جدید'}
-      >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editingReminder ? 'ویرایش یادآوری' : 'یادآوری دستی جدید'}>
         <div className="space-y-3 p-1">
-          <p className="text-xs text-slate-500">
-            مثلاً: «بیمار گفت بیستم ماه بعد ۵۰ میلیون تومان می‌آورد» — بدون نیاز به ثبت چک یا قسط رسمی.
-          </p>
-          <PatientSelect
-            label="بیمار (اختیاری)"
-            allowEmpty
-            value={form.patient_id}
-            onChange={(v) => setForm((p) => ({ ...p, patient_id: v }))}
-            patients={patients}
-          />
-          <Input
-            label="عنوان یادآوری *"
-            value={form.title}
-            onChange={(v) => setForm((p) => ({ ...p, title: v }))}
-            placeholder="مثلاً: قول پرداخت نقدی"
-          />
-          <CurrencyInput
-            label="مبلغ (تومان، اختیاری)"
-            value={form.amount}
-            onChange={(v) => setForm((p) => ({ ...p, amount: v }))}
-          />
-          <PersianDateInput
-            label="تاریخ سررسید *"
-            value={form.due_date}
-            onChange={(v) => setForm((p) => ({ ...p, due_date: v }))}
-          />
-          <Textarea
-            label="یادداشت (اختیاری)"
-            value={form.notes}
-            onChange={(v) => setForm((p) => ({ ...p, notes: v }))}
-            rows={3}
-          />
+          <p className="text-xs text-slate-500">مثلاً: «بیمار گفت بیستم ماه بعد ۵۰ میلیون تومان می‌آورد» — بدون نیاز به ثبت چک یا قسط رسمی.</p>
+          <PatientSelect label="بیمار (اختیاری)" allowEmpty value={form.patient_id} onChange={(v) => setForm((p) => ({ ...p, patient_id: v }))} patients={patients} />
+          <Input label="عنوان یادآوری *" value={form.title} onChange={(v) => setForm((p) => ({ ...p, title: v }))} placeholder="مثلاً: قول پرداخت نقدی" />
+          <CurrencyInput label="مبلغ (تومان، اختیاری)" value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} />
+          <PersianDateInput label="تاریخ سررسید *" value={form.due_date} onChange={(v) => setForm((p) => ({ ...p, due_date: v }))} />
+          <Textarea label="یادداشت (اختیاری)" value={form.notes} onChange={(v) => setForm((p) => ({ ...p, notes: v }))} rows={3} />
           <Button onClick={handleSave} disabled={saving} className="w-full">
             {saving ? <Spinner size={16} /> : editingReminder ? 'ذخیره‌ی تغییرات' : 'ثبت یادآوری'}
           </Button>
@@ -1700,8 +1383,7 @@ export default function Reminders() {
       >
         <div className="space-y-3 p-1 max-h-[70vh] overflow-y-auto">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            بیمارانی که درمان نیمه‌کاره رها شده دارند، نوبت‌های متوالی لغو کرده‌اند یا فاصله طولانی از آخرین حضورشان
-            سپری شده است:
+            بیمارانی که درمان نیمه‌کاره رها شده دارند، نوبت‌های متوالی لغو کرده‌اند یا فاصله طولانی از آخرین حضورشان سپری شده است:
           </p>
 
           {retentionSummary?.atRiskPatients && retentionSummary.atRiskPatients.length > 0 ? (
@@ -1733,8 +1415,7 @@ export default function Reminders() {
                         </div>
                         <p className="text-2xs text-slate-500 mt-0.5">
                           آخرین حضور: {toPersianDigits(profile.daysSinceLastVisit)} روز پیش
-                          {profile.outstandingBalance > 0 &&
-                            ` — مانده بدهی: ${formatCurrency(profile.outstandingBalance)} تومان`}
+                          {profile.outstandingBalance > 0 && ` — مانده بدهی: ${formatCurrency(profile.outstandingBalance)} تومان`}
                         </p>
                       </div>
 
@@ -1780,10 +1461,7 @@ export default function Reminders() {
                         <p className="text-2xs font-bold text-slate-600 dark:text-slate-300">عوامل ریسک شناسایی‌شده:</p>
                         <div className="flex flex-wrap gap-1">
                           {profile.riskFactors.map((rf, rIdx) => (
-                            <span
-                              key={rIdx}
-                              className="text-3xs bg-white dark:bg-slate-850 px-2 py-0.5 rounded-lg text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/40"
-                            >
+                            <span key={rIdx} className="text-3xs bg-white dark:bg-slate-850 px-2 py-0.5 rounded-lg text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/40">
                               • {rf}
                             </span>
                           ))}
@@ -1792,9 +1470,7 @@ export default function Reminders() {
                     )}
 
                     <div className="mt-2 text-2xs text-slate-500 dark:text-slate-400 flex items-center gap-1 bg-white/60 dark:bg-slate-850/60 p-2 rounded-xl">
-                      <span className="font-bold text-teal-600 dark:text-teal-400 shrink-0">
-                        اقدام پیشنهادی هوش بالینی:
-                      </span>
+                      <span className="font-bold text-teal-600 dark:text-teal-400 shrink-0">اقدام پیشنهادی هوش بالینی:</span>
                       <span className="truncate">{profile.recommendedAction}</span>
                     </div>
                   </Card>

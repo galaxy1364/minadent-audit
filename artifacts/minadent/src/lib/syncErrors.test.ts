@@ -88,18 +88,15 @@ describe('isMissingColumnError', () => {
   // a branch that never increments retry_count, so it could never reach the
   // ten-attempt ceiling that makes an entry recoverable.
   it('does NOT trust a missing-column code that names a different column', () => {
-    expect(isMissingColumnError({ code: '42703', message: 'column "amount" does not exist' }, 'sync_version')).toBe(
-      false
-    )
     expect(
-      isMissingColumnError(
-        { code: 'PGRST204', message: "Could not find the column 'amount' in schema cache" },
-        'sync_version'
-      )
+      isMissingColumnError({ code: '42703', message: 'column "amount" does not exist' }, 'sync_version'),
+    ).toBe(false)
+    expect(
+      isMissingColumnError({ code: 'PGRST204', message: "Could not find the column 'amount' in schema cache" }, 'sync_version'),
     ).toBe(false)
     // …but the same code naming the column we asked about is still a match.
     expect(
-      isMissingColumnError({ code: '42703', message: 'column "sync_version" does not exist' }, 'sync_version')
+      isMissingColumnError({ code: '42703', message: 'column "sync_version" does not exist' }, 'sync_version'),
     ).toBe(true)
   })
 
@@ -109,10 +106,7 @@ describe('isMissingColumnError', () => {
 
   it('reads the column name from details as well as message', () => {
     expect(
-      isMissingColumnError(
-        { code: '42703', message: 'schema error', details: 'column sync_version does not exist' },
-        'sync_version'
-      )
+      isMissingColumnError({ code: '42703', message: 'schema error', details: 'column sync_version does not exist' }, 'sync_version'),
     ).toBe(true)
   })
 

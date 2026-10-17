@@ -58,7 +58,11 @@ export function rangesOverlap(aStart: number, aEnd: number, bStart: number, bEnd
  * appointment in a shift ending at 18:00 invites a booking that runs
  * past closing.
  */
-export function generateSlots(shifts: SlotShift[], durationMinutes: number, stepMinutes = 30): string[] {
+export function generateSlots(
+  shifts: SlotShift[],
+  durationMinutes: number,
+  stepMinutes = 30,
+): string[] {
   const out = new Set<number>()
   const duration = Math.max(1, durationMinutes)
   const step = Math.max(5, stepMinutes)
@@ -100,7 +104,7 @@ export function slotAvailability(
   slots: string[],
   booked: BookedRange[],
   durationMinutes: number,
-  options: { isToday?: boolean; nowMinutes?: number } = {}
+  options: { isToday?: boolean; nowMinutes?: number } = {},
 ): SlotState[] {
   const duration = Math.max(1, durationMinutes)
   const busy = booked

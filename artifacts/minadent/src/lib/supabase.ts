@@ -1,9 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { isDemoMode, DEMO_SUPABASE_URL, DEMO_AUTH_STORAGE_KEY } from './demoMode'
 
-export const DEMO_CLINIC_ID = '00000000-0000-4000-a000-000000000000'
-export const PROD_CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
-export const CLINIC_ID = isDemoMode() ? DEMO_CLINIC_ID : PROD_CLINIC_ID
+export const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 
 /**
  * Supabase project URL. MUST be provided via the VITE_SUPABASE_URL env var
@@ -39,18 +37,17 @@ export const SUPABASE_URL = supabaseUrl
 export const SUPABASE_AUTH_STORAGE_KEY = demo ? DEMO_AUTH_STORAGE_KEY : 'minadent-auth'
 
 export const hasSupabaseCredentials = Boolean(
-  supabaseAnonKey &&
-  !supabaseAnonKey.includes('missing-key') &&
-  supabaseAnonKey !== 'placeholder' &&
-  supabaseAnonKey !== ''
+  supabaseAnonKey && !supabaseAnonKey.includes('missing-key') && supabaseAnonKey !== 'placeholder' && supabaseAnonKey !== '',
 )
 
 if (!hasSupabaseCredentials && !demo) {
-  console.warn(
-    '[minadent] Running in local offline mode without Supabase connection. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env.local file.'
-  )
+  console.warn('[minadent] Running in local offline mode without Supabase connection. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env.local file.')
 }
 
-export const supabase = createClient(supabaseUrl || 'http://localhost:54321', supabaseAnonKey || 'missing-key', {
-  auth: { persistSession: true, autoRefreshToken: true, storageKey: SUPABASE_AUTH_STORAGE_KEY },
-})
+export const supabase = createClient(
+  supabaseUrl || 'http://localhost:54321',
+  supabaseAnonKey || 'missing-key',
+  {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: SUPABASE_AUTH_STORAGE_KEY },
+  },
+)

@@ -9,19 +9,8 @@
  *    or makes a small typo.
  */
 
-const ARABIC_TO_PERSIAN: Record<string, string> = { ي: 'ی', ك: 'ک', ة: 'ه' }
-const PERSIAN_DIGITS: Record<string, string> = {
-  '۰': '0',
-  '۱': '1',
-  '۲': '2',
-  '۳': '3',
-  '۴': '4',
-  '۵': '5',
-  '۶': '6',
-  '۷': '7',
-  '۸': '8',
-  '۹': '9',
-}
+const ARABIC_TO_PERSIAN: Record<string, string> = { 'ي': 'ی', 'ك': 'ک', 'ة': 'ه' }
+const PERSIAN_DIGITS: Record<string, string> = { '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9' }
 
 export function normalizeText(input: string): string {
   let s = input.toLowerCase().trim()

@@ -6,7 +6,9 @@
  * در روز کاری.
  */
 import { describe, it, expect } from 'vitest'
-import { LUNAR_HOLIDAYS, gregorianToHijri, getLunarHoliday, isLunarHoliday } from './lunarHolidays'
+import {
+  LUNAR_HOLIDAYS, gregorianToHijri, getLunarHoliday, isLunarHoliday,
+} from './lunarHolidays'
 
 describe('تبدیل میلادی به قمری', () => {
   /**

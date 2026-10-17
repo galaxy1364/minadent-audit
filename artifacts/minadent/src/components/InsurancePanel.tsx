@@ -1,28 +1,21 @@
 // InsurancePanel.tsx — a patient's policies and, more importantly, how
 // much ceiling they have left. A doctor quoting a covered price needs to
 // know before the treatment whether the insurer will actually pay.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ShieldCheck, Plus, X, AlertTriangle } from 'lucide-react'
 import { Card, Button, Input, Select, Badge, showToast } from './ui'
 import { PersianDateInput } from './PersianDateInput'
 import {
-  fetchPatientPolicies,
-  createPatientPolicy,
-  archivePatientPolicy,
-  fetchInsuranceClaims,
-  fetchInsuranceCompanies,
+  fetchPatientPolicies, createPatientPolicy, archivePatientPolicy,
+  fetchInsuranceClaims, fetchInsuranceCompanies,
 } from '../lib/api'
 import {
-  usedCeiling,
-  remainingCeiling,
-  ceilingUsagePercent,
-  isPolicyValidOn,
-  validatePolicy,
-  splitMultiTierCoverage,
+  usedCeiling, remainingCeiling, ceilingUsagePercent, isPolicyValidOn,
+  validatePolicy, splitMultiTierCoverage,
 } from '../lib/insurance'
 import type { PatientPolicy } from '../lib/insurance'
 import type { InsuranceClaim, InsuranceCompany } from '../types'
-import { formatNumber, toPersianDigits } from '../lib/persianDate'
+import { formatNumber, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { chimes } from '../lib/chimes'
 import { h } from '../lib/haptics'
 
@@ -53,7 +46,7 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState(emptyForm)
 
-  const load = useCallback(async () => {
+  const load = async () => {
     setLoading(true)
     try {
       const [pols, cls, cos] = await Promise.all([
@@ -64,13 +57,9 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
       setPolicies(pols)
       setClaims(cls.filter((c) => c.patient_id === patientId))
       setCompanies(cos)
-    } finally {
-      setLoading(false)
-    }
-  }, [patientId])
-  useEffect(() => {
-    void load()
-  }, [load])
+    } finally { setLoading(false) }
+  }
+  useEffect(() => { void load() }, [patientId])
 
   const today = new Date().toISOString().slice(0, 10)
   const active = useMemo(() => policies.filter((p) => p.is_active), [policies])
@@ -136,45 +125,25 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
               setAdding((v) => !v)
             }}
           >
-            {adding ? (
-              <>
-                <X size={16} /> بستن
-              </>
-            ) : (
-              <>
-                <Plus size={16} /> بیمه جدید
-              </>
-            )}
+            {adding ? <><X size={16} /> بستن</> : <><Plus size={16} /> بیمه جدید</>}
           </Button>
         </div>
 
         {preview && (
-          <div
-            className={`mt-3 rounded-lg p-3 text-sm ${preview.primaryCapped || preview.supplementaryCapped ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50'}`}
-          >
+          <div className={`mt-3 rounded-lg p-3 text-sm ${(preview.primaryCapped || preview.supplementaryCapped) ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50'}`}>
             <div className="font-semibold text-xs text-slate-500 mb-2">پیش‌نمایش تفکیک هزینه دو لایه بیمه:</div>
             <div className="flex flex-wrap gap-x-6 gap-y-1.5">
-              <span>
-                هزینه کل: <b>{formatNumber(previewCost!)}</b>
-              </span>
+              <span>هزینه کل: <b>{formatNumber(previewCost!)}</b></span>
               {preview.primaryShare > 0 && (
-                <span>
-                  سهم بیمه پایه: <b className="text-blue-700">{formatNumber(preview.primaryShare)}</b>
-                </span>
+                <span>سهم بیمه پایه: <b className="text-blue-700">{formatNumber(preview.primaryShare)}</b></span>
               )}
               {preview.supplementaryShare > 0 && (
-                <span>
-                  سهم بیمه تکمیلی: <b className="text-emerald-700">{formatNumber(preview.supplementaryShare)}</b>
-                </span>
+                <span>سهم بیمه تکمیلی: <b className="text-emerald-700">{formatNumber(preview.supplementaryShare)}</b></span>
               )}
               {preview.franchiseAmount > 0 && (
-                <span>
-                  فرانشیز: <b className="text-amber-700">{formatNumber(preview.franchiseAmount)}</b>
-                </span>
+                <span>فرانشیز: <b className="text-amber-700">{formatNumber(preview.franchiseAmount)}</b></span>
               )}
-              <span>
-                سهم نهایی بیمار: <b className="text-slate-900 font-extrabold">{formatNumber(preview.patientShare)}</b>
-              </span>
+              <span>سهم نهایی بیمار: <b className="text-slate-900 font-extrabold">{formatNumber(preview.patientShare)}</b></span>
             </div>
             {preview.warning && (
               <p className="mt-2 flex items-start gap-1.5 text-amber-800">
@@ -210,63 +179,26 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
                 { value: 'primary', label: 'بیمه پایه (تامین اجتماعی، سلامت، نیروهای مسلح)' },
               ]}
             />
-            <Input
-              label="شماره بیمه‌نامه"
-              value={form.policy_number}
-              onChange={(v) => setForm((f) => ({ ...f, policy_number: v }))}
-              dir="ltr"
-            />
-            <PersianDateInput
-              label="تاریخ شروع"
-              value={form.start_date}
-              onChange={(v) => setForm((f) => ({ ...f, start_date: v }))}
-            />
-            <PersianDateInput
-              label="تاریخ پایان"
-              value={form.end_date}
-              onChange={(v) => setForm((f) => ({ ...f, end_date: v }))}
-            />
-            <Input
-              label="درصد پوشش"
-              value={form.coverage_percentage}
-              onChange={(v) => setForm((f) => ({ ...f, coverage_percentage: v }))}
-              dir="ltr"
-            />
-            <Input
-              label="درصد فرانشیز (خالی = صفر)"
-              value={form.deductible_percentage}
-              onChange={(v) => setForm((f) => ({ ...f, deductible_percentage: v }))}
-              dir="ltr"
-              placeholder="مثلاً ۱۰ یا ۲۰"
-            />
-            <Input
-              label="سقف تعهد (خالی = نامحدود)"
-              value={form.ceiling_amount}
-              onChange={(v) => setForm((f) => ({ ...f, ceiling_amount: v }))}
-              dir="ltr"
-            />
+            <Input label="شماره بیمه‌نامه" value={form.policy_number} onChange={(v) => setForm((f) => ({ ...f, policy_number: v }))} dir="ltr" />
+            <PersianDateInput label="تاریخ شروع" value={form.start_date} onChange={(v) => setForm((f) => ({ ...f, start_date: v }))} />
+            <PersianDateInput label="تاریخ پایان" value={form.end_date} onChange={(v) => setForm((f) => ({ ...f, end_date: v }))} />
+            <Input label="درصد پوشش" value={form.coverage_percentage} onChange={(v) => setForm((f) => ({ ...f, coverage_percentage: v }))} dir="ltr" />
+            <Input label="درصد فرانشیز (خالی = صفر)" value={form.deductible_percentage} onChange={(v) => setForm((f) => ({ ...f, deductible_percentage: v }))} dir="ltr" placeholder="مثلاً ۱۰ یا ۲۰" />
+            <Input label="سقف تعهد (خالی = نامحدود)" value={form.ceiling_amount} onChange={(v) => setForm((f) => ({ ...f, ceiling_amount: v }))} dir="ltr" />
           </div>
           {errors.length > 0 && (
             <ul className="mt-3 text-xs text-red-600 list-disc pr-5 space-y-0.5">
-              {errors.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
+              {errors.map((e) => <li key={e}>{e}</li>)}
             </ul>
           )}
-          <Button className="mt-3 press-scale" onClick={save} disabled={errors.length > 0}>
-            ثبت بیمه
-          </Button>
+          <Button className="mt-3 press-scale" onClick={save} disabled={errors.length > 0}>ثبت بیمه</Button>
         </Card>
       )}
 
       {loading ? (
-        <Card className="p-4">
-          <p className="text-sm text-slate-500">در حال بارگذاری…</p>
-        </Card>
+        <Card className="p-4"><p className="text-sm text-slate-500">در حال بارگذاری…</p></Card>
       ) : active.length === 0 ? (
-        <Card className="p-4">
-          <p className="text-sm text-slate-500">بیمه‌ای برای این بیمار ثبت نشده است.</p>
-        </Card>
+        <Card className="p-4"><p className="text-sm text-slate-500">بیمه‌ای برای این بیمار ثبت نشده است.</p></Card>
       ) : (
         active.map((p) => {
           const used = usedCeiling(claims, p.company_id)
@@ -288,11 +220,7 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
                       <Badge color="warning">فرانشیز {toPersianDigits(p.deductible_percentage)}٪</Badge>
                     ) : null}
                   </div>
-                  {p.policy_number && (
-                    <p className="text-xs text-slate-500 mt-0.5" dir="ltr">
-                      {p.policy_number}
-                    </p>
-                  )}
+                  {p.policy_number && <p className="text-xs text-slate-500 mt-0.5" dir="ltr">{p.policy_number}</p>}
                 </div>
                 <Button
                   variant="ghost"

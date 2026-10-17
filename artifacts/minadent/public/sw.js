@@ -5,24 +5,14 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v2.0.4'
+const CACHE_NAME = 'minadent-v1.236.72'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/favicon.ico',
-  '/favicon-32.png',
   '/apple-touch-icon.png',
   '/apple-touch-icon-precomposed.png',
-  '/apple-touch-icon-180x180.png',
-  '/apple-touch-icon-180x180-precomposed.png',
-  '/apple-touch-icon-167x167.png',
-  '/apple-touch-icon-152x152.png',
-  '/apple-touch-icon-120x120.png',
   '/icon-192.png',
   '/icon-512.png',
-  '/icon-maskable-192.png',
-  '/icon-maskable-512.png',
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
 ]
 
@@ -208,9 +198,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response
         })
-        .catch(() =>
-          caches.match(request).then((r) => r || caches.match(request, { ignoreSearch: true }))
-        )
+        .catch(() => caches.match(request))
     )
   }
 })

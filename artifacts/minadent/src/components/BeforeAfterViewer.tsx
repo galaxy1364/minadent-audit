@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Split, Columns, RotateCcw, X, Sparkles } from 'lucide-react'
+import { Split, Columns, Eye, RotateCcw, X, ZoomIn, Sparkles } from 'lucide-react'
 import { toJalaliStringPretty } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -48,7 +48,7 @@ export function BeforeAfterViewer({
   }
 
   return createPortal(
-    <div className="app-modal-overlay fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col justify-between p-3 md:p-6 select-none animate-fade-in">
+      <div className="app-modal-overlay fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col justify-between p-3 md:p-6 select-none animate-fade-in">
       {/* Top Header Bar */}
       <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
         <div className="flex items-center gap-3">
@@ -64,7 +64,9 @@ export function BeforeAfterViewer({
                 </span>
               )}
             </h3>
-            <p className="text-xs text-white/60 mt-0.5">مقایسه بالینی نتایج درمان (COMP-42)</p>
+            <p className="text-xs text-white/60 mt-0.5">
+              مقایسه بالینی نتایج درمان (COMP-42)
+            </p>
           </div>
         </div>
 
@@ -79,7 +81,9 @@ export function BeforeAfterViewer({
                 setMode('slider')
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                mode === 'slider' ? 'bg-primary-700 text-white shadow-md' : 'text-white/70 hover:text-white'
+                mode === 'slider'
+                  ? 'bg-primary-700 text-white shadow-md'
+                  : 'text-white/70 hover:text-white'
               }`}
             >
               <Split size={14} />
@@ -93,7 +97,9 @@ export function BeforeAfterViewer({
                 setMode('side-by-side')
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                mode === 'side-by-side' ? 'bg-primary-700 text-white shadow-md' : 'text-white/70 hover:text-white'
+                mode === 'side-by-side'
+                  ? 'bg-primary-700 text-white shadow-md'
+                  : 'text-white/70 hover:text-white'
               }`}
             >
               <Columns size={14} />
@@ -142,7 +148,10 @@ export function BeforeAfterViewer({
             </div>
 
             {/* Before Image (Foreground, Clipped) */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ width: `${sliderPos}%` }}>
+            <div
+              className="absolute inset-0 overflow-hidden pointer-events-none"
+              style={{ width: `${sliderPos}%` }}
+            >
               <img
                 src={beforeUrl}
                 alt="قبل از درمان"

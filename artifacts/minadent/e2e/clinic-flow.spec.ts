@@ -16,54 +16,29 @@ import { signInWithDemoData } from './support/harness'
 
 /** هر مسیری که از منو قابل باز شدن است. */
 const ROUTES = [
-  '/',
-  '/patients',
-  '/appointments',
-  '/calendar',
-  '/treatments',
-  '/billing',
-  '/laboratory',
-  '/implants',
-  '/insurance',
-  '/inventory',
-  '/prescriptions',
-  '/radiology',
-  '/staff',
-  '/reports',
-  '/waiting-list',
-  '/settings',
-  '/archive',
-  '/personal-finance',
-  '/sms',
-  '/reminders',
+  '/', '/patients', '/appointments', '/calendar', '/treatments', '/billing',
+  '/laboratory', '/implants', '/insurance', '/inventory', '/prescriptions',
+  '/radiology', '/staff', '/reports', '/waiting-list', '/settings', '/archive',
+  '/personal-finance', '/sms', '/reminders',
 ]
 
 /** خطاهایی که به برنامه ربط ندارند و در هر محیطی هستند. */
 function fatalOnly(errors: string[]): string[] {
-  return errors.filter(
-    (e) =>
-      !/favicon|Download the React DevTools|ERR_TUNNEL|ERR_FAILED|Failed to load resource|WebSocket|realtime|net::|VITE_SUPABASE/i.test(
-        e
-      )
-  )
+  return errors.filter((e) => !/favicon|Download the React DevTools|ERR_TUNNEL|ERR_FAILED|Failed to load resource|WebSocket|realtime|net::|VITE_SUPABASE/i.test(e))
 }
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = []
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text())
-  })
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e}`))
   return errors
 }
 
+
 /** بردن کاربر تا فرمی که قوس دندانی در آن باز است. */
 async function openTreatmentForm(page: Page, patientId: string) {
   await page.goto('/#/treatments')
-  await page
-    .getByRole('button', { name: /شروع درمان/ })
-    .first()
-    .click()
+  await page.getByRole('button', { name: /شروع درمان/ }).first().click()
   const patientSelect = page.locator('select').filter({ has: page.locator(`option[value="${patientId}"]`) })
   await patientSelect.first().selectOption(patientId)
   await page.getByRole('button', { name: /ورود به ثبت درمان/ }).click()
@@ -142,7 +117,8 @@ test.describe('روند مطب', () => {
 
     // `۸┘` بالا-راستِ بیمار است و `└۸` بالا-چپِ او. قرارداد جهانی:
     // راستِ بیمار سمت چپِ صفحه.
-    const box = async (label: string) => (await page.locator(`[aria-label="دندان ${label}"]`).boundingBox())!
+    const box = async (label: string) =>
+      (await page.locator(`[aria-label="دندان ${label}"]`).boundingBox())!
     const ur8 = await box('۸┘')
     const ul8 = await box('└۸')
     expect(ur8.x, 'راستِ بیمار باید چپ‌ترِ صفحه باشد').toBeLessThan(ul8.x)

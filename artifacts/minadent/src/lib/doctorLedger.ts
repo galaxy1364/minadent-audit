@@ -99,7 +99,7 @@ export function buildDoctorLedger(
   treatments: LedgerTreatment[],
   payments: LedgerPayment[],
   encounters: LedgerEncounter[] = [],
-  implantCases: LedgerImplantCase[] = []
+  implantCases: LedgerImplantCase[] = [],
 ): DoctorLedger {
   const cost = new Map<string | null, number>()
   const paid = new Map<string | null, number>()
@@ -169,7 +169,7 @@ export function buildDoctorLedger(
 
   const totals = rows.reduce(
     (acc, r) => ({ cost: acc.cost + r.cost, paid: acc.paid + r.paid, balance: acc.balance + r.balance }),
-    { cost: 0, paid: 0, balance: 0 }
+    { cost: 0, paid: 0, balance: 0 },
   )
 
   return {

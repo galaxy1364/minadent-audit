@@ -61,10 +61,7 @@ export interface ChequeSummary {
 }
 
 function group(list: ChequeLike[]): ChequeGroup {
-  const dues = list
-    .map((c) => c.due_date)
-    .filter(Boolean)
-    .sort()
+  const dues = list.map((c) => c.due_date).filter(Boolean).sort()
   return {
     count: list.length,
     total: list.reduce((sum, c) => sum + (c.amount || 0), 0),

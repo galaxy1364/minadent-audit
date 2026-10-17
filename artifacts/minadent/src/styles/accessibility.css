@@ -31,24 +31,24 @@
    elements globally — critical for Android Chrome where a 300ms delay was 
    added on any tappable element without this property. */
 button,
-[role='button'],
+[role="button"],
 a[href],
-input[type='button'],
-input[type='submit'],
-input[type='reset'],
-[role='link'] {
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+[role="link"] {
   touch-action: manipulation;
 }
 
 /* Minimum touch targets — WCAG 2.5.8 (Success Criterion 2.5.5 AAA = 44px)
    We target 44px (WCAG AA) as the floor, 48px for sterile glove contexts */
 button,
-[role='button'],
-input[type='button'],
-input[type='submit'],
-input[type='reset'],
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
 a[href],
-[role='link'],
+[role="link"],
 select,
 textarea {
   min-height: 44px;
@@ -56,7 +56,7 @@ textarea {
 
 /* Exception: icon-only buttons still respect enclosing min sizing */
 button:has(> svg:only-child),
-[role='button']:has(> svg:only-child) {
+[role="button"]:has(> svg:only-child) {
   min-height: 40px;
   min-width: 40px;
   padding: 8px;
@@ -82,7 +82,7 @@ textarea:focus-visible {
 .dark select:focus-visible,
 .dark textarea:focus-visible {
   outline-color: #2dd4bf;
-  box-shadow: 0 0 0 5px rgba(45, 212, 191, 0.2);
+  box-shadow: 0 0 0 5px rgba(45, 212, 191, 0.20);
 }
 
 /* ============================================================================
@@ -162,9 +162,9 @@ textarea:focus-visible {
   .high-contrast-text {
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
   }
-
+  
   button,
-  [role='button'] {
+  [role="button"] {
     border: 2px solid currentColor !important;
   }
 }

@@ -73,7 +73,11 @@ export interface Occupancy {
  * thing that happens, and clamping it to 100 would hide exactly the day
  * the manager needs to see.
  */
-export function dayOccupancy(appointments: DayAppointment[], workingMinutes: number, slotMinutes = 30): Occupancy {
+export function dayOccupancy(
+  appointments: DayAppointment[],
+  workingMinutes: number,
+  slotMinutes = 30,
+): Occupancy {
   const occupying = appointments.filter((a) => OCCUPYING.has(a.status))
   const bookedMinutes = occupying.reduce((sum, a) => sum + appointmentMinutes(a, slotMinutes), 0)
   const capacityMinutes = Math.max(0, workingMinutes)
@@ -95,7 +99,10 @@ export function dayOccupancy(appointments: DayAppointment[], workingMinutes: num
  * when nobody is overdue, so the card can say "—" rather than a
  * reassuring but meaningless zero.
  */
-export function averageWaitMinutes(appointments: DayAppointment[], nowMinutes: number): number | null {
+export function averageWaitMinutes(
+  appointments: DayAppointment[],
+  nowMinutes: number,
+): number | null {
   const overdue: number[] = []
   for (const a of appointments) {
     if (!WAITING.has(a.status)) continue
@@ -124,7 +131,10 @@ export function patientsPresent(appointments: DayAppointment[], nowMinutes: numb
  * Null when the day is done — which the UI should render as an explicit
  * "nothing left today", not as an empty box.
  */
-export function nextAppointmentMinutes(appointments: DayAppointment[], nowMinutes: number): number | null {
+export function nextAppointmentMinutes(
+  appointments: DayAppointment[],
+  nowMinutes: number,
+): number | null {
   const upcoming = appointments
     .filter((a) => OCCUPYING.has(a.status) && a.status !== 'completed')
     .map((a) => toMinutes(a.start_time))
@@ -191,7 +201,7 @@ export function summariseDay(
   appointments: DayAppointment[],
   nowMinutes: number,
   workingMinutes: number,
-  slotMinutes = 30
+  slotMinutes = 30,
 ): DaySummary {
   const next = nextAppointmentMinutes(appointments, nowMinutes)
   return {

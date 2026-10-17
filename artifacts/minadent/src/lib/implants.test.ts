@@ -1,13 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
-  deductibleComponentCost,
-  calcSurgeryShare,
-  calcProsthesisShare,
-  caseFinancials,
-  stageIndex,
-  validateImplantDates,
-  validateImplantCase,
-  IMPLANT_STAGES,
+  deductibleComponentCost, calcSurgeryShare, calcProsthesisShare,
+  caseFinancials, stageIndex, validateImplantDates,
+  validateImplantCase, IMPLANT_STAGES,
 } from './implants'
 import type { ImplantCaseLike, ImplantComponentLike } from './implants'
 
@@ -27,12 +22,10 @@ describe('deductibleComponentCost', () => {
     // The fixture is billed separately and was never part of the
     // surgeon's deduction base. Unconditional here so a mis-ticked box
     // cannot quietly change what a surgeon is paid.
-    expect(
-      deductibleComponentCost([
-        comp({ component_type: 'fixture', cost: 9_000_000, include_in_doctor_share: true }),
-        comp({ cost: 1_000_000 }),
-      ])
-    ).toBe(1_000_000)
+    expect(deductibleComponentCost([
+      comp({ component_type: 'fixture', cost: 9_000_000, include_in_doctor_share: true }),
+      comp({ cost: 1_000_000 }),
+    ])).toBe(1_000_000)
   })
 
   it('honours an explicit exclusion on a non-fixture component', () => {
@@ -64,14 +57,10 @@ describe('calcSurgeryShare', () => {
   })
 
   it('returns the negotiated figure untouched', () => {
-    const share = calcSurgeryShare(
-      kase({
-        surgery_fee_mode: 'negotiated',
-        surgery_fee_amount: 7_500_000,
-        total_cost: 20_000_000,
-        components: [comp({ cost: 19_000_000 })],
-      })
-    )
+    const share = calcSurgeryShare(kase({
+      surgery_fee_mode: 'negotiated', surgery_fee_amount: 7_500_000,
+      total_cost: 20_000_000, components: [comp({ cost: 19_000_000 })],
+    }))
     expect(share).toBe(7_500_000)
   })
 
@@ -83,12 +72,10 @@ describe('calcSurgeryShare', () => {
   })
 
   it('ignores the fixture when splitting', () => {
-    const share = calcSurgeryShare(
-      kase({
-        total_cost: 20_000_000,
-        components: [comp({ component_type: 'fixture', cost: 10_000_000 })],
-      })
-    )
+    const share = calcSurgeryShare(kase({
+      total_cost: 20_000_000,
+      components: [comp({ component_type: 'fixture', cost: 10_000_000 })],
+    }))
     expect(share).toBe(10_000_000)
   })
 })
@@ -103,14 +90,10 @@ describe('calcProsthesisShare', () => {
 
 describe('caseFinancials', () => {
   it('splits the case between doctors and clinic', () => {
-    const f = caseFinancials(
-      kase({
-        total_cost: 20_000_000,
-        paid_amount: 5_000_000,
-        components: [comp({ cost: 4_000_000 })],
-        prosthesis_fee_amount: 2_000_000,
-      })
-    )
+    const f = caseFinancials(kase({
+      total_cost: 20_000_000, paid_amount: 5_000_000,
+      components: [comp({ cost: 4_000_000 })], prosthesis_fee_amount: 2_000_000,
+    }))
     expect(f.remaining).toBe(15_000_000)
     expect(f.surgeryShare).toBe(8_000_000)
     expect(f.prosthesisShare).toBe(2_000_000)
@@ -140,16 +123,10 @@ describe('stageIndex', () => {
 
 describe('validateImplantDates', () => {
   it('accepts dates in order', () => {
-    expect(
-      validateImplantDates(
-        kase({
-          surgery_date: '2026-01-01',
-          healing_abutment_date: '2026-03-01',
-          impression_date: '2026-04-01',
-          crown_delivery_date: '2026-05-01',
-        })
-      )
-    ).toEqual([])
+    expect(validateImplantDates(kase({
+      surgery_date: '2026-01-01', healing_abutment_date: '2026-03-01',
+      impression_date: '2026-04-01', crown_delivery_date: '2026-05-01',
+    }))).toEqual([])
   })
 
   it('refuses a crown delivered before the surgery', () => {
@@ -181,9 +158,8 @@ describe('validateImplantCase', () => {
   })
 
   it('refuses a negative negotiated fee', () => {
-    expect(validateImplantCase(kase({ surgery_fee_mode: 'negotiated', surgery_fee_amount: -1 }))).toContain(
-      'حق‌الزحمه توافقی نمی‌تواند منفی باشد'
-    )
+    expect(validateImplantCase(kase({ surgery_fee_mode: 'negotiated', surgery_fee_amount: -1 })))
+      .toContain('حق‌الزحمه توافقی نمی‌تواند منفی باشد')
   })
 
   it('accepts a well-formed case', () => {

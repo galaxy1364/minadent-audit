@@ -7,13 +7,8 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  itemTotal,
-  basketTotal,
-  distinctTeeth,
-  findDuplicate,
-  validateBasket,
-  makeTempId,
-  type BasketItem,
+  itemTotal, basketTotal, distinctTeeth, findDuplicate,
+  validateBasket, makeTempId, type BasketItem,
 } from './bulkTreatment'
 
 const item = (over: Partial<BasketItem> = {}): BasketItem => ({

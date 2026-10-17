@@ -24,17 +24,11 @@ export async function selectByLabel(page: Page, label: string, optionSubstring: 
   await control.selectOption(value)
 }
 
-function xp(s: string) {
-  return `'${s.replace(/'/g, "\\'")}'`
-}
+function xp(s: string) { return `'${s.replace(/'/g, "\\'")}'` }
 
 /** Open the PersianDateInput under `label` and click a day cell (Persian digits). */
 export async function pickPersianDate(page: Page, label: string, dayFa: string) {
-  const trigger = page
-    .locator(
-      `xpath=(//label[normalize-space(text())=${xp(label)} or normalize-space(text())=${xp(`${label} *`)}]/following-sibling::button)`
-    )
-    .first()
+  const trigger = page.locator(`xpath=//label[normalize-space(text())=${xp(label)}]/following-sibling::button`).first()
   await trigger.click()
   await page.waitForTimeout(300)
   await page.getByRole('button', { name: dayFa, exact: true }).first().click()
@@ -43,11 +37,7 @@ export async function pickPersianDate(page: Page, label: string, dayFa: string) 
 
 /** Fill an Input/CurrencyInput/Textarea located by its label text. */
 export async function fillByLabel(page: Page, label: string, value: string) {
-  const control = page
-    .locator(
-      `xpath=(//label[normalize-space(text())=${xp(label)} or normalize-space(text())=${xp(`${label} *`)}]/following-sibling::input | //label[normalize-space(text())=${xp(label)} or normalize-space(text())=${xp(`${label} *`)}]/following-sibling::textarea)`
-    )
-    .first()
+  const control = page.locator(`xpath=//label[normalize-space(text())=${xp(label)}]/following-sibling::input | //label[normalize-space(text())=${xp(label)}]/following-sibling::textarea`).first()
   await control.waitFor({ state: 'visible' })
   await control.fill(value)
 }
@@ -92,7 +82,7 @@ export async function wizardNext(page: Page) {
 export async function wizardFinish(page: Page, finishLabel: string) {
   for (let i = 0; i < 6; i++) {
     const next = page.getByRole('button', { name: /^بعدی/ })
-    if ((await next.count()) === 0 || !(await next.first().isVisible())) break
+    if (await next.count() === 0 || !(await next.first().isVisible())) break
     await next.first().click()
     await page.waitForTimeout(350)
   }

@@ -1,6 +1,6 @@
 /**
  * insuranceDrugCodes.ts - Iranian Insurance Drug Codes (IRC)
- *
+ * 
  * This module provides IRC (Iranian Reference Code) codes for drugs
  * used in dental prescriptions, for integration with Iranian health
  * insurance systems (Salamat, Tamino Ejtemai, etc.)
@@ -26,7 +26,7 @@ export const ANTIBIOTICS: DrugInfo[] = [
     ircCode: 'IRC-ANT-001',
     category: 'Antibiotic',
     unit: 'کپسول',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'آموکسی‌سیلین + اسید کلاولانیک 625mg',
@@ -34,7 +34,7 @@ export const ANTIBIOTICS: DrugInfo[] = [
     ircCode: 'IRC-ANT-002',
     category: 'Antibiotic',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'سیفالکسین 500mg',
@@ -42,7 +42,7 @@ export const ANTIBIOTICS: DrugInfo[] = [
     ircCode: 'IRC-ANT-003',
     category: 'Antibiotic',
     unit: 'کپسول',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'مترونیدازول 250mg',
@@ -50,7 +50,7 @@ export const ANTIBIOTICS: DrugInfo[] = [
     ircCode: 'IRC-ANT-004',
     category: 'Antibiotic',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'آزیترومایسین 500mg',
@@ -58,8 +58,8 @@ export const ANTIBIOTICS: DrugInfo[] = [
     ircCode: 'IRC-ANT-005',
     category: 'Antibiotic',
     unit: 'قرص',
-    insuranceCoverage: true,
-  },
+    insuranceCoverage: true
+  }
 ]
 
 // Pain Management
@@ -70,7 +70,7 @@ export const PAIN_MANAGEMENT: DrugInfo[] = [
     ircCode: 'IRC-ANL-001',
     category: 'Analgesic',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'ایبوپروفن 600mg',
@@ -78,7 +78,7 @@ export const PAIN_MANAGEMENT: DrugInfo[] = [
     ircCode: 'IRC-ANL-002',
     category: 'Analgesic',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'استامینوفن 500mg',
@@ -86,7 +86,7 @@ export const PAIN_MANAGEMENT: DrugInfo[] = [
     ircCode: 'IRC-ANL-003',
     category: 'Analgesic',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'استامینوفن کدئین 325mg',
@@ -94,7 +94,7 @@ export const PAIN_MANAGEMENT: DrugInfo[] = [
     ircCode: 'IRC-ANL-004',
     category: 'Analgesic',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'دیکلوفناک سدیم 50mg',
@@ -102,7 +102,7 @@ export const PAIN_MANAGEMENT: DrugInfo[] = [
     ircCode: 'IRC-ANL-005',
     category: 'NSAID',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'دیکلوفناک سدیم 100mg',
@@ -110,8 +110,8 @@ export const PAIN_MANAGEMENT: DrugInfo[] = [
     ircCode: 'IRC-ANL-006',
     category: 'NSAID',
     unit: 'قرص',
-    insuranceCoverage: true,
-  },
+    insuranceCoverage: true
+  }
 ]
 
 // Anti-inflammatory (Steroids)
@@ -122,7 +122,7 @@ export const STEROIDS: DrugInfo[] = [
     ircCode: 'IRC-STD-001',
     category: 'Corticosteroid',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'دگزامتازون 4mg',
@@ -130,7 +130,7 @@ export const STEROIDS: DrugInfo[] = [
     ircCode: 'IRC-STD-002',
     category: 'Corticosteroid',
     unit: 'آمپول',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'پردنیزون 5mg',
@@ -138,8 +138,8 @@ export const STEROIDS: DrugInfo[] = [
     ircCode: 'IRC-STD-003',
     category: 'Corticosteroid',
     unit: 'قرص',
-    insuranceCoverage: true,
-  },
+    insuranceCoverage: true
+  }
 ]
 
 // Local Anesthetics
@@ -150,7 +150,7 @@ export const ANESTHETICS: DrugInfo[] = [
     ircCode: 'IRC-ANE-001',
     category: 'Local Anesthetic',
     unit: 'کارپول',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'لیدوکائین 2% بدون اپی‌نفرین',
@@ -158,7 +158,7 @@ export const ANESTHETICS: DrugInfo[] = [
     ircCode: 'IRC-ANE-002',
     category: 'Local Anesthetic',
     unit: 'کارپول',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'آرتی‌کائین 4% با اپی‌نفرین 1:100000',
@@ -166,8 +166,8 @@ export const ANESTHETICS: DrugInfo[] = [
     ircCode: 'IRC-ANE-003',
     category: 'Local Anesthetic',
     unit: 'کارپول',
-    insuranceCoverage: true,
-  },
+    insuranceCoverage: true
+  }
 ]
 
 // Antifungals
@@ -178,7 +178,7 @@ export const ANTIFUNGALS: DrugInfo[] = [
     ircCode: 'IRC-AFG-001',
     category: 'Antifungal',
     unit: 'قرص',
-    insuranceCoverage: true,
+    insuranceCoverage: true
   },
   {
     name: 'فلوکونازول 150mg',
@@ -186,12 +186,18 @@ export const ANTIFUNGALS: DrugInfo[] = [
     ircCode: 'IRC-AFG-002',
     category: 'Antifungal',
     unit: 'کپسول',
-    insuranceCoverage: true,
-  },
+    insuranceCoverage: true
+  }
 ]
 
 // All drugs combined
-export const ALL_DRUGS: DrugInfo[] = [...ANTIBIOTICS, ...PAIN_MANAGEMENT, ...STEROIDS, ...ANESTHETICS, ...ANTIFUNGALS]
+export const ALL_DRUGS: DrugInfo[] = [
+  ...ANTIBIOTICS,
+  ...PAIN_MANAGEMENT,
+  ...STEROIDS,
+  ...ANESTHETICS,
+  ...ANTIFUNGALS
+]
 
 /**
  * Find drug by name (case-insensitive, partial match)
@@ -199,12 +205,11 @@ export const ALL_DRUGS: DrugInfo[] = [...ANTIBIOTICS, ...PAIN_MANAGEMENT, ...STE
 export function findDrugByName(search: string): DrugInfo[] {
   const query = search.toLowerCase().trim()
   if (!query) return []
-
-  return ALL_DRUGS.filter(
-    (drug) =>
-      drug.name.toLowerCase().includes(query) ||
-      drug.genericName.toLowerCase().includes(query) ||
-      drug.ircCode.toLowerCase().includes(query)
+  
+  return ALL_DRUGS.filter(drug => 
+    drug.name.toLowerCase().includes(query) ||
+    drug.genericName.toLowerCase().includes(query) ||
+    drug.ircCode.toLowerCase().includes(query)
   )
 }
 
@@ -214,16 +219,20 @@ export function findDrugByName(search: string): DrugInfo[] {
 export function findDrugByIrcCode(code: string): DrugInfo | null {
   const cleanedCode = code?.trim().toUpperCase()
   if (!cleanedCode) return null
-
-  return ALL_DRUGS.find((drug) => drug.ircCode === cleanedCode || drug.ircCode === code) || null
+  
+  return ALL_DRUGS.find(drug => 
+    drug.ircCode === cleanedCode ||
+    drug.ircCode === code
+  ) || null
 }
 
 /**
  * Get IRC code for a drug by name
  */
 export function getIrcCode(drugName: string): string | null {
-  const drug = ALL_DRUGS.find(
-    (d) => d.name.toLowerCase() === drugName.toLowerCase() || d.genericName.toLowerCase() === drugName.toLowerCase()
+  const drug = ALL_DRUGS.find(d => 
+    d.name.toLowerCase() === drugName.toLowerCase() ||
+    d.genericName.toLowerCase() === drugName.toLowerCase()
   )
   return drug?.ircCode || null
 }
@@ -232,8 +241,9 @@ export function getIrcCode(drugName: string): string | null {
  * Check if a drug is covered by insurance
  */
 export function isDrugCovered(drugName: string): boolean {
-  const drug = ALL_DRUGS.find(
-    (d) => d.name.toLowerCase() === drugName.toLowerCase() || d.genericName.toLowerCase() === drugName.toLowerCase()
+  const drug = ALL_DRUGS.find(d => 
+    d.name.toLowerCase() === drugName.toLowerCase() ||
+    d.genericName.toLowerCase() === drugName.toLowerCase()
   )
   return drug?.insuranceCoverage || false
 }
@@ -242,12 +252,14 @@ export function isDrugCovered(drugName: string): boolean {
  * Get all drugs in a category
  */
 export function getDrugsByCategory(category: string): DrugInfo[] {
-  return ALL_DRUGS.filter((drug) => drug.category.toLowerCase() === category.toLowerCase())
+  return ALL_DRUGS.filter(drug => 
+    drug.category.toLowerCase() === category.toLowerCase()
+  )
 }
 
 /**
  * Get categories list
  */
 export function getDrugCategories(): string[] {
-  return Array.from(new Set(ALL_DRUGS.map((drug) => drug.category)))
+  return Array.from(new Set(ALL_DRUGS.map(drug => drug.category)))
 }

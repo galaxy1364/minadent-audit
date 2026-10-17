@@ -132,8 +132,12 @@ describe('patientRecallChurn', () => {
         { patient_id: 'p1', date: recentDate, status: 'completed' } as unknown as AppointmentWithRelations,
         { patient_id: 'p1', date: recentDate, status: 'completed' } as unknown as AppointmentWithRelations,
       ],
-      treatments: [{ patient_id: 'p1', status: 'completed', total_price: 1000000 } as unknown as Treatment],
-      payments: [{ patient_id: 'p1', amount: 1000000 } as unknown as Payment],
+      treatments: [
+        { patient_id: 'p1', status: 'completed', total_price: 1000000 } as unknown as Treatment,
+      ],
+      payments: [
+        { patient_id: 'p1', amount: 1000000 } as unknown as Payment,
+      ],
       today: baseDate,
     })
 
@@ -149,7 +153,9 @@ describe('patientRecallChurn', () => {
         { patient_id: 'p2', date: longAgoDate, status: 'no_show' } as unknown as AppointmentWithRelations,
         { patient_id: 'p2', date: longAgoDate, status: 'cancelled' } as unknown as AppointmentWithRelations,
       ],
-      treatments: [{ patient_id: 'p2', status: 'in_progress', total_price: 5000000 } as unknown as Treatment],
+      treatments: [
+        { patient_id: 'p2', status: 'in_progress', total_price: 5000000 } as unknown as Treatment,
+      ],
       payments: [],
       today: baseDate,
     })

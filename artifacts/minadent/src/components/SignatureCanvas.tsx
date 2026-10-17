@@ -196,7 +196,10 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
         ref={containerRef}
         className="relative w-full h-36 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/60 overflow-hidden touch-none select-none"
       >
-        <canvas ref={canvasRef} className="w-full h-full cursor-crosshair block touch-none" />
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full cursor-crosshair block touch-none"
+        />
         {!hasSignature && (
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-slate-400 text-xs">
             <span className="font-medium">با قلم یا انگشت در این کادر امضا کنید</span>

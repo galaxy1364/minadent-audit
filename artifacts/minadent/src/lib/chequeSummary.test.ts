@@ -16,14 +16,8 @@ import { describe, it, expect } from 'vitest'
 import { summariseCheques, chequeHeadline, type ChequeLike } from './chequeSummary'
 
 const cheque = (over: Partial<ChequeLike>): ChequeLike => ({
-  id: 'c1',
-  patient_id: 'p1',
-  amount: 2_000_000,
-  due_date: '2026-10-01',
-  status: 'pending',
-  purpose: 'payment',
-  payment_plan_id: null,
-  ...over,
+  id: 'c1', patient_id: 'p1', amount: 2_000_000, due_date: '2026-10-01',
+  status: 'pending', purpose: 'payment', payment_plan_id: null, ...over,
 })
 
 describe('🔴 چک پرداخت تا پاس نشده در جریان است', () => {
@@ -44,10 +38,10 @@ describe('🔴 چک پرداخت تا پاس نشده در جریان است', (
   })
 
   it('نزدیک‌ترین سررسید را می‌گوید', () => {
-    const s = summariseCheques(
-      [cheque({ id: 'a', due_date: '2026-12-01' }), cheque({ id: 'b', due_date: '2026-10-01' })],
-      'p1'
-    )
+    const s = summariseCheques([
+      cheque({ id: 'a', due_date: '2026-12-01' }),
+      cheque({ id: 'b', due_date: '2026-10-01' }),
+    ], 'p1')
     expect(s.inFlight.nextDue).toBe('2026-10-01')
   })
 })
@@ -106,15 +100,12 @@ describe('تفکیک بیماران', () => {
 
 describe('ترکیب واقعی', () => {
   it('سه دسته با هم درست تفکیک می‌شوند', () => {
-    const s = summariseCheques(
-      [
-        cheque({ id: '1', amount: 1_000_000 }),
-        cheque({ id: '2', amount: 2_000_000, status: 'cleared' }),
-        cheque({ id: '3', amount: 5_000_000, purpose: 'guarantee', payment_plan_id: 'plan-1' }),
-        cheque({ id: '4', amount: 3_000_000, status: 'bounced' }),
-      ],
-      'p1'
-    )
+    const s = summariseCheques([
+      cheque({ id: '1', amount: 1_000_000 }),
+      cheque({ id: '2', amount: 2_000_000, status: 'cleared' }),
+      cheque({ id: '3', amount: 5_000_000, purpose: 'guarantee', payment_plan_id: 'plan-1' }),
+      cheque({ id: '4', amount: 3_000_000, status: 'bounced' }),
+    ], 'p1')
     expect(s.inFlight.total).toBe(1_000_000)
     expect(s.guarantee.total).toBe(5_000_000)
     expect(s.bounced.total).toBe(3_000_000)

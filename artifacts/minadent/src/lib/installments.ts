@@ -186,6 +186,9 @@ export function reconcilePlan({ planTotal, installments }: ReconcileInput): Reco
     planTotal,
     installmentTotal,
     difference,
-    message: difference > 0 ? 'مجموع اقساط از مبلغ طرح بیشتر است' : 'مجموع اقساط از مبلغ طرح کمتر است',
+    message:
+      difference > 0
+        ? 'مجموع اقساط از مبلغ طرح بیشتر است'
+        : 'مجموع اقساط از مبلغ طرح کمتر است',
   }
 }

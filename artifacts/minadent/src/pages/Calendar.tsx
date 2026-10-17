@@ -3,48 +3,20 @@
 // implant surgery dates into one place, per the user's explicit request
 // for this to be "مغز برنامه" (the brain of the app).
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { toothLabel } from '../lib/toothLabel'
+import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
 import { useNavigate } from 'react-router-dom'
-import {
-  Calendar as CalIcon,
-  Clock,
-  FlaskConical,
-  Layers,
-  Bone,
-  Users,
-  CalendarPlus,
-  DollarSign,
-  BellRing,
-  Stethoscope,
-  RefreshCw,
-} from 'lucide-react'
-import {
-  fetchAppointments,
-  fetchLabOrders,
-  fetchTreatmentPhases,
-  fetchImplantCases,
-  fetchPatients,
-  fetchDoctors,
-  fetchDoctorSchedules,
-} from '../lib/api'
+import { Calendar as CalIcon, Clock, FlaskConical, Layers, Bone, User, Users, CalendarPlus, DollarSign, BellRing, Stethoscope, RefreshCw } from 'lucide-react'
+import { fetchAppointments, fetchLabOrders, fetchTreatmentPhases, fetchImplantCases, fetchPatients, fetchDoctors, fetchDoctorSchedules } from '../lib/api'
 import { toJalaliStringPretty, toPersianDigits, toJalaliString, getHoliday, todayLocalISO } from '../lib/persianDate'
 import { PersianCalendar } from '../components/PersianCalendar'
-import { Card, EmptyState, Badge, Button } from '../components/ui'
+import { Card, Spinner, EmptyState, Badge, Button } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { detectSpecialty } from '../lib/appointmentColorMap'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
-import type {
-  AppointmentWithRelations,
-  LabOrder,
-  TreatmentPhase,
-  ImplantCaseWithRelations,
-  Patient,
-  Doctor,
-  DoctorSchedule,
-} from '../types'
+import type { AppointmentWithRelations, LabOrder, TreatmentPhase, ImplantCaseWithRelations, Patient, Doctor, DoctorSchedule } from '../types'
 
 type CalEvent = {
   id: string
@@ -73,13 +45,8 @@ export default function CalendarPage() {
     setLoading(true)
     try {
       const [appts, labs, ph, impl, pats, docs, scs] = await Promise.all([
-        fetchAppointments(),
-        fetchLabOrders(),
-        fetchTreatmentPhases(),
-        fetchImplantCases(),
-        fetchPatients(),
-        fetchDoctors().catch(() => []),
-        fetchDoctorSchedules().catch(() => []),
+        fetchAppointments(), fetchLabOrders(), fetchTreatmentPhases(), fetchImplantCases(), fetchPatients(),
+        fetchDoctors().catch(() => []), fetchDoctorSchedules().catch(() => []),
       ])
       setAppointments(appts)
       setLabOrders(labs as unknown as LabOrder[])
@@ -98,17 +65,12 @@ export default function CalendarPage() {
   }, [loadData])
 
   useDataRefresh(['appointments', 'lab_orders', 'treatments', 'patients'], loadData)
-  const ptr = usePullToRefresh(async () => {
-    await loadData()
-  })
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
-  const patientName = useCallback(
-    (id: string) => {
-      const p = patients.find((pp) => pp.id === id)
-      return p ? `${p.first_name} ${p.last_name}` : 'بیمار'
-    },
-    [patients]
-  )
+  const patientName = (id: string) => {
+    const p = patients.find((pp) => pp.id === id)
+    return p ? `${p.first_name} ${p.last_name}` : 'بیمار'
+  }
 
   // ── Build the unified event feed ────────────────────────────────
   const allEvents = useMemo(() => {
@@ -124,63 +86,47 @@ export default function CalendarPage() {
       if (specialty) subtitleParts.push(specialty)
 
       events.push({
-        id: `appt-${a.id}`,
-        date: a.date,
-        type: 'appointment',
+        id: `appt-${a.id}`, date: a.date, type: 'appointment',
         title: a.patient ? `${a.patient.first_name} ${a.patient.last_name}` : 'نوبت',
-        subtitle: subtitleParts.join(' — '),
-        status: a.status,
-        patientId: a.patient_id,
+        subtitle: subtitleParts.join(' — '), status: a.status, patientId: a.patient_id,
         doctorColorHex: a.doctor?.color || undefined,
       })
     }
     for (const l of labOrders) {
       if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
       events.push({
-        id: `lab-${l.id}`,
-        date: l.deadline,
-        type: 'lab_deadline',
+        id: `lab-${l.id}`, date: l.deadline, type: 'lab_deadline',
         title: `مهلت لابراتوار — ${patientName(l.patient_id)}`,
-        subtitle: l.work_type || 'کار لابراتوار',
-        status: l.status,
-        patientId: l.patient_id,
+        subtitle: l.work_type || 'کار لابراتوار', status: l.status, patientId: l.patient_id,
       })
     }
     for (const p of phases) {
       if (!p.end_date || p.status === 'completed') continue
       events.push({
-        id: `phase-${p.id}`,
-        date: p.end_date,
-        type: 'phase',
+        id: `phase-${p.id}`, date: p.end_date, type: 'phase',
         title: `پایان فاز ${toPersianDigits(p.phase_number)} — ${patientName(p.patient_id)}`,
-        subtitle: p.title || 'فاز درمان',
-        status: p.status,
-        patientId: p.patient_id,
+        subtitle: p.title || 'فاز درمان', status: p.status, patientId: p.patient_id,
       })
     }
     for (const c of implantCases) {
       if (!c.surgery_date) continue
       events.push({
-        id: `implant-${c.id}`,
-        date: c.surgery_date,
-        type: 'implant_surgery',
+        id: `implant-${c.id}`, date: c.surgery_date, type: 'implant_surgery',
         title: `جراحی ایمپلنت — ${patientName(c.patient_id)}`,
-        subtitle: `دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'}`,
-        status: c.stage || undefined,
-        patientId: c.patient_id,
+        subtitle: `دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'}`, status: c.stage || undefined, patientId: c.patient_id,
       })
     }
     return events
-  }, [appointments, labOrders, phases, implantCases, patientName])
+  }, [appointments, labOrders, phases, implantCases, patients])
 
   const eventsOnSelectedDate = useMemo(
     () => allEvents.filter((e) => e.date === selectedDate).sort((a, b) => a.type.localeCompare(b.type)),
-    [allEvents, selectedDate]
+    [allEvents, selectedDate],
   )
 
   const highlightDates = useMemo(
     () => Array.from(new Set(allEvents.filter((e) => e.type !== 'appointment').map((e) => e.date))),
-    [allEvents]
+    [allEvents],
   )
 
   const selectedDayOfWeek = useMemo(() => {
@@ -225,7 +171,7 @@ export default function CalendarPage() {
   // specific lab order's edit view) would need each destination page to
   // support opening a record by id from the URL, which none of them do
   // yet — this is the meaningful improvement achievable without that.
-  const eventTarget = (e: CalEvent): string => (e.patientId ? `/patients/${e.patientId}` : '/patients')
+  const eventTarget = (e: CalEvent): string => e.patientId ? `/patients/${e.patientId}` : '/patients'
 
   if (loading) {
     return (
@@ -280,10 +226,7 @@ export default function CalendarPage() {
         ].map((m) => (
           <button
             key={m.path}
-            onClick={() => {
-              h.tap()
-              navigate(m.path)
-            }}
+            onClick={() => { h.tap(); navigate(m.path) }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0 active:scale-95 transition-all-smooth"
           >
             {m.icon} {m.label}
@@ -293,14 +236,8 @@ export default function CalendarPage() {
 
       <PersianCalendar
         selectedDate={selectedDate}
-        onDateSelect={(d) => {
-          h.select()
-          chimes.playPop()
-          setSelectedDate(d)
-        }}
-        appointments={allEvents
-          .filter((e) => e.type === 'appointment')
-          .map((e) => ({ date: e.date, status: e.status || 'scheduled' }))}
+        onDateSelect={(d) => { h.select(); chimes.playPop(); setSelectedDate(d) }}
+        appointments={allEvents.filter((e) => e.type === 'appointment').map((e) => ({ date: e.date, status: e.status || 'scheduled' }))}
         highlightDates={highlightDates}
       />
 
@@ -339,10 +276,16 @@ export default function CalendarPage() {
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                         دکتر {doctor.name}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">{doctor.specialty || 'دندانپزشک'}</p>
+                      <p className="text-xs text-slate-500 truncate">
+                        {doctor.specialty || 'دندانپزشک'}
+                      </p>
                     </div>
                   </div>
-                  {isOnDuty ? <Badge color="emerald">حاضر در شیفت</Badge> : <Badge color="slate">عدم حضور</Badge>}
+                  {isOnDuty ? (
+                    <Badge color="emerald">حاضر در شیفت</Badge>
+                  ) : (
+                    <Badge color="slate">عدم حضور</Badge>
+                  )}
                 </div>
 
                 {isOnDuty && schedule && (
@@ -351,7 +294,9 @@ export default function CalendarPage() {
                       <Clock size={12} className="text-slate-400" />
                       {toPersianDigits(schedule.start_time)} تا {toPersianDigits(schedule.end_time)}
                     </span>
-                    <span className="text-slate-500">{toPersianDigits(apptCount)} نوبت رزرو شده</span>
+                    <span className="text-slate-500">
+                      {toPersianDigits(apptCount)} نوبت رزرو شده
+                    </span>
                   </div>
                 )}
 
@@ -389,9 +334,7 @@ export default function CalendarPage() {
         </h2>
 
         {eventsOnSelectedDate.length === 0 ? (
-          <Card className="p-4">
-            <EmptyState icon={<CalIcon size={56} />} title="رویدادی در این روز نیست" />
-          </Card>
+          <Card className="p-4"><EmptyState icon={<CalIcon size={56} />} title="رویدادی در این روز نیست" /></Card>
         ) : (
           <div className="space-y-2" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
             {eventsOnSelectedDate.map((e) => {
@@ -404,18 +347,11 @@ export default function CalendarPage() {
                     tabIndex={0}
                     aria-label={e.title || meta.label}
                     onClick={() => navigate(eventTarget(e))}
-                    onKeyDown={(ev) => {
-                      if (ev.key === 'Enter' || ev.key === ' ') {
-                        ev.preventDefault()
-                        navigate(eventTarget(e))
-                      }
-                    }}
+                    onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); navigate(eventTarget(e)) } }}
                   >
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${e.doctorColorHex ? '' : meta.color}`}
-                      style={
-                        e.doctorColorHex ? { background: `${e.doctorColorHex}22`, color: e.doctorColorHex } : undefined
-                      }
+                      style={e.doctorColorHex ? { background: `${e.doctorColorHex}22`, color: e.doctorColorHex } : undefined}
                     >
                       {meta.icon}
                     </div>

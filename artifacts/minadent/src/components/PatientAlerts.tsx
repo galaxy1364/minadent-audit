@@ -22,9 +22,9 @@ const ICONS: Record<PatientAlertKind, React.ReactNode> = {
  * "this costs the clinic" without reading either. */
 const STYLES: Record<PatientAlertKind, string> = {
   allergy: 'bg-error-600 text-white border-error-700',
-  condition: 'bg-error-600 text-white border-error-700',
-  medication: 'bg-error-600 text-white border-error-700',
-  debt: 'bg-amber-700 text-white border-amber-800',
+  condition: 'bg-error-500 text-white border-error-600',
+  medication: 'bg-error-500 text-white border-error-600',
+  debt: 'bg-amber-500 text-white border-amber-600',
 }
 
 interface Props {
@@ -33,26 +33,27 @@ interface Props {
 }
 
 export function PatientAlerts({ patient, balance }: Props) {
-  const alerts = useMemo(() => (patient ? buildPatientAlerts(patient, balance) : []), [patient, balance])
+  const alerts = useMemo(
+    () => (patient ? buildPatientAlerts(patient, balance) : []),
+    [patient, balance],
+  )
 
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
 
   // Dismissal is per patient and per visit to the file, never persisted.
   // An allergy that was acknowledged last month must interrupt again the
   // next time the file is opened — that is the entire point of the card.
-  useEffect(() => {
-    setDismissed(new Set())
-  }, [patient?.id])
+  useEffect(() => { setDismissed(new Set()) }, [patient?.id])
 
   const visible = alerts.filter((a) => !dismissed.has(a.id))
 
   // Alert dentist with clinical chime when high-risk medical alerts appear
   useEffect(() => {
-    if (alerts.some((a) => a.kind === 'allergy' || a.kind === 'condition')) {
+    if (visible.some((a) => a.kind === 'allergy' || a.kind === 'condition')) {
       chimes.playWarning()
       h.warning()
     }
-  }, [patient?.id, alerts])
+  }, [patient?.id])
 
   if (visible.length === 0) return null
 

@@ -1,15 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  formatShelfLocation,
-  hasShelfLocation,
-  validateShelf,
-  daysBetween,
-  alarmInfo,
-  suggestAlarmDate,
-  isReadyForDelivery,
-  readyForDelivery,
-  sortByUrgency,
-  summariseLab,
+  formatShelfLocation, hasShelfLocation, validateShelf, daysBetween,
+  alarmInfo, suggestAlarmDate, isReadyForDelivery, readyForDelivery, sortByUrgency, summariseLab,
   deliveryPatch,
 } from './labShelf'
 

@@ -1,6 +1,11 @@
 // src/lib/auditLogger.test.ts — Unit tests for clinical audit trail
 import { describe, it, expect, vi } from 'vitest'
-import { formatAuditActionTitle, buildAuditLogObject, OPERATION_LABELS, TABLE_PERSIAN_LABELS } from './auditLogger'
+import {
+  formatAuditActionTitle,
+  buildAuditLogObject,
+  OPERATION_LABELS,
+  TABLE_PERSIAN_LABELS,
+} from './auditLogger'
 
 describe('auditLogger — Clinical Audit Trail', () => {
   it('formats action titles correctly in Persian', () => {
@@ -82,3 +87,5 @@ describe('auditLogger — Clinical Audit Trail', () => {
     })
   })
 })
+
+

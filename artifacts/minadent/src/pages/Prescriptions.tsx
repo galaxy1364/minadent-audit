@@ -7,28 +7,7 @@ import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPrintDocument } from '../lib/printDocument'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { readChartHandoff } from '../lib/chartHandoff'
-import {
-  Pill,
-  FileText,
-  Search,
-  Plus,
-  Eye,
-  Edit2,
-  TrendingUp,
-  Smile,
-  Printer,
-  Ban,
-  AlertTriangle,
-  Calculator,
-  ShieldAlert,
-  MessageSquare,
-  FileHeart,
-  Copy,
-  LayoutGrid,
-  List,
-  CheckCircle2,
-  Clock,
-} from 'lucide-react'
+import { Pill, FileText, Search, Plus, Eye, Edit2, TrendingUp, Smile, Printer, Ban, AlertTriangle, Calculator, ShieldAlert, MessageSquare, FileHeart, Copy, LayoutGrid, List, CheckCircle2, Clock } from 'lucide-react'
 import { checkDrugInteractions, calculatePediatricDosage } from '../lib/drugSafety'
 import { buildPatientMedicationGuideDocument } from '../lib/patientMedicationGuide'
 import {
@@ -50,7 +29,6 @@ import { recordAuditLog } from '../lib/auditLogger'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { DENTAL_DRUG_PRESETS, DrugPreset } from '../lib/drugPresets'
 import { toothLabel } from '../lib/toothLabel'
-import { useDataRefresh } from '../lib/realtimeSync'
 
 // ============================================================================
 // Constants
@@ -146,9 +124,7 @@ export default function Prescriptions() {
 
   const applyPreset = (preset: DrugPreset) => {
     h.confirm()
-    const lines = preset.items
-      .map((it) => `${it.drug_name} | ${it.dosage} | ${it.frequency} (${it.instructions})`)
-      .join('\n')
+    const lines = preset.items.map((it) => `${it.drug_name} | ${it.dosage} | ${it.frequency} (${it.instructions})`).join('\n')
     setFormData((prev) => ({
       ...prev,
       medications: prev.medications ? `${prev.medications.trim()}\n${lines}` : lines,
@@ -163,7 +139,11 @@ export default function Prescriptions() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [prescs, pats, docs] = await Promise.all([fetchPrescriptions(), fetchPatients(), fetchDoctors()])
+      const [prescs, pats, docs] = await Promise.all([
+        fetchPrescriptions(),
+        fetchPatients(),
+        fetchDoctors(),
+      ])
       setPrescriptions(prescs)
       setPatients(pats)
       setDoctors(docs)
@@ -178,11 +158,7 @@ export default function Prescriptions() {
   useEffect(() => {
     loadData()
   }, [loadData])
-
-  useDataRefresh(['prescriptions', 'patients', 'doctors'], loadData)
-  const ptr = usePullToRefresh(async () => {
-    await loadData()
-  })
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Handle handoff from Treatments encounter or DentalChart
   useEffect(() => {
@@ -192,10 +168,7 @@ export default function Prescriptions() {
       patient_id: handoff.patientId,
       doctor_id: handoff.doctorId || '',
       medications: '',
-      notes:
-        handoff.toothNumber && handoff.toothNumber !== 'general'
-          ? `مربوط به دندان ${toothLabel(handoff.toothNumber)}`
-          : '',
+      notes: handoff.toothNumber && handoff.toothNumber !== 'general' ? `مربوط به دندان ${toothLabel(handoff.toothNumber)}` : '',
       electronic_tracking_code: '',
       insurance_system: 'tamin',
     })
@@ -210,10 +183,7 @@ export default function Prescriptions() {
   // ===========================================================================
 
   const quickCounts = useMemo(() => {
-    let active = 0,
-      completed = 0,
-      electronic = 0,
-      cancelled = 0
+    let active = 0, completed = 0, electronic = 0, cancelled = 0
     for (const rx of prescriptions) {
       if (rx.status === 'active') active++
       else if (rx.status === 'completed') completed++
@@ -237,15 +207,13 @@ export default function Prescriptions() {
           !fileNo.toLowerCase().includes(q) &&
           !code.toLowerCase().includes(q) &&
           !medsText.includes(q)
-        )
-          return false
+        ) return false
       }
       if (quickFilter !== 'all') {
         if (quickFilter === 'active' && p.status !== 'active') return false
         if (quickFilter === 'completed' && p.status !== 'completed') return false
         if (quickFilter === 'cancelled' && p.status !== 'cancelled') return false
-        if (quickFilter === 'electronic' && (!p.electronic_tracking_code || !p.electronic_tracking_code.trim()))
-          return false
+        if (quickFilter === 'electronic' && (!p.electronic_tracking_code || !p.electronic_tracking_code.trim())) return false
       }
       return true
     })
@@ -266,7 +234,7 @@ export default function Prescriptions() {
   const doctorOptions = useMemo(() => {
     return doctors.map((d) => ({
       value: d.id,
-      label: d.name ? `دکتر ${d.name}` : d.specialty || 'پزشک',
+      label: d.name ? `دکتر ${d.name}` : (d.specialty || 'پزشک'),
     }))
   }, [doctors])
 
@@ -298,10 +266,7 @@ export default function Prescriptions() {
   const medicationsSummary = (p: PrescriptionWithRelations) => {
     const items = medicationsList(p)
     if (items.length === 0) return '-'
-    return items
-      .slice(0, 2)
-      .map((m) => m.name)
-      .join('، ')
+    return items.slice(0, 2).map((m) => m.name).join('، ')
   }
 
   const handlePrint = (p: PrescriptionWithRelations) => {
@@ -309,10 +274,7 @@ export default function Prescriptions() {
     h.tap()
     const items = medicationsList(p)
     const win = window.open('', '_blank', 'width=650,height=800')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
+    if (!win) { showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد'); return }
     const trackingBadge = renderElectronicTrackingBadgeHtml(p)
     const rxStyles = `
         body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; }
@@ -338,18 +300,16 @@ export default function Prescriptions() {
         <table>
           <thead><tr><th>#</th><th>نام دارو و شکل دارویی</th><th>کد رهگیری IRC</th><th>دوز</th><th>بسامد و دستور مصرف</th></tr></thead>
           <tbody>
-            ${items
-              .map((m, i) => {
-                const irc = (m as any).irc_code || 'IRC-1228' + (100000000000 + i * 11111111).toString().slice(0, 12)
-                return `<tr>
+            ${items.map((m, i) => {
+              const irc = (m as any).irc_code || 'IRC-1228' + (100000000000 + i * 11111111).toString().slice(0, 12)
+              return `<tr>
                 <td>${toPersianDigits(i + 1)}</td>
                 <td><b>${m.name || '-'}</b></td>
                 <td dir="ltr" style="font-family: monospace; font-size: 11px; text-align: center;"><span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">${toPersianDigits(irc)}</span></td>
                 <td>${m.dose || '-'}</td>
                 <td>${m.frequency || '-'}</td>
               </tr>`
-              })
-              .join('')}
+            }).join('')}
           </tbody>
         </table>
         ${p.notes ? `<div class="notes"><b>یادداشت:</b> ${p.notes}</div>` : ''}
@@ -375,10 +335,7 @@ export default function Prescriptions() {
     h.tap()
     const items = medicationsList(p)
     const win = window.open('', '_blank', 'width=700,height=850')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
+    if (!win) { showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد'); return }
     const docHtml = buildPatientMedicationGuideDocument({
       patientName: patientName(p),
       doctorName: doctorName(p),
@@ -415,13 +372,9 @@ export default function Prescriptions() {
     setEditingRx(p)
     let medsText = ''
     if (p.medications && typeof p.medications === 'object' && (p.medications as any).items) {
-      medsText = (p.medications as any).items
-        .map((m: any) => `${m.name || ''} | ${m.dose || ''} | ${m.frequency || ''}`)
-        .join('\n')
+      medsText = (p.medications as any).items.map((m: any) => `${m.name || ''} | ${m.dose || ''} | ${m.frequency || ''}`).join('\n')
     } else if (Array.isArray(p.medications)) {
-      medsText = p.medications
-        .map((m: any) => `${m.name || m.medication || ''} | ${m.dose || ''} | ${m.frequency || ''}`)
-        .join('\n')
+      medsText = p.medications.map((m: any) => `${m.name || m.medication || ''} | ${m.dose || ''} | ${m.frequency || ''}`).join('\n')
     }
     setFormData({
       patient_id: p.patient_id,
@@ -436,16 +389,8 @@ export default function Prescriptions() {
   }
 
   const handleSave = () => {
-    if (!formData.patient_id) {
-      chimes.playWarning()
-      showToast('error', 'انتخاب بیمار الزامی است')
-      return
-    }
-    if (!formData.medications.trim()) {
-      chimes.playWarning()
-      showToast('error', 'ورود حداقل یک دارو الزامی است')
-      return
-    }
+    if (!formData.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
+    if (!formData.medications.trim()) { chimes.playWarning(); showToast('error', 'ورود حداقل یک دارو الزامی است'); return }
 
     if (formData.electronic_tracking_code.trim()) {
       const val = validateElectronicTrackingCode(formData.electronic_tracking_code)
@@ -456,14 +401,10 @@ export default function Prescriptions() {
       }
     }
 
-    const meds = formData.medications
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const parts = line.split('|').map((s) => s.trim())
-        return { name: parts[0] || '', dose: parts[1] || '', frequency: parts[2] || '' }
-      })
+    const meds = formData.medications.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+      const parts = line.split('|').map((s) => s.trim())
+      return { name: parts[0] || '', dose: parts[1] || '', frequency: parts[2] || '' }
+    })
     const patient = patients.find((p) => p.id === formData.patient_id)
     const payload = {
       patient_id: formData.patient_id,
@@ -478,11 +419,7 @@ export default function Prescriptions() {
       { label: 'تعداد داروها', value: toPersianDigits(meds.length) },
     ]
     if (formData.electronic_tracking_code.trim()) {
-      fields.push({
-        label: 'کد رهگیری نسخه الکترونیک',
-        value: formData.electronic_tracking_code.trim(),
-        highlight: true,
-      })
+      fields.push({ label: 'کد رهگیری نسخه الکترونیک', value: formData.electronic_tracking_code.trim(), highlight: true })
     }
     confirmAction({
       type: editingRx ? 'edit' : 'create',
@@ -518,9 +455,8 @@ export default function Prescriptions() {
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ذخیره')
-        } finally {
-          setSaving(false)
         }
+        finally { setSaving(false) }
       },
     })
   }
@@ -548,7 +484,8 @@ export default function Prescriptions() {
           chimes.playPop()
           showToast('success', 'نسخه لغو شد — در سوابق باقی ماند')
           await loadData()
-        } catch {
+        }
+        catch {
           chimes.playWarning()
           showToast('error', 'خطا در لغو')
         }
@@ -587,10 +524,7 @@ export default function Prescriptions() {
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => {
-                        h.tap()
-                        if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
-                      }}
+                      onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
                       className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
                       title="مشاهده پرونده بیمار"
                       aria-label={`پرونده ${patientName(p)}`}
@@ -600,11 +534,7 @@ export default function Prescriptions() {
                     <div>
                       <button
                         type="button"
-                        onClick={() => {
-                          h.tap()
-                          if (p.patient_id)
-                            navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
-                        }}
+                        onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
                         className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors block text-right cursor-pointer"
                       >
                         {patientName(p)}
@@ -612,10 +542,7 @@ export default function Prescriptions() {
                       {pat?.file_number && (
                         <button
                           type="button"
-                          onClick={() => {
-                            h.tap()
-                            if (p.patient_id) navigate(`/patients/${p.patient_id}`)
-                          }}
+                          onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`) }}
                           className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-teal-600 cursor-pointer"
                           dir="ltr"
                         >
@@ -640,9 +567,7 @@ export default function Prescriptions() {
                         </div>
                       ))}
                       {items.length > 3 && (
-                        <span className="text-3xs text-teal-600 font-medium">
-                          +{toPersianDigits(items.length - 3)} داروی دیگر...
-                        </span>
+                        <span className="text-3xs text-teal-600 font-medium">+{toPersianDigits(items.length - 3)} داروی دیگر...</span>
                       )}
                     </div>
                   ) : (
@@ -653,10 +578,7 @@ export default function Prescriptions() {
                 <td className="py-3 px-3">
                   {p.electronic_tracking_code ? (
                     <div className="flex items-center gap-1.5">
-                      <span
-                        className="font-mono text-3xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 px-2 py-0.5 rounded-lg"
-                        dir="ltr"
-                      >
+                      <span className="font-mono text-3xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 px-2 py-0.5 rounded-lg" dir="ltr">
                         {p.electronic_tracking_code}
                       </span>
                       <button
@@ -734,10 +656,7 @@ export default function Prescriptions() {
                     {/* View Patient file */}
                     <button
                       type="button"
-                      onClick={() => {
-                        h.tap()
-                        navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
-                      }}
+                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
                       className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="پرونده بیمار"
                       aria-label="پرونده بیمار"
@@ -776,9 +695,7 @@ export default function Prescriptions() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
         </div>
       </div>
     )
@@ -789,13 +706,8 @@ export default function Prescriptions() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
-              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
-            />
-            <span className="text-3xs text-teal-600 font-medium">
-              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
-            </span>
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
@@ -803,61 +715,17 @@ export default function Prescriptions() {
         moduleKey="prescriptions"
         title="نسخه‌ها"
         subtitle="مدیریت نسخه‌های پزشکی"
-        action={
-          <Button onClick={openCreateModal} variant="primary">
-            <Plus size={16} className="inline ml-1" /> نسخه جدید
-          </Button>
-        }
+        action={<Button onClick={openCreateModal} variant="primary"><Plus size={16} className="inline ml-1" /> نسخه جدید</Button>}
       />
 
       {/* Stats Cards */}
       <ReorderableStatGrid
         storageKey="prescriptions"
         items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<FileText size={20} />}
-                label="کل نسخه‌ها"
-                value={formatNumber(stats.total)}
-              />
-            ),
-          },
-          {
-            key: 'active',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<Pill size={20} />}
-                label="نسخه‌های فعال"
-                value={formatNumber(stats.active)}
-              />
-            ),
-          },
-          {
-            key: 'completed',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<Smile size={20} />}
-                label="تکمیل شده"
-                value={formatNumber(stats.completed)}
-              />
-            ),
-          },
-          {
-            key: 'month',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<TrendingUp size={20} />}
-                label="نسخه‌های این ماه"
-                value={formatNumber(stats.thisMonth)}
-              />
-            ),
-          },
+          { key: 'total', node: <ModuleStatCard moduleKey="prescriptions" icon={<FileText size={20} />} label="کل نسخه‌ها" value={formatNumber(stats.total)} /> },
+          { key: 'active', node: <ModuleStatCard moduleKey="prescriptions" icon={<Pill size={20} />} label="نسخه‌های فعال" value={formatNumber(stats.active)} /> },
+          { key: 'completed', node: <ModuleStatCard moduleKey="prescriptions" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(stats.completed)} /> },
+          { key: 'month', node: <ModuleStatCard moduleKey="prescriptions" icon={<TrendingUp size={20} />} label="نسخه‌های این ماه" value={formatNumber(stats.thisMonth)} /> },
         ]}
       />
 
@@ -865,28 +733,20 @@ export default function Prescriptions() {
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
         <button
           type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('all')
-          }}
+          onClick={() => { h.select(); setQuickFilter('all') }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
-              ? 'bg-teal-700 text-white shadow-xs'
+              ? 'bg-teal-600 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
           <span>همه نسخه‌ها</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
-            {toPersianDigits(quickCounts.all)}
-          </span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
         </button>
 
         <button
           type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('active')
-          }}
+          onClick={() => { h.select(); setQuickFilter('active') }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'active'
               ? 'bg-emerald-600 text-white shadow-xs'
@@ -899,10 +759,7 @@ export default function Prescriptions() {
 
         <button
           type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('completed')
-          }}
+          onClick={() => { h.select(); setQuickFilter('completed') }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'completed'
               ? 'bg-purple-600 text-white shadow-xs'
@@ -915,10 +772,7 @@ export default function Prescriptions() {
 
         <button
           type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('electronic')
-          }}
+          onClick={() => { h.select(); setQuickFilter('electronic') }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'electronic'
               ? 'bg-cyan-600 text-white shadow-xs'
@@ -932,10 +786,7 @@ export default function Prescriptions() {
         {quickCounts.cancelled > 0 && (
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('cancelled')
-            }}
+            onClick={() => { h.select(); setQuickFilter('cancelled') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'cancelled'
                 ? 'bg-rose-600 text-white shadow-xs'
@@ -992,14 +843,7 @@ export default function Prescriptions() {
           </div>
 
           {(searchQuery || quickFilter !== 'all') && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearchQuery('')
-                setQuickFilter('all')
-              }}
-            >
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setQuickFilter('all') }}>
               پاک کردن
             </Button>
           )}
@@ -1013,12 +857,7 @@ export default function Prescriptions() {
             icon={<Pill size={56} />}
             title="نسخه‌ای ثبت نشده است"
             description="با ایجاد نسخه جدید شروع کنید"
-            action={
-              <Button onClick={openCreateModal} variant="primary" size="sm">
-                <Plus size={14} className="inline ml-1" />
-                افزودن نسخه
-              </Button>
-            }
+            action={<Button onClick={openCreateModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />افزودن نسخه</Button>}
           />
         </Card>
       ) : viewMode === 'table' ? (
@@ -1033,17 +872,14 @@ export default function Prescriptions() {
                   <div className="flex items-center gap-3">
                     {(() => {
                       const pat = patientMap.get(p.patient_id)
-                      const initials = pat
-                        ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ن'
-                        : 'ن'
+                      const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ن' : 'ن'
                       return (
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation()
                             h.tap()
-                            if (p.patient_id)
-                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
+                            if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
                           className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                           title="مشاهده پرونده کامل بیمار"
@@ -1060,8 +896,7 @@ export default function Prescriptions() {
                           onClick={(e) => {
                             e.stopPropagation()
                             h.tap()
-                            if (p.patient_id)
-                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
+                            if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
                           className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 hover:underline cursor-pointer"
                           title="مشاهده پرونده کامل بیمار"
@@ -1101,12 +936,7 @@ export default function Prescriptions() {
                 {p.electronic_tracking_code && (
                   <div className="flex items-center justify-between bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-2 mb-3 text-xs">
                     <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-medium">
-                      <span>
-                        نسخه الکترونیک (
-                        {INSURANCE_SYSTEMS[(p.insurance_system as InsuranceSystemType) || 'tamin']?.label ||
-                          'تأمین اجتماعی'}
-                        ):
-                      </span>
+                      <span>نسخه الکترونیک ({INSURANCE_SYSTEMS[(p.insurance_system as InsuranceSystemType) || 'tamin']?.label || 'تأمین اجتماعی'}):</span>
                     </div>
                     <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 tracking-wider">
                       {p.electronic_tracking_code}
@@ -1122,12 +952,7 @@ export default function Prescriptions() {
                       const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
                       if (!cleanPhone) return null
                       const items = medicationsList(p)
-                      const medsFormatted = items
-                        .map(
-                          (m, idx) =>
-                            `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`
-                        )
-                        .join('\n')
+                      const medsFormatted = items.map((m, idx) => `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`).join('\n')
                       const waText = `سلام ${patientName(p)} عزیز،\nاقلام نسخه‌ی دارویی شما در کلینیک دندانپزشکی مینادنت:\nپزشک: ${doctorName(p)}\nتاریخ: ${toJalaliStringPretty(p.created_at)}\n\n${medsFormatted}${p.notes ? `\n\nتوضیحات: ${p.notes}` : ''}\n\nلطفاً طبق دستور مصرف نمایید - کلینیک مینادنت`
                       return (
                         <a
@@ -1142,44 +967,12 @@ export default function Prescriptions() {
                         </a>
                       )
                     })()}
-                    <button
-                      onClick={() => handleCopyElectronicRx(p)}
-                      className="text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1"
-                      title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"
-                    >
-                      <Copy size={14} /> کپی پرتال
-                    </button>
-                    <button
-                      onClick={() => openEditModal(p)}
-                      className="text-slate-500 hover:text-slate-700 text-xs flex items-center gap-1"
-                    >
-                      <Edit2 size={14} /> ویرایش
-                    </button>
-                    <button
-                      onClick={() => handlePrint(p)}
-                      className="text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1"
-                    >
-                      <Printer size={14} /> چاپ
-                    </button>
-                    <button
-                      onClick={() => handlePrintGuide(p)}
-                      className="text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1"
-                      title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"
-                    >
-                      <FileHeart size={14} /> راهنمای بیمار
-                    </button>
-                    <button
-                      onClick={() => handleDelete(p)}
-                      className="text-error-500 hover:text-error-700 text-xs flex items-center gap-1"
-                    >
-                      <Ban size={14} /> لغو
-                    </button>
-                    <button
-                      onClick={() => navigate(`/patients/${p.patient_id}`)}
-                      className="text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1"
-                    >
-                      <Eye size={14} /> پرونده
-                    </button>
+                    <button onClick={() => handleCopyElectronicRx(p)} className="text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1" title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"><Copy size={14} /> کپی پرتال</button>
+                    <button onClick={() => openEditModal(p)} className="text-slate-500 hover:text-slate-700 text-xs flex items-center gap-1"><Edit2 size={14} /> ویرایش</button>
+                    <button onClick={() => handlePrint(p)} className="text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1"><Printer size={14} /> چاپ</button>
+                    <button onClick={() => handlePrintGuide(p)} className="text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1" title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"><FileHeart size={14} /> راهنمای بیمار</button>
+                    <button onClick={() => handleDelete(p)} className="text-error-500 hover:text-error-700 text-xs flex items-center gap-1"><Ban size={14} /> لغو</button>
+                    <button onClick={() => navigate(`/patients/${p.patient_id}`)} className="text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1"><Eye size={14} /> پرونده</button>
                   </div>
                 </div>
 
@@ -1195,10 +988,7 @@ export default function Prescriptions() {
       {/* Create Modal */}
       <Wizard
         open={modalOpen}
-        onClose={() => {
-          h.cancel()
-          setModalOpen(false)
-        }}
+        onClose={() => { h.cancel(); setModalOpen(false) }}
         title={editingRx ? 'ویرایش نسخه' : 'نسخه جدید'}
         step={rxWizardStep}
         onStepChange={setRxWizardStep}
@@ -1211,24 +1001,13 @@ export default function Prescriptions() {
             validate: () => (!formData.patient_id ? 'انتخاب بیمار الزامی است' : null),
             content: (
               <>
-                <PatientSelect
-                  required
-                  value={formData.patient_id}
-                  onChange={(v) => setFormData({ ...formData, patient_id: v })}
-                  patients={patients}
-                />
+                <PatientSelect required value={formData.patient_id} onChange={(v) => setFormData({ ...formData, patient_id: v })} patients={patients} />
                 {selectedPatient && (
                   <div className="my-2">
                     <PatientAlerts patient={selectedPatient} balance={null} />
                   </div>
                 )}
-                <Select
-                  label="پزشک"
-                  value={formData.doctor_id}
-                  onChange={(v) => setFormData({ ...formData, doctor_id: v })}
-                  options={doctorOptions}
-                  placeholder="انتخاب پزشک"
-                />
+                <Select label="پزشک" value={formData.doctor_id} onChange={(v) => setFormData({ ...formData, doctor_id: v })} options={doctorOptions} placeholder="انتخاب پزشک" />
               </>
             ),
           },
@@ -1271,27 +1050,20 @@ export default function Prescriptions() {
                           {alert.severity === 'high' ? (
                             <ShieldAlert size={18} className="text-error-600 dark:text-error-400 shrink-0 mt-0.5" />
                           ) : (
-                            <AlertTriangle
-                              size={18}
-                              className="text-warning-600 dark:text-warning-400 shrink-0 mt-0.5"
-                            />
+                            <AlertTriangle size={18} className="text-warning-600 dark:text-warning-400 shrink-0 mt-0.5" />
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold leading-snug">{alert.title}</p>
                             <p className="text-2xs opacity-90 mt-0.5">{alert.description}</p>
                             {alert.alternativeSuggestion && (
                               <div className="mt-2 pt-2 border-t border-error-200/50 dark:border-error-800/50 flex items-center justify-between gap-2 flex-wrap">
-                                <span className="text-2xs font-medium">
-                                  پیشنهاد جایگزین امن: {alert.alternativeSuggestion}
-                                </span>
+                                <span className="text-2xs font-medium">پیشنهاد جایگزین امن: {alert.alternativeSuggestion}</span>
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setFormData((p) => ({
                                       ...p,
-                                      medications: p.medications
-                                        ? `${p.medications}\n${alert.alternativeSuggestion}`
-                                        : alert.alternativeSuggestion!,
+                                      medications: p.medications ? `${p.medications}\n${alert.alternativeSuggestion}` : alert.alternativeSuggestion!,
                                     }))
                                     showToast('info', 'داروی جایگزین اضافه شد')
                                   }}
@@ -1331,9 +1103,7 @@ export default function Prescriptions() {
                 {/* Quick Add Buttons + Pediatric Calculator Toggle */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                      داروهای پرمصرف دندانپزشکی
-                    </label>
+                    <label className="text-xs font-medium text-slate-600 dark:text-slate-300">داروهای پرمصرف دندانپزشکی</label>
                     <button
                       type="button"
                       onClick={() => setShowPediaCalc(!showPediaCalc)}
@@ -1365,9 +1135,7 @@ export default function Prescriptions() {
                           </select>
                         </div>
                         <div>
-                          <label className="block text-2xs text-slate-600 dark:text-slate-400 mb-1">
-                            وزن کودک (کیلوگرم)
-                          </label>
+                          <label className="block text-2xs text-slate-600 dark:text-slate-400 mb-1">وزن کودک (کیلوگرم)</label>
                           <input
                             type="number"
                             min="3"
@@ -1381,19 +1149,12 @@ export default function Prescriptions() {
 
                       {(() => {
                         const calc = calculatePediatricDosage(pediaDrug, Number(pediaWeight) || 15)
-                        const drugLabel =
-                          pediaDrug === 'amoxicillin'
-                            ? 'شربت آموکسی‌سیلین'
-                            : pediaDrug === 'ibuprofen'
-                              ? 'شربت ایبوپروفن'
-                              : 'شربت استامینوفن'
+                        const drugLabel = pediaDrug === 'amoxicillin' ? 'شربت آموکسی‌سیلین' : pediaDrug === 'ibuprofen' ? 'شربت ایبوپروفن' : 'شربت استامینوفن'
                         const lineToInsert = `${drugLabel} | ${calc.recommendedSingleDoseMg}mg | ${calc.dailyFrequency} ${calc.suspensionNote ? `(${calc.suspensionNote})` : ''}`
                         return (
                           <div className="pt-2 border-t border-primary-200/60 dark:border-primary-800/60 flex items-center justify-between flex-wrap gap-2">
                             <div className="text-2xs text-slate-700 dark:text-slate-300">
-                              <span className="font-bold text-primary-700 dark:text-primary-400">
-                                {calc.recommendedSingleDoseMg} میلی‌گرم هر نوبت
-                              </span>
+                              <span className="font-bold text-primary-700 dark:text-primary-400">{calc.recommendedSingleDoseMg} میلی‌گرم هر نوبت</span>
                               <p className="text-3xs text-slate-500">{calc.suspensionNote || calc.dailyFrequency}</p>
                             </div>
                             <button
@@ -1421,9 +1182,7 @@ export default function Prescriptions() {
                       <button
                         key={med}
                         type="button"
-                        onClick={() =>
-                          setFormData((p) => ({ ...p, medications: p.medications ? `${p.medications}\n${med}` : med }))
-                        }
+                        onClick={() => setFormData((p) => ({ ...p, medications: p.medications ? `${p.medications}\n${med}` : med }))}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-all-smooth press-scale"
                       >
                         + {med.split(' | ')[0]}
@@ -1433,9 +1192,7 @@ export default function Prescriptions() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
-                    داروها (هر خط یک دارو، با فرمت: نام | دوز | بسامد) *
-                  </label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">داروها (هر خط یک دارو، با فرمت: نام | دوز | بسامد) *</label>
                   <textarea
                     autoFocus
                     value={formData.medications}

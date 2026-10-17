@@ -1,15 +1,13 @@
 // src/lib/familyLinkage.test.ts
 import { describe, it, expect } from 'vitest'
-import { getFamilyRelationshipLabel, resolveFamilyHousehold, validateFamilyLinkage } from './familyLinkage'
+import {
+  getFamilyRelationshipLabel,
+  resolveFamilyHousehold,
+  validateFamilyLinkage,
+} from './familyLinkage'
 import { Patient } from '../types'
 
-function makeMockPatient(
-  id: string,
-  firstName: string,
-  lastName: string,
-  familyHeadId?: string | null,
-  rel?: any
-): Patient {
+function makeMockPatient(id: string, firstName: string, lastName: string, familyHeadId?: string | null, rel?: any): Patient {
   return {
     id,
     clinic_id: 'test-clinic',

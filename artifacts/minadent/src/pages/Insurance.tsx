@@ -5,52 +5,30 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  Shield,
-  FileText,
-  Search,
-  Building2,
-  Percent,
-  Eye,
-  Plus,
-  Edit2,
-  Phone,
-  MapPin,
-  Wallet,
-  CheckCircle2,
-  Ban,
-  Archive,
-  MessageSquare,
-  Printer,
-  LayoutGrid,
-  List,
-  Clock,
-  AlertCircle,
-  X,
-  Check,
+  Shield, FileText, Search, Building2, Percent, Eye, Plus, Edit2, Phone, MapPin,
+  Wallet, CheckCircle2, Ban, Archive, MessageSquare, Printer, LayoutGrid, List,
+  Clock, AlertCircle, X, ChevronRight, Check
 } from 'lucide-react'
 import { generateInsuranceClaimPrintData } from '../lib/insurance'
 import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
 import {
-  fetchInsuranceCompanies,
-  fetchInsuranceClaims,
-  createInsuranceCompany,
-  updateInsuranceCompany,
-  deactivateInsuranceCompany,
-  createInsuranceClaim,
-  updateInsuranceClaim,
-  fetchPatients,
-  createPayment,
+  fetchInsuranceCompanies, fetchInsuranceClaims,
+  createInsuranceCompany, updateInsuranceCompany, deactivateInsuranceCompany,
+  createInsuranceClaim, updateInsuranceClaim,
+  fetchPatients, createPayment,
 } from '../lib/api'
 import { toJalaliString, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
-import { InsuranceCompany, InsuranceCompanyInput, InsuranceClaimWithRelations, Patient } from '../types'
-import { Card, Button, Badge, EmptyState, Tabs, Wizard, Input, Select, Textarea, showToast } from '../components/ui'
+import {
+  InsuranceCompany, InsuranceCompanyInput, InsuranceClaimWithRelations,
+  Patient,
+} from '../types'
+import { Card, Button, Badge, Spinner, EmptyState, Tabs, Wizard, Input, Select, Textarea, showToast } from '../components/ui'
 import { PatientSelect } from '../components/PatientSelect'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CLINIC_ID } from '../lib/supabase'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-import { useDataRefresh } from '../lib/realtimeSync'
 
 const claimStatuses: { value: string; label: string; color: string }[] = [
   { value: 'draft', label: 'پیش‌نویس', color: 'slate' },
@@ -116,9 +94,7 @@ export default function Insurance() {
 
   // Quick Filter Rails
   const [claimStatusFilter, setClaimStatusFilter] = useState<string>('all')
-  const [companyTierFilter, setCompanyTierFilter] = useState<
-    'all' | 'supplementary' | 'primary' | 'active' | 'inactive'
-  >('all')
+  const [companyTierFilter, setCompanyTierFilter] = useState<'all' | 'supplementary' | 'primary' | 'active' | 'inactive'>('all')
 
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -126,30 +102,14 @@ export default function Insurance() {
   const [companyModalOpen, setCompanyModalOpen] = useState(false)
   const [companyWizardStep, setCompanyWizardStep] = useState(0)
   const [editingCompany, setEditingCompany] = useState<InsuranceCompany | null>(null)
-  const [companyForm, setCompanyForm] = useState({
-    name: '',
-    code: '',
-    phone: '',
-    address: '',
-    coverage_percentage: '',
-    discount_percentage: '',
-    tier: 'supplementary',
-    is_active: 'true',
-  })
+  const [companyForm, setCompanyForm] = useState({ name: '', code: '', phone: '', address: '', coverage_percentage: '', discount_percentage: '', tier: 'supplementary', is_active: 'true' })
   const [savingCompany, setSavingCompany] = useState(false)
 
   // Claim modal
   const [claimModalOpen, setClaimModalOpen] = useState(false)
   const [claimWizardStep, setClaimWizardStep] = useState(0)
   const [editingClaim, setEditingClaim] = useState<InsuranceClaimWithRelations | null>(null)
-  const [claimForm, setClaimForm] = useState({
-    patient_id: '',
-    company_id: '',
-    amount: '',
-    approved_amount: '',
-    status: 'draft',
-    notes: '',
-  })
+  const [claimForm, setClaimForm] = useState({ patient_id: '', company_id: '', amount: '', approved_amount: '', status: 'draft', notes: '' })
   const [savingClaim, setSavingClaim] = useState(false)
 
   // Fast O(1) Lookups
@@ -159,7 +119,11 @@ export default function Insurance() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [comps, cls, pats] = await Promise.all([fetchInsuranceCompanies(), fetchInsuranceClaims(), fetchPatients()])
+      const [comps, cls, pats] = await Promise.all([
+        fetchInsuranceCompanies(),
+        fetchInsuranceClaims(),
+        fetchPatients(),
+      ])
       setCompanies(comps)
       setClaims(cls)
       setPatients(pats)
@@ -171,28 +135,15 @@ export default function Insurance() {
     }
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData])
-
-  useDataRefresh(['insurance_companies', 'insurance_claims', 'patients'], loadData)
-  const ptr = usePullToRefresh(async () => {
-    await loadData()
-  })
+  useEffect(() => { loadData() }, [loadData])
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Arrived here from quick-payment wizard
   useEffect(() => {
     const state = location.state as { quickStartPatientId?: string; quickStartAmount?: string } | null
     if (!state?.quickStartPatientId) return
     setActiveTab('claims')
-    setClaimForm({
-      patient_id: state.quickStartPatientId,
-      company_id: '',
-      amount: state.quickStartAmount || '',
-      approved_amount: '',
-      status: 'draft',
-      notes: '',
-    })
+    setClaimForm({ patient_id: state.quickStartPatientId, company_id: '', amount: state.quickStartAmount || '', approved_amount: '', status: 'draft', notes: '' })
     setClaimWizardStep(0)
     setClaimModalOpen(true)
     window.history.replaceState({}, '')
@@ -309,16 +260,7 @@ export default function Insurance() {
     h.tap()
     setEditingCompany(null)
     setCompanyWizardStep(0)
-    setCompanyForm({
-      name: '',
-      code: '',
-      phone: '',
-      address: '',
-      coverage_percentage: '',
-      discount_percentage: '',
-      tier: 'supplementary',
-      is_active: 'true',
-    })
+    setCompanyForm({ name: '', code: '', phone: '', address: '', coverage_percentage: '', discount_percentage: '', tier: 'supplementary', is_active: 'true' })
     setCompanyModalOpen(true)
   }
 
@@ -364,14 +306,8 @@ export default function Insurance() {
         { label: 'نوع بیمه', value: companyForm.tier === 'primary' ? 'بیمه پایه' : 'بیمه تکمیلی' },
         { label: 'کد', value: companyForm.code || '-' },
         { label: 'تلفن', value: companyForm.phone || '-' },
-        {
-          label: 'درصد پوشش',
-          value: companyForm.coverage_percentage ? `${toPersianDigits(companyForm.coverage_percentage)}٪` : '-',
-        },
-        {
-          label: 'درصد تخفیف',
-          value: companyForm.discount_percentage ? `${toPersianDigits(companyForm.discount_percentage)}٪` : '-',
-        },
+        { label: 'درصد پوشش', value: companyForm.coverage_percentage ? `${toPersianDigits(companyForm.coverage_percentage)}٪` : '-' },
+        { label: 'درصد تخفیف', value: companyForm.discount_percentage ? `${toPersianDigits(companyForm.discount_percentage)}٪` : '-' },
         { label: 'وضعیت', value: companyForm.is_active === 'true' ? 'فعال' : 'غیرفعال' },
       ],
       confirmLabel: editingCompany ? 'ذخیره تغییرات' : 'افزودن',
@@ -486,17 +422,10 @@ export default function Insurance() {
       type: editingClaim ? 'edit' : 'create',
       title: editingClaim ? 'ویرایش ادعا' : 'ادعای بیمه جدید',
       fields: [
-        {
-          label: 'بیمار',
-          value: patientObj ? `${patientObj.first_name} ${patientObj.last_name}` : '-',
-          highlight: true,
-        },
+        { label: 'بیمار', value: patientObj ? `${patientObj.first_name} ${patientObj.last_name}` : '-', highlight: true },
         { label: 'شرکت بیمه', value: companyObj?.name || '-' },
         { label: 'مبلغ ادعا', value: claimForm.amount ? `${formatCurrency(Number(claimForm.amount))} ت` : '-' },
-        {
-          label: 'مبلغ تایید شده',
-          value: claimForm.approved_amount ? `${formatCurrency(Number(claimForm.approved_amount))} ت` : '-',
-        },
+        { label: 'مبلغ تایید شده', value: claimForm.approved_amount ? `${formatCurrency(Number(claimForm.approved_amount))} ت` : '-' },
         { label: 'وضعیت', value: claimStatuses.find((s) => s.value === claimForm.status)?.label || claimForm.status },
       ],
       confirmLabel: editingClaim ? 'ذخیره تغییرات' : 'افزودن',
@@ -550,8 +479,7 @@ export default function Insurance() {
     confirmAction({
       type: 'create',
       title: 'ثبت مبلغ بیمه به‌عنوان پرداخت',
-      warning:
-        'این مبلغ از مانده‌حساب بیمار کسر می‌شود — فقط در صورتی بزنید که تخفیف بیمه باید مانده‌حساب بیمار را کم کند.',
+      warning: 'این مبلغ از مانده‌حساب بیمار کسر می‌شود — فقط در صورتی بزنید که تخفیف بیمه باید مانده‌حساب بیمار را کم کند.',
       fields: [
         { label: 'بیمار', value: claimPatientName(c), highlight: true },
         { label: 'شرکت بیمه', value: c.company?.name || '-' },
@@ -561,14 +489,11 @@ export default function Insurance() {
       onConfirm: async () => {
         try {
           await createPayment({
-            patient_id: c.patient_id,
-            encounter_id: c.encounter_id || null,
-            amount: c.approved_amount || 0,
-            payment_method: 'insurance',
+            patient_id: c.patient_id, encounter_id: c.encounter_id || null,
+            amount: c.approved_amount || 0, payment_method: 'insurance',
             reference: c.claim_number || null,
             notes: `تسویه بیمه — ${c.company?.name || 'شرکت بیمه'}`,
-            status: 'completed',
-            payment_date: new Date().toISOString().slice(0, 10),
+            status: 'completed', payment_date: new Date().toISOString().slice(0, 10),
             created_by: null,
           } as any)
           await updateInsuranceClaim(c.id, { payment_recorded_at: new Date().toISOString() } as any)
@@ -640,9 +565,7 @@ export default function Insurance() {
           date: c.created_at ? toJalaliString(c.created_at) : toJalaliString(new Date().toISOString()),
         },
       ],
-      notes:
-        c.notes ||
-        'این گواهی جهت ارائه به شرکت بیمه‌گر و ارزیابی خسارت صادر شده و نسخه‌ای از آن در بایگانی اسناد مالی کلینیک نگهداری می‌شود.',
+      notes: c.notes || 'این گواهی جهت ارائه به شرکت بیمه‌گر و ارزیابی خسارت صادر شده و نسخه‌ای از آن در بایگانی اسناد مالی کلینیک نگهداری می‌شود.',
     })
 
     const win = window.open('', '_blank', 'width=900,height=950')
@@ -681,7 +604,10 @@ export default function Insurance() {
             const colorClass = getAvatarColor(patient?.id || c.patient_id || patientNameStr)
 
             return (
-              <tr key={c.id} className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group">
+              <tr
+                key={c.id}
+                className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group"
+              >
                 {/* Patient & File No */}
                 <td className="py-3 px-3">
                   <div className="flex items-center gap-2">
@@ -1064,16 +990,8 @@ export default function Insurance() {
               </td>
               <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
                 <div className="flex flex-col gap-0.5">
-                  {c.phone && (
-                    <span className="text-3xs flex items-center gap-1">
-                      <Phone size={10} /> {toPersianDigits(c.phone)}
-                    </span>
-                  )}
-                  {c.address && (
-                    <span className="text-3xs text-slate-400 truncate max-w-[200px] flex items-center gap-1">
-                      <MapPin size={10} /> {c.address}
-                    </span>
-                  )}
+                  {c.phone && <span className="text-3xs flex items-center gap-1"><Phone size={10} /> {toPersianDigits(c.phone)}</span>}
+                  {c.address && <span className="text-3xs text-slate-400 truncate max-w-[200px] flex items-center gap-1"><MapPin size={10} /> {c.address}</span>}
                 </div>
               </td>
               <td className="py-3 px-3 text-center">
@@ -1110,10 +1028,7 @@ export default function Insurance() {
   const renderCompaniesGrid = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {filteredCompanies.map((c) => (
-        <Card
-          key={c.id}
-          className="p-5 hover:card-shadow-lg transition-all-smooth border border-slate-200/80 dark:border-slate-800"
-        >
+        <Card key={c.id} className="p-5 hover:card-shadow-lg transition-all-smooth border border-slate-200/80 dark:border-slate-800">
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-950/60 flex items-center justify-center text-teal-700 dark:text-teal-300">
@@ -1129,48 +1044,24 @@ export default function Insurance() {
                 {c.tier === 'primary' ? 'پایه' : 'تکمیلی'}
               </Badge>
               <Badge color={c.is_active ? 'success' : 'slate'}>{c.is_active ? 'فعال' : 'غیرفعال'}</Badge>
-              <button
-                onClick={() => openEditCompany(c)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition-colors cursor-pointer"
-              >
-                <Edit2 size={14} />
-              </button>
-              <button
-                onClick={() => handleDeleteCompany(c)}
-                aria-label="غیرفعال کردن شرکت بیمه"
-                title="غیرفعال کردن"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-              >
-                <Archive size={14} />
-              </button>
+              <button onClick={() => openEditCompany(c)} className="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition-colors cursor-pointer"><Edit2 size={14} /></button>
+              <button onClick={() => handleDeleteCompany(c)} aria-label="غیرفعال کردن شرکت بیمه" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"><Archive size={14} /></button>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-700/40">
               <p className="text-3xs text-slate-400 mb-1">درصد پوشش</p>
-              <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                {c.coverage_percentage != null ? `${toPersianDigits(c.coverage_percentage)}٪` : '-'}
-              </p>
+              <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">{c.coverage_percentage != null ? `${toPersianDigits(c.coverage_percentage)}٪` : '-'}</p>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-700/40">
               <p className="text-3xs text-slate-400 mb-1">درصد تخفیف</p>
-              <p className="text-base font-bold text-purple-600 dark:text-purple-400">
-                {c.discount_percentage != null ? `${toPersianDigits(c.discount_percentage)}٪` : '-'}
-              </p>
+              <p className="text-base font-bold text-purple-600 dark:text-purple-400">{c.discount_percentage != null ? `${toPersianDigits(c.discount_percentage)}٪` : '-'}</p>
             </div>
           </div>
           {(c.phone || c.address) && (
             <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
-              {c.phone && (
-                <p className="text-3xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Phone size={11} /> {toPersianDigits(c.phone)}
-                </p>
-              )}
-              {c.address && (
-                <p className="text-3xs text-slate-400 truncate flex items-center gap-1.5">
-                  <MapPin size={11} /> {c.address}
-                </p>
-              )}
+              {c.phone && <p className="text-3xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5"><Phone size={11} /> {toPersianDigits(c.phone)}</p>}
+              {c.address && <p className="text-3xs text-slate-400 truncate flex items-center gap-1.5"><MapPin size={11} /> {c.address}</p>}
             </div>
           )}
         </Card>
@@ -1183,9 +1074,7 @@ export default function Insurance() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
         </div>
       </div>
     )
@@ -1200,13 +1089,8 @@ export default function Insurance() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
-              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
-            />
-            <span className="text-3xs text-teal-600 font-medium">
-              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
-            </span>
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
@@ -1216,67 +1100,25 @@ export default function Insurance() {
         moduleKey="insurance"
         title="بیمه و مطالبات"
         subtitle="مدیریت شرکت‌های بیمه پایه و تکمیلی، ثبت و پیگیری ادعاها و تسویه مطالبات"
-        action={
-          activeTab === 'companies' ? (
-            <Button variant="primary" onClick={openCreateCompany}>
-              <Plus size={16} className="inline ml-1" /> شرکت جدید
-            </Button>
-          ) : (
-            <Button variant="primary" onClick={openCreateClaim}>
-              <Plus size={16} className="inline ml-1" /> ادعای جدید
-            </Button>
-          )
-        }
+        action={activeTab === 'companies' ? (
+          <Button variant="primary" onClick={openCreateCompany}>
+            <Plus size={16} className="inline ml-1" /> شرکت جدید
+          </Button>
+        ) : (
+          <Button variant="primary" onClick={openCreateClaim}>
+            <Plus size={16} className="inline ml-1" /> ادعای جدید
+          </Button>
+        )}
       />
 
       {/* Stats Cards */}
       <ReorderableStatGrid
         storageKey="insurance"
         items={[
-          {
-            key: 'companies',
-            node: (
-              <ModuleStatCard
-                moduleKey="insurance"
-                icon={<Building2 size={20} />}
-                label="شرکت‌های بیمه"
-                value={formatNumber(companies.length)}
-              />
-            ),
-          },
-          {
-            key: 'claims',
-            node: (
-              <ModuleStatCard
-                moduleKey="insurance"
-                icon={<FileText size={20} />}
-                label="کل ادعاها"
-                value={formatNumber(claimStats.totalClaims)}
-              />
-            ),
-          },
-          {
-            key: 'pending',
-            node: (
-              <ModuleStatCard
-                moduleKey="insurance"
-                icon={<Shield size={20} />}
-                label="در انتظار بررسی"
-                value={formatNumber(claimStats.pendingCount)}
-              />
-            ),
-          },
-          {
-            key: 'approved',
-            node: (
-              <ModuleStatCard
-                moduleKey="insurance"
-                icon={<Percent size={20} />}
-                label="مبلغ تایید شده"
-                value={`${formatCurrency(claimStats.totalApproved)} ت`}
-              />
-            ),
-          },
+          { key: 'companies', node: <ModuleStatCard moduleKey="insurance" icon={<Building2 size={20} />} label="شرکت‌های بیمه" value={formatNumber(companies.length)} /> },
+          { key: 'claims', node: <ModuleStatCard moduleKey="insurance" icon={<FileText size={20} />} label="کل ادعاها" value={formatNumber(claimStats.totalClaims)} /> },
+          { key: 'pending', node: <ModuleStatCard moduleKey="insurance" icon={<Shield size={20} />} label="در انتظار بررسی" value={formatNumber(claimStats.pendingCount)} /> },
+          { key: 'approved', node: <ModuleStatCard moduleKey="insurance" icon={<Percent size={20} />} label="مبلغ تایید شده" value={`${formatCurrency(claimStats.totalApproved)} ت`} /> },
         ]}
       />
 
@@ -1298,13 +1140,10 @@ export default function Insurance() {
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('all')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('all') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'all'
-                ? 'bg-teal-700 text-white shadow-xs'
+                ? 'bg-teal-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
             }`}
           >
@@ -1313,10 +1152,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('submitted')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('submitted') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'submitted'
                 ? 'bg-blue-600 text-white shadow-xs'
@@ -1329,10 +1165,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('under_review')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('under_review') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'under_review'
                 ? 'bg-amber-600 text-white shadow-xs'
@@ -1345,10 +1178,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('approved')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('approved') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'approved'
                 ? 'bg-emerald-600 text-white shadow-xs'
@@ -1361,10 +1191,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('partially_approved')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('partially_approved') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'partially_approved'
                 ? 'bg-cyan-600 text-white shadow-xs'
@@ -1377,10 +1204,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('paid')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('paid') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'paid'
                 ? 'bg-purple-600 text-white shadow-xs'
@@ -1393,10 +1217,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('draft')
-            }}
+            onClick={() => { h.select(); setClaimStatusFilter('draft') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'draft'
                 ? 'bg-slate-700 text-white shadow-xs'
@@ -1409,10 +1230,7 @@ export default function Insurance() {
           {claimCounts.rejected > 0 && (
             <button
               type="button"
-              onClick={() => {
-                h.select()
-                setClaimStatusFilter('rejected')
-              }}
+              onClick={() => { h.select(); setClaimStatusFilter('rejected') }}
               className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 claimStatusFilter === 'rejected'
                   ? 'bg-rose-600 text-white shadow-xs'
@@ -1427,10 +1245,7 @@ export default function Insurance() {
           {claimCounts.cancelled > 0 && (
             <button
               type="button"
-              onClick={() => {
-                h.select()
-                setClaimStatusFilter('cancelled')
-              }}
+              onClick={() => { h.select(); setClaimStatusFilter('cancelled') }}
               className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 claimStatusFilter === 'cancelled'
                   ? 'bg-slate-600 text-white shadow-xs'
@@ -1446,13 +1261,10 @@ export default function Insurance() {
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('all')
-            }}
+            onClick={() => { h.select(); setCompanyTierFilter('all') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'all'
-                ? 'bg-teal-700 text-white shadow-xs'
+                ? 'bg-teal-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
             }`}
           >
@@ -1461,10 +1273,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('supplementary')
-            }}
+            onClick={() => { h.select(); setCompanyTierFilter('supplementary') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'supplementary'
                 ? 'bg-blue-600 text-white shadow-xs'
@@ -1477,10 +1286,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('primary')
-            }}
+            onClick={() => { h.select(); setCompanyTierFilter('primary') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'primary'
                 ? 'bg-purple-600 text-white shadow-xs'
@@ -1493,10 +1299,7 @@ export default function Insurance() {
 
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('active')
-            }}
+            onClick={() => { h.select(); setCompanyTierFilter('active') }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'active'
                 ? 'bg-emerald-600 text-white shadow-xs'
@@ -1510,10 +1313,7 @@ export default function Insurance() {
           {companyCounts.inactive > 0 && (
             <button
               type="button"
-              onClick={() => {
-                h.select()
-                setCompanyTierFilter('inactive')
-              }}
+              onClick={() => { h.select(); setCompanyTierFilter('inactive') }}
               className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 companyTierFilter === 'inactive'
                   ? 'bg-slate-600 text-white shadow-xs'
@@ -1592,9 +1392,7 @@ export default function Insurance() {
               <EmptyState
                 icon={<Building2 size={56} />}
                 title="شرکت بیمه‌ای یافت نشد"
-                description={
-                  searchQuery ? 'هیچ شرکت بیمه‌ای با این مشخصات یافت نشد' : 'برای افزودن شرکت بیمه جدید کلیک کنید'
-                }
+                description={searchQuery ? 'هیچ شرکت بیمه‌ای با این مشخصات یافت نشد' : 'برای افزودن شرکت بیمه جدید کلیک کنید'}
                 action={
                   <Button size="sm" onClick={openCreateCompany}>
                     <Plus size={16} /> افزودن شرکت
@@ -1642,7 +1440,9 @@ export default function Insurance() {
                     توزیع آماری ادعاهای بیمه بر اساس وضعیت
                   </h3>
                 </div>
-                <span className="text-3xs text-slate-400">مجموع: {toPersianDigits(claims.length)} فقره</span>
+                <span className="text-3xs text-slate-400">
+                  مجموع: {toPersianDigits(claims.length)} فقره
+                </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                 <div className="md:col-span-1 h-56 flex items-center justify-center">
@@ -1719,34 +1519,12 @@ export default function Insurance() {
             validate: () => (!companyForm.name.trim() ? 'نام شرکت الزامی است' : null),
             content: (
               <>
-                <Input
-                  label="نام شرکت *"
-                  value={companyForm.name}
-                  onChange={(v) => setCompanyForm((p) => ({ ...p, name: v }))}
-                  placeholder="نام شرکت بیمه"
-                />
+                <Input label="نام شرکت *" value={companyForm.name} onChange={(v) => setCompanyForm((p) => ({ ...p, name: v }))} placeholder="نام شرکت بیمه" />
                 <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    label="کد"
-                    value={companyForm.code}
-                    onChange={(v) => setCompanyForm((p) => ({ ...p, code: v }))}
-                    placeholder="کد شرکت"
-                    dir="ltr"
-                  />
-                  <Input
-                    label="تلفن"
-                    value={companyForm.phone}
-                    onChange={(v) => setCompanyForm((p) => ({ ...p, phone: v }))}
-                    placeholder="تلفن"
-                    dir="ltr"
-                  />
+                  <Input label="کد" value={companyForm.code} onChange={(v) => setCompanyForm((p) => ({ ...p, code: v }))} placeholder="کد شرکت" dir="ltr" />
+                  <Input label="تلفن" value={companyForm.phone} onChange={(v) => setCompanyForm((p) => ({ ...p, phone: v }))} placeholder="تلفن" dir="ltr" />
                 </div>
-                <Input
-                  label="آدرس"
-                  value={companyForm.address}
-                  onChange={(v) => setCompanyForm((p) => ({ ...p, address: v }))}
-                  placeholder="آدرس"
-                />
+                <Input label="آدرس" value={companyForm.address} onChange={(v) => setCompanyForm((p) => ({ ...p, address: v }))} placeholder="آدرس" />
               </>
             ),
           },
@@ -1755,20 +1533,8 @@ export default function Insurance() {
             content: (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    label="درصد پوشش"
-                    value={companyForm.coverage_percentage}
-                    onChange={(v) => setCompanyForm((p) => ({ ...p, coverage_percentage: v }))}
-                    placeholder="مثال: 70"
-                    dir="ltr"
-                  />
-                  <Input
-                    label="درصد تخفیف"
-                    value={companyForm.discount_percentage}
-                    onChange={(v) => setCompanyForm((p) => ({ ...p, discount_percentage: v }))}
-                    placeholder="مثال: 20"
-                    dir="ltr"
-                  />
+                  <Input label="درصد پوشش" value={companyForm.coverage_percentage} onChange={(v) => setCompanyForm((p) => ({ ...p, coverage_percentage: v }))} placeholder="مثال: 70" dir="ltr" />
+                  <Input label="درصد تخفیف" value={companyForm.discount_percentage} onChange={(v) => setCompanyForm((p) => ({ ...p, discount_percentage: v }))} placeholder="مثال: 20" dir="ltr" />
                 </div>
                 <Select
                   label="سطح و نوع بیمه"
@@ -1779,15 +1545,7 @@ export default function Insurance() {
                     { value: 'primary', label: 'بیمه پایه (تامین اجتماعی، سلامت، نیروهای مسلح)' },
                   ]}
                 />
-                <Select
-                  label="وضعیت"
-                  value={companyForm.is_active}
-                  onChange={(v) => setCompanyForm((p) => ({ ...p, is_active: v }))}
-                  options={[
-                    { value: 'true', label: 'فعال' },
-                    { value: 'false', label: 'غیرفعال' },
-                  ]}
-                />
+                <Select label="وضعیت" value={companyForm.is_active} onChange={(v) => setCompanyForm((p) => ({ ...p, is_active: v }))} options={[{ value: 'true', label: 'فعال' }, { value: 'false', label: 'غیرفعال' }]} />
               </>
             ),
           },
@@ -1807,27 +1565,11 @@ export default function Insurance() {
         steps={[
           {
             label: 'بیمار و شرکت',
-            validate: () =>
-              !claimForm.patient_id
-                ? 'انتخاب بیمار الزامی است'
-                : !claimForm.company_id
-                  ? 'انتخاب شرکت بیمه الزامی است'
-                  : null,
+            validate: () => (!claimForm.patient_id ? 'انتخاب بیمار الزامی است' : !claimForm.company_id ? 'انتخاب شرکت بیمه الزامی است' : null),
             content: (
               <>
-                <PatientSelect
-                  required
-                  value={claimForm.patient_id}
-                  onChange={(v) => setClaimForm((p) => ({ ...p, patient_id: v }))}
-                  patients={patients}
-                />
-                <Select
-                  label="شرکت بیمه *"
-                  value={claimForm.company_id}
-                  onChange={(v) => setClaimForm((p) => ({ ...p, company_id: v }))}
-                  options={companies.map((c) => ({ value: c.id, label: c.name }))}
-                  placeholder="انتخاب شرکت"
-                />
+                <PatientSelect required value={claimForm.patient_id} onChange={(v) => setClaimForm((p) => ({ ...p, patient_id: v }))} patients={patients} />
+                <Select label="شرکت بیمه *" value={claimForm.company_id} onChange={(v) => setClaimForm((p) => ({ ...p, company_id: v }))} options={companies.map((c) => ({ value: c.id, label: c.name }))} placeholder="انتخاب شرکت" />
               </>
             ),
           },
@@ -1837,40 +1579,17 @@ export default function Insurance() {
             content: (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    label="مبلغ ادعا *"
-                    value={claimForm.amount}
-                    onChange={(v) => setClaimForm((p) => ({ ...p, amount: v }))}
-                    placeholder="مبلغ"
-                    dir="ltr"
-                  />
-                  <Input
-                    label="مبلغ تایید شده"
-                    value={claimForm.approved_amount}
-                    onChange={(v) => setClaimForm((p) => ({ ...p, approved_amount: v }))}
-                    placeholder="مبلغ تایید شده"
-                    dir="ltr"
-                  />
+                  <Input label="مبلغ ادعا *" value={claimForm.amount} onChange={(v) => setClaimForm((p) => ({ ...p, amount: v }))} placeholder="مبلغ" dir="ltr" />
+                  <Input label="مبلغ تایید شده" value={claimForm.approved_amount} onChange={(v) => setClaimForm((p) => ({ ...p, approved_amount: v }))} placeholder="مبلغ تایید شده" dir="ltr" />
                 </div>
-                <Select
-                  label="وضعیت"
-                  value={claimForm.status}
-                  onChange={(v) => setClaimForm((p) => ({ ...p, status: v }))}
-                  options={claimStatuses.map((s) => ({ value: s.value, label: s.label }))}
-                />
+                <Select label="وضعیت" value={claimForm.status} onChange={(v) => setClaimForm((p) => ({ ...p, status: v }))} options={claimStatuses.map((s) => ({ value: s.value, label: s.label }))} />
               </>
             ),
           },
           {
             label: 'یادداشت',
             content: (
-              <Textarea
-                label="یادداشت"
-                value={claimForm.notes}
-                onChange={(v) => setClaimForm((p) => ({ ...p, notes: v }))}
-                placeholder="یادداشت..."
-                rows={3}
-              />
+              <Textarea label="یادداشت" value={claimForm.notes} onChange={(v) => setClaimForm((p) => ({ ...p, notes: v }))} placeholder="یادداشت..." rows={3} />
             ),
           },
         ]}

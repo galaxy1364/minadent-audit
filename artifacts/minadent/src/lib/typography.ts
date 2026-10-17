@@ -37,10 +37,10 @@ export function scaleStep(step: number, base = 1): number {
  * تیتر بزرگ با فضای زیاد از هم می‌پاشد.
  */
 export function lineHeightFor(remSize: number): number {
-  if (remSize >= 1.75) return 1.2 // تیتر بزرگ
-  if (remSize >= 1.25) return 1.35 // تیتر متوسط
-  if (remSize >= 1) return 1.65 // متن اصلی (کمی بازتر از لاتین، برای فارسی)
-  return 1.75 // متن ریز
+  if (remSize >= 1.75) return 1.2   // تیتر بزرگ
+  if (remSize >= 1.25) return 1.35  // تیتر متوسط
+  if (remSize >= 1) return 1.65     // متن اصلی (کمی بازتر از لاتین، برای فارسی)
+  return 1.75                        // متن ریز
 }
 
 /**
@@ -58,13 +58,13 @@ export function fluidClamp(minPx: number, maxPx: number): string {
 
 /** توکن‌های معنایی — نام بر اساس نقش، نه اندازه */
 export const TYPE_TOKENS = {
-  display: scaleStep(4),
+  'display': scaleStep(4),
   'title-lg': scaleStep(3),
-  title: scaleStep(2),
-  heading: scaleStep(1),
-  body: scaleStep(0),
-  caption: scaleStep(-1),
-  micro: scaleStep(-2),
+  'title': scaleStep(2),
+  'heading': scaleStep(1),
+  'body': scaleStep(0),
+  'caption': scaleStep(-1),
+  'micro': scaleStep(-2),
 } as const
 
 export type TypeToken = keyof typeof TYPE_TOKENS

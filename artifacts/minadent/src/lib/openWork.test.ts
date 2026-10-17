@@ -9,12 +9,8 @@ import { labOpenWork, appointmentsOpenWork, billingOpenWork, LEVEL_COLORS } from
 
 const TODAY = '2026-09-03'
 const order = (over: Record<string, unknown> = {}) => ({
-  status: 'ordered',
-  deadline: null,
-  received_at: null,
-  delivered: false,
-  delivery_appointment_id: null,
-  ...over,
+  status: 'ordered', deadline: null, received_at: null, delivered: false,
+  delivery_appointment_id: null, ...over,
 })
 
 describe('🔴 لابراتوار — سبز، زرد، قرمز', () => {
@@ -51,14 +47,11 @@ describe('🔴 لابراتوار — سبز، زرد، قرمز', () => {
   })
 
   it('تحویل‌شده و لغو‌شده شمرده نمی‌شوند', () => {
-    const w = labOpenWork(
-      [
-        order({ delivered: true }),
-        order({ status: 'delivered' }),
-        order({ status: 'cancelled', deadline: '2026-01-01' }),
-      ],
-      TODAY
-    )
+    const w = labOpenWork([
+      order({ delivered: true }),
+      order({ status: 'delivered' }),
+      order({ status: 'cancelled', deadline: '2026-01-01' }),
+    ], TODAY)
     expect(w.count).toBe(0)
     expect(w.level).toBe('ok')
   })
@@ -66,15 +59,12 @@ describe('🔴 لابراتوار — سبز، زرد، قرمز', () => {
 
 describe('نوبت‌های امروز', () => {
   it('فقط امروز، فقط تمام‌نشده', () => {
-    const w = appointmentsOpenWork(
-      [
-        { date: TODAY, status: 'scheduled' },
-        { date: TODAY, status: 'completed' },
-        { date: TODAY, status: 'cancelled' },
-        { date: '2026-09-04', status: 'scheduled' },
-      ],
-      TODAY
-    )
+    const w = appointmentsOpenWork([
+      { date: TODAY, status: 'scheduled' },
+      { date: TODAY, status: 'completed' },
+      { date: TODAY, status: 'cancelled' },
+      { date: '2026-09-04', status: 'scheduled' },
+    ], TODAY)
     expect(w.count).toBe(1)
   })
 

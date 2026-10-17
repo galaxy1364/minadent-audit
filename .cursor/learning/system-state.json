@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "updatedAt": "2026-10-17T11:19:24.123Z",
+  "profileInit": "idle",
+  "attribution": {
+    "status": "broken",
+    "confidence": 0.35,
+    "reliable": false
+  },
+  "hooks": {
+    "installed": true,
+    "allConfigured": false,
+    "lastSync": "2026-10-17T11:19:24.124Z"
+  },
+  "capabilities": {
+    "claude": {
+      "supportsHooks": true,
+      "supportsTokens": true,
+      "supportsTranscripts": true,
+      "hookConfigured": false,
+      "format": "skill-md"
+    },
+    "cursor": {
+      "supportsHooks": true,
+      "supportsTokens": true,
+      "supportsTranscripts": true,
+      "hookConfigured": true,
+      "format": "skill-md"
+    },
+    "kiro": {
+      "supportsHooks": true,
+      "supportsTokens": false,
+      "supportsTranscripts": false,
+      "hookConfigured": true,
+      "format": "skill-md"
+    },
+    "copilot": {
+      "supportsHooks": true,
+      "supportsTokens": false,
+      "supportsTranscripts": false,
+      "hookConfigured": true,
+      "format": "copilot-instructions"
+    }
+  },
+  "lastCycle": {
+    "collectedAt": "2026-10-17T11:19:19.371Z",
+    "attributionMtime": 1792235959370.8245,
+    "circuitOpen": false,
+    "runsLastMinute": 1,
+    "indexedAt": "2026-10-17T11:19:24.058Z",
+    "runsFileMtime": 0,
+    "runsFileSize": 0,
+    "analyzedAt": "2026-10-17T11:19:24.124Z",
+    "trace": {
+      "errors": [],
+      "indexMs": 25,
+      "analyzeMs": 368,
+      "totalMs": 393,
+      "lastCompletedAt": "2026-10-16T20:18:39.768Z"
+    }
+  },
+  "systemMode": "safe"
+}

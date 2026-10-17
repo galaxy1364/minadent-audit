@@ -11,19 +11,11 @@ import { describe, it, expect } from 'vitest'
 import { findLinkedLabOrder, decideLabHandoff, LabOrderLike } from './labHandoff'
 
 const order = (over: Partial<LabOrderLike> = {}): LabOrderLike => ({
-  id: 'o1',
-  encounter_id: 'e1',
-  lab_id: 'lab-a',
-  tooth_number: '38',
-  status: 'pending',
-  ...over,
+  id: 'o1', encounter_id: 'e1', lab_id: 'lab-a', tooth_number: '38', status: 'pending', ...over,
 })
 
 const treatment = (over: Partial<Parameters<typeof findLinkedLabOrder>[1]> = {}) => ({
-  encounter_id: 'e1',
-  lab_id: 'lab-a',
-  tooth_number: '38',
-  ...over,
+  encounter_id: 'e1', lab_id: 'lab-a', tooth_number: '38', ...over,
 })
 
 describe('پیدا کردن سفارش لابراتوارِ یک درمان', () => {

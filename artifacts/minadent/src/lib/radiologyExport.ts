@@ -29,7 +29,11 @@ export function matchesRadiologyTooth(imgTooth?: string | null, targetTooth = 'a
 /**
  * Generates a DICOM-compatible clinical summary object for integration or export.
  */
-export function generateDicomMetadataJson(params: { patient: Patient; images: RadiologyImage[]; clinicName?: string }) {
+export function generateDicomMetadataJson(params: {
+  patient: Patient
+  images: RadiologyImage[]
+  clinicName?: string
+}) {
   const { patient, images, clinicName = 'Mina Dental Clinic' } = params
   const now = new Date().toISOString()
 
@@ -72,7 +76,9 @@ export function generateRadiologyPortfolioHtml(params: {
   const imageCardsHtml = images
     .map((img, idx) => {
       const teeth = parseRadiologyTeeth(img.tooth_number)
-      const teethFormatted = teeth.length > 0 ? teeth.map((t) => toothLabel(t)).join('، ') : 'مشخص نشده'
+      const teethFormatted = teeth.length > 0
+        ? teeth.map((t) => toothLabel(t)).join('، ')
+        : 'مشخص نشده'
       const exposureDate = img.taken_at ? toJalaliStringPretty(img.taken_at) : '-'
 
       return `

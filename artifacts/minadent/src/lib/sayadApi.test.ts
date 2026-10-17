@@ -5,7 +5,7 @@ import {
   validateSayadIdWithStatus,
   formatSayadId,
   getSayadStatusLabel,
-  canAcceptCheque,
+  canAcceptCheque
 } from './sayadApi'
 
 describe('Sayad API Integration', () => {

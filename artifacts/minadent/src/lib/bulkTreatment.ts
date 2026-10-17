@@ -52,11 +52,11 @@ export function distinctTeeth(items: BasketItem[]): number {
  * و به کاربر می‌گوییم، ولی تصمیم با اوست.
  */
 export function findDuplicate(items: BasketItem[], candidate: Omit<BasketItem, 'tempId'>): BasketItem | null {
-  return (
-    items.find(
-      (i) => i.toothNumber.trim() === candidate.toothNumber.trim() && i.procedureCode === candidate.procedureCode
-    ) ?? null
-  )
+  return items.find(
+    (i) =>
+      i.toothNumber.trim() === candidate.toothNumber.trim() &&
+      i.procedureCode === candidate.procedureCode,
+  ) ?? null
 }
 
 /**

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { calcPatientBalance, isPaymentCounted, isPaymentVoided, PAYMENT_PENDING_COUNTS_TOWARD_BALANCE } from './finance'
+import {
+  calcPatientBalance,
+  isPaymentCounted,
+  isPaymentVoided,
+  PAYMENT_PENDING_COUNTS_TOWARD_BALANCE,
+} from './finance'
 import { treatmentRemaining } from './paymentAttribution'
 import { findDuplicatePayments } from './duplicatePayment'
 
@@ -47,7 +52,7 @@ function verdicts(status: string) {
       // from the comparison. Dexie always assigns a key, so this mirrors real
       // data rather than working around the check.
       { ...p, patient_id: 'pa-1', payment_date: '2026-01-01' } as any,
-    ]
+    ],
   )
 
   return {

@@ -17,17 +17,9 @@
  */
 import { describe, it, expect } from 'vitest'
 
-const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<
-  string,
-  string
->
+const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
-interface Step {
-  file: string
-  line: number
-  message: string
-  body: string
-}
+interface Step { file: string; line: number; message: string; body: string }
 
 /** Every wizard step whose validator blocks with an «الزامی است» message. */
 function blockingSteps(): Step[] {
@@ -35,22 +27,18 @@ function blockingSteps(): Step[] {
   for (const [file, source] of Object.entries(pages)) {
     const lines = source.split('\n')
     lines.forEach((line, i) => {
-      if (!line.includes('validate:')) return
-      const validateWindow = lines.slice(i, i + 4).join(' ')
-      if (!validateWindow.includes('الزامی است')) return
-      const validateIndent = line.match(/^\s*/)?.[0].length ?? 0
+      if (!line.includes('validate:') || !line.includes('الزامی است')) return
       const body: string[] = []
-      for (let k = i + 1; k < Math.min(i + 150, lines.length); k++) {
+      for (let k = i + 1; k < Math.min(i + 80, lines.length); k++) {
         // The step object ends at its own closing brace, indented with
-        // the step list (less than the `validate:` property inside it).
-        const closeMatch = /^(\s*)\},\s*$/.exec(lines[k])
-        if (closeMatch && closeMatch[1].length < validateIndent) break
+        // the step list rather than with the JSX inside it.
+        if (/^\s{8,14}\},\s*$/.test(lines[k])) break
         body.push(lines[k])
       }
       found.push({
         file: file.replace('../pages/', ''),
         line: i + 1,
-        message: /'([^']*الزامی است[^']*)'/.exec(validateWindow)?.[1] ?? line.trim(),
+        message: /'([^']*الزامی است[^']*)'/.exec(line)?.[1] ?? line.trim(),
         body: body.join('\n'),
       })
     })
@@ -59,9 +47,9 @@ function blockingSteps(): Step[] {
 }
 
 const MARKED = [
-  /label="[^"]*\*"/, // <Input label="نام لابراتوار *" />
-  /\*\s*<\/label>/, // <label>رویه درمانی *</label>
-  /\brequired\b/, // <PatientSelect required />
+  /label="[^"]*\*"/,      // <Input label="نام لابراتوار *" />
+  /\*<\/label>/,           // <label>رویه درمانی *</label>
+  /\brequired\b/,          // <PatientSelect required />
 ]
 
 describe('🔴 هر فیلد اجباری، علامت اجباری دارد', () => {
@@ -73,8 +61,11 @@ describe('🔴 هر فیلد اجباری، علامت اجباری دارد', (
     expect(steps.length).toBeGreaterThan(20)
   })
 
-  it.each(steps.map((s) => [`${s.file}:${s.line} — ${s.message}`, s] as const))('%s', (_name, step) => {
-    const marked = MARKED.some((re) => re.test(step.body))
-    expect(marked, `این مرحله جلوی کاربر را می‌گیرد ولی هیچ فیلدی در آن علامت اجباری ندارد`).toBe(true)
-  })
+  it.each(steps.map((s) => [`${s.file}:${s.line} — ${s.message}`, s] as const))(
+    '%s',
+    (_name, step) => {
+      const marked = MARKED.some((re) => re.test(step.body))
+      expect(marked, `این مرحله جلوی کاربر را می‌گیرد ولی هیچ فیلدی در آن علامت اجباری ندارد`).toBe(true)
+    },
+  )
 })

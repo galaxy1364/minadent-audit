@@ -1,14 +1,8 @@
 import { useState, useMemo } from 'react'
 import { ChevronRight, ChevronLeft, Calendar as CalIcon } from 'lucide-react'
 import {
-  persianMonths,
-  persianWeekdaysShort,
-  getJalaliMonthGrid,
-  getJalaliMonthYear,
-  toJalaliString,
-  getHoliday,
-  todayLocalISO,
-  jalaliToGregorian as jalaliToGregorianFunc,
+  persianMonths, persianWeekdaysShort, getJalaliMonthGrid, getJalaliMonthYear,
+  toJalaliString, getHoliday, isHoliday, toJalaliStringPretty, todayLocalISO,
 } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 
@@ -41,17 +35,13 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
 
   const prevMonth = () => {
     h.swipe()
-    if (viewMonth === 1) {
-      setViewMonth(12)
-      setViewYear((y) => y - 1)
-    } else setViewMonth((m) => m - 1)
+    if (viewMonth === 1) { setViewMonth(12); setViewYear((y) => y - 1) }
+    else setViewMonth((m) => m - 1)
   }
   const nextMonth = () => {
     h.swipe()
-    if (viewMonth === 12) {
-      setViewMonth(1)
-      setViewYear((y) => y + 1)
-    } else setViewMonth((m) => m + 1)
+    if (viewMonth === 12) { setViewMonth(1); setViewYear((y) => y + 1) }
+    else setViewMonth((m) => m + 1)
   }
 
   /**
@@ -75,17 +65,14 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
    * to prevent this: the second path drifted from the first and nobody
    * noticed because both looked plausible.
    */
-  const getGregorianForDay = (day: number): string => jalaliToGregorianFunc(viewYear, viewMonth, day)
+  const getGregorianForDay = (day: number): string =>
+    jalaliToGregorianFunc(viewYear, viewMonth, day)
 
   return (
     <div className="bg-white rounded-2xl card-shadow p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <button
-          onClick={prevMonth}
-          aria-label="ماه قبل"
-          className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale"
-        >
+        <button onClick={prevMonth} aria-label="ماه قبل" className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
           <ChevronRight size={20} className="text-slate-600" />
         </button>
         <div className="flex items-center gap-2">
@@ -94,11 +81,7 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
             {persianMonths[viewMonth - 1]} {toPersianDigitsLocal(viewYear)}
           </h2>
         </div>
-        <button
-          onClick={nextMonth}
-          aria-label="ماه بعد"
-          className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale"
-        >
+        <button onClick={nextMonth} aria-label="ماه بعد" className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale">
           <ChevronLeft size={20} className="text-slate-600" />
         </button>
       </div>
@@ -106,10 +89,7 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
       {/* Weekday header */}
       <div className="grid grid-cols-7 gap-1 mb-2">
         {persianWeekdaysShort.map((wd, i) => (
-          <div
-            key={i}
-            className={`text-center text-3xs font-bold py-1 ${i === 5 ? 'text-error-500' : 'text-slate-400'}`}
-          >
+          <div key={i} className={`text-center text-3xs font-bold py-1 ${i === 5 ? 'text-error-500' : 'text-slate-400'}`}>
             {wd}
           </div>
         ))}
@@ -138,20 +118,18 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
           return (
             <button
               key={i}
-              onClick={() => {
-                h.select()
-                onDateSelect(gregDate)
-              }}
+              onClick={() => { h.select(); onDateSelect(gregDate) }}
               className={`
                 aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all-smooth press-scale
                 ${isSelected ? 'bg-primary-700 text-white shadow-lg ring-2 ring-primary-300 ring-offset-2 scale-105 z-10' : ''}
                 ${!isSelected && isToday ? 'bg-primary-50 text-primary-700 ring-2 ring-primary-300 font-black' : ''}
-                ${!isSelected && !isToday && isHighlighted ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''}
                 ${!isSelected && !isToday && (holiday || isFriday) ? 'text-error-500 bg-error-50/30' : ''}
                 ${!isSelected && !isToday && !holiday && !isFriday ? 'text-slate-700 hover:bg-slate-50' : ''}
               `}
             >
-              <span className={`text-sm font-bold ${isSelected ? 'text-white' : ''}`}>{toPersianDigitsLocal(day)}</span>
+              <span className={`text-sm font-bold ${isSelected ? 'text-white' : ''}`}>
+                {toPersianDigitsLocal(day)}
+              </span>
               {hasAppt && (
                 <div className={`w-1 h-1 rounded-full ${isSelected ? 'bg-white' : 'bg-primary-500'} mt-0.5`} />
               )}
@@ -201,3 +179,6 @@ export function PersianCalendar({ selectedDate, onDateSelect, appointments = [],
 function toPersianDigitsLocal(n: number | string): string {
   return String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
 }
+
+// Import jalaliToGregorian at module level
+import { jalaliToGregorian as jalaliToGregorianFunc, toJalaliString as toJalaliStringCal } from '../lib/persianDate'

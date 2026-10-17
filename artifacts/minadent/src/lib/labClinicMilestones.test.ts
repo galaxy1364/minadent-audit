@@ -8,28 +8,25 @@
  * منتظرش است. هیچ‌کدام از این تست‌ها به `stage` نگاه نمی‌کند.
  */
 import { describe, it, expect } from 'vitest'
-import { clinicMilestones, nextClinicAction, daysUntilDue, needsAttention } from './labClinicMilestones'
+import {
+  clinicMilestones, nextClinicAction, daysUntilDue, needsAttention,
+} from './labClinicMilestones'
 
 const TODAY = '2026-09-01'
 const order = (over: Record<string, unknown> = {}) => ({
-  sent_at: null,
-  deadline: null,
-  received_at: null,
-  delivered: false,
-  delivery_appointment_id: null,
-  ...over,
+  sent_at: null, deadline: null, received_at: null,
+  delivered: false, delivery_appointment_id: null, ...over,
 })
 
 describe('🔴 زنجیره‌ی مطب، نه زنجیره‌ی لابراتوار', () => {
   it('پنج حلقه به ترتیبی که مطب زندگی می‌کند', () => {
-    expect(clinicMilestones(order()).map((m) => m.key)).toEqual(['sent', 'due', 'arrived', 'booked', 'delivered'])
+    expect(clinicMilestones(order()).map((m) => m.key))
+      .toEqual(['sent', 'due', 'arrived', 'booked', 'delivered'])
   })
 
   it('هیچ مرحله‌ی داخلی لابراتوار در فهرست نیست', () => {
     // پخت، پرسلن‌گذاری، CAD/CAM و کنترل کیفی داخل ساختمان لابراتوارند.
-    const labels = clinicMilestones(order())
-      .map((m) => m.label)
-      .join(' ')
+    const labels = clinicMilestones(order()).map((m) => m.label).join(' ')
     for (const inside of ['پرسلن', 'CAD', 'کنترل کیفی', 'پیک']) {
       expect(labels, inside).not.toContain(inside)
     }
@@ -63,27 +60,17 @@ describe('🔴 یک اقدام بعدی، نه چهارتا', () => {
   })
 
   it('بعد از نوبت، تحویل', () => {
-    const next = nextClinicAction(
-      order({
-        sent_at: '2026-08-25',
-        received_at: '2026-09-01',
-        delivery_appointment_id: 'apt-1',
-      })
-    )
+    const next = nextClinicAction(order({
+      sent_at: '2026-08-25', received_at: '2026-09-01', delivery_appointment_id: 'apt-1',
+    }))
     expect(next!.key).toBe('delivered')
   })
 
   it('زنجیره‌ی کامل، اقدامی ندارد', () => {
-    expect(
-      nextClinicAction(
-        order({
-          sent_at: '2026-08-25',
-          received_at: '2026-09-01',
-          delivery_appointment_id: 'apt-1',
-          delivered: true,
-        })
-      )
-    ).toBeNull()
+    expect(nextClinicAction(order({
+      sent_at: '2026-08-25', received_at: '2026-09-01',
+      delivery_appointment_id: 'apt-1', delivered: true,
+    }))).toBeNull()
   })
 })
 
@@ -157,18 +144,11 @@ describe('🔴 مراحل داخلی لابراتوار در کارت مطب ن�
  */
 import { findLabAwaitingDeliveryAppointment, buildClinicalFollowUps } from './followUps'
 
-const labOrder = (over: Record<string, unknown> = {}) =>
-  ({
-    id: 'lo1',
-    patient_id: 'p1',
-    status: 'ordered',
-    deadline: null,
-    received_at: null,
-    delivered: false,
-    delivery_appointment_id: null,
-    description: 'روکش زیرکونیا',
-    ...over,
-  }) as never
+const labOrder = (over: Record<string, unknown> = {}) => ({
+  id: 'lo1', patient_id: 'p1', status: 'ordered',
+  deadline: null, received_at: null, delivered: false,
+  delivery_appointment_id: null, description: 'روکش زیرکونیا', ...over,
+}) as never
 
 describe('🔴 آلارم: کار رسیده و نوبتی گذاشته نشده', () => {
   it('کارِ رسیده بدون نوبت، هشدار می‌گیرد', () => {
@@ -183,9 +163,7 @@ describe('🔴 آلارم: کار رسیده و نوبتی گذاشته نشده
     // آنکه پاک نمی‌شود، نویزی است که آدم را به نادیده گرفتن فهرست عادت
     // می‌دهد.
     const out = findLabAwaitingDeliveryAppointment(
-      [labOrder({ received_at: '2026-08-25', delivery_appointment_id: 'apt-1' })],
-      TODAY
-    )
+      [labOrder({ received_at: '2026-08-25', delivery_appointment_id: 'apt-1' })], TODAY)
     expect(out).toEqual([])
   })
 
@@ -194,15 +172,13 @@ describe('🔴 آلارم: کار رسیده و نوبتی گذاشته نشده
   })
 
   it('کار تحویل‌شده هشدار نمی‌گیرد', () => {
-    expect(
-      findLabAwaitingDeliveryAppointment([labOrder({ received_at: '2026-08-25', delivered: true })], TODAY)
-    ).toEqual([])
+    expect(findLabAwaitingDeliveryAppointment(
+      [labOrder({ received_at: '2026-08-25', delivered: true })], TODAY)).toEqual([])
   })
 
   it('سفارش لغو‌شده هشدار نمی‌گیرد', () => {
-    expect(
-      findLabAwaitingDeliveryAppointment([labOrder({ received_at: '2026-08-25', status: 'cancelled' })], TODAY)
-    ).toEqual([])
+    expect(findLabAwaitingDeliveryAppointment(
+      [labOrder({ received_at: '2026-08-25', status: 'cancelled' })], TODAY)).toEqual([])
   })
 
   it('🔴 هرچه بیشتر مانده، فوری‌تر', () => {

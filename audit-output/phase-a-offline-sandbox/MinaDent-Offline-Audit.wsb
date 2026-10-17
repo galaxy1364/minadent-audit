@@ -1,0 +1,11 @@
+<Configuration>
+  <!-- ENA DENTAL AUDIT - MINADENT v1.236.72 PHASE A ISOLATED SANDBOX -->
+  <!-- Strict Offline Quarantine: All network, vGPU, clipboard, and hardware redirections disabled -->
+  <Networking>Disable</Networking>
+  <vGPU>Disable</vGPU>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <PrinterRedirection>Disable</PrinterRedirection>
+  <AudioInput>Disable</AudioInput>
+  <VideoInput>Disable</VideoInput>
+  <MemoryInMB>4096</MemoryInMB>
+</Configuration>

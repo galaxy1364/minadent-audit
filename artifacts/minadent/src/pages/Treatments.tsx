@@ -4,106 +4,31 @@ import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
-import { toothLabel } from '../lib/toothLabel'
+import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  Activity,
-  ClipboardList,
-  Stethoscope,
-  Search,
-  Eye,
-  Smile,
-  Plus,
-  Edit2,
-  Ban,
-  Layers,
-  DollarSign,
-  FlaskConical,
-  CheckCircle2,
-  X,
-  ChevronRight,
-  Bone,
-  ChevronDown,
-  Receipt,
-  CalendarClock,
-  Users,
-  Pill,
-  MessageSquare,
-  Sparkles,
-  Trash2,
-  AlertTriangle,
-  HeartPulse,
+  Activity, ClipboardList, Stethoscope, Search, Eye, Smile, Plus, Edit2, Ban, Layers,
+  DollarSign, FlaskConical, CheckCircle2, X, UserPlus, ChevronRight, Bone,
+  ChevronDown, Wallet, Receipt, CalendarClock, Users, Pill, MessageSquare, AlertCircle, Sparkles, Trash2, AlertTriangle, HeartPulse
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
 import {
-  fetchEncounters,
-  fetchTreatments,
-  fetchProcedures,
-  fetchPatients,
-  fetchDoctors,
-  fetchLabs,
-  fetchToothRecords,
-  createEncounter,
-  updateEncounter,
-  createTreatment,
-  fetchPayments,
-  fetchImplantCases,
-  fetchCheques,
-  fetchAllInstallments,
-  fetchPatientPolicies,
-  fetchInsuranceClaims,
-  updateTreatment,
-  createLabOrder,
-  fetchLabOrders,
-  updateLabOrder,
-  createToothRecord,
-  updateToothRecord,
-  fetchInventoryItems,
-  updateInventoryItem,
+  fetchEncounters, fetchTreatments, fetchProcedures, fetchPatients, fetchDoctors,
+  fetchLabs, fetchToothRecords, createEncounter, updateEncounter, createTreatment,
+  fetchPayments, fetchImplantCases, fetchCheques, fetchAllInstallments,
+  fetchPatientPolicies, fetchInsuranceClaims,
+  updateTreatment, createLabOrder, fetchLabOrders, updateLabOrder,
+  createToothRecord, updateToothRecord, fetchInventoryItems, updateInventoryItem
 } from '../lib/api'
-import { splitMultiTierCoverage } from '../lib/insurance'
+import { selectApplicablePolicy, splitCoverage, splitMultiTierCoverage } from '../lib/insurance'
 import { procedureDefaultPrice } from '../lib/selectionHints'
 import { groupPatientTreatments } from '../lib/patientTreatmentGroups'
 import type { PatientPolicy } from '../lib/insurance'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
-import {
-  toJalaliDisplay,
-  toJalaliStringPretty,
-  formatCurrency,
-  formatNumber,
-  toPersianDigits,
-} from '../lib/persianDate'
-import {
-  Encounter,
-  EncounterWithRelations,
-  Treatment,
-  Procedure,
-  Patient,
-  Doctor,
-  Laboratory,
-  ToothRecord,
-  LabOrder,
-  InsuranceClaim,
-  Payment,
-  Cheque,
-  Installment,
-  ImplantCaseWithRelations,
-  InventoryItemWithRelations,
-} from '../types'
-import {
-  Card,
-  Button,
-  Badge,
-  Spinner,
-  EmptyState,
-  Input,
-  Select,
-  Textarea,
-  Modal,
-  Wizard,
-  showToast,
-} from '../components/ui'
+import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
+import { Encounter, EncounterWithRelations, Treatment, Procedure, Patient, Doctor, Laboratory, ToothRecord, LabOrder, InsuranceClaim, Payment, Cheque, Installment, ImplantCaseWithRelations, InventoryItemWithRelations } from '../types'
+import { Card, Button, Badge, Spinner, EmptyState, Input, Select, Textarea, Modal, Wizard, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ToothArchSelect } from '../components/ToothArchSelect'
@@ -121,17 +46,9 @@ import DentalChart from '../components/DentalChart'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { logError } from '../lib/errorLog'
 import { tileThemes, getHashColor } from '../lib/colors'
-import {
-  itemTotal,
-  basketTotal,
-  distinctTeeth,
-  findDuplicate,
-  validateBasket,
-  makeTempId,
-  type BasketItem,
-} from '../lib/bulkTreatment'
+import { itemTotal, basketTotal, distinctTeeth, findDuplicate, validateBasket, makeTempId, type BasketItem } from '../lib/bulkTreatment'
 import { getChainedNextSteps, ClinicalNextStepRecommendation } from '../lib/clinicalChains'
-import { matchSuppliesToInventory, buildMaterialsUsedPayload } from '../lib/clinicalSupplies'
+import { matchSuppliesToInventory, buildMaterialsUsedPayload, getTemplateForProcedure } from '../lib/clinicalSupplies'
 
 // ── Constants ──────────────────────────────────────────────────
 
@@ -143,18 +60,9 @@ const encounterStatuses: { value: string; label: string; color: string }[] = [
 ]
 
 const procedureCategories: Record<string, string> = {
-  restorative: 'ترمیمی',
-  endodontics: 'عصب‌کشی',
-  surgery: 'جراحی',
-  prosthetics: 'پروتز',
-  orthodontics: 'ارتودنسی',
-  pediatric: 'اطفال',
-  preventive: 'پیشگیری',
-  diagnostic: 'تشخیصی',
-  cosmetic: 'زیبایی',
-  implant: 'ایمپلنت',
-  periodontics: 'لثه',
-  other: 'سایر',
+  restorative: 'ترمیمی', endodontics: 'عصب‌کشی', surgery: 'جراحی', prosthetics: 'پروتز',
+  orthodontics: 'ارتودنسی', pediatric: 'اطفال', preventive: 'پیشگیری', diagnostic: 'تشخیصی',
+  cosmetic: 'زیبایی', implant: 'ایمپلنت', periodontics: 'لثه', other: 'سایر',
 }
 
 const treatmentStatuses: { value: string; label: string }[] = [
@@ -197,20 +105,11 @@ const labMaterials: { value: string; label: string }[] = [
   { value: 'other', label: 'سایر' },
 ]
 
-const CHART_COLORS = [
-  '#0ea5e9',
-  '#8b5cf6',
-  '#f59e0b',
-  '#10b981',
-  '#ef4444',
-  '#6366f1',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316',
-  '#84cc16',
-  '#06b6d4',
-  '#a855f7',
-]
+const CHART_COLORS = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#6366f1', '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#06b6d4', '#a855f7']
+
+const treatmentStatusColors: Record<string, string> = {
+  planned: 'warning', in_progress: 'primary', completed: 'success', cancelled: 'error',
+}
 
 function getEncounterStatusMeta(status: string) {
   return encounterStatuses.find((s) => s.value === status) || encounterStatuses[0]
@@ -265,16 +164,9 @@ export default function Treatments() {
   const [editingEnc, setEditingEnc] = useState<EncounterWithRelations | null>(null)
   const [savingEnc, setSavingEnc] = useState(false)
   const [encForm, setEncForm] = useState({
-    patient_id: '',
-    doctor_id: '',
-    encounter_date: new Date().toISOString().slice(0, 10),
-    chief_complaint: '',
-    diagnosis: '',
-    treatment_plan: '',
-    notes: '',
-    status: 'open',
-    total_amount: '',
-    discount_amount: '',
+    patient_id: '', doctor_id: '', encounter_date: new Date().toISOString().slice(0, 10),
+    chief_complaint: '', diagnosis: '', treatment_plan: '', notes: '',
+    status: 'open', total_amount: '', discount_amount: '',
   })
 
   // Patient search in encounter modal
@@ -319,10 +211,7 @@ export default function Treatments() {
 
   const addToBasket = () => {
     const proc = procedures.find((p) => p.code === bulkProcedureCode)
-    if (!proc) {
-      showToast('error', 'رویه‌ی درمانی را انتخاب کنید')
-      return
-    }
+    if (!proc) { showToast('error', 'رویه‌ی درمانی را انتخاب کنید'); return }
 
     const candidate = {
       toothNumber: bulkTooth,
@@ -357,11 +246,7 @@ export default function Treatments() {
 
   const handleSaveBulk = async () => {
     const error = validateBasket(basket)
-    if (error) {
-      h.error()
-      showToast('error', error)
-      return
-    }
+    if (error) { h.error(); showToast('error', error); return }
     if (!bulkEncounterId || !bulkPatientId) return
 
     setSavingBulk(true)
@@ -388,7 +273,7 @@ export default function Treatments() {
           status: 'planned',
           notes: null,
         } as never)
-
+        
         await recordAuditLog({
           table_name: 'treatments',
           operation: 'insert',
@@ -397,6 +282,7 @@ export default function Treatments() {
         })
       }
 
+      const newTotal = basketTotal(basket)
       showToast('success', `${toPersianDigits(basket.length)} درمان ثبت شد`)
       setBulkModalOpen(false)
       setBasket([])
@@ -419,24 +305,10 @@ export default function Treatments() {
   const [treatClaims, setTreatClaims] = useState<InsuranceClaim[]>([])
   const [savingTreat, setSavingTreat] = useState(false)
   const [treatForm, setTreatForm] = useState({
-    procedure_code: '',
-    procedure_name: '',
-    procedure_category: '',
-    tooth_number: '',
-    tooth_surface: '',
-    quantity: '1',
-    unit_price: '',
-    discount: '',
-    total_price: '',
-    status: 'planned',
-    notes: '',
-    has_lab: false,
-    lab_id: '',
-    lab_cost: '',
-    lab_work_type: '',
-    lab_material: '',
-    lab_shade: '',
-    go_to_billing: false,
+    procedure_code: '', procedure_name: '', procedure_category: '',
+    tooth_number: '', tooth_surface: '', quantity: '1', unit_price: '',
+    discount: '', total_price: '', status: 'planned', notes: '',
+    has_lab: false, lab_id: '', lab_cost: '', lab_work_type: '', lab_material: '', lab_shade: '', go_to_billing: false,
     materials_used: [] as { item_id: string; quantity: number }[],
   })
 
@@ -498,21 +370,12 @@ export default function Treatments() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [encs, trets, procs, pats, docs, labsList, labOrdersList, pays, impl, chqs, insts, invs] =
-        await Promise.all([
-          fetchEncounters(),
-          fetchTreatments(),
-          fetchProcedures(),
-          fetchPatients(),
-          fetchDoctors(),
-          fetchLabs(),
-          fetchLabOrders(),
-          fetchPayments(),
-          fetchImplantCases(),
-          fetchCheques(),
-          fetchAllInstallments(),
-          fetchInventoryItems(),
-        ])
+      const [encs, trets, procs, pats, docs, labsList, labOrdersList, pays, impl, chqs, insts, invs] = await Promise.all([
+        fetchEncounters(), fetchTreatments(), fetchProcedures(),
+        fetchPatients(), fetchDoctors(), fetchLabs(), fetchLabOrders(),
+        fetchPayments(), fetchImplantCases(), fetchCheques(), fetchAllInstallments(),
+        fetchInventoryItems(),
+      ])
       setEncounters(encs)
       setTreatments(trets as Treatment[])
       setProcedures(procs)
@@ -533,23 +396,15 @@ export default function Treatments() {
     }
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData])
+  useEffect(() => { loadData() }, [loadData])
   useDataRefresh(['treatments', 'patients', 'encounters', 'implant_cases', 'tooth_records', 'lab_orders'], loadData)
-  const ptr = usePullToRefresh(async () => {
-    await loadData()
-  })
+  const ptr = usePullToRefresh(async () => { await loadData() })
 
   // Coming from Appointments → 'تکمیل نوبت' opens the encounter it just
   // created, so staff can go straight into recording treatments instead
   // of hunting for the patient again in a separate list.
   useEffect(() => {
-    const locState = location.state as {
-      openEncounterId?: string
-      quickStartPatientId?: string
-      mode?: 'treatment' | 'visit'
-    } | null
+    const locState = location.state as { openEncounterId?: string; quickStartPatientId?: string; mode?: 'treatment' | 'visit' } | null
     if (!locState) return
 
     if (locState.openEncounterId && encounters.length > 0) {
@@ -570,22 +425,13 @@ export default function Treatments() {
   // encounter. Never show another patient's teeth in the treatment picker.
   const clinicalPatientId = treatModalOpen ? treatPatientId : detailEnc?.patient_id || treatPatientId
   useEffect(() => {
-    if (!clinicalPatientId) {
-      setToothRecords([])
-      return
-    }
+    if (!clinicalPatientId) { setToothRecords([]); return }
     let cancelled = false
     setToothRecords([])
-    fetchToothRecords(clinicalPatientId)
-      .then((records) => {
-        if (!cancelled) setToothRecords(records)
-      })
-      .catch(() => {
-        if (!cancelled) showToast('error', 'خطا در بارگذاری چارت دندانی بیمار')
-      })
-    return () => {
-      cancelled = true
-    }
+    fetchToothRecords(clinicalPatientId).then((records) => {
+      if (!cancelled) setToothRecords(records)
+    }).catch(() => {})
+    return () => { cancelled = true }
   }, [clinicalPatientId])
 
   // ── Derived Data ──────────────────────────────────────────────
@@ -593,7 +439,7 @@ export default function Treatments() {
   const archConditions = useMemo(() => {
     return deriveToothConditions(
       toothRecords.filter((r) => r.patient_id === clinicalPatientId),
-      treatments.filter((t) => t.patient_id === clinicalPatientId)
+      treatments.filter((t) => t.patient_id === clinicalPatientId),
     )
   }, [toothRecords, treatments, clinicalPatientId])
 
@@ -611,14 +457,7 @@ export default function Treatments() {
         result.push({
           tooth_number: tNum,
           conditionLabel: label,
-          surface: (() => {
-            try {
-              const parsed = JSON.parse(r.surfaces || '[]')
-              return Array.isArray(parsed) ? parsed.find((s) => s.condition !== 'healthy')?.surface : undefined
-            } catch {
-              return undefined
-            }
-          })(),
+          surface: (() => { try { const parsed = JSON.parse(r.surfaces || '[]'); return Array.isArray(parsed) ? parsed.find((s) => s.condition !== 'healthy')?.surface : undefined } catch { return undefined } })(),
           planned: (r.notes || '').includes('[طرح درمان]'),
         })
       }
@@ -636,11 +475,7 @@ export default function Treatments() {
       }
     }
 
-    return result.sort(
-      (a, b) =>
-        Number(b.planned) - Number(a.planned) ||
-        a.tooth_number.localeCompare(b.tooth_number, undefined, { numeric: true })
-    )
+    return result.sort((a, b) => Number(b.planned) - Number(a.planned) || a.tooth_number.localeCompare(b.tooth_number, undefined, { numeric: true }))
   }, [toothRecords, archConditions, clinicalPatientId])
 
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
@@ -652,13 +487,25 @@ export default function Treatments() {
     const pool = patients.filter((p) => p.is_active)
     if (!patientSearch.trim()) return pool.slice(0, 6)
     const q = patientSearch.toLowerCase().trim()
-    return pool
-      .filter((p) => {
-        const name = `${p.first_name} ${p.last_name}`.toLowerCase()
-        return name.includes(q) || (p.phone || '').includes(q) || (p.file_number || '').toLowerCase().includes(q)
-      })
-      .slice(0, 8)
+    return pool.filter((p) => {
+      const name = `${p.first_name} ${p.last_name}`.toLowerCase()
+      return name.includes(q) || (p.phone || '').includes(q) || (p.file_number || '').toLowerCase().includes(q)
+    }).slice(0, 8)
   }, [patients, patientSearch])
+
+  const filteredEncounters = useMemo(() => {
+    return encounters.filter((e) => {
+      if (searchQuery) {
+        const name = e.patient ? `${e.patient.first_name} ${e.patient.last_name}` : ''
+        const diag = e.diagnosis || ''
+        const docName = e.doctor?.name || (e.doctor_id ? doctorMap.get(e.doctor_id)?.name : '') || ''
+        const q = searchQuery.toLowerCase()
+        if (!name.toLowerCase().includes(q) && !diag.toLowerCase().includes(q) && !docName.toLowerCase().includes(q)) return false
+      }
+      if (filterStatus && e.status !== filterStatus) return false
+      return true
+    })
+  }, [encounters, searchQuery, filterStatus, doctorMap])
 
   // MOD-FEAT-042: the «ویزیت‌ها» tab is one file per patient, not one row
   // per visit. The status filter keeps working — it narrows which visits
@@ -688,18 +535,7 @@ export default function Treatments() {
       })
       return name.includes(q) || file.includes(q) || phone.includes(q) || diag || docMatch
     })
-  }, [
-    encounters,
-    treatments,
-    payments,
-    implantCases,
-    cheques,
-    installments,
-    filterStatus,
-    searchQuery,
-    patientMap,
-    doctorMap,
-  ])
+  }, [encounters, treatments, payments, implantCases, cheques, installments, filterStatus, searchQuery, patientMap, doctorMap])
 
   const togglePatient = (id: string) =>
     setExpandedPatients((prev) => {
@@ -748,17 +584,13 @@ export default function Treatments() {
 
   // ── Helpers ───────────────────────────────────────────────────
 
-  const encounterPatientName = (e: EncounterWithRelations) =>
-    e.patient ? `${e.patient.first_name} ${e.patient.last_name}` : 'نامشخص'
+  const encounterPatientName = (e: EncounterWithRelations) => e.patient ? `${e.patient.first_name} ${e.patient.last_name}` : 'نامشخص'
   const encounterDoctorName = (e: EncounterWithRelations) => {
     if (!e.doctor) return '-'
     return e.doctor.name || e.doctor.specialty || 'پزشک'
   }
-  const getDoctorName = (id: string | null) => {
-    if (!id) return '-'
-    const d = doctorMap.get(id)
-    return d?.name || d?.specialty || 'پزشک'
-  }
+  const getPatientName = (id: string) => { const p = patientMap.get(id); return p ? `${p.first_name} ${p.last_name}` : 'نامشخص' }
+  const getDoctorName = (id: string | null) => { if (!id) return '-'; const d = doctorMap.get(id); return d?.name || d?.specialty || 'پزشک' }
 
   // ── Encounter Modal ───────────────────────────────────────────
   // openEncCreateModal (a "ویزیت جدید" ceremony button — patient/doctor,
@@ -822,24 +654,14 @@ export default function Treatments() {
   // grow into something more specialized later without being tangled up
   // with the treatment wizard's own code path.
   const handleQuickTreatStart = async () => {
-    if (!quickTreatPatientId) {
-      chimes.playWarning()
-      showToast('error', 'انتخاب بیمار الزامی است')
-      return
-    }
+    if (!quickTreatPatientId) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
     setSavingQuickTreat(true)
     try {
       const newEnc = await createEncounter({
-        patient_id: quickTreatPatientId,
-        doctor_id: quickTreatDoctorId || null,
+        patient_id: quickTreatPatientId, doctor_id: quickTreatDoctorId || null,
         encounter_date: new Date().toISOString().slice(0, 10),
-        chief_complaint: null,
-        diagnosis: null,
-        treatment_plan: null,
-        notes: null,
-        status: 'in_progress',
-        total_amount: 0,
-        discount_amount: 0,
+        chief_complaint: null, diagnosis: null, treatment_plan: null, notes: null,
+        status: 'in_progress', total_amount: 0, discount_amount: 0,
       } as any)
       chimes.playSuccess()
       setQuickTreatModalOpen(false)
@@ -854,11 +676,7 @@ export default function Treatments() {
         // set but with a null patient, breaking the chart silently.
         const fresh = await fetchEncounters(quickTreatPatientId)
         const found = fresh.find((e) => e.id === newEnc.id)
-        if (!found) {
-          chimes.playWarning()
-          showToast('error', 'ویزیت ساخته شد اما بارگذاری آن ناموفق بود — از لیست ویزیت‌ها باز کنید')
-          return
-        }
+        if (!found) { chimes.playWarning(); showToast('error', 'ویزیت ساخته شد اما بارگذاری آن ناموفق بود — از لیست ویزیت‌ها باز کنید'); return }
         setDetailEnc(found)
         return
       }
@@ -870,28 +688,11 @@ export default function Treatments() {
       setToothRecords(records)
       const candidate = records
         .filter((r) => r.condition && r.condition !== 'healthy')
-        .sort(
-          (a, b) => Number((b.notes || '').includes('[طرح درمان]')) - Number((a.notes || '').includes('[طرح درمان]'))
-        )[0]
+        .sort((a, b) => Number((b.notes || '').includes('[طرح درمان]')) - Number((a.notes || '').includes('[طرح درمان]')))[0]
       setTreatForm({
-        procedure_code: '',
-        procedure_name: '',
-        procedure_category: '',
-        tooth_number: candidate?.tooth_number || '',
-        tooth_surface: '',
-        quantity: '1',
-        unit_price: '',
-        discount: '',
-        total_price: '',
-        status: 'planned',
-        notes: '',
-        has_lab: false,
-        lab_id: '',
-        lab_cost: '',
-        lab_work_type: '',
-        lab_material: '',
-        lab_shade: '',
-        go_to_billing: false,
+        procedure_code: '', procedure_name: '', procedure_category: '', tooth_number: candidate?.tooth_number || '', tooth_surface: '',
+        quantity: '1', unit_price: '', discount: '', total_price: '', status: 'planned', notes: '',
+        has_lab: false, lab_id: '', lab_cost: '', lab_work_type: '', lab_material: '', lab_shade: '', go_to_billing: false,
         materials_used: [],
       })
       setMatInputId('')
@@ -905,9 +706,8 @@ export default function Treatments() {
       logError(err, 'react', `quickModalMode=${quickModalMode}`)
       chimes.playWarning()
       showToast('error', 'خطا در شروع — جزئیات در تنظیمات ← گزارش خطاها ثبت شد')
-    } finally {
-      setSavingQuickTreat(false)
     }
+    finally { setSavingQuickTreat(false) }
   }
 
   const openEncEditModal = (e: EncounterWithRelations) => {
@@ -915,15 +715,11 @@ export default function Treatments() {
     setEditingEnc(e)
     setEncWizardStep(0)
     setEncForm({
-      patient_id: e.patient_id,
-      doctor_id: e.doctor_id || '',
+      patient_id: e.patient_id, doctor_id: e.doctor_id || '',
       encounter_date: e.encounter_date || new Date().toISOString().slice(0, 10),
-      chief_complaint: e.chief_complaint || '',
-      diagnosis: e.diagnosis || '',
-      treatment_plan: e.treatment_plan || '',
-      notes: e.notes || '',
-      status: e.status,
-      total_amount: e.total_amount ? String(e.total_amount) : '',
+      chief_complaint: e.chief_complaint || '', diagnosis: e.diagnosis || '',
+      treatment_plan: e.treatment_plan || '', notes: e.notes || '',
+      status: e.status, total_amount: e.total_amount ? String(e.total_amount) : '',
       discount_amount: e.discount_amount ? String(e.discount_amount) : '',
     })
     const p = patientMap.get(e.patient_id)
@@ -933,33 +729,17 @@ export default function Treatments() {
   }
 
   const handleSaveEncounter = () => {
-    if (!encForm.patient_id) {
-      chimes.playWarning()
-      h.error()
-      showToast('error', 'انتخاب بیمار الزامی است')
-      return
-    }
-    if (!encForm.doctor_id) {
-      chimes.playWarning()
-      h.error()
-      showToast('error', 'انتخاب پزشک الزامی است')
-      return
-    }
+    if (!encForm.patient_id) { chimes.playWarning(); h.error(); showToast('error', 'انتخاب بیمار الزامی است'); return }
+    if (!encForm.doctor_id) { chimes.playWarning(); h.error(); showToast('error', 'انتخاب پزشک الزامی است'); return }
     const patient = patientMap.get(encForm.patient_id)
     const payload = {
-      patient_id: encForm.patient_id,
-      doctor_id: encForm.doctor_id,
-      encounter_date: encForm.encounter_date,
-      chief_complaint: encForm.chief_complaint || null,
-      diagnosis: encForm.diagnosis || null,
-      treatment_plan: encForm.treatment_plan || null,
-      notes: encForm.notes || null,
-      status: encForm.status,
+      patient_id: encForm.patient_id, doctor_id: encForm.doctor_id,
+      encounter_date: encForm.encounter_date, chief_complaint: encForm.chief_complaint || null,
+      diagnosis: encForm.diagnosis || null, treatment_plan: encForm.treatment_plan || null,
+      notes: encForm.notes || null, status: encForm.status,
       total_amount: encForm.total_amount ? Number(encForm.total_amount) : null,
       discount_amount: encForm.discount_amount ? Number(encForm.discount_amount) : null,
-      appointment_id: null,
-      paid_amount: null,
-      created_by: null,
+      appointment_id: null, paid_amount: null, created_by: null,
     } as any
     confirmAction({
       type: editingEnc ? 'edit' : 'create',
@@ -994,11 +774,7 @@ export default function Treatments() {
           // re-open the visit they'd just created to actually use it.
           // Now it opens straight into that chart automatically.
           if (savedEnc) {
-            setDetailEnc({
-              ...savedEnc,
-              patient: patient ?? null,
-              doctor: doctors.find((d) => d.id === savedEnc!.doctor_id) ?? null,
-            } as any)
+            setDetailEnc({ ...savedEnc, patient: patient ?? null, doctor: doctors.find((d) => d.id === savedEnc!.doctor_id) ?? null } as any)
           }
         } catch {
           chimes.playWarning()
@@ -1017,8 +793,7 @@ export default function Treatments() {
     // شده' already exists as a real status and keeps the fact that this
     // visit happened fully intact, instead of erasing it from history.
     confirmAction({
-      type: 'status',
-      title: 'لغو ویزیت',
+      type: 'status', title: 'لغو ویزیت',
       warning: 'این ویزیت هیچ‌وقت پاک نمی‌شود — فقط به‌عنوان لغو‌شده علامت می‌خورد و در تایم‌لاین بیمار باقی می‌ماند.',
       fields: [
         { label: 'بیمار', value: encounterPatientName(e), highlight: true },
@@ -1045,31 +820,12 @@ export default function Treatments() {
     h.tap()
     setEditingTreat(null)
     setTreatWizardStep(0)
-    setTreatEncounterId(encId)
-    setTreatPatientId(patId)
+    setTreatEncounterId(encId); setTreatPatientId(patId)
     setTreatForm({
-      procedure_code: '',
-      procedure_name: '',
-      procedure_category: '',
-      tooth_number:
-        lastSelectedTooth ||
-        toothRecords.filter((r) => r.patient_id === patId && (r.notes || '').includes('[طرح درمان]'))[0]
-          ?.tooth_number ||
-        '',
-      tooth_surface: '',
-      quantity: '1',
-      unit_price: '',
-      discount: '',
-      total_price: '',
-      status: 'planned',
-      notes: '',
-      has_lab: false,
-      lab_id: '',
-      lab_cost: '',
-      lab_work_type: '',
-      lab_material: '',
-      lab_shade: '',
-      go_to_billing: false,
+      procedure_code: '', procedure_name: '', procedure_category: '',
+      tooth_number: lastSelectedTooth || toothRecords.filter((r) => r.patient_id === patId && (r.notes || '').includes('[طرح درمان]'))[0]?.tooth_number || '', tooth_surface: '', quantity: '1', unit_price: '',
+      discount: '', total_price: '', status: 'planned', notes: '',
+      has_lab: false, lab_id: '', lab_cost: '', lab_work_type: '', lab_material: '', lab_shade: '', go_to_billing: false,
       materials_used: [],
     })
     setMatInputId('')
@@ -1081,27 +837,16 @@ export default function Treatments() {
     h.tap()
     setEditingTreat(t)
     setTreatWizardStep(0)
-    setTreatEncounterId(t.encounter_id)
-    setTreatPatientId(t.patient_id)
+    setTreatEncounterId(t.encounter_id); setTreatPatientId(t.patient_id)
     setTreatForm({
-      procedure_code: t.procedure_code || '',
-      procedure_name: t.procedure_name || '',
-      procedure_category: t.procedure_category || '',
-      tooth_number: t.tooth_number || '',
-      tooth_surface: t.tooth_surface || '',
-      quantity: String(t.quantity || 1),
-      unit_price: t.unit_price ? String(t.unit_price) : '',
-      discount: t.discount ? String(t.discount) : '',
-      total_price: t.total_price ? String(t.total_price) : '',
-      status: t.status || 'planned',
-      notes: t.notes || '',
-      has_lab: !!t.lab_id,
-      lab_id: t.lab_id || '',
-      lab_cost: t.lab_cost ? String(t.lab_cost) : '',
-      lab_work_type: '',
-      lab_material: '',
-      lab_shade: '',
-      go_to_billing: false,
+      procedure_code: t.procedure_code || '', procedure_name: t.procedure_name || '',
+      procedure_category: t.procedure_category || '', tooth_number: t.tooth_number || '',
+      tooth_surface: t.tooth_surface || '', quantity: String(t.quantity || 1),
+      unit_price: t.unit_price ? String(t.unit_price) : '', discount: t.discount ? String(t.discount) : '',
+      total_price: t.total_price ? String(t.total_price) : '', status: t.status || 'planned',
+      notes: t.notes || '', has_lab: !!t.lab_id, lab_id: t.lab_id || '',
+      lab_cost: t.lab_cost ? String(t.lab_cost) : '', lab_work_type: '',
+      lab_material: '', lab_shade: '', go_to_billing: false,
       materials_used: t.materials_used || [],
     })
     setMatInputId('')
@@ -1127,9 +872,7 @@ export default function Treatments() {
     setPriceMissing(missing ? proc.name : null)
 
     setTreatForm((f) => ({
-      ...f,
-      procedure_code: proc.code,
-      procedure_name: proc.name,
+      ...f, procedure_code: proc.code, procedure_name: proc.name,
       procedure_category: proc.category || '',
       unit_price: missing ? '' : String(price),
       total_price: missing ? '' : String(price),
@@ -1137,11 +880,7 @@ export default function Treatments() {
   }
 
   useEffect(() => {
-    if (!treatPatientId) {
-      setTreatPolicies([])
-      setTreatClaims([])
-      return
-    }
+    if (!treatPatientId) { setTreatPolicies([]); setTreatClaims([]); return }
     let cancelled = false
     void (async () => {
       const [pols, cls] = await Promise.all([fetchPatientPolicies(treatPatientId), fetchInsuranceClaims()])
@@ -1149,9 +888,7 @@ export default function Treatments() {
       setTreatPolicies(pols.filter((p) => p.is_active))
       setTreatClaims(cls.filter((c) => c.patient_id === treatPatientId))
     })()
-    return () => {
-      cancelled = true
-    }
+    return () => { cancelled = true }
   }, [treatPatientId])
 
   /** The split the insurer will actually honour for the amount currently
@@ -1164,22 +901,13 @@ export default function Treatments() {
    * did not. Falls back to today only when the encounter cannot be found,
    * which is the same date the row would be created with anyway. */
   const insuranceSplit = useMemo(() => {
-    const total =
-      (Number(treatForm.quantity) || 1) * (Number(treatForm.unit_price) || 0) - (Number(treatForm.discount) || 0)
+    const total = (Number(treatForm.quantity) || 1) * (Number(treatForm.unit_price) || 0) - (Number(treatForm.discount) || 0)
     if (total <= 0) return null
     const enc = encounters.find((e) => e.id === treatEncounterId)
     const onDate = (enc?.encounter_date || new Date().toISOString()).slice(0, 10)
     if (treatPolicies.length === 0) return null
     return splitMultiTierCoverage(total, treatPolicies, treatClaims, onDate)
-  }, [
-    treatForm.quantity,
-    treatForm.unit_price,
-    treatForm.discount,
-    treatPolicies,
-    treatClaims,
-    treatEncounterId,
-    encounters,
-  ])
+  }, [treatForm.quantity, treatForm.unit_price, treatForm.discount, treatPolicies, treatClaims, treatEncounterId, encounters])
 
   const calcTotal = () => {
     const qty = Number(treatForm.quantity) || 1
@@ -1190,32 +918,21 @@ export default function Treatments() {
 
   const handleSaveTreatment = () => {
     if (!treatEncounterId || !treatPatientId) return
-    if (!treatForm.procedure_name.trim()) {
-      chimes.playWarning()
-      showToast('error', 'نام رویه الزامی است')
-      return
-    }
+    if (!treatForm.procedure_name.trim()) { chimes.playWarning(); showToast('error', 'نام رویه الزامی است'); return }
     const total = calcTotal()
     const payload = {
-      encounter_id: treatEncounterId,
-      patient_id: treatPatientId,
+      encounter_id: treatEncounterId, patient_id: treatPatientId,
       doctor_id: editingTreat?.doctor_id || encounters.find((e) => e.id === treatEncounterId)?.doctor_id || null,
-      tooth_number: treatForm.tooth_number || null,
-      tooth_surface: treatForm.tooth_surface || null,
-      procedure_code: treatForm.procedure_code || null,
-      procedure_name: treatForm.procedure_name,
+      tooth_number: treatForm.tooth_number || null, tooth_surface: treatForm.tooth_surface || null,
+      procedure_code: treatForm.procedure_code || null, procedure_name: treatForm.procedure_name,
       procedure_category: treatForm.procedure_category || null,
-      description: null,
-      quantity: Number(treatForm.quantity) || 1,
+      description: null, quantity: Number(treatForm.quantity) || 1,
       unit_price: Number(treatForm.unit_price) || null,
-      discount: Number(treatForm.discount) || null,
-      total_price: total,
+      discount: Number(treatForm.discount) || null, total_price: total,
       lab_id: treatForm.has_lab && treatForm.lab_id ? treatForm.lab_id : null,
       lab_cost: treatForm.has_lab && treatForm.lab_cost ? Number(treatForm.lab_cost) : null,
-      status: treatForm.status,
-      notes: treatForm.notes || null,
-      doctor_share: null,
-      doctor_share_calculated: false,
+      status: treatForm.status, notes: treatForm.notes || null,
+      doctor_share: null, doctor_share_calculated: false,
       materials_used: treatForm.materials_used.length > 0 ? treatForm.materials_used : null,
       insurance_share: insuranceSplit ? insuranceSplit.totalInsuranceShare : null,
       primary_insurance_share: insuranceSplit ? insuranceSplit.primaryShare : null,
@@ -1252,10 +969,7 @@ export default function Treatments() {
     if (treatForm.has_lab && treatForm.lab_id) {
       const lab = labs.find((l) => l.id === treatForm.lab_id)
       fields.push({ label: 'لابراتوار', value: lab?.name || '-', highlight: true })
-      fields.push({
-        label: 'هزینه‌ی لابراتوار',
-        value: treatForm.lab_cost ? `${formatCurrency(Number(treatForm.lab_cost))} ت` : '-',
-      })
+      fields.push({ label: 'هزینه‌ی لابراتوار', value: treatForm.lab_cost ? `${formatCurrency(Number(treatForm.lab_cost))} ت` : '-' })
     }
     confirmAction({
       type: editingTreat ? 'edit' : 'create',
@@ -1275,30 +989,22 @@ export default function Treatments() {
           // heard of it.
           const nextLabId = treatForm.has_lab && treatForm.lab_id ? treatForm.lab_id : null
           const existingOrder = editingTreat
-            ? findLinkedLabOrder(labOrders, {
-                encounter_id: editingTreat.encounter_id,
-                lab_id: editingTreat.lab_id,
-                tooth_number: editingTreat.tooth_number,
-              })
+            ? findLinkedLabOrder(labOrders, { encounter_id: editingTreat.encounter_id, lab_id: editingTreat.lab_id, tooth_number: editingTreat.tooth_number })
             : undefined
           const labAction = decideLabHandoff(editingTreat?.lab_id ?? null, nextLabId, !!existingOrder)
 
           const sendToLab = async () => {
             await createLabOrder({
-              lab_id: nextLabId,
-              patient_id: treatPatientId,
-              doctor_id: payload.doctor_id,
-              encounter_id: treatEncounterId,
+              lab_id: nextLabId, patient_id: treatPatientId,
+              doctor_id: payload.doctor_id, encounter_id: treatEncounterId,
               work_type: treatForm.lab_work_type || treatForm.procedure_name,
               tooth_number: treatForm.tooth_number || null,
               tooth_surface: treatForm.tooth_surface || null,
               cost: treatForm.lab_cost ? Number(treatForm.lab_cost) : null,
               status: 'pending',
               shade: treatForm.lab_shade || null,
-              material: treatForm.lab_material || null,
-              deadline: null,
-              received_at: null,
-              notes: treatForm.notes || null,
+              material: treatForm.lab_material || null, deadline: null,
+              received_at: null, notes: treatForm.notes || null,
             } as any)
           }
 
@@ -1322,13 +1028,10 @@ export default function Treatments() {
           }
 
           const labMessage =
-            labAction === 'create'
-              ? ' + سفارش لابراتوار ثبت شد'
-              : labAction === 'replace'
-                ? ' + سفارش لابراتوار به آزمایشگاه جدید منتقل شد'
-                : labAction === 'cancel'
-                  ? ' + سفارش لابراتوار لغو شد'
-                  : ''
+            labAction === 'create' ? ' + سفارش لابراتوار ثبت شد'
+            : labAction === 'replace' ? ' + سفارش لابراتوار به آزمایشگاه جدید منتقل شد'
+            : labAction === 'cancel' ? ' + سفارش لابراتوار لغو شد'
+            : ''
 
           if (editingTreat) {
             await updateTreatment(editingTreat.id, payload)
@@ -1371,13 +1074,7 @@ export default function Treatments() {
             if (treatForm.go_to_billing) {
               // Billing is handed the freshly recomputed figure, not a
               // locally accumulated one — it prefills the payment amount.
-              navigate('/billing', {
-                state: {
-                  openPaymentForPatientId: treatPatientId,
-                  suggestedAmount: encounterTotal,
-                  fromEncounterId: treatEncounterId,
-                },
-              })
+              navigate('/billing', { state: { openPaymentForPatientId: treatPatientId, suggestedAmount: encounterTotal, fromEncounterId: treatEncounterId } })
               return
             }
           }
@@ -1403,8 +1100,7 @@ export default function Treatments() {
             }
           }
 
-          setTreatModalOpen(false)
-          await loadData()
+          setTreatModalOpen(false); await loadData()
           if (detailEnc) {
             const updated = await fetchEncounters()
             const found = updated.find((e) => e.id === detailEnc.id)
@@ -1412,11 +1108,8 @@ export default function Treatments() {
           }
 
           // Automated Surgical Post-Op Recall & Care Engine
-          const isSurgical =
-            payload.procedure_category === 'surgery' ||
-            ['جراحی', 'کشیدن', 'ایمپلنت', 'عقل', 'نهفته', 'پیوند', 'سینوس'].some((kw) =>
-              (payload.procedure_name || '').includes(kw)
-            )
+          const isSurgical = payload.procedure_category === 'surgery' ||
+            ['جراحی', 'کشیدن', 'ایمپلنت', 'عقل', 'نهفته', 'پیوند', 'سینوس'].some((kw) => (payload.procedure_name || '').includes(kw))
           if (payload.status === 'completed' && isSurgical && treatPatientId) {
             const pat = patientMap.get(treatPatientId)
             const patName = pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار'
@@ -1450,9 +1143,8 @@ export default function Treatments() {
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ذخیره')
-        } finally {
-          setSavingTreat(false)
         }
+        finally { setSavingTreat(false) }
       },
     })
   }
@@ -1518,15 +1210,12 @@ export default function Treatments() {
     const linkedOrder = findLinkedLabOrder(labOrders, t) || null
 
     confirmAction({
-      type: 'status',
-      title: 'لغو درمان',
+      type: 'status', title: 'لغو درمان',
       warning: 'این درمان هیچ‌وقت پاک نمی‌شود — فقط به‌عنوان لغو‌شده علامت می‌خورد و در پرونده‌ی بیمار باقی می‌ماند.',
       fields: [
         { label: 'رویه', value: t.procedure_name || '-', highlight: true },
         { label: 'دندان', value: t.tooth_number ? toothLabel(t.tooth_number) : '-' },
-        ...(linkedOrder
-          ? [{ label: 'سفارش لابراتوار مرتبط', value: 'همزمان لغو می‌شود تا کار روی آن ادامه پیدا نکند' }]
-          : []),
+        ...(linkedOrder ? [{ label: 'سفارش لابراتوار مرتبط', value: 'همزمان لغو می‌شود تا کار روی آن ادامه پیدا نکند' }] : []),
       ],
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
@@ -1549,12 +1238,10 @@ export default function Treatments() {
           }
           if (t.encounter_id) await syncEncounterTotal(t.encounter_id)
           chimes.playPop()
-          showToast(
-            'success',
-            linkedOrder ? 'درمان لغو و سفارش لابراتوار مرتبط لغو شد' : 'درمان لغو شد — در پرونده باقی ماند'
-          )
+          showToast('success', linkedOrder ? 'درمان لغو و سفارش لابراتوار مرتبط لغو شد' : 'درمان لغو شد — در پرونده باقی ماند')
           await loadData()
-        } catch {
+        }
+        catch {
           chimes.playWarning()
           showToast('error', 'خطا در لغو')
         }
@@ -1564,10 +1251,7 @@ export default function Treatments() {
 
   // ── Tooth chart update handler ────────────────────────────────
 
-  const handleUpdateTooth = async (
-    toothNumber: string,
-    data: { is_missing: boolean; is_implant: boolean; notes: string; condition?: string; surfaces?: string }
-  ) => {
+  const handleUpdateTooth = async (toothNumber: string, data: { is_missing: boolean; is_implant: boolean; notes: string; condition?: string; surfaces?: string }) => {
     if (!detailEnc) return
     try {
       const existing = toothRecords.find((r) => r.tooth_number === toothNumber && r.patient_id === detailEnc.patient_id)
@@ -1601,124 +1285,37 @@ export default function Treatments() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
         </div>
       </div>
     )
   }
 
   return (
-    <div
-      className="space-y-3 pb-24"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
-      {...ptr.handlers}
-    >
+    <div className="space-y-3 pb-24" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
-              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
-            />
-            <span className="text-3xs text-teal-600 font-medium">
-              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
-            </span>
+            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
+            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
           </div>
         </div>
       )}
       <div className="treatment-command-row" role="toolbar" aria-label="اقدام‌ها و نماهای درمان">
-        <button
-          type="button"
-          onClick={openQuickVisitModal}
-          className="module-tool tool-teal rounded-xl px-3 flex items-center gap-1.5"
-        >
-          <Plus size={16} />
-          <span>ویزیت جدید</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setActiveTab('encounters')
-          }}
-          aria-pressed={activeTab === 'encounters'}
-          className={`module-tool tool-blue rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'encounters' ? 'tool-active' : ''}`}
-        >
-          <ClipboardList size={16} />
-          <span>فهرست ویزیت‌ها</span>
-        </button>
-        <button
-          type="button"
-          onClick={openQuickTreatModal}
-          className="module-tool tool-violet rounded-xl px-3 flex items-center gap-1.5"
-        >
-          <Stethoscope size={16} />
-          <span>شروع درمان</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setActiveTab('procedures')
-          }}
-          aria-pressed={activeTab === 'procedures'}
-          className={`module-tool tool-orange rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'procedures' ? 'tool-active' : ''}`}
-        >
-          <Layers size={16} />
-          <span>فهرست رویه‌ها</span>
-        </button>
+        <button type="button" onClick={openQuickVisitModal} className="module-tool tool-teal rounded-xl px-3 flex items-center gap-1.5"><Plus size={16}/><span>ویزیت جدید</span></button>
+        <button type="button" onClick={() => { h.select(); setActiveTab('encounters') }} aria-pressed={activeTab === 'encounters'} className={`module-tool tool-blue rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'encounters' ? 'tool-active' : ''}`}><ClipboardList size={16}/><span>فهرست ویزیت‌ها</span></button>
+        <button type="button" onClick={openQuickTreatModal} className="module-tool tool-violet rounded-xl px-3 flex items-center gap-1.5"><Stethoscope size={16}/><span>شروع درمان</span></button>
+        <button type="button" onClick={() => { h.select(); setActiveTab('procedures') }} aria-pressed={activeTab === 'procedures'} className={`module-tool tool-orange rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'procedures' ? 'tool-active' : ''}`}><Layers size={16}/><span>فهرست رویه‌ها</span></button>
       </div>
 
       {/* Stats */}
       <ReorderableStatGrid
         storageKey="treatments"
         items={[
-          {
-            key: 'encounters',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<ClipboardList size={20} />}
-                label="کل ویزیت‌ها"
-                value={formatNumber(stats.totalEncounters)}
-              />
-            ),
-          },
-          {
-            key: 'inprogress',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<Activity size={20} />}
-                label="در حال انجام"
-                value={formatNumber(stats.inProgress)}
-              />
-            ),
-          },
-          {
-            key: 'completed',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<Stethoscope size={20} />}
-                label="تکمیل شده"
-                value={formatNumber(stats.completed)}
-              />
-            ),
-          },
-          {
-            key: 'revenue',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<Smile size={20} />}
-                label="ارزش کل درمان‌ها"
-                value={`${formatCurrency(stats.totalRevenue)} ت`}
-              />
-            ),
-          },
+          { key: 'encounters', node: <ModuleStatCard moduleKey="treatments" icon={<ClipboardList size={20} />} label="کل ویزیت‌ها" value={formatNumber(stats.totalEncounters)} /> },
+          { key: 'inprogress', node: <ModuleStatCard moduleKey="treatments" icon={<Activity size={20} />} label="در حال انجام" value={formatNumber(stats.inProgress)} /> },
+          { key: 'completed', node: <ModuleStatCard moduleKey="treatments" icon={<Stethoscope size={20} />} label="تکمیل شده" value={formatNumber(stats.completed)} /> },
+          { key: 'revenue', node: <ModuleStatCard moduleKey="treatments" icon={<Smile size={20} />} label="ارزش کل درمان‌ها" value={`${formatCurrency(stats.totalRevenue)} ت`} /> },
         ]}
       />
 
@@ -1749,46 +1346,18 @@ export default function Treatments() {
             </div>
           )}
           {activeTab === 'encounters' ? (
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              aria-label="فیلتر وضعیت درمان"
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
-            >
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} aria-label="فیلتر وضعیت درمان" className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100">
               <option value="">همه وضعیت‌ها</option>
-              {encounterStatuses.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
+              {encounterStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           ) : (
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              aria-label="فیلتر دسته درمان"
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
-            >
+            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} aria-label="فیلتر دسته درمان" className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100">
               <option value="">همه دسته‌ها</option>
-              {categoryOptions.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
+              {categoryOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           )}
           {(searchQuery || filterStatus || filterCategory) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearchQuery('')
-                setFilterStatus('')
-                setFilterCategory('')
-              }}
-            >
-              پاک کردن همه
-            </Button>
+            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterStatus(''); setFilterCategory('') }}>پاک کردن همه</Button>
           )}
         </div>
       </Card>
@@ -1797,18 +1366,7 @@ export default function Treatments() {
       {activeTab === 'encounters' && (
         <div className="space-y-3">
           {patientGroups.length === 0 ? (
-            <Card className="p-5">
-              <EmptyState
-                icon={<ClipboardList size={56} />}
-                title="پرونده‌ای یافت نشد"
-                description="با شروع درمان، پرونده‌ی بیمار خودکار ساخته می‌شود"
-                action={
-                  <Button onClick={openQuickTreatModal} className="flex items-center gap-1.5">
-                    <Stethoscope size={16} /> شروع درمان
-                  </Button>
-                }
-              />
-            </Card>
+            <Card className="p-5"><EmptyState icon={<ClipboardList size={56} />} title="پرونده‌ای یافت نشد" description="با شروع درمان، پرونده‌ی بیمار خودکار ساخته می‌شود" action={<Button onClick={openQuickTreatModal} className="flex items-center gap-1.5"><Stethoscope size={16} /> شروع درمان</Button>} /></Card>
           ) : (
             patientGroups.map((g, idx) => {
               const p = patientMap.get(g.patientId)
@@ -1819,46 +1377,46 @@ export default function Treatments() {
               const settled = g.finance.balance <= 0 && g.finance.totalCost > 0
               // A file's left edge is its money status at a glance: red owes,
               // green settled, slate untouched.
-              const edge = owes
-                ? colorTokens.error[600]
-                : settled
-                  ? colorTokens.primary[600]
-                  : colorTokens.secondary[300]
+              const edge = owes ? colorTokens.error[600] : settled ? colorTokens.primary[600] : colorTokens.secondary[300]
               const theme = tileThemes[getHashColor(g.patientId)]
               const staggerDelay = Math.min(idx, 15) * 0.05
               return (
-                <Card
-                  key={g.patientId}
-                  className={`p-0 overflow-hidden relative transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
-                  style={{ borderRight: `4px solid ${edge}`, animationDelay: `${staggerDelay}s` }}
-                >
-                  <div
-                    className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`}
-                  />
+                <Card key={g.patientId} className={`p-0 overflow-hidden relative transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ borderRight: `4px solid ${edge}`, animationDelay: `${staggerDelay}s` }}>
+                  <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`} />
                   <div className="relative z-10">
-                    {/* File header — tap to open the patient's visit history */}
-                    <div
-                      onClick={() => {
+                  {/* File header — tap to open the patient's visit history */}
+                  <div
+                    onClick={() => { h.tap(); togglePatient(g.patientId) }}
+                    className="w-full flex items-center gap-3 p-3.5 text-right hover:bg-slate-50/50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer"
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
                         h.tap()
-                        togglePatient(g.patientId)
+                        navigate(`/patients/${g.patientId}`)
                       }}
-                      className="w-full flex items-center gap-3 p-3.5 text-right hover:bg-slate-50/50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer"
+                      title="مشاهده پرونده کامل بیمار"
+                      aria-label={`مشاهده پرونده کامل بیمار ${name}`}
+                      className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-sky-500 text-white flex items-center justify-center font-bold text-sm shrink-0 hover:scale-105 active:scale-95 transition-all shadow-sm"
                     >
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                          navigate(`/patients/${g.patientId}`)
-                        }}
-                        title="مشاهده پرونده کامل بیمار"
-                        aria-label={`مشاهده پرونده کامل بیمار ${name}`}
-                        className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-sky-500 text-white flex items-center justify-center font-bold text-sm shrink-0 hover:scale-105 active:scale-95 transition-all shadow-sm"
-                      >
-                        {initials}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
+                      {initials}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            navigate(`/patients/${g.patientId}`)
+                          }}
+                          title="مشاهده پرونده کامل بیمار"
+                          className="min-h-[44px] font-bold text-slate-800 dark:text-slate-100 truncate hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right"
+                        >
+                          {name}
+                        </button>
+                        {p?.file_number && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1866,280 +1424,191 @@ export default function Treatments() {
                               h.tap()
                               navigate(`/patients/${g.patientId}`)
                             }}
-                            title="مشاهده پرونده کامل بیمار"
-                            className="min-h-[44px] font-bold text-slate-800 dark:text-slate-100 truncate hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right"
+                            title="مشاهده پرونده با این شماره"
+                            className="patient-file-badge min-h-[44px] text-3xs text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
                           >
-                            {name}
+                            {p.file_number}
                           </button>
-                          {p?.file_number && (
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                        <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">{toPersianDigits(g.encounters.length)} ویزیت</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
+                          }}
+                          title="مشاهده درمان‌ها در پرونده"
+                          className="min-h-[44px] text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                        >
+                          {toPersianDigits(g.treatmentCount)} درمان
+                        </button>
+                        {g.doctorChanged && (
+                          <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-medium flex items-center gap-1" title={`${toPersianDigits(g.doctorIds.length)} پزشک روی این پرونده کار کرده‌اند`}>
+                            <Users size={12} /> {toPersianDigits(g.doctorIds.length)} پزشک
+                          </span>
+                        )}
+                        {g.lastVisitDate && <span className="text-2xs text-slate-400">آخرین ویزیت: {toJalaliDisplay(g.lastVisitDate)}</span>}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        h.tap()
+                        navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', openPaymentModal: owes } })
+                      }}
+                      title={owes ? 'ثبت تسویه و دریافت بدهی بیمار' : 'مشاهده صورتحساب و پرداخت‌ها'}
+                      className="text-left shrink-0 min-h-[44px] p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all hover:scale-105 active:scale-95"
+                    >
+                      <p className={`font-extrabold text-sm ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))} ت</p>
+                      <p className="text-3xs text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
+                    </button>
+                    {/* Disclosure control for this patient's visit list. The row itself claimed
+                      role="button" + aria-expanded while wrapping several real buttons,
+                      so the expand state belonged here on the chevron instead. */}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); h.tap(); togglePatient(g.patientId) }}
+                      aria-expanded={open}
+                      aria-label={`${open ? 'بستن' : 'باز کردن'} فهرست ویزیت‌های ${name}`}
+                      className="shrink-0 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    >
+                      {open ? <ChevronDown size={18} className="text-slate-400" /> : <ChevronRight size={18} className="text-slate-400 rotate-180" />}
+                    </button>
+                  </div>
+
+                  {open && (
+                    <div className="border-t border-slate-100 dark:border-slate-700">
+                      {/* Money picture — cost / paid / balance, plus cheque
+                          and instalment standing when they exist. */}
+                      <div className="grid grid-cols-3 gap-px bg-slate-100 dark:bg-slate-700">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
+                          }}
+                          title="مشاهده فهرست درمان‌ها و هزینه‌ها در پرونده"
+                          className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
+                        >
+                          <p className="text-3xs text-slate-400">کل هزینه</p>
+                          <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">{formatCurrency(g.finance.totalCost)}</p>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-payments-ledger' } })
+                          }}
+                          title="مشاهده تاریخچه پرداخت‌ها"
+                          className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
+                        >
+                          <p className="text-3xs text-slate-400">پرداختی</p>
+                          <p className="text-xs font-bold text-success-600 mt-0.5">{formatCurrency(g.finance.paid)}</p>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', openPaymentModal: owes } })
+                          }}
+                          title={owes ? 'ثبت تسویه بدهی' : 'مشاهده تسویه حساب کامل'}
+                          className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
+                        >
+                          <p className="text-3xs text-slate-400">مانده</p>
+                          <p className={`text-xs font-bold mt-0.5 ${owes ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(g.finance.balance))}</p>
+                        </button>
+                      </div>
+                      {(g.finance.pendingChequeCount > 0 || g.finance.remainingInstallmentCount > 0) && (
+                        <div className="flex items-center gap-2 flex-wrap px-3.5 py-2 bg-slate-50/60 dark:bg-slate-700/30">
+                          {g.finance.pendingChequeCount > 0 && (
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 h.tap()
-                                navigate(`/patients/${g.patientId}`)
+                                navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-cheques' } })
                               }}
-                              title="مشاهده پرونده با این شماره"
-                              className="patient-file-badge min-h-[44px] text-3xs text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
+                              title="مشاهده چک‌های صیادی بیمار"
+                              className="min-h-[44px] text-2xs px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
                             >
-                              {p.file_number}
+                              <Receipt size={12} /> {toPersianDigits(g.finance.pendingChequeCount)} چک در انتظار — {formatCurrency(g.finance.pendingChequeAmount)} ت
+                            </button>
+                          )}
+                          {g.finance.remainingInstallmentCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                                navigate(`/patients/${g.patientId}`, { state: { initialTab: 'payments', focusSection: 'section-payment-plans' } })
+                              }}
+                              title="مشاهده اقساط فعال بیمار"
+                              className="min-h-[44px] text-2xs px-2 py-1 rounded-lg bg-violet-50 text-violet-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
+                            >
+                              <CalendarClock size={12} /> {toPersianDigits(g.finance.remainingInstallmentCount)} قسط باقی — {formatCurrency(g.finance.remainingInstallmentAmount)} ت
                             </button>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                            {toPersianDigits(g.encounters.length)} ویزیت
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
-                            }}
-                            title="مشاهده درمان‌ها در پرونده"
-                            className="min-h-[44px] text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
-                          >
-                            {toPersianDigits(g.treatmentCount)} درمان
-                          </button>
-                          {g.doctorChanged && (
-                            <span
-                              className="text-2xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-medium flex items-center gap-1"
-                              title={`${toPersianDigits(g.doctorIds.length)} پزشک روی این پرونده کار کرده‌اند`}
-                            >
-                              <Users size={12} /> {toPersianDigits(g.doctorIds.length)} پزشک
-                            </span>
-                          )}
-                          {g.lastVisitDate && (
-                            <span className="text-2xs text-slate-400">
-                              آخرین ویزیت: {toJalaliDisplay(g.lastVisitDate)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                          navigate(`/patients/${g.patientId}`, {
-                            state: { initialTab: 'payments', openPaymentModal: owes },
-                          })
-                        }}
-                        title={owes ? 'ثبت تسویه و دریافت بدهی بیمار' : 'مشاهده صورتحساب و پرداخت‌ها'}
-                        className="text-left shrink-0 min-h-[44px] p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all hover:scale-105 active:scale-95"
-                      >
-                        <p className={`font-extrabold text-sm ${owes ? 'text-error-600' : 'text-success-600'}`}>
-                          {formatCurrency(Math.abs(g.finance.balance))} ت
-                        </p>
-                        <p className="text-3xs text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
-                      </button>
-                      {/* Disclosure control for this patient's visit list. The row itself claimed
-                      role="button" + aria-expanded while wrapping several real buttons,
-                      so the expand state belonged here on the chevron instead. */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                          togglePatient(g.patientId)
-                        }}
-                        aria-expanded={open}
-                        aria-label={`${open ? 'بستن' : 'باز کردن'} فهرست ویزیت‌های ${name}`}
-                        className="shrink-0 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
-                      >
-                        {open ? (
-                          <ChevronDown size={18} className="text-slate-400" />
-                        ) : (
-                          <ChevronRight size={18} className="text-slate-400 rotate-180" />
-                        )}
-                      </button>
-                    </div>
+                      )}
 
-                    {open && (
-                      <div className="border-t border-slate-100 dark:border-slate-700">
-                        {/* Money picture — cost / paid / balance, plus cheque
-                          and instalment standing when they exist. */}
-                        <div className="grid grid-cols-3 gap-px bg-slate-100 dark:bg-slate-700">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
-                            }}
-                            title="مشاهده فهرست درمان‌ها و هزینه‌ها در پرونده"
-                            className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
-                          >
-                            <p className="text-3xs text-slate-400">کل هزینه</p>
-                            <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">
-                              {formatCurrency(g.finance.totalCost)}
-                            </p>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              navigate(`/patients/${g.patientId}`, {
-                                state: { initialTab: 'payments', focusSection: 'section-payments-ledger' },
-                              })
-                            }}
-                            title="مشاهده تاریخچه پرداخت‌ها"
-                            className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
-                          >
-                            <p className="text-3xs text-slate-400">پرداختی</p>
-                            <p className="text-xs font-bold text-success-600 mt-0.5">
-                              {formatCurrency(g.finance.paid)}
-                            </p>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              navigate(`/patients/${g.patientId}`, {
-                                state: { initialTab: 'payments', openPaymentModal: owes },
-                              })
-                            }}
-                            title={owes ? 'ثبت تسویه بدهی' : 'مشاهده تسویه حساب کامل'}
-                            className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
-                          >
-                            <p className="text-3xs text-slate-400">مانده</p>
-                            <p className={`text-xs font-bold mt-0.5 ${owes ? 'text-error-600' : 'text-success-600'}`}>
-                              {formatCurrency(Math.abs(g.finance.balance))}
-                            </p>
-                          </button>
-                        </div>
-                        {(g.finance.pendingChequeCount > 0 || g.finance.remainingInstallmentCount > 0) && (
-                          <div className="flex items-center gap-2 flex-wrap px-3.5 py-2 bg-slate-50/60 dark:bg-slate-700/30">
-                            {g.finance.pendingChequeCount > 0 && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  h.tap()
-                                  navigate(`/patients/${g.patientId}`, {
-                                    state: { initialTab: 'payments', focusSection: 'section-cheques' },
-                                  })
-                                }}
-                                title="مشاهده چک‌های صیادی بیمار"
-                                className="min-h-[44px] text-2xs px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
-                              >
-                                <Receipt size={12} /> {toPersianDigits(g.finance.pendingChequeCount)} چک در انتظار —{' '}
-                                {formatCurrency(g.finance.pendingChequeAmount)} ت
-                              </button>
-                            )}
-                            {g.finance.remainingInstallmentCount > 0 && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  h.tap()
-                                  navigate(`/patients/${g.patientId}`, {
-                                    state: { initialTab: 'payments', focusSection: 'section-payment-plans' },
-                                  })
-                                }}
-                                title="مشاهده اقساط فعال بیمار"
-                                className="min-h-[44px] text-2xs px-2 py-1 rounded-lg bg-violet-50 text-violet-700 font-medium flex items-center gap-1 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-xs"
-                              >
-                                <CalendarClock size={12} /> {toPersianDigits(g.finance.remainingInstallmentCount)} قسط
-                                باقی — {formatCurrency(g.finance.remainingInstallmentAmount)} ت
-                              </button>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Visit history — each opens the full encounter file */}
-                        <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
-                          {g.encounters.length === 0 ? (
-                            <p className="px-3.5 py-3 text-xs text-slate-400">
-                              هنوز ویزیتی ثبت نشده — درمان‌ها بدون ویزیت ثبت شده‌اند.
-                            </p>
-                          ) : (
-                            g.encounters.map((eLike) => {
-                              const e = eLike as EncounterWithRelations
-                              const meta = getEncounterStatusMeta(e.status)
-                              const docName = e.doctor ? e.doctor.name || e.doctor.specialty || 'پزشک' : '—'
-                              return (
-                                <div
-                                  key={e.id}
-                                  className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer"
-                                  onClick={() => {
-                                    h.tap()
-                                    setDetailEnc(e)
-                                  }}
-                                >
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                                        {toJalaliDisplay(e.encounter_date)}
-                                      </span>
-                                      <Badge color={meta.color}>{meta.label}</Badge>
-                                    </div>
-                                    <p className="text-2xs text-slate-500 mt-0.5 flex items-center gap-1 truncate">
-                                      <Stethoscope size={12} className="shrink-0" /> دکتر {docName}
-                                      {e.diagnosis ? ` — ${e.diagnosis}` : ''}
-                                    </p>
-                                  </div>
-                                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
-                                    {e.total_amount ? `${formatCurrency(e.total_amount)} ت` : '—'}
-                                  </span>
-                                  <div
-                                    className="flex items-center gap-1 shrink-0"
-                                    onClick={(ev) => ev.stopPropagation()}
-                                  >
-                                    {(() => {
-                                      const cleanPhone = p?.phone
-                                        ? p.phone.replace(/\D/g, '').replace(/^0/, '98')
-                                        : null
-                                      if (!cleanPhone) return null
-                                      const docTitle = e.doctor ? e.doctor.name || e.doctor.specialty || 'پزشک' : 'پزشک'
-                                      const waText = `سلام ${name} عزیز،\nخلاصه ویزیت درمانی شما در کلینیک مینادنت:\nتاریخ ویزیت: ${toJalaliDisplay(e.encounter_date)}\nپزشک معالج: دکتر ${docTitle}${e.diagnosis ? `\nتشخیص: ${e.diagnosis}` : ''}${e.total_amount ? `\nمبلغ: ${formatCurrency(e.total_amount)} تومان` : ''}\nبا آرزوی تندرستی - کلینیک تخصصی مینادنت`
-                                      return (
-                                        <a
-                                          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          aria-label={`ارسال خلاصه ویزیت ${toJalaliDisplay(e.encounter_date)} در واتساپ`}
-                                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all-smooth"
-                                          title="ارسال خلاصه ویزیت در واتساپ"
-                                          onClick={() => chimes.playPop()}
-                                        >
-                                          <MessageSquare size={14} />
-                                        </a>
-                                      )
-                                    })()}
-                                    <button
-                                      onClick={() => setDetailEnc(e)}
-                                      aria-label={`باز کردن ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`}
-                                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
-                                    >
-                                      <Eye size={14} />
-                                    </button>
-                                    <button
-                                      onClick={() => openEncEditModal(e)}
-                                      aria-label={`ویرایش ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`}
-                                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"
-                                    >
-                                      <Edit2 size={14} />
-                                    </button>
-                                    <button
-                                      onClick={() => handleDeleteEncounter(e)}
-                                      aria-label={`لغو ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`}
-                                      title="لغو ویزیت"
-                                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"
-                                    >
-                                      <Ban size={14} />
-                                    </button>
-                                  </div>
+                      {/* Visit history — each opens the full encounter file */}
+                      <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
+                        {g.encounters.length === 0 ? (
+                          <p className="px-3.5 py-3 text-xs text-slate-400">هنوز ویزیتی ثبت نشده — درمان‌ها بدون ویزیت ثبت شده‌اند.</p>
+                        ) : g.encounters.map((eLike) => {
+                          const e = eLike as EncounterWithRelations
+                          const meta = getEncounterStatusMeta(e.status)
+                          const docName = e.doctor ? (e.doctor.name || e.doctor.specialty || 'پزشک') : '—'
+                          return (
+                            <div key={e.id} className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer" onClick={() => { h.tap(); setDetailEnc(e) }}>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{toJalaliDisplay(e.encounter_date)}</span>
+                                  <Badge color={meta.color}>{meta.label}</Badge>
                                 </div>
-                              )
-                            })
-                          )}
-                        </div>
+                                <p className="text-2xs text-slate-500 mt-0.5 flex items-center gap-1 truncate">
+                                  <Stethoscope size={12} className="shrink-0" /> دکتر {docName}
+                                  {e.diagnosis ? ` — ${e.diagnosis}` : ''}
+                                </p>
+                              </div>
+                              <span className="text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">{e.total_amount ? `${formatCurrency(e.total_amount)} ت` : '—'}</span>
+                              <div className="flex items-center gap-1 shrink-0" onClick={(ev) => ev.stopPropagation()}>
+                                {(() => {
+                                  const cleanPhone = p?.phone ? p.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+                                  if (!cleanPhone) return null
+                                  const docTitle = e.doctor ? (e.doctor.name || e.doctor.specialty || 'پزشک') : 'پزشک'
+                                  const waText = `سلام ${name} عزیز،\nخلاصه ویزیت درمانی شما در کلینیک مینادنت:\nتاریخ ویزیت: ${toJalaliDisplay(e.encounter_date)}\nپزشک معالج: دکتر ${docTitle}${e.diagnosis ? `\nتشخیص: ${e.diagnosis}` : ''}${e.total_amount ? `\nمبلغ: ${formatCurrency(e.total_amount)} تومان` : ''}\nبا آرزوی تندرستی - کلینیک تخصصی مینادنت`
+                                  return (
+                                    <a
+                                      href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label={`ارسال خلاصه ویزیت ${toJalaliDisplay(e.encounter_date)} در واتساپ`}
+                                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all-smooth"
+                                      title="ارسال خلاصه ویزیت در واتساپ"
+                                      onClick={() => chimes.playPop()}
+                                    >
+                                      <MessageSquare size={14} />
+                                    </a>
+                                  )
+                                })()}
+                                <button onClick={() => setDetailEnc(e)} aria-label={`باز کردن ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200"><Eye size={14} /></button>
+                                <button onClick={() => openEncEditModal(e)} aria-label={`ویرایش ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"><Edit2 size={14} /></button>
+                                <button onClick={() => handleDeleteEncounter(e)} aria-label={`لغو ویزیت ${toJalaliDisplay(e.encounter_date)} بیمار ${name}`} title="لغو ویزیت" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"><Ban size={14} /></button>
+                              </div>
+                            </div>
+                          )
+                        })}
                       </div>
-                    )}
+                    </div>
+                  )}
                   </div>
                 </Card>
               )
@@ -2169,19 +1638,11 @@ export default function Treatments() {
                   <tbody>
                     {filteredProcedures.map((p) => (
                       <tr key={p.id} className="border-b border-slate-50 hover:bg-slate-50 transition-all-smooth">
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-xs text-slate-600">{toPersianDigits(p.code)}</span>
-                        </td>
+                        <td className="px-4 py-3"><span className="font-mono text-xs text-slate-600">{toPersianDigits(p.code)}</span></td>
                         <td className="px-4 py-3 font-medium text-slate-800">{p.name}</td>
-                        <td className="px-4 py-3">
-                          <Badge color="accent">{getCategoryLabel(p.category)}</Badge>
-                        </td>
-                        <td className="px-4 py-3 text-slate-700 font-medium">
-                          {p.default_price ? `${formatCurrency(p.default_price)} ت` : '-'}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge color={p.is_active ? 'success' : 'slate'}>{p.is_active ? 'فعال' : 'غیرفعال'}</Badge>
-                        </td>
+                        <td className="px-4 py-3"><Badge color="accent">{getCategoryLabel(p.category)}</Badge></td>
+                        <td className="px-4 py-3 text-slate-700 font-medium">{p.default_price ? `${formatCurrency(p.default_price)} ت` : '-'}</td>
+                        <td className="px-4 py-3"><Badge color={p.is_active ? 'success' : 'slate'}>{p.is_active ? 'فعال' : 'غیرفعال'}</Badge></td>
                       </tr>
                     ))}
                   </tbody>
@@ -2195,32 +1656,12 @@ export default function Treatments() {
               <EmptyState icon={<Activity size={56} />} title="داده‌ای موجود نیست" />
             ) : (
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart
-                  data={categoryChartData}
-                  layout="vertical"
-                  margin={{ top: 0, right: 10, left: 10, bottom: 0 }}
-                >
+                <BarChart data={categoryChartData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
                   <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                  <YAxis
-                    dataKey="name"
-                    type="category"
-                    tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
-                    width={80}
-                  />
-                  <RTooltip
-                    formatter={(v: number) => [formatNumber(v), 'تعداد']}
-                    contentStyle={{
-                      direction: 'rtl',
-                      fontSize: 12,
-                      borderRadius: 12,
-                      border: 'none',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                    }}
-                  />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
+                  <RTooltip formatter={(v: number) => [formatNumber(v), 'تعداد']} contentStyle={{ direction: 'rtl', fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                   <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                    {categoryChartData.map((_, i) => (
-                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                    ))}
+                    {categoryChartData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -2232,10 +1673,7 @@ export default function Treatments() {
       {/* ── Encounter Create/Edit Wizard ── */}
       <Wizard
         open={encModalOpen}
-        onClose={() => {
-          h.cancel()
-          setEncModalOpen(false)
-        }}
+        onClose={() => { h.cancel(); setEncModalOpen(false) }}
         title={editingEnc ? 'ویرایش ویزیت' : 'ویزیت جدید'}
         step={encWizardStep}
         onStepChange={setEncWizardStep}
@@ -2245,68 +1683,31 @@ export default function Treatments() {
         steps={[
           {
             label: 'بیمار و پزشک',
-            validate: () =>
-              !encForm.patient_id ? 'انتخاب بیمار الزامی است' : !encForm.doctor_id ? 'انتخاب پزشک الزامی است' : null,
+            validate: () => (!encForm.patient_id ? 'انتخاب بیمار الزامی است' : !encForm.doctor_id ? 'انتخاب پزشک الزامی است' : null),
             content: (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
-                    بیمار (جستجو) *
-                  </label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">بیمار (جستجو) *</label>
                   <div className="relative">
                     <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       autoFocus
                       value={patientSearch}
-                      onChange={(e) => {
-                        h.tap()
-                        setPatientSearch(e.target.value)
-                        setShowPatientResults(true)
-                      }}
+                      onChange={(e) => { h.tap(); setPatientSearch(e.target.value); setShowPatientResults(true) }}
                       onFocus={() => setShowPatientResults(true)}
                       placeholder="نام یا شماره بیمار..."
                       className="w-full pr-10 pl-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                     />
                     {encForm.patient_id && (
-                      <button
-                        onClick={() => {
-                          h.cancel()
-                          setEncForm((p) => ({ ...p, patient_id: '' }))
-                          setPatientSearch('')
-                        }}
-                        aria-label="حذف بیمار انتخاب‌شده"
-                        className="absolute left-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-error-500"
-                      >
-                        <X size={16} />
-                      </button>
+                      <button onClick={() => { h.cancel(); setEncForm((p) => ({ ...p, patient_id: '' })); setPatientSearch('') }} aria-label="حذف بیمار انتخاب‌شده" className="absolute left-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-error-500"><X size={16} /></button>
                     )}
                   </div>
                   {showPatientResults && (
                     <div className="mt-1 space-y-1 max-h-[200px] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 divide-y divide-slate-50 dark:divide-slate-700">
                       {patientSearchResults.map((p) => (
-                        <button
-                          key={p.id}
-                          onClick={() => {
-                            h.select()
-                            setEncForm((d) => ({ ...d, patient_id: p.id }))
-                            setPatientSearch(`${p.first_name} ${p.last_name}`)
-                            setShowPatientResults(false)
-                          }}
-                          className="w-full flex items-center gap-3 p-2.5 hover:bg-primary-50 dark:hover:bg-primary-900/20 text-right"
-                        >
-                          <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-xs flex-shrink-0">
-                            {p.first_name[0]}
-                            {p.last_name[0]}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm text-slate-800 dark:text-slate-100 truncate">
-                              {p.first_name} {p.last_name}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              {p.file_number || 'بدون پرونده'}
-                              {p.phone ? ` • ${toPersianDigits(p.phone)}` : ''}
-                            </p>
-                          </div>
+                        <button key={p.id} onClick={() => { h.select(); setEncForm((d) => ({ ...d, patient_id: p.id })); setPatientSearch(`${p.first_name} ${p.last_name}`); setShowPatientResults(false) }} className="w-full flex items-center gap-3 p-2.5 hover:bg-primary-50 dark:hover:bg-primary-900/20 text-right">
+                          <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-xs flex-shrink-0">{p.first_name[0]}{p.last_name[0]}</div>
+                          <div className="flex-1 min-w-0"><p className="font-medium text-sm text-slate-800 dark:text-slate-100 truncate">{p.first_name} {p.last_name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{p.file_number || 'بدون پرونده'}{p.phone ? ` • ${toPersianDigits(p.phone)}` : ''}</p></div>
                         </button>
                       ))}
                     </div>
@@ -2321,39 +1722,12 @@ export default function Treatments() {
                   <div className="p-4 rounded-2xl bg-warning-50 border border-warning-200 text-center">
                     <p className="text-sm font-bold text-warning-700 mb-1">هنوز پزشکی ثبت نشده است</p>
                     <p className="text-xs text-warning-600 mb-3">برای ثبت ویزیت، اول باید حداقل یک پزشک اضافه کنید.</p>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        setEncModalOpen(false)
-                        navigate('/staff')
-                      }}
-                    >
-                      رفتن به پرسنل
-                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => { setEncModalOpen(false); navigate('/staff') }}>رفتن به پرسنل</Button>
                   </div>
                 ) : (
-                  <Select
-                    label="پزشک *"
-                    value={encForm.doctor_id}
-                    onChange={(v) => {
-                      h.select()
-                      setEncForm((p) => ({ ...p, doctor_id: v }))
-                    }}
-                    options={doctors
-                      .filter((d) => d.is_active || d.id === encForm.doctor_id)
-                      .map((d) => ({
-                        value: d.id,
-                        label: `${d.name || d.specialty || `پزشک ${d.id.slice(0, 4)}`}${!d.is_active ? ' (غیرفعال)' : ''}`,
-                      }))}
-                    placeholder="انتخاب پزشک..."
-                  />
+                  <Select label="پزشک *" value={encForm.doctor_id} onChange={(v) => { h.select(); setEncForm((p) => ({ ...p, doctor_id: v })) }} options={doctors.filter((d) => d.is_active || d.id === encForm.doctor_id).map((d) => ({ value: d.id, label: `${d.name || d.specialty || `پزشک ${d.id.slice(0, 4)}`}${!d.is_active ? ' (غیرفعال)' : ''}` }))} placeholder="انتخاب پزشک..." />
                 )}
-                <PersianDateInput
-                  label="تاریخ ویزیت"
-                  value={encForm.encounter_date}
-                  onChange={(v) => setEncForm((p) => ({ ...p, encounter_date: v }))}
-                />
+                <PersianDateInput label="تاریخ ویزیت" value={encForm.encounter_date} onChange={(v) => setEncForm((p) => ({ ...p, encounter_date: v }))} />
               </>
             ),
           },
@@ -2361,26 +1735,9 @@ export default function Treatments() {
             label: 'شکایت و تشخیص',
             content: (
               <>
-                <Input
-                  label="شکایت اصلی"
-                  value={encForm.chief_complaint}
-                  onChange={(v) => setEncForm((p) => ({ ...p, chief_complaint: v }))}
-                  placeholder="شکایت اصلی بیمار"
-                />
-                <Textarea
-                  label="تشخیص"
-                  value={encForm.diagnosis}
-                  onChange={(v) => setEncForm((p) => ({ ...p, diagnosis: v }))}
-                  placeholder="تشخیص پزشک"
-                  rows={2}
-                />
-                <Textarea
-                  label="طرح درمان"
-                  value={encForm.treatment_plan}
-                  onChange={(v) => setEncForm((p) => ({ ...p, treatment_plan: v }))}
-                  placeholder="طرح درمان پیشنهادی"
-                  rows={2}
-                />
+                <Input label="شکایت اصلی" value={encForm.chief_complaint} onChange={(v) => setEncForm((p) => ({ ...p, chief_complaint: v }))} placeholder="شکایت اصلی بیمار" />
+                <Textarea label="تشخیص" value={encForm.diagnosis} onChange={(v) => setEncForm((p) => ({ ...p, diagnosis: v }))} placeholder="تشخیص پزشک" rows={2} />
+                <Textarea label="طرح درمان" value={encForm.treatment_plan} onChange={(v) => setEncForm((p) => ({ ...p, treatment_plan: v }))} placeholder="طرح درمان پیشنهادی" rows={2} />
               </>
             ),
           },
@@ -2389,68 +1746,39 @@ export default function Treatments() {
             content: (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <CurrencyInput
-                    label="مبلغ کل (تومان)"
-                    value={encForm.total_amount}
-                    onChange={(v) => setEncForm((p) => ({ ...p, total_amount: v }))}
-                  />
-                  <CurrencyInput
-                    label="تخفیف (تومان)"
-                    value={encForm.discount_amount}
-                    onChange={(v) => setEncForm((p) => ({ ...p, discount_amount: v }))}
-                  />
+                  <CurrencyInput label="مبلغ کل (تومان)" value={encForm.total_amount} onChange={(v) => setEncForm((p) => ({ ...p, total_amount: v }))} />
+                  <CurrencyInput label="تخفیف (تومان)" value={encForm.discount_amount} onChange={(v) => setEncForm((p) => ({ ...p, discount_amount: v }))} />
                 </div>
-                <Select
-                  label="وضعیت"
-                  value={encForm.status}
-                  onChange={(v) => setEncForm((p) => ({ ...p, status: v }))}
-                  options={encounterStatuses.map((s) => ({ value: s.value, label: s.label }))}
-                />
+                <Select label="وضعیت" value={encForm.status} onChange={(v) => setEncForm((p) => ({ ...p, status: v }))} options={encounterStatuses.map((s) => ({ value: s.value, label: s.label }))} />
               </>
             ),
           },
           {
             label: 'یادداشت',
             content: (
-              <Textarea
-                label="یادداشت"
-                value={encForm.notes}
-                onChange={(v) => setEncForm((p) => ({ ...p, notes: v }))}
-                placeholder="یادداشت"
-                rows={3}
-              />
+              <Textarea label="یادداشت" value={encForm.notes} onChange={(v) => setEncForm((p) => ({ ...p, notes: v }))} placeholder="یادداشت" rows={3} />
             ),
           },
         ]}
       />
 
       {/* ── Encounter Detail Modal (treatments + dental chart) ── */}
-      <Modal
-        open={!!detailEnc}
-        onClose={() => {
-          h.cancel()
-          setDetailEnc(null)
-          setLastSelectedTooth('')
-        }}
-        title={detailEnc ? `ویزیت: ${encounterPatientName(detailEnc)}` : ''}
-        size="full"
-      >
+      <Modal open={!!detailEnc} onClose={() => { h.cancel(); setDetailEnc(null); setLastSelectedTooth('') }} title={detailEnc ? `ویزیت: ${encounterPatientName(detailEnc)}` : ''} size="full">
         {detailEnc && (
           <div className="space-y-5">
             {/* Clinical & Medical Alerts */}
-            <PatientAlerts patient={detailEnc.patient || patientMap.get(detailEnc.patient_id) || null} balance={null} />
+            <PatientAlerts
+              patient={detailEnc.patient || patientMap.get(detailEnc.patient_id) || null}
+              balance={null}
+            />
 
             {/* Info bar */}
             <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-slate-50">
-              <Badge color={getEncounterStatusMeta(detailEnc.status).color}>
-                {getEncounterStatusMeta(detailEnc.status).label}
-              </Badge>
+              <Badge color={getEncounterStatusMeta(detailEnc.status).color}>{getEncounterStatusMeta(detailEnc.status).label}</Badge>
               <span className="text-xs text-slate-500">{toJalaliStringPretty(detailEnc.encounter_date)}</span>
               <span className="text-xs text-slate-500">پزشک: {encounterDoctorName(detailEnc)}</span>
               {detailEnc.diagnosis && <span className="text-xs text-slate-500">تشخیص: {detailEnc.diagnosis}</span>}
-              {detailEnc.total_amount && (
-                <span className="text-xs font-bold text-slate-700">{formatCurrency(detailEnc.total_amount)} ت</span>
-              )}
+              {detailEnc.total_amount && <span className="text-xs font-bold text-slate-700">{formatCurrency(detailEnc.total_amount)} ت</span>}
               <div className="mr-auto flex items-center gap-2">
                 {(() => {
                   const pPhone = detailEnc.patient?.phone || patientMap.get(detailEnc.patient_id)?.phone
@@ -2496,27 +1824,19 @@ export default function Treatments() {
                 created until a real procedure is registered. */}
             {suggestedTeeth.length > 0 && (
               <div className="rounded-2xl border border-amber-300 bg-amber-50/90 dark:bg-amber-950/30 p-3 space-y-2">
-                <p className="text-xs font-black text-amber-900 dark:text-amber-200">
-                  یافته‌های دندانی این بیمار · برای طرح درمان علامت بزنید
-                </p>
+                <p className="text-xs font-black text-amber-900 dark:text-amber-200">یافته‌های دندانی این بیمار · برای طرح درمان علامت بزنید</p>
                 <div className="flex flex-wrap gap-2">
                   {suggestedTeeth.map((finding) => {
-                    const record = toothRecords.find(
-                      (r) => r.patient_id === detailEnc.patient_id && r.tooth_number === finding.tooth_number
-                    )
+                    const record = toothRecords.find((r) => r.patient_id === detailEnc.patient_id && r.tooth_number === finding.tooth_number)
                     return (
-                      <button
-                        type="button"
-                        key={finding.tooth_number}
+                      <button type="button" key={finding.tooth_number}
                         onClick={() => {
                           if (!record) return
                           const marker = '[طرح درمان]'
                           const notes = (record.notes || '').replace(marker, '').trim()
                           void handleUpdateTooth(finding.tooth_number, {
-                            is_missing: !!record.is_missing,
-                            is_implant: !!record.is_implant,
-                            condition: record.condition || undefined,
-                            surfaces: record.surfaces || undefined,
+                            is_missing: !!record.is_missing, is_implant: !!record.is_implant,
+                            condition: record.condition || undefined, surfaces: record.surfaces || undefined,
                             notes: finding.planned ? notes : `${notes} ${marker}`.trim(),
                           })
                         }}
@@ -2533,33 +1853,24 @@ export default function Treatments() {
             )}
             {(detailEnc.chief_complaint || detailEnc.diagnosis || detailEnc.treatment_plan || detailEnc.notes) && (
               <div className="rounded-2xl border border-sky-200 bg-sky-50/80 dark:bg-sky-950/25 p-3 text-xs leading-6 text-sky-900 dark:text-sky-200">
-                <strong>یادداشت ویزیت:</strong>{' '}
-                {[detailEnc.chief_complaint, detailEnc.diagnosis, detailEnc.treatment_plan, detailEnc.notes]
-                  .filter(Boolean)
-                  .join(' · ')}
+                <strong>یادداشت ویزیت:</strong> {[detailEnc.chief_complaint, detailEnc.diagnosis, detailEnc.treatment_plan, detailEnc.notes].filter(Boolean).join(' · ')}
               </div>
             )}
             {/* Dental Chart */}
             <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center gap-1.5">
-                <Smile size={14} /> چارت دندانی (پالمر)
-              </h4>
-              <DentalChart
-                toothRecords={toothRecords}
-                treatments={encounterTreatments}
-                onUpdateTooth={handleUpdateTooth}
-                onToothSelect={(toothNum) => setLastSelectedTooth(toothNum)}
-                onAddTreatment={(toothNum, surface, condition) => {
-                  if (!detailEnc) return
-                  setTreatEncounterId(detailEnc.id)
-                  setTreatPatientId(detailEnc.patient_id)
-                  setEditingTreat(null)
-
+              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center gap-1.5"><Smile size={14} /> چارت دندانی (پالمر)</h4>
+              <DentalChart toothRecords={toothRecords} treatments={encounterTreatments} onUpdateTooth={handleUpdateTooth} onToothSelect={(toothNum) => setLastSelectedTooth(toothNum)} 
+                onAddTreatment={(toothNum, surface, condition) => { 
+                  if (!detailEnc) return; 
+                  setTreatEncounterId(detailEnc.id); 
+                  setTreatPatientId(detailEnc.patient_id); 
+                  setEditingTreat(null); 
+                  
                   // Map condition to a likely procedure
-                  let mappedName = ''
-                  let mappedCategory = ''
-                  let mappedCode = ''
-                  let mappedPrice = ''
+                  let mappedName = '';
+                  let mappedCategory = '';
+                  let mappedCode = '';
+                  let mappedPrice = '';
 
                   if (condition) {
                     const conditionToSearch: Record<string, string> = {
@@ -2572,71 +1883,50 @@ export default function Treatments() {
                       pin: 'پین',
                       bridge: 'بریج',
                       veneer: 'ونیر',
-                      sealant: 'سیلنت',
-                    }
-                    const searchTerm = conditionToSearch[condition as string]
+                      sealant: 'سیلنت'
+                    };
+                    const searchTerm = conditionToSearch[condition as string];
                     if (searchTerm) {
-                      const proc = procedures.find(
-                        (p) => p.name.includes(searchTerm) || (p.category && p.category.includes(searchTerm))
-                      )
+                      const proc = procedures.find(p => p.name.includes(searchTerm) || (p.category && p.category.includes(searchTerm)));
                       if (proc) {
-                        mappedName = proc.name
-                        mappedCategory = proc.category || ''
-                        mappedCode = proc.code
-                        mappedPrice = proc.default_price?.toString() || ''
+                        mappedName = proc.name;
+                        mappedCategory = proc.category || '';
+                        mappedCode = proc.code;
+                        mappedPrice = proc.default_price?.toString() || '';
                       }
                     }
                   }
 
-                  setTreatWizardStep(startingStepIndex({ toothNumber: toothNum }))
-                  setTreatForm({
-                    procedure_code: mappedCode,
-                    procedure_name: mappedName,
-                    procedure_category: mappedCategory,
-                    tooth_number: toothNum,
-                    tooth_surface: surface || '',
-                    quantity: '1',
-                    unit_price: mappedPrice,
-                    discount: '',
-                    total_price: mappedPrice,
-                    status: 'planned',
-                    notes: '',
-                    has_lab: false,
-                    lab_id: '',
-                    lab_cost: '',
-                    lab_work_type: '',
-                    lab_material: '',
-                    lab_shade: '',
-                    go_to_billing: false,
-                    materials_used: [],
-                  })
-                  setMatInputId('')
-                  setMatInputQty('1')
-                  setTreatModalOpen(true)
+                  setTreatWizardStep(startingStepIndex({ toothNumber: toothNum })); 
+                  setTreatForm({ 
+                    procedure_code: mappedCode, 
+                    procedure_name: mappedName, 
+                    procedure_category: mappedCategory, 
+                    tooth_number: toothNum, 
+                    tooth_surface: surface || '', 
+                    quantity: '1', 
+                    unit_price: mappedPrice, 
+                    discount: '', 
+                    total_price: mappedPrice, 
+                    status: 'planned', 
+                    notes: '', 
+                    has_lab: false, lab_id: '', lab_cost: '', lab_work_type: '', lab_material: '', lab_shade: '', go_to_billing: false, materials_used: [] 
+                  }); 
+                  setMatInputId(''); 
+                  setMatInputQty('1'); 
+                  setTreatModalOpen(true); 
                 }}
                 onAddLabOrder={(toothNum, surface, condition) => {
                   // MOD-FEAT-022: lab work now starts where the dentist is
                   // looking, instead of in a blank Palmer picker two screens
                   // away. Condition is now also passed through.
                   if (!detailEnc) return
-                  const handoff = buildChartHandoff('lab', {
-                    toothNumber: toothNum,
-                    surface,
-                    condition,
-                    patientId: detailEnc.patient_id,
-                    doctorId: detailEnc.doctor_id,
-                  })
+                  const handoff = buildChartHandoff('lab', { toothNumber: toothNum, surface, condition, patientId: detailEnc.patient_id, doctorId: detailEnc.doctor_id })
                   if (handoff) navigate(handoff.path, { state: handoff.state })
                 }}
                 onAddImplantCase={(toothNum, surface, condition) => {
                   if (!detailEnc) return
-                  const handoff = buildChartHandoff('implant', {
-                    toothNumber: toothNum,
-                    surface,
-                    condition,
-                    patientId: detailEnc.patient_id,
-                    doctorId: detailEnc.doctor_id,
-                  })
+                  const handoff = buildChartHandoff('implant', { toothNumber: toothNum, surface, condition, patientId: detailEnc.patient_id, doctorId: detailEnc.doctor_id })
                   if (handoff) navigate(handoff.path, { state: handoff.state })
                 }}
               />
@@ -2645,9 +1935,7 @@ export default function Treatments() {
             {/* Treatments list */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Stethoscope size={14} /> درمان‌ها
-                </h4>
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"><Stethoscope size={14} /> درمان‌ها</h4>
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
@@ -2665,21 +1953,8 @@ export default function Treatments() {
                   >
                     <Pill size={14} /> نسخه دارو
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => openBulkModal(detailEnc.id, detailEnc.patient_id)}
-                    className="flex items-center gap-1"
-                  >
-                    <Layers size={14} /> ثبت دسته‌ای
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => openTreatCreateModal(detailEnc.id, detailEnc.patient_id)}
-                    className="flex items-center gap-1"
-                  >
-                    <Plus size={14} /> درمان جدید
-                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => openBulkModal(detailEnc.id, detailEnc.patient_id)} className="flex items-center gap-1"><Layers size={14} /> ثبت دسته‌ای</Button>
+                  <Button size="sm" onClick={() => openTreatCreateModal(detailEnc.id, detailEnc.patient_id)} className="flex items-center gap-1"><Plus size={14} /> درمان جدید</Button>
                 </div>
               </div>
               {encounterTreatments.length === 0 ? (
@@ -2687,10 +1962,7 @@ export default function Treatments() {
               ) : (
                 <div className="space-y-2">
                   {encounterTreatments.map((t) => (
-                    <div
-                      key={t.id}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-slate-200 transition-all-smooth"
-                    >
+                    <div key={t.id} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-slate-200 transition-all-smooth">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="font-medium text-sm text-slate-800 truncate">{t.procedure_name || 'رویه'}</p>
@@ -2719,9 +1991,7 @@ export default function Treatments() {
                               title="مشاهده سفارشات لابراتوار در پرونده بیمار"
                               className="min-h-[44px] flex items-center hover:scale-105 active:scale-95 transition-all cursor-pointer"
                             >
-                              <Badge color="accent">
-                                <FlaskConical size={10} /> لابراتوار
-                              </Badge>
+                              <Badge color="accent"><FlaskConical size={10} /> لابراتوار</Badge>
                             </button>
                           )}
                         </div>
@@ -2731,21 +2001,8 @@ export default function Treatments() {
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => openTreatEditModal(t)}
-                          aria-label={`ویرایش درمان ${t.procedure_name || 'رویه'}${t.tooth_number ? ` دندان ${toothLabel(t.tooth_number)}` : ''}`}
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"
-                        >
-                          <Edit2 size={14} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTreatment(t)}
-                          aria-label={`لغو درمان ${t.procedure_name || 'رویه'}${t.tooth_number ? ` دندان ${toothLabel(t.tooth_number)}` : ''}`}
-                          title="لغو درمان"
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"
-                        >
-                          <Ban size={14} />
-                        </button>
+                        <button onClick={() => openTreatEditModal(t)} aria-label={`ویرایش درمان ${t.procedure_name || 'رویه'}${t.tooth_number ? ` دندان ${toothLabel(t.tooth_number)}` : ''}`} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100"><Edit2 size={14} /></button>
+                        <button onClick={() => handleDeleteTreatment(t)} aria-label={`لغو درمان ${t.procedure_name || 'رویه'}${t.tooth_number ? ` دندان ${toothLabel(t.tooth_number)}` : ''}`} title="لغو درمان" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100"><Ban size={14} /></button>
                       </div>
                     </div>
                   ))}
@@ -2764,29 +2021,24 @@ export default function Treatments() {
                 after the fact just duplicated a choice staff should
                 already have made while creating the treatment. Implant
                 referral stays: nothing else offers that path. */}
-            {encounterTreatments.length > 0 &&
-              encounterTreatments.some((t) => /ایمپلنت|implant/i.test(t.procedure_name || '')) && (
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5">
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">مرحله‌ی بعد</p>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() =>
-                        navigate('/implants', {
-                          state: { quickStartPatientId: detailEnc.patient_id, quickStartDoctorId: detailEnc.doctor_id },
-                        })
-                      }
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all-smooth press-scale"
-                    >
-                      <Bone size={14} /> ارسال به ایمپلنت
-                    </button>
-                    {encounterTreatments.some((t) => t.lab_id) && (
-                      <span className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 text-cyan-700 text-xs font-bold">
-                        <FlaskConical size={14} /> به لابراتوار ارسال شد
-                      </span>
-                    )}
-                  </div>
+            {encounterTreatments.length > 0 && encounterTreatments.some((t) => /ایمپلنت|implant/i.test(t.procedure_name || '')) && (
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5">
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">مرحله‌ی بعد</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => navigate('/implants', { state: { quickStartPatientId: detailEnc.patient_id, quickStartDoctorId: detailEnc.doctor_id } })}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all-smooth press-scale"
+                  >
+                    <Bone size={14} /> ارسال به ایمپلنت
+                  </button>
+                  {encounterTreatments.some((t) => t.lab_id) && (
+                    <span className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 text-cyan-700 text-xs font-bold">
+                      <FlaskConical size={14} /> به لابراتوار ارسال شد
+                    </span>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
 
             {/* Billing + Lab referral buttons removed entirely per direct
                 feedback: Billing's own 'ثبت پرداخت جدید' wizard already
@@ -2806,13 +2058,7 @@ export default function Treatments() {
                   a direct question about this — two paths to the same
                   destination where one is clearly worse is the same
                   duplicate-action pattern found elsewhere this session. */}
-              <Button
-                variant="ghost"
-                onClick={() => navigate(`/patients/${detailEnc.patient_id}`)}
-                className="flex items-center gap-1.5 mr-auto"
-              >
-                <Eye size={16} /> پرونده بیمار
-              </Button>
+              <Button variant="ghost" onClick={() => navigate(`/patients/${detailEnc.patient_id}`)} className="flex items-center gap-1.5 mr-auto"><Eye size={16} /> پرونده بیمار</Button>
             </div>
           </div>
         )}
@@ -2821,10 +2067,7 @@ export default function Treatments() {
       {/* ── Treatment Create/Edit Wizard ── */}
       <Wizard
         open={treatModalOpen}
-        onClose={() => {
-          h.cancel()
-          setTreatModalOpen(false)
-        }}
+        onClose={() => { h.cancel(); setTreatModalOpen(false) }}
         title={editingTreat ? 'ویرایش درمان' : 'درمان جدید'}
         step={treatWizardStep}
         onStepChange={setTreatWizardStep}
@@ -2838,79 +2081,31 @@ export default function Treatments() {
             content: (
               <>
                 <div className="mb-3 rounded-2xl border border-sky-200 bg-sky-50/90 dark:bg-sky-950/30 p-3 text-xs text-sky-900 dark:text-sky-200 space-y-2">
-                  <p className="font-black">
-                    زمینه بالینی ·{' '}
-                    {patientMap.get(treatPatientId || '')
-                      ? `${patientMap.get(treatPatientId || '')?.first_name} ${patientMap.get(treatPatientId || '')?.last_name}`
-                      : 'بیمار'}
-                  </p>
+                  <p className="font-black">زمینه بالینی · {patientMap.get(treatPatientId || '') ? `${patientMap.get(treatPatientId || '')?.first_name} ${patientMap.get(treatPatientId || '')?.last_name}` : 'بیمار'}</p>
                   {(() => {
-                    const prior = encounters
-                      .filter(
-                        (e) => e.patient_id === treatPatientId && e.id !== treatEncounterId && e.status !== 'cancelled'
-                      )
+                    const prior = encounters.filter((e) => e.patient_id === treatPatientId && e.id !== treatEncounterId && e.status !== 'cancelled')
                       .sort((a, b) => b.encounter_date.localeCompare(a.encounter_date))[0]
-                    const related = treatments.filter(
-                      (t) => t.patient_id === treatPatientId && t.status !== 'cancelled'
-                    )
+                    const related = treatments.filter((t) => t.patient_id === treatPatientId && t.status !== 'cancelled')
                     const charged = related.reduce((sum, t) => sum + (t.patient_share ?? t.total_price ?? 0), 0)
-                    const received = payments
-                      .filter((p) => p.patient_id === treatPatientId && p.status === 'completed' && !p.implant_case_id)
-                      .reduce((sum, p) => sum + p.amount, 0)
-                    const lab = labOrders.filter(
-                      (o) => o.patient_id === treatPatientId && o.status !== 'cancelled' && o.status !== 'delivered'
-                    )
-                    return (
-                      <div className="space-y-1">
-                        {prior && (
-                          <p>
-                            ویزیت پیشین {toJalaliStringPretty(prior.encounter_date)}:{' '}
-                            {[prior.chief_complaint, prior.diagnosis, prior.treatment_plan, prior.notes]
-                              .filter(Boolean)
-                              .join(' · ') || 'بدون یادداشت'}
-                          </p>
-                        )}
-                        <p>
-                          ثبت مالی درمان‌ها: {formatCurrency(charged)} ت · دریافت‌شده: {formatCurrency(received)} ت ·
-                          مانده درمان‌ها: {formatCurrency(charged - received)} ت
-                        </p>
-                        {lab.length > 0 && (
-                          <p>
-                            لابراتوار: {toPersianDigits(lab.length)} سفارش فعال ·{' '}
-                            {lab
-                              .map(
-                                (o) =>
-                                  `${o.work_type || 'سفارش'}${o.tooth_number ? `، دندان ${toothLabel(o.tooth_number)}` : ''}`
-                              )
-                              .join('؛ ')}
-                          </p>
-                        )}
-                      </div>
-                    )
+                    const received = payments.filter((p) => p.patient_id === treatPatientId && p.status === 'completed' && !p.implant_case_id).reduce((sum, p) => sum + p.amount, 0)
+                    const lab = labOrders.filter((o) => o.patient_id === treatPatientId && o.status !== 'cancelled' && o.status !== 'delivered')
+                    return <div className="space-y-1">
+                      {prior && <p>ویزیت پیشین {toJalaliStringPretty(prior.encounter_date)}: {[prior.chief_complaint, prior.diagnosis, prior.treatment_plan, prior.notes].filter(Boolean).join(' · ') || 'بدون یادداشت'}</p>}
+                      <p>ثبت مالی درمان‌ها: {formatCurrency(charged)} ت · دریافت‌شده: {formatCurrency(received)} ت · مانده درمان‌ها: {formatCurrency(charged - received)} ت</p>
+                      {lab.length > 0 && <p>لابراتوار: {toPersianDigits(lab.length)} سفارش فعال · {lab.map((o) => `${o.work_type || 'سفارش'}${o.tooth_number ? `، دندان ${toothLabel(o.tooth_number)}` : ''}`).join('؛ ')}</p>}
+                    </div>
                   })()}
                 </div>
                 {suggestedTeeth.length > 0 && (
                   <div className="mb-3 rounded-2xl border border-amber-300 bg-amber-50/90 dark:bg-amber-950/30 p-3">
-                    <p className="text-xs font-black text-amber-900 dark:text-amber-200 mb-2">
-                      یافته‌های ثبت‌شده در ویزیت · دندان درمان را انتخاب کنید
-                    </p>
+                    <p className="text-xs font-black text-amber-900 dark:text-amber-200 mb-2">یافته‌های ثبت‌شده در ویزیت · دندان درمان را انتخاب کنید</p>
                     <div className="flex flex-wrap gap-1.5">
                       {suggestedTeeth.map((finding) => (
-                        <button
-                          key={finding.tooth_number}
-                          type="button"
-                          onClick={() =>
-                            setTreatForm((prev) => ({
-                              ...prev,
-                              tooth_number: finding.tooth_number,
-                              tooth_surface: finding.surface || '',
-                            }))
-                          }
+                        <button key={finding.tooth_number} type="button"
+                          onClick={() => setTreatForm((prev) => ({ ...prev, tooth_number: finding.tooth_number, tooth_surface: finding.surface || '' }))}
                           aria-pressed={treatForm.tooth_number === finding.tooth_number}
-                          className={`module-tool min-h-[44px] rounded-xl px-2.5 py-1.5 text-xs font-bold ${treatForm.tooth_number === finding.tooth_number ? 'tool-violet tool-active' : 'tool-orange'}`}
-                        >
-                          {finding.planned ? 'طرح درمان · ' : ''}دندان {toothLabel(finding.tooth_number)} ·{' '}
-                          {finding.conditionLabel}
+                          className={`module-tool min-h-[44px] rounded-xl px-2.5 py-1.5 text-xs font-bold ${treatForm.tooth_number === finding.tooth_number ? 'tool-violet tool-active' : 'tool-orange'}`}>
+                          {finding.planned ? 'طرح درمان · ' : ''}دندان {toothLabel(finding.tooth_number)} · {finding.conditionLabel}
                         </button>
                       ))}
                     </div>
@@ -2925,22 +2120,12 @@ export default function Treatments() {
                     <span className="text-sm font-bold text-primary-800 dark:text-primary-300">
                       {seededSummary(
                         { toothNumber: toothLabel(treatForm.tooth_number), toothSurface: treatForm.tooth_surface },
-                        (v) =>
-                          ({
-                            occlusal: 'اکلوزال',
-                            mesial: 'مزیال',
-                            distal: 'دیستال',
-                            buccal: 'باکال',
-                            lingual: 'لینگوال',
-                          })[v] || v
+                        (v) => ({ occlusal: 'اکلوزال', mesial: 'مزیال', distal: 'دیستال', buccal: 'باکال', lingual: 'لینگوال' }[v] || v),
                       )}
                     </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        h.tap()
-                        setTreatForm((p) => ({ ...p, tooth_number: '' }))
-                      }}
+                      onClick={() => { h.tap(); setTreatForm((p) => ({ ...p, tooth_number: '' })) }}
                       className="min-h-[44px] px-2 text-xs font-semibold text-primary-700 dark:text-primary-400 hover:underline shrink-0"
                     >
                       تغییر دندان
@@ -2948,44 +2133,26 @@ export default function Treatments() {
                   </div>
                 ) : (
                   <>
-                    <ToothArchSelect
-                      label="دندان *"
-                      value={treatForm.tooth_number}
-                      onChange={(v) => setTreatForm((p) => ({ ...p, tooth_number: v }))}
-                      conditions={archConditions}
-                    />
+                    <ToothArchSelect label="دندان *" value={treatForm.tooth_number} onChange={(v) => setTreatForm((p) => ({ ...p, tooth_number: v }))} conditions={archConditions} />
                   </>
                 )}
                 {/* MOD-FEAT-026: a dropdown returns one value, so «MOD» —
                     the commonest restoration there is — could not be
                     recorded at all. */}
-                <SurfaceSelect
-                  value={treatForm.tooth_surface}
-                  onChange={(v) => setTreatForm((p) => ({ ...p, tooth_surface: v }))}
-                />
+                <SurfaceSelect value={treatForm.tooth_surface} onChange={(v) => setTreatForm((p) => ({ ...p, tooth_surface: v }))} />
               </>
             ),
           },
           {
             label: 'رویه و هزینه',
-            validate: () =>
-              !treatForm.procedure_name.trim()
-                ? 'نام رویه الزامی است'
-                : !treatForm.unit_price || Number(treatForm.unit_price) <= 0
-                  ? 'قیمت واحد الزامی است'
-                  : null,
+            validate: () => (!treatForm.procedure_name.trim() ? 'نام رویه الزامی است' : (!treatForm.unit_price || Number(treatForm.unit_price) <= 0) ? 'قیمت واحد الزامی است' : null),
             content: (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
-                    رویه درمانی *
-                  </label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">رویه درمانی *</label>
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     <button
-                      onClick={() => {
-                        h.select()
-                        setProcCategoryFilter('')
-                      }}
+                      onClick={() => { h.select(); setProcCategoryFilter('') }}
                       aria-pressed={procCategoryFilter === ''}
                       className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === '' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
                     >
@@ -2997,10 +2164,7 @@ export default function Treatments() {
                       return (
                         <button
                           key={val}
-                          onClick={() => {
-                            h.select()
-                            setProcCategoryFilter(procCategoryFilter === val ? '' : val)
-                          }}
+                          onClick={() => { h.select(); setProcCategoryFilter(procCategoryFilter === val ? '' : val) }}
                           aria-pressed={procCategoryFilter === val}
                           className={`min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-medium transition-all-smooth ${procCategoryFilter === val ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
                         >
@@ -3016,78 +2180,54 @@ export default function Treatments() {
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                   >
                     <option value="">انتخاب از لیست رویه‌ها...</option>
-                    {procCategoryFilter
-                      ? procedures
-                          .filter((p) => p.is_active && p.category === procCategoryFilter)
-                          .sort(
-                            (a, b) =>
-                              a.code.localeCompare(b.code, undefined, { numeric: true }) ||
-                              a.name.localeCompare(b.name, 'fa')
+                    {procCategoryFilter ? (
+                      procedures
+                        .filter((p) => p.is_active && p.category === procCategoryFilter)
+                        .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }) || a.name.localeCompare(b.name, 'fa'))
+                        .map((p) => (
+                          <option key={p.id} value={p.code}>{p.name} ({toPersianDigits(p.code)}){p.default_price ? ` - ${formatCurrency(p.default_price)} ت` : ''}</option>
+                        ))
+                    ) : (
+                      (() => {
+                        const groups = Object.entries(procedureCategories).map(([catVal, catLabel]) => {
+                          const groupProcs = procedures
+                            .filter((p) => p.is_active && p.category === catVal)
+                            .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }) || a.name.localeCompare(b.name, 'fa'))
+                          if (groupProcs.length === 0) return null
+                          return (
+                            <optgroup key={catVal} label={catLabel}>
+                              {groupProcs.map((p) => (
+                                <option key={p.id} value={p.code}>{p.name} ({toPersianDigits(p.code)}){p.default_price ? ` - ${formatCurrency(p.default_price)} ت` : ''}</option>
+                              ))}
+                            </optgroup>
                           )
-                          .map((p) => (
-                            <option key={p.id} value={p.code}>
-                              {p.name} ({toPersianDigits(p.code)})
-                              {p.default_price ? ` - ${formatCurrency(p.default_price)} ت` : ''}
-                            </option>
-                          ))
-                      : (() => {
-                          const groups = Object.entries(procedureCategories).map(([catVal, catLabel]) => {
-                            const groupProcs = procedures
-                              .filter((p) => p.is_active && p.category === catVal)
-                              .sort(
-                                (a, b) =>
-                                  a.code.localeCompare(b.code, undefined, { numeric: true }) ||
-                                  a.name.localeCompare(b.name, 'fa')
-                              )
-                            if (groupProcs.length === 0) return null
-                            return (
-                              <optgroup key={catVal} label={catLabel}>
-                                {groupProcs.map((p) => (
-                                  <option key={p.id} value={p.code}>
-                                    {p.name} ({toPersianDigits(p.code)})
-                                    {p.default_price ? ` - ${formatCurrency(p.default_price)} ت` : ''}
-                                  </option>
-                                ))}
-                              </optgroup>
-                            )
-                          })
-                          // MOD-FIX-033: a procedure whose category is null or
-                          // not one of the known keys used to fall out of the
-                          // grouped "همه" list entirely — invisible in the
-                          // picker, so it could never be billed. A real risk
-                          // for procedures imported or created with an
-                          // off-list category. Collect the leftovers into a
-                          // fallback group so every active procedure is always
-                          // reachable.
-                          const uncategorised = procedures
-                            .filter((p) => p.is_active && !(p.category && p.category in procedureCategories))
-                            .sort(
-                              (a, b) =>
-                                a.code.localeCompare(b.code, undefined, { numeric: true }) ||
-                                a.name.localeCompare(b.name, 'fa')
-                            )
-                          if (uncategorised.length > 0) {
-                            groups.push(
-                              <optgroup key="__uncat" label="سایر">
-                                {uncategorised.map((p) => (
-                                  <option key={p.id} value={p.code}>
-                                    {p.name} ({toPersianDigits(p.code)})
-                                    {p.default_price ? ` - ${formatCurrency(p.default_price)} ت` : ''}
-                                  </option>
-                                ))}
-                              </optgroup>
-                            )
-                          }
-                          return groups
-                        })()}
+                        })
+                        // MOD-FIX-033: a procedure whose category is null or
+                        // not one of the known keys used to fall out of the
+                        // grouped "همه" list entirely — invisible in the
+                        // picker, so it could never be billed. A real risk
+                        // for procedures imported or created with an
+                        // off-list category. Collect the leftovers into a
+                        // fallback group so every active procedure is always
+                        // reachable.
+                        const uncategorised = procedures
+                          .filter((p) => p.is_active && !(p.category && p.category in procedureCategories))
+                          .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }) || a.name.localeCompare(b.name, 'fa'))
+                        if (uncategorised.length > 0) {
+                          groups.push(
+                            <optgroup key="__uncat" label="سایر">
+                              {uncategorised.map((p) => (
+                                <option key={p.id} value={p.code}>{p.name} ({toPersianDigits(p.code)}){p.default_price ? ` - ${formatCurrency(p.default_price)} ت` : ''}</option>
+                              ))}
+                            </optgroup>,
+                          )
+                        }
+                        return groups
+                      })()
+                    )}
                   </select>
                 </div>
-                <Input
-                  label="نام رویه (دستی)"
-                  value={treatForm.procedure_name}
-                  onChange={(v) => setTreatForm((p) => ({ ...p, procedure_name: v }))}
-                  placeholder="نام رویه درمانی"
-                />
+                <Input label="نام رویه (دستی)" value={treatForm.procedure_name} onChange={(v) => setTreatForm((p) => ({ ...p, procedure_name: v }))} placeholder="نام رویه درمانی" />
                 {(() => {
                   if (!treatForm.procedure_name || !treatForm.tooth_number) return null
                   const patientTreats = treatments.filter((t) => t.patient_id === treatPatientId)
@@ -3097,7 +2237,7 @@ export default function Treatments() {
                       tooth_number: treatForm.tooth_number,
                       id: editingTreat?.id,
                     },
-                    patientTreats
+                    patientTreats,
                   )
                   if (evalRes.allowed && evalRes.severity === 'none') return null
                   return (
@@ -3135,25 +2275,14 @@ export default function Treatments() {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                         {chain.steps.map((st, idx) => (
-                          <div
-                            key={idx}
-                            className="p-2 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-sky-100 dark:border-sky-900 text-xs space-y-1"
-                          >
+                          <div key={idx} className="p-2 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-sky-100 dark:border-sky-900 text-xs space-y-1">
                             <div className="flex items-center justify-between">
-                              <span className="font-bold text-slate-800 dark:text-slate-200">
-                                گام {toPersianDigits(idx + 1)}: {st.name}
-                              </span>
-                              {st.needsLab && (
-                                <span className="text-3xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">
-                                  لابراتوار
-                                </span>
-                              )}
+                              <span className="font-bold text-slate-800 dark:text-slate-200">گام {toPersianDigits(idx + 1)}: {st.name}</span>
+                              {st.needsLab && <span className="text-3xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">لابراتوار</span>}
                             </div>
                             <p className="text-2xs text-slate-500 leading-tight">{st.description}</p>
                             {st.defaultDaysLater && (
-                              <span className="text-3xs text-sky-600 font-medium block">
-                                فاصله پیشنهادی: {toPersianDigits(st.defaultDaysLater)} روز بعد
-                              </span>
+                              <span className="text-3xs text-sky-600 font-medium block">فاصله پیشنهادی: {toPersianDigits(st.defaultDaysLater)} روز بعد</span>
                             )}
                           </div>
                         ))}
@@ -3162,75 +2291,40 @@ export default function Treatments() {
                   )
                 })()}
                 <div className="grid grid-cols-3 gap-3">
-                  <Input
-                    label="تعداد"
-                    value={treatForm.quantity}
-                    onChange={(v) => setTreatForm((p) => ({ ...p, quantity: v }))}
-                    type="number"
-                    dir="ltr"
-                  />
+                  <Input label="تعداد" value={treatForm.quantity} onChange={(v) => setTreatForm((p) => ({ ...p, quantity: v }))} type="number" dir="ltr" />
                   <div>
-                    <CurrencyInput
-                      label="قیمت واحد (ت) *"
-                      value={treatForm.unit_price}
-                      onChange={(v) => setTreatForm((p) => ({ ...p, unit_price: v }))}
-                    />
+                    <CurrencyInput label="قیمت واحد (ت) *" value={treatForm.unit_price} onChange={(v) => setTreatForm((p) => ({ ...p, unit_price: v }))} />
                     {priceMissing && !treatForm.unit_price && (
                       <p className="mt-1 text-xs text-amber-700">
                         برای «{priceMissing}» قیمت پایه ثبت نشده — دستی وارد کنید یا در تنظیمات رویه‌ها اضافه کنید.
                       </p>
                     )}
                   </div>
-                  <Input
-                    label="تخفیف (ت)"
-                    value={treatForm.discount}
-                    onChange={(v) => setTreatForm((p) => ({ ...p, discount: v }))}
-                    type="number"
-                    dir="ltr"
-                  />
+                  <Input label="تخفیف (ت)" value={treatForm.discount} onChange={(v) => setTreatForm((p) => ({ ...p, discount: v }))} type="number" dir="ltr" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex items-center justify-center px-3 py-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800">
-                    <span className="text-sm font-bold text-primary-700 dark:text-primary-400">
-                      مبلغ کل: {formatCurrency(calcTotal())} ت
-                    </span>
+                    <span className="text-sm font-bold text-primary-700 dark:text-primary-400">مبلغ کل: {formatCurrency(calcTotal())} ت</span>
                   </div>
-                  <Select
-                    label="وضعیت"
-                    value={treatForm.status}
-                    onChange={(v) => setTreatForm((p) => ({ ...p, status: v }))}
-                    options={treatmentStatuses}
-                  />
+                  <Select label="وضعیت" value={treatForm.status} onChange={(v) => setTreatForm((p) => ({ ...p, status: v }))} options={treatmentStatuses} />
                 </div>
                 {/* Live insurance split. Shown here as well as in the
                     confirm dialog so the doctor can adjust the price
                     while quoting, instead of discovering the ceiling
                     only at the moment of commit. */}
                 {insuranceSplit && (
-                  <div
-                    className={`rounded-xl p-3 border ${insuranceSplit.primaryCapped || insuranceSplit.supplementaryCapped ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}
-                  >
+                  <div className={`rounded-xl p-3 border ${(insuranceSplit.primaryCapped || insuranceSplit.supplementaryCapped) ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}>
                     <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
                       {insuranceSplit.primaryShare > 0 && (
-                        <span>
-                          بیمه پایه: <b className="text-blue-700">{formatCurrency(insuranceSplit.primaryShare)} ت</b>
-                        </span>
+                        <span>بیمه پایه: <b className="text-blue-700">{formatCurrency(insuranceSplit.primaryShare)} ت</b></span>
                       )}
                       {insuranceSplit.supplementaryShare > 0 && (
-                        <span>
-                          بیمه تکمیلی:{' '}
-                          <b className="text-emerald-700">{formatCurrency(insuranceSplit.supplementaryShare)} ت</b>
-                        </span>
+                        <span>بیمه تکمیلی: <b className="text-emerald-700">{formatCurrency(insuranceSplit.supplementaryShare)} ت</b></span>
                       )}
                       {insuranceSplit.franchiseAmount > 0 && (
-                        <span>
-                          فرانشیز: <b className="text-amber-700">{formatCurrency(insuranceSplit.franchiseAmount)} ت</b>
-                        </span>
+                        <span>فرانشیز: <b className="text-amber-700">{formatCurrency(insuranceSplit.franchiseAmount)} ت</b></span>
                       )}
-                      <span>
-                        سهم بیمار:{' '}
-                        <b className="text-slate-900 font-bold">{formatCurrency(insuranceSplit.patientShare)} ت</b>
-                      </span>
+                      <span>سهم بیمار: <b className="text-slate-900 font-bold">{formatCurrency(insuranceSplit.patientShare)} ت</b></span>
                     </div>
                     {insuranceSplit.warning && (
                       <p className="mt-2 text-xs text-amber-800">⚠ {insuranceSplit.warning}</p>
@@ -3250,10 +2344,7 @@ export default function Treatments() {
             // (which may have already gone through this decision, or been
             // paid/sent to lab through a different path entirely) shouldn't
             // retroactively force a choice that no longer applies.
-            validate: () =>
-              !editingTreat && !treatForm.has_lab && !treatForm.go_to_billing
-                ? 'یکی از «ارسال به لابراتوار» یا «ارسال به مالی» را انتخاب کنید'
-                : null,
+            validate: () => (!editingTreat && !treatForm.has_lab && !treatForm.go_to_billing ? 'یکی از «ارسال به لابراتوار» یا «ارسال به مالی» را انتخاب کنید' : null),
             content: (
               <div className="space-y-3">
                 <div className="p-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-600">
@@ -3262,62 +2353,21 @@ export default function Treatments() {
                       old '+ مالی' text was flatly inaccurate about what it
                       actually did. */}
                   <label className="flex items-center gap-2 cursor-pointer mb-2">
-                    <input
-                      type="checkbox"
-                      checked={treatForm.has_lab}
-                      onChange={(e) => {
-                        h.toggle()
-                        setTreatForm((p) => ({ ...p, has_lab: e.target.checked }))
-                      }}
-                      className="w-4 h-4 rounded text-accent-600 focus:ring-accent-400"
-                    />
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                      <FlaskConical size={16} /> ارسال به لابراتوار
-                    </span>
+                    <input type="checkbox" checked={treatForm.has_lab} onChange={(e) => { h.toggle(); setTreatForm((p) => ({ ...p, has_lab: e.target.checked })) }} className="w-4 h-4 rounded text-accent-600 focus:ring-accent-400" />
+                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><FlaskConical size={16} /> ارسال به لابراتوار</span>
                   </label>
                   {treatForm.has_lab && (
                     <div className="space-y-2 mt-2">
-                      <Select
-                        label="لابراتوار"
-                        value={treatForm.lab_id}
-                        onChange={(v) => setTreatForm((p) => ({ ...p, lab_id: v }))}
-                        options={labs.filter((l) => l.is_active).map((l) => ({ value: l.id, label: l.name }))}
-                        placeholder="انتخاب لابراتوار..."
-                      />
+                      <Select label="لابراتوار" value={treatForm.lab_id} onChange={(v) => setTreatForm((p) => ({ ...p, lab_id: v }))} options={labs.filter((l) => l.is_active).map((l) => ({ value: l.id, label: l.name }))} placeholder="انتخاب لابراتوار..." />
                       <div className="grid grid-cols-2 gap-2">
-                        <Select
-                          label="نوع کار لابراتوار"
-                          value={treatForm.lab_work_type}
-                          onChange={(v) => setTreatForm((p) => ({ ...p, lab_work_type: v }))}
-                          options={labWorkTypes}
-                          placeholder="انتخاب نوع کار..."
-                        />
-                        <Select
-                          label="جنس ماده"
-                          value={treatForm.lab_material}
-                          onChange={(v) => setTreatForm((p) => ({ ...p, lab_material: v }))}
-                          options={labMaterials}
-                          placeholder="انتخاب جنس..."
-                        />
+                        <Select label="نوع کار لابراتوار" value={treatForm.lab_work_type} onChange={(v) => setTreatForm((p) => ({ ...p, lab_work_type: v }))} options={labWorkTypes} placeholder="انتخاب نوع کار..." />
+                        <Select label="جنس ماده" value={treatForm.lab_material} onChange={(v) => setTreatForm((p) => ({ ...p, lab_material: v }))} options={labMaterials} placeholder="انتخاب جنس..." />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          label="رنگ / شماره سایه"
-                          value={treatForm.lab_shade}
-                          onChange={(v) => setTreatForm((p) => ({ ...p, lab_shade: v }))}
-                          placeholder="مثال: A2 یا 3M2"
-                          dir="ltr"
-                        />
-                        <CurrencyInput
-                          label="هزینه لابراتوار (ت)"
-                          value={treatForm.lab_cost}
-                          onChange={(v) => setTreatForm((p) => ({ ...p, lab_cost: v }))}
-                        />
+                        <Input label="رنگ / شماره سایه" value={treatForm.lab_shade} onChange={(v) => setTreatForm((p) => ({ ...p, lab_shade: v }))} placeholder="مثال: A2 یا 3M2" dir="ltr" />
+                        <CurrencyInput label="هزینه لابراتوار (ت)" value={treatForm.lab_cost} onChange={(v) => setTreatForm((p) => ({ ...p, lab_cost: v }))} />
                       </div>
-                      <p className="text-xs text-accent-600 flex items-center gap-1">
-                        <CheckCircle2 size={12} /> با تایید، سفارش لابراتوار (با جنس و رنگ) خودکار ثبت می‌شود؛ هزینه به
-                        مانده‌حساب بیمار اضافه می‌شود
-                      </p>
+                      <p className="text-xs text-accent-600 flex items-center gap-1"><CheckCircle2 size={12} /> با تایید، سفارش لابراتوار (با جنس و رنگ) خودکار ثبت می‌شود؛ هزینه به مانده‌حساب بیمار اضافه می‌شود</p>
                     </div>
                   )}
                 </div>
@@ -3332,18 +2382,8 @@ export default function Treatments() {
                       pre-filled with this patient and the treatment total,
                       right after saving. */}
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={treatForm.go_to_billing}
-                      onChange={(e) => {
-                        h.toggle()
-                        setTreatForm((p) => ({ ...p, go_to_billing: e.target.checked }))
-                      }}
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-400"
-                    />
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                      <DollarSign size={16} /> پس از ثبت، برای دریافت پرداخت به مالی بروم
-                    </span>
+                    <input type="checkbox" checked={treatForm.go_to_billing} onChange={(e) => { h.toggle(); setTreatForm((p) => ({ ...p, go_to_billing: e.target.checked })) }} className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-400" />
+                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><DollarSign size={16} /> پس از ثبت، برای دریافت پرداخت به مالی بروم</span>
                   </label>
                 </div>
               </div>
@@ -3352,12 +2392,7 @@ export default function Treatments() {
           {
             label: 'یادداشت',
             content: (
-              <Textarea
-                label="یادداشت"
-                value={treatForm.notes}
-                onChange={(v) => setTreatForm((p) => ({ ...p, notes: v }))}
-                rows={3}
-              />
+              <Textarea label="یادداشت" value={treatForm.notes} onChange={(v) => setTreatForm((p) => ({ ...p, notes: v }))} rows={3} />
             ),
           },
           {
@@ -3399,19 +2434,11 @@ export default function Treatments() {
                             }`}
                           >
                             <div className="min-w-0 flex-1">
-                              <p className="font-bold text-slate-800 dark:text-slate-100 truncate">
-                                {s.templateSupplyName}
-                              </p>
+                              <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{s.templateSupplyName}</p>
                               <p className="text-2xs text-slate-400">
                                 مقدار پیش‌فرض: {toPersianDigits(s.defaultQuantity)} {s.unit}
                                 {matched && (
-                                  <span
-                                    className={
-                                      s.inStock
-                                        ? ' text-emerald-600 dark:text-emerald-400 mr-1'
-                                        : ' text-amber-600 dark:text-amber-400 mr-1'
-                                    }
-                                  >
+                                  <span className={s.inStock ? ' text-emerald-600 dark:text-emerald-400 mr-1' : ' text-amber-600 dark:text-amber-400 mr-1'}>
                                     (موجودی انبار: {toPersianDigits(s.availableQuantity)} {matched.unit})
                                   </span>
                                 )}
@@ -3443,30 +2470,30 @@ export default function Treatments() {
                   <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
                     پس از ثبت درمان در وضعیت «انجام شده»، این مواد به صورت خودکار از موجودی انبار کسر خواهند شد.
                   </p>
-
+                  
                   <div className="grid grid-cols-[1fr_80px_auto] gap-2 items-end mb-4">
-                    <Select
-                      label="ماده مصرفی"
-                      value={matInputId}
-                      onChange={setMatInputId}
-                      options={inventoryItems.map((i) => ({
-                        value: i.id,
-                        label: `${i.name} (موجودی: ${toPersianDigits(i.quantity || 0)} ${i.unit})`,
-                      }))}
-                      placeholder="انتخاب ماده مصرفی..."
+                    <Select 
+                      label="ماده مصرفی" 
+                      value={matInputId} 
+                      onChange={setMatInputId} 
+                      options={inventoryItems.map(i => ({ value: i.id, label: `${i.name} (موجودی: ${toPersianDigits(i.quantity || 0)} ${i.unit})` }))} 
+                      placeholder="انتخاب ماده مصرفی..." 
                     />
-                    <Input label="تعداد" type="number" value={matInputQty} onChange={setMatInputQty} dir="ltr" />
-                    <Button
-                      variant="secondary"
+                    <Input 
+                      label="تعداد" 
+                      type="number" 
+                      value={matInputQty} 
+                      onChange={setMatInputQty} 
+                      dir="ltr" 
+                    />
+                    <Button 
+                      variant="secondary" 
                       className="mb-1.5 min-h-[44px]"
                       onClick={() => {
                         if (matInputId && matInputQty) {
-                          setTreatForm((p) => ({
+                          setTreatForm(p => ({
                             ...p,
-                            materials_used: [
-                              ...p.materials_used,
-                              { item_id: matInputId, quantity: parseFloat(matInputQty) },
-                            ],
+                            materials_used: [...p.materials_used, { item_id: matInputId, quantity: parseFloat(matInputQty) }]
                           }))
                           setMatInputId('')
                           setMatInputQty('1')
@@ -3476,33 +2503,23 @@ export default function Treatments() {
                       افزودن
                     </Button>
                   </div>
-
+                  
                   {treatForm.materials_used.length > 0 ? (
                     <div className="space-y-2 mt-4">
                       <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                         اقلام ثبت‌شده برای کسر از انبار ({toPersianDigits(treatForm.materials_used.length)} قلم):
                       </p>
                       {treatForm.materials_used.map((mat, idx) => {
-                        const item = inventoryItems.find((i) => i.id === mat.item_id)
+                        const item = inventoryItems.find(i => i.id === mat.item_id)
                         return (
-                          <div
-                            key={idx}
-                            className="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs"
-                          >
-                            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                              {item?.name || 'ماده نامشخص'}
-                            </span>
+                          <div key={idx} className="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{item?.name || 'ماده نامشخص'}</span>
                             <div className="flex items-center gap-3">
                               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg">
                                 {toPersianDigits(mat.quantity)} {item?.unit || 'واحد'}
                               </span>
                               <button
-                                onClick={() =>
-                                  setTreatForm((p) => ({
-                                    ...p,
-                                    materials_used: p.materials_used.filter((_, i) => i !== idx),
-                                  }))
-                                }
+                                onClick={() => setTreatForm(p => ({ ...p, materials_used: p.materials_used.filter((_, i) => i !== idx) }))}
                                 aria-label={`حذف ${item?.name || 'ماده مصرفی'} از مواد درمان`}
                                 className="min-w-[44px] min-h-[44px] flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors"
                                 title="حذف"
@@ -3515,9 +2532,7 @@ export default function Treatments() {
                       })}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400 text-center py-3">
-                      هنوز هیچ ماده‌ای برای این درمان ثبت نشده است.
-                    </p>
+                    <p className="text-xs text-slate-400 text-center py-3">هنوز هیچ ماده‌ای برای این درمان ثبت نشده است.</p>
                   )}
                 </div>
               </div>
@@ -3526,11 +2541,7 @@ export default function Treatments() {
         ]}
       />
 
-      <Modal
-        open={quickTreatModalOpen}
-        onClose={() => setQuickTreatModalOpen(false)}
-        title={quickModalMode === 'visit' ? 'ویزیت جدید' : 'شروع درمان مستقیم'}
-      >
+      <Modal open={quickTreatModalOpen} onClose={() => setQuickTreatModalOpen(false)} title={quickModalMode === 'visit' ? 'ویزیت جدید' : 'شروع درمان مستقیم'}>
         <div className="space-y-4 p-1">
           {/* The two modes were the same white form with one word changed,
               so nothing on screen told you which one you had opened —
@@ -3538,24 +2549,19 @@ export default function Treatments() {
               survey, or straight into recording one treatment. Each mode
               now carries its own colour, icon and a line saying what
               happens when you press the button. */}
-          <div
-            className={`rounded-2xl p-3.5 border ${
-              quickModalMode === 'visit' ? 'bg-primary-50 border-primary-200' : 'bg-accent-50 border-accent-200'
-            }`}
+          <div className={`rounded-2xl p-3.5 border ${quickModalMode === 'visit'
+            ? 'bg-primary-50 border-primary-200'
+            : 'bg-accent-50 border-accent-200'}`}
           >
             <div className="flex items-center gap-2 mb-1.5">
-              <span
-                className={`w-8 h-8 rounded-xl flex items-center justify-center text-white ${quickModalMode === 'visit' ? 'bg-primary-600' : 'bg-accent-600'}`}
-              >
+              <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-white ${quickModalMode === 'visit' ? 'bg-primary-600' : 'bg-accent-600'}`}>
                 {quickModalMode === 'visit' ? <ClipboardList size={16} /> : <Stethoscope size={16} />}
               </span>
               <p className={`text-sm font-bold ${quickModalMode === 'visit' ? 'text-primary-800' : 'text-accent-800'}`}>
                 {quickModalMode === 'visit' ? 'مرور کامل دهان' : 'ثبت مستقیم یک درمان'}
               </p>
             </div>
-            <p
-              className={`text-xs leading-6 ${quickModalMode === 'visit' ? 'text-primary-900/80' : 'text-accent-900/80'}`}
-            >
+            <p className={`text-xs leading-6 ${quickModalMode === 'visit' ? 'text-primary-900/80' : 'text-accent-900/80'}`}>
               {quickModalMode === 'visit'
                 ? 'چارت کامل باز می‌شود تا وضعیت همه‌ی دندان‌ها را مرور کنید و کارهایی که باید انجام شود را جمع کنید.'
                 : 'مستقیم وارد ثبت درمان می‌شوید تا دندان و رویه را ثبت کنید، بدون مرور کل دهان.'}
@@ -3580,22 +2586,8 @@ export default function Treatments() {
             options={doctors.filter((d) => d.is_active).map((d) => ({ value: d.id, label: `دکتر ${d.name}` }))}
             placeholder="بعداً هم قابل تعیین است..."
           />
-          <Button
-            onClick={handleQuickTreatStart}
-            disabled={savingQuickTreat || !quickTreatPatientId}
-            className="w-full flex items-center justify-center gap-1.5"
-          >
-            {savingQuickTreat ? (
-              <Spinner size={16} />
-            ) : quickModalMode === 'visit' ? (
-              <>
-                <ClipboardList size={16} /> ورود به چارت دندانی
-              </>
-            ) : (
-              <>
-                <Stethoscope size={16} /> ورود به ثبت درمان
-              </>
-            )}
+          <Button onClick={handleQuickTreatStart} disabled={savingQuickTreat || !quickTreatPatientId} className="w-full flex items-center justify-center gap-1.5">
+            {savingQuickTreat ? <Spinner size={16} /> : quickModalMode === 'visit' ? <><ClipboardList size={16} /> ورود به چارت دندانی</> : <><Stethoscope size={16} /> ورود به ثبت درمان</>}
           </Button>
         </div>
       </Modal>
@@ -3615,8 +2607,9 @@ export default function Treatments() {
           {procedures.filter((p) => p.is_active && Number(p.default_price) > 0).length === 0 && (
             <div className="p-3 rounded-xl bg-warning-50 border border-warning-200">
               <p className="text-xs text-warning-800 leading-relaxed">
-                هیچ‌کدام از رویه‌های درمانی قیمت پیش‌فرض ندارند، بنابراین قیمت هر قلم را باید دستی وارد کنید. برای ثبت
-                سریع‌تر، در «رویه‌های درمانی» قیمت پایه را یک‌بار تعیین کنید.
+                هیچ‌کدام از رویه‌های درمانی قیمت پیش‌فرض ندارند، بنابراین قیمت هر قلم را
+                باید دستی وارد کنید. برای ثبت سریع‌تر، در «رویه‌های درمانی» قیمت پایه را
+                یک‌بار تعیین کنید.
               </p>
             </div>
           )}
@@ -3631,13 +2624,12 @@ export default function Treatments() {
                   onChange={setBulkProcedureCode}
                   options={procedures
                     .filter((p) => p.is_active)
-                    .sort(
-                      (a, b) =>
-                        a.code.localeCompare(b.code, undefined, { numeric: true }) || a.name.localeCompare(b.name, 'fa')
-                    )
+                    .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }) || a.name.localeCompare(b.name, 'fa'))
                     .map((p) => ({
                       value: p.code,
-                      label: p.default_price ? `${p.name} — ${formatCurrency(p.default_price)} ت` : p.name,
+                      label: p.default_price
+                        ? `${p.name} — ${formatCurrency(p.default_price)} ت`
+                        : p.name,
                     }))}
                   placeholder="انتخاب رویه..."
                 />
@@ -3702,20 +2694,16 @@ export default function Treatments() {
                   <span className="text-xs text-slate-600">
                     {toPersianDigits(basket.length)} درمان روی {toPersianDigits(distinctTeeth(basket))} دندان
                   </span>
-                  <span className="text-base font-bold text-primary-700">{formatCurrency(basketTotal(basket))} ت</span>
+                  <span className="text-base font-bold text-primary-700">
+                    {formatCurrency(basketTotal(basket))} ت
+                  </span>
                 </div>
                 <Button
                   onClick={handleSaveBulk}
                   disabled={savingBulk}
                   className="w-full flex items-center justify-center gap-1.5"
                 >
-                  {savingBulk ? (
-                    <Spinner size={16} />
-                  ) : (
-                    <>
-                      <CheckCircle2 size={16} /> ثبت همه در طرح درمان
-                    </>
-                  )}
+                  {savingBulk ? <Spinner size={16} /> : <><CheckCircle2 size={16} /> ثبت همه در طرح درمان</>}
                 </Button>
               </Card>
             </>
@@ -3754,16 +2742,8 @@ export default function Treatments() {
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <Badge
-                      color={
-                        rec.urgency === 'critical' ? 'error' : rec.urgency === 'recommended' ? 'warning' : 'primary'
-                      }
-                    >
-                      {rec.urgency === 'critical'
-                        ? '⚡ گام ضروری بعدی'
-                        : rec.urgency === 'recommended'
-                          ? 'توصیه بالینی'
-                          : 'برنامه تکمیلی'}
+                    <Badge color={rec.urgency === 'critical' ? 'error' : rec.urgency === 'recommended' ? 'warning' : 'primary'}>
+                      {rec.urgency === 'critical' ? '⚡ گام ضروری بعدی' : rec.urgency === 'recommended' ? 'توصیه بالینی' : 'برنامه تکمیلی'}
                     </Badge>
                     <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{rec.title}</span>
                   </div>
@@ -3773,7 +2753,9 @@ export default function Treatments() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">رویه: {rec.procedureName}</p>
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  رویه: {rec.procedureName}
+                </p>
                 <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed mb-2.5">
                   علت پزشکی: {rec.rationale}
                 </p>
@@ -3850,7 +2832,11 @@ export default function Treatments() {
             </div>
 
             <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <Button variant="secondary" size="sm" onClick={() => setPostOpModalOpen(false)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setPostOpModalOpen(false)}
+              >
                 بستن
               </Button>
               <Button

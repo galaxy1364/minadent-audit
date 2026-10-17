@@ -15,9 +15,7 @@ const WEBAUTHN_CRED_KEY = 'minadent-app-lock-webauthn-id'
 async function sha256(text: string): Promise<string> {
   const data = new TextEncoder().encode(text)
   const hash = await crypto.subtle.digest('SHA-256', data)
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 export function isAppLockEnabled(): boolean {
@@ -46,9 +44,7 @@ export async function isBiometricAvailable(): Promise<boolean> {
   if (!window.PublicKeyCredential) return false
   try {
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-  } catch {
-    return false
-  }
+  } catch { return false }
 }
 
 /** Registers a platform-authenticator (Face ID/Touch ID/fingerprint)
@@ -56,25 +52,20 @@ export async function isBiometricAvailable(): Promise<boolean> {
 export async function registerBiometric(): Promise<boolean> {
   try {
     const challenge = crypto.getRandomValues(new Uint8Array(32))
-    const cred = (await navigator.credentials.create({
+    const cred = await navigator.credentials.create({
       publicKey: {
         challenge,
         rp: { name: 'مینادنت' },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'clinic-lock', displayName: 'قفل مینادنت' },
-        pubKeyCredParams: [
-          { type: 'public-key', alg: -7 },
-          { type: 'public-key', alg: -257 },
-        ],
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
         timeout: 60000,
       },
-    })) as PublicKeyCredential | null
+    }) as PublicKeyCredential | null
     if (!cred) return false
     localStorage.setItem(WEBAUTHN_CRED_KEY, cred.id)
     return true
-  } catch {
-    return false
-  }
+  } catch { return false }
 }
 
 export function hasBiometricRegistered(): boolean {
@@ -92,18 +83,11 @@ export async function verifyBiometric(): Promise<boolean> {
     const assertion = await navigator.credentials.get({
       publicKey: {
         challenge,
-        allowCredentials: [
-          {
-            id: Uint8Array.from(atob(credId.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)),
-            type: 'public-key',
-          },
-        ],
+        allowCredentials: [{ id: Uint8Array.from(atob(credId.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), type: 'public-key' }],
         userVerification: 'required',
         timeout: 60000,
       },
     })
     return !!assertion
-  } catch {
-    return false
-  }
+  } catch { return false }
 }

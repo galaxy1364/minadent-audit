@@ -26,8 +26,7 @@ export const DENTAL_DRUG_ADVICES: DrugAdvice[] = [
     matchedKey: 'آموکسی',
     category: 'antibiotic',
     categoryLabel: 'آنتی‌بیوتیک (ضد باکتری)',
-    warning:
-      'دوره درمان را حتی در صورت قطع کامل درد و ورم حتماً تا آخرین کپسول مصرف نمایید تا از عود عفونت و مقاومت باکتریایی جلوگیری شود.',
+    warning: 'دوره درمان را حتی در صورت قطع کامل درد و ورم حتماً تا آخرین کپسول مصرف نمایید تا از عود عفونت و مقاومت باکتریایی جلوگیری شود.',
     tips: [
       'همراه با یک لیوان آب کامل میل شود.',
       'سر ساعت مقرر مصرف گردد (مثلاً هر ۸ ساعت دقیق).',
@@ -48,8 +47,7 @@ export const DENTAL_DRUG_ADVICES: DrugAdvice[] = [
     matchedKey: 'مترونیدازول',
     category: 'antibiotic',
     categoryLabel: 'آنتی‌بیوتیک بی‌هوازی',
-    warning:
-      'در طول دوره مصرف و تا ۴۸ ساعت بعد از آن، از مصرف هرگونه نوشیدنی یا داروی حاوی الکل اکیداً خودداری فرمایید (تداخل شدید دارویی).',
+    warning: 'در طول دوره مصرف و تا ۴۸ ساعت بعد از آن، از مصرف هرگونه نوشیدنی یا داروی حاوی الکل اکیداً خودداری فرمایید (تداخل شدید دارویی).',
     tips: [
       'بهتر است همراه یا بلافاصله پس از غذا مصرف شود تا احساس طعم فلزی یا تهوع کاهش یابد.',
       'ممکن است باعث تیرگی موقت رنگ ادرار شود که جای نگرانی ندارد.',
@@ -59,9 +57,10 @@ export const DENTAL_DRUG_ADVICES: DrugAdvice[] = [
     matchedKey: 'کلیندامایسین',
     category: 'antibiotic',
     categoryLabel: 'آنتی‌بیوتیک نفوذپذیر در استخوان',
-    warning:
-      'با یک لیوان بزرگ آب میل شود و حداقل ۳۰ دقیقه پس از مصرف از دراز کشیدن خودداری فرمایید تا از تحریک مری پیشگیری گردد.',
-    tips: ['در صورت بروز اسهال شدید و مداوم فوراً به پزشک اطلاع دهید.'],
+    warning: 'با یک لیوان بزرگ آب میل شود و حداقل ۳۰ دقیقه پس از مصرف از دراز کشیدن خودداری فرمایید تا از تحریک مری پیشگیری گردد.',
+    tips: [
+      'در صورت بروز اسهال شدید و مداوم فوراً به پزشک اطلاع دهید.',
+    ],
   },
   {
     matchedKey: 'ایبوپروفن',
@@ -78,21 +77,27 @@ export const DENTAL_DRUG_ADVICES: DrugAdvice[] = [
     category: 'analgesic',
     categoryLabel: 'مسکن و ضد التهاب (ژلوفن)',
     warning: 'حتماً بعد از غذا میل شود تا مخاط معده آسیب نبیند.',
-    tips: ['کپسول نرم ژلاتینی را نجوید و با یک لیوان کامل آب ببلعید.'],
+    tips: [
+      'کپسول نرم ژلاتینی را نجوید و با یک لیوان کامل آب ببلعید.',
+    ],
   },
   {
     matchedKey: 'ناپروکسن',
     category: 'analgesic',
     categoryLabel: 'مسکن و ضد التهاب طولانی‌اثر',
     warning: 'اثر ضدالتهابی این دارو تا ۱۲ ساعت ماندگار است؛ دوزها را زودتر از موعد تکرار نکنید.',
-    tips: ['همراه با وعده غذایی مصرف شود.'],
+    tips: [
+      'همراه با وعده غذایی مصرف شود.',
+    ],
   },
   {
     matchedKey: 'مفنامیک',
     category: 'analgesic',
     categoryLabel: 'مسکن ضد التهاب',
     warning: 'صرفاً برای تسکین کوتاه‌مدت درد تجویز شده است و مصرف طولانی‌مدت توصیه نمی‌شود.',
-    tips: ['بعد از غذا با آب میل شود.'],
+    tips: [
+      'بعد از غذا با آب میل شود.',
+    ],
   },
   {
     matchedKey: 'استامینوفن',
@@ -119,7 +124,9 @@ export const DENTAL_DRUG_ADVICES: DrugAdvice[] = [
     category: 'corticosteroid',
     categoryLabel: 'کورتیکواستروئید ضد ورم شدید',
     warning: 'جهت جلوگیری از تورم و درد شدید ناشی از تروما جراحی است؛ ترجیحاً صبح‌ها مصرف شود.',
-    tips: ['در صورت داشتن دیابت یا فشار خون کنترل‌نشده، قند و فشار خون خود را دقیق‌تر پایش فرمایید.'],
+    tips: [
+      'در صورت داشتن دیابت یا فشار خون کنترل‌نشده، قند و فشار خون خود را دقیق‌تر پایش فرمایید.',
+    ],
   },
 ]
 
@@ -192,16 +199,12 @@ export function buildPatientMedicationGuideDocument(data: PatientMedicationGuide
         <div class="med-name">${toPersianDigits(idx + 1)}. ${escapeHtml(m.name)} ${m.dose ? `(${escapeHtml(m.dose)})` : ''}</div>
         ${advice ? `<div class="med-badge">${advice.categoryLabel}</div>` : ''}
         ${m.frequency ? `<div><strong>دستور مصرف:</strong> ${escapeHtml(m.frequency)} ${m.instructions ? `— ${escapeHtml(m.instructions)}` : ''}</div>` : ''}
-        ${
-          advice
-            ? `
+        ${advice ? `
           <div class="med-warning"><strong>⚠️ احتیاط مهم:</strong> ${advice.warning}</div>
           <ul class="med-tips">
             ${advice.tips.map((t) => `<li>${t}</li>`).join('')}
           </ul>
-        `
-            : ''
-        }
+        ` : ''}
       </div>
     `
   })
@@ -221,15 +224,11 @@ export function buildPatientMedicationGuideDocument(data: PatientMedicationGuide
     <div class="section-title">داروهای تجویزی و نحوه صحیح مصرف</div>
     ${medsHtml}
 
-    ${
-      notes
-        ? `
+    ${notes ? `
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 12px; font-size: 12px;">
         <strong>توصیه اختصاصی دندانپزشک:</strong> ${escapeHtml(notes)}
       </div>
-    `
-        : ''
-    }
+    ` : ''}
 
     <div class="post-op-box">
       <strong style="color: #0f766e; font-size: 13px;">📌 دستورات طلایی مراقبت پس از درمان و جراحی:</strong>

@@ -141,7 +141,10 @@ function amountOf(value: string | number): number {
  * banking details on the next. Validating everything on step one would
  * reject a cheque for a missing field the person has not been shown yet.
  */
-export function validateCheque(draft: ChequeDraft, stage: 'basics' | 'banking' | 'all' = 'all'): ChequeValidation {
+export function validateCheque(
+  draft: ChequeDraft,
+  stage: 'basics' | 'banking' | 'all' = 'all',
+): ChequeValidation {
   const purpose: 'payment' | 'guarantee' = draft.isGuarantee ? 'guarantee' : 'payment'
 
   if (!draft.patient_id) return { error: 'انتخاب بیمار الزامی است', purpose }
@@ -185,3 +188,4 @@ export function chequeModeHint(isGuarantee: boolean): string {
     ? 'نگه داشته می‌شود و خرج نمی‌شود. بدهی تا تسویه‌ی کامل اقساط باقی می‌ماند.'
     : 'این چک باید پاس شود. وقتی پاس شد، به‌عنوان پرداخت ثبت می‌شود و از بدهی کم می‌شود.'
 }
+

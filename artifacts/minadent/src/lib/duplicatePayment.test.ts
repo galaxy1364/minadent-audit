@@ -14,13 +14,8 @@ import { describe, it, expect } from 'vitest'
 import { findDuplicatePayments, duplicateWarning, type PaymentLike } from './duplicatePayment'
 
 const pay = (over: Partial<PaymentLike> = {}): PaymentLike => ({
-  id: 'x1',
-  patient_id: 'aba',
-  amount: 1_000_000,
-  payment_date: '2026-08-31',
-  payment_method: 'cash',
-  status: 'completed',
-  ...over,
+  id: 'x1', patient_id: 'aba', amount: 1_000_000, payment_date: '2026-08-31',
+  payment_method: 'cash', status: 'completed', ...over,
 })
 
 const draft = { patient_id: 'aba', amount: 1_000_000, payment_date: '2026-08-31' }

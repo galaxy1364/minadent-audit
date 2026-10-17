@@ -49,14 +49,17 @@ function normaliseTooth(value: string | null | undefined): string | null {
  * in the same visit sent to the same lab are indistinguishable, and
  * cancelling one would cancel the other's order.
  */
-export function findLinkedLabOrder<T extends LabOrderLike>(orders: T[], treatment: TreatmentLabLink): T | undefined {
+export function findLinkedLabOrder<T extends LabOrderLike>(
+  orders: T[],
+  treatment: TreatmentLabLink,
+): T | undefined {
   if (!treatment.lab_id) return undefined
   return orders.find(
     (o) =>
       o.encounter_id === treatment.encounter_id &&
       o.lab_id === treatment.lab_id &&
       normaliseTooth(o.tooth_number) === normaliseTooth(treatment.tooth_number) &&
-      !CLOSED_STATUSES.includes(o.status)
+      !CLOSED_STATUSES.includes(o.status),
   )
 }
 
@@ -72,7 +75,7 @@ export type LabHandoffAction = 'none' | 'create' | 'cancel' | 'replace'
 export function decideLabHandoff(
   previousLabId: string | null,
   nextLabId: string | null,
-  hasLiveOrder: boolean
+  hasLiveOrder: boolean,
 ): LabHandoffAction {
   const prev = previousLabId || null
   const next = nextLabId || null

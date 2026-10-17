@@ -118,7 +118,7 @@ export interface PatientBalance {
 export function calcPatientBalance(
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCaseLike[] = []
+  implantCases: ImplantCaseLike[] = [],
 ): PatientBalance {
   // Cancelled treatments must never count toward what a patient owes —
   // this used to be automatic because "delete" meant the row was gone
@@ -145,14 +145,14 @@ export function calcPatientBalance(
   const implantCost = implantCases.reduce((s, c) => s + (c.total_cost || 0), 0)
   const implantPaid = implantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)
   const totalCost = treatmentCost + implantCost
-  return { balance: treatmentCost - paid + (implantCost - implantPaid), paid: paid + implantPaid, totalCost }
+  return { balance: (treatmentCost - paid) + (implantCost - implantPaid), paid: paid + implantPaid, totalCost }
 }
 
 /** Balances for every patient at once, plus the clinic-wide total outstanding. */
 export function calcAllPatientBalances(
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCaseLike[] = []
+  implantCases: ImplantCaseLike[] = [],
 ): { byPatient: Map<string, PatientBalance>; totalOutstanding: number } {
   const patientIds = new Set<string>([
     ...treatments.map((t) => t.patient_id),
@@ -165,7 +165,7 @@ export function calcAllPatientBalances(
     const fin = calcPatientBalance(
       payments.filter((p) => p.patient_id === id),
       treatments.filter((t) => t.patient_id === id),
-      implantCases.filter((c) => c.patient_id === id)
+      implantCases.filter((c) => c.patient_id === id),
     )
     byPatient.set(id, fin)
     if (fin.balance > 0) totalOutstanding += fin.balance
@@ -182,32 +182,32 @@ export function calcFamilyBalance(
   patients: Patient[],
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCaseLike[] = []
+  implantCases: ImplantCaseLike[] = [],
 ): PatientBalance {
-  const patient = patients.find((p) => p.id === patientId)
+  const patient = patients.find(p => p.id === patientId)
   if (!patient) return { balance: 0, paid: 0, totalCost: 0 }
-
+  
   // If this patient has a head, that's the head ID. Otherwise, they might be the head themselves.
   const headId = patient.family_head_id || patient.id
-
+  
   // A family member is the head themselves, or anyone whose family_head_id is the head.
-  const familyMembers = patients.filter((p) => p.id === headId || p.family_head_id === headId)
-
+  const familyMembers = patients.filter(p => p.id === headId || p.family_head_id === headId)
+  
   // If it's just one person (no one else shares this headId), just return their individual balance
   if (familyMembers.length <= 1) {
     return calcPatientBalance(
-      payments.filter((p) => p.patient_id === patientId),
-      treatments.filter((t) => t.patient_id === patientId),
-      implantCases.filter((c) => c.patient_id === patientId)
+      payments.filter(p => p.patient_id === patientId),
+      treatments.filter(t => t.patient_id === patientId),
+      implantCases.filter(c => c.patient_id === patientId)
     )
   }
-
-  const familyIds = new Set(familyMembers.map((p) => p.id))
-
+  
+  const familyIds = new Set(familyMembers.map(p => p.id))
+  
   return calcPatientBalance(
-    payments.filter((p) => familyIds.has(p.patient_id)),
-    treatments.filter((t) => familyIds.has(t.patient_id)),
-    implantCases.filter((c) => familyIds.has(c.patient_id))
+    payments.filter(p => familyIds.has(p.patient_id)),
+    treatments.filter(t => familyIds.has(t.patient_id)),
+    implantCases.filter(c => familyIds.has(c.patient_id))
   )
 }
 
@@ -294,7 +294,7 @@ export function checkDuplicatePayment(
   candidate: { patient_id: string; amount: number; payment_date?: string },
   existingPayments: Payment[],
   windowMinutes = 10,
-  referenceNow?: number
+  referenceNow?: number,
 ): DuplicatePaymentCheck {
   if (!candidate.patient_id || !candidate.amount || candidate.amount <= 0) {
     return { isDuplicate: false }
@@ -338,10 +338,9 @@ export function checkDuplicatePayment(
     minutesDiff = diff
   }
 
-  const timeText =
-    minutesDiff !== undefined && minutesDiff < 60
-      ? `${toPersianDigits(minutesDiff <= 1 ? 1 : minutesDiff)} دقیقه گذشته`
-      : 'دقایقی قبل'
+  const timeText = minutesDiff !== undefined && minutesDiff < 60
+    ? `${toPersianDigits(minutesDiff <= 1 ? 1 : minutesDiff)} دقیقه گذشته`
+    : 'دقایقی قبل'
 
   return {
     isDuplicate: true,
@@ -350,3 +349,4 @@ export function checkDuplicatePayment(
     message: `پرداختی با همین مبلغ (${formatCurrency(candidateAmount)} ت) در ${timeText} برای این بیمار ثبت شده است. آیا مطمئنید پرداخت تکراری نیست؟`,
   }
 }
+

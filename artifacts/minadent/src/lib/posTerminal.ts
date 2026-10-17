@@ -28,9 +28,7 @@ export function validatePosRrn(rrn: string): { isValid: boolean; error?: string;
     return { isValid: false, error: 'شماره مرجع (RRN) نمی‌تواند خالی باشد', cleanRrn: '' }
   }
 
-  const clean = toEnglishDigits(rrn)
-    .replace(/[\s\-_/]/g, '')
-    .trim()
+  const clean = toEnglishDigits(rrn).replace(/[\s\-_/]/g, '').trim()
 
   if (!/^\d+$/.test(clean)) {
     return { isValid: false, error: 'شماره مرجع فقط باید شامل ارقام عددی باشد', cleanRrn: clean }
@@ -55,9 +53,7 @@ export function validatePosTerminalId(termId: string): { isValid: boolean; error
     return { isValid: true, cleanTermId: '' }
   }
 
-  const clean = toEnglishDigits(termId)
-    .replace(/[\s\-_/]/g, '')
-    .trim()
+  const clean = toEnglishDigits(termId).replace(/[\s\-_/]/g, '').trim()
 
   if (!/^\d+$/.test(clean)) {
     return { isValid: false, error: 'شماره پایانه کارتخوان فقط باید شامل ارقام باشد', cleanTermId: clean }
@@ -82,9 +78,7 @@ export function validateCardLast4(card: string): { isValid: boolean; error?: str
     return { isValid: true, cleanCard: '' }
   }
 
-  const clean = toEnglishDigits(card)
-    .replace(/[\s\-_*]/g, '')
-    .trim()
+  const clean = toEnglishDigits(card).replace(/[\s\-_*]/g, '').trim()
 
   if (!/^\d+$/.test(clean)) {
     return { isValid: false, error: 'چهار رقم آخر کارت باید فقط عدد باشد', cleanCard: clean }
@@ -119,9 +113,7 @@ export function detectDuplicatePosRrn(
     if (p.status === 'cancelled') return false
     if (!p.pos_rrn && !p.reference) return false
 
-    const pRrn = toEnglishDigits(p.pos_rrn || p.reference || '')
-      .replace(/[\s\-_/]/g, '')
-      .trim()
+    const pRrn = toEnglishDigits(p.pos_rrn || p.reference || '').replace(/[\s\-_/]/g, '').trim()
     return pRrn === cleanRrn
   })
 
@@ -223,13 +215,10 @@ export function generatePosReceiptHtml(
 ): string {
   const rrn = payment.pos_rrn || payment.reference || '—'
   const termId = payment.pos_terminal_id || '—'
-  const cardMasked = payment.card_last4
-    ? `****-****-****-${toPersianDigits(payment.card_last4)}`
-    : '****-****-****-****'
-  const bankName =
-    payment.pos_bank_name && POS_BANKS[payment.pos_bank_name]
-      ? POS_BANKS[payment.pos_bank_name].name
-      : 'شبکه الکترونیکی پرداخت کارت (شاپرک)'
+  const cardMasked = payment.card_last4 ? `****-****-****-${toPersianDigits(payment.card_last4)}` : '****-****-****-****'
+  const bankName = payment.pos_bank_name && POS_BANKS[payment.pos_bank_name]
+    ? POS_BANKS[payment.pos_bank_name].name
+    : 'شبکه الکترونیکی پرداخت کارت (شاپرک)'
 
   const patientName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار محترم'
   const dateFormatted = toJalaliStringPretty(payment.payment_date || new Date().toISOString())
@@ -285,16 +274,12 @@ export function generatePosReceiptHtml(
           <td style="padding: 2px 0;">تاریخ و زمان:</td>
           <td style="text-align: left;">${dateFormatted}</td>
         </tr>
-        ${
-          payment.notes
-            ? `
+        ${payment.notes ? `
         <tr>
           <td style="padding: 2px 0;">بابت:</td>
           <td style="text-align: left;">${payment.notes}</td>
         </tr>
-        `
-            : ''
-        }
+        ` : ''}
       </table>
 
       <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>

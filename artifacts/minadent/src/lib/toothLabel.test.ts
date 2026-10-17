@@ -81,7 +81,8 @@ describe('🔴 هر دندان در کل دهان نام یکتا دارد', () 
   })
 
   it('🔴 چهار براکت، چهار ربع — هیچ دوتایی یکسان نیست', () => {
-    expect([toothLabel(11), toothLabel(21), toothLabel(31), toothLabel(41)]).toEqual(['۱┘', '└۱', '┌۱', '۱┐'])
+    expect([toothLabel(11), toothLabel(21), toothLabel(31), toothLabel(41)])
+      .toEqual(['۱┘', '└۱', '┌۱', '۱┐'])
   })
 
   it('چهار «۱» چارت از هم قابل تشخیص‌اند', () => {
@@ -128,12 +129,8 @@ import dentalChart from '../components/DentalChart.tsx?raw'
 
 describe('🔴 هیچ صفحه‌ای عدد خام دندان چاپ نمی‌کند', () => {
   const PAGES: [string, string][] = [
-    ['Treatments', treatments],
-    ['Billing', billing],
-    ['Laboratory', laboratory],
-    ['Implants', implants],
-    ['PatientDetail', patientDetail],
-    ['DentalChart', dentalChart],
+    ['Treatments', treatments], ['Billing', billing], ['Laboratory', laboratory],
+    ['Implants', implants], ['PatientDetail', patientDetail], ['DentalChart', dentalChart],
   ]
 
   it('همه از برچسب مشترک استفاده می‌کنند', () => {
@@ -220,11 +217,7 @@ describe('🔴 قوس آینه نمی‌شود', () => {
     // بدون این، flex در پوسته‌ی RTL برنامه آیتم اول را سمت راست می‌گذارد
     // و کل دهان برعکس می‌شود — علت دقیق همان باگ.
     expect(archSource).toContain('dir="ltr"')
-    expect(
-      chartSource.match(
-        /dir="ltr"\s+className="flex items-center justify-center gap-0\.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"/g
-      )?.length
-    ).toBe(4)
+    expect(chartSource.match(/dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"/g)?.length).toBe(4)
   })
 })
 
@@ -250,10 +243,10 @@ describe('🔴 قوس آینه نمی‌شود', () => {
  */
 describe('🔴 نگاشت براکت، مطابق دستخط مهدی', () => {
   it('هر چهار ربع دقیقاً همان‌طور که کشیده شد', () => {
-    expect(toothLabel(11)).toBe('۱┘') // بالا راست — خط اکلوزال زیرش
-    expect(toothLabel(21)).toBe('└۱') // بالا چپ  — خط اکلوزال زیرش
-    expect(toothLabel(41)).toBe('۱┐') // پایین راست — خط اکلوزال رویش
-    expect(toothLabel(31)).toBe('┌۱') // پایین چپ  — خط اکلوزال رویش
+    expect(toothLabel(11)).toBe('۱┘')  // بالا راست — خط اکلوزال زیرش
+    expect(toothLabel(21)).toBe('└۱')  // بالا چپ  — خط اکلوزال زیرش
+    expect(toothLabel(41)).toBe('۱┐')  // پایین راست — خط اکلوزال رویش
+    expect(toothLabel(31)).toBe('┌۱')  // پایین چپ  — خط اکلوزال رویش
   })
 
   it('🔴 دندان بالا، خط اکلوزال زیرش است', () => {

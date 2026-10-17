@@ -7,11 +7,8 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  resolveAttribution,
-  attributableTreatments,
-  treatmentRemaining,
-  TreatmentRef,
-  DoctorRef,
+  resolveAttribution, attributableTreatments, treatmentRemaining,
+  TreatmentRef, DoctorRef,
 } from './paymentAttribution'
 
 const mina: DoctorRef = { id: 'doc-mina', name: 'مینا مازندارنی' }
@@ -19,20 +16,12 @@ const other: DoctorRef = { id: 'doc-2', name: 'سعید نوری' }
 const doctors = [mina, other]
 
 const t11: TreatmentRef = {
-  id: 't-11',
-  procedure_name: 'بیلدآپ',
-  tooth_number: '11',
-  doctor_id: 'doc-mina',
-  total_price: 10_500_000,
-  status: 'in_progress',
+  id: 't-11', procedure_name: 'بیلدآپ', tooth_number: '11',
+  doctor_id: 'doc-mina', total_price: 10_500_000, status: 'in_progress',
 }
 const t38: TreatmentRef = {
-  id: 't-38',
-  procedure_name: 'بیلدآپ',
-  tooth_number: '38',
-  doctor_id: 'doc-2',
-  total_price: 12_000_000,
-  status: 'planned',
+  id: 't-38', procedure_name: 'بیلدآپ', tooth_number: '38',
+  doctor_id: 'doc-2', total_price: 12_000_000, status: 'planned',
 }
 const treatments = [t11, t38]
 
@@ -45,9 +34,8 @@ describe('🔴 پرداخت می‌گوید بابت کدام دندان و کد
   })
 
   it('یک خط خوانا برای فهرست و رسید می‌سازد', () => {
-    expect(resolveAttribution({ treatment_id: 't-38' }, treatments, doctors).label).toBe(
-      'بیلدآپ — دندان ┌۸ — دکتر سعید نوری'
-    ) // MOD-FEAT-023: پالمر، نه FDI
+    expect(resolveAttribution({ treatment_id: 't-38' }, treatments, doctors).label)
+      .toBe('بیلدآپ — دندان ┌۸ — دکتر سعید نوری')  // MOD-FEAT-023: پالمر، نه FDI
   })
 
   it('دو بیلدآپ روی دو دندان از هم قابل تشخیص‌اند', () => {
@@ -76,7 +64,8 @@ describe('پرداخت بدون درمان مشخص', () => {
   })
 
   it('ارجاع به درمان ناموجود، برنامه را نمی‌شکند', () => {
-    expect(resolveAttribution({ treatment_id: 'ندارد' }, treatments, doctors).label).toBe('بابت مشخص نشده')
+    expect(resolveAttribution({ treatment_id: 'ندارد' }, treatments, doctors).label)
+      .toBe('بابت مشخص نشده')
   })
 
   it('پزشک ناموجود، نام جعلی نمی‌سازد', () => {
@@ -104,7 +93,8 @@ describe('کدام درمان‌ها قابل انتخاب‌اند', () => {
 })
 
 describe('باقی‌مانده‌ی هر درمان', () => {
-  const pay = (treatment_id: string | null, amount: number, status = 'completed') => ({ treatment_id, amount, status })
+  const pay = (treatment_id: string | null, amount: number, status = 'completed') =>
+    ({ treatment_id, amount, status })
 
   it('بدون پرداخت، کل مبلغ باقی است', () => {
     expect(treatmentRemaining(t11, [])).toBe(10_500_000)

@@ -71,7 +71,12 @@ describe('checkDuplicatePayment', () => {
 
   it('returns false when payment was made outside the window (e.g. 2 hours ago)', () => {
     const now = new Date('2026-09-16T12:00:00Z').getTime()
-    const res = checkDuplicatePayment({ patient_id: 'pat-100', amount: 1500000 }, [basePayment], 10, now)
+    const res = checkDuplicatePayment(
+      { patient_id: 'pat-100', amount: 1500000 },
+      [basePayment],
+      10,
+      now
+    )
     expect(res.isDuplicate).toBe(false)
   })
 })

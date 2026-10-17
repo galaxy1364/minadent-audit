@@ -76,7 +76,7 @@ export const colors = {
     900: '#212121',
     950: '#0A0A0A',
   },
-}
+};
 
 export const spacing = {
   xs: 4,
@@ -85,7 +85,7 @@ export const spacing = {
   lg: 24,
   xl: 32,
   xxl: 48,
-}
+};
 
 export const borderRadius = {
   sm: 4,
@@ -94,7 +94,7 @@ export const borderRadius = {
   xl: 16,
   xxl: 24,
   full: 9999,
-}
+};
 
 export const typography = {
   fontFamily: {
@@ -116,7 +116,7 @@ export const typography = {
     normal: 1.5,
     relaxed: 1.75,
   },
-}
+};
 
 export const shadows = {
   sm: {
@@ -140,13 +140,13 @@ export const shadows = {
     shadowRadius: 8,
     elevation: 5,
   },
-}
+};
 
-export type ThemeColors = typeof colors
-export type ThemeSpacing = typeof spacing
-export type ThemeBorderRadius = typeof borderRadius
-export type ThemeTypography = typeof typography
-export type ThemeShadows = typeof shadows
+export type ThemeColors = typeof colors;
+export type ThemeSpacing = typeof spacing;
+export type ThemeBorderRadius = typeof borderRadius;
+export type ThemeTypography = typeof typography;
+export type ThemeShadows = typeof shadows;
 
 export const theme = {
   colors,
@@ -154,6 +154,6 @@ export const theme = {
   borderRadius,
   typography,
   shadows,
-}
+};
 
-export type Theme = typeof theme
+export type Theme = typeof theme;

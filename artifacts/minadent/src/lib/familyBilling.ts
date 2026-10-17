@@ -43,9 +43,12 @@ export function calculateHouseholdBalance(
   allPatients: Patient[],
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCase[] = []
+  implantCases: ImplantCase[] = [],
 ): HouseholdFinancialProfile | null {
-  const currentPatient = typeof patientOrId === 'string' ? allPatients.find((p) => p.id === patientOrId) : patientOrId
+  const currentPatient =
+    typeof patientOrId === 'string'
+      ? allPatients.find((p) => p.id === patientOrId)
+      : patientOrId
 
   if (!currentPatient) return null
 
@@ -293,10 +296,6 @@ export function generateHouseholdStatementHtml(profile: HouseholdFinancialProfil
 /**
  * Formats a payment note when a family head or member pays for another dependent's treatment.
  */
-export function formatCrossFamilyPaymentNote(
-  payerName: string,
-  beneficiaryName: string,
-  relationLabel: string
-): string {
+export function formatCrossFamilyPaymentNote(payerName: string, beneficiaryName: string, relationLabel: string): string {
   return `پرداخت اشتراکی خانوادگی: توسط ${payerName} (سرپرست/عضو خانواده) بابت هزینه‌های ${beneficiaryName} (${relationLabel})`
 }

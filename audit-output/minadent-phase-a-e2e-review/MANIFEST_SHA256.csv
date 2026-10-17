@@ -1,0 +1,17 @@
+relative_path,size_bytes,sha256_hash,description
+config/vite.audit.config.ts,916,ea596f79fba50a8019ab76bc8bc7c5b4e05b5832a826456044c3c3a44d82bce0,Isolated Vite build configuration targeting dist/audit-public
+config/playwright.audit-isolation.config.ts,1447,2fc9f62fb4bfdb96e48ab82b14115e61bfb49e3bf193c72b260e1d8fa9fbb5f9,Playwright test runner configuration with strict network guard
+tests/network-guard.ts,6999,020584d69b1643d22fa26e53b4b5f546b1f55d88ae215d8520d3484ed8438f23,In-memory network interception and offline request fulfilling
+tests/network-guard.spec.ts,2739,51ac8ec8028ad2aaf814e550d6927427aa98f1c93529056665cba00f607980aa,Network containment negative control tests
+tests/sandbox-isolation.spec.ts,4248,67ed207f847929b7a833f99e6e4f8d5055519ed0b106360a426f0097aa602c7d,Clinical demo module navigation and IndexedDB isolation tests
+app-entry/index.html,3510,f93e783dca617e488aad59a14126b9bc5a0e38e7e9dc729d4793e85948efb261,Sanitized SPA entry point without external CDN fonts
+scripts/verify-package-integrity.ps1,1894,84a62dbf814cebf88a221f7cbf9b10166dcfb55c697c11f7c7847920ab7679d6,PowerShell integrity validator for package files
+package.json,2285,c4ee8ba737df26e850eb26bbbe17036495dbdc25287f311c437f8f9463b27b95,Main project package.json with scripts and dependencies
+vite.config.ts,2212,da15494191ee20215a770a9b8979185a86a070eb31bb5382b9b7ae230bcf7735,Main project Vite configuration
+src/main.tsx,3140,84f93ee7242c382f6f32e650fcb9be9e2621c5b058ad616beae958257d079973,Main React bootstrap with demo guard and conditional service worker registration
+src/lib/demoMode.ts,8746,fa5192684632cec69ab4c197191ab4b7847d0ccd7a250eadd2a21accf2f9edbd,Client-side demo interceptor and database namer
+src/lib/supabase.ts,2438,329ecfbdef38eafc121eadda5b66f75aaf39d47f591117c46f8b1a2148c57280,Supabase client with compile-time config and demo rerouting
+public/sw.js,7864,8a3f899e31d4d03d3ce667b1bfca026338b29ec12fafe73fa41b52516dbba718,Production service worker script with CDN font and offline caching
+RUNTIME_VERSIONS.json,762,64d3aa5408a68d0bb8b8354c0e48750800bf1b411d3315a6b0cfa094d4e3cbba,Real installed runtime versions of Node, Playwright, Chromium, and Vite
+DEPENDENCIES_INVENTORY.md,3184,81e01d1796677f988863f2d28f8674d8e578c74b88a85c82ffc0800b462c1256,Inventory of host vs sandbox dependencies and missing components
+PATH_ANALYSIS_AND_DISCREPANCIES.md,3797,8d22d26f6311893c8340d8926ea614217154917aebbb116b41d2459b1580fa27,Deep architectural analysis of import paths and recommendations for ChatGPT

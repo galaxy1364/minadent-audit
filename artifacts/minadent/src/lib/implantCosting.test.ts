@@ -11,41 +11,18 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  COST_KINDS,
-  costKindMeta,
-  lineTotal,
-  itemsTotal,
-  caseTotal,
-  totalsByGroup,
-  feesByDoctor,
-  describeItem,
-  suggestOpgDate,
+  COST_KINDS, costKindMeta, lineTotal, itemsTotal, caseTotal, totalsByGroup,
+  feesByDoctor, describeItem, suggestOpgDate,
 } from './implantCosting'
 
-const line = (over: Record<string, unknown> = {}) =>
-  ({
-    kind: 'bone_graft',
-    label: 'پیوند استخوان',
-    variant: null,
-    quantity: 1,
-    unit_price: 2_000_000,
-    doctor_id: null,
-    is_active: true,
-    ...over,
-  }) as never
+const line = (over: Record<string, unknown> = {}) => ({
+  kind: 'bone_graft', label: 'پیوند استخوان', variant: null, quantity: 1,
+  unit_price: 2_000_000, doctor_id: null, is_active: true, ...over,
+}) as never
 
 describe('🔴 هر گزینه‌ای که مهدی گفت، یک نوع دارد', () => {
   it('گزینه‌های جراحی', () => {
-    for (const k of [
-      'extraction',
-      'bone_graft',
-      'membrane',
-      'sinus_lift',
-      'gum_surgery',
-      'gbr',
-      'immediate_loading',
-      'jaw_surgery',
-    ]) {
+    for (const k of ['extraction', 'bone_graft', 'membrane', 'sinus_lift', 'gum_surgery', 'gbr', 'immediate_loading', 'jaw_surgery']) {
       expect(costKindMeta(k).group, k).toBe('surgical')
     }
   })
@@ -134,9 +111,8 @@ describe('🔴 دستمزد مال کیست', () => {
 
 describe('توصیف یک سطر', () => {
   it('روکش با تعداد و نوع نگهداری', () => {
-    expect(describeItem(line({ kind: 'crown_zirconia', label: 'روکش زیرکونیا', quantity: 2, variant: 'screw' }))).toBe(
-      '2 × روکش زیرکونیا (پیچ‌شونده)'
-    )
+    expect(describeItem(line({ kind: 'crown_zirconia', label: 'روکش زیرکونیا', quantity: 2, variant: 'screw' })))
+      .toBe('2 × روکش زیرکونیا (پیچ‌شونده)')
   })
 
   it('گزینه‌ی غیرقابل‌شمارش، تعداد نمی‌گیرد', () => {
@@ -170,7 +146,7 @@ describe('🔴 اقلام جای بولی‌ها را گرفته‌اند', () =
   })
 
   it('جمع کارت از اقلام است، بدون دوبار شمردن ستون‌های قدیمی', () => {
-    expect(implantsPage).toMatch(/caseTotal\(\s*c\.total_cost/)
+    expect(implantsPage).toContain('caseTotal(c.total_cost')
     expect(implantsPage).not.toContain('Number(c.bone_graft_cost || 0) + Number(c.sinus_lift_cost || 0)')
   })
 
@@ -196,15 +172,10 @@ describe('🔴 اقلام جای بولی‌ها را گرفته‌اند', () =
  */
 import { deriveLabOrderFromImplant } from './implantCosting'
 
-const implant = (over: Record<string, unknown> = {}) =>
-  ({
-    id: 'ic1',
-    patient_id: 'p1',
-    doctor_id: 'surgeon',
-    prosthesis_doctor_id: 'prostho',
-    tooth_number: '36',
-    ...over,
-  }) as never
+const implant = (over: Record<string, unknown> = {}) => ({
+  id: 'ic1', patient_id: 'p1', doctor_id: 'surgeon', prosthesis_doctor_id: 'prostho',
+  tooth_number: '36', ...over,
+}) as never
 
 describe('🔴 سفارش از مورد مشتق می‌شود، نه دوباره تایپ', () => {
   it('بیمار و دندان از مورد', () => {
@@ -322,7 +293,7 @@ describe('🔴 هر گام یک دکمه‌ی رنگی است، نه برچسب'
   })
 
   it('جراحی و قالب‌گیری به نوبت‌دهی می‌روند، نه اینکه زمان اختراع کنند', () => {
-    expect(implantsPage).toContain('implantStep: step')
+    expect(implantsPage).toContain("implantStep: step")
   })
 
   it('نوبت‌دهی گام ایمپلنت را می‌خواند و تاریخ را برمی‌گرداند', async () => {

@@ -126,7 +126,9 @@ export function PatientSelect({
         options={options}
         placeholder={placeholder}
       />
-      {query && filtered.length === 0 && <p className="mt-1 text-xs text-slate-500">بیماری با این مشخصات پیدا نشد</p>}
+      {query && filtered.length === 0 && (
+        <p className="mt-1 text-xs text-slate-500">بیماری با این مشخصات پیدا نشد</p>
+      )}
     </div>
   )
 }

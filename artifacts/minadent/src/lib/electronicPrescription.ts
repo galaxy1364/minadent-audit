@@ -51,9 +51,7 @@ export const INSURANCE_SYSTEMS: Record<InsuranceSystemType, InsuranceSystemMeta>
   },
 }
 
-export const INSURANCE_SYSTEM_OPTIONS: { value: InsuranceSystemType; label: string }[] = Object.values(
-  INSURANCE_SYSTEMS
-).map((s) => ({
+export const INSURANCE_SYSTEM_OPTIONS: { value: InsuranceSystemType; label: string }[] = Object.values(INSURANCE_SYSTEMS).map((s) => ({
   value: s.key,
   label: s.label,
 }))
@@ -162,7 +160,7 @@ export interface ElectronicPrescriptionExportPayload {
 export function exportElectronicPrescriptionPayload(
   rx: Prescription,
   patient: Patient,
-  doctor?: Doctor | null
+  doctor?: Doctor | null,
 ): ElectronicPrescriptionExportPayload {
   const medsText = (rx.medications as any)?.text || (typeof rx.medications === 'string' ? rx.medications : '')
   const parsedMeds = parseMedicationsText(medsText)
@@ -200,7 +198,7 @@ export function exportElectronicPrescriptionPayload(
 export function formatPrescriptionForInsurancePortal(
   rx: Prescription,
   patient: Patient,
-  doctor?: Doctor | null
+  doctor?: Doctor | null,
 ): string {
   const medsText = (rx.medications as any)?.text || (typeof rx.medications === 'string' ? rx.medications : '')
   const parsedMeds = parseMedicationsText(medsText)
@@ -234,7 +232,7 @@ export function formatPrescriptionForInsurancePortal(
 export function formatPrescriptionPatientSms(
   rx: Prescription,
   patient: Patient,
-  clinicName = 'کلینیک دندانپزشکی مینا'
+  clinicName = 'کلینیک دندانپزشکی مینا',
 ): string {
   const patientName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'مراجع گرامی'
   const trackingCode = rx.electronic_tracking_code ? toPersianDigits(rx.electronic_tracking_code) : '-'

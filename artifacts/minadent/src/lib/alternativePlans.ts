@@ -46,7 +46,7 @@ export function groupPhasesByPlan(phases: TreatmentPhase[]): PlanOptionSummary[]
 
   for (const ph of phases) {
     if (ph.status === 'cancelled') continue
-    const key = ph.plan_option?.trim().toUpperCase() || 'A'
+    const key = (ph.plan_option?.trim().toUpperCase()) || 'A'
     const list = map.get(key) || []
     list.push(ph)
     map.set(key, list)
@@ -90,7 +90,7 @@ export function groupPhasesByPlan(phases: TreatmentPhase[]): PlanOptionSummary[]
  */
 export function comparePlanOptions(
   optionA: PlanOptionSummary | null,
-  optionB: PlanOptionSummary | null
+  optionB: PlanOptionSummary | null,
 ): PlanComparisonResult {
   const costA = optionA?.progress.estimatedCost || 0
   const costB = optionB?.progress.estimatedCost || 0
@@ -184,7 +184,7 @@ export const COMPARATIVE_PLAN_STYLES = `
 export function generateComparativePlanPrintData(
   patient: Patient,
   planGroups: PlanOptionSummary[],
-  clinicName: string = 'کلینیک تخصصی دندانپزشکی مینا'
+  clinicName: string = 'کلینیک تخصصی دندانپزشکی مینا',
 ): ComparativePlanPrintData {
   const todayJalali = toJalaliStringPretty(new Date().toISOString().slice(0, 10))
   const title = `برگه مقایسه و انتخاب طرح درمان — ${patient.first_name || ''} ${patient.last_name || ''}`
@@ -235,7 +235,7 @@ export function generateComparativePlanPrintData(
                   ${ph.estimated_cost ? `${formatCurrency(ph.estimated_cost)} ت` : '-'}
                 </div>
               </div>
-            `
+            `,
                   )
                   .join('')
           }
@@ -246,7 +246,7 @@ export function generateComparativePlanPrintData(
           <span class="total-price">${formatCurrency(group.progress.estimatedCost)} تومان</span>
         </div>
       </div>
-    `
+    `,
       )
       .join('')}
   </div>
@@ -268,8 +268,7 @@ export function generateComparativePlanPrintData(
   </div>
   `
 
-  const shareText =
-    `طرح‌های درمان پیشنهادی کلینیک برای ${patient.first_name || ''} ${patient.last_name || ''}\n` +
+  const shareText = `طرح‌های درمان پیشنهادی کلینیک برای ${patient.first_name || ''} ${patient.last_name || ''}\n` +
     planGroups.map((g) => `${g.title}: ${formatCurrency(g.progress.estimatedCost)} تومان`).join('\n')
 
   return {
@@ -286,7 +285,7 @@ export function generateComparativePlanPrintData(
 export function generateComparativePlanHtml(
   patient: Patient,
   planGroups: PlanOptionSummary[],
-  clinicName: string = 'کلینیک تخصصی دندانپزشکی مینا'
+  clinicName: string = 'کلینیک تخصصی دندانپزشکی مینا',
 ): string {
   const data = generateComparativePlanPrintData(patient, planGroups, clinicName)
   return `

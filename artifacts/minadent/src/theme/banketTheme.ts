@@ -161,7 +161,7 @@ export const colors = {
       elevation: 12,
     },
   },
-}
+};
 
 export const typography = {
   fontFamily: {
@@ -187,7 +187,7 @@ export const typography = {
     normal: 1.5,
     relaxed: 1.8,
   },
-}
+};
 
 export const spacing = {
   xs: 4,
@@ -198,7 +198,7 @@ export const spacing = {
   xxl: 24,
   xxxl: 32,
   huge: 48,
-}
+};
 
 export const borderRadius = {
   none: 0,
@@ -208,7 +208,7 @@ export const borderRadius = {
   xl: 16,
   xxl: 24,
   full: 9999,
-}
+};
 
 export const animations = {
   duration: {
@@ -222,7 +222,7 @@ export const animations = {
     easeOut: 'ease-out',
     easeInOut: 'ease-in-out',
   },
-}
+};
 
 // Motion System for Premium Animations
 export const motion = {
@@ -251,7 +251,7 @@ export const motion = {
     from: { transform: [{ scale: 0.9 }] },
     to: { transform: [{ scale: 1 }] },
   },
-}
+};
 
 // Glass Effect Styles
 export const glassEffect = {
@@ -267,7 +267,7 @@ export const glassEffect = {
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
-}
+};
 
 // Card Styles
 export const cardStyles = {
@@ -295,7 +295,7 @@ export const cardStyles = {
     padding: spacing.lg,
     ...colors.shadows.md,
   },
-}
+};
 
 // Dock Navigation Styles
 export const dockStyles = {
@@ -319,7 +319,7 @@ export const dockStyles = {
   itemActive: {
     backgroundColor: colors.primary[500],
   },
-}
+};
 
 // Chip Styles
 export const chipStyles = {
@@ -363,7 +363,7 @@ export const chipStyles = {
     borderRadius: borderRadius.full,
     backgroundColor: colors.error[100],
   },
-}
+};
 
 // Export theme object
 export const theme = {
@@ -377,6 +377,6 @@ export const theme = {
   cardStyles,
   dockStyles,
   chipStyles,
-}
+};
 
-export default theme
+export default theme;

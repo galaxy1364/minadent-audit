@@ -10,26 +10,15 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  healingEndDate,
-  healingComplete,
-  implantMilestones,
-  nextImplantAction,
-  implantDeadline,
+  healingEndDate, healingComplete, implantMilestones, nextImplantAction, implantDeadline,
 } from './implantMilestones'
 
 const TODAY = '2026-09-04'
-const c = (over: Record<string, unknown> = {}) =>
-  ({
-    surgery_date: null,
-    healing_months: null,
-    opg_reminder_date: null,
-    impression_date: null,
-    lab_order_id: null,
-    crown_delivery_date: null,
-    success_status: 'pending',
-    surgery_appointment_id: null,
-    ...over,
-  }) as never
+const c = (over: Record<string, unknown> = {}) => ({
+  surgery_date: null, healing_months: null, opg_reminder_date: null,
+  impression_date: null, lab_order_id: null, crown_delivery_date: null,
+  success_status: 'pending', surgery_appointment_id: null, ...over,
+}) as never
 
 describe('🔴 هیلینگ یک انتظار با طول معلوم است', () => {
   it('پایان هیلینگ = جراحی + ماه‌ها', () => {
@@ -79,31 +68,15 @@ describe('🔴 یک اقدام بعدی — و در هیلینگ، هیچ', () =
     const base = { surgery_date: '2026-05-01', healing_months: 3 }
     expect(nextImplantAction(c(base), TODAY)!.key).toBe('opg')
     expect(nextImplantAction(c({ ...base, opg_reminder_date: '2026-08-15' }), TODAY)!.key).toBe('impression')
-    expect(
-      nextImplantAction(c({ ...base, opg_reminder_date: '2026-08-15', impression_date: '2026-08-20' }), TODAY)!.key
-    ).toBe('lab')
-    expect(
-      nextImplantAction(
-        c({ ...base, opg_reminder_date: '2026-08-15', impression_date: '2026-08-20', lab_order_id: 'lo' }),
-        TODAY
-      )!.key
-    ).toBe('delivered')
+    expect(nextImplantAction(c({ ...base, opg_reminder_date: '2026-08-15', impression_date: '2026-08-20' }), TODAY)!.key).toBe('lab')
+    expect(nextImplantAction(c({ ...base, opg_reminder_date: '2026-08-15', impression_date: '2026-08-20', lab_order_id: 'lo' }), TODAY)!.key).toBe('delivered')
   })
 
   it('روکش تحویل‌شده، اقدامی ندارد', () => {
-    expect(
-      nextImplantAction(
-        c({
-          surgery_date: '2026-05-01',
-          healing_months: 3,
-          opg_reminder_date: '2026-08-15',
-          impression_date: '2026-08-20',
-          lab_order_id: 'lo',
-          crown_delivery_date: '2026-09-01',
-        }),
-        TODAY
-      )
-    ).toBeNull()
+    expect(nextImplantAction(c({
+      surgery_date: '2026-05-01', healing_months: 3, opg_reminder_date: '2026-08-15',
+      impression_date: '2026-08-20', lab_order_id: 'lo', crown_delivery_date: '2026-09-01',
+    }), TODAY)).toBeNull()
   })
 
   it('مورد ناموفق، اقدامی ندارد', () => {
@@ -113,15 +86,8 @@ describe('🔴 یک اقدام بعدی — و در هیلینگ، هیچ', () =
 
 describe('حلقه‌ها', () => {
   it('هفت حلقه به ترتیب', () => {
-    expect(implantMilestones(c(), TODAY).map((m) => m.key)).toEqual([
-      'surgery_booked',
-      'surgery',
-      'healing',
-      'opg',
-      'impression',
-      'lab',
-      'delivered',
-    ])
+    expect(implantMilestones(c(), TODAY).map((m) => m.key))
+      .toEqual(['surgery_booked', 'surgery', 'healing', 'opg', 'impression', 'lab', 'delivered'])
   })
 
   it('جراحیِ آینده، انجام‌شده نیست', () => {
@@ -171,7 +137,7 @@ describe('🔴 یک نوار پیشرفت، و راهی به مالی', () => {
     expect(implantsPage).toContain('<PatientDebtBar')
     // MOD-FEAT-040: the two cost columns became lines; the total now
     // comes from caseTotal over the lines, not from adding the columns.
-    expect(implantsPage).toMatch(/caseTotal\(\s*c\.total_cost/)
+    expect(implantsPage).toContain('caseTotal(c.total_cost')
   })
 })
 

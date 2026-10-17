@@ -358,15 +358,11 @@ export function generateLabDispatchSlip(params: LabDispatchSlipParams): string {
           </div>
         </div>
 
-        ${
-          order.notes
-            ? `
+        ${order.notes ? `
           <div style="margin-top: 10px; background: #ffffff; border: 1px solid #d1fae5; border-radius: 6px; padding: 8px; font-size: 11px;">
             <strong>توضیحات اختصاصی پزشک به تکنسین:</strong> ${escapeHtml(order.notes)}
           </div>
-        `
-            : ''
-        }
+        ` : ''}
       </div>
 
       <div class="courier-box">

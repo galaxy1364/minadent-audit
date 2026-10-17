@@ -16,7 +16,7 @@ const mkPhase = (
   cost: number,
   option: string = 'A',
   isAccepted: boolean = false,
-  durationDays: number = 10
+  durationDays: number = 10,
 ): TreatmentPhase => ({
   id: `ph-${option}-${num}`,
   phase_number: num,

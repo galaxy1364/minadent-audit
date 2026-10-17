@@ -45,8 +45,7 @@ const R_INNER = 4.6
  * with 0° pointing up. */
 function wedge(fromDeg: number, toDeg: number): string {
   const rad = (d: number) => ((d - 90) * Math.PI) / 180
-  const p = (r: number, d: number) =>
-    `${(CX + r * Math.cos(rad(d))).toFixed(2)} ${(CY + r * Math.sin(rad(d))).toFixed(2)}`
+  const p = (r: number, d: number) => `${(CX + r * Math.cos(rad(d))).toFixed(2)} ${(CY + r * Math.sin(rad(d))).toFixed(2)}`
   const large = Math.abs(toDeg - fromDeg) > 180 ? 1 : 0
   return [
     `M ${p(R_INNER, fromDeg)}`,

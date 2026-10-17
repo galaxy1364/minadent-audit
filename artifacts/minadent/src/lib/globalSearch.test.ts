@@ -92,7 +92,10 @@ describe('rankResults', () => {
   })
 
   it('breaks score ties deterministically by title', () => {
-    const tied = [rec({ id: 'b', title: 'بهرام' }), rec({ id: 'a', title: 'ابراهیم' })]
+    const tied = [
+      rec({ id: 'b', title: 'بهرام' }),
+      rec({ id: 'a', title: 'ابراهیم' }),
+    ]
     const out = rankResults('ا', tied)
     expect(out.length).toBeGreaterThan(0)
     // Same query, same input, same order every time.

@@ -61,11 +61,7 @@ export interface AppointmentForBadge {
 export function appointmentsOpenWork(appointments: AppointmentForBadge[], today: string): OpenWork {
   const d = today.slice(0, 10)
   const open = appointments.filter(
-    (a) =>
-      String(a.date).slice(0, 10) === d &&
-      a.status !== 'completed' &&
-      a.status !== 'cancelled' &&
-      a.status !== 'no_show'
+    (a) => String(a.date).slice(0, 10) === d && a.status !== 'completed' && a.status !== 'cancelled' && a.status !== 'no_show',
   )
   // Today's appointments are never "late" in the deadline sense — the
   // day is the deadline. They are simply work to do.
@@ -82,7 +78,7 @@ export function billingOpenWork(debtorCount: number): OpenWork {
 
 /** رنگ هر سطح — یک جا، تا نوار پایین و نوار پیشرفت یک زبان داشته باشند. */
 export const LEVEL_COLORS: Record<WorkLevel, string> = {
-  ok: '#16a34a', // green-600
-  warn: '#d97706', // amber-600
-  late: '#dc2626', // red-600
+  ok: '#16a34a',    // green-600
+  warn: '#d97706',  // amber-600
+  late: '#dc2626',  // red-600
 }

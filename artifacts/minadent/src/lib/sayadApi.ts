@@ -1,9 +1,9 @@
 /**
  * sayadApi.ts - Connection to Iranian Sayad Cheque System API
- *
+ * 
  * This module provides integration with the Central Bank of Iran's Sayad system
  * for cheque validation and credit status checking.
- *
+ * 
  * Note: This is a mock implementation. In production, you would need:
  * 1. Official API credentials from Central Bank of Iran
  * 2. API endpoint and authentication details
@@ -19,24 +19,24 @@ const MOCK_SAYAD_DB: Record<string, SayadCreditStatus> = {
   '1234567890123456': 'white',
   '1111222233334444': 'white',
   '5555666677778888': 'white',
-
+  
   // Yellow (low risk - 1 returned cheque)
   '2222333344445555': 'yellow',
   '9999888877776666': 'yellow',
-
+  
   // Orange (medium risk - 2 returned cheques)
   '3333444455556666': 'orange',
-
+  
   // Brown (high risk - 3-4 returned cheques)
   '4444555566667777': 'brown',
-
+  
   // Red (very high risk - 5+ returned cheques)
   '6666777788889999': 'red',
 }
 
 /**
  * Fetches the credit status of a Sayad ID from the Central Bank system.
- *
+ * 
  * @param sayadId - 16-digit Sayad cheque ID
  * @returns Promise with credit status or null if not found
  */
@@ -63,7 +63,7 @@ export async function fetchSayadCreditStatus(sayadId: string): Promise<SayadCred
 
 /**
  * Validates a Sayad ID and checks its credit status
- *
+ * 
  * @param sayadId - 16-digit Sayad cheque ID
  * @returns Validation result with status and formatted ID
  */
@@ -78,19 +78,19 @@ export async function validateSayadIdWithStatus(sayadId: string | null | undefin
       isValid: true,
       formattedId: '',
       error: null,
-      creditStatus: null,
+      creditStatus: null
     }
   }
 
   const cleaned = String(sayadId).replace(/[\s-]/g, '')
-
+  
   // Format validation
   if (!/^\d+$/.test(cleaned)) {
     return {
       isValid: false,
       formattedId: '',
       error: 'شناسه صیاد فقط باید شامل ارقام باشد',
-      creditStatus: null,
+      creditStatus: null
     }
   }
 
@@ -99,7 +99,7 @@ export async function validateSayadIdWithStatus(sayadId: string | null | undefin
       isValid: false,
       formattedId: '',
       error: 'شناسه صیاد باید دقیقاً ۱۶ رقم باشد',
-      creditStatus: null,
+      creditStatus: null
     }
   }
 
@@ -113,13 +113,13 @@ export async function validateSayadIdWithStatus(sayadId: string | null | undefin
     isValid: true,
     formattedId,
     error: null,
-    creditStatus,
+    creditStatus
   }
 }
 
 /**
  * Formats a 16-digit Sayad ID as 4-4-4-4
- *
+ * 
  * @param sayadId - Raw Sayad ID
  * @returns Formatted ID (e.g., "1234-5678-9012-3456")
  */
@@ -136,33 +136,33 @@ export function formatSayadId(sayadId: string | null | undefined): string {
 
 /**
  * Gets the Persian label for a Sayad credit status
- *
+ * 
  * @param status - Sayad credit status
  * @returns Persian label
  */
 export function getSayadStatusLabel(status: SayadCreditStatus | null): string {
   if (!status) return 'نامشخص'
-
+  
   const labels: Record<SayadCreditStatus, string> = {
     white: 'سفید (خوش‌حساب)',
     yellow: 'زرد (کم‌ریسک)',
     orange: 'نارنجی (ریسک متوسط)',
     brown: 'قهوه‌ای (پرریسک)',
-    red: 'قرمز (بسیار پرخطر)',
+    red: 'قرمز (بسیار پرخطر)'
   }
-
+  
   return labels[status] || 'نامشخص'
 }
 
 /**
  * Determines if a cheque can be accepted based on Sayad status
- *
+ * 
  * @param status - Sayad credit status
  * @returns Whether the cheque can be accepted
  */
 export function canAcceptCheque(status: SayadCreditStatus | null): boolean {
   if (!status) return true // Unknown status - accept by default
-
+  
   // Block red and brown status cheques
   return status !== 'red' && status !== 'brown'
 }

@@ -1,14 +1,4 @@
-import type {
-  Patient,
-  Encounter,
-  Payment,
-  Installment,
-  AppointmentWithRelations,
-  Treatment,
-  Cheque,
-  ImplantCase,
-  LabOrder,
-} from '../types'
+import type { Patient, Encounter, Payment, Installment, AppointmentWithRelations, Treatment, Cheque, ImplantCase, LabOrder } from '../types'
 import { toPersianDigits, formatCurrency } from './persianDate'
 import { toothLabel } from './toothLabel'
 import { calcAllPatientBalances } from './finance'
@@ -97,7 +87,7 @@ export function findDebtors(
   treatments: Treatment[],
   payments: Payment[],
   implantCases: { patient_id: string; total_cost: number | null; paid_amount: number | null }[] = [],
-  minBalance = 500000
+  minBalance = 500000,
 ): SmartReminder[] {
   const { byPatient } = calcAllPatientBalances(payments, treatments, implantCases)
   const patientMap = new Map(patients.map((p) => [p.id, p]))
@@ -122,7 +112,11 @@ export function findDebtors(
  * Patients who haven't had an encounter in `lapsedDays` (default ~6 months)
  * but have visited before — good recall/win-back candidates.
  */
-export function findLapsedPatients(patients: Patient[], encounters: Encounter[], lapsedDays = 180): SmartReminder[] {
+export function findLapsedPatients(
+  patients: Patient[],
+  encounters: Encounter[],
+  lapsedDays = 180,
+): SmartReminder[] {
   const lastVisitByPatient = new Map<string, string>()
   for (const e of encounters) {
     const prev = lastVisitByPatient.get(e.patient_id)
@@ -151,7 +145,7 @@ export function findLapsedPatients(patients: Patient[], encounters: Encounter[],
 export function findDueInstallments(
   installments: Installment[],
   patients: Patient[],
-  today: Date | string = new Date()
+  today: Date | string = new Date(),
 ): SmartReminder[] {
   const todayStr = toIsoDate(today)
   const patientMap = new Map(patients.map((p) => [p.id, p]))
@@ -166,12 +160,9 @@ export function findDueInstallments(
       category: 'installment_due',
       patient: p,
       title: `${p.first_name} ${p.last_name}`,
-      detail:
-        overdueDays > 0
-          ? `قسط ${toPersianDigits(overdueDays)} روز عقب افتاده — ${formatCurrency(i.amount)} ت`
-          : `قسط امروز — ${formatCurrency(i.amount)} ت`,
+      detail: overdueDays > 0 ? `قسط ${toPersianDigits(overdueDays)} روز عقب افتاده — ${formatCurrency(i.amount)} ت` : `قسط امروز — ${formatCurrency(i.amount)} ت`,
       smsMessage: `${p.first_name} عزیز، قسط ${formatCurrency(i.amount)} تومانی شما نزد کلینیک دندانپزشکی مینا سررسید شده است.`,
-      priority: overdueDays > 0 ? 120000 + overdueDays * 1000 : 95000,
+      priority: overdueDays > 0 ? 120000 + (overdueDays * 1000) : 95000,
       actionPath: '/billing',
       dueDate: i.due_date,
     })
@@ -206,7 +197,7 @@ export const REMINDER_CATEGORY_META: Record<ReminderCategory, { label: string; i
 export function findUnresolvedPastAppointments(
   appointments: AppointmentWithRelations[],
   patients: Patient[],
-  today = new Date()
+  today = new Date(),
 ): SmartReminder[] {
   const todayStr = today.toISOString().slice(0, 10)
   const nowTime = today.toTimeString().slice(0, 5)
@@ -223,10 +214,7 @@ export function findUnresolvedPastAppointments(
       category: 'unresolved_appointment',
       patient: p,
       title: `${p.first_name} ${p.last_name}`,
-      detail:
-        a.date === todayStr
-          ? `نوبت امروز ساعت ${a.start_time} هنوز بسته نشده`
-          : `نوبت گذشته (${a.date}) هنوز بسته نشده`,
+      detail: a.date === todayStr ? `نوبت امروز ساعت ${a.start_time} هنوز بسته نشده` : `نوبت گذشته (${a.date}) هنوز بسته نشده`,
       smsMessage: '',
       priority: daysSince(a.date),
     })
@@ -245,7 +233,7 @@ export function findUnfinishedTreatmentFollowups(
   treatments: Treatment[],
   appointments: AppointmentWithRelations[],
   patients: Patient[],
-  today = new Date()
+  today = new Date(),
 ): SmartReminder[] {
   const todayStr = today.toISOString().slice(0, 10)
   const patientMap = new Map(patients.map((p) => [p.id, p]))
@@ -259,10 +247,7 @@ export function findUnfinishedTreatmentFollowups(
   for (const t of treatments) {
     if (t.status !== 'planned' && t.status !== 'in_progress') continue
     const prev = openByPatient.get(t.patient_id)
-    const entry = {
-      count: (prev?.count ?? 0) + 1,
-      latest: t.updated_at > (prev?.latest ?? '') ? t.updated_at : (prev?.latest ?? t.updated_at),
-    }
+    const entry = { count: (prev?.count ?? 0) + 1, latest: t.updated_at > (prev?.latest ?? '') ? t.updated_at : (prev?.latest ?? t.updated_at) }
     openByPatient.set(t.patient_id, entry)
   }
 
@@ -292,7 +277,7 @@ export function findUnfinishedTreatmentFollowups(
 export function findNoShows(
   appointments: AppointmentWithRelations[],
   patients: Patient[],
-  lookbackDays = 30
+  lookbackDays = 30,
 ): SmartReminder[] {
   const cutoff = new Date()
   cutoff.setDate(cutoff.getDate() - lookbackDays)
@@ -338,7 +323,7 @@ export function findNoShows(
 export function findDueCheques(
   cheques: Cheque[],
   patients: Patient[],
-  today: Date | string = new Date()
+  today: Date | string = new Date(),
 ): SmartReminder[] {
   const todayStr = toIsoDate(today)
   const patientMap = new Map(patients.map((p) => [p.id, p]))
@@ -367,7 +352,7 @@ export function findDueCheques(
       priority = 110000 + Math.floor(c.amount / 10000)
     } else {
       detail = `چک ${toPersianDigits(overdueDays)} روز گذشته از موعد (معوق) — ${formatCurrency(c.amount)} ت (${c.bank_name || 'بانک'})`
-      priority = 150000 + overdueDays * 1000 + Math.floor(c.amount / 10000)
+      priority = 150000 + (overdueDays * 1000) + Math.floor(c.amount / 10000)
     }
 
     const smsMessage = isBounced
@@ -400,7 +385,7 @@ export function findDueCheques(
 export function findPendingImplantStages(
   implants: ImplantCase[],
   patients: Patient[],
-  today: Date | string = new Date()
+  today: Date | string = new Date(),
 ): SmartReminder[] {
   const todayStr = toIsoDate(today)
   const patientMap = new Map(patients.map((p) => [p.id, p]))
@@ -458,7 +443,7 @@ export function findPendingImplantStages(
 export function findOverdueLabOrders(
   labOrders: LabOrder[],
   patients: Patient[],
-  today: Date | string = new Date()
+  today: Date | string = new Date(),
 ): SmartReminder[] {
   const todayStr = toIsoDate(today)
   const patientMap = new Map(patients.map((p) => [p.id, p]))
@@ -489,7 +474,7 @@ export function findOverdueLabOrders(
     if (isLate) {
       const lateDays = Math.abs(days!)
       detail = `تأخیر تحویل لابراتوار — ${toPersianDigits(lateDays)} روز از موعد گذشته (${o.work_type || 'پروتز'})`
-      priority = 80000 + lateDays * 1000
+      priority = 80000 + (lateDays * 1000)
     } else if (arrivedNoAppt) {
       detail = `کار لابراتوار رسیده — آماده تحویل به بیمار (نوبت تحویل ثبت نشده)`
       priority = 90000
@@ -551,22 +536,14 @@ export function getUrgentClinicAlarms(data: {
   const rawImplants = data.implantCases || data.implants
   const implantDue = rawImplants ? findPendingImplantStages(rawImplants, patients, todayStr) : []
   const birthdays = findBirthdays(patients, todayObj)
-  const debtors =
-    data.treatments && data.payments ? findDebtors(patients, data.treatments, data.payments, data.implantCases) : []
+  const debtors = data.treatments && data.payments ? findDebtors(patients, data.treatments, data.payments, data.implantCases) : []
   const lapsed = data.encounters ? findLapsedPatients(patients, data.encounters) : []
   const noShows = data.appointments ? findNoShows(data.appointments, patients) : []
   const unresolvedAppts = data.appointments ? findUnresolvedPastAppointments(data.appointments, patients, todayObj) : []
-  const unfinishedTreatments =
-    data.treatments && data.appointments
-      ? findUnfinishedTreatmentFollowups(data.treatments, data.appointments, patients, todayObj)
-      : []
+  const unfinishedTreatments = data.treatments && data.appointments ? findUnfinishedTreatmentFollowups(data.treatments, data.appointments, patients, todayObj) : []
   const postOpCheckups = data.treatments ? findPostOpCheckups(data.treatments, patients, todayObj) : []
-  const sutureRemovals = data.treatments
-    ? findSutureRemovalReminders(data.treatments, patients, data.appointments || [], todayObj)
-    : []
-  const hygieneRecalls = data.encounters
-    ? findHygieneRecalls(patients, data.encounters, data.appointments || [], 180, todayObj)
-    : []
+  const sutureRemovals = data.treatments ? findSutureRemovalReminders(data.treatments, patients, data.appointments || [], todayObj) : []
+  const hygieneRecalls = data.encounters ? findHygieneRecalls(patients, data.encounters, data.appointments || [], 180, todayObj) : []
 
   const counts: Record<ReminderCategory, number> = {
     cheque_due: chequesDue.length,
@@ -611,8 +588,7 @@ export function getUrgentClinicAlarms(data: {
     sutureRemovals.length
 
   const hasUrgentFinancial = chequesDue.length > 0 || installmentsDue.length > 0
-  const hasUrgentClinical =
-    labOverdue.length > 0 || implantDue.length > 0 || postOpCheckups.length > 0 || sutureRemovals.length > 0
+  const hasUrgentClinical = labOverdue.length > 0 || implantDue.length > 0 || postOpCheckups.length > 0 || sutureRemovals.length > 0
   const hasCriticalItems = hasUrgentFinancial || hasUrgentClinical
 
   return {
@@ -626,3 +602,4 @@ export function getUrgentClinicAlarms(data: {
     hasCriticalItems,
   }
 }
+

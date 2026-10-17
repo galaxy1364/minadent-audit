@@ -26,55 +26,11 @@ export interface PrerequisiteEvaluation {
 }
 
 // کلمات کلیدی برای تشخیص انواع رویه‌ها
-const ENDO_KEYWORDS = [
-  'عصب‌کشی',
-  'عصب کشی',
-  'درمان ریشه',
-  'اندو',
-  'endo',
-  'pulpectomy',
-  'پالپکتومی',
-  'rct',
-  'روت کانال',
-]
-const POST_KEYWORDS = [
-  'پست و کور',
-  'پست',
-  'فایبرپست',
-  'فایبر پست',
-  'post & core',
-  'post and core',
-  'fiber post',
-  'cast post',
-]
-const CROWN_KEYWORDS = [
-  'روکش',
-  'crown',
-  'بریج',
-  'bridge',
-  'پروتز ثابت',
-  'روکش تمام سرامیک',
-  'زیرکونیا',
-  'pfm',
-  'اینله',
-  'انله',
-]
-const IMPLANT_SURGERY_KEYWORDS = [
-  'کاشت ایمپلنت',
-  'جراحی ایمپلنت',
-  'فیکسچر',
-  'fixture',
-  'implant placement',
-  'کاشت دندان',
-]
-const IMPLANT_PROSTHO_KEYWORDS = [
-  'روکش ایمپلنت',
-  'پروتز ایمپلنت',
-  'اباتمنت',
-  'abutment',
-  'تحویل روکش ایمپلنت',
-  'implant crown',
-]
+const ENDO_KEYWORDS = ['عصب‌کشی', 'عصب کشی', 'درمان ریشه', 'اندو', 'endo', 'pulpectomy', 'پالپکتومی', 'rct', 'روت کانال']
+const POST_KEYWORDS = ['پست و کور', 'پست', 'فایبرپست', 'فایبر پست', 'post & core', 'post and core', 'fiber post', 'cast post']
+const CROWN_KEYWORDS = ['روکش', 'crown', 'بریج', 'bridge', 'پروتز ثابت', 'روکش تمام سرامیک', 'زیرکونیا', 'pfm', 'اینله', 'انله']
+const IMPLANT_SURGERY_KEYWORDS = ['کاشت ایمپلنت', 'جراحی ایمپلنت', 'فیکسچر', 'fixture', 'implant placement', 'کاشت دندان']
+const IMPLANT_PROSTHO_KEYWORDS = ['روکش ایمپلنت', 'پروتز ایمپلنت', 'اباتمنت', 'abutment', 'تحویل روکش ایمپلنت', 'implant crown']
 const AESTHETIC_KEYWORDS = ['بلیچینگ', 'bleaching', 'ونیر', 'کامپوزیت ونیر', 'لمینت', 'laminate', 'veneer']
 const PERIO_CLEANING_KEYWORDS = ['جرم‌گیری', 'جرم گیری', 'بروساژ', 'scaling', 'srp', 'کورتاژ']
 
@@ -115,10 +71,15 @@ export function isPerioCleaning(nameOrCode?: string | null): boolean {
 /**
  * بررسی سوابق درمان‌های فعال روی یک دندان خاص
  */
-export function getToothTreatments(toothNumber: string | null | undefined, allTreatments: Treatment[]): Treatment[] {
+export function getToothTreatments(
+  toothNumber: string | null | undefined,
+  allTreatments: Treatment[],
+): Treatment[] {
   if (!toothNumber || !toothNumber.trim()) return []
   const target = toothNumber.trim()
-  return allTreatments.filter((t) => t.status !== 'cancelled' && t.tooth_number?.trim() === target)
+  return allTreatments.filter(
+    (t) => t.status !== 'cancelled' && t.tooth_number?.trim() === target,
+  )
 }
 
 /**
@@ -126,7 +87,7 @@ export function getToothTreatments(toothNumber: string | null | undefined, allTr
  */
 export function evaluateClinicalPrerequisites(
   target: Partial<Treatment>,
-  allPatientTreatments: Treatment[]
+  allPatientTreatments: Treatment[],
 ): PrerequisiteEvaluation {
   const tooth = target.tooth_number?.trim()
   const procName = target.procedure_name || target.description || ''
@@ -148,9 +109,7 @@ export function evaluateClinicalPrerequisites(
 
   // درمان‌های روی همان دندان
   const toothTreatments = tooth
-    ? allPatientTreatments.filter(
-        (t) => t.id !== targetId && t.status !== 'cancelled' && t.tooth_number?.trim() === tooth
-      )
+    ? allPatientTreatments.filter((t) => t.id !== targetId && t.status !== 'cancelled' && t.tooth_number?.trim() === tooth)
     : []
 
   // ── قانون ۱: پست و کور (Post & Core) قبل از اتمام عصب‌کشی ──
@@ -168,8 +127,7 @@ export function evaluateClinicalPrerequisites(
             ? `عصب‌کشی دندان ${tooth} هنوز تکمیل نشده است (وضعیت فعلی: ${pendingEndo.status === 'in_progress' ? 'در حال انجام' : 'برنامه‌ریزی‌شده'}).`
             : `هیچ سابقه عصب‌کشی تکمیل‌شده‌ای برای دندان ${tooth} ثبت نشده است. قراردهی پست نیازمند آماده‌سازی و آبچوریشن کانال ریشه است.`,
           missingStep: `تکمیل عصب‌کشی دندان ${tooth}`,
-          recommendation:
-            'ابتدا عصب‌کشی دندان را تکمیل کرده و پس از آبچوریشن کامل، اقدام به کارگذاری پست و کور نمایید.',
+          recommendation: 'ابتدا عصب‌کشی دندان را تکمیل کرده و پس از آبچوریشن کامل، اقدام به کارگذاری پست و کور نمایید.',
           canOverride: true,
         }
       }
@@ -180,7 +138,9 @@ export function evaluateClinicalPrerequisites(
   if (isCrownProcedure(procName)) {
     if (tooth) {
       // آیا برای این دندان عصب‌کشی تعریف شده ولی هنوز تمام نشده؟
-      const pendingEndo = toothTreatments.find((t) => isEndoProcedure(t.procedure_name) && t.status !== 'completed')
+      const pendingEndo = toothTreatments.find(
+        (t) => isEndoProcedure(t.procedure_name) && t.status !== 'completed',
+      )
       if (pendingEndo) {
         return {
           allowed: false,
@@ -195,12 +155,11 @@ export function evaluateClinicalPrerequisites(
       }
 
       // اگر عصب‌کشی تمام شده، آیا بیلداپ/پست ثبت شده است؟
-      const completedEndo = toothTreatments.find((t) => isEndoProcedure(t.procedure_name) && t.status === 'completed')
+      const completedEndo = toothTreatments.find(
+        (t) => isEndoProcedure(t.procedure_name) && t.status === 'completed',
+      )
       const hasBuildup = toothTreatments.some(
-        (t) =>
-          (isPostProcedure(t.procedure_name) ||
-            matchesKeywords(t.procedure_name, ['بیلداپ', 'buildup', 'ترمیم تاج'])) &&
-          t.status === 'completed'
+        (t) => (isPostProcedure(t.procedure_name) || matchesKeywords(t.procedure_name, ['بیلداپ', 'buildup', 'ترمیم تاج'])) && t.status === 'completed',
       )
 
       if (completedEndo && !hasBuildup) {
@@ -222,7 +181,7 @@ export function evaluateClinicalPrerequisites(
   if (isImplantProstho(procName)) {
     if (tooth) {
       const completedSurgery = toothTreatments.find(
-        (t) => isImplantSurgery(t.procedure_name) && t.status === 'completed'
+        (t) => isImplantSurgery(t.procedure_name) && t.status === 'completed',
       )
       if (!completedSurgery) {
         const pendingSurgery = toothTreatments.find((t) => isImplantSurgery(t.procedure_name))
@@ -245,10 +204,7 @@ export function evaluateClinicalPrerequisites(
   // ── قانون ۴: درمان‌های زیبایی در حضور پوسیدگی‌های شدید یا عدم بهداشت دهان ──
   if (isAestheticProcedure(procName)) {
     const hasActiveDecay = allPatientTreatments.some(
-      (t) =>
-        t.status !== 'cancelled' &&
-        t.status !== 'completed' &&
-        matchesKeywords(t.procedure_name, ['پوسیدگی', 'عمیق', 'آبسه', 'اورژانس'])
+      (t) => t.status !== 'cancelled' && t.status !== 'completed' && matchesKeywords(t.procedure_name, ['پوسیدگی', 'عمیق', 'آبسه', 'اورژانس']),
     )
     if (hasActiveDecay) {
       return {
@@ -258,8 +214,7 @@ export function evaluateClinicalPrerequisites(
         ruleTitle: 'اولویت درمان‌های درمانی قبل از زیبایی',
         message: 'بیمار دارای پوسیدگی فعال یا درمان اورژانسی ناتمام است.',
         missingStep: 'تکمیل درمان‌های تسکینی و پوسیدگی‌های فعال',
-        recommendation:
-          'بر اساس استانداردهای اخلاق پزشکی و بالینی، درمان‌های درمانی و تسکین درد بر درمان‌های صرفاً زیبایی مقدم هستند.',
+        recommendation: 'بر اساس استانداردهای اخلاق پزشکی و بالینی، درمان‌های درمانی و تسکین درد بر درمان‌های صرفاً زیبایی مقدم هستند.',
         canOverride: true,
       }
     }

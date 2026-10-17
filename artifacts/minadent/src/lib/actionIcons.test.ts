@@ -16,10 +16,7 @@
  */
 import { describe, it, expect } from 'vitest'
 
-const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<
-  string,
-  string
->
+const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
 /** دکمه‌هایی که یک handler نرم را صدا می‌زنند. */
 const SOFT_HANDLER = /(?:handleDelete\w*|onDelete)\(/
@@ -47,8 +44,7 @@ describe('🔴 سطل زباله فقط برای چیزی که واقعاً پا
         // The label may sit on the same line or in the two lines that
         // follow it inside the same <button>.
         const around = lines.slice(i, i + 4).join(' ')
-        if (/>\s*حذف\s*<|aria-label={?`?حذف|aria-label="حذف/.test(around))
-          worded.push(`${file.replace('../pages/', '')}:${i + 1}`)
+        if (/>\s*حذف\s*<|aria-label={?`?حذف|aria-label="حذف/.test(around)) worded.push(`${file.replace('../pages/', '')}:${i + 1}`)
       })
     }
     expect(worded, `«حذف» روی دکمه‌ای که چیزی را حذف نمی‌کند:\n${worded.join('\n')}`).toEqual([])

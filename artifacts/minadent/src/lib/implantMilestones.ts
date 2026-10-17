@@ -25,7 +25,8 @@ import { deadlineState, type DeadlineState } from './labClinicMilestones'
  * from the surgery date so it cannot be entered wrong.
  */
 
-export type ImplantMilestone = 'surgery_booked' | 'surgery' | 'healing' | 'opg' | 'impression' | 'lab' | 'delivered'
+export type ImplantMilestone =
+  | 'surgery_booked' | 'surgery' | 'healing' | 'opg' | 'impression' | 'lab' | 'delivered'
 
 export interface ImplantCaseLike {
   surgery_date?: string | null
@@ -59,12 +60,12 @@ const LABELS: Record<ImplantMilestone, string> = {
 
 export const IMPLANT_MILESTONE_COLORS: Record<ImplantMilestone, string> = {
   surgery_booked: '#0284c7', // sky
-  surgery: '#dc2626', // red — the invasive step
-  healing: '#7c3aed', // violet — waiting
-  opg: '#0891b2', // cyan
-  impression: '#d97706', // amber
-  lab: '#059669', // emerald
-  delivered: '#16a34a', // green
+  surgery: '#dc2626',        // red — the invasive step
+  healing: '#7c3aed',        // violet — waiting
+  opg: '#0891b2',            // cyan
+  impression: '#d97706',     // amber
+  lab: '#059669',            // emerald
+  delivered: '#16a34a',      // green
 }
 
 /** ISO date `months` months after `iso`, clamped to the month's length. */
@@ -97,22 +98,12 @@ export function implantMilestones(c: ImplantCaseLike, today: string): ImplantMil
   const surgeryDone = !!c.surgery_date && c.surgery_date <= String(today).slice(0, 10)
   const healingEnd = healingEndDate(c)
   return [
-    {
-      key: 'surgery_booked',
-      label: LABELS.surgery_booked,
-      done: !!c.surgery_appointment_id || !!c.surgery_date,
-      date: c.surgery_date ?? null,
-    },
+    { key: 'surgery_booked', label: LABELS.surgery_booked, done: !!c.surgery_appointment_id || !!c.surgery_date, date: c.surgery_date ?? null },
     { key: 'surgery', label: LABELS.surgery, done: surgeryDone, date: c.surgery_date ?? null },
     // Healing counts as done only when its end has passed, not when it
     // was merely set — a wait is done when the waiting is over.
     { key: 'healing', label: LABELS.healing, done: healingComplete(c, today), date: healingEnd },
-    {
-      key: 'opg',
-      label: LABELS.opg,
-      done: !!c.opg_reminder_date && c.opg_reminder_date <= String(today).slice(0, 10),
-      date: c.opg_reminder_date ?? null,
-    },
+    { key: 'opg', label: LABELS.opg, done: !!c.opg_reminder_date && c.opg_reminder_date <= String(today).slice(0, 10), date: c.opg_reminder_date ?? null },
     { key: 'impression', label: LABELS.impression, done: !!c.impression_date, date: c.impression_date ?? null },
     { key: 'lab', label: LABELS.lab, done: !!c.lab_order_id, date: null },
     { key: 'delivered', label: LABELS.delivered, done: !!c.crown_delivery_date, date: c.crown_delivery_date ?? null },
@@ -126,7 +117,7 @@ export function implantMilestones(c: ImplantCaseLike, today: string): ImplantMil
  */
 export function nextImplantAction(
   c: ImplantCaseLike,
-  today: string
+  today: string,
 ): { key: ImplantMilestone | 'wait'; label: string } | null {
   if (c.success_status === 'failed') return null
   const t = String(today).slice(0, 10)
@@ -153,19 +144,15 @@ export function implantDeadline(c: ImplantCaseLike, today: string): DeadlineStat
   const t = String(today).slice(0, 10)
   if (c.crown_delivery_date || c.success_status === 'failed') return { kind: 'none', days: 0 }
   // The next dated thing in the chain is what can be late.
-  const next = !c.surgery_date
-    ? null
-    : c.surgery_date > t
-      ? c.surgery_date
-      : !healingComplete(c, t)
-        ? healingEndDate(c)
-        : // Healing is over and nothing has happened since: the end of healing
-          // is the date that was missed. This is the state everyone forgets —
-          // the wait ended and nobody noticed — so it must read as late, not as
-          // "no deadline".
-          !c.impression_date
-          ? (c.opg_reminder_date ?? healingEndDate(c))
-          : null
+  const next = !c.surgery_date ? null
+    : c.surgery_date > t ? c.surgery_date
+    : !healingComplete(c, t) ? healingEndDate(c)
+    // Healing is over and nothing has happened since: the end of healing
+    // is the date that was missed. This is the state everyone forgets —
+    // the wait ended and nobody noticed — so it must read as late, not as
+    // "no deadline".
+    : !c.impression_date ? (c.opg_reminder_date ?? healingEndDate(c))
+    : null
   if (!next) return { kind: 'none', days: 0 }
   return deadlineState({ deadline: next }, t)
 }
@@ -182,7 +169,7 @@ export function implantDeadline(c: ImplantCaseLike, today: string): DeadlineStat
  * under the user's feet; the values now come from what happened.
  */
 export type ImplantPhase =
-  'planned' | 'surgery_done' | 'healing' | 'impression' | 'lab' | 'crown_delivery' | 'completed' | 'failed'
+  | 'planned' | 'surgery_done' | 'healing' | 'impression' | 'lab' | 'crown_delivery' | 'completed' | 'failed'
 
 export function implantPhase(c: ImplantCaseLike, today: string): ImplantPhase {
   if (c.success_status === 'failed') return 'failed'

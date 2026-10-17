@@ -10,92 +10,27 @@ import { queueOperation } from './sync'
 import { isPaymentCounted } from './finance'
 import { setPermissionOverrides } from './permissions'
 import {
-  Patient,
-  PatientInput,
-  Doctor,
-  Unit,
-  Appointment,
-  AppointmentInput,
-  AppointmentWithRelations,
-  Encounter,
-  EncounterInput,
-  EncounterWithRelations,
-  Treatment,
-  TreatmentInput,
-  TreatmentWithRelations,
-  Payment,
-  PaymentInput,
-  Procedure,
-  ProcedureInput,
-  Laboratory,
-  LaboratoryInput,
-  LabOrder,
-  LabOrderInput,
-  LabOrderWithRelations,
-  InsuranceCompany,
-  InsuranceCompanyInput,
-  InsuranceClaim,
-  InsuranceClaimInput,
-  InsuranceClaimWithRelations,
-  Prescription,
-  PrescriptionInput,
-  PrescriptionWithRelations,
-  RadiologyImage,
-  RadiologyImageInput,
-  TreatmentPhase,
-  TreatmentPhaseInput,
-  PatientTimeline,
-  WaitingListEntry,
-  WaitingListEntryInput,
-  WaitingListEntryWithRelations,
-  Staff,
-  StaffInput,
-  Expense,
-  ExpenseInput,
-  ToothRecord,
-  ToothRecordInput,
-  InventoryItem,
-  InventoryItemInput,
-  InventoryItemWithRelations,
-  InventoryCategory,
-  InventoryCategoryInput,
-  PaymentPlan,
-  PaymentPlanInput,
-  PaymentPlanWithRelations,
-  Installment,
-  InstallmentInput,
-  Cheque,
-  ChequeInput,
-  ImplantCase,
-  ImplantCaseInput,
-  ImplantCaseWithRelations,
-  ImplantComponent,
-  ImplantComponentInput,
-  SmsTemplate,
-  SmsTemplateInput,
-  DoctorSchedule,
-  DoctorScheduleInput,
-  TreatmentPackage,
-  TreatmentPackageInput,
-  ConsentForm,
-  PersonalFinanceItem,
-  PersonalFinanceItemInput,
-  CashRegisterSession,
-  ConsentFormInput,
-  DashboardStats,
-  DoctorInput,
-  UnitInput,
-  RolePermission,
-  CustomRole,
-  ManualReminder,
-  ManualReminderInput,
-  ImplantCostItem,
-  ImplantCostItemInput,
-  PerioExam,
-  PerioExamInput,
-  OrthoExam,
-  OrthoExamInput,
-} from '../types'
+  Patient, PatientInput, Doctor, Unit, Appointment, AppointmentInput,
+  AppointmentWithRelations, Encounter, EncounterInput, EncounterWithRelations,
+  Treatment, TreatmentInput, TreatmentWithRelations, Payment, PaymentInput,
+  Procedure, ProcedureInput, Laboratory, LaboratoryInput, LabOrder, LabOrderInput,
+  LabOrderWithRelations, InsuranceCompany, InsuranceCompanyInput, InsuranceClaim,
+  InsuranceClaimInput, InsuranceClaimWithRelations, Prescription, PrescriptionInput,
+  PrescriptionWithRelations, RadiologyImage, RadiologyImageInput, TreatmentPhase,
+  TreatmentPhaseInput, PatientTimeline,
+  WaitingListEntry, WaitingListEntryInput, WaitingListEntryWithRelations,
+  Staff, StaffInput, Expense, ExpenseInput, ToothRecord, ToothRecordInput,
+  InventoryItem, InventoryItemInput, InventoryItemWithRelations,
+  InventoryCategory, InventoryCategoryInput, PaymentPlan, PaymentPlanInput,
+  PaymentPlanWithRelations, Installment, InstallmentInput, Cheque, ChequeInput,
+  ImplantCase, ImplantCaseInput, ImplantCaseWithRelations, ImplantComponent,
+  ImplantComponentInput, SmsTemplate, SmsTemplateInput, DoctorSchedule,
+  DoctorScheduleInput, TreatmentPackage, TreatmentPackageInput, ConsentForm,
+  PersonalFinanceItem, PersonalFinanceItemInput, CashRegisterSession,
+  ConsentFormInput, DashboardStats, DoctorInput, UnitInput,
+  RolePermission, RolePermissionInput, CustomRole, CustomRoleInput,
+  ManualReminder, ManualReminderInput, ImplantCostItem, ImplantCostItemInput,
+  PerioExam, PerioExamInput, OrthoExam, OrthoExamInput } from '../types'
 
 function uid(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
@@ -110,24 +45,12 @@ function nowISO(): string {
   return new Date().toISOString()
 }
 
-/**
- * DEFECT-06 | Wraps a local Dexie table write and its `db.sync_queue` entry
- * in a single atomic IndexedDB `rw` transaction so a tab close or crash mid-write
- * can never leave local data diverged from the sync queue.
- */
-async function withAtomicSync<T>(tables: any | any[], fn: () => Promise<T>): Promise<T> {
-  const tableList = (Array.isArray(tables) ? tables : [tables]).filter(Boolean)
-  if (typeof (db as any).transaction === 'function' && tableList.length > 0 && db.sync_queue) {
-    const txTables = [...tableList, db.sync_queue, ...(db.audit_log ? [db.audit_log] : [])]
-    return db.transaction('rw', txTables, fn)
-  }
-  return fn()
-}
-
 // ── File Number ──────────────────────────────────────────────
 export async function generateFileNumber(manual?: string): Promise<string> {
   if (manual) {
-    const existing = await db.patients.where('file_number').equals(manual).count()
+    const existing = await db.patients
+      .where('file_number').equals(manual)
+      .count()
     if (existing > 0) throw new Error('شماره پرونده تکراری است')
     return manual
   }
@@ -157,12 +80,11 @@ export async function fetchPatients(search?: string): Promise<Patient[]> {
   let items = await collection.toArray()
   if (search) {
     const s = search.toLowerCase()
-    items = items.filter(
-      (p) =>
-        `${p.first_name} ${p.last_name}`.toLowerCase().includes(s) ||
-        p.phone?.includes(s) ||
-        p.national_id?.includes(s) ||
-        p.file_number?.toLowerCase().includes(s)
+    items = items.filter((p) =>
+      `${p.first_name} ${p.last_name}`.toLowerCase().includes(s) ||
+      p.phone?.includes(s) ||
+      p.national_id?.includes(s) ||
+      p.file_number?.toLowerCase().includes(s)
     )
   }
   return items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
@@ -173,8 +95,8 @@ export async function fetchPatient(id: string): Promise<Patient | null> {
 }
 
 export async function createPatient(p: PatientInput): Promise<Patient> {
-  const fileNumber = p.file_number || (await generateFileNumber(p.file_number))
-  const { clinic_id: _clinic_id, file_number_manual, file_number: _file_number, ...rest } = p
+  const fileNumber = p.file_number || await generateFileNumber(p.file_number)
+  const { clinic_id, file_number_manual, file_number, ...rest } = p
   const id = uid()
   const patient: Patient = {
     ...rest,
@@ -188,31 +110,21 @@ export async function createPatient(p: PatientInput): Promise<Patient> {
     updated_at: nowISO(),
     sync_version: 1,
   }
-  await withAtomicSync(db.patients, async () => {
-    await db.patients.put(patient)
-    await queueOperation('patients', 'insert', id, patient)
-  })
-  await addTimelineEntry(
-    id,
-    'patient_created',
-    'ثبت بیمار جدید',
-    `بیمار ${patient.first_name} ${patient.last_name} ثبت شد`
-  )
+  await db.patients.put(patient)
+  await queueOperation('patients', 'insert', id, patient)
+  await addTimelineEntry(id, 'patient_created', 'ثبت بیمار جدید', `بیمار ${patient.first_name} ${patient.last_name} ثبت شد`)
   return patient
 }
 
 export async function updatePatient(id: string, updates: Partial<PatientInput>): Promise<Patient> {
   const existing = await db.patients.get(id)
   if (!existing) throw new Error('بیمار یافت نشد')
-  const { clinic_id: _clinic_id, file_number, file_number_manual, ...rest } = updates
+  const { clinic_id, file_number, file_number_manual, ...rest } = updates
   // Never overwrite file_number via update — it's assigned once at creation
-  void file_number
-  void file_number_manual
+  void file_number; void file_number_manual
   const updated: Patient = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.patients, async () => {
-    await db.patients.put(updated)
-    await queueOperation('patients', 'update', id, updated)
-  })
+  await db.patients.put(updated)
+  await queueOperation('patients', 'update', id, updated)
   return updated
 }
 
@@ -232,128 +144,38 @@ export async function fetchAppointments(startDate?: string, endDate?: string): P
   let items = await db.appointments.where('clinic_id').equals(CLINIC_ID).toArray()
   if (startDate) items = items.filter((a) => a.date >= startDate)
   if (endDate) items = items.filter((a) => a.date <= endDate)
-  items.sort(
-    (a, b) => (a.date || '').localeCompare(b.date || '') || (a.start_time || '').localeCompare(b.start_time || '')
-  )
+  items.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.start_time || '').localeCompare(b.start_time || ''))
   const patients = await db.patients.toArray()
   const doctors = await db.doctors.toArray()
   const units = await db.units.toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
   const uMap = new Map(units.map((u) => [u.id, u]))
-  return items.map((a) => ({
-    ...a,
-    patient: pMap.get(a.patient_id as string) ?? null,
-    doctor: dMap.get(a.doctor_id as string) ?? null,
-    unit: uMap.get(a.unit_id as string) ?? null,
-  }))
-}
-
-/**
- * DEFECT-02 | Returns appointments for the public Waiting Room TV display
- * with a strictly sanitized patient projection (`id`, `first_name`, `last_name`,
- * `file_number`, `is_active`). Never exposes `national_id`, `phone`, `address`,
- * `medical_history`, `allergies`, `medications`, or clinical notes in memory.
- */
-export async function fetchPublicWaitingRoomAppointments(date?: string): Promise<AppointmentWithRelations[]> {
-  let items = await db.appointments.where('clinic_id').equals(CLINIC_ID).toArray()
-  if (date) items = items.filter((a) => a.date === date)
-  items.sort(
-    (a, b) => (a.date || '').localeCompare(b.date || '') || (a.start_time || '').localeCompare(b.start_time || '')
-  )
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
-  const units = await db.units.toArray()
-  const pMap = new Map(patients.map((p) => [p.id, p]))
-  const dMap = new Map(doctors.map((d) => [d.id, d]))
-  const uMap = new Map(units.map((u) => [u.id, u]))
-  return items.map((a) => {
-    const rawPatient = pMap.get(a.patient_id as string)
-    const safePatient: Patient | null = rawPatient
-      ? {
-          id: rawPatient.id,
-          clinic_id: rawPatient.clinic_id,
-          first_name: rawPatient.first_name,
-          last_name: rawPatient.last_name,
-          file_number: rawPatient.file_number,
-          file_number_manual: false,
-          file_number_assigned_at: null,
-          national_id: null,
-          phone: null,
-          phone2: null,
-          email: null,
-          birth_date: null,
-          gender: null,
-          blood_type: null,
-          address: null,
-          city: null,
-          province: null,
-          postal_code: null,
-          medical_history: null,
-          allergies: null,
-          medications: null,
-          medical_conditions: null,
-          insurance_info: null,
-          insurance_number: null,
-          notes: null,
-          vip_level: 0,
-          is_active: rawPatient.is_active,
-          primary_doctor_id: null,
-          tags: [],
-          avatar_url: null,
-          credit_limit: null,
-          referral_source: null,
-          created_at: '',
-          updated_at: '',
-          sync_version: 1,
-        }
-      : null
-    return {
-      ...a,
-      patient: safePatient,
-      doctor: dMap.get(a.doctor_id as string) ?? null,
-      unit: uMap.get(a.unit_id as string) ?? null,
-    }
-  })
+  return items.map((a) => ({ ...a, patient: pMap.get(a.patient_id as string) ?? null, doctor: dMap.get(a.doctor_id as string) ?? null, unit: uMap.get(a.unit_id as string) ?? null }))
 }
 
 export async function createAppointment(a: AppointmentInput): Promise<Appointment> {
-  const { clinic_id: _clinic_id, ...rest } = a
+  const { clinic_id, ...rest } = a
   const id = uid()
   const appt: Appointment = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-    reminder_sent: false,
-    reminder_count: 0,
-    reminder_enabled: a.reminder_enabled ?? true,
+    ...rest, id, clinic_id: CLINIC_ID,
+    created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+    reminder_sent: false, reminder_count: 0, reminder_enabled: a.reminder_enabled ?? true,
   }
-  await withAtomicSync(db.appointments, async () => {
-    await db.appointments.put(appt)
-    await queueOperation('appointments', 'insert', id, appt)
-  })
-  await logToTimeline(
-    appt.patient_id,
-    'appointment_created',
-    'نوبت جدید',
-    `نوبت ${toJalaliDisplay(appt.date)} ساعت ${appt.start_time || '-'}`,
-    id
-  )
+  await db.appointments.put(appt)
+  await queueOperation('appointments', 'insert', id, appt)
+  await logToTimeline(appt.patient_id, 'appointment_created', 'نوبت جدید',
+    `نوبت ${toJalaliDisplay(appt.date)} ساعت ${appt.start_time || '-'}`, id)
   return appt
 }
 
 export async function updateAppointment(id: string, updates: Partial<AppointmentInput>): Promise<Appointment> {
   const existing = await db.appointments.get(id)
   if (!existing) throw new Error('نوبت یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Appointment = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.appointments, async () => {
-    await db.appointments.put(updated)
-    await queueOperation('appointments', 'update', id, updated)
-  })
+  await db.appointments.put(updated)
+  await queueOperation('appointments', 'update', id, updated)
   return updated
 }
 
@@ -407,11 +229,10 @@ export async function checkConflict(
   startTime: string,
   endTime: string,
   excludeId?: string,
-  unitId?: string | null
+  unitId?: string | null,
 ): Promise<'doctor' | 'unit' | null> {
   const items = await db.appointments
-    .where('clinic_id')
-    .equals(CLINIC_ID)
+    .where('clinic_id').equals(CLINIC_ID)
     .and((a) => a.date === date && a.status !== 'cancelled' && a.id !== excludeId)
     .toArray()
 
@@ -431,47 +252,27 @@ export async function fetchEncounters(patientId?: string): Promise<EncounterWith
   const doctors = await db.doctors.toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
-  return items.map((e) => ({
-    ...e,
-    patient: pMap.get(e.patient_id as string) ?? null,
-    doctor: dMap.get(e.doctor_id as string) ?? null,
-  }))
+  return items.map((e) => ({ ...e, patient: pMap.get(e.patient_id as string) ?? null, doctor: dMap.get(e.doctor_id as string) ?? null }))
 }
 
 export async function createEncounter(e: EncounterInput): Promise<Encounter> {
-  const { clinic_id: _clinic_id, ...rest } = e
+  const { clinic_id, ...rest } = e
   const id = uid()
-  const enc: Encounter = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync(db.encounters, async () => {
-    await db.encounters.put(enc)
-    await queueOperation('encounters', 'insert', id, enc)
-  })
-  await logToTimeline(
-    enc.patient_id,
-    'encounter_created',
-    'ویزیت',
-    enc.chief_complaint ? `ویزیت باز شد — ${enc.chief_complaint}` : 'ویزیت باز شد',
-    id
-  )
+  const enc: Encounter = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.encounters.put(enc)
+  await queueOperation('encounters', 'insert', id, enc)
+  await logToTimeline(enc.patient_id, 'encounter_created', 'ویزیت',
+    enc.chief_complaint ? `ویزیت باز شد — ${enc.chief_complaint}` : 'ویزیت باز شد', id)
   return enc
 }
 
 export async function updateEncounter(id: string, updates: Partial<EncounterInput>): Promise<Encounter> {
   const existing = await db.encounters.get(id)
   if (!existing) throw new Error('ویزیت یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Encounter = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.encounters, async () => {
-    await db.encounters.put(updated)
-    await queueOperation('encounters', 'update', id, rest)
-  })
+  await db.encounters.put(updated)
+  await queueOperation('encounters', 'update', id, rest)
   return updated
 }
 
@@ -487,16 +288,9 @@ export async function fetchTreatments(encounterId?: string, patientId?: string):
 }
 
 export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
-  const { clinic_id: _clinic_id, ...rest } = t
+  const { clinic_id, ...rest } = t
   const id = uid()
-  const treatment: Treatment = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
+  const treatment: Treatment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
 
   // Auto-deplete inventory if treatment is completed and has materials
   if (treatment.status === 'completed' && treatment.materials_used && treatment.materials_used.length > 0) {
@@ -508,33 +302,21 @@ export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
     }
   }
 
-  await withAtomicSync(db.treatments, async () => {
-    await db.treatments.put(treatment)
-    await queueOperation('treatments', 'insert', id, treatment)
-  })
-  await logToTimeline(
-    treatment.patient_id,
-    'treatment_created',
-    'درمان ثبت شد',
-    `${treatment.procedure_name || 'رویه'}${treatment.tooth_number ? ` — دندان ${toothLabel(treatment.tooth_number)}` : ''}`,
-    id
-  )
+  await db.treatments.put(treatment)
+  await queueOperation('treatments', 'insert', id, treatment)
+  await logToTimeline(treatment.patient_id, 'treatment_created', 'درمان ثبت شد',
+    `${treatment.procedure_name || 'رویه'}${treatment.tooth_number ? ` — دندان ${toothLabel(treatment.tooth_number)}` : ''}`, id)
   return treatment
 }
 
 export async function updateTreatment(id: string, updates: Partial<TreatmentInput>): Promise<Treatment> {
   const existing = await db.treatments.get(id)
   if (!existing) throw new Error('درمان یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Treatment = { ...existing, ...rest, updated_at: nowISO() }
 
   // Auto-deplete inventory if changing to completed with materials (simple one-way depletion for phase 4)
-  if (
-    existing.status !== 'completed' &&
-    updated.status === 'completed' &&
-    updated.materials_used &&
-    updated.materials_used.length > 0
-  ) {
+  if (existing.status !== 'completed' && updated.status === 'completed' && updated.materials_used && updated.materials_used.length > 0) {
     for (const mat of updated.materials_used) {
       const inv = await db.inventory_items.get(mat.item_id)
       if (inv && (inv.quantity || 0) >= mat.quantity) {
@@ -543,10 +325,8 @@ export async function updateTreatment(id: string, updates: Partial<TreatmentInpu
     }
   }
 
-  await withAtomicSync(db.treatments, async () => {
-    await db.treatments.put(updated)
-    await queueOperation('treatments', 'update', id, updated)
-  })
+  await db.treatments.put(updated)
+  await queueOperation('treatments', 'update', id, updated)
   return updated
 }
 
@@ -558,16 +338,9 @@ export async function fetchPayments(patientId?: string): Promise<Payment[]> {
 }
 
 export async function createPayment(p: PaymentInput): Promise<Payment> {
-  const { clinic_id: _clinic_id, ...rest } = p
+  const { clinic_id, ...rest } = p
   const id = uid()
-  const payment: Payment = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
+  const payment: Payment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
 
   // MOD-MONEY-001 | The write and its queue entry become one atomic operation,
   // and the denormalised totals are recomputed from the ledger instead of
@@ -600,9 +373,8 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
   // Dexie's `transaction()` gives us atomicity and serialisation, so the
   // read-modify-write in (2) is now safe, and if the queue write in (1) fails
   // the whole thing rolls back and nothing is half-committed.
-  await withAtomicSync([db.payments, db.encounters, db.implant_cases], async () => {
+  await db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
     await db.payments.put(payment)
-    await queueOperation('payments', 'insert', id, payment)
 
     if (payment.encounter_id && isPaymentCounted(payment)) {
       const enc = await db.encounters.get(payment.encounter_id)
@@ -611,7 +383,10 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
         // calcPatientBalance (finance.ts): implant-linked payments are counted
         // through implant_cases.paid_amount, so counting them on the encounter
         // too would double-count the same money.
-        const ledger = await db.payments.where('encounter_id').equals(payment.encounter_id).toArray()
+        const ledger = await db.payments
+          .where('encounter_id')
+          .equals(payment.encounter_id)
+          .toArray()
         const paid = ledger
           .filter((x) => isPaymentCounted(x) && !x.implant_case_id)
           .reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
@@ -625,8 +400,13 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
     if (payment.implant_case_id && isPaymentCounted(payment)) {
       const implantCase = await db.implant_cases.get(payment.implant_case_id)
       if (implantCase) {
-        const ledger = await db.payments.where('implant_case_id').equals(payment.implant_case_id).toArray()
-        const paid = ledger.filter((x) => isPaymentCounted(x)).reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
+        const ledger = await db.payments
+          .where('implant_case_id')
+          .equals(payment.implant_case_id)
+          .toArray()
+        const paid = ledger
+          .filter((x) => isPaymentCounted(x))
+          .reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
 
         const updatedCase = { ...implantCase, paid_amount: paid, updated_at: nowISO() }
         await db.implant_cases.put(updatedCase)
@@ -651,20 +431,11 @@ export async function fetchLabs(): Promise<Laboratory[]> {
 }
 
 export async function createLab(l: LaboratoryInput): Promise<Laboratory> {
-  const { clinic_id: _clinic_id, ...rest } = l
+  const { clinic_id, ...rest } = l
   const id = uid()
-  const lab: Laboratory = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync(db.laboratories, async () => {
-    await db.laboratories.put(lab)
-    await queueOperation('laboratories', 'insert', id, lab)
-  })
+  const lab: Laboratory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.laboratories.put(lab)
+  await queueOperation('laboratories', 'insert', id, lab)
   return lab
 }
 
@@ -677,41 +448,27 @@ export async function fetchLabOrders(): Promise<LabOrderWithRelations[]> {
   const lMap = new Map(labs.map((l) => [l.id, l]))
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
-  return items.map((o) => ({
-    ...o,
-    lab: lMap.get(o.lab_id as string) ?? null,
-    patient: pMap.get(o.patient_id as string) ?? null,
-    doctor: dMap.get(o.doctor_id as string) ?? null,
-  }))
+  return items.map((o) => ({ ...o, lab: lMap.get(o.lab_id as string) ?? null, patient: pMap.get(o.patient_id as string) ?? null, doctor: dMap.get(o.doctor_id as string) ?? null }))
 }
 
 export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
-  const { clinic_id: _clinic_id, ...rest } = l
+  const { clinic_id, ...rest } = l
   const id = uid()
   const order: LabOrder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync(db.lab_orders, async () => {
-    await db.lab_orders.put(order)
-    await queueOperation('lab_orders', 'insert', id, order)
-  })
-  await logToTimeline(
-    order.patient_id,
-    'lab_order_created',
-    'سفارش لابراتوار',
-    `${order.work_type || 'سفارش'}${order.tooth_number ? ` — دندان ${toothLabel(order.tooth_number)}` : ''}`,
-    id
-  )
+  await db.lab_orders.put(order)
+  await queueOperation('lab_orders', 'insert', id, order)
+  await logToTimeline(order.patient_id, 'lab_order_created', 'سفارش لابراتوار',
+    `${order.work_type || 'سفارش'}${order.tooth_number ? ` — دندان ${toothLabel(order.tooth_number)}` : ''}`, id)
   return order
 }
 
 export async function updateLabOrder(id: string, updates: Partial<LabOrderInput>): Promise<LabOrder> {
   const existing = await db.lab_orders.get(id)
   if (!existing) throw new Error('سفارش یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: LabOrder = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.lab_orders, async () => {
-    await db.lab_orders.put(updated)
-    await queueOperation('lab_orders', 'update', id, rest)
-  })
+  await db.lab_orders.put(updated)
+  await queueOperation('lab_orders', 'update', id, rest)
   return updated
 }
 
@@ -728,11 +485,7 @@ export async function fetchInsuranceClaims(): Promise<InsuranceClaimWithRelation
   const companies = await db.insurance_companies.toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const cMap = new Map(companies.map((c) => [c.id, c]))
-  return items.map((c) => ({
-    ...c,
-    patient: pMap.get(c.patient_id as string) ?? null,
-    company: cMap.get(c.company_id as string) ?? null,
-  }))
+  return items.map((c) => ({ ...c, patient: pMap.get(c.patient_id as string) ?? null, company: cMap.get(c.company_id as string) ?? null }))
 }
 
 // ── Prescriptions ────────────────────────────────────────────
@@ -746,13 +499,11 @@ export async function fetchPrescriptions(patientId?: string): Promise<Prescripti
 }
 
 export async function createPrescription(p: PrescriptionInput): Promise<Prescription> {
-  const { clinic_id: _clinic_id, ...rest } = p
+  const { clinic_id, ...rest } = p
   const id = uid()
   const rx: Prescription = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync(db.prescriptions, async () => {
-    await db.prescriptions.put(rx)
-    await queueOperation('prescriptions', 'insert', id, rx)
-  })
+  await db.prescriptions.put(rx)
+  await queueOperation('prescriptions', 'insert', id, rx)
   return rx
 }
 
@@ -781,25 +532,17 @@ export async function addTimelineEntry(
   eventType: string,
   title: string,
   description?: string,
-  referenceId?: string | null
+  referenceId?: string | null,
 ): Promise<PatientTimeline> {
   const id = uid()
   const entry: PatientTimeline = {
-    id,
-    clinic_id: CLINIC_ID,
-    patient_id: patientId,
-    event_type: eventType,
-    title,
-    description: description ?? null,
-    reference_id: referenceId ?? null,
-    metadata: null,
-    event_date: nowISO(),
-    created_at: nowISO(),
+    id, clinic_id: CLINIC_ID, patient_id: patientId,
+    event_type: eventType, title, description: description ?? null,
+    reference_id: referenceId ?? null, metadata: null,
+    event_date: nowISO(), created_at: nowISO(),
   }
-  await withAtomicSync(db.patient_timeline, async () => {
-    await db.patient_timeline.put(entry)
-    await queueOperation('patient_timeline', 'insert', id, entry)
-  })
+  await db.patient_timeline.put(entry)
+  await queueOperation('patient_timeline', 'insert', id, entry)
   return entry
 }
 
@@ -828,7 +571,7 @@ async function logToTimeline(
   eventType: string,
   title: string,
   description: string,
-  referenceId: string
+  referenceId: string,
 ): Promise<void> {
   if (!patientId) return
   try {
@@ -847,36 +590,25 @@ export async function fetchWaitingList(): Promise<WaitingListEntryWithRelations[
   const doctors = await db.doctors.toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
-  return items.map((w) => ({
-    ...w,
-    patient: pMap.get(w.patient_id as string) ?? null,
-    doctor: dMap.get(w.doctor_id as string) ?? null,
-  }))
+  return items.map((w) => ({ ...w, patient: pMap.get(w.patient_id as string) ?? null, doctor: dMap.get(w.doctor_id as string) ?? null }))
 }
 
 export async function createWaitingEntry(w: WaitingListEntryInput): Promise<WaitingListEntry> {
-  const { clinic_id: _clinic_id, ...rest } = w
+  const { clinic_id, ...rest } = w
   const id = uid()
   const entry: WaitingListEntry = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync(db.waiting_list, async () => {
-    await db.waiting_list.put(entry)
-    await queueOperation('waiting_list', 'insert', id, entry)
-  })
+  await db.waiting_list.put(entry)
+  await queueOperation('waiting_list', 'insert', id, entry)
   return entry
 }
 
-export async function updateWaitingEntry(
-  id: string,
-  updates: Partial<WaitingListEntryInput>
-): Promise<WaitingListEntry> {
+export async function updateWaitingEntry(id: string, updates: Partial<WaitingListEntryInput>): Promise<WaitingListEntry> {
   const existing = await db.waiting_list.get(id)
   if (!existing) throw new Error('رکورد یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: WaitingListEntry = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.waiting_list, async () => {
-    await db.waiting_list.put(updated)
-    await queueOperation('waiting_list', 'update', id, rest)
-  })
+  await db.waiting_list.put(updated)
+  await queueOperation('waiting_list', 'update', id, rest)
   return updated
 }
 
@@ -887,13 +619,11 @@ export async function fetchStaff(): Promise<Staff[]> {
 }
 
 export async function createStaff(s: StaffInput): Promise<Staff> {
-  const { clinic_id: _clinic_id, ...rest } = s
+  const { clinic_id, ...rest } = s
   const id = uid()
   const staff: Staff = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync(db.staff, async () => {
-    await db.staff.put(staff)
-    await queueOperation('staff', 'insert', id, staff)
-  })
+  await db.staff.put(staff)
+  await queueOperation('staff', 'insert', id, staff)
   await syncDoctorRecordForStaff(staff)
   return staff
 }
@@ -910,53 +640,31 @@ async function syncDoctorRecordForStaff(staff: Staff): Promise<void> {
   if (staff.is_doctor) {
     if (existing) {
       const updated: Doctor = {
-        ...existing,
-        name: staff.full_name,
-        specialty: staff.specialty ?? existing.specialty,
+        ...existing, name: staff.full_name, specialty: staff.specialty ?? existing.specialty,
         license_number: staff.license_number ?? existing.license_number,
-        is_active: staff.is_active,
-        updated_at: nowISO(),
+        is_active: staff.is_active, updated_at: nowISO(),
       }
-      await withAtomicSync(db.doctors, async () => {
-        await db.doctors.put(updated)
-        await queueOperation('doctors', 'update', existing.id, {
-          name: updated.name,
-          specialty: updated.specialty,
-          license_number: updated.license_number,
-          is_active: updated.is_active,
-        })
-      })
+      await db.doctors.put(updated)
+      await queueOperation('doctors', 'update', existing.id, { name: updated.name, specialty: updated.specialty, license_number: updated.license_number, is_active: updated.is_active })
     } else {
       const docId = uid()
       const existingCount = await db.doctors.where('clinic_id').equals(CLINIC_ID).count()
       const doc: Doctor = {
-        id: docId,
-        user_id: null,
-        clinic_id: CLINIC_ID,
-        staff_id: staff.id,
-        name: staff.full_name,
-        specialty: staff.specialty ?? null,
-        license_number: staff.license_number ?? null,
+        id: docId, user_id: null, clinic_id: CLINIC_ID, staff_id: staff.id,
+        name: staff.full_name, specialty: staff.specialty ?? null, license_number: staff.license_number ?? null,
         color: DOCTOR_COLOR_PALETTE[existingCount % DOCTOR_COLOR_PALETTE.length],
-        is_active: staff.is_active,
-        created_at: nowISO(),
-        updated_at: nowISO(),
-        sync_version: 1,
+        is_active: staff.is_active, created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
       } as Doctor
-      await withAtomicSync(db.doctors, async () => {
-        await db.doctors.put(doc)
-        await queueOperation('doctors', 'insert', docId, doc)
-      })
+      await db.doctors.put(doc)
+      await queueOperation('doctors', 'insert', docId, doc)
     }
   } else if (existing && existing.is_active) {
     // is_doctor was unchecked — deactivate the linked doctor record
     // rather than deleting it (appointments/treatments may already
     // reference it historically).
     const updated: Doctor = { ...existing, is_active: false, updated_at: nowISO() }
-    await withAtomicSync(db.doctors, async () => {
-      await db.doctors.put(updated)
-      await queueOperation('doctors', 'update', existing.id, { is_active: false })
-    })
+    await db.doctors.put(updated)
+    await queueOperation('doctors', 'update', existing.id, { is_active: false })
   }
 }
 
@@ -967,13 +675,11 @@ export async function fetchExpenses(): Promise<Expense[]> {
 }
 
 export async function createExpense(e: ExpenseInput): Promise<Expense> {
-  const { clinic_id: _clinic_id, ...rest } = e
+  const { clinic_id, ...rest } = e
   const id = uid()
   const expense: Expense = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync(db.expenses, async () => {
-    await db.expenses.put(expense)
-    await queueOperation('expenses', 'insert', id, expense)
-  })
+  await db.expenses.put(expense)
+  await queueOperation('expenses', 'insert', id, expense)
   return expense
 }
 
@@ -984,25 +690,21 @@ export async function fetchToothRecords(patientId: string): Promise<ToothRecord[
 }
 
 export async function createToothRecord(t: ToothRecordInput): Promise<ToothRecord> {
-  const { clinic_id: _clinic_id, ...rest } = t
+  const { clinic_id, ...rest } = t
   const id = uid()
   const record: ToothRecord = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync(db.tooth_records, async () => {
-    await db.tooth_records.put(record)
-    await queueOperation('tooth_records', 'insert', id, record)
-  })
+  await db.tooth_records.put(record)
+  await queueOperation('tooth_records', 'insert', id, record)
   return record
 }
 
 export async function updateToothRecord(id: string, updates: Partial<ToothRecordInput>): Promise<ToothRecord> {
   const existing = await db.tooth_records.get(id)
   if (!existing) throw new Error('رکورد یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: ToothRecord = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.tooth_records, async () => {
-    await db.tooth_records.put(updated)
-    await queueOperation('tooth_records', 'update', id, rest)
-  })
+  await db.tooth_records.put(updated)
+  await queueOperation('tooth_records', 'update', id, rest)
   return updated
 }
 
@@ -1021,32 +723,21 @@ export async function fetchInventoryCategories(): Promise<InventoryCategory[]> {
 }
 
 export async function createInventoryItem(i: InventoryItemInput): Promise<InventoryItem> {
-  const { clinic_id: _clinic_id, ...rest } = i
+  const { clinic_id, ...rest } = i
   const id = uid()
-  const item: InventoryItem = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync(db.inventory_items, async () => {
-    await db.inventory_items.put(item)
-    await queueOperation('inventory_items', 'insert', id, item)
-  })
+  const item: InventoryItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.inventory_items.put(item)
+  await queueOperation('inventory_items', 'insert', id, item)
   return item
 }
 
 export async function updateInventoryItem(id: string, updates: Partial<InventoryItemInput>): Promise<InventoryItem> {
   const existing = await db.inventory_items.get(id)
   if (!existing) throw new Error('آیتم یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: InventoryItem = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.inventory_items, async () => {
-    await db.inventory_items.put(updated)
-    await queueOperation('inventory_items', 'update', id, rest)
-  })
+  await db.inventory_items.put(updated)
+  await queueOperation('inventory_items', 'update', id, rest)
   return updated
 }
 
@@ -1058,9 +749,7 @@ export async function fetchPaymentPlans(patientId?: string): Promise<PaymentPlan
   const allInstallments = await db.installments.where('clinic_id').equals(CLINIC_ID).toArray()
   return plans.map((p) => ({
     ...p,
-    installments: allInstallments
-      .filter((i) => i.payment_plan_id === p.id)
-      .sort((a, b) => (a.installment_number ?? 0) - (b.installment_number ?? 0)),
+    installments: allInstallments.filter((i) => i.payment_plan_id === p.id).sort((a, b) => (a.installment_number ?? 0) - (b.installment_number ?? 0)),
   }))
 }
 
@@ -1072,71 +761,48 @@ export async function fetchAllInstallments(): Promise<Installment[]> {
 export async function createPaymentPlan(
   p: PaymentPlanInput,
   installments: InstallmentInput[],
-  guaranteeCheque?: Omit<ChequeInput, 'purpose' | 'payment_plan_id' | 'amount'>
+  guaranteeCheque?: Omit<ChequeInput, 'purpose' | 'payment_plan_id' | 'amount'>,
 ): Promise<PaymentPlan> {
-  const { clinic_id: _clinic_id, ...rest } = p
+  const { clinic_id, ...rest } = p
   const planId = uid()
-  const plan: PaymentPlan = {
-    ...rest,
-    id: planId,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
+  const plan: PaymentPlan = { ...rest, id: planId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.payment_plans.put(plan)
+  await queueOperation('payment_plans', 'insert', planId, plan)
+  for (let idx = 0; idx < installments.length; idx++) {
+    const { clinic_id: _ci, ...instRest } = installments[idx]
+    const instId = uid()
+    const inst: Installment = {
+      ...instRest, id: instId, clinic_id: CLINIC_ID, payment_plan_id: planId,
+      installment_number: instRest.installment_number ?? idx + 1,
+      created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+    }
+    await db.installments.put(inst)
+    await queueOperation('installments', 'insert', instId, inst)
   }
-  await withAtomicSync([db.payment_plans, db.installments, db.cheques], async () => {
-    await db.payment_plans.put(plan)
-    await queueOperation('payment_plans', 'insert', planId, plan)
-    for (let idx = 0; idx < installments.length; idx++) {
-      const { clinic_id: _ci, ...instRest } = installments[idx]
-      const instId = uid()
-      const inst: Installment = {
-        ...instRest,
-        id: instId,
-        clinic_id: CLINIC_ID,
-        payment_plan_id: planId,
-        installment_number: instRest.installment_number ?? idx + 1,
-        created_at: nowISO(),
-        updated_at: nowISO(),
-        sync_version: 1,
-      }
-      await db.installments.put(inst)
-      await queueOperation('installments', 'insert', instId, inst)
+  // A payment plan always requires a guarantee cheque covering the full
+  // plan amount — collateral held separately from the (cash-only) monthly
+  // installments, not a scheduled deposit itself. Created atomically with
+  // the plan so a plan can never exist without one.
+  if (guaranteeCheque) {
+    const { clinic_id: _ci2, ...chequeRest } = guaranteeCheque
+    const chequeId = uid()
+    const cheque: Cheque = {
+      ...chequeRest, amount: plan.total_amount, purpose: 'guarantee', payment_plan_id: planId,
+      id: chequeId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
     }
-    // A payment plan always requires a guarantee cheque covering the full
-    // plan amount — collateral held separately from the (cash-only) monthly
-    // installments, not a scheduled deposit itself. Created atomically with
-    // the plan so a plan can never exist without one.
-    if (guaranteeCheque) {
-      const { clinic_id: _ci2, ...chequeRest } = guaranteeCheque
-      const chequeId = uid()
-      const cheque: Cheque = {
-        ...chequeRest,
-        amount: plan.total_amount,
-        purpose: 'guarantee',
-        payment_plan_id: planId,
-        id: chequeId,
-        clinic_id: CLINIC_ID,
-        created_at: nowISO(),
-        updated_at: nowISO(),
-        sync_version: 1,
-      }
-      await db.cheques.put(cheque)
-      await queueOperation('cheques', 'insert', chequeId, cheque)
-    }
-  })
+    await db.cheques.put(cheque)
+    await queueOperation('cheques', 'insert', chequeId, cheque)
+  }
   return plan
 }
 
 export async function updateInstallment(id: string, updates: Partial<InstallmentInput>): Promise<Installment> {
   const existing = await db.installments.get(id)
   if (!existing) throw new Error('قسط یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Installment = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.installments, async () => {
-    await db.installments.put(updated)
-    await queueOperation('installments', 'update', id, rest)
-  })
+  await db.installments.put(updated)
+  await queueOperation('installments', 'update', id, rest)
   return updated
 }
 
@@ -1148,32 +814,21 @@ export async function fetchCheques(patientId?: string): Promise<Cheque[]> {
 }
 
 export async function createCheque(c: ChequeInput): Promise<Cheque> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
-  const cheque: Cheque = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync(db.cheques, async () => {
-    await db.cheques.put(cheque)
-    await queueOperation('cheques', 'insert', id, cheque)
-  })
+  const cheque: Cheque = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.cheques.put(cheque)
+  await queueOperation('cheques', 'insert', id, cheque)
   return cheque
 }
 
 export async function updateCheque(id: string, updates: Partial<ChequeInput>): Promise<Cheque> {
   const existing = await db.cheques.get(id)
   if (!existing) throw new Error('چک یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Cheque = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.cheques, async () => {
-    await db.cheques.put(updated)
-    await queueOperation('cheques', 'update', id, rest)
-  })
+  await db.cheques.put(updated)
+  await queueOperation('cheques', 'update', id, rest)
   return updated
 }
 
@@ -1219,20 +874,11 @@ export async function fetchImplantCostItems(implantCaseId?: string): Promise<Imp
 }
 
 export async function createImplantCostItem(item: ImplantCostItemInput): Promise<ImplantCostItem> {
-  const { clinic_id: _clinic_id, ...rest } = item
+  const { clinic_id, ...rest } = item
   const id = uid()
-  const row: ImplantCostItem = {
-    ...rest,
-    is_active: rest.is_active ?? true,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-  }
-  await withAtomicSync(db.implant_cost_items, async () => {
-    await db.implant_cost_items.put(row)
-    await queueOperation('implant_cost_items', 'insert', id, row)
-  })
+  const row: ImplantCostItem = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  await db.implant_cost_items.put(row)
+  await queueOperation('implant_cost_items', 'insert', id, row)
   return row
 }
 
@@ -1240,10 +886,8 @@ export async function updateImplantCostItem(id: string, patch: Partial<ImplantCo
   const existing = await db.implant_cost_items.get(id)
   if (!existing) return
   const row = { ...existing, ...patch, updated_at: nowISO() }
-  await withAtomicSync(db.implant_cost_items, async () => {
-    await db.implant_cost_items.put(row)
-    await queueOperation('implant_cost_items', 'update', id, row)
-  })
+  await db.implant_cost_items.put(row)
+  await queueOperation('implant_cost_items', 'update', id, row)
 }
 
 /** Soft: the line is deactivated, never deleted — same rule as every table. */
@@ -1252,77 +896,54 @@ export async function deactivateImplantCostItem(id: string): Promise<void> {
 }
 
 export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCase> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
-  const ic: ImplantCase = {
-    ...rest,
-    is_active: rest.is_active ?? true,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-  }
-  await withAtomicSync(db.implant_cases, async () => {
-    await db.implant_cases.put(ic)
-    await queueOperation('implant_cases', 'insert', id, ic)
-  })
-  await logToTimeline(
-    ic.patient_id,
-    'implant_case_created',
-    'مورد ایمپلنت',
-    `ایمپلنت${ic.tooth_number ? ` دندان ${toothLabel(ic.tooth_number)}` : ''} ثبت شد`,
-    id
-  )
+  const ic: ImplantCase = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  await db.implant_cases.put(ic)
+  await queueOperation('implant_cases', 'insert', id, ic)
+  await logToTimeline(ic.patient_id, 'implant_case_created', 'مورد ایمپلنت',
+    `ایمپلنت${ic.tooth_number ? ` دندان ${toothLabel(ic.tooth_number)}` : ''} ثبت شد`, id)
   return ic
 }
 
 export async function updateImplantCase(id: string, updates: Partial<ImplantCaseInput>): Promise<ImplantCase> {
   const existing = await db.implant_cases.get(id)
   if (!existing) throw new Error('مورد ایمپلنت یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: ImplantCase = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.implant_cases, async () => {
-    await db.implant_cases.put(updated)
-    await queueOperation('implant_cases', 'update', id, rest)
-  })
+  await db.implant_cases.put(updated)
+  await queueOperation('implant_cases', 'update', id, rest)
   return updated
 }
 
 export async function createImplantComponent(c: ImplantComponentInput): Promise<ImplantComponent> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
   const comp: ImplantComponent = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.implant_components, db.inventory_items], async () => {
-    await db.implant_components.put(comp)
-    await queueOperation('implant_components', 'insert', id, comp)
-    // Placing a component drawn from tracked inventory decrements that
-    // item's stock by 1 — this is the connection that was previously
-    // completely missing, letting inventory counts silently drift from
-    // reality the moment implant work actually consumed real stock.
-    if (comp.inventory_item_id) {
-      const item = await db.inventory_items.get(comp.inventory_item_id)
-      if (item) {
-        const updated = { ...item, quantity: Math.max(0, (item.quantity ?? 0) - 1), updated_at: nowISO() }
-        await db.inventory_items.put(updated)
-        await queueOperation('inventory_items', 'update', item.id, { quantity: updated.quantity })
-      }
+  await db.implant_components.put(comp)
+  await queueOperation('implant_components', 'insert', id, comp)
+  // Placing a component drawn from tracked inventory decrements that
+  // item's stock by 1 — this is the connection that was previously
+  // completely missing, letting inventory counts silently drift from
+  // reality the moment implant work actually consumed real stock.
+  if (comp.inventory_item_id) {
+    const item = await db.inventory_items.get(comp.inventory_item_id)
+    if (item) {
+      const updated = { ...item, quantity: Math.max(0, (item.quantity ?? 0) - 1), updated_at: nowISO() }
+      await db.inventory_items.put(updated)
+      await queueOperation('inventory_items', 'update', item.id, { quantity: updated.quantity })
     }
-  })
+  }
   return comp
 }
 
-export async function updateImplantComponent(
-  id: string,
-  updates: Partial<ImplantComponentInput>
-): Promise<ImplantComponent> {
+export async function updateImplantComponent(id: string, updates: Partial<ImplantComponentInput>): Promise<ImplantComponent> {
   const existing = await db.implant_components.get(id)
   if (!existing) throw new Error('قطعه یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: ImplantComponent = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.implant_components, async () => {
-    await db.implant_components.put(updated)
-    await queueOperation('implant_components', 'update', id, rest)
-  })
+  await db.implant_components.put(updated)
+  await queueOperation('implant_components', 'update', id, rest)
   return updated
 }
 
@@ -1376,10 +997,8 @@ export async function deactivateImplantComponent(id: string): Promise<void> {
     const item = await db.inventory_items.get(comp.inventory_item_id)
     if (item) {
       const updated = { ...item, quantity: (item.quantity ?? 0) + 1, updated_at: nowISO() }
-      await withAtomicSync(db.inventory_items, async () => {
-        await db.inventory_items.put(updated)
-        await queueOperation('inventory_items', 'update', item.id, { quantity: updated.quantity })
-      })
+      await db.inventory_items.put(updated)
+      await queueOperation('inventory_items', 'update', item.id, { quantity: updated.quantity })
     }
   }
   // Deactivated, not deleted — see migration 028. Deleting locally
@@ -1415,12 +1034,10 @@ export async function cancelWaitingEntry(id: string): Promise<void> {
 export async function updatePrescription(id: string, updates: Partial<PrescriptionInput>): Promise<Prescription> {
   const existing = await db.prescriptions.get(id)
   if (!existing) throw new Error('نسخه یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Prescription = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.prescriptions, async () => {
-    await db.prescriptions.put(updated)
-    await queueOperation('prescriptions', 'update', id, rest)
-  })
+  await db.prescriptions.put(updated)
+  await queueOperation('prescriptions', 'update', id, rest)
   return updated
 }
 
@@ -1439,12 +1056,10 @@ export async function cancelCheque(id: string): Promise<void> {
 export async function updatePaymentPlan(id: string, updates: Partial<PaymentPlanInput>): Promise<PaymentPlan> {
   const existing = await db.payment_plans.get(id)
   if (!existing) throw new Error('طرح قسطی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: PaymentPlan = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync(db.payment_plans, async () => {
-    await db.payment_plans.put(updated)
-    await queueOperation('payment_plans', 'update', id, rest)
-  })
+  await db.payment_plans.put(updated)
+  await queueOperation('payment_plans', 'update', id, rest)
   return updated
 }
 
@@ -1506,7 +1121,7 @@ export async function fetchPerioExams(patientId?: string): Promise<PerioExam[]> 
 }
 
 export async function createPerioExam(input: PerioExamInput): Promise<PerioExam> {
-  const { clinic_id: _clinic_id, ...rest } = input
+  const { clinic_id, ...rest } = input
   const id = uid()
   const exam: PerioExam = {
     ...rest,
@@ -1515,26 +1130,22 @@ export async function createPerioExam(input: PerioExamInput): Promise<PerioExam>
     created_at: nowISO(),
     updated_at: nowISO(),
   }
-  await withAtomicSync(db.perio_exams, async () => {
-    await db.perio_exams.put(exam)
-    await queueOperation('perio_exams', 'insert', id, exam)
-  })
+  await db.perio_exams.put(exam)
+  await queueOperation('perio_exams', 'insert', id, exam)
   return exam
 }
 
 export async function updatePerioExam(id: string, updates: Partial<PerioExamInput>): Promise<PerioExam> {
   const existing = await db.perio_exams.get(id)
   if (!existing) throw new Error('آزمون پریودنتال یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: PerioExam = {
     ...existing,
     ...rest,
     updated_at: nowISO(),
   }
-  await withAtomicSync(db.perio_exams, async () => {
-    await db.perio_exams.put(updated)
-    await queueOperation('perio_exams', 'update', id, rest)
-  })
+  await db.perio_exams.put(updated)
+  await queueOperation('perio_exams', 'update', id, rest)
   return updated
 }
 
@@ -1546,7 +1157,7 @@ export async function fetchOrthoExams(patientId?: string): Promise<OrthoExam[]> 
 }
 
 export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam> {
-  const { clinic_id: _clinic_id, ...rest } = input
+  const { clinic_id, ...rest } = input
   const id = uid()
   const exam: OrthoExam = {
     ...rest,
@@ -1555,26 +1166,22 @@ export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam>
     created_at: nowISO(),
     updated_at: nowISO(),
   }
-  await withAtomicSync(db.ortho_exams, async () => {
-    await db.ortho_exams.put(exam)
-    await queueOperation('ortho_exams', 'insert', id, exam)
-  })
+  await db.ortho_exams.put(exam)
+  await queueOperation('ortho_exams', 'insert', id, exam)
   return exam
 }
 
 export async function updateOrthoExam(id: string, updates: Partial<OrthoExamInput>): Promise<OrthoExam> {
   const existing = await db.ortho_exams.get(id)
   if (!existing) throw new Error('آزمون ارتودنسی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: OrthoExam = {
     ...existing,
     ...rest,
     updated_at: nowISO(),
   }
-  await withAtomicSync(db.ortho_exams, async () => {
-    await db.ortho_exams.put(updated)
-    await queueOperation('ortho_exams', 'update', id, rest)
-  })
+  await db.ortho_exams.put(updated)
+  await queueOperation('ortho_exams', 'update', id, rest)
   return updated
 }
 
@@ -1583,30 +1190,15 @@ export async function fetchDashboardStats(): Promise<DashboardStats> {
   const today = new Date().toISOString().slice(0, 10)
   const [patients, appts, encounters, payments, labOrders, implants] = await Promise.all([
     db.patients.where('clinic_id').equals(CLINIC_ID).count(),
-    db.appointments
-      .where('clinic_id')
-      .equals(CLINIC_ID)
-      .and((a) => a.date === today)
-      .count(),
+    db.appointments.where('clinic_id').equals(CLINIC_ID).and((a) => a.date === today).count(),
     db.encounters.where('clinic_id').equals(CLINIC_ID).count(),
     // MOD-MONEY-003 | Realised revenue, so it reads the canonical predicate.
     db.payments.where('clinic_id').equals(CLINIC_ID).filter(isPaymentCounted).toArray(),
-    db.lab_orders
-      .where('clinic_id')
-      .equals(CLINIC_ID)
-      .and((l) => l.status !== 'delivered')
-      .count(),
+    db.lab_orders.where('clinic_id').equals(CLINIC_ID).and((l) => l.status !== 'delivered').count(),
     db.implant_cases.where('clinic_id').equals(CLINIC_ID).count(),
   ])
   const totalRevenue = payments.reduce((sum, p) => sum + (p.amount ?? 0), 0)
-  return {
-    patientCount: patients,
-    todayAppointments: appts,
-    encounterCount: encounters,
-    totalRevenue,
-    activeLabOrders: labOrders,
-    implantCount: implants,
-  }
+  return { patientCount: patients, todayAppointments: appts, encounterCount: encounters, totalRevenue, activeLabOrders: labOrders, implantCount: implants }
 }
 
 // ── Activity Feed (cross-patient timeline) ───────────────────
@@ -1631,32 +1223,21 @@ export async function fetchDoctorsForFilter(): Promise<Doctor[]> {
 
 // ── Doctors CRUD ─────────────────────────────────────────────
 export async function createDoctor(d: DoctorInput): Promise<Doctor> {
-  const { clinic_id: _clinic_id, ...rest } = d
+  const { clinic_id, ...rest } = d
   const id = uid()
-  const doctor: Doctor = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync([db.doctors], async () => {
-    await db.doctors.put(doctor)
-    await queueOperation('doctors', 'insert', id, doctor)
-  })
+  const doctor: Doctor = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.doctors.put(doctor)
+  await queueOperation('doctors', 'insert', id, doctor)
   return doctor
 }
 
 export async function updateDoctor(id: string, updates: Partial<DoctorInput>): Promise<Doctor> {
   const existing = await db.doctors.get(id)
   if (!existing) throw new Error('پزشک یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Doctor = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.doctors], async () => {
-    await db.doctors.put(updated)
-    await queueOperation('doctors', 'update', id, rest)
-  })
+  await db.doctors.put(updated)
+  await queueOperation('doctors', 'update', id, rest)
   return updated
 }
 
@@ -1673,25 +1254,21 @@ export async function deactivateDoctor(id: string): Promise<void> {
 
 // ── Units CRUD ───────────────────────────────────────────────
 export async function createUnit(u: UnitInput): Promise<Unit> {
-  const { clinic_id: _clinic_id, ...rest } = u
+  const { clinic_id, ...rest } = u
   const id = uid()
   const unit: Unit = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
-  await withAtomicSync([db.units], async () => {
-    await db.units.put(unit)
-    await queueOperation('units', 'insert', id, unit)
-  })
+  await db.units.put(unit)
+  await queueOperation('units', 'insert', id, unit)
   return unit
 }
 
 export async function updateUnit(id: string, updates: Partial<UnitInput>): Promise<Unit> {
   const existing = await db.units.get(id)
   if (!existing) throw new Error('یونیت یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Unit = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.units], async () => {
-    await db.units.put(updated)
-    await queueOperation('units', 'update', id, rest)
-  })
+  await db.units.put(updated)
+  await queueOperation('units', 'update', id, rest)
   return updated
 }
 
@@ -1708,32 +1285,21 @@ export async function deactivateUnit(id: string): Promise<void> {
 
 // ── Procedures CRUD ──────────────────────────────────────────
 export async function createProcedure(p: ProcedureInput): Promise<Procedure> {
-  const { clinic_id: _clinic_id, ...rest } = p
+  const { clinic_id, ...rest } = p
   const id = uid()
-  const proc: Procedure = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync([db.procedures], async () => {
-    await db.procedures.put(proc)
-    await queueOperation('procedures', 'insert', id, proc)
-  })
+  const proc: Procedure = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.procedures.put(proc)
+  await queueOperation('procedures', 'insert', id, proc)
   return proc
 }
 
 export async function updateProcedure(id: string, updates: Partial<ProcedureInput>): Promise<Procedure> {
   const existing = await db.procedures.get(id)
   if (!existing) throw new Error('رویه یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Procedure = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.procedures], async () => {
-    await db.procedures.put(updated)
-    await queueOperation('procedures', 'update', id, rest)
-  })
+  await db.procedures.put(updated)
+  await queueOperation('procedures', 'update', id, rest)
   return updated
 }
 
@@ -1752,65 +1318,64 @@ export async function deactivateProcedure(id: string): Promise<void> {
 export async function updatePayment(id: string, updates: Partial<PaymentInput>): Promise<Payment> {
   const existing = await db.payments.get(id)
   if (!existing) throw new Error('پرداخت یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Payment = { ...existing, ...rest, updated_at: nowISO() }
+  await db.payments.put(updated)
+  await queueOperation('payments', 'update', id, rest)
 
-  await withAtomicSync([db.payments, db.encounters, db.implant_cases], async () => {
-    await db.payments.put(updated)
-    await queueOperation('payments', 'update', id, rest)
+  // MOD-MONEY-004 | Recompute every parent whose total could have moved, not
+  // just the one the payment points at now.
+  //
+  // The old guard read `updated.encounter_id` / `updated.implant_case_id` —
+  // the NEW values. Re-assigning a payment from encounter A to encounter B
+  // therefore recomputed B and never A, leaving A's paid_amount inflated by
+  // the full amount for good, with no way to notice except by manually
+  // totalling the ledger. Same bug for implant_case_id.
+  //
+  // So the affected parents are collected from BOTH the old and the new row,
+  // and the trigger is "something that affects a total changed", which
+  // includes the re-assignment itself and not only amount/status.
+  const parents = new Set<string>()
+  const implantParents = new Set<string>()
 
-    // MOD-MONEY-004 | Recompute every parent whose total could have moved, not
-    // just the one the payment points at now.
-    //
-    // The old guard read `updated.encounter_id` / `updated.implant_case_id` —
-    // the NEW values. Re-assigning a payment from encounter A to encounter B
-    // therefore recomputed B and never A, leaving A's paid_amount inflated by
-    // the full amount for good, with no way to notice except by manually
-    // totalling the ledger. Same bug for implant_case_id.
-    //
-    // So the affected parents are collected from BOTH the old and the new row,
-    // and the trigger is "something that affects a total changed", which
-    // includes the re-assignment itself and not only amount/status.
-    const parents = new Set<string>()
-    const implantParents = new Set<string>()
+  if (existing.encounter_id) parents.add(existing.encounter_id)
+  if (updated.encounter_id) parents.add(updated.encounter_id)
+  if (existing.implant_case_id) implantParents.add(existing.implant_case_id)
+  if (updated.implant_case_id) implantParents.add(updated.implant_case_id)
 
-    if (existing.encounter_id) parents.add(existing.encounter_id)
-    if (updated.encounter_id) parents.add(updated.encounter_id)
-    if (existing.implant_case_id) implantParents.add(existing.implant_case_id)
-    if (updated.implant_case_id) implantParents.add(updated.implant_case_id)
+  const totalChanged =
+    rest.amount !== undefined ||
+    rest.status !== undefined ||
+    rest.encounter_id !== undefined ||
+    rest.implant_case_id !== undefined
 
-    const totalChanged =
-      rest.amount !== undefined ||
-      rest.status !== undefined ||
-      rest.encounter_id !== undefined ||
-      rest.implant_case_id !== undefined
-
-    if (totalChanged) {
-      for (const encounterId of parents) {
-        const ledger = await db.payments.where('encounter_id').equals(encounterId).toArray()
-        const totalPaid = ledger
-          .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
-          .reduce((sum, p) => sum + (p.amount ?? 0), 0)
-        const enc = await db.encounters.get(encounterId)
-        if (enc) {
-          const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
-          await db.encounters.put(updatedEnc)
-          await queueOperation('encounters', 'update', enc.id, { paid_amount: totalPaid })
-        }
-      }
-
-      for (const caseId of implantParents) {
-        const ledger = await db.payments.where('implant_case_id').equals(caseId).toArray()
-        const totalPaid = ledger.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount ?? 0), 0)
-        const implantCase = await db.implant_cases.get(caseId)
-        if (implantCase) {
-          const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
-          await db.implant_cases.put(updatedCase)
-          await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: totalPaid })
-        }
+  if (totalChanged) {
+    for (const encounterId of parents) {
+      const ledger = await db.payments.where('encounter_id').equals(encounterId).toArray()
+      const totalPaid = ledger
+        .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
+        .reduce((sum, p) => sum + (p.amount ?? 0), 0)
+      const enc = await db.encounters.get(encounterId)
+      if (enc) {
+        const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
+        await db.encounters.put(updatedEnc)
+        await queueOperation('encounters', 'update', enc.id, { paid_amount: totalPaid })
       }
     }
-  })
+
+    for (const caseId of implantParents) {
+      const ledger = await db.payments.where('implant_case_id').equals(caseId).toArray()
+      const totalPaid = ledger
+        .filter((p) => isPaymentCounted(p))
+        .reduce((sum, p) => sum + (p.amount ?? 0), 0)
+      const implantCase = await db.implant_cases.get(caseId)
+      if (implantCase) {
+        const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
+        await db.implant_cases.put(updatedCase)
+        await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: totalPaid })
+      }
+    }
+  }
 
   return updated
 }
@@ -1819,12 +1384,10 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
 export async function updateLab(id: string, updates: Partial<LaboratoryInput>): Promise<Laboratory> {
   const existing = await db.laboratories.get(id)
   if (!existing) throw new Error('آزمایشگاه یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Laboratory = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.laboratories], async () => {
-    await db.laboratories.put(updated)
-    await queueOperation('laboratories', 'update', id, rest)
-  })
+  await db.laboratories.put(updated)
+  await queueOperation('laboratories', 'update', id, rest)
   return updated
 }
 
@@ -1832,13 +1395,11 @@ export async function updateLab(id: string, updates: Partial<LaboratoryInput>): 
 export async function updateStaff(id: string, updates: Partial<StaffInput>): Promise<Staff> {
   const existing = await db.staff.get(id)
   if (!existing) throw new Error('پرسنل یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Staff = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.staff, db.doctors], async () => {
-    await db.staff.put(updated)
-    await queueOperation('staff', 'update', id, rest)
-    await syncDoctorRecordForStaff(updated)
-  })
+  await db.staff.put(updated)
+  await queueOperation('staff', 'update', id, rest)
+  await syncDoctorRecordForStaff(updated)
   return updated
 }
 
@@ -1846,12 +1407,10 @@ export async function updateStaff(id: string, updates: Partial<StaffInput>): Pro
 export async function updateExpense(id: string, updates: Partial<ExpenseInput>): Promise<Expense> {
   const existing = await db.expenses.get(id)
   if (!existing) throw new Error('هزینه یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: Expense = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.expenses], async () => {
-    await db.expenses.put(updated)
-    await queueOperation('expenses', 'update', id, rest)
-  })
+  await db.expenses.put(updated)
+  await queueOperation('expenses', 'update', id, rest)
   return updated
 }
 
@@ -1864,28 +1423,21 @@ export async function deactivateExpense(id: string): Promise<void> {
 
 // ── Insurance Companies CRUD ─────────────────────────────────
 export async function createInsuranceCompany(c: InsuranceCompanyInput): Promise<InsuranceCompany> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
   const company: InsuranceCompany = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.insurance_companies], async () => {
-    await db.insurance_companies.put(company)
-    await queueOperation('insurance_companies', 'insert', id, company)
-  })
+  await db.insurance_companies.put(company)
+  await queueOperation('insurance_companies', 'insert', id, company)
   return company
 }
 
-export async function updateInsuranceCompany(
-  id: string,
-  updates: Partial<InsuranceCompanyInput>
-): Promise<InsuranceCompany> {
+export async function updateInsuranceCompany(id: string, updates: Partial<InsuranceCompanyInput>): Promise<InsuranceCompany> {
   const existing = await db.insurance_companies.get(id)
   if (!existing) throw new Error('شرکت بیمه یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: InsuranceCompany = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.insurance_companies], async () => {
-    await db.insurance_companies.put(updated)
-    await queueOperation('insurance_companies', 'update', id, rest)
-  })
+  await db.insurance_companies.put(updated)
+  await queueOperation('insurance_companies', 'update', id, rest)
   return updated
 }
 
@@ -1902,25 +1454,21 @@ export async function deactivateInsuranceCompany(id: string): Promise<void> {
 
 // ── Insurance Claims CRUD ────────────────────────────────────
 export async function createInsuranceClaim(c: InsuranceClaimInput): Promise<InsuranceClaim> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
   const claim: InsuranceClaim = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.insurance_claims], async () => {
-    await db.insurance_claims.put(claim)
-    await queueOperation('insurance_claims', 'insert', id, claim)
-  })
+  await db.insurance_claims.put(claim)
+  await queueOperation('insurance_claims', 'insert', id, claim)
   return claim
 }
 
 export async function updateInsuranceClaim(id: string, updates: Partial<InsuranceClaimInput>): Promise<InsuranceClaim> {
   const existing = await db.insurance_claims.get(id)
   if (!existing) throw new Error('ادعا یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: InsuranceClaim = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.insurance_claims], async () => {
-    await db.insurance_claims.put(updated)
-    await queueOperation('insurance_claims', 'update', id, rest)
-  })
+  await db.insurance_claims.put(updated)
+  await queueOperation('insurance_claims', 'update', id, rest)
   return updated
 }
 
@@ -1933,32 +1481,21 @@ export async function cancelInsuranceClaim(id: string): Promise<void> {
 
 // ── Radiology Images CRUD ────────────────────────────────────
 export async function createRadiologyImage(r: RadiologyImageInput): Promise<RadiologyImage> {
-  const { clinic_id: _clinic_id, ...rest } = r
+  const { clinic_id, ...rest } = r
   const id = uid()
-  const img: RadiologyImage = {
-    ...rest,
-    is_active: rest.is_active ?? true,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-  }
-  await withAtomicSync([db.radiology_images], async () => {
-    await db.radiology_images.put(img)
-    await queueOperation('radiology_images', 'insert', id, img)
-  })
+  const img: RadiologyImage = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  await db.radiology_images.put(img)
+  await queueOperation('radiology_images', 'insert', id, img)
   return img
 }
 
 export async function updateRadiologyImage(id: string, updates: Partial<RadiologyImageInput>): Promise<RadiologyImage> {
   const existing = await db.radiology_images.get(id)
   if (!existing) throw new Error('تصویر یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: RadiologyImage = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.radiology_images], async () => {
-    await db.radiology_images.put(updated)
-    await queueOperation('radiology_images', 'update', id, rest)
-  })
+  await db.radiology_images.put(updated)
+  await queueOperation('radiology_images', 'update', id, rest)
   return updated
 }
 
@@ -1971,25 +1508,21 @@ export async function cancelRadiologyImage(id: string): Promise<void> {
 
 // ── Treatment Phases CRUD ────────────────────────────────────
 export async function createTreatmentPhase(t: TreatmentPhaseInput): Promise<TreatmentPhase> {
-  const { clinic_id: _clinic_id, ...rest } = t
+  const { clinic_id, ...rest } = t
   const id = uid()
   const phase: TreatmentPhase = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.treatment_phases], async () => {
-    await db.treatment_phases.put(phase)
-    await queueOperation('treatment_phases', 'insert', id, phase)
-  })
+  await db.treatment_phases.put(phase)
+  await queueOperation('treatment_phases', 'insert', id, phase)
   return phase
 }
 
 export async function updateTreatmentPhase(id: string, updates: Partial<TreatmentPhaseInput>): Promise<TreatmentPhase> {
   const existing = await db.treatment_phases.get(id)
   if (!existing) throw new Error('فاز درمانی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: TreatmentPhase = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.treatment_phases], async () => {
-    await db.treatment_phases.put(updated)
-    await queueOperation('treatment_phases', 'update', id, rest)
-  })
+  await db.treatment_phases.put(updated)
+  await queueOperation('treatment_phases', 'update', id, rest)
   return updated
 }
 
@@ -2002,25 +1535,21 @@ export async function cancelTreatmentPhase(id: string): Promise<void> {
 
 // ── SMS Templates CRUD ───────────────────────────────────────
 export async function createSmsTemplate(t: SmsTemplateInput): Promise<SmsTemplate> {
-  const { clinic_id: _clinic_id, ...rest } = t
+  const { clinic_id, ...rest } = t
   const id = uid()
   const tpl: SmsTemplate = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.sms_templates], async () => {
-    await db.sms_templates.put(tpl)
-    await queueOperation('sms_templates', 'insert', id, tpl)
-  })
+  await db.sms_templates.put(tpl)
+  await queueOperation('sms_templates', 'insert', id, tpl)
   return tpl
 }
 
 export async function updateSmsTemplate(id: string, updates: Partial<SmsTemplateInput>): Promise<SmsTemplate> {
   const existing = await db.sms_templates.get(id)
   if (!existing) throw new Error('قالب پیامک یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: SmsTemplate = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.sms_templates], async () => {
-    await db.sms_templates.put(updated)
-    await queueOperation('sms_templates', 'update', id, rest)
-  })
+  await db.sms_templates.put(updated)
+  await queueOperation('sms_templates', 'update', id, rest)
   return updated
 }
 
@@ -2037,28 +1566,21 @@ export async function deactivateSmsTemplate(id: string): Promise<void> {
 
 // ── Treatment Packages CRUD ──────────────────────────────────
 export async function createTreatmentPackage(t: TreatmentPackageInput): Promise<TreatmentPackage> {
-  const { clinic_id: _clinic_id, ...rest } = t
+  const { clinic_id, ...rest } = t
   const id = uid()
   const pkg: TreatmentPackage = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.treatment_packages], async () => {
-    await db.treatment_packages.put(pkg)
-    await queueOperation('treatment_packages', 'insert', id, pkg)
-  })
+  await db.treatment_packages.put(pkg)
+  await queueOperation('treatment_packages', 'insert', id, pkg)
   return pkg
 }
 
-export async function updateTreatmentPackage(
-  id: string,
-  updates: Partial<TreatmentPackageInput>
-): Promise<TreatmentPackage> {
+export async function updateTreatmentPackage(id: string, updates: Partial<TreatmentPackageInput>): Promise<TreatmentPackage> {
   const existing = await db.treatment_packages.get(id)
   if (!existing) throw new Error('پکیج درمانی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: TreatmentPackage = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.treatment_packages], async () => {
-    await db.treatment_packages.put(updated)
-    await queueOperation('treatment_packages', 'update', id, rest)
-  })
+  await db.treatment_packages.put(updated)
+  await queueOperation('treatment_packages', 'update', id, rest)
   return updated
 }
 
@@ -2075,28 +1597,21 @@ export async function deactivateTreatmentPackage(id: string): Promise<void> {
 
 // ── Inventory Categories CRUD ────────────────────────────────
 export async function createInventoryCategory(c: InventoryCategoryInput): Promise<InventoryCategory> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
   const cat: InventoryCategory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.inventory_categories], async () => {
-    await db.inventory_categories.put(cat)
-    await queueOperation('inventory_categories', 'insert', id, cat)
-  })
+  await db.inventory_categories.put(cat)
+  await queueOperation('inventory_categories', 'insert', id, cat)
   return cat
 }
 
-export async function updateInventoryCategory(
-  id: string,
-  updates: Partial<InventoryCategoryInput>
-): Promise<InventoryCategory> {
+export async function updateInventoryCategory(id: string, updates: Partial<InventoryCategoryInput>): Promise<InventoryCategory> {
   const existing = await db.inventory_categories.get(id)
   if (!existing) throw new Error('دسته‌بندی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: InventoryCategory = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.inventory_categories], async () => {
-    await db.inventory_categories.put(updated)
-    await queueOperation('inventory_categories', 'update', id, rest)
-  })
+  await db.inventory_categories.put(updated)
+  await queueOperation('inventory_categories', 'update', id, rest)
   return updated
 }
 
@@ -2113,31 +1628,21 @@ export async function deactivateInventoryCategory(id: string): Promise<void> {
 
 // ── Consent Forms CRUD ───────────────────────────────────────
 export async function createConsentForm(c: ConsentFormInput): Promise<ConsentForm> {
-  const { clinic_id: _clinic_id, ...rest } = c
+  const { clinic_id, ...rest } = c
   const id = uid()
-  const form: ConsentForm = {
-    ...rest,
-    is_active: rest.is_active ?? true,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-  }
-  await withAtomicSync([db.consent_forms], async () => {
-    await db.consent_forms.put(form)
-    await queueOperation('consent_forms', 'insert', id, form)
-  })
+  const form: ConsentForm = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO() }
+  await db.consent_forms.put(form)
+  await queueOperation('consent_forms', 'insert', id, form)
   return form
 }
 
 export async function updateConsentForm(id: string, updates: Partial<ConsentFormInput>): Promise<ConsentForm> {
   const existing = await db.consent_forms.get(id)
   if (!existing) throw new Error('فرم رضایت یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: ConsentForm = { ...existing, ...rest }
-  await withAtomicSync([db.consent_forms], async () => {
-    await db.consent_forms.put(updated)
-    await queueOperation('consent_forms', 'update', id, rest)
-  })
+  await db.consent_forms.put(updated)
+  await queueOperation('consent_forms', 'update', id, rest)
   return updated
 }
 
@@ -2150,25 +1655,21 @@ export async function cancelConsentForm(id: string): Promise<void> {
 
 // ── Doctor Schedules CRUD ────────────────────────────────────
 export async function createDoctorSchedule(s: DoctorScheduleInput): Promise<DoctorSchedule> {
-  const { clinic_id: _clinic_id, ...rest } = s
+  const { clinic_id, ...rest } = s
   const id = uid()
   const sched: DoctorSchedule = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.doctor_schedules], async () => {
-    await db.doctor_schedules.put(sched)
-    await queueOperation('doctor_schedules', 'insert', id, sched)
-  })
+  await db.doctor_schedules.put(sched)
+  await queueOperation('doctor_schedules', 'insert', id, sched)
   return sched
 }
 
 export async function updateDoctorSchedule(id: string, updates: Partial<DoctorScheduleInput>): Promise<DoctorSchedule> {
   const existing = await db.doctor_schedules.get(id)
   if (!existing) throw new Error('زمان‌بندی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: DoctorSchedule = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.doctor_schedules], async () => {
-    await db.doctor_schedules.put(updated)
-    await queueOperation('doctor_schedules', 'update', id, rest)
-  })
+  await db.doctor_schedules.put(updated)
+  await queueOperation('doctor_schedules', 'update', id, rest)
   return updated
 }
 
@@ -2190,28 +1691,21 @@ export async function fetchPersonalFinanceItems(): Promise<PersonalFinanceItem[]
 }
 
 export async function createPersonalFinanceItem(item: PersonalFinanceItemInput): Promise<PersonalFinanceItem> {
-  const { clinic_id: _clinic_id, ...rest } = item
+  const { clinic_id, ...rest } = item
   const id = uid()
   const record: PersonalFinanceItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.personal_finance_items], async () => {
-    await db.personal_finance_items.put(record)
-    await queueOperation('personal_finance_items', 'insert', id, record)
-  })
+  await db.personal_finance_items.put(record)
+  await queueOperation('personal_finance_items', 'insert', id, record)
   return record
 }
 
-export async function updatePersonalFinanceItem(
-  id: string,
-  updates: Partial<PersonalFinanceItemInput>
-): Promise<PersonalFinanceItem> {
+export async function updatePersonalFinanceItem(id: string, updates: Partial<PersonalFinanceItemInput>): Promise<PersonalFinanceItem> {
   const existing = await db.personal_finance_items.get(id)
   if (!existing) throw new Error('مورد مالی یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: PersonalFinanceItem = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.personal_finance_items], async () => {
-    await db.personal_finance_items.put(updated)
-    await queueOperation('personal_finance_items', 'update', id, rest)
-  })
+  await db.personal_finance_items.put(updated)
+  await queueOperation('personal_finance_items', 'update', id, rest)
   return updated
 }
 
@@ -2244,50 +1738,26 @@ export async function openCashRegisterSession(openingBalance: number): Promise<C
   if (alreadyOpen) throw new Error('یک صندوق از قبل باز است — ابتدا آن را ببندید')
   const id = uid()
   const session: CashRegisterSession = {
-    id,
-    clinic_id: CLINIC_ID,
-    opened_at: nowISO(),
-    closed_at: null,
-    opening_balance: openingBalance,
-    expected_closing_balance: null,
-    counted_closing_balance: null,
-    discrepancy: null,
-    opened_by: null,
-    closed_by: null,
-    status: 'open',
-    notes: null,
-    created_at: nowISO(),
-    updated_at: nowISO(),
+    id, clinic_id: CLINIC_ID, opened_at: nowISO(), closed_at: null,
+    opening_balance: openingBalance, expected_closing_balance: null, counted_closing_balance: null,
+    discrepancy: null, opened_by: null, closed_by: null, status: 'open', notes: null,
+    created_at: nowISO(), updated_at: nowISO(),
   }
-  await withAtomicSync([db.cash_register_sessions], async () => {
-    await db.cash_register_sessions.put(session)
-    await queueOperation('cash_register_sessions', 'insert', id, session)
-  })
+  await db.cash_register_sessions.put(session)
+  await queueOperation('cash_register_sessions', 'insert', id, session)
   return session
 }
 
-export async function closeCashRegisterSession(
-  id: string,
-  expectedBalance: number,
-  countedBalance: number,
-  notes: string | null
-): Promise<CashRegisterSession> {
+export async function closeCashRegisterSession(id: string, expectedBalance: number, countedBalance: number, notes: string | null): Promise<CashRegisterSession> {
   const existing = await db.cash_register_sessions.get(id)
   if (!existing) throw new Error('صندوق یافت نشد')
   const updated: CashRegisterSession = {
-    ...existing,
-    closed_at: nowISO(),
-    expected_closing_balance: expectedBalance,
-    counted_closing_balance: countedBalance,
-    discrepancy: countedBalance - expectedBalance,
-    status: 'closed',
-    notes,
-    updated_at: nowISO(),
+    ...existing, closed_at: nowISO(), expected_closing_balance: expectedBalance,
+    counted_closing_balance: countedBalance, discrepancy: countedBalance - expectedBalance,
+    status: 'closed', notes, updated_at: nowISO(),
   }
-  await withAtomicSync([db.cash_register_sessions], async () => {
-    await db.cash_register_sessions.put(updated)
-    await queueOperation('cash_register_sessions', 'update', id, updated)
-  })
+  await db.cash_register_sessions.put(updated)
+  await queueOperation('cash_register_sessions', 'update', id, updated)
   return updated
 }
 
@@ -2319,51 +1789,30 @@ export async function fetchOnlineBookingRequests(): Promise<any[]> {
 }
 
 export async function rejectBookingRequest(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('online_booking_requests')
+  const { error } = await supabase.from('online_booking_requests')
     .update({ status: 'rejected', reviewed_at: nowISO() })
     .eq('id', id)
   if (error) throw new Error(error.message)
 }
 
 export async function convertBookingRequestToAppointment(
-  request: {
-    id: string
-    full_name: string
-    phone: string
-    preferred_date: string | null
-    preferred_time: string | null
-    reason: string | null
-  },
+  request: { id: string; full_name: string; phone: string; preferred_date: string | null; preferred_time: string | null; reason: string | null },
   patientId: string,
   doctorId: string,
   date: string,
   startTime: string,
-  endTime: string
+  endTime: string,
 ): Promise<Appointment> {
   const appt = await createAppointment({
-    patient_id: patientId,
-    doctor_id: doctorId,
-    unit_id: null,
-    date,
-    start_time: startTime,
-    end_time: endTime,
-    type: 'consultation',
-    status: 'scheduled',
+    patient_id: patientId, doctor_id: doctorId, unit_id: null,
+    date, start_time: startTime, end_time: endTime,
+    type: 'consultation', status: 'scheduled',
     notes: request.reason ? `از نوبت‌دهی آنلاین: ${request.reason}` : 'ثبت‌شده از نوبت‌دهی آنلاین',
-    estimated_fee: null,
-    duration_minutes: null,
-    reminder_sent: false,
-    created_by: null,
-    last_reminder_sent: null,
-    reminder_count: 0,
-    reminder_enabled: true,
-    booking_source: 'online',
-    confirmed_at: null,
-    confirmed_by: null,
+    estimated_fee: null, duration_minutes: null, reminder_sent: false, created_by: null,
+    last_reminder_sent: null, reminder_count: 0, reminder_enabled: true,
+    booking_source: 'online', confirmed_at: null, confirmed_by: null,
   })
-  const { error } = await supabase
-    .from('online_booking_requests')
+  const { error } = await supabase.from('online_booking_requests')
     .update({ status: 'converted', converted_appointment_id: appt.id, reviewed_at: nowISO() })
     .eq('id', request.id)
   if (error) throw new Error(error.message)
@@ -2384,27 +1833,19 @@ export async function fetchCustomRoles(): Promise<CustomRole[]> {
 export async function setRolePermission(roleKey: string, modulePath: string, allowed: boolean): Promise<void> {
   const all = await db.role_permissions.where('clinic_id').equals(CLINIC_ID).toArray()
   const existing = all.find((r) => r.role_key === roleKey && r.module_path === modulePath)
-  await withAtomicSync([db.role_permissions], async () => {
-    if (existing) {
-      const updated: RolePermission = { ...existing, allowed, updated_at: nowISO() }
-      await db.role_permissions.put(updated)
-      await queueOperation('role_permissions', 'update', existing.id, { allowed, updated_at: updated.updated_at })
-    } else {
-      const id = uid()
-      const row: RolePermission = {
-        id,
-        clinic_id: CLINIC_ID,
-        role_key: roleKey,
-        module_path: modulePath,
-        allowed,
-        created_at: nowISO(),
-        updated_at: nowISO(),
-        sync_version: 1,
-      }
-      await db.role_permissions.put(row)
-      await queueOperation('role_permissions', 'insert', id, row)
+  if (existing) {
+    const updated: RolePermission = { ...existing, allowed, updated_at: nowISO() }
+    await db.role_permissions.put(updated)
+    await queueOperation('role_permissions', 'update', existing.id, { allowed, updated_at: updated.updated_at })
+  } else {
+    const id = uid()
+    const row: RolePermission = {
+      id, clinic_id: CLINIC_ID, role_key: roleKey, module_path: modulePath, allowed,
+      created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
     }
-  })
+    await db.role_permissions.put(row)
+    await queueOperation('role_permissions', 'insert', id, row)
+  }
 }
 
 /** Creates a new custom role plus one role_permissions row per known
@@ -2413,34 +1854,18 @@ export async function setRolePermission(roleKey: string, modulePath: string, all
  * in explicitly, which is the safer default for a just-created role). */
 export async function createCustomRole(roleKey: string, label: string, modulePaths: string[]): Promise<CustomRole> {
   const id = uid()
-  const role: CustomRole = {
-    id,
-    clinic_id: CLINIC_ID,
-    role_key: roleKey,
-    label,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync([db.custom_roles, db.role_permissions], async () => {
-    await db.custom_roles.put(role)
-    await queueOperation('custom_roles', 'insert', id, role)
-    for (const modulePath of modulePaths) {
-      const permId = uid()
-      const perm: RolePermission = {
-        id: permId,
-        clinic_id: CLINIC_ID,
-        role_key: roleKey,
-        module_path: modulePath,
-        allowed: false,
-        created_at: nowISO(),
-        updated_at: nowISO(),
-        sync_version: 1,
-      }
-      await db.role_permissions.put(perm)
-      await queueOperation('role_permissions', 'insert', permId, perm)
+  const role: CustomRole = { id, clinic_id: CLINIC_ID, role_key: roleKey, label, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.custom_roles.put(role)
+  await queueOperation('custom_roles', 'insert', id, role)
+  for (const modulePath of modulePaths) {
+    const permId = uid()
+    const perm: RolePermission = {
+      id: permId, clinic_id: CLINIC_ID, role_key: roleKey, module_path: modulePath, allowed: false,
+      created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
     }
-  })
+    await db.role_permissions.put(perm)
+    await queueOperation('role_permissions', 'insert', permId, perm)
+  }
   return role
 }
 
@@ -2449,15 +1874,11 @@ export async function createCustomRole(roleKey: string, label: string, modulePat
  * passed to this function by construction — the UI only offers delete on
  * roles that came from fetchCustomRoles(). */
 export async function deactivateCustomRole(roleKey: string): Promise<void> {
-  const role = (await db.custom_roles.where('clinic_id').equals(CLINIC_ID).toArray()).find(
-    (r) => r.role_key === roleKey
-  )
+  const role = (await db.custom_roles.where('clinic_id').equals(CLINIC_ID).toArray()).find((r) => r.role_key === roleKey)
   if (!role) return
   const updated = { ...role, is_active: false, updated_at: nowISO() }
-  await withAtomicSync([db.custom_roles], async () => {
-    await db.custom_roles.put(updated)
-    await queueOperation('custom_roles', 'update', role.id, { is_active: false })
-  })
+  await db.custom_roles.put(updated)
+  await queueOperation('custom_roles', 'update', role.id, { is_active: false })
   // The role's permission rows are left alone. They are meaningless
   // while the role is inactive, and keeping them means reactivating a
   // role restores exactly what it could do before rather than silently
@@ -2487,32 +1908,21 @@ export async function fetchManualReminders(): Promise<ManualReminder[]> {
 }
 
 export async function createManualReminder(r: ManualReminderInput): Promise<ManualReminder> {
-  const { clinic_id: _clinic_id, ...rest } = r
+  const { clinic_id, ...rest } = r
   const id = uid()
-  const reminder: ManualReminder = {
-    ...rest,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  }
-  await withAtomicSync([db.manual_reminders], async () => {
-    await db.manual_reminders.put(reminder)
-    await queueOperation('manual_reminders', 'insert', id, reminder)
-  })
+  const reminder: ManualReminder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  await db.manual_reminders.put(reminder)
+  await queueOperation('manual_reminders', 'insert', id, reminder)
   return reminder
 }
 
 export async function updateManualReminder(id: string, updates: Partial<ManualReminderInput>): Promise<ManualReminder> {
   const existing = await db.manual_reminders.get(id)
   if (!existing) throw new Error('یادآوری یافت نشد')
-  const { clinic_id: _clinic_id, ...rest } = updates
+  const { clinic_id, ...rest } = updates
   const updated: ManualReminder = { ...existing, ...rest, updated_at: nowISO() }
-  await withAtomicSync([db.manual_reminders], async () => {
-    await db.manual_reminders.put(updated)
-    await queueOperation('manual_reminders', 'update', id, rest)
-  })
+  await db.manual_reminders.put(updated)
+  await queueOperation('manual_reminders', 'update', id, rest)
   return updated
 }
 
@@ -2527,10 +1937,8 @@ export type PatientPolicyInput = Omit<PatientPolicy, 'id' | 'clinic_id' | 'creat
 export async function createPatientPolicy(p: PatientPolicyInput): Promise<PatientPolicy> {
   const id = uid()
   const row: PatientPolicy = { ...p, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
-  await withAtomicSync([db.patient_policies], async () => {
-    await db.patient_policies.put(row)
-    await queueOperation('patient_policies', 'insert', id, row)
-  })
+  await db.patient_policies.put(row)
+  await queueOperation('patient_policies', 'insert', id, row)
   return row
 }
 
@@ -2538,10 +1946,8 @@ export async function updatePatientPolicy(id: string, updates: Partial<PatientPo
   const existing = await db.patient_policies.get(id)
   if (!existing) throw new Error('بیمه یافت نشد')
   const updated: PatientPolicy = { ...existing, ...updates, updated_at: nowISO() }
-  await withAtomicSync([db.patient_policies], async () => {
-    await db.patient_policies.put(updated)
-    await queueOperation('patient_policies', 'update', id, updates)
-  })
+  await db.patient_policies.put(updated)
+  await queueOperation('patient_policies', 'update', id, updates)
   return updated
 }
 

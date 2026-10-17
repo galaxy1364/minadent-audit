@@ -19,40 +19,21 @@ import { OWNER } from './support/harness'
 // A stored session in the app's own auth storage key, as a returning
 // user would have. `expired` decides whether the token still looks valid.
 async function storedSession(page: import('@playwright/test').Page, expired: boolean) {
-  await page.addInitScript(
-    ([owner, exp]) => {
-      const now = Math.floor(Date.now() / 1000)
-      localStorage.setItem(
-        'minadent-auth',
-        JSON.stringify({
-          access_token: 'stored-token',
-          token_type: 'bearer',
-          expires_in: 3600,
-          expires_at: exp ? now - 60 : now + 3600,
-          refresh_token: 'stored-refresh',
-          user: {
-            id: owner.id,
-            aud: 'authenticated',
-            role: 'authenticated',
-            email: owner.email,
-            app_metadata: {},
-            user_metadata: {},
-            created_at: new Date().toISOString(),
-          },
-        })
-      )
-    },
-    [OWNER, expired] as const
-  )
+  await page.addInitScript(([owner, exp]) => {
+    const now = Math.floor(Date.now() / 1000)
+    localStorage.setItem('minadent-auth', JSON.stringify({
+      access_token: 'stored-token', token_type: 'bearer', expires_in: 3600,
+      expires_at: exp ? now - 60 : now + 3600, refresh_token: 'stored-refresh',
+      user: { id: owner.id, aud: 'authenticated', role: 'authenticated', email: owner.email, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() },
+    }))
+  }, [OWNER, expired] as const)
 }
 
 // Connected, but nothing ever answers — the request hangs rather than
 // failing. This is the exact condition a fast-failing "offline" test
 // would NOT catch.
 async function stallServer(page: import('@playwright/test').Page) {
-  await page.route('**://*.supabase.co/**', () => {
-    /* never fulfil */
-  })
+  await page.route('**://*.supabase.co/**', () => { /* never fulfil */ })
   await page.route('**://cdn.jsdelivr.net/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }))
 }
 

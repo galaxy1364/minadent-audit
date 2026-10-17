@@ -25,7 +25,7 @@ describe('🔴 نمودارها پیش‌فرض جمع‌اند', () => {
   })
 
   it('بدنه‌ی نمودار پشت شرط است، نه همیشه رندر', () => {
-    expect(billing).toMatch(/\{\s*chartsOpen\s*&&\s*\(?/)
+    expect(billing).toMatch(/\{chartsOpen && \(/)
   })
 
   it('دکمه‌ی باز و بسته کردن، وضعیتش را اعلام می‌کند', () => {
@@ -37,7 +37,7 @@ describe('🔴 نمودارها پیش‌فرض جمع‌اند', () => {
 describe('ترتیب صفحه', () => {
   it('نمودارها پیش از تب‌ها و فهرست می‌آیند، ولی جمع‌شده', () => {
     const charts = billing.indexOf('{renderCharts()}')
-    const tabs = billing.search(/<Tabs\s+tabs=\{tabs\}/)
+    const tabs = billing.indexOf('<Tabs tabs={tabs}')
     expect(charts).toBeGreaterThan(-1)
     expect(tabs).toBeGreaterThan(-1)
     expect(charts).toBeLessThan(tabs)

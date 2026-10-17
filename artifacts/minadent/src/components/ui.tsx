@@ -1,16 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  X,
-  AlertCircle,
-  CheckCircle2,
-  Info,
-  Loader2,
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  Layers,
-} from 'lucide-react'
+import { X, AlertCircle, CheckCircle2, Info, Loader2, ChevronRight, ChevronLeft, ChevronDown, Layers } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { toPersianDigits } from '../lib/persianDate'
@@ -31,18 +21,7 @@ import { useBackDismiss } from '../lib/useBackDismiss'
 //   3xl=32  dashboard tile icons, avatars
 //   4xl=40  onboarding / large empty states
 //   5xl=48  splash / logo-scale marks
-export const ICON_SIZE = {
-  xs: 12,
-  sm: 14,
-  md: 16,
-  base: 18,
-  lg: 20,
-  xl: 24,
-  '2xl': 28,
-  '3xl': 32,
-  '4xl': 40,
-  '5xl': 48,
-} as const
+export const ICON_SIZE = { xs: 12, sm: 14, md: 16, base: 18, lg: 20, xl: 24, '2xl': 28, '3xl': 32, '4xl': 40, '5xl': 48 } as const
 
 // Icon-wrapper sizing: the square/circular container around an icon must
 // match the icon's ICON_SIZE tier so the same "kind" of icon reads at the
@@ -76,53 +55,11 @@ export function Spinner({ size = 24 }: { size?: number }) {
   return <Loader2 size={size} className="animate-spin text-primary-500 mx-auto" />
 }
 
-export function Card({
-  children,
-  className = '',
-  style,
-  onClick,
-  role,
-  tabIndex,
-  onKeyDown,
-  'aria-label': ariaLabel,
-}: {
-  children: React.ReactNode
-  className?: string
-  style?: React.CSSProperties
-  onClick?: () => void
-  role?: string
-  tabIndex?: number
-  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>
-  'aria-label'?: string
-}) {
-  return (
-    <div
-      style={style}
-      onClick={onClick}
-      role={role}
-      tabIndex={tabIndex}
-      onKeyDown={onKeyDown}
-      aria-label={ariaLabel}
-      className={`module-surface gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 ${className}`}
-    >
-      {children}
-    </div>
-  )
+export function Card({ children, className = '', style, onClick, role, tabIndex, onKeyDown, 'aria-label': ariaLabel }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; onClick?: () => void; role?: string; tabIndex?: number; onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>; 'aria-label'?: string }) {
+  return <div style={style} onClick={onClick} role={role} tabIndex={tabIndex} onKeyDown={onKeyDown} aria-label={ariaLabel} className={`module-surface gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 ${className}`}>{children}</div>
 }
 
-export function StatCard({
-  icon,
-  title,
-  value,
-  color = 'primary',
-  subtitle,
-}: {
-  icon: React.ReactNode
-  title: string
-  value: string | number
-  color?: string
-  subtitle?: string
-}) {
+export function StatCard({ icon, title, value, color = 'primary', subtitle }: { icon: React.ReactNode; title: string; value: string | number; color?: string; subtitle?: string }) {
   const colorMap: Record<string, string> = {
     primary: 'from-primary-500 to-primary-700',
     success: 'from-success-500 to-success-700',
@@ -134,9 +71,7 @@ export function StatCard({
   return (
     <Card className="p-4 md:p-5 card-tactile-3d">
       <div className="flex items-center gap-3">
-        <div
-          className={`icon-blink raised-surface w-12 h-12 rounded-2xl bg-gradient-to-br ${colorMap[color] || colorMap.primary} flex items-center justify-center text-white flex-shrink-0`}
-        >
+        <div className={`icon-blink raised-surface w-12 h-12 rounded-2xl bg-gradient-to-br ${colorMap[color] || colorMap.primary} flex items-center justify-center text-white flex-shrink-0`}>
           {icon}
         </div>
         <div className="min-w-0">
@@ -152,27 +87,7 @@ export function StatCard({
 // `title`/`aria-label` are accepted because icon-only Buttons are real
 // in this app — a <Button> whose whole content is a 14px glyph has no
 // accessible name at all without one, and no tooltip on desktop either.
-export function Button({
-  children,
-  onClick,
-  variant = 'primary',
-  size = 'md',
-  className = '',
-  type = 'button',
-  disabled,
-  title,
-  'aria-label': ariaLabel,
-}: {
-  children: React.ReactNode
-  onClick?: () => void
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
-  size?: 'sm' | 'md' | 'lg'
-  className?: string
-  type?: 'button' | 'submit'
-  disabled?: boolean
-  title?: string
-  'aria-label'?: string
-}) {
+export function Button({ children, onClick, variant = 'primary', size = 'md', className = '', type = 'button', disabled, title, 'aria-label': ariaLabel }: { children: React.ReactNode; onClick?: () => void; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'; size?: 'sm' | 'md' | 'lg'; className?: string; type?: 'button' | 'submit'; disabled?: boolean; title?: string; 'aria-label'?: string }) {
   const variants: Record<string, string> = {
     // primary-700, not 600: white text on primary-600 measures 3.74:1,
     // below the WCAG 2.2 AA floor of 4.5:1 for normal text. 700 gives
@@ -182,28 +97,22 @@ export function Button({
     // on a bright screen and is unreadable in sunlight or with low
     // vision. Hover goes darker still to keep the state change visible.
     primary: 'bg-primary-700 hover:bg-primary-800 text-white',
-    secondary:
-      'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200',
+    secondary: 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200',
     ghost: 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300',
     danger: 'bg-error-600 hover:bg-error-700 text-white',
     success: 'bg-success-600 hover:bg-success-700 text-white',
   }
   // Ensure touch targets are at least 48px for glove-friendly UX (WCAG 2.2 AA)
   // min-h-[44px] for sm (44px is acceptable for dense areas), min-h-[48px] for md/lg
-  const sizes: Record<string, string> = {
-    sm: 'px-3.5 py-1.5 text-xs min-h-[44px]',
-    md: 'px-4 py-2.5 text-sm min-h-[48px]',
-    lg: 'px-6 py-3.5 text-base min-h-[48px]',
+  const sizes: Record<string, string> = { 
+    sm: 'px-3.5 py-1.5 text-xs min-h-[44px]', 
+    md: 'px-4 py-2.5 text-sm min-h-[48px]', 
+    lg: 'px-6 py-3.5 text-base min-h-[48px]'
   }
   return (
     <button
       type={type}
-      onClick={() => {
-        if (!disabled) {
-          h.tap()
-          onClick?.()
-        }
-      }}
+      onClick={() => { if (!disabled) { h.tap(); onClick?.() } }}
       disabled={disabled}
       title={title}
       aria-label={ariaLabel}
@@ -214,27 +123,7 @@ export function Button({
   )
 }
 
-export function Input({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = 'text',
-  className = '',
-  error,
-  dir,
-  hint,
-}: {
-  label?: string
-  value: string | number
-  onChange: (v: string) => void
-  placeholder?: string
-  type?: string
-  className?: string
-  error?: string
-  dir?: string
-  hint?: string
-}) {
+export function Input({ label, value, onChange, placeholder, type = 'text', className = '', error, dir, hint }: { label?: string; value: string | number; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string; error?: string; dir?: string; hint?: string }) {
   return (
     <div className={className}>
       {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
@@ -253,58 +142,23 @@ export function Input({
   )
 }
 
-export function Select({
-  label,
-  value,
-  onChange,
-  options,
-  className = '',
-  placeholder,
-}: {
-  label?: string
-  value: string
-  onChange: (v: string) => void
-  options: { value: string; label: string }[]
-  className?: string
-  placeholder?: string
-}) {
+export function Select({ label, value, onChange, options, className = '', placeholder }: { label?: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; className?: string; placeholder?: string }) {
   return (
     <div className={className}>
       {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
       <select
         value={value}
-        onChange={(e) => {
-          h.select()
-          onChange(e.target.value)
-        }}
+        onChange={(e) => { h.select(); onChange(e.target.value) }}
         className="w-full px-3 py-2 rounded-input border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth"
       >
         {placeholder && <option value="">{placeholder}</option>}
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
+        {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
       </select>
     </div>
   )
 }
 
-export function Textarea({
-  label,
-  value,
-  onChange,
-  placeholder,
-  rows = 3,
-  className = '',
-}: {
-  label?: string
-  value: string
-  onChange: (v: string) => void
-  placeholder?: string
-  rows?: number
-  className?: string
-}) {
+export function Textarea({ label, value, onChange, placeholder, rows = 3, className = '' }: { label?: string; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number; className?: string }) {
   return (
     <div className={className}>
       {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
@@ -330,69 +184,32 @@ export function Badge({ children, color = 'slate' }: { children: React.ReactNode
     accent: 'bg-accent-100 dark:bg-accent-900/40 text-accent-700 dark:text-accent-300',
     secondary: 'bg-secondary-100 dark:bg-secondary-900/40 text-secondary-700 dark:text-secondary-300',
   }
-  return (
-    <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-badge text-xs font-medium ${colorMap[color] || colorMap.slate}`}
-    >
-      {children}
-    </span>
-  )
+  return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-badge text-xs font-medium ${colorMap[color] || colorMap.slate}`}>{children}</span>
 }
 
-export function EmptyState({
-  icon,
-  title,
-  description,
-  action,
-}: {
-  icon: React.ReactNode
-  title: string
-  description?: string
-  action?: React.ReactNode
-}) {
+export function EmptyState({ icon, title, description, action }: { icon: React.ReactNode; title: string; description?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center relative overflow-hidden rounded-dialog group">
       {/* Dynamic Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-800/50 dark:to-slate-900/50 transition-colors duration-500" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-primary-400/10 dark:bg-primary-500/10 rounded-full blur-3xl breathe-slow mix-blend-multiply dark:mix-blend-screen pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity duration-700" />
-
+      
       <div className="relative z-10">
         <div
           className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition-transform duration-500 group-hover:scale-110"
-          style={{
-            background: 'color-mix(in srgb, var(--module-color, #64748b) 14%, white)',
-            color: 'var(--module-color, #64748b)',
-          }}
+          style={{ background: 'color-mix(in srgb, var(--module-color, #64748b) 14%, white)', color: 'var(--module-color, #64748b)' }}
         >
           {icon}
         </div>
         <p className="text-base font-bold text-slate-800 dark:text-slate-100 mb-1.5">{title}</p>
-        {description && (
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-xs mx-auto leading-relaxed">
-            {description}
-          </p>
-        )}
+        {description && <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-xs mx-auto leading-relaxed">{description}</p>}
         {action && <div className="mt-2">{action}</div>}
       </div>
     </div>
   )
 }
 
-export function Modal({
-  open,
-  onClose,
-  title,
-  children,
-  size = 'full',
-  footer,
-}: {
-  open: boolean
-  onClose: () => void
-  title: string
-  children: React.ReactNode
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
-  footer?: React.ReactNode
-}) {
+export function Modal({ open, onClose, title, children, size = 'full', footer }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'; footer?: React.ReactNode }) {
   const panelRef = React.useRef<HTMLDivElement>(null)
   const titleId = React.useId()
   const restoreFocusTo = React.useRef<HTMLElement | null>(null)
@@ -428,7 +245,7 @@ export function Modal({
     const panel = panelRef.current
     if (!panel) return
     const focusable = panel.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
     )
     if (focusable.length === 0) {
       // Nothing to move to; keep focus on the panel rather than escaping to the
@@ -454,10 +271,7 @@ export function Modal({
   useEffect(() => {
     if (!open) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        h.cancel()
-        onClose()
-      }
+      if (e.key === 'Escape') { h.cancel(); onClose() }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -469,13 +283,7 @@ export function Modal({
   useBackDismiss(open, onClose)
 
   if (!open) return null
-  const sizes: Record<string, string> = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-    full: 'max-w-none',
-  }
+  const sizes: Record<string, string> = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl', full: 'max-w-none' }
   const isFull = size === 'full'
   // Rendered via portal directly under <body> so this overlay is always
   // positioned against the real viewport — never against a transformed
@@ -483,13 +291,7 @@ export function Modal({
   // trap this "fixed" overlay inside the page content and leave the app
   // header visible above it / cause horizontal clipping.
   return createPortal(
-    <div
-      className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-sm ${isFull ? '' : 'p-4'}`}
-      onClick={() => {
-        h.cancel()
-        onClose()
-      }}
-    >
+    <div className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-sm ${isFull ? '' : 'p-4'}`} onClick={() => { h.cancel(); onClose() }}>
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -500,22 +302,9 @@ export function Modal({
         className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto focus:outline-none ${isFull ? 'h-[100dvh] rounded-none fullmodal-in' : 'rounded-2xl max-h-[90vh] modal-in'}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className={`flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'rounded-t-3xl'}`}
-        >
-          <h2 id={titleId} className="text-base font-bold text-slate-800 dark:text-slate-100">
-            {title}
-          </h2>
-          <button
-            onClick={() => {
-              h.cancel()
-              onClose()
-            }}
-            aria-label="بستن"
-            className="p-1.5 hover:bg-error-50 dark:hover:bg-error-900/30 rounded-lg transition-all-smooth press-scale text-slate-400 dark:text-slate-500 hover:text-error-600 dark:hover:text-error-400"
-          >
-            <X size={18} />
-          </button>
+        <div className={`flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'rounded-t-3xl'}`}>
+          <h2 id={titleId} className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h2>
+          <button onClick={() => { h.cancel(); onClose() }} aria-label="بستن" className="p-1.5 hover:bg-error-50 dark:hover:bg-error-900/30 rounded-lg transition-all-smooth press-scale text-slate-400 dark:text-slate-500 hover:text-error-600 dark:hover:text-error-400"><X size={18} /></button>
         </div>
         <div className={`${isFull ? 'p-4 sm:p-6 max-w-3xl mx-auto' : 'p-5'} ${isFull && !footer ? 'pb-safe' : ''}`}>
           {children}
@@ -545,15 +334,7 @@ export interface WizardStep {
  * no long vertically-scrolling forms, no horizontal overflow.
  */
 export function Wizard({
-  open,
-  onClose,
-  title,
-  steps,
-  step,
-  onStepChange,
-  onFinish,
-  finishLabel = 'ثبت',
-  saving = false,
+  open, onClose, title, steps, step, onStepChange, onFinish, finishLabel = 'ثبت', saving = false,
 }: {
   open: boolean
   onClose: () => void
@@ -570,24 +351,12 @@ export function Wizard({
 
   const goNext = () => {
     const err = steps[step]?.validate?.()
-    if (err) {
-      h.error()
-      showToast('error', err)
-      return
-    }
+    if (err) { h.error(); showToast('error', err); return }
     h.tap()
     onStepChange(Math.min(step + 1, last))
   }
-  const goPrev = () => {
-    h.cancel()
-    onStepChange(Math.max(step - 1, 0))
-  }
-  const goTo = (i: number) => {
-    if (i < step) {
-      h.tap()
-      onStepChange(i)
-    }
-  }
+  const goPrev = () => { h.cancel(); onStepChange(Math.max(step - 1, 0)) }
+  const goTo = (i: number) => { if (i < step) { h.tap(); onStepChange(i) } }
 
   return (
     <Modal open={open} onClose={onClose} title={title} size="full">
@@ -601,34 +370,25 @@ export function Wizard({
               onClick={() => goTo(i)}
               className="flex-1 flex flex-col items-center gap-1.5 min-w-0"
             >
-              <div
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth shrink-0 ${
-                  i < step
-                    ? 'bg-primary-700 text-white'
-                    : i === step
-                      ? 'bg-primary-700 text-white ring-4 ring-primary-100 dark:ring-primary-900/40 pulse-glow'
-                      : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
-                }`}
-              >
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth shrink-0 ${
+                i < step ? 'bg-primary-700 text-white' :
+                i === step ? 'bg-primary-700 text-white ring-4 ring-primary-100 dark:ring-primary-900/40 pulse-glow' :
+                'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
+              }`}>
                 {i < step ? <CheckCircle2 size={18} /> : toPersianDigits(i + 1)}
               </div>
-              <span
-                className={`text-3xs sm:text-2xs font-semibold text-center leading-tight truncate w-full ${i <= step ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}`}
-              >
-                {s.label}
-              </span>
+              <span className={`text-3xs sm:text-2xs font-semibold text-center leading-tight truncate w-full ${i <= step ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}`}>{s.label}</span>
             </button>
           ))}
         </div>
         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-l from-primary-400 to-primary-600 rounded-full transition-all-smooth"
-            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
-          />
+          <div className="h-full bg-gradient-to-l from-primary-400 to-primary-600 rounded-full transition-all-smooth" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
         </div>
 
         {/* Active step content */}
-        <div className="space-y-3 min-w-0">{steps[step]?.content}</div>
+        <div className="space-y-3 min-w-0">
+          {steps[step]?.content}
+        </div>
 
         {/* Navigation — sticky bottom bar */}
         <div className="sticky bottom-0 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3 pb-safe">
@@ -637,10 +397,7 @@ export function Wizard({
           </Button>
           <div className="flex items-center gap-1.5">
             {steps.map((_, i) => (
-              <div
-                key={i}
-                className={`h-1.5 rounded-full transition-all-smooth ${i === step ? 'w-6 bg-primary-600' : i < step ? 'w-1.5 bg-primary-400' : 'w-1.5 bg-slate-200 dark:bg-slate-600'}`}
-              />
+              <div key={i} className={`h-1.5 rounded-full transition-all-smooth ${i === step ? 'w-6 bg-primary-600' : i < step ? 'w-1.5 bg-primary-400' : 'w-1.5 bg-slate-200 dark:bg-slate-600'}`} />
             ))}
           </div>
           {step < last ? (
@@ -911,7 +668,7 @@ export function Tabs({
     const containerRect = container.getBoundingClientRect()
     const elRect = activeEl.getBoundingClientRect()
 
-    const offset = elRect.left + elRect.width / 2 - (containerRect.left + containerRect.width / 2)
+    const offset = (elRect.left + elRect.width / 2) - (containerRect.left + containerRect.width / 2)
 
     if (Math.abs(offset) > 4) {
       container.scrollBy({
@@ -1000,12 +757,9 @@ export function Tabs({
         >
           {tabs.map((tab, index) => {
             const isCurrent = active === tab.key
-            const theme =
-              (tab.color && colorMap[tab.color]) ||
-              colorMap[
-                ['teal', 'blue', 'violet', 'amber', 'rose', 'emerald', 'cyan', 'orange', 'fuchsia', 'lime'][index % 10]
-              ] ||
-              defaultTheme
+            const theme = (tab.color && colorMap[tab.color]) || colorMap[
+              ['teal', 'blue', 'violet', 'amber', 'rose', 'emerald', 'cyan', 'orange', 'fuchsia', 'lime'][index % 10]
+            ] || defaultTheme
 
             return (
               <button
@@ -1037,7 +791,9 @@ export function Tabs({
                 {tab.badge !== undefined && (
                   <span
                     className={`text-3xs px-1.5 py-0.5 rounded-full font-black ${
-                      isCurrent ? 'bg-white/20 text-white' : theme.badgeInactive
+                      isCurrent
+                        ? 'bg-white/20 text-white'
+                        : theme.badgeInactive
                     }`}
                   >
                     {toPersianDigits(String(tab.badge))}
@@ -1076,163 +832,124 @@ export function Tabs({
                   : 'bg-white/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 border-slate-200/80 dark:border-slate-600/80 shadow-2xs'
               }`}
             >
-              <ChevronDown
-                size={18}
-                className={`transition-transform duration-200 ${quickMenuOpen ? 'rotate-180' : ''}`}
-              />
+              <ChevronDown size={18} className={`transition-transform duration-200 ${quickMenuOpen ? 'rotate-180' : ''}`} />
             </button>
           </div>
         )}
       </div>
 
       {/* Quick Menu Navigator: rendered via Portal directly to body to guarantee ZERO page layout shift or overflow bugs */}
-      {quickMenuOpen &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
+      {quickMenuOpen && typeof document !== 'undefined' && createPortal(
+        <div
             className="app-modal-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                h.cancel()
-                setQuickMenuOpen(false)
-              }
-            }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              h.cancel()
+              setQuickMenuOpen(false)
+            }
+          }}
+        >
+          <div
+            className="relative w-full max-w-2xl max-h-[85vh] flex flex-col bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl rounded-2xl shadow-2xl border-2 border-primary-500/30 dark:border-primary-500/40 overflow-hidden animate-in zoom-in-95 duration-200"
+            role="dialog"
+            aria-modal="true"
+            aria-label="دسترسی سریع به بخش‌های پرونده"
           >
-            <div
-              className="relative w-full max-w-2xl max-h-[85vh] flex flex-col bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl rounded-2xl shadow-2xl border-2 border-primary-500/30 dark:border-primary-500/40 overflow-hidden animate-in zoom-in-95 duration-200"
-              role="dialog"
-              aria-modal="true"
-              aria-label="دسترسی سریع به بخش‌های پرونده"
-            >
-              {/* Modal Header */}
-              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/80 dark:bg-slate-850/80">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-primary-100 dark:bg-primary-950/60 flex items-center justify-center text-primary-600 dark:text-primary-400">
-                    <Layers size={18} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-white">دسترسی سریع به بخش‌های پرونده</h3>
-                    <p className="text-2xs text-slate-500 dark:text-slate-400 font-medium">
-                      انتخاب مستقیم از میان {toPersianDigits(tabs.length)} بخش تخصصی بالینی
-                    </p>
-                  </div>
+            {/* Modal Header */}
+            <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/80 dark:bg-slate-850/80">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-primary-100 dark:bg-primary-950/60 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                  <Layers size={18} />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    h.cancel()
-                    setQuickMenuOpen(false)
-                  }}
-                  className="w-8 h-8 rounded-xl bg-slate-200/70 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all press-scale"
-                  aria-label="بستن"
-                >
-                  <X size={16} />
-                </button>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                    دسترسی سریع به بخش‌های پرونده
+                  </h3>
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 font-medium">
+                    انتخاب مستقیم از میان {toPersianDigits(tabs.length)} بخش تخصصی بالینی
+                  </p>
+                </div>
               </div>
-
-              {/* Tabs Grid: 100% Colorful tactile pills */}
-              <div className="p-4 overflow-y-auto dock-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh]">
-                {tabs.map((tab) => {
-                  const isCurrent = active === tab.key
-                  const theme = (tab.color && colorMap[tab.color]) || defaultTheme
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => {
-                        h.select()
-                        onChange(tab.key)
-                        setQuickMenuOpen(false)
-                      }}
-                      className={`flex items-center justify-between gap-3 p-3 rounded-2xl text-xs font-bold transition-all press-scale border ${
-                        isCurrent
-                          ? `${theme.activeBg} ${theme.activeBorder} shadow-md font-black scale-[1.01]`
-                          : `${theme.inactiveBg} ${theme.inactiveBorder} ${theme.inactiveText} ${theme.inactiveHover}`
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        {tab.icon && (
-                          <span className={`shrink-0 ${isCurrent ? 'text-white' : theme.iconColor}`}>{tab.icon}</span>
-                        )}
-                        <span className="truncate">{tab.label}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {tab.badge !== undefined && (
-                          <span
-                            className={`text-3xs px-2 py-0.5 rounded-full font-black font-mono ${
-                              isCurrent ? 'bg-white/20 text-white' : theme.badgeInactive
-                            }`}
-                          >
-                            {toPersianDigits(String(tab.badge))}
-                          </span>
-                        )}
-                        {isCurrent && <CheckCircle2 size={16} className="text-white shrink-0" />}
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  h.cancel()
+                  setQuickMenuOpen(false)
+                }}
+                className="w-8 h-8 rounded-xl bg-slate-200/70 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all press-scale"
+                aria-label="بستن"
+              >
+                <X size={16} />
+              </button>
             </div>
-          </div>,
-          document.body
-        )}
+
+            {/* Tabs Grid: 100% Colorful tactile pills */}
+            <div className="p-4 overflow-y-auto dock-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh]">
+              {tabs.map((tab) => {
+                const isCurrent = active === tab.key
+                const theme = (tab.color && colorMap[tab.color]) || defaultTheme
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      h.select()
+                      onChange(tab.key)
+                      setQuickMenuOpen(false)
+                    }}
+                    className={`flex items-center justify-between gap-3 p-3 rounded-2xl text-xs font-bold transition-all press-scale border ${
+                      isCurrent
+                        ? `${theme.activeBg} ${theme.activeBorder} shadow-md font-black scale-[1.01]`
+                        : `${theme.inactiveBg} ${theme.inactiveBorder} ${theme.inactiveText} ${theme.inactiveHover}`
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      {tab.icon && (
+                        <span className={`shrink-0 ${isCurrent ? 'text-white' : theme.iconColor}`}>
+                          {tab.icon}
+                        </span>
+                      )}
+                      <span className="truncate">{tab.label}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {tab.badge !== undefined && (
+                        <span
+                          className={`text-3xs px-2 py-0.5 rounded-full font-black font-mono ${
+                            isCurrent
+                              ? 'bg-white/20 text-white'
+                              : theme.badgeInactive
+                          }`}
+                        >
+                          {toPersianDigits(String(tab.badge))}
+                        </span>
+                      )}
+                      {isCurrent && <CheckCircle2 size={16} className="text-white shrink-0" />}
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   )
 }
 
-export function ConfirmDialog({
-  open,
-  onClose,
-  onConfirm,
-  title,
-  message,
-}: {
-  open: boolean
-  onClose: () => void
-  onConfirm: () => void
-  title: string
-  message: string
-}) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, message }: { open: boolean; onClose: () => void; onConfirm: () => void; title: string; message: string }) {
   if (!open) return null
   return (
-    <div
-      className="app-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
-      onClick={() => {
-        h.cancel()
-        onClose()
-      }}
-    >
-      <div
-        className="w-full max-w-sm bg-white dark:bg-slate-800 rounded-2xl card-shadow-lg dark:card-shadow-lg p-5 modal-in"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="app-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" onClick={() => { h.cancel(); onClose() }}>
+      <div className="w-full max-w-sm bg-white dark:bg-slate-800 rounded-2xl card-shadow-lg dark:card-shadow-lg p-5 modal-in" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-error-100 dark:bg-error-900/40 flex items-center justify-center text-error-600 dark:text-error-400">
-            <AlertCircle size={20} />
-          </div>
+          <div className="w-10 h-10 rounded-xl bg-error-100 dark:bg-error-900/40 flex items-center justify-center text-error-600 dark:text-error-400"><AlertCircle size={20} /></div>
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h2>
         </div>
         <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">{message}</p>
         <div className="flex gap-2 justify-end">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              h.cancel()
-              onClose()
-            }}
-          >
-            انصراف
-          </Button>
-          <Button
-            variant="danger"
-            onClick={() => {
-              h.delete()
-              onConfirm()
-              onClose()
-            }}
-          >
-            تایید
-          </Button>
+          <Button variant="secondary" onClick={() => { h.cancel(); onClose() }}>انصراف</Button>
+          <Button variant="danger" onClick={() => { h.delete(); onConfirm(); onClose() }}>تایید</Button>
         </div>
       </div>
     </div>
@@ -1252,9 +969,7 @@ export function HighlightText({ text, query, className = '' }: { text: string; q
   return (
     <span className={className}>
       {text.slice(0, start)}
-      <mark className="bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-300 rounded px-0.5">
-        {text.slice(start, end)}
-      </mark>
+      <mark className="bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-300 rounded px-0.5">{text.slice(start, end)}</mark>
       {text.slice(end)}
     </span>
   )
@@ -1262,9 +977,7 @@ export function HighlightText({ text, query, className = '' }: { text: string; q
 
 export function SkeletonRow({ className = '' }: { className?: string }) {
   return (
-    <div
-      className={`animate-pulse flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-800 card-shadow ${className}`}
-    >
+    <div className={`animate-pulse flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-800 card-shadow ${className}`}>
       <div className="w-11 h-11 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
       <div className="flex-1 min-w-0 space-y-2">
         <div className="h-3 w-2/5 rounded bg-slate-200 dark:bg-slate-700" />
@@ -1277,9 +990,7 @@ export function SkeletonRow({ className = '' }: { className?: string }) {
 export function SkeletonList({ count = 5 }: { count?: number }) {
   return (
     <div className="space-y-2">
-      {Array.from({ length: count }).map((_, i) => (
-        <SkeletonRow key={i} />
-      ))}
+      {Array.from({ length: count }).map((_, i) => <SkeletonRow key={i} />)}
     </div>
   )
 }
@@ -1309,60 +1020,45 @@ export function ToastContainer() {
   const [toasts, setToasts] = useState<ToastMsg[]>([])
   useEffect(() => {
     toastListeners.push(setToasts)
-    return () => {
-      const idx = toastListeners.indexOf(setToasts)
-      if (idx >= 0) toastListeners.splice(idx, 1)
-    }
+    return () => { const idx = toastListeners.indexOf(setToasts); if (idx >= 0) toastListeners.splice(idx, 1) }
   }, [])
   const icons = { success: <CheckCircle2 size={18} />, error: <AlertCircle size={18} />, info: <Info size={18} /> }
-  const colors = {
-    success:
-      'bg-success-50 dark:bg-success-900/40 text-success-700 dark:text-success-300 border-success-200 dark:border-success-700',
-    error: 'bg-error-50 dark:bg-error-900/40 text-error-700 dark:text-error-300 border-error-200 dark:border-error-700',
-    info: 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-700',
-  }
+  const colors = { success: 'bg-success-50 dark:bg-success-900/40 text-success-700 dark:text-success-300 border-success-200 dark:border-success-700', error: 'bg-error-50 dark:bg-error-900/40 text-error-700 dark:text-error-300 border-error-200 dark:border-error-700', info: 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-700' }
   return (
     <div className="fixed bottom-24 left-4 z-[60] space-y-2">
       {toasts.map((t) => (
-        <div
-          key={t.id}
-          className={`flex items-center gap-2 px-4 py-3 rounded-xl border ${colors[t.type]} card-shadow-lg animate-in`}
-        >
-          {icons[t.type]}
-          <span className="text-sm font-medium">{t.message}</span>
+        <div key={t.id} className={`flex items-center gap-2 px-4 py-3 rounded-xl border ${colors[t.type]} card-shadow-lg animate-in`}>
+          {icons[t.type]}<span className="text-sm font-medium">{t.message}</span>
         </div>
       ))}
     </div>
   )
 }
 
-export function MultiSelectChips({
-  label,
-  options,
-  value,
+export function MultiSelectChips({ 
+  label, 
+  options, 
+  value, 
   onChange,
   allowCustom = true,
-  placeholder = 'افزودن مورد جدید...',
-}: {
-  label: string
-  options: string[]
-  value: string
-  onChange: (val: string) => void
-  allowCustom?: boolean
-  placeholder?: string
+  placeholder = "افزودن مورد جدید..."
+}: { 
+  label: string; 
+  options: string[]; 
+  value: string; 
+  onChange: (val: string) => void;
+  allowCustom?: boolean;
+  placeholder?: string;
 }) {
   const [inputValue, setInputValue] = useState('')
-
+  
   // Parse comma-separated value into array, trimming whitespace and filtering empty
-  const selectedItems = (value || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-
+  const selectedItems = (value || '').split(',').map(s => s.trim()).filter(Boolean)
+  
   const toggleItem = (item: string) => {
     h.light()
     if (selectedItems.includes(item)) {
-      onChange(selectedItems.filter((i) => i !== item).join(', '))
+      onChange(selectedItems.filter(i => i !== item).join(', '))
     } else {
       onChange([...selectedItems, item].join(', '))
     }
@@ -1384,7 +1080,7 @@ export function MultiSelectChips({
     <div className="space-y-2">
       <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">{label}</label>
       <div className="flex flex-wrap gap-2 mb-2">
-        {options.map((opt) => {
+        {options.map(opt => {
           const isSelected = selectedItems.includes(opt)
           return (
             <button
@@ -1392,8 +1088,8 @@ export function MultiSelectChips({
               type="button"
               onClick={() => toggleItem(opt)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all-smooth border ${
-                isSelected
-                  ? 'bg-primary-600 border-primary-600 text-white shadow-sm'
+                isSelected 
+                  ? 'bg-primary-600 border-primary-600 text-white shadow-sm' 
                   : 'bg-white/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary-300'
               }`}
             >
@@ -1401,25 +1097,23 @@ export function MultiSelectChips({
             </button>
           )
         })}
-        {selectedItems
-          .filter((item) => !options.includes(item))
-          .map((customOpt) => (
-            <button
-              key={customOpt}
-              type="button"
-              onClick={() => toggleItem(customOpt)}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all-smooth border bg-primary-600 border-primary-600 text-white shadow-sm"
-            >
-              {customOpt}
-              <X size={12} className="opacity-70 hover:opacity-100" />
-            </button>
-          ))}
+        {selectedItems.filter(item => !options.includes(item)).map(customOpt => (
+          <button
+            key={customOpt}
+            type="button"
+            onClick={() => toggleItem(customOpt)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all-smooth border bg-primary-600 border-primary-600 text-white shadow-sm"
+          >
+            {customOpt}
+            <X size={12} className="opacity-70 hover:opacity-100" />
+          </button>
+        ))}
       </div>
       {allowCustom && (
         <input
           type="text"
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={e => setInputValue(e.target.value)}
           onKeyDown={handleAddCustom}
           placeholder={placeholder}
           className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all-smooth text-slate-900 dark:text-white"

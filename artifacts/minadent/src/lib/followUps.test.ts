@@ -1,11 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  findOverdueLabOrders,
-  findStalledImplants,
-  findOverduePhases,
-  buildClinicalFollowUps,
-  snoozeUntil,
-  applyDismissals,
+  findOverdueLabOrders, findStalledImplants, findOverduePhases,
+  buildClinicalFollowUps, snoozeUntil, applyDismissals,
 } from './followUps'
 import type { LabOrderLike, ImplantCaseLike, PhaseWithPatient } from './followUps'
 
@@ -18,16 +14,7 @@ function impl(over: Partial<ImplantCaseLike> = {}): ImplantCaseLike {
   return { id: 'i1', patient_id: 'p1', stage: 'impression', updated_at: '2026-06-01', ...over }
 }
 function phase(over: Partial<PhaseWithPatient> = {}): PhaseWithPatient {
-  return {
-    id: 'ph1',
-    patient_id: 'p1',
-    phase_number: 1,
-    title: 'جراحی',
-    status: 'in_progress',
-    start_date: '2026-06-01',
-    estimated_duration_days: 10,
-    ...over,
-  }
+  return { id: 'ph1', patient_id: 'p1', phase_number: 1, title: 'جراحی', status: 'in_progress', start_date: '2026-06-01', estimated_duration_days: 10, ...over }
 }
 
 describe('findOverdueLabOrders', () => {
@@ -42,12 +29,11 @@ describe('findOverdueLabOrders', () => {
   })
 
   it('ignores delivered and cancelled orders', () => {
-    expect(
-      findOverdueLabOrders(
-        [lab({ delivered: true }), lab({ id: 'l2', status: 'cancelled' }), lab({ id: 'l3', status: 'delivered' })],
-        TODAY
-      )
-    ).toEqual([])
+    expect(findOverdueLabOrders([
+      lab({ delivered: true }),
+      lab({ id: 'l2', status: 'cancelled' }),
+      lab({ id: 'l3', status: 'delivered' }),
+    ], TODAY)).toEqual([])
   })
 
   it('ignores an order with no deadline rather than guessing one', () => {
@@ -71,7 +57,10 @@ describe('findStalledImplants', () => {
   })
 
   it('says nothing about finished or failed cases', () => {
-    expect(findStalledImplants([impl({ stage: 'completed' }), impl({ id: 'i2', stage: 'failed' })], TODAY)).toEqual([])
+    expect(findStalledImplants([
+      impl({ stage: 'completed' }),
+      impl({ id: 'i2', stage: 'failed' }),
+    ], TODAY)).toEqual([])
   })
 
   it('ignores an archived case', () => {
@@ -106,7 +95,7 @@ describe('buildClinicalFollowUps', () => {
       [lab({ deadline: '2026-08-13' })],
       [impl({ updated_at: '2026-01-01' })],
       [phase()],
-      TODAY
+      TODAY,
     )
     expect(r.length).toBe(3)
     for (let i = 1; i < r.length; i++) {
@@ -161,14 +150,10 @@ describe('applyDismissals', () => {
   })
 
   it('drops expired snoozes so the stored list cannot grow forever', () => {
-    const r = applyDismissals(
-      items,
-      [
-        { key: 'lab:1', until: '2026-08-20' },
-        { key: 'gone:9', until: '2020-01-01' },
-      ],
-      TODAY
-    )
+    const r = applyDismissals(items, [
+      { key: 'lab:1', until: '2026-08-20' },
+      { key: 'gone:9', until: '2020-01-01' },
+    ], TODAY)
     expect(r.liveDismissals).toHaveLength(1)
   })
 

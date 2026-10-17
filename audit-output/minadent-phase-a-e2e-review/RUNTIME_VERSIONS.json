@@ -1,0 +1,32 @@
+{
+  "audit_phase": "Phase A - Offline E2E Harness Review",
+  "project": "MinaDent v1.236.72",
+  "inspection_date": "2026-10-13",
+  "runtimes": {
+    "node": {
+      "installed_path": "C:\\Program Files\\nodejs\\node.exe",
+      "size_bytes": 92825416,
+      "npm_bundled_version": "11.17.0",
+      "node_version_major": "v24.x"
+    },
+    "playwright": {
+      "@playwright/test": "1.63.0",
+      "playwright-core": "1.63.0",
+      "playwright": "1.63.0",
+      "required_chromium": {
+        "name": "chromium",
+        "revision": "1243",
+        "browser_version": "153.0.8010.12",
+        "title": "Chrome for Testing",
+        "host_binary_path": "%LOCALAPPDATA%\\ms-playwright\\chromium-1243\\chrome-win\\chrome.exe"
+      }
+    },
+    "vite": {
+      "installed_version": "7.3.6",
+      "package_json_spec": "^7.3.2"
+    },
+    "typescript": {
+      "package_json_spec": "^5.5.4"
+    }
+  }
+}

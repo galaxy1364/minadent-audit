@@ -1,13 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { groupPatientTreatments } from './patientTreatmentGroups'
-import type {
-  EncounterWithRelations,
-  Treatment,
-  Payment,
-  ImplantCaseWithRelations,
-  Cheque,
-  Installment,
-} from '../types'
+import type { EncounterWithRelations, Treatment, Payment, ImplantCaseWithRelations, Cheque, Installment } from '../types'
 
 describe('Doctor Filter & Deep Search Matching for Treatments', () => {
   const dummyEncounters: EncounterWithRelations[] = [

@@ -39,8 +39,7 @@ const files = tsxFiles(SRC)
 
 /** `createPortal(` used as a call, not the import specifier. */
 function portalCallSites(source: string): number {
-  return (source.match(/=\s*createPortal\(|\?\s*createPortal\(|&&\s*createPortal\(|return createPortal\(/g) ?? [])
-    .length
+  return (source.match(/=\s*createPortal\(|\?\s*createPortal\(|&&\s*createPortal\(|return createPortal\(/g) ?? []).length
 }
 
 describe('portal overlays and the contrast floors', () => {
@@ -61,7 +60,7 @@ describe('portal overlays and the contrast floors', () => {
     expect(
       marked,
       `only ${marked} .app-modal-overlay roots for ${portals} createPortal call sites — ` +
-        `a portaled overlay is missing the class and is exempt from the contrast floors.`
+        `a portaled overlay is missing the class and is exempt from the contrast floors.`,
     ).toBeGreaterThanOrEqual(portals)
   })
 
@@ -74,13 +73,11 @@ describe('portal overlays and the contrast floors', () => {
       const total = (source.match(/app-modal-overlay/g) ?? []).length
       if (total === 0) continue
 
-      const onAClassName = (
-        source.match(/className=(?:"[^"]*app-modal-overlay[^"]*"|\{`[^`]*app-modal-overlay[^`]*`\})/g) ?? []
-      ).length
+      const onAClassName = (source.match(/className=(?:"[^"]*app-modal-overlay[^"]*"|\{`[^`]*app-modal-overlay[^`]*`\})/g) ?? []).length
       expect(
         onAClassName,
         `${file} has ${total} mention(s) of app-modal-overlay but only ${onAClassName} on a className — ` +
-          `the rest are in comments or strings and mark nothing.`
+          `the rest are in comments or strings and mark nothing.`,
       ).toBe(total)
     }
   })

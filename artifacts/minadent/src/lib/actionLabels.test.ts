@@ -30,17 +30,10 @@ import patientDetail from '../pages/PatientDetail.tsx?raw'
 
 /** هر صفحه‌ای که پنجره‌ی تأیید نشان می‌دهد. */
 const PAGES: [string, string][] = [
-  ['Implants', implants],
-  ['Inventory', inventory],
-  ['WaitingList', waitingList],
-  ['PersonalFinance', personalFinance],
-  ['Billing', billing],
-  ['Settings', settings],
-  ['Laboratory', laboratory],
-  ['Insurance', insurance],
-  ['Prescriptions', prescriptions],
-  ['Appointments', appointments],
-  ['PatientDetail', patientDetail],
+  ['Implants', implants], ['Inventory', inventory], ['WaitingList', waitingList],
+  ['PersonalFinance', personalFinance], ['Billing', billing], ['Settings', settings],
+  ['Laboratory', laboratory], ['Insurance', insurance], ['Prescriptions', prescriptions],
+  ['Appointments', appointments], ['PatientDetail', patientDetail],
 ]
 
 describe('پنجره‌ی تأیید نوع «حذف» ندارد', () => {

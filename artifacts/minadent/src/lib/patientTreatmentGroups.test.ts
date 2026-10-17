@@ -11,60 +11,21 @@ import { groupPatientTreatments } from './patientTreatmentGroups'
 import type { Payment, Treatment, Cheque, Installment } from '../types'
 
 const enc = (over: Partial<any>): any => ({
-  id: 'e',
-  patient_id: 'p1',
-  doctor_id: 'd1',
-  encounter_date: '2026-01-10',
-  status: 'completed',
-  total_amount: 0,
-  ...over,
+  id: 'e', patient_id: 'p1', doctor_id: 'd1', encounter_date: '2026-01-10', status: 'completed', total_amount: 0, ...over,
 })
 const tret = (over: Partial<Treatment>): Treatment => ({
-  id: 't',
-  encounter_id: 'e',
-  clinic_id: 'c',
-  patient_id: 'p1',
-  doctor_id: 'd1',
-  tooth_number: '11',
-  tooth_surface: null,
-  procedure_code: null,
-  procedure_name: 'x',
-  description: null,
-  quantity: 1,
-  unit_price: 0,
-  discount: 0,
-  total_price: 0,
-  lab_id: null,
-  lab_cost: null,
-  status: 'completed',
-  notes: null,
-  created_at: '',
-  updated_at: '',
-  sync_version: 1,
-  procedure_category: null,
-  doctor_share: null,
-  doctor_share_calculated: null,
-  ...over,
+  id: 't', encounter_id: 'e', clinic_id: 'c', patient_id: 'p1', doctor_id: 'd1',
+  tooth_number: '11', tooth_surface: null, procedure_code: null, procedure_name: 'x',
+  description: null, quantity: 1, unit_price: 0, discount: 0, total_price: 0,
+  lab_id: null, lab_cost: null, status: 'completed', notes: null,
+  created_at: '', updated_at: '', sync_version: 1, procedure_category: null,
+  doctor_share: null, doctor_share_calculated: null, ...over,
 })
 const pay = (over: Partial<Payment>): Payment => ({
-  id: 'pay',
-  clinic_id: 'c',
-  patient_id: 'p1',
-  encounter_id: null,
-  implant_case_id: null,
-  treatment_id: null,
-  doctor_id: null,
-  amount: 0,
-  payment_method: 'cash',
-  reference: null,
-  notes: null,
-  status: 'completed',
-  payment_date: '2026-01-10',
-  created_by: null,
-  created_at: '',
-  updated_at: '',
-  sync_version: 1,
-  ...over,
+  id: 'pay', clinic_id: 'c', patient_id: 'p1', encounter_id: null, implant_case_id: null,
+  treatment_id: null, doctor_id: null, amount: 0, payment_method: 'cash', reference: null,
+  notes: null, status: 'completed', payment_date: '2026-01-10', created_by: null,
+  created_at: '', updated_at: '', sync_version: 1, ...over,
 })
 
 describe('گروه‌بندی درمان‌ها به پرونده‌ی بیمار', () => {
@@ -101,10 +62,7 @@ describe('گروه‌بندی درمان‌ها به پرونده‌ی بیما�
 
   it('🔴 تعویض پزشک: بیش از یک پزشک روی کار بیمار → پرچم', () => {
     const groups = groupPatientTreatments({
-      encounters: [
-        enc({ id: 'e1', doctor_id: 'd1', encounter_date: '2026-01-10' }),
-        enc({ id: 'e2', doctor_id: 'd2', encounter_date: '2026-01-20' }),
-      ],
+      encounters: [enc({ id: 'e1', doctor_id: 'd1', encounter_date: '2026-01-10' }), enc({ id: 'e2', doctor_id: 'd2', encounter_date: '2026-01-20' })],
       treatments: [],
       payments: [],
     })
@@ -121,82 +79,14 @@ describe('گروه‌بندی درمان‌ها به پرونده‌ی بیما�
 
   it('چک در انتظار و اقساط باقی‌مانده شمرده می‌شوند، پرداخت‌شده‌ها نه', () => {
     const cheques: Cheque[] = [
-      {
-        id: 'c1',
-        clinic_id: 'c',
-        patient_id: 'p1',
-        amount: 3_000_000,
-        bank_name: null,
-        branch: null,
-        cheque_number: null,
-        account_number: null,
-        issue_date: '',
-        due_date: '2026-02-01',
-        payee_name: null,
-        status: 'pending',
-        created_at: '',
-        updated_at: '',
-        sync_version: 1,
-      } as Cheque,
-      {
-        id: 'c2',
-        clinic_id: 'c',
-        patient_id: 'p1',
-        amount: 9_000_000,
-        bank_name: null,
-        branch: null,
-        cheque_number: null,
-        account_number: null,
-        issue_date: '',
-        due_date: '2026-01-01',
-        payee_name: null,
-        status: 'cleared',
-        created_at: '',
-        updated_at: '',
-        sync_version: 1,
-      } as Cheque,
+      { id: 'c1', clinic_id: 'c', patient_id: 'p1', amount: 3_000_000, bank_name: null, branch: null, cheque_number: null, account_number: null, issue_date: '', due_date: '2026-02-01', payee_name: null, status: 'pending', created_at: '', updated_at: '', sync_version: 1 } as Cheque,
+      { id: 'c2', clinic_id: 'c', patient_id: 'p1', amount: 9_000_000, bank_name: null, branch: null, cheque_number: null, account_number: null, issue_date: '', due_date: '2026-01-01', payee_name: null, status: 'cleared', created_at: '', updated_at: '', sync_version: 1 } as Cheque,
     ]
     const installments: Installment[] = [
-      {
-        id: 'i1',
-        payment_plan_id: 'pp',
-        clinic_id: 'c',
-        patient_id: 'p1',
-        installment_number: 1,
-        amount: 2_000_000,
-        due_date: '2026-02-01',
-        payment_date: null,
-        status: 'pending',
-        reminder_sent: null,
-        notes: null,
-        created_at: '',
-        updated_at: '',
-        sync_version: 1,
-      },
-      {
-        id: 'i2',
-        payment_plan_id: 'pp',
-        clinic_id: 'c',
-        patient_id: 'p1',
-        installment_number: 2,
-        amount: 2_000_000,
-        due_date: '2026-01-01',
-        payment_date: '2026-01-01',
-        status: 'paid',
-        reminder_sent: null,
-        notes: null,
-        created_at: '',
-        updated_at: '',
-        sync_version: 1,
-      },
+      { id: 'i1', payment_plan_id: 'pp', clinic_id: 'c', patient_id: 'p1', installment_number: 1, amount: 2_000_000, due_date: '2026-02-01', payment_date: null, status: 'pending', reminder_sent: null, notes: null, created_at: '', updated_at: '', sync_version: 1 },
+      { id: 'i2', payment_plan_id: 'pp', clinic_id: 'c', patient_id: 'p1', installment_number: 2, amount: 2_000_000, due_date: '2026-01-01', payment_date: '2026-01-01', status: 'paid', reminder_sent: null, notes: null, created_at: '', updated_at: '', sync_version: 1 },
     ]
-    const groups = groupPatientTreatments({
-      encounters: [enc({})],
-      treatments: [],
-      payments: [],
-      cheques,
-      installments,
-    })
+    const groups = groupPatientTreatments({ encounters: [enc({})], treatments: [], payments: [], cheques, installments })
     expect(groups[0].finance.pendingChequeCount).toBe(1)
     expect(groups[0].finance.pendingChequeAmount).toBe(3_000_000)
     expect(groups[0].finance.remainingInstallmentCount).toBe(1)
@@ -204,11 +94,7 @@ describe('گروه‌بندی درمان‌ها به پرونده‌ی بیما�
   })
 
   it('بیمار با درمان ولی بدون ویزیت هم پرونده می‌گیرد', () => {
-    const groups = groupPatientTreatments({
-      encounters: [],
-      treatments: [tret({ patient_id: 'p9', total_price: 1_000_000 })],
-      payments: [],
-    })
+    const groups = groupPatientTreatments({ encounters: [], treatments: [tret({ patient_id: 'p9', total_price: 1_000_000 })], payments: [] })
     expect(groups).toHaveLength(1)
     expect(groups[0].patientId).toBe('p9')
     expect(groups[0].lastVisitDate).toBeNull()

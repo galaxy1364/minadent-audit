@@ -112,8 +112,7 @@ describe('zipArchive — Pure TypeScript PKZIP Engine', () => {
         encounter_id: null,
         image_type: 'periapical',
         tooth_number: '16',
-        image_url:
-          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        image_url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
         description: 'ضایعه پری‌اپیکال مزمن',
         taken_at: '2026-09-10',
         notes: null,
@@ -129,8 +128,7 @@ describe('zipArchive — Pure TypeScript PKZIP Engine', () => {
         encounter_id: null,
         image_type: 'panoramic',
         tooth_number: null,
-        image_url:
-          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        image_url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
         description: 'بررسی کلی فکین قبل از درمان',
         taken_at: '2026-09-12',
         notes: null,

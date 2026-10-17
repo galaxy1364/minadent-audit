@@ -89,15 +89,17 @@ export async function setClinicSetting(key: ClinicSettingKey, value: unknown): P
 
   // 2. Upsert to Supabase — cross-device sync
   try {
-    const { error } = await supabase.from('clinic_settings').upsert(
-      {
-        clinic_id: CLINIC_ID,
-        key,
-        value: value as object,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'clinic_id,key' }
-    )
+    const { error } = await supabase
+      .from('clinic_settings')
+      .upsert(
+        {
+          clinic_id: CLINIC_ID,
+          key,
+          value: value as object,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'clinic_id,key' },
+      )
 
     if (error) {
       console.warn(`[clinicSettings] upsert failed for "${key}":`, error.message)
@@ -115,7 +117,10 @@ export async function setClinicSetting(key: ClinicSettingKey, value: unknown): P
  */
 export async function loadAllClinicSettings(): Promise<Partial<Record<ClinicSettingKey, unknown>>> {
   try {
-    const { data, error } = await supabase.from('clinic_settings').select('key, value').eq('clinic_id', CLINIC_ID)
+    const { data, error } = await supabase
+      .from('clinic_settings')
+      .select('key, value')
+      .eq('clinic_id', CLINIC_ID)
 
     if (!error && data) {
       const result: Partial<Record<ClinicSettingKey, unknown>> = {}

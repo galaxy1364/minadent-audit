@@ -29,19 +29,16 @@ export function useContextMenu(items: ContextMenuItem[]) {
   const [position, setPosition] = useState<Position>({ x: 0, y: 0 })
   const timerRef = useRef<number>(0)
 
-  const open = useCallback(
-    (x: number, y: number) => {
-      h.medium()
-      chimes.playPop()
-      const menuWidth = 200
-      const menuHeight = items.length * 44 + 16
-      const clampedX = Math.min(Math.max(x - menuWidth / 2, 8), window.innerWidth - menuWidth - 8)
-      const clampedY = Math.min(Math.max(y - menuHeight / 2, 8), window.innerHeight - menuHeight - 8)
-      setPosition({ x: clampedX, y: clampedY })
-      setVisible(true)
-    },
-    [items.length]
-  )
+  const open = useCallback((x: number, y: number) => {
+    h.medium()
+    chimes.playPop()
+    const menuWidth = 200
+    const menuHeight = items.length * 44 + 16
+    const clampedX = Math.min(Math.max(x - menuWidth / 2, 8), window.innerWidth - menuWidth - 8)
+    const clampedY = Math.min(Math.max(y - menuHeight / 2, 8), window.innerHeight - menuHeight - 8)
+    setPosition({ x: clampedX, y: clampedY })
+    setVisible(true)
+  }, [items.length])
 
   const close = useCallback(() => {
     setVisible(false)
@@ -66,7 +63,9 @@ export function useContextMenu(items: ContextMenuItem[]) {
     },
   }
 
-  const menu = visible ? <ContextMenuOverlay position={position} items={items} onClose={close} /> : null
+  const menu = visible ? (
+    <ContextMenuOverlay position={position} items={items} onClose={close} />
+  ) : null
 
   return { triggerProps, menu, open, close, visible }
 }
@@ -81,9 +80,7 @@ function ContextMenuOverlay({
   onClose: () => void
 }) {
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
+    const handleEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', handleEsc)
     return () => window.removeEventListener('keydown', handleEsc)
   }, [onClose])
@@ -118,7 +115,9 @@ function ContextMenuOverlay({
               onClose()
             }}
             className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-700/80 press-scale ${
-              item.variant === 'danger' ? 'text-error-600 dark:text-error-400' : 'text-slate-700 dark:text-slate-200'
+              item.variant === 'danger'
+                ? 'text-error-600 dark:text-error-400'
+                : 'text-slate-700 dark:text-slate-200'
             }`}
             style={{ animation: `field-stagger 0.25s ease-out ${i * 30}ms both` }}
           >

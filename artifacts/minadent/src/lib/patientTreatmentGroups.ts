@@ -93,7 +93,10 @@ export function groupPatientTreatments(input: GroupInput): PatientTreatmentGroup
   const cheques = input.cheques ?? []
   const installments = input.installments ?? []
 
-  const patientIds = new Set<string>([...encounters.map((e) => e.patient_id), ...treatments.map((t) => t.patient_id)])
+  const patientIds = new Set<string>([
+    ...encounters.map((e) => e.patient_id),
+    ...treatments.map((t) => t.patient_id),
+  ])
 
   const groups: PatientTreatmentGroup[] = []
   for (const id of patientIds) {
@@ -110,10 +113,7 @@ export function groupPatientTreatments(input: GroupInput): PatientTreatmentGroup
     const doctorIds: string[] = []
     const seen = new Set<string>()
     const pushDoc = (d: string | null | undefined) => {
-      if (d && !seen.has(d)) {
-        seen.add(d)
-        doctorIds.push(d)
-      }
+      if (d && !seen.has(d)) { seen.add(d); doctorIds.push(d) }
     }
     // chronological (oldest first) so "first doctor" is genuinely first
     ;[...patEncounters].reverse().forEach((e) => pushDoc(e.doctor_id))
@@ -122,7 +122,7 @@ export function groupPatientTreatments(input: GroupInput): PatientTreatmentGroup
     const finance = calcPatientBalance(
       payments.filter((p) => p.patient_id === id),
       treatments.filter((t) => t.patient_id === id),
-      implantCases.filter((c) => c.patient_id === id)
+      implantCases.filter((c) => c.patient_id === id),
     )
     const patCheques = cheques.filter((c) => c.patient_id === id && isPendingCheque(c))
     const patInstallments = installments.filter((i) => i.patient_id === id && isRemainingInstallment(i))

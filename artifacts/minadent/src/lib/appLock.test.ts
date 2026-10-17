@@ -4,7 +4,13 @@
 // is not available in jsdom. Only the localStorage + crypto.subtle PIN
 // path -- which is the primary and always-available mechanism -- is tested.
 import { describe, it, expect, beforeEach } from 'vitest'
-import { isAppLockEnabled, setAppLockPin, verifyAppLockPin, disableAppLock, hasBiometricRegistered } from './appLock'
+import {
+  isAppLockEnabled,
+  setAppLockPin,
+  verifyAppLockPin,
+  disableAppLock,
+  hasBiometricRegistered,
+} from './appLock'
 
 // jsdom provides localStorage and crypto.subtle (via vitest)
 beforeEach(() => {
@@ -108,3 +114,4 @@ describe('hasBiometricRegistered', () => {
     expect(hasBiometricRegistered()).toBe(false)
   })
 })
+

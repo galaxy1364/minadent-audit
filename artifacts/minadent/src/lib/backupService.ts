@@ -1,7 +1,7 @@
-import { db, TABLE_NAMES } from './db'
-import { toJalaliStringPretty } from './persianDate'
+import { db, TABLE_NAMES, BackupSnapshot } from './db'
+import { toJalaliStringPretty, toPersianDigits } from './persianDate'
 import { CLINIC_ID } from './supabase'
-import { listBackupSnapshots } from './autoBackup'
+import { runAutoBackupIfNeeded, listBackupSnapshots, restoreFromSnapshot } from './autoBackup'
 
 export interface TripleBackupStatus {
   lastLocalBackup: string | null

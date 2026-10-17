@@ -46,7 +46,8 @@ export function calcPlanProgress(treatments: Treatment[]): PlanProgress {
   const inProgress = active.filter((t) => t.status === 'in_progress')
   const planned = active.filter((t) => t.status === 'planned')
 
-  const sum = (list: Treatment[]) => list.reduce((s, t) => s + (Number(t.total_price) || 0), 0)
+  const sum = (list: Treatment[]) =>
+    list.reduce((s, t) => s + (Number(t.total_price) || 0), 0)
 
   const completedValue = sum(completed)
   const totalValue = sum(active)

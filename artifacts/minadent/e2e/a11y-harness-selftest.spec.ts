@@ -23,7 +23,7 @@ test('dark mode actually applies on boot, and axe can still see', async ({ page 
 
   expect(
     await page.evaluate(() => document.documentElement.classList.contains('dark')),
-    'saved dark preference was not applied to <html> during boot'
+    'saved dark preference was not applied to <html> during boot',
   ).toBe(true)
 
   // Prove the app is already clean under the rule we are about to break.
@@ -43,6 +43,6 @@ test('dark mode actually applies on boot, and axe can still see', async ({ page 
   const after = await new AxeBuilder({ page }).withRules(['button-name']).analyze()
   expect(
     after.violations.map((v) => v.id),
-    'axe failed to notice a button with no accessible name — the a11y gate is inert'
+    'axe failed to notice a button with no accessible name — the a11y gate is inert',
   ).toContain('button-name')
 })

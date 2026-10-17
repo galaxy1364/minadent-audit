@@ -22,41 +22,23 @@ vi.mock('react-router-dom', () => ({
 afterEach(cleanup)
 
 const treatment = {
-  id: 't-11',
-  patient_id: 'p1',
-  procedure_name: 'بیلدآپ',
-  tooth_number: '11',
-  doctor_id: 'd1',
-  total_price: 8_000_000,
-  status: 'completed',
+  id: 't-11', patient_id: 'p1', procedure_name: 'بیلدآپ', tooth_number: '11',
+  doctor_id: 'd1', total_price: 8_000_000, status: 'completed',
 } as never
 
-const payment = (over: Record<string, unknown> = {}) =>
-  ({
-    id: 'pay1',
-    patient_id: 'p1',
-    amount: 3_000_000,
-    payment_date: '2026-08-31',
-    payment_method: 'نقدی',
-    status: 'completed',
-    treatment_id: 't-11',
-    encounter_id: null,
-    implant_case_id: null,
-    doctor_id: null,
-    ...over,
-  }) as never
+const payment = (over: Record<string, unknown> = {}) => ({
+  id: 'pay1', patient_id: 'p1', amount: 3_000_000, payment_date: '2026-08-31',
+  payment_method: 'نقدی', status: 'completed', treatment_id: 't-11',
+  encounter_id: null, implant_case_id: null, doctor_id: null, ...over,
+}) as never
 
 const doctors = [{ id: 'd1', name: 'مینا مازندارنی' }] as never
 
 const show = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
 const base = {
-  patientId: 'p1',
-  patientName: 'ابا امیری',
-  treatments: [treatment],
-  doctors,
-  implantCases: [],
-  cheques: [],
+  patientId: 'p1', patientName: 'ابا امیری',
+  treatments: [treatment], doctors, implantCases: [], cheques: [],
 }
 
 describe('🔴 تاریخچه‌ی پرداخت با دندان و پزشک', () => {
@@ -86,15 +68,10 @@ describe('🔴 تاریخچه‌ی پرداخت با دندان و پزشک', ()
 
   it('تازه‌ترین پرداخت اول می‌آید', () => {
     // سؤالی که پرسیده می‌شود تقریباً همیشه درباره‌ی آخرین پرداخت است.
-    show(
-      <PatientFinanceOverview
-        {...base}
-        payments={[
-          payment({ id: 'old', amount: 1_000_000, payment_date: '2026-01-01' }),
-          payment({ id: 'new', amount: 9_000_000, payment_date: '2026-08-31' }),
-        ]}
-      />
-    )
+    show(<PatientFinanceOverview {...base} payments={[
+      payment({ id: 'old', amount: 1_000_000, payment_date: '2026-01-01' }),
+      payment({ id: 'new', amount: 9_000_000, payment_date: '2026-08-31' }),
+    ]} />)
     const amounts = screen.getAllByText(/ ت$/).map((e) => e.textContent)
     expect(amounts[0]).toContain('۹,۰۰۰,۰۰۰')
   })
@@ -112,17 +89,10 @@ describe('🔴 چک‌ها در همان نما', () => {
     return d.toISOString().slice(0, 10)
   }
 
-  const cheque = (over: Record<string, unknown> = {}) =>
-    ({
-      id: 'c1',
-      patient_id: 'p1',
-      amount: 2_000_000,
-      due_date: daysFromNow(30),
-      status: 'pending',
-      purpose: 'payment',
-      payment_plan_id: null,
-      ...over,
-    }) as never
+  const cheque = (over: Record<string, unknown> = {}) => ({
+    id: 'c1', patient_id: 'p1', amount: 2_000_000, due_date: daysFromNow(30),
+    status: 'pending', purpose: 'payment', payment_plan_id: null, ...over,
+  }) as never
 
   it('چک با مبلغ و سررسید نشان داده می‌شود', () => {
     show(<PatientFinanceOverview {...base} payments={[]} cheques={[cheque()]} />)
@@ -186,7 +156,7 @@ import patientDetail from '../pages/PatientDetail.tsx?raw'
 describe('🔴 ردیف درمان، تاریخ و پزشک و سطح را می‌گوید', () => {
   it('تاریخ درمان نشان داده می‌شود', () => {
     // ردیف پیش از این فقط رویه، وضعیت و قیمت داشت.
-    expect(patientDetail).toContain('toJalaliStringPretty(String(t.created_at).slice(0, 10))')
+    expect(patientDetail).toContain("toJalaliStringPretty(String(t.created_at).slice(0, 10))")
   })
 
   it('نام پزشک نشان داده می‌شود', () => {
@@ -228,23 +198,13 @@ describe('🔴 یک تاریخچه‌ی پرداخت، نه دو', () => {
 
 describe('🔴 MOD-FEAT-035: حساب مشترک و تجمیعی خانوار (Household Master Account)', () => {
   const headPatient = {
-    id: 'p1',
-    first_name: 'رضا',
-    last_name: 'حسینی',
-    national_id: '0011223344',
-    family_head_id: null,
-    family_relationship: 'head',
-    is_active: true,
+    id: 'p1', first_name: 'رضا', last_name: 'حسینی', national_id: '0011223344',
+    family_head_id: null, family_relationship: 'head', is_active: true,
   } as never
 
   const childPatient = {
-    id: 'p2',
-    first_name: 'علی',
-    last_name: 'حسینی',
-    national_id: '0055667788',
-    family_head_id: 'p1',
-    family_relationship: 'child',
-    is_active: true,
+    id: 'p2', first_name: 'علی', last_name: 'حسینی', national_id: '0055667788',
+    family_head_id: 'p1', family_relationship: 'child', is_active: true,
   } as never
 
   const tr1 = { id: 'tr1', patient_id: 'p1', total_price: 10_000_000, status: 'completed' } as never
@@ -288,3 +248,4 @@ describe('🔴 MOD-FEAT-035: حساب مشترک و تجمیعی خانوار (H
     expect(screen.getByText(/۹,۰۰۰,۰۰۰ تومان بدهکار/)).toBeDefined()
   })
 })
+

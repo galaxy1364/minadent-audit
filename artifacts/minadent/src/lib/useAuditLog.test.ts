@@ -92,16 +92,14 @@ describe('logOperation Utility', () => {
 
   it('should handle errors gracefully', async () => {
     vi.mocked(recordAuditLog).mockRejectedValueOnce(new Error('DB Error'))
-
+    
     // Should not throw
-    await expect(
-      logOperation({
-        table_name: 'test',
-        operation: 'insert',
-        record_id: 'test-1',
-        summary: 'Test',
-      })
-    ).resolves.toBeUndefined()
+    await expect(logOperation({
+      table_name: 'test',
+      operation: 'insert',
+      record_id: 'test-1',
+      summary: 'Test',
+    })).resolves.toBeUndefined()
 
     expect(recordAuditLog).toHaveBeenCalled()
   })

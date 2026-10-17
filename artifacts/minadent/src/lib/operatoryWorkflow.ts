@@ -16,7 +16,7 @@ export interface OperatoryAnnouncementOptions {
  */
 export function computeWaitingTimeMinutes(
   checkInTime: string | null | undefined,
-  chairEntryOrNowTime?: string | null | undefined
+  chairEntryOrNowTime?: string | null | undefined,
 ): number {
   if (!checkInTime) return 0
 
@@ -84,8 +84,8 @@ export function buildPatientCallAnnouncement(options: OperatoryAnnouncementOptio
   const prefix = options.turnNumber
     ? `نوبت شماره ${toPersianDigits(options.turnNumber)}، `
     : options.fileNumber
-      ? `پرونده شماره ${toPersianDigits(options.fileNumber)}، `
-      : ''
+    ? `پرونده شماره ${toPersianDigits(options.fileNumber)}، `
+    : ''
 
   return `${prefix}بیمار محترم، ${patient}، لطفاً به ${target} مراجعه فرمایید.`
 }
@@ -161,8 +161,7 @@ export function getTriageWaitingStatus(minutes: number): TriageWaitingStatus {
     return {
       level: 'critical',
       label: 'معطلی بیش از حد',
-      badgeClass:
-        'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 animate-pulse',
+      badgeClass: 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 animate-pulse',
       color: '#f43f5e',
     }
   }
@@ -170,16 +169,14 @@ export function getTriageWaitingStatus(minutes: number): TriageWaitingStatus {
     return {
       level: 'moderate',
       label: 'معطلی متوسط',
-      badgeClass:
-        'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+      badgeClass: 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
       color: '#f59e0b',
     }
   }
   return {
     level: 'normal',
     label: 'طبیعی',
-    badgeClass:
-      'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
     color: '#10b981',
   }
 }

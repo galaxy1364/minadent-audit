@@ -1,0 +1,9 @@
+relative_path,size_bytes,sha256_hash,description
+config/vite.audit.config.ts,739,7c040cbcf2f68903c734493d8b37ad570081d6d3763f009e5fc8b71d9d40bcf6,Isolated Vite build config with .invalid Supabase stubs and dist/audit-public outDir
+config/playwright.audit-isolation.config.ts,1399,c86b24508930c24c2fc93c39178ad3aa05e4c02f061298836569108a760b73df,Playwright configuration with fail-closed security switch and no-network launch flags
+tests/network-guard.ts,6999,020584d69b1643d22fa26e53b4b5f546b1f55d88ae215d8520d3484ed8438f23,In-memory network interception and audit bundle router
+tests/network-guard.spec.ts,2739,51ac8ec8028ad2aaf814e550d6927427aa98f1c93529056665cba00f607980aa,Network containment negative control tests
+tests/sandbox-isolation.spec.ts,4248,67ed207f847929b7a833f99e6e4f8d5055519ed0b106360a426f0097aa602c7d,Clinical demo flow and IndexedDB database isolation test suite
+app-entry/index.html,3510,f93e783dca617e488aad59a14126b9bc5a0e38e7e9dc729d4793e85948efb261,Sanitized SPA entry point without external CDN font loading
+scripts/verify-package-integrity.ps1,1894,84a62dbf814cebf88a221f7cbf9b10166dcfb55c697c11f7c7847920ab7679d6,PowerShell integrity validator for package files
+DEPENDENCIES_INVENTORY.md,3184,81e01d1796677f988863f2d28f8674d8e578c74b88a85c82ffc0800b462c1256,Inventory of host vs sandbox dependencies and missing components

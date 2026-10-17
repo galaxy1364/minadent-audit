@@ -21,11 +21,15 @@ export function getClientInfo(): { ip: string; userAgent: string } {
     // Try to get IP from various sources — these properties may be injected
     // by an external script, so declare them on a typed extension.
     const w = window as Window & { ipAddress?: string; publicIp?: string }
-    const ip = w.ipAddress || w.publicIp || localStorage.getItem('client_ip') || 'unknown'
-
+    const ip =
+      w.ipAddress ||
+      w.publicIp ||
+      localStorage.getItem('client_ip') ||
+      'unknown'
+    
     return {
       ip,
-      userAgent: navigator.userAgent || 'unknown',
+      userAgent: navigator.userAgent || 'unknown'
     }
   }
   return { ip: 'unknown', userAgent: 'unknown' }
@@ -69,7 +73,6 @@ export function buildAuditLogObject(params: RecordAuditParams): AuditLogEntry {
     created_at: new Date().toISOString(),
     ip_address: params.ip_address ?? (clientInfo.ip !== 'unknown' ? clientInfo.ip : undefined),
     user_agent: params.user_agent ?? (clientInfo.userAgent !== 'unknown' ? clientInfo.userAgent : undefined),
-    synced: false,
   }
 }
 
@@ -85,31 +88,24 @@ export function buildAuditLogObject(params: RecordAuditParams): AuditLogEntry {
 export async function recordAuditLog(entry: RecordAuditParams): Promise<void> {
   try {
     const log = buildAuditLogObject(entry)
-    const entryId = await db.audit_log.add(log)
+    await db.audit_log.add(log)
 
     // Server-side immutable copy (fire-and-forget, non-blocking).
-    if (hasSupabaseCredentials && (typeof navigator === 'undefined' || navigator.onLine)) {
-      supabase
-        .rpc('write_audit_log', {
-          p_table_name: log.table_name,
-          p_operation: log.operation,
-          p_record_id: log.record_id,
-          p_summary: log.summary,
-          p_actor_name: log.actor_name,
-          p_actor_role: log.actor_role,
-          p_ip_address: log.ip_address,
-          p_user_agent: log.user_agent,
-        })
-        .then(
-          async ({ error }) => {
-            if (error) {
-              console.warn('[auditLogger] server-side write failed (non-fatal, local copy retained):', error.message)
-            } else if (entryId != null) {
-              await db.audit_log.update(entryId, { synced: true }).catch(() => {})
-            }
-          },
-          () => {}
-        )
+    if (hasSupabaseCredentials) {
+      supabase.rpc('write_audit_log', {
+        p_table_name: log.table_name,
+        p_operation: log.operation,
+        p_record_id: log.record_id,
+        p_summary: log.summary,
+        p_actor_name: log.actor_name,
+        p_actor_role: log.actor_role,
+        p_ip_address: log.ip_address,
+        p_user_agent: log.user_agent,
+      }).then(({ error }) => {
+        if (error) {
+          console.warn('[auditLogger] server-side write failed (non-fatal, local copy retained):', error.message)
+        }
+      })
     }
   } catch (err) {
     console.warn('Failed to write audit log:', err)
@@ -137,11 +133,8 @@ export async function clearOldAuditLogs(keepCount = 500): Promise<number> {
     const total = await db.audit_log.count()
     if (total <= keepCount) return 0
     const toDelete = total - keepCount
-    const oldest = await db.audit_log.orderBy('id').limit(toDelete).toArray()
-    const oldKeys = oldest.filter((o) => o.synced !== false && o.id != null).map((o) => o.id!)
-    if (oldKeys.length > 0) {
-      await db.audit_log.bulkDelete(oldKeys)
-    }
+    const oldKeys = await db.audit_log.orderBy('id').limit(toDelete).primaryKeys()
+    await db.audit_log.bulkDelete(oldKeys)
     return oldKeys.length
   } catch {
     return 0
@@ -167,11 +160,10 @@ export async function syncAuditLogsToCloud(): Promise<{ synced: number; failed: 
   if (!hasSupabaseCredentials) return { synced: 0, failed: 0 }
   try {
     const logs = await db.audit_log.toArray()
-    const unsynced = logs.filter((l) => !l.synced)
     let synced = 0
     let failed = 0
 
-    for (const log of unsynced) {
+    for (const log of logs) {
       const { error } = await supabase.rpc('write_audit_log', {
         p_table_name: log.table_name,
         p_operation: log.operation,
@@ -179,15 +171,10 @@ export async function syncAuditLogsToCloud(): Promise<{ synced: number; failed: 
         p_summary: log.summary,
         p_actor_name: log.actor_name,
         p_actor_role: log.actor_role,
-        ...(log.ip_address ? { p_ip_address: log.ip_address } : {}),
-        ...(log.user_agent ? { p_user_agent: log.user_agent } : {}),
       })
       if (error) {
         failed++
       } else {
-        if (log.id != null) {
-          await db.audit_log.update(log.id, { synced: true })
-        }
         synced++
       }
     }

@@ -38,7 +38,7 @@ export function buildImplantPassportHtml({
 }: ImplantPassportOptions): string {
   const patientFullName = `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'مراجع گرامی'
   const surgeonName = d?.name ? `دکتر ${d.name}` : 'متخصص جراحی فک و صورت / ایمپلنتولوژیست'
-  const prosthodontistName = pd?.name ? `دکتر ${pd.name}` : d?.name ? `دکتر ${d.name}` : 'متخصص پروتزهای دندانی'
+  const prosthodontistName = pd?.name ? `دکتر ${pd.name}` : (d?.name ? `دکتر ${d.name}` : 'متخصص پروتزهای دندانی')
   const issueDate = toJalaliStringPretty(new Date().toISOString().slice(0, 10))
   const surgeryDate = c.surgery_date ? toJalaliStringPretty(c.surgery_date) : '-'
   const deliveryDate = c.crown_delivery_date ? toJalaliStringPretty(c.crown_delivery_date) : '-'
@@ -57,9 +57,7 @@ export function buildImplantPassportHtml({
 
   const graftText = c.bone_graft ? 'انجام شد (آلوگرافت/زنوگرافت)' : 'نیاز نبوده (نرمال)'
   const sinusLiftText = c.sinus_lift ? 'انجام شد' : 'خیر'
-  const warrantyText = c.warranty_years
-    ? `${toPersianDigits(c.warranty_years)} سال ضمانت طلایی`
-    : 'ضمانت استاندارد کارخانه'
+  const warrantyText = c.warranty_years ? `${toPersianDigits(c.warranty_years)} سال ضمانت طلایی` : 'ضمانت استاندارد کارخانه'
   const abutmentText = c.abutment_type || 'کاستوم تیتانیوم / زیرکونیا'
   const crownText = c.crown_material || 'زیرکونیا تمام سرامیک (Full Zirconia)'
 

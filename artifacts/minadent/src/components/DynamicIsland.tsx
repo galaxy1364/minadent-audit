@@ -51,10 +51,7 @@ export function DynamicIsland() {
         dismiss()
       }, dur)
     }
-    return () => {
-      pushCallback = null
-      clearTimeout(timeoutRef.current)
-    }
+    return () => { pushCallback = null; clearTimeout(timeoutRef.current) }
   }, [dismiss])
 
   if (!notification) return null
@@ -64,7 +61,7 @@ export function DynamicIsland() {
 
   return createPortal(
     <div
-      className="app-modal-overlay fixed left-1/2 -translate-x-1/2 z-[70] flex justify-center top-safe mt-1.5"
+        className="app-modal-overlay fixed left-1/2 -translate-x-1/2 z-[70] flex justify-center top-safe mt-1.5"
       style={{ pointerEvents: isExpanded ? 'auto' : 'none' }}
     >
       <div
@@ -90,7 +87,9 @@ export function DynamicIsland() {
             )}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-white truncate">{notification.title}</p>
-              {notification.message && <p className="text-2xs text-white/70 truncate">{notification.message}</p>}
+              {notification.message && (
+                <p className="text-2xs text-white/70 truncate">{notification.message}</p>
+              )}
             </div>
           </div>
         ) : (
@@ -103,7 +102,9 @@ export function DynamicIsland() {
                 {React.cloneElement(notification.icon as React.ReactElement, { size: 12 })}
               </div>
             )}
-            <span className="text-2xs font-medium text-white/80 truncate max-w-[140px]">{notification.title}</span>
+            <span className="text-2xs font-medium text-white/80 truncate max-w-[140px]">
+              {notification.title}
+            </span>
           </div>
         )}
       </div>

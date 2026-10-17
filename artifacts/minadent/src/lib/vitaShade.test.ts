@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { VITA_SHADES, VITA_GROUPS, getVitaShade, isValidVitaShade } from './vitaShade'
+import {
+  VITA_SHADES,
+  VITA_GROUPS,
+  getVitaShade,
+  isValidVitaShade,
+} from './vitaShade'
 
 describe('vitaShade', () => {
   it('contains exactly 20 standard shades (16 Classical + 4 Bleach)', () => {

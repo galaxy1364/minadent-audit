@@ -20,8 +20,8 @@ export const PURGE_TRANSACTIONAL_TABLES = [
   'tooth_records',
   'perio_exams',
   'ortho_exams',
-  'treatments',
   'treatment_phases',
+  'treatments',
   'encounters',
 
   // 3. Implants
@@ -36,6 +36,7 @@ export const PURGE_TRANSACTIONAL_TABLES = [
   'radiology_images',
 
   // 5. Patient linkages & policies & reminders
+  'online_booking_requests',
   'manual_reminders',
   'waiting_list',
   'appointments',

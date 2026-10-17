@@ -29,8 +29,9 @@ export const PURGE_TRANSACTIONAL_TABLES = [
   'implant_components',
   'implant_cases',
 
-  // 4. Lab orders & prescriptions & images
+  // 4. Lab orders & test laboratories & prescriptions & images
   'lab_orders',
+  'laboratories',
   'prescriptions',
   'radiology_images',
 

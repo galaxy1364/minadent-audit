@@ -74,6 +74,7 @@ const PURGE_ORDER = [
   'implant_components',
   'implant_cases',
   'lab_orders',
+  'laboratories',
   'prescriptions',
   'radiology_images',
   'manual_reminders',

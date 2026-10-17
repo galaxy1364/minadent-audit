@@ -1882,16 +1882,6 @@ function AdminDashboard({ role }: { role: string }) {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-2xs font-bold text-slate-400 dark:text-slate-500">دسترسی سریع</span>
-            <button
-              onClick={() => {
-                h.tap()
-                setEditingLayout(!editingLayout)
-              }}
-              className={`flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-lg transition-all-smooth ${editingLayout ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
-            >
-              <Settings2 size={12} />
-              {editingLayout ? 'پایان چیدمان' : 'تنظیم چیدمان'}
-            </button>
           </div>
           <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2">
             {quickActions.map((action, i) => (

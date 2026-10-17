@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { isValidElement, cloneElement } from 'react'
-import { ChevronLeft, Settings2 } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { modules } from '../theme/modules'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -134,19 +134,6 @@ export function ReorderableStatGrid({
 
   return (
     <div>
-      <div className="flex justify-end mb-1.5">
-        <button
-          onClick={() => {
-            chimes.playPop()
-            h.tap()
-            setEditing(!editing)
-          }}
-          className={`flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-lg transition-all-smooth press-scale ${editing ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
-        >
-          <Settings2 size={12} />
-          {editing ? 'پایان چیدمان' : 'تنظیم چیدمان'}
-        </button>
-      </div>
       <div className={className} tabIndex={0} role="region" aria-label={RAIL_LABEL}>
         {sorted.map((item, i) => (
           <div key={item.key} className="relative shrink-0 w-[min(168px,45vw)]">

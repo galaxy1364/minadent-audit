@@ -52,7 +52,9 @@ describe('🔴 تاریخ نامعتبر تشخیص داده می‌شود', () 
 describe('🔴 اصلاح payload گیرکرده', () => {
   it('تاریخ خراب پاک می‌شود و نامش گزارش می‌شود', () => {
     const { cleaned, clearedFields } = sanitiseDates({
-      id: 'x', work_type: 'crown', deadline: '2-00-02',
+      id: 'x',
+      work_type: 'crown',
+      deadline: '2-00-02',
     })
     expect(cleaned.deadline).toBeNull()
     expect(clearedFields).toEqual(['deadline'])
@@ -60,7 +62,8 @@ describe('🔴 اصلاح payload گیرکرده', () => {
 
   it('تاریخ‌های سالم دست نمی‌خورند', () => {
     const { cleaned, clearedFields } = sanitiseDates({
-      created_at: '2026-08-31', deadline: '2026-09-15',
+      created_at: '2026-08-31',
+      deadline: '2026-09-15',
     })
     expect(cleaned.created_at).toBe('2026-08-31')
     expect(cleaned.deadline).toBe('2026-09-15')
@@ -69,7 +72,9 @@ describe('🔴 اصلاح payload گیرکرده', () => {
 
   it('چند فیلد خراب با هم اصلاح می‌شوند', () => {
     const { clearedFields } = sanitiseDates({
-      start_date: '2-00-02', end_date: '2026-13-40', notes: 'سلام',
+      start_date: '2-00-02',
+      end_date: '2026-13-40',
+      notes: 'سلام',
     })
     expect(clearedFields.sort()).toEqual(['end_date', 'start_date'])
   })
@@ -77,7 +82,9 @@ describe('🔴 اصلاح payload گیرکرده', () => {
   it('🔴 متنی که شبیه تاریخ نیست دست نمی‌خورد', () => {
     // یادداشت بیمار داده‌ی کلینیک است، نه مقدار ستون.
     const { cleaned, clearedFields } = sanitiseDates({
-      notes: 'بیمار گفت ۲-۰۰-۰۲ درد داشت', tooth_number: '38', amount: 5_000_000,
+      notes: 'بیمار گفت ۲-۰۰-۰۲ درد داشت',
+      tooth_number: '38',
+      amount: 5_000_000,
     })
     expect(cleaned.notes).toBe('بیمار گفت ۲-۰۰-۰۲ درد داشت')
     expect(cleaned.amount).toBe(5_000_000)

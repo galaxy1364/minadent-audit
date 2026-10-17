@@ -124,10 +124,13 @@ export default tseslint.config(
     },
   },
 
-  // Config files are Node, not browser.
+  // Config files and CLI helper scripts are Node, not browser.
   {
-    files: ['*.config.ts', 'scripts/**/*.mjs', 'scripts/**/*.ts'],
+    files: ['*.config.ts', '*.js', '*.mjs', 'scripts/**/*.mjs', 'scripts/**/*.ts'],
     languageOptions: { globals: globals.node },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
   },
 
   // The service worker is plain JS in public/, so it matched no block above and

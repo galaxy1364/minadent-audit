@@ -18,9 +18,7 @@ export interface ShelfLocation {
 /** Human-readable location, e.g. "A-۳-۲". Null when nothing is recorded,
  * so callers can render a placeholder rather than an empty dash soup. */
 export function formatShelfLocation(loc: ShelfLocation): string | null {
-  const parts = [loc.shelf, loc.shelf_number, loc.shelf_space]
-    .map((p) => (p || '').trim())
-    .filter((p) => p.length > 0)
+  const parts = [loc.shelf, loc.shelf_number, loc.shelf_space].map((p) => (p || '').trim()).filter((p) => p.length > 0)
   return parts.length === 0 ? null : parts.join('-')
 }
 
@@ -71,7 +69,7 @@ export function daysBetween(fromISO: string, toISO: string): number {
  */
 export function alarmInfo(
   order: Pick<LabOrder, 'status'> & { alarm_date?: string | null; work_done?: boolean | null },
-  todayISO: string,
+  todayISO: string
 ): AlarmInfo {
   const alarm = order.alarm_date || null
   if (!alarm) return { state: 'none', daysUntil: null, label: 'بدون یادآور' }
@@ -96,9 +94,9 @@ export function suggestAlarmDate(deadlineISO: string | null, todayISO: string, l
 }
 
 /** Predicate for a single lab order being ready for delivery to the patient. */
-export function isReadyForDelivery<T extends { status: string; work_done?: boolean | null; delivered?: boolean | null }>(
-  order: T,
-): boolean {
+export function isReadyForDelivery<
+  T extends { status: string; work_done?: boolean | null; delivered?: boolean | null },
+>(order: T): boolean {
   if (order.status === 'cancelled') return false
   if (order.delivered) return false
   return Boolean(order.work_done) || order.status === 'ready' || order.status === 'received'
@@ -109,7 +107,7 @@ export function isReadyForDelivery<T extends { status: string; work_done?: boole
  * dashboard. This is where cases quietly rot: the lab is done, so it
  * drops off the lab's radar, but the patient has not been called. */
 export function readyForDelivery<T extends { status: string; work_done?: boolean | null; delivered?: boolean | null }>(
-  orders: T[],
+  orders: T[]
 ): T[] {
   return orders.filter(isReadyForDelivery)
 }
@@ -135,10 +133,9 @@ export function deliveryPatch(): { delivered: true; work_done: true; status: str
 /** Sort for the chase list: most overdue first, then by how soon.
  * Cases with no alarm sink to the bottom rather than being dropped —
  * they still need attention, just not urgently. */
-export function sortByUrgency<T extends Pick<LabOrder, 'status'> & { alarm_date?: string | null; work_done?: boolean | null }>(
-  orders: T[],
-  todayISO: string,
-): T[] {
+export function sortByUrgency<
+  T extends Pick<LabOrder, 'status'> & { alarm_date?: string | null; work_done?: boolean | null },
+>(orders: T[], todayISO: string): T[] {
   const rank = (o: T) => {
     const info = alarmInfo(o, todayISO)
     return info.daysUntil === null ? Number.POSITIVE_INFINITY : info.daysUntil
@@ -154,7 +151,8 @@ export interface LabSummary {
 }
 
 export function summariseLab<
-  T extends Pick<LabOrder, 'status'> & ShelfLocation & { alarm_date?: string | null; work_done?: boolean | null; delivered?: boolean | null },
+  T extends Pick<LabOrder, 'status'> &
+    ShelfLocation & { alarm_date?: string | null; work_done?: boolean | null; delivered?: boolean | null },
 >(orders: T[], todayISO: string): LabSummary {
   const live = orders.filter((o) => o.status !== 'cancelled')
   const ready = readyForDelivery(live)

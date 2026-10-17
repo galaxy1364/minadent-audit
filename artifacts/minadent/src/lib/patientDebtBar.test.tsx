@@ -21,7 +21,10 @@ vi.mock('react-router-dom', () => ({
   MemoryRouter: ({ children }: { children: React.ReactNode }) => children,
 }))
 
-afterEach(() => { cleanup(); navigate.mockClear() })
+afterEach(() => {
+  cleanup()
+  navigate.mockClear()
+})
 
 const bal = (balance: number, paid = 0, totalCost = balance) => ({ balance, paid, totalCost })
 
@@ -88,7 +91,7 @@ describe('حالت فشرده برای سطر فهرست', () => {
     show(
       <div onClick={rowClick}>
         <PatientDebtBar patientId="p1" balance={bal(5_000_000)} variant="compact" />
-      </div>,
+      </div>
     )
     screen.getByRole('button', { name: /مانده/ }).click()
     expect(navigate).toHaveBeenCalled()
@@ -107,10 +110,13 @@ describe('بدون داده‌ی مالی', () => {
 import patients from '../pages/Patients.tsx?raw'
 import patientDetail from '../pages/PatientDetail.tsx?raw'
 import billing from '../pages/Billing.tsx?raw'
+import patientsList from '../components/MobilePatientsDemo.tsx?raw'
 
 describe('🔴 بدهی هرجا دیده می‌شود، از همان‌جا قابل پرداخت است', () => {
   it('فهرست بیماران و پرونده‌ی بیمار از کامپوننت مشترک استفاده می‌کنند', () => {
-    expect(patients).toContain('PatientDebtBar')
+    // فهرست بیماران اکنون در MobilePatientsDemo رندر می‌شود.
+    expect(patients).toContain('MobilePatientsDemo')
+    expect(patientsList).toContain('<PatientDebtBar')
     expect(patientDetail).toContain('PatientDebtBar')
   })
 

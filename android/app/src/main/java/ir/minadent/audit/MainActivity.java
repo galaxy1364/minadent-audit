@@ -126,7 +126,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
@@ -142,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Custom User Agent identifier
         String defaultUa = settings.getUserAgentString();
-        settings.setUserAgentString(defaultUa + " MinadentAndroidApp/1.236.62");
+        settings.setUserAgentString(defaultUa + " MinadentAndroidApp/1.236.72");
 
         webView.setBackgroundColor(0xFF0F0826);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -189,7 +189,21 @@ public class MainActivity extends AppCompatActivity {
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        request.grant(request.getResources());
+                        Uri origin = request.getOrigin();
+                        String trustedHost = Uri.parse(APP_URL).getHost();
+                        if (origin != null && "https".equals(origin.getScheme()) && trustedHost != null && trustedHost.equals(origin.getHost())) {
+                            java.util.List<String> allowed = new java.util.ArrayList<>();
+                            for (String res : request.getResources()) {
+                                if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                                    allowed.add(res);
+                                }
+                            }
+                            if (!allowed.isEmpty()) {
+                                request.grant(allowed.toArray(new String[0]));
+                                return;
+                            }
+                        }
+                        request.deny();
                     }
                 });
             }

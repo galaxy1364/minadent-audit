@@ -78,3 +78,6 @@ artifacts/minadent/.apk-signing/
 
 .vercel
 .env*
+.gemini/
+**/audit-output/
+**/e2e-phase-a-safe/

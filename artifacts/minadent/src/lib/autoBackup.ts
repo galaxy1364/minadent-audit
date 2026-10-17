@@ -63,17 +63,26 @@ export async function runAutoBackupIfNeeded(): Promise<void> {
   }
 }
 
+import { notifyDataChanged } from './realtimeSync'
+
 export async function listBackupSnapshots(): Promise<BackupSnapshot[]> {
   return db.backup_snapshots.orderBy('date').reverse().toArray()
 }
 
-/** Restores every table from a stored snapshot, replacing current local data. */
+/** Restores every table from a stored snapshot atomically and updates in-memory views. */
 export async function restoreFromSnapshot(snapshot: BackupSnapshot): Promise<void> {
   const data = JSON.parse(snapshot.data) as Record<string, any[]>
-  for (const t of TABLE_NAMES) {
-    const rows = data[t]
-    if (!Array.isArray(rows)) continue
-    await (db as any)[t].clear()
-    if (rows.length > 0) await (db as any)[t].bulkPut(rows)
+  const present = TABLE_NAMES.filter((t) => Array.isArray(data[t]))
+  await db.transaction('rw', present.map((t) => (db as any)[t]), async () => {
+    for (const t of present) {
+      const rows = data[t]
+      await (db as any)[t].clear()
+      if (rows && rows.length > 0) {
+        await (db as any)[t].bulkPut(rows)
+      }
+    }
+  })
+  for (const t of present) {
+    notifyDataChanged(t, 'update')
   }
 }

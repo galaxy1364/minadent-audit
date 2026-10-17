@@ -1,29 +1,88 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'
+import { useViewMode } from '../hooks/useViewMode'
 import { ImplantCostItemsEditor, type EditableCostItem } from '../components/ImplantCostItemsEditor'
-import { suggestOpgDate, caseTotal, costKindMeta, describeItem, lineTotal, deriveLabOrderFromImplant } from '../lib/implantCosting'
+import {
+  suggestOpgDate,
+  caseTotal,
+  costKindMeta,
+  describeItem,
+  lineTotal,
+  deriveLabOrderFromImplant,
+} from '../lib/implantCosting'
 import { clinicMilestones, nextClinicAction } from '../lib/labClinicMilestones'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { colorTokens } from '../lib/colorTokens'
-import { implantMilestones, nextImplantAction, implantDeadline, IMPLANT_MILESTONE_COLORS, healingEndDate, implantPhase } from '../lib/implantMilestones'
+import {
+  implantMilestones,
+  nextImplantAction,
+  implantDeadline,
+  IMPLANT_MILESTONE_COLORS,
+  healingEndDate,
+  implantPhase,
+} from '../lib/implantMilestones'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
+import { toothLabel } from '../lib/toothLabel'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Smile, Plus, Search, Edit2, Eye, Filter, Package, Calendar, DollarSign, ShieldCheck, AlertTriangle, CheckCircle2, Clock, Activity, Layers, CalendarClock, ScanLine, Archive, Ban, X, ChevronLeft, MessageSquare, Award, LayoutGrid, List, FileText, User } from 'lucide-react'
+import {
+  Smile,
+  Plus,
+  Search,
+  Edit2,
+  Eye,
+  Package,
+  Calendar,
+  DollarSign,
+  ShieldCheck,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Activity,
+  Layers,
+  CalendarClock,
+  ScanLine,
+  Archive,
+  Ban,
+  ChevronLeft,
+  MessageSquare,
+  Award,
+  LayoutGrid,
+  List,
+} from 'lucide-react'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
-import { fetchImplantCases, createImplantCase, updateImplantCase, createImplantComponent, deactivateImplantComponent, fetchPatients, fetchDoctors, createExpense, fetchInventoryItems, fetchImplantCostItems, createImplantCostItem, updateImplantCostItem, fetchLabOrders } from '../lib/api'
-import { calcSurgeryShare, validateImplantCase, caseFinancials } from '../lib/implants'
+import {
+  fetchImplantCases,
+  createImplantCase,
+  updateImplantCase,
+  createImplantComponent,
+  deactivateImplantComponent,
+  fetchPatients,
+  fetchDoctors,
+  createExpense,
+  fetchInventoryItems,
+  fetchImplantCostItems,
+  createImplantCostItem,
+  updateImplantCostItem,
+  fetchLabOrders,
+} from '../lib/api'
+import { validateImplantCase, caseFinancials } from '../lib/implants'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CLINIC_ID } from '../lib/supabase'
-import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
+import {
+  toJalaliDisplay,
+  toJalaliStringPretty,
+  formatCurrency,
+  formatNumber,
+  toPersianDigits,
+} from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { ImplantCase, ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder } from '../types'
-import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, showToast } from '../components/ui'
+import { ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder } from '../types'
+import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
 import { ToothArchSelect } from '../components/ToothArchSelect'
@@ -48,13 +107,33 @@ const implantStages: { value: string; label: string; color: string; icon: string
 ]
 
 const implantBrands = [
-  { value: 'straumann', label: 'استراومن (Straumann)', models: ['BLT', 'BLX', 'TLX', 'ITI', 'SLActive', 'SLActive HB'] },
-  { value: 'nobel_biocare', label: 'نوبل بیوکر (Nobel Biocare)', models: ['Replace', 'NobelActive', 'Branemark', 'NobelReplace Tapered', 'Speedy Groovy'] },
-  { value: 'osstem', label: 'اسستم (Osstem)', models: ['GS-II', 'GS-III', 'SS-II', 'MS-II', 'TS-II', 'TS-III', 'SA', 'CA'] },
+  {
+    value: 'straumann',
+    label: 'استراومن (Straumann)',
+    models: ['BLT', 'BLX', 'TLX', 'ITI', 'SLActive', 'SLActive HB'],
+  },
+  {
+    value: 'nobel_biocare',
+    label: 'نوبل بیوکر (Nobel Biocare)',
+    models: ['Replace', 'NobelActive', 'Branemark', 'NobelReplace Tapered', 'Speedy Groovy'],
+  },
+  {
+    value: 'osstem',
+    label: 'اسستم (Osstem)',
+    models: ['GS-II', 'GS-III', 'SS-II', 'MS-II', 'TS-II', 'TS-III', 'SA', 'CA'],
+  },
   { value: 'dentium', label: 'دنتیوم (Dentium)', models: ['SuperLine', 'SimpleLine', 'Implantium', 'Nuvia', 'Dio'] },
-  { value: 'mega_gen', label: 'مگا جن (MegaGen)', models: ['AnyRidge', 'AnyOne', 'XPEED', 'Rescue', 'MegaGen ER', 'MegaGen Bio-Tem'] },
+  {
+    value: 'mega_gen',
+    label: 'مگا جن (MegaGen)',
+    models: ['AnyRidge', 'AnyOne', 'XPEED', 'Rescue', 'MegaGen ER', 'MegaGen Bio-Tem'],
+  },
   { value: 'neobiotech', label: 'نئوبایوتک (NeoBiotech)', models: ['NB', 'Spline', 'IS-II Active', 'IS-III Active'] },
-  { value: 'biohorizons', label: 'بیوهورایزن (BioHorizons)', models: ['Tapered Internal', 'Tapered External', 'Laser-Lok', 'MiniLok'] },
+  {
+    value: 'biohorizons',
+    label: 'بیوهورایزن (BioHorizons)',
+    models: ['Tapered Internal', 'Tapered External', 'Laser-Lok', 'MiniLok'],
+  },
   { value: 'zimmer', label: 'زیمر (Zimmer)', models: ['Tapered Screw-Vent', 'SVT', 'AdVent', 'SwissPlus'] },
   { value: 'muller', label: 'مولر (Müller)', models: ['Müller Standard', 'Müller Premium', 'Müller Bio-Tem'] },
   { value: 'bio_teen', label: 'بایو-تین (BioTeen)', models: ['BT-Active', 'BT-Classic', 'BT-Bio-Tem'] },
@@ -87,7 +166,6 @@ function getStageMeta(stage: string | null) {
   return implantStages.find((s) => s.value === stage) || implantStages[0]
 }
 
-
 function getSuccessMeta(status: string | null) {
   return successStatuses.find((s) => s.value === status) || successStatuses[0]
 }
@@ -99,7 +177,6 @@ function getBrandLabel(brand: string | null) {
 function getBrandModels(brand: string | null): string[] {
   return implantBrands.find((b) => b.value === brand)?.models || []
 }
-
 
 function getComponentTypeLabel(type: string | null) {
   return componentTypes.find((c) => c.value === type)?.label || type || '-'
@@ -122,24 +199,17 @@ export default function Implants() {
   const [loading, setLoading] = useState(true)
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
-    try {
-      return (localStorage.getItem('minadent-implants-view') as 'grid' | 'table') || 'grid'
-    } catch {
-      return 'grid'
-    }
-  })
+  const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-implants-view', 'grid')
 
   const handleViewModeChange = (mode: 'grid' | 'table') => {
     h.tap()
     setViewMode(mode)
-    try {
-      localStorage.setItem('minadent-implants-view', mode)
-    } catch {}
   }
 
   // Quick filter status pills rail
-  const [quickFilter, setQuickFilter] = useState<'all' | 'surgery' | 'healing' | 'lab' | 'crown' | 'completed' | 'failed'>('all')
+  const [quickFilter, setQuickFilter] = useState<
+    'all' | 'surgery' | 'healing' | 'lab' | 'crown' | 'completed' | 'failed'
+  >('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -170,7 +240,8 @@ export default function Implants() {
     patient_id: '',
     doctor_id: '',
     tooth_number: '',
-    brand: '', custom_brand: '',
+    brand: '',
+    custom_brand: '',
     model: '',
     diameter: '',
     length: '',
@@ -263,11 +334,32 @@ export default function Implants() {
     setEditingCase(null)
     setCaseWizardStep(0)
     setCaseForm({
-      patient_id: state.quickStartPatientId, doctor_id: state.quickStartDoctorId || '', tooth_number: handoff?.toothNumber || '', brand: '', custom_brand: '', model: '', diameter: '', length: '',
-      surgery_date: '', healing_months: '', opg_reminder_date: '',
-      total_cost: '', paid_amount: '', warranty_years: '', notes: '',
-      torque_ncm: '', isq_value: '', lot_number: '', serial_number: '', bone_density: '', abutment_type: '', crown_material: '',
-      surgery_fee_mode: 'formula', surgery_fee_amount: '', prosthesis_doctor_id: '', prosthesis_fee_amount: '',
+      patient_id: state.quickStartPatientId,
+      doctor_id: state.quickStartDoctorId || '',
+      tooth_number: handoff?.toothNumber || '',
+      brand: '',
+      custom_brand: '',
+      model: '',
+      diameter: '',
+      length: '',
+      surgery_date: '',
+      healing_months: '',
+      opg_reminder_date: '',
+      total_cost: '',
+      paid_amount: '',
+      warranty_years: '',
+      notes: '',
+      torque_ncm: '',
+      isq_value: '',
+      lot_number: '',
+      serial_number: '',
+      bone_density: '',
+      abutment_type: '',
+      crown_material: '',
+      surgery_fee_mode: 'formula',
+      surgery_fee_amount: '',
+      prosthesis_doctor_id: '',
+      prosthesis_fee_amount: '',
     })
     setCaseModalOpen(true)
     window.history.replaceState({}, '')
@@ -279,7 +371,12 @@ export default function Implants() {
 
   const quickCounts = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10)
-    let surgery = 0, healing = 0, lab = 0, crown = 0, completed = 0, failed = 0
+    let surgery = 0,
+      healing = 0,
+      lab = 0,
+      crown = 0,
+      completed = 0,
+      failed = 0
     for (const c of cases) {
       if (c.success_status === 'failed') failed++
       const ph = implantPhase(c as never, today)
@@ -308,7 +405,8 @@ export default function Implants() {
           !fileNo.toLowerCase().includes(q) &&
           !brand.toLowerCase().includes(q) &&
           !model.toLowerCase().includes(q)
-        ) return false
+        )
+          return false
       }
       if (quickFilter !== 'all') {
         const phase = implantPhase(c as never, today)
@@ -367,11 +465,32 @@ export default function Implants() {
     setCostItems([])
     setCaseWizardStep(0)
     setCaseForm({
-      patient_id: '', doctor_id: '', tooth_number: '', brand: '', custom_brand: '', model: '', diameter: '', length: '',
-      surgery_date: '', healing_months: '', opg_reminder_date: '',
-      total_cost: '', paid_amount: '', warranty_years: '', notes: '',
-      torque_ncm: '', isq_value: '', lot_number: '', serial_number: '', bone_density: '', abutment_type: '', crown_material: '',
-      surgery_fee_mode: 'formula', surgery_fee_amount: '', prosthesis_doctor_id: '', prosthesis_fee_amount: '',
+      patient_id: '',
+      doctor_id: '',
+      tooth_number: '',
+      brand: '',
+      custom_brand: '',
+      model: '',
+      diameter: '',
+      length: '',
+      surgery_date: '',
+      healing_months: '',
+      opg_reminder_date: '',
+      total_cost: '',
+      paid_amount: '',
+      warranty_years: '',
+      notes: '',
+      torque_ncm: '',
+      isq_value: '',
+      lot_number: '',
+      serial_number: '',
+      bone_density: '',
+      abutment_type: '',
+      crown_material: '',
+      surgery_fee_mode: 'formula',
+      surgery_fee_amount: '',
+      prosthesis_doctor_id: '',
+      prosthesis_fee_amount: '',
     })
     setCaseModalOpen(true)
   }
@@ -383,10 +502,13 @@ export default function Implants() {
   const persistCostItems = async (caseId: string) => {
     for (const item of costItems) {
       const base = {
-        kind: item.kind, label: item.label, variant: item.variant ?? null,
+        kind: item.kind,
+        label: item.label,
+        variant: item.variant ?? null,
         quantity: Math.max(1, Math.floor(Number(item.quantity) || 1)),
         unit_price: Math.max(0, Number(item.unit_price) || 0),
-        doctor_id: item.doctor_id || null, is_active: item.is_active !== false,
+        doctor_id: item.doctor_id || null,
+        is_active: item.is_active !== false,
       }
       if (item.id) {
         await updateImplantCostItem(item.id, base)
@@ -412,11 +534,19 @@ export default function Implants() {
     try {
       if (step === 'surgery_booked' || step === 'impression') {
         labNav('/appointments', {
-          state: { quickStartPatientId: c.patient_id, quickStartDoctorId: step === 'impression' ? (c.prosthesis_doctor_id || c.doctor_id) : c.doctor_id, implantCaseId: c.id, implantStep: step },
+          state: {
+            quickStartPatientId: c.patient_id,
+            quickStartDoctorId: step === 'impression' ? c.prosthesis_doctor_id || c.doctor_id : c.doctor_id,
+            implantCaseId: c.id,
+            implantStep: step,
+          },
         })
         return
       }
-      if (step === 'healing') { openEditCaseModal(c); return }
+      if (step === 'healing') {
+        openEditCaseModal(c)
+        return
+      }
       if (step === 'opg') {
         await updateImplantCase(c.id, { opg_reminder_date: today } as never)
         chimes.playSuccess()
@@ -447,9 +577,12 @@ export default function Implants() {
     h.tap()
     setEditingCase(c)
     // MOD-FEAT-040: the case's priced lines ride along with the form.
-    fetchImplantCostItems(c.id).then((rows) =>
-      setCostItems(rows.map((r) => ({ ...r, _key: r.id }))),
-    ).catch(() => setCostItems([]))
+    fetchImplantCostItems(c.id)
+      .then((rows) => setCostItems(rows.map((r) => ({ ...r, _key: r.id }))))
+      .catch(() => {
+        setCostItems([])
+        showToast('error', 'خطا در بارگذاری اقلام هزینه ایمپلنت')
+      })
     // If the stored brand isn't one of the predefined values, it was
     // entered as free text via 'سایر' — re-select 'other' and restore
     // the actual name into custom_brand so editing shows it correctly
@@ -459,8 +592,8 @@ export default function Implants() {
       patient_id: c.patient_id,
       doctor_id: c.doctor_id || '',
       tooth_number: c.tooth_number || '',
-      brand: isKnownBrand ? (c.brand || '') : (c.brand ? 'other' : ''),
-      custom_brand: isKnownBrand ? '' : (c.brand || ''),
+      brand: isKnownBrand ? c.brand || '' : c.brand ? 'other' : '',
+      custom_brand: isKnownBrand ? '' : c.brand || '',
       model: c.model || '',
       diameter: c.diameter || '',
       length: c.length || '',
@@ -603,12 +736,24 @@ export default function Implants() {
   }
 
   const handleSaveCase = () => {
-    if (!caseForm.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
-    if (!caseForm.tooth_number.trim()) { chimes.playWarning(); showToast('error', 'شماره دندان الزامی است'); return }
+    if (!caseForm.patient_id) {
+      chimes.playWarning()
+      showToast('error', 'انتخاب بیمار الزامی است')
+      return
+    }
+    if (!caseForm.tooth_number.trim()) {
+      chimes.playWarning()
+      showToast('error', 'شماره دندان الزامی است')
+      return
+    }
     const payload = {
-      patient_id: caseForm.patient_id, doctor_id: caseForm.doctor_id || null,
-      tooth_number: caseForm.tooth_number, brand: caseForm.brand === 'other' ? (caseForm.custom_brand.trim() || 'سایر') : (caseForm.brand || null),
-      model: caseForm.model || null, diameter: caseForm.diameter || null, length: caseForm.length || null,
+      patient_id: caseForm.patient_id,
+      doctor_id: caseForm.doctor_id || null,
+      tooth_number: caseForm.tooth_number,
+      brand: caseForm.brand === 'other' ? caseForm.custom_brand.trim() || 'سایر' : caseForm.brand || null,
+      model: caseForm.model || null,
+      diameter: caseForm.diameter || null,
+      length: caseForm.length || null,
       surgery_date: caseForm.surgery_date || null,
       // MOD-FEAT-039: the two links the chain could not compute without.
       healing_months: caseForm.healing_months ? Number(caseForm.healing_months) : null,
@@ -625,10 +770,14 @@ export default function Implants() {
       crown_material: caseForm.crown_material.trim() || null,
       notes: caseForm.notes || null,
       surgery_fee_mode: caseForm.surgery_fee_mode,
-      surgery_fee_amount: caseForm.surgery_fee_mode === 'negotiated' && caseForm.surgery_fee_amount ? Number(caseForm.surgery_fee_amount) : null,
+      surgery_fee_amount:
+        caseForm.surgery_fee_mode === 'negotiated' && caseForm.surgery_fee_amount
+          ? Number(caseForm.surgery_fee_amount)
+          : null,
       prosthesis_doctor_id: caseForm.prosthesis_doctor_id || null,
       prosthesis_fee_amount: caseForm.prosthesis_fee_amount ? Number(caseForm.prosthesis_fee_amount) : null,
-      stage: editingCase?.stage || 'planned', success_status: editingCase?.success_status || 'pending',
+      stage: editingCase?.stage || 'planned',
+      success_status: editingCase?.success_status || 'pending',
       healing_abutment_date: editingCase?.healing_abutment_date || null,
       impression_date: editingCase?.impression_date || null,
       crown_delivery_date: editingCase?.crown_delivery_date || null,
@@ -639,7 +788,11 @@ export default function Implants() {
     // were both accepted before, and those dates drive the warranty
     // window and the healing interval.
     const caseErrors = validateImplantCase(payload)
-    if (caseErrors.length) { chimes.playWarning(); showToast('error', caseErrors[0]); return }
+    if (caseErrors.length) {
+      chimes.playWarning()
+      showToast('error', caseErrors[0])
+      return
+    }
 
     const patient = patients.find((p) => p.id === caseForm.patient_id)
     confirmAction({
@@ -650,21 +803,33 @@ export default function Implants() {
         { label: 'دندان', value: caseForm.tooth_number ? toothLabel(caseForm.tooth_number) : '-' },
         { label: 'برند', value: getBrandLabel(caseForm.brand) },
         { label: 'کل هزینه', value: caseForm.total_cost ? `${formatCurrency(Number(caseForm.total_cost))} ت` : '-' },
-        { label: 'دستمزد جراح', value: caseForm.surgery_fee_mode === 'negotiated' ? `توافقی — ${caseForm.surgery_fee_amount ? formatCurrency(Number(caseForm.surgery_fee_amount)) : '0'} ت` : 'فرمول خودکار' },
+        {
+          label: 'دستمزد جراح',
+          value:
+            caseForm.surgery_fee_mode === 'negotiated'
+              ? `توافقی — ${caseForm.surgery_fee_amount ? formatCurrency(Number(caseForm.surgery_fee_amount)) : '0'} ت`
+              : 'فرمول خودکار',
+        },
       ],
       confirmLabel: editingCase ? 'ذخیره' : 'ایجاد',
       onConfirm: async () => {
         setSaving(true)
         try {
           let caseId: string
-          if (editingCase) { await updateImplantCase(editingCase.id, payload); caseId = editingCase.id }
-          else { const created = await createImplantCase(payload); caseId = created.id }
+          if (editingCase) {
+            await updateImplantCase(editingCase.id, payload)
+            caseId = editingCase.id
+          } else {
+            const created = await createImplantCase(payload)
+            caseId = created.id
+          }
           // MOD-FEAT-040: lines save with the case, in the same action — the
           // doctor modal taught us what a second save button does.
           await persistCostItems(caseId)
           chimes.playSuccess()
           showToast('success', editingCase ? 'ویرایش شد' : 'ایجاد شد')
-          setCaseModalOpen(false); await loadData()
+          setCaseModalOpen(false)
+          await loadData()
           if (!editingCase && returnPatientRef.current && caseForm.patient_id === returnPatientRef.current) {
             const originId = returnPatientRef.current
             returnPatientRef.current = null
@@ -673,8 +838,9 @@ export default function Implants() {
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ذخیره')
+        } finally {
+          setSaving(false)
         }
-        finally { setSaving(false) }
       },
     })
   }
@@ -682,7 +848,6 @@ export default function Implants() {
   // ===========================================================================
   // Stage Advancement
   // ===========================================================================
-
 
   // ===========================================================================
   // Component Modal Handlers
@@ -692,14 +857,25 @@ export default function Implants() {
     setComponentCaseId(caseId)
     setComponentWizardStep(0)
     setComponentForm({
-      component_type: 'fixture', brand: '', model: '', serial_number: '', cost: '', placed_date: '', notes: '', include_in_doctor_share: true, inventory_item_id: '',
+      component_type: 'fixture',
+      brand: '',
+      model: '',
+      serial_number: '',
+      cost: '',
+      placed_date: '',
+      notes: '',
+      include_in_doctor_share: true,
+      inventory_item_id: '',
     })
     setComponentModalOpen(true)
   }
 
   const handleSaveComponent = () => {
     if (!componentCaseId) return
-    if (!componentForm.brand.trim() && !componentForm.model.trim()) { showToast('error', 'برند یا مدل الزامی است'); return }
+    if (!componentForm.brand.trim() && !componentForm.model.trim()) {
+      showToast('error', 'برند یا مدل الزامی است')
+      return
+    }
     confirmAction({
       type: 'create',
       title: 'افزودن کامپوننت',
@@ -713,16 +889,29 @@ export default function Implants() {
         setSavingComponent(true)
         try {
           await createImplantComponent({
-            implant_case_id: componentCaseId, component_type: componentForm.component_type,
-            brand: componentForm.brand || null, model: componentForm.model || null,
-            serial_number: componentForm.serial_number || null, cost: componentForm.cost ? Number(componentForm.cost) : null,
-            placed_date: componentForm.placed_date || null, notes: componentForm.notes || null,
-            include_in_doctor_share: componentForm.component_type === 'fixture' ? false : componentForm.include_in_doctor_share,
+            implant_case_id: componentCaseId,
+            component_type: componentForm.component_type,
+            brand: componentForm.brand || null,
+            model: componentForm.model || null,
+            serial_number: componentForm.serial_number || null,
+            cost: componentForm.cost ? Number(componentForm.cost) : null,
+            placed_date: componentForm.placed_date || null,
+            notes: componentForm.notes || null,
+            include_in_doctor_share:
+              componentForm.component_type === 'fixture' ? false : componentForm.include_in_doctor_share,
             inventory_item_id: componentForm.inventory_item_id || null,
           } as any)
-          showToast('success', componentForm.inventory_item_id ? 'کامپوننت اضافه شد و از موجودی انبار کسر شد' : 'کامپوننت اضافه شد'); setComponentModalOpen(false); await loadData()
-        } catch { showToast('error', 'خطا') }
-        finally { setSavingComponent(false) }
+          showToast(
+            'success',
+            componentForm.inventory_item_id ? 'کامپوننت اضافه شد و از موجودی انبار کسر شد' : 'کامپوننت اضافه شد'
+          )
+          setComponentModalOpen(false)
+          await loadData()
+        } catch {
+          showToast('error', 'خطا')
+        } finally {
+          setSavingComponent(false)
+        }
       },
     })
   }
@@ -758,14 +947,23 @@ export default function Implants() {
               key={m.key}
               title={m.label + (m.date ? ` — ${toJalaliStringPretty(m.date)}` : '')}
               className="flex-1 h-1.5 rounded-full"
-              style={{ backgroundColor: m.done ? (late ? colorTokens.error[600] : IMPLANT_MILESTONE_COLORS[m.key]) : 'rgb(226 232 240)' }}
+              style={{
+                backgroundColor: m.done
+                  ? late
+                    ? colorTokens.error[600]
+                    : IMPLANT_MILESTONE_COLORS[m.key]
+                  : 'rgb(226 232 240)',
+              }}
             />
           ))}
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-2xs text-slate-500">
             {doneCount ? chain.filter((m) => m.done).slice(-1)[0].label : 'هنوز شروع نشده'}
-            <span className="text-slate-400"> · {toPersianDigits(doneCount)}/{toPersianDigits(chain.length)}</span>
+            <span className="text-slate-400">
+              {' '}
+              · {toPersianDigits(doneCount)}/{toPersianDigits(chain.length)}
+            </span>
           </span>
           {/* During healing this reads «هیلینگ تا …» — a wait, not a button.
               Offering an action during a mandatory wait invites the wrong
@@ -773,39 +971,43 @@ export default function Implants() {
           {/* MOD-FIX-022: «دکمه مشخص رنگی». Every step that is an action is
               a button in the colour of its milestone; only the wait is a
               label, because there is nothing to press during healing. */}
-          {next && (
-            next.key === 'wait' || next.key === 'surgery'
-              ? <span className="text-2xs text-violet-700 font-medium">{next.label}</span>
-              : (
-                <button
-                  type="button"
-                  onClick={() => advanceImplantStep(c, next.key)}
-                  style={{ backgroundColor: IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ?? colorTokens.primary[700] }}
-                  className="text-2xs font-bold text-white px-3 py-1.5 rounded-lg flex items-center gap-1 press-scale shadow-sm"
-                >
-                  {next.label} <ChevronLeft size={12} />
-                </button>
-              )
-          )}
+          {next &&
+            (next.key === 'wait' || next.key === 'surgery' ? (
+              <span className="text-2xs text-violet-700 font-medium">{next.label}</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => advanceImplantStep(c, next.key)}
+                style={{
+                  backgroundColor:
+                    IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ??
+                    colorTokens.primary[700],
+                }}
+                className="text-2xs font-bold text-white px-3 py-1.5 rounded-lg flex items-center gap-1 press-scale shadow-sm"
+              >
+                {next.label} <ChevronLeft size={12} />
+              </button>
+            ))}
         </div>
 
         {/* Once the order exists, the lab chain is the truth for where the
             crown is. Shown here so nobody opens two modules to answer
             «روکش کجاست». */}
-        {c.lab_order_id && (() => {
-          const order = labOrders.find((o) => o.id === c.lab_order_id)
-          if (!order) return null
-          const done = clinicMilestones(order as never).filter((m) => m.done)
-          const labNext = nextClinicAction(order as never)
-          return (
-            <div className="mt-2 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-2xs flex items-center justify-between gap-2">
-              <span className="text-emerald-800 dark:text-emerald-300">
-                لابراتوار: {done.length ? done[done.length - 1].label : 'ثبت شده'}
-              </span>
-              {labNext && <span className="text-emerald-700 font-bold">{labNext.label}</span>}
-            </div>
-          )
-        })()}
+        {c.lab_order_id &&
+          (() => {
+            const order = labOrders.find((o) => o.id === c.lab_order_id)
+            if (!order) return null
+            const done = clinicMilestones(order as never).filter((m) => m.done)
+            const labNext = nextClinicAction(order as never)
+            return (
+              <div className="mt-2 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-2xs flex items-center justify-between gap-2">
+                <span className="text-emerald-800 dark:text-emerald-300">
+                  لابراتوار: {done.length ? done[done.length - 1].label : 'ثبت شده'}
+                </span>
+                {labNext && <span className="text-emerald-700 font-bold">{labNext.label}</span>}
+              </div>
+            )
+          })()}
 
         {/* MOD-FEAT-039: «هر کدام از این مراحل باید قابلیت ارسال به مالی
             وجود داشته باشد». The case knew its cost and what was paid;
@@ -816,7 +1018,10 @@ export default function Implants() {
           // MOD-FEAT-040: the fixture plus every priced line. The two old
           // cost columns were migrated into lines, so they are not added
           // again here — that would count them twice.
-          const total = caseTotal(c.total_cost, allCostItems.filter((i) => i.implant_case_id === c.id))
+          const total = caseTotal(
+            c.total_cost,
+            allCostItems.filter((i) => i.implant_case_id === c.id)
+          )
           const paid = Number(c.paid_amount || 0)
           if (total <= 0) return null
           return (
@@ -832,7 +1037,6 @@ export default function Implants() {
       </div>
     )
   }
-
 
   // ===========================================================================
   // Render: Table View (Standardized with Patients.tsx, Laboratory.tsx & Billing.tsx)
@@ -857,7 +1061,10 @@ export default function Implants() {
             const today = new Date().toISOString().slice(0, 10)
             const meta = getStageMeta(implantPhase(c as never, today))
             const successMeta = getSuccessMeta(c.success_status)
-            const total = caseTotal(c.total_cost, allCostItems.filter((i) => i.implant_case_id === c.id))
+            const total = caseTotal(
+              c.total_cost,
+              allCostItems.filter((i) => i.implant_case_id === c.id)
+            )
             const paid = Number(c.paid_amount || 0)
             const remaining = total - paid
             const p = c.patient
@@ -870,7 +1077,10 @@ export default function Implants() {
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                      onClick={() => {
+                        h.tap()
+                        if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                      }}
                       className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
                       title="مشاهده پرونده ایمپلنت بیمار"
                       aria-label={`پرونده ${patientName(c)}`}
@@ -880,7 +1090,11 @@ export default function Implants() {
                     <div>
                       <button
                         type="button"
-                        onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                        onClick={() => {
+                          h.tap()
+                          if (c.patient_id)
+                            navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                        }}
                         className="font-bold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors block text-right cursor-pointer"
                       >
                         {patientName(c)}
@@ -888,7 +1102,10 @@ export default function Implants() {
                       {p?.file_number && (
                         <button
                           type="button"
-                          onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`) }}
+                          onClick={() => {
+                            h.tap()
+                            if (c.patient_id) navigate(`/patients/${c.patient_id}`)
+                          }}
                           className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-indigo-600 cursor-pointer"
                           dir="ltr"
                         >
@@ -903,7 +1120,10 @@ export default function Implants() {
                     {c.tooth_number ? (
                       <button
                         type="button"
-                        onClick={() => { h.tap(); if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'teeth' } }) }}
+                        onClick={() => {
+                          h.tap()
+                          if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'teeth' } })
+                        }}
                         className="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200/60 hover:bg-indigo-100 transition-colors cursor-pointer"
                         title="مشاهده در چارت دندانی"
                       >
@@ -913,9 +1133,7 @@ export default function Implants() {
                       <span className="text-slate-400">-</span>
                     )}
                   </div>
-                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                    جراح: {doctorName(c)}
-                  </p>
+                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1 font-medium">جراح: {doctorName(c)}</p>
                   {c.prosthesis_doctor_id && c.prosthesis_doctor_id !== c.doctor_id && (
                     <p className="text-3xs text-secondary-600 font-medium">
                       پروتز: {doctors.find((d) => d.id === c.prosthesis_doctor_id)?.name || '؟'}
@@ -923,19 +1141,20 @@ export default function Implants() {
                   )}
                 </td>
                 <td className="py-3 px-3">
-                  <div className="font-bold text-slate-800 dark:text-slate-100">
-                    {getBrandLabel(c.brand)}
-                  </div>
+                  <div className="font-bold text-slate-800 dark:text-slate-100">{getBrandLabel(c.brand)}</div>
                   <div className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
                     <span>{c.model || '-'}</span>
                     {(c.diameter || c.length) && (
                       <span className="font-mono text-slate-600 dark:text-slate-300" dir="ltr">
-                        {c.diameter ? `Ø${toPersianDigits(c.diameter)}` : ''} {c.length ? `× L${toPersianDigits(c.length)}` : ''}
+                        {c.diameter ? `Ø${toPersianDigits(c.diameter)}` : ''}{' '}
+                        {c.length ? `× L${toPersianDigits(c.length)}` : ''}
                       </span>
                     )}
                   </div>
                   {c.lot_number && (
-                    <span className="text-3xs font-mono text-slate-400 block mt-0.5" dir="ltr">LOT: {c.lot_number}</span>
+                    <span className="text-3xs font-mono text-slate-400 block mt-0.5" dir="ltr">
+                      LOT: {c.lot_number}
+                    </span>
                   )}
                 </td>
                 <td className="py-3 px-3">
@@ -950,9 +1169,7 @@ export default function Implants() {
                         ISQ: {toPersianDigits(c.isq_value)}
                       </span>
                     ) : null}
-                    {c.bone_density && (
-                      <span className="text-3xs text-slate-400">تراکم: {c.bone_density}</span>
-                    )}
+                    {c.bone_density && <span className="text-3xs text-slate-400">تراکم: {c.bone_density}</span>}
                     {c.torque_ncm == null && c.isq_value == null && !c.bone_density && (
                       <span className="text-slate-400 text-3xs">-</span>
                     )}
@@ -984,7 +1201,11 @@ export default function Implants() {
                           h.tap()
                           if (c.patient_id) {
                             navigate(`/patients/${c.patient_id}`, {
-                              state: { initialTab: 'payments', openPaymentModal: true, focusSection: 'section-settlement' },
+                              state: {
+                                initialTab: 'payments',
+                                openPaymentModal: true,
+                                focusSection: 'section-settlement',
+                              },
                             })
                           }
                         }}
@@ -1071,7 +1292,10 @@ export default function Implants() {
                     {/* View Patient file */}
                     <button
                       type="button"
-                      onClick={() => { h.tap(); navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                      onClick={() => {
+                        h.tap()
+                        navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                      }}
                       className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="پرونده بیمار"
                       aria-label="پرونده بیمار"
@@ -1097,7 +1321,9 @@ export default function Implants() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-20 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
@@ -1109,19 +1335,83 @@ export default function Implants() {
         moduleKey="implants"
         title="ایمپلنت‌ها"
         subtitle="مدیریت موارد ایمپلنت دندانی"
-        action={<Button onClick={openCreateCaseModal} variant="primary"><Plus size={16} className="inline ml-1" /> مورد جدید</Button>}
+        action={
+          <Button onClick={openCreateCaseModal} variant="primary">
+            <Plus size={16} className="inline ml-1" /> مورد جدید
+          </Button>
+        }
       />
 
       {/* Stats Cards */}
       <ReorderableStatGrid
         storageKey="implants"
         items={[
-          { key: 'total', node: <ModuleStatCard moduleKey="implants" icon={<Smile size={20} />} label="کل موارد" value={formatNumber(stats.total)} /> },
-          { key: 'surgery', node: <ModuleStatCard moduleKey="implants" icon={<Activity size={20} />} label="در جراحی" value={formatNumber(stats.inSurgery)} /> },
-          { key: 'healing', node: <ModuleStatCard moduleKey="implants" icon={<Clock size={20} />} label="در حال بهبود" value={formatNumber(stats.healing)} /> },
-          { key: 'completed', node: <ModuleStatCard moduleKey="implants" icon={<CheckCircle2 size={20} />} label="تکمیل شده" value={formatNumber(stats.completed)} /> },
-          { key: 'success', node: <ModuleStatCard moduleKey="implants" icon={<ShieldCheck size={20} />} label="نرخ موفقیت" value={`${toPersianDigits(Math.round(stats.successRate))}٪`} /> },
-          { key: 'value', node: <ModuleStatCard moduleKey="implants" icon={<DollarSign size={20} />} label="ارزش کل" value={`${formatCurrency(stats.totalValue)} ت`} /> },
+          {
+            key: 'total',
+            node: (
+              <ModuleStatCard
+                moduleKey="implants"
+                icon={<Smile size={20} />}
+                label="کل موارد"
+                value={formatNumber(stats.total)}
+              />
+            ),
+          },
+          {
+            key: 'surgery',
+            node: (
+              <ModuleStatCard
+                moduleKey="implants"
+                icon={<Activity size={20} />}
+                label="در جراحی"
+                value={formatNumber(stats.inSurgery)}
+              />
+            ),
+          },
+          {
+            key: 'healing',
+            node: (
+              <ModuleStatCard
+                moduleKey="implants"
+                icon={<Clock size={20} />}
+                label="در حال بهبود"
+                value={formatNumber(stats.healing)}
+              />
+            ),
+          },
+          {
+            key: 'completed',
+            node: (
+              <ModuleStatCard
+                moduleKey="implants"
+                icon={<CheckCircle2 size={20} />}
+                label="تکمیل شده"
+                value={formatNumber(stats.completed)}
+              />
+            ),
+          },
+          {
+            key: 'success',
+            node: (
+              <ModuleStatCard
+                moduleKey="implants"
+                icon={<ShieldCheck size={20} />}
+                label="نرخ موفقیت"
+                value={`${toPersianDigits(Math.round(stats.successRate))}٪`}
+              />
+            ),
+          },
+          {
+            key: 'value',
+            node: (
+              <ModuleStatCard
+                moduleKey="implants"
+                icon={<DollarSign size={20} />}
+                label="ارزش کل"
+                value={`${formatCurrency(stats.totalValue)} ت`}
+              />
+            ),
+          },
         ]}
       />
 
@@ -1129,7 +1419,10 @@ export default function Implants() {
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('all') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('all')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
               ? 'bg-indigo-600 text-white shadow-xs'
@@ -1137,16 +1430,21 @@ export default function Implants() {
           }`}
         >
           <span>همه موارد</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+            {toPersianDigits(quickCounts.all)}
+          </span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('surgery') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('surgery')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'surgery'
-              ? 'bg-primary-600 text-white shadow-xs'
-              : 'bg-primary-50 dark:bg-primary-950/40 text-primary-800 dark:text-primary-300 border border-primary-200/80 hover:bg-primary-100'
+              ? 'bg-primary-700 text-white shadow-xs'
+              : 'bg-primary-50 dark:bg-slate-800 text-primary-800 dark:text-primary-300 border border-primary-200/80 dark:border-primary-800 hover:bg-primary-100'
           }`}
         >
           <Activity size={14} />
@@ -1155,7 +1453,10 @@ export default function Implants() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('healing') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('healing')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'healing'
               ? 'bg-amber-600 text-white shadow-xs'
@@ -1168,7 +1469,10 @@ export default function Implants() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('lab') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('lab')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'lab'
               ? 'bg-cyan-600 text-white shadow-xs'
@@ -1181,7 +1485,10 @@ export default function Implants() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('crown') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('crown')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'crown'
               ? 'bg-purple-600 text-white shadow-xs'
@@ -1194,7 +1501,10 @@ export default function Implants() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('completed') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('completed')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'completed'
               ? 'bg-emerald-600 text-white shadow-xs'
@@ -1208,7 +1518,10 @@ export default function Implants() {
         {quickCounts.failed > 0 && (
           <button
             type="button"
-            onClick={() => { h.select(); setQuickFilter('failed') }}
+            onClick={() => {
+              h.select()
+              setQuickFilter('failed')
+            }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'failed'
                 ? 'bg-rose-600 text-white shadow-xs'
@@ -1241,7 +1554,9 @@ export default function Implants() {
           >
             <option value="">همه مراحل</option>
             {implantStages.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
             ))}
           </select>
           <select
@@ -1252,7 +1567,9 @@ export default function Implants() {
           >
             <option value="">همه برندها</option>
             {implantBrands.map((b) => (
-              <option key={b.value} value={b.value}>{b.label}</option>
+              <option key={b.value} value={b.value}>
+                {b.label}
+              </option>
             ))}
           </select>
           <select
@@ -1263,7 +1580,9 @@ export default function Implants() {
           >
             <option value="">همه وضعیت‌ها</option>
             {successStatuses.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
             ))}
           </select>
 
@@ -1298,7 +1617,17 @@ export default function Implants() {
           </div>
 
           {(searchQuery || filterStage || filterBrand || filterSuccess || quickFilter !== 'all') && (
-            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterStage(''); setFilterBrand(''); setFilterSuccess(''); setQuickFilter('all') }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearchQuery('')
+                setFilterStage('')
+                setFilterBrand('')
+                setFilterSuccess('')
+                setQuickFilter('all')
+              }}
+            >
               پاک کردن
             </Button>
           )}
@@ -1312,7 +1641,12 @@ export default function Implants() {
             icon={<Smile size={56} />}
             title="مورد ایمپلنتی ثبت نشده است"
             description="با ایجاد مورد جدید شروع کنید"
-            action={<Button onClick={openCreateCaseModal} variant="primary" size="sm"><Plus size={14} className="inline ml-1" />ایجاد مورد</Button>}
+            action={
+              <Button onClick={openCreateCaseModal} variant="primary" size="sm">
+                <Plus size={14} className="inline ml-1" />
+                ایجاد مورد
+              </Button>
+            }
           />
         </Card>
       ) : viewMode === 'table' ? (
@@ -1339,7 +1673,8 @@ export default function Implants() {
                           onClick={(e) => {
                             e.stopPropagation()
                             h.tap()
-                            if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                            if (c.patient_id)
+                              navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
                           className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-sm flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                           title="مشاهده پرونده ایمپلنت بیمار"
@@ -1356,7 +1691,8 @@ export default function Implants() {
                           onClick={(e) => {
                             e.stopPropagation()
                             h.tap()
-                            if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                            if (c.patient_id)
+                              navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
                           className="font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer"
                           title="مشاهده پرونده کامل بیمار"
@@ -1380,20 +1716,24 @@ export default function Implants() {
                         )}
                       </div>
                       <p className="text-xs text-slate-500">
-                        دندان: {c.tooth_number ? (
+                        دندان:{' '}
+                        {c.tooth_number ? (
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
                               h.tap()
-                              if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'teeth' } })
+                              if (c.patient_id)
+                                navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'teeth' } })
                             }}
                             className="font-bold text-primary-600 dark:text-primary-400 hover:underline cursor-pointer"
                             title="مشاهده چارت دندانی در پرونده بیمار"
                           >
                             {toothLabel(c.tooth_number)}
                           </button>
-                        ) : '-'}
+                        ) : (
+                          '-'
+                        )}
                         {c.doctor && ` | پزشک: ${doctorName(c)}`}
                       </p>
                     </div>
@@ -1448,12 +1788,14 @@ export default function Implants() {
                       جراحی: {toJalaliDisplay(c.surgery_date)}
                       {c.surgery_date >= new Date().toISOString().slice(0, 10) && (
                         <button
-                          onClick={() => downloadICSReminder({
-                            title: `جراحی ایمپلنت — ${patientName(c)}`,
-                            description: `دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'}`,
-                            dueDate: c.surgery_date!,
-                            filename: `implant-surgery-reminder-${c.id}.ics`,
-                          })}
+                          onClick={() =>
+                            downloadICSReminder({
+                              title: `جراحی ایمپلنت — ${patientName(c)}`,
+                              description: `دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'}`,
+                              dueDate: c.surgery_date!,
+                              filename: `implant-surgery-reminder-${c.id}.ics`,
+                            })
+                          }
                           aria-label="افزودن یادآوری به تقویم گوشی"
                           title="افزودن یادآوری به تقویم گوشی"
                           className="p-0.5 rounded hover:bg-black/5"
@@ -1469,12 +1811,24 @@ export default function Implants() {
                   {allCostItems
                     .filter((i) => i.implant_case_id === c.id && i.is_active !== false)
                     .map((i) => (
-                      <Badge key={i.id} color={costKindMeta(i.kind).group === 'fee' ? 'primary' : costKindMeta(i.kind).group === 'prosthetic' ? 'secondary' : 'warning'}>
-                        {describeItem(i)}{i.unit_price > 0 ? ` — ${formatCurrency(lineTotal(i))} ت` : ''}
+                      <Badge
+                        key={i.id}
+                        color={
+                          costKindMeta(i.kind).group === 'fee'
+                            ? 'primary'
+                            : costKindMeta(i.kind).group === 'prosthetic'
+                              ? 'secondary'
+                              : 'warning'
+                        }
+                      >
+                        {describeItem(i)}
+                        {i.unit_price > 0 ? ` — ${formatCurrency(lineTotal(i))} ت` : ''}
                       </Badge>
                     ))}
                   {c.prosthesis_doctor_id && c.prosthesis_doctor_id !== c.doctor_id && (
-                    <Badge color="secondary">پروتز: دکتر {doctors.find((d) => d.id === c.prosthesis_doctor_id)?.name || '؟'}</Badge>
+                    <Badge color="secondary">
+                      پروتز: دکتر {doctors.find((d) => d.id === c.prosthesis_doctor_id)?.name || '؟'}
+                    </Badge>
                   )}
                 </div>
 
@@ -1499,14 +1853,19 @@ export default function Implants() {
                     title="مشاهده درمان‌ها در پرونده بیمار"
                   >
                     <p className="text-xs text-slate-400 group-hover:text-primary-600">کل هزینه</p>
-                    <p className="text-sm font-bold text-slate-700 dark:text-slate-200">{formatCurrency(c.total_cost || 0)} ت</p>
+                    <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                      {formatCurrency(c.total_cost || 0)} ت
+                    </p>
                   </button>
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation()
                       h.tap()
-                      if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'payments', focusSection: 'section-payments-ledger' } })
+                      if (c.patient_id)
+                        navigate(`/patients/${c.patient_id}`, {
+                          state: { initialTab: 'payments', focusSection: 'section-payments-ledger' },
+                        })
                     }}
                     className="text-right p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer group"
                     title="مشاهده صورت‌حساب پرداختی‌ها در پرونده بیمار"
@@ -1533,7 +1892,9 @@ export default function Implants() {
                     title={remaining > 0 ? 'تسویه حساب مستقیم این مانده در پرونده' : 'وضعیت تسویه'}
                   >
                     <p className="text-xs text-slate-400 group-hover:text-error-600">باقی‌مانده</p>
-                    <p className={`text-sm font-bold ${remaining > 0 ? 'text-error-600 underline' : 'text-slate-600'}`}>{formatCurrency(remaining)} ت</p>
+                    <p className={`text-sm font-bold ${remaining > 0 ? 'text-error-600 underline' : 'text-slate-600'}`}>
+                      {formatCurrency(remaining)} ت
+                    </p>
                   </button>
                 </div>
 
@@ -1554,13 +1915,26 @@ export default function Implants() {
                     </p>
                     <div className="flex flex-col gap-1.5">
                       {c.components?.map((comp) => (
-                        <div key={comp.id} className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-slate-50 dark:bg-slate-700/50">
+                        <div
+                          key={comp.id}
+                          className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-slate-50 dark:bg-slate-700/50"
+                        >
                           <div className="flex items-center gap-2 min-w-0">
                             <Badge color="secondary">{getComponentTypeLabel(comp.component_type)}</Badge>
-                            {comp.cost != null && <span className="text-2xs text-slate-500 dark:text-slate-400 shrink-0">{formatCurrency(comp.cost)} ت</span>}
+                            {comp.cost != null && (
+                              <span className="text-2xs text-slate-500 dark:text-slate-400 shrink-0">
+                                {formatCurrency(comp.cost)} ت
+                              </span>
+                            )}
                             {comp.brand && <span className="text-2xs text-slate-400 truncate">{comp.brand}</span>}
                           </div>
-                          <button onClick={() => handleDeleteComponent(comp)} aria-label="غیرفعال کردن کامپوننت" className="shrink-0 p-1 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={12} /></button>
+                          <button
+                            onClick={() => handleDeleteComponent(comp)}
+                            aria-label="غیرفعال کردن کامپوننت"
+                            className="shrink-0 p-1 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"
+                          >
+                            <Ban size={12} />
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -1662,9 +2036,14 @@ export default function Implants() {
                       // from the active list while keeping everything
                       // fully intact and restorable from Archive.
                       confirmAction({
-                        type: 'status', title: 'آرشیو مورد ایمپلنت',
-                        warning: 'این مورد هیچ‌وقت پاک نمی‌شود — فقط از لیست فعال مخفی می‌شود و از بخش «بایگانی» قابل بازگردانی است.',
-                        fields: [{ label: 'بیمار', value: patientName(c), highlight: true }, { label: 'دندان', value: c.tooth_number ? toothLabel(c.tooth_number) : '-' }],
+                        type: 'status',
+                        title: 'آرشیو مورد ایمپلنت',
+                        warning:
+                          'این مورد هیچ‌وقت پاک نمی‌شود — فقط از لیست فعال مخفی می‌شود و از بخش «بایگانی» قابل بازگردانی است.',
+                        fields: [
+                          { label: 'بیمار', value: patientName(c), highlight: true },
+                          { label: 'دندان', value: c.tooth_number ? toothLabel(c.tooth_number) : '-' },
+                        ],
                         confirmLabel: 'تایید آرشیو',
                         onConfirm: async () => {
                           try {
@@ -1685,7 +2064,10 @@ export default function Implants() {
                     آرشیو
                   </button>
                   <button
-                    onClick={() => { h.tap(); navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
+                    onClick={() => {
+                      h.tap()
+                      navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                    }}
                     className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth mr-auto press-scale cursor-pointer"
                   >
                     <Eye size={14} />
@@ -1701,7 +2083,10 @@ export default function Implants() {
       {/* Case Wizard */}
       <Wizard
         open={caseModalOpen}
-        onClose={() => { h.cancel(); setCaseModalOpen(false) }}
+        onClose={() => {
+          h.cancel()
+          setCaseModalOpen(false)
+        }}
         title={editingCase ? 'ویرایش مورد ایمپلنت' : 'ایجاد مورد ایمپلنت جدید'}
         step={caseWizardStep}
         onStepChange={setCaseWizardStep}
@@ -1711,10 +2096,20 @@ export default function Implants() {
         steps={[
           {
             label: 'بیمار و دندان',
-            validate: () => (!caseForm.patient_id ? 'انتخاب بیمار الزامی است' : !caseForm.tooth_number.trim() ? 'شماره دندان الزامی است' : null),
+            validate: () =>
+              !caseForm.patient_id
+                ? 'انتخاب بیمار الزامی است'
+                : !caseForm.tooth_number.trim()
+                  ? 'شماره دندان الزامی است'
+                  : null,
             content: (
               <>
-                <PatientSelect required value={caseForm.patient_id} onChange={(v) => setCaseForm({ ...caseForm, patient_id: v })} patients={patients} />
+                <PatientSelect
+                  required
+                  value={caseForm.patient_id}
+                  onChange={(v) => setCaseForm({ ...caseForm, patient_id: v })}
+                  patients={patients}
+                />
                 {caseForm.patient_id && (
                   <div className="my-2">
                     <PatientAlerts
@@ -1726,17 +2121,43 @@ export default function Implants() {
                 {doctors.filter((d) => d.is_active).length === 0 ? (
                   <div className="p-4 rounded-2xl bg-warning-50 border border-warning-200 text-center">
                     <p className="text-sm font-bold text-warning-700 mb-1">هنوز پزشکی ثبت نشده است</p>
-                    <p className="text-xs text-warning-600 mb-3">برای ثبت مورد ایمپلنت، اول باید حداقل یک پزشک اضافه کنید.</p>
-                    <Button variant="secondary" size="sm" onClick={() => { setCaseModalOpen(false); navigate('/staff') }}>رفتن به پرسنل</Button>
+                    <p className="text-xs text-warning-600 mb-3">
+                      برای ثبت مورد ایمپلنت، اول باید حداقل یک پزشک اضافه کنید.
+                    </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setCaseModalOpen(false)
+                        navigate('/staff')
+                      }}
+                    >
+                      رفتن به پرسنل
+                    </Button>
                   </div>
                 ) : (
-                  <Select label="پزشک" value={caseForm.doctor_id} onChange={(v) => setCaseForm({ ...caseForm, doctor_id: v })} options={doctorOptions} placeholder="انتخاب پزشک" />
+                  <Select
+                    label="پزشک"
+                    value={caseForm.doctor_id}
+                    onChange={(v) => setCaseForm({ ...caseForm, doctor_id: v })}
+                    options={doctorOptions}
+                    placeholder="انتخاب پزشک"
+                  />
                 )}
                 {/* MOD-FIX-012: full width, for the same reason as the lab
                     form — half a screen is not enough to pick a tooth from
                     an arch of sixteen. */}
-                <ToothArchSelect label="دندان *" value={caseForm.tooth_number} onChange={(v) => setCaseForm({ ...caseForm, tooth_number: v })} allowPrimary={false} />
-                <PersianDateInput label="تاریخ جراحی" value={caseForm.surgery_date} onChange={(v) => setCaseForm({ ...caseForm, surgery_date: v })} />
+                <ToothArchSelect
+                  label="دندان *"
+                  value={caseForm.tooth_number}
+                  onChange={(v) => setCaseForm({ ...caseForm, tooth_number: v })}
+                  allowPrimary={false}
+                />
+                <PersianDateInput
+                  label="تاریخ جراحی"
+                  value={caseForm.surgery_date}
+                  onChange={(v) => setCaseForm({ ...caseForm, surgery_date: v })}
+                />
                 {/* MOD-FEAT-039: healing is entered as a duration, never as an
                     end date, so the end is computed from the surgery and
                     cannot be typed wrong. The one date patients most often
@@ -1751,28 +2172,54 @@ export default function Implants() {
                     // reminder belongs to the same decision as the healing
                     // length. Suggested only when empty — a date the clinic
                     // chose deliberately is not overwritten.
-                    const end = healingEndDate({ surgery_date: caseForm.surgery_date || null, healing_months: Number(v) || null })
+                    const end = healingEndDate({
+                      surgery_date: caseForm.surgery_date || null,
+                      healing_months: Number(v) || null,
+                    })
                     const opg = caseForm.opg_reminder_date || suggestOpgDate(end) || ''
                     setCaseForm({ ...caseForm, healing_months: v, opg_reminder_date: opg })
                   }}
                   options={[
-                    { value: '2', label: '۲ ماه' }, { value: '3', label: '۳ ماه' },
-                    { value: '4', label: '۴ ماه' }, { value: '6', label: '۶ ماه' },
+                    { value: '2', label: '۲ ماه' },
+                    { value: '3', label: '۳ ماه' },
+                    { value: '4', label: '۴ ماه' },
+                    { value: '6', label: '۶ ماه' },
                   ]}
                   placeholder="انتخاب…"
                 />
-                <PersianDateInput label="تاریخ عکس OPG" value={caseForm.opg_reminder_date} onChange={(v) => setCaseForm({ ...caseForm, opg_reminder_date: v })} />
+                <PersianDateInput
+                  label="تاریخ عکس OPG"
+                  value={caseForm.opg_reminder_date}
+                  onChange={(v) => setCaseForm({ ...caseForm, opg_reminder_date: v })}
+                />
               </>
             ),
           },
           {
             label: 'برند و مشخصات',
-            validate: () => (!caseForm.brand ? 'انتخاب برند الزامی است' : caseForm.brand === 'other' && !caseForm.custom_brand.trim() ? 'نام برند دستی الزامی است' : null),
+            validate: () =>
+              !caseForm.brand
+                ? 'انتخاب برند الزامی است'
+                : caseForm.brand === 'other' && !caseForm.custom_brand.trim()
+                  ? 'نام برند دستی الزامی است'
+                  : null,
             content: (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="قطر (mm)" value={caseForm.diameter} onChange={(v) => setCaseForm({ ...caseForm, diameter: v })} placeholder="3.5" dir="ltr" />
-                  <Input label="طول (mm)" value={caseForm.length} onChange={(v) => setCaseForm({ ...caseForm, length: v })} placeholder="10" dir="ltr" />
+                  <Input
+                    label="قطر (mm)"
+                    value={caseForm.diameter}
+                    onChange={(v) => setCaseForm({ ...caseForm, diameter: v })}
+                    placeholder="3.5"
+                    dir="ltr"
+                  />
+                  <Input
+                    label="طول (mm)"
+                    value={caseForm.length}
+                    onChange={(v) => setCaseForm({ ...caseForm, length: v })}
+                    placeholder="10"
+                    dir="ltr"
+                  />
                 </div>
                 <Select
                   label="برند *"
@@ -1788,7 +2235,10 @@ export default function Implants() {
                     if (!editingCase && !caseForm.total_cost && v && v !== 'other') {
                       const sameBrand = cases.filter((c) => c.brand === v && c.total_cost)
                       if (sameBrand.length > 0) {
-                        const avg = Math.round(sameBrand.reduce((s, c) => s + (c.total_cost || 0), 0) / sameBrand.length / 100000) * 100000
+                        const avg =
+                          Math.round(
+                            sameBrand.reduce((s, c) => s + (c.total_cost || 0), 0) / sameBrand.length / 100000
+                          ) * 100000
                         suggestedCost = String(avg)
                       }
                     }
@@ -1833,7 +2283,8 @@ export default function Implants() {
                     استاندارد بین‌المللی ITI Consensus & EAO
                   </p>
                   <p className="text-2xs text-teal-700 dark:text-teal-400">
-                    ثبت پارامترهای بیومکانیکی ثبات اولیه و بارکد ردیابی قطعه جهت صدور شناسنامه رسمی ایمپلنت (Passport) و گارانتی بیمار.
+                    ثبت پارامترهای بیومکانیکی ثبات اولیه و بارکد ردیابی قطعه جهت صدور شناسنامه رسمی ایمپلنت (Passport) و
+                    گارانتی بیمار.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -1855,7 +2306,9 @@ export default function Implants() {
                   />
                 </div>
                 <div className="flex items-center justify-between pb-1 mt-1">
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">ردیابی کارخانه و بارکد بسته فیکسچر</span>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    ردیابی کارخانه و بارکد بسته فیکسچر
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
@@ -1937,13 +2390,28 @@ export default function Implants() {
             // save-able — nothing on this step blocked continuing.
             // The message named "کل هزینه", a field that does not exist on this
             // step — the input it actually guards is "قیمت فیکسچر".
-            validate: () => (!caseForm.total_cost || Number(caseForm.total_cost) <= 0 ? 'قیمت فیکسچر الزامی است' : null),
+            validate: () =>
+              !caseForm.total_cost || Number(caseForm.total_cost) <= 0 ? 'قیمت فیکسچر الزامی است' : null,
             content: (
               <>
                 <div className="grid grid-cols-3 gap-2">
-                  <CurrencyInput label="قیمت فیکسچر (ت) *" value={caseForm.total_cost} onChange={(v) => setCaseForm({ ...caseForm, total_cost: v })} />
-                  <CurrencyInput label="پرداختی (ت)" value={caseForm.paid_amount} onChange={(v) => setCaseForm({ ...caseForm, paid_amount: v })} />
-                  <Input label="گارانتی (سال)" type="number" value={caseForm.warranty_years} onChange={(v) => setCaseForm({ ...caseForm, warranty_years: v })} placeholder="5" />
+                  <CurrencyInput
+                    label="قیمت فیکسچر (ت) *"
+                    value={caseForm.total_cost}
+                    onChange={(v) => setCaseForm({ ...caseForm, total_cost: v })}
+                  />
+                  <CurrencyInput
+                    label="پرداختی (ت)"
+                    value={caseForm.paid_amount}
+                    onChange={(v) => setCaseForm({ ...caseForm, paid_amount: v })}
+                  />
+                  <Input
+                    label="گارانتی (سال)"
+                    type="number"
+                    value={caseForm.warranty_years}
+                    onChange={(v) => setCaseForm({ ...caseForm, warranty_years: v })}
+                    placeholder="5"
+                  />
                 </div>
                 {/* MOD-FEAT-040: every priced thing around the fixture —
                     extraction, graft, membrane, sinus lift, fees, crowns by
@@ -1954,16 +2422,19 @@ export default function Implants() {
                   doctors={doctors}
                   fixturePrice={Number(caseForm.total_cost) || 0}
                 />
-                {!editingCase && caseForm.total_cost && cases.some((c) => c.brand === caseForm.brand && c.total_cost) && (
-                  <p className="text-2xs text-slate-400 -mt-2">پیشنهاد خودکار بر اساس میانگین موارد قبلی همین برند در همین کلینیک — قابل تغییر است</p>
-                )}
+                {!editingCase &&
+                  caseForm.total_cost &&
+                  cases.some((c) => c.brand === caseForm.brand && c.total_cost) && (
+                    <p className="text-2xs text-slate-400 -mt-2">
+                      پیشنهاد خودکار بر اساس میانگین موارد قبلی همین برند در همین کلینیک — قابل تغییر است
+                    </p>
+                  )}
                 {/* MOD-FEAT-040: every surgical extra priced, not just two of
                     six. One list, one sum, and a new option needs no
                     migration. */}
                 {/* MOD-FIX-022: the JSON-backed chip section that lived here
                     was one of two cost editors on this form. Its chips moved
                     into ImplantCostItemsEditor, on the table model. */}
-
               </>
             ),
           },
@@ -1973,7 +2444,11 @@ export default function Implants() {
             // agreed amount empty silently saved a real doctor-commission
             // record as zero — a genuine payroll accuracy issue, not
             // just a cosmetic gap.
-            validate: () => (caseForm.surgery_fee_mode === 'negotiated' && (!caseForm.surgery_fee_amount || Number(caseForm.surgery_fee_amount) <= 0) ? 'مبلغ توافقی دستمزد جراح الزامی است' : null),
+            validate: () =>
+              caseForm.surgery_fee_mode === 'negotiated' &&
+              (!caseForm.surgery_fee_amount || Number(caseForm.surgery_fee_amount) <= 0)
+                ? 'مبلغ توافقی دستمزد جراح الزامی است'
+                : null,
             content: (
               <>
                 <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl space-y-3">
@@ -1996,10 +2471,15 @@ export default function Implants() {
                   </div>
                   {caseForm.surgery_fee_mode === 'formula' ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                      سهم جراح = (هزینه‌ی کل − هزینه‌ی اقلامی که تیک «کسر در سهم جراح» خورده‌اند) ÷ ۲. هزینه‌ی فیکسچر همیشه مستقل حساب می‌شود.
+                      سهم جراح = (هزینه‌ی کل − هزینه‌ی اقلامی که تیک «کسر در سهم جراح» خورده‌اند) ÷ ۲. هزینه‌ی فیکسچر
+                      همیشه مستقل حساب می‌شود.
                     </p>
                   ) : (
-                    <CurrencyInput label="مبلغ توافقی جراح (تومان) *" value={caseForm.surgery_fee_amount} onChange={(v) => setCaseForm({ ...caseForm, surgery_fee_amount: v })} />
+                    <CurrencyInput
+                      label="مبلغ توافقی جراح (تومان) *"
+                      value={caseForm.surgery_fee_amount}
+                      onChange={(v) => setCaseForm({ ...caseForm, surgery_fee_amount: v })}
+                    />
                   )}
                 </div>
                 <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
@@ -2007,12 +2487,20 @@ export default function Implants() {
                     label="پزشک انجام‌دهنده‌ی پروتز (در صورت متفاوت بودن با جراح)"
                     value={caseForm.prosthesis_doctor_id}
                     onChange={(v) => setCaseForm({ ...caseForm, prosthesis_doctor_id: v })}
-                    options={doctors.filter((d) => d.is_active).map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))}
+                    options={doctors
+                      .filter((d) => d.is_active)
+                      .map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))}
                     placeholder="همان پزشک جراح"
                   />
-                  <p className="text-xs text-slate-400 mt-2">اگر روکش/پروتز را پزشک دیگری کار می‌کند، اینجا انتخاب کنید تا سهم‌بندی هرکدام جدا محاسبه شود.</p>
+                  <p className="text-xs text-slate-400 mt-2">
+                    اگر روکش/پروتز را پزشک دیگری کار می‌کند، اینجا انتخاب کنید تا سهم‌بندی هرکدام جدا محاسبه شود.
+                  </p>
                   {caseForm.prosthesis_doctor_id && (
-                    <CurrencyInput label="دستمزد توافقی پروتزکار (تومان)" value={caseForm.prosthesis_fee_amount} onChange={(v) => setCaseForm({ ...caseForm, prosthesis_fee_amount: v })} />
+                    <CurrencyInput
+                      label="دستمزد توافقی پروتزکار (تومان)"
+                      value={caseForm.prosthesis_fee_amount}
+                      onChange={(v) => setCaseForm({ ...caseForm, prosthesis_fee_amount: v })}
+                    />
                   )}
                 </div>
               </>
@@ -2021,7 +2509,13 @@ export default function Implants() {
           {
             label: 'یادداشت',
             content: (
-              <Textarea label="یادداشت" value={caseForm.notes} onChange={(v) => setCaseForm({ ...caseForm, notes: v })} placeholder="توضیحات و یادداشت‌های مورد" rows={3} />
+              <Textarea
+                label="یادداشت"
+                value={caseForm.notes}
+                onChange={(v) => setCaseForm({ ...caseForm, notes: v })}
+                placeholder="توضیحات و یادداشت‌های مورد"
+                rows={3}
+              />
             ),
           },
         ]}
@@ -2030,7 +2524,10 @@ export default function Implants() {
       {/* Component Wizard */}
       <Wizard
         open={componentModalOpen}
-        onClose={() => { h.cancel(); setComponentModalOpen(false) }}
+        onClose={() => {
+          h.cancel()
+          setComponentModalOpen(false)
+        }}
         title="افزودن کامپوننت ایمپلنت"
         step={componentWizardStep}
         onStepChange={setComponentWizardStep}
@@ -2040,10 +2537,16 @@ export default function Implants() {
         steps={[
           {
             label: 'نوع و برند',
-            validate: () => (!componentForm.brand.trim() && !componentForm.model.trim() ? 'برند یا مدل الزامی است' : null),
+            validate: () =>
+              !componentForm.brand.trim() && !componentForm.model.trim() ? 'برند یا مدل الزامی است' : null,
             content: (
               <>
-                <Select label="نوع کامپوننت" value={componentForm.component_type} onChange={(v) => setComponentForm({ ...componentForm, component_type: v })} options={componentTypes} />
+                <Select
+                  label="نوع کامپوننت"
+                  value={componentForm.component_type}
+                  onChange={(v) => setComponentForm({ ...componentForm, component_type: v })}
+                  options={componentTypes}
+                />
                 {inventoryItems.length > 0 && (
                   <div className="flex items-end gap-2">
                     <div className="flex-1">
@@ -2053,11 +2556,18 @@ export default function Implants() {
                         onChange={(v) => {
                           const item = inventoryItems.find((i) => i.id === v)
                           setComponentForm({
-                            ...componentForm, inventory_item_id: v,
-                            brand: item ? (item.brand || item.name) : componentForm.brand,
+                            ...componentForm,
+                            inventory_item_id: v,
+                            brand: item ? item.brand || item.name : componentForm.brand,
                           })
                         }}
-                        options={[{ value: '', label: 'بدون اتصال به انبار' }, ...inventoryItems.map((i) => ({ value: i.id, label: `${i.name}${i.brand ? ` — ${i.brand}` : ''} (موجودی: ${i.quantity})` }))]}
+                        options={[
+                          { value: '', label: 'بدون اتصال به انبار' },
+                          ...inventoryItems.map((i) => ({
+                            value: i.id,
+                            label: `${i.name}${i.brand ? ` — ${i.brand}` : ''} (موجودی: ${i.quantity})`,
+                          })),
+                        ]}
                       />
                     </div>
                     {/* Scanning the fixture packaging's real barcode is
@@ -2067,7 +2577,10 @@ export default function Implants() {
                         dropdown for the exact right stock line. */}
                     <button
                       type="button"
-                      onClick={() => { h.tap(); setComponentScannerOpen(true) }}
+                      onClick={() => {
+                        h.tap()
+                        setComponentScannerOpen(true)
+                      }}
                       className="shrink-0 h-[46px] w-[46px] rounded-xl bg-primary-50 dark:bg-primary-900/30 text-primary-600 flex items-center justify-center hover:bg-primary-100 transition-colors"
                       aria-label="اسکن بارکد فیکسچر"
                       title="اسکن بارکد فیکسچر"
@@ -2077,7 +2590,9 @@ export default function Implants() {
                   </div>
                 )}
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">برند کامپوننت</label>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
+                    برند کامپوننت
+                  </label>
                   <input
                     list="component-brands-list"
                     value={componentForm.brand}
@@ -2091,11 +2606,18 @@ export default function Implants() {
                     ))}
                   </datalist>
                 </div>
-                <Input label="مدل" value={componentForm.model} onChange={(v) => setComponentForm({ ...componentForm, model: v })} placeholder="مدل کامپوننت" />
+                <Input
+                  label="مدل"
+                  value={componentForm.model}
+                  onChange={(v) => setComponentForm({ ...componentForm, model: v })}
+                  placeholder="مدل کامپوننت"
+                />
                 {/* Neither field is required on its own, so neither can
                     carry a *. Saying which pair is required is the only
                     honest way to show it. */}
-                <p className="text-xs text-slate-500 dark:text-slate-400">* دست‌کم یکی از «برند کامپوننت» یا «مدل» را وارد کنید.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  * دست‌کم یکی از «برند کامپوننت» یا «مدل» را وارد کنید.
+                </p>
               </>
             ),
           },
@@ -2104,16 +2626,41 @@ export default function Implants() {
             content: (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="شماره سریال" value={componentForm.serial_number} onChange={(v) => setComponentForm({ ...componentForm, serial_number: v })} placeholder="سریال" dir="ltr" />
-                  <CurrencyInput label="هزینه (تومان)" value={componentForm.cost} onChange={(v) => setComponentForm({ ...componentForm, cost: v })} />
+                  <Input
+                    label="شماره سریال"
+                    value={componentForm.serial_number}
+                    onChange={(v) => setComponentForm({ ...componentForm, serial_number: v })}
+                    placeholder="سریال"
+                    dir="ltr"
+                  />
+                  <CurrencyInput
+                    label="هزینه (تومان)"
+                    value={componentForm.cost}
+                    onChange={(v) => setComponentForm({ ...componentForm, cost: v })}
+                  />
                 </div>
-                <PersianDateInput label="تاریخ نصب" value={componentForm.placed_date} onChange={(v) => setComponentForm({ ...componentForm, placed_date: v })} />
+                <PersianDateInput
+                  label="تاریخ نصب"
+                  value={componentForm.placed_date}
+                  onChange={(v) => setComponentForm({ ...componentForm, placed_date: v })}
+                />
                 {componentForm.component_type === 'fixture' ? (
-                  <p className="text-xs text-slate-400 mt-2">هزینه‌ی فیکسچر همیشه از محاسبه‌ی سهم جراح کنار گذاشته می‌شود (جداگانه محاسبه می‌شود).</p>
+                  <p className="text-xs text-slate-400 mt-2">
+                    هزینه‌ی فیکسچر همیشه از محاسبه‌ی سهم جراح کنار گذاشته می‌شود (جداگانه محاسبه می‌شود).
+                  </p>
                 ) : (
                   <label className="flex items-center gap-2 mt-3 cursor-pointer">
-                    <input type="checkbox" checked={componentForm.include_in_doctor_share} onChange={(e) => setComponentForm({ ...componentForm, include_in_doctor_share: e.target.checked })} className="w-4 h-4 rounded accent-primary-600" />
-                    <span className="text-sm text-slate-600 dark:text-slate-300">هزینه‌ی این قلم در محاسبه‌ی سهم جراح کسر شود</span>
+                    <input
+                      type="checkbox"
+                      checked={componentForm.include_in_doctor_share}
+                      onChange={(e) =>
+                        setComponentForm({ ...componentForm, include_in_doctor_share: e.target.checked })
+                      }
+                      className="w-4 h-4 rounded accent-primary-600"
+                    />
+                    <span className="text-sm text-slate-600 dark:text-slate-300">
+                      هزینه‌ی این قلم در محاسبه‌ی سهم جراح کسر شود
+                    </span>
                   </label>
                 )}
               </>
@@ -2122,7 +2669,13 @@ export default function Implants() {
           {
             label: 'یادداشت',
             content: (
-              <Textarea label="یادداشت" value={componentForm.notes} onChange={(v) => setComponentForm({ ...componentForm, notes: v })} placeholder="توضیحات اختیاری" rows={3} />
+              <Textarea
+                label="یادداشت"
+                value={componentForm.notes}
+                onChange={(v) => setComponentForm({ ...componentForm, notes: v })}
+                placeholder="توضیحات اختیاری"
+                rows={3}
+              />
             ),
           },
         ]}
@@ -2140,7 +2693,12 @@ export default function Implants() {
             // serial number so it's not lost.
             const match = inventoryItems.find((i) => i.barcode === code)
             if (match) {
-              setComponentForm((p) => ({ ...p, inventory_item_id: match.id, brand: match.brand || match.name, serial_number: code }))
+              setComponentForm((p) => ({
+                ...p,
+                inventory_item_id: match.id,
+                brand: match.brand || match.name,
+                serial_number: code,
+              }))
               showToast('success', `«${match.name}» از انبار پیدا و انتخاب شد`)
             } else {
               setComponentForm((p) => ({ ...p, serial_number: code }))
@@ -2171,7 +2729,7 @@ export default function Implants() {
               setCaseForm((p) => ({
                 ...p,
                 lot_number: p.lot_number || code,
-                serial_number: p.serial_number ? p.serial_number : (p.lot_number ? code : p.serial_number),
+                serial_number: p.serial_number ? p.serial_number : p.lot_number ? code : p.serial_number,
               }))
               showToast('success', `بارکد بسته فیکسچر «${code}» در مشخصات ردیابی ثبت شد`)
             }

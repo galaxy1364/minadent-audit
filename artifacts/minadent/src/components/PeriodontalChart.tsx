@@ -11,7 +11,7 @@ import {
 import { toothLabel } from '../lib/toothLabel'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { Card, Button, Badge, showToast } from './ui'
-import { Activity, AlertTriangle, Droplet, Plus, Save, Printer, CheckCircle } from 'lucide-react'
+import { Activity, Droplet, Save, Printer } from 'lucide-react'
 import { buildPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -25,7 +25,14 @@ interface PeriodontalChartProps {
   onSave: (examData: Record<number, PerioToothData>, notes: string, doctorId: string | null) => Promise<void>
 }
 
-export function PeriodontalChart({ patientId, patientName, doctors, exam, patient, onSave }: PeriodontalChartProps) {
+export function PeriodontalChart({
+  patientId: _patientId,
+  patientName,
+  doctors,
+  exam,
+  patient,
+  onSave,
+}: PeriodontalChartProps) {
   const [selectedTooth, setSelectedTooth] = useState<number>(16)
   const [teethData, setTeethData] = useState<Record<number, PerioToothData>>(() => {
     if (exam?.teeth_data && Object.keys(exam.teeth_data).length > 0) {
@@ -39,14 +46,18 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
   })
 
   const [notes, setNotes] = useState(exam?.notes || '')
-  const [doctorId, setDoctorId] = useState<string>(exam?.doctor_id || (doctors[0]?.id || ''))
+  const [doctorId, setDoctorId] = useState<string>(exam?.doctor_id || doctors[0]?.id || '')
   const [saving, setSaving] = useState(false)
 
   const stats = useMemo(() => calculatePerioStatistics(teethData, patient), [teethData, patient])
 
   const currentToothData: PerioToothData = teethData[selectedTooth] || createEmptyPerioToothData(selectedTooth)
 
-  const updateSite = (siteKey: 'db' | 'b' | 'mb' | 'dl' | 'l' | 'ml', field: 'pd' | 'bop' | 'suppuration' | 'gm', value: any) => {
+  const updateSite = (
+    siteKey: 'db' | 'b' | 'mb' | 'dl' | 'l' | 'ml',
+    field: 'pd' | 'bop' | 'suppuration' | 'gm',
+    value: any
+  ) => {
     if ((field === 'pd' && Number(value) >= 4) || (field === 'bop' && value === true)) {
       h.warning()
     } else {
@@ -192,19 +203,21 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
       <button
         key={num}
         type="button"
-        onClick={() => { h.tap(); chimes.playPop(); setSelectedTooth(num) }}
+        onClick={() => {
+          h.tap()
+          chimes.playPop()
+          setSelectedTooth(num)
+        }}
         className={`w-9 h-11 rounded-xl flex flex-col items-center justify-center transition-all-smooth relative press-scale ${
           isSelected
             ? 'bg-primary-700 text-white font-bold ring-2 ring-primary-300 scale-105 shadow-md'
             : hasDeep
-            ? 'bg-error-100 text-error-800 dark:bg-error-950/50 dark:text-error-300 font-bold border border-error-300'
-            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+              ? 'bg-error-100 text-error-800 dark:bg-error-950/50 dark:text-error-300 font-bold border border-error-300'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50'
         }`}
       >
         <span className="text-xs">{toPersianDigits(num)}</span>
-        {hasBop && (
-          <span className="w-1.5 h-1.5 rounded-full bg-error-500 absolute top-1 right-1" />
-        )}
+        {hasBop && <span className="w-1.5 h-1.5 rounded-full bg-error-500 absolute top-1 right-1" />}
       </button>
     )
   }
@@ -241,19 +254,25 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
           </div>
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80">
             <span className="text-2xs text-slate-500 block mb-0.5">شاخص خونریزی (BOP)</span>
-            <span className={`text-base font-bold ${stats.bopPercentage >= 10 ? 'text-error-600' : 'text-success-600'}`}>
+            <span
+              className={`text-base font-bold ${stats.bopPercentage >= 10 ? 'text-error-600' : 'text-success-600'}`}
+            >
               {toPersianDigits(stats.bopPercentage)}٪
             </span>
           </div>
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80">
             <span className="text-2xs text-slate-500 block mb-0.5">پاکت‌های فعال (≥۴mm)</span>
-            <span className={`text-base font-bold ${stats.deepPocketsCount > 0 ? 'text-warning-600' : 'text-slate-700 dark:text-slate-200'}`}>
+            <span
+              className={`text-base font-bold ${stats.deepPocketsCount > 0 ? 'text-warning-600' : 'text-slate-700 dark:text-slate-200'}`}
+            >
               {toPersianDigits(stats.deepPocketsCount)} سطح
             </span>
           </div>
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80">
             <span className="text-2xs text-slate-500 block mb-0.5">پاکت‌های پیشرفته (≥۶mm)</span>
-            <span className={`text-base font-bold ${stats.severePocketsCount > 0 ? 'text-error-600' : 'text-slate-700 dark:text-slate-200'}`}>
+            <span
+              className={`text-base font-bold ${stats.severePocketsCount > 0 ? 'text-error-600' : 'text-slate-700 dark:text-slate-200'}`}
+            >
               {toPersianDigits(stats.severePocketsCount)} سطح
             </span>
           </div>
@@ -284,9 +303,14 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
 
           {stats.aapClassification.riskModifiers.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-indigo-200/50 dark:border-indigo-800/50">
-              <span className="text-3xs font-bold text-amber-700 dark:text-amber-400">عوامل خطر سیستمیک (Risk Modifiers):</span>
+              <span className="text-3xs font-bold text-amber-700 dark:text-amber-400">
+                عوامل خطر سیستمیک (Risk Modifiers):
+              </span>
               {stats.aapClassification.riskModifiers.map((mod, idx) => (
-                <span key={idx} className="text-3xs px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-300 font-medium">
+                <span
+                  key={idx}
+                  className="text-3xs px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-300 font-medium"
+                >
                   ⚠️ {mod}
                 </span>
               ))}
@@ -300,7 +324,10 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {stats.aapClassification.treatmentProtocols.map((proto, idx) => (
-                  <span key={idx} className="text-3xs px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium">
+                  <span
+                    key={idx}
+                    className="text-3xs px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium"
+                  >
                     ✓ {proto}
                   </span>
                 ))}
@@ -339,7 +366,9 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                 معاینه پریودنتال دندان {toothLabel(selectedTooth)}
               </h3>
-              <p className="text-2xs text-slate-400">۶ نقطه استاندارد پروبینگ (۳ نقطه باکال / بیرونی + ۳ نقطه لینگوال / داخلی)</p>
+              <p className="text-2xs text-slate-400">
+                ۶ نقطه استاندارد پروبینگ (۳ نقطه باکال / بیرونی + ۳ نقطه لینگوال / داخلی)
+              </p>
             </div>
           </div>
 
@@ -388,7 +417,10 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                 const isSevere = s.pd >= 6
                 const label = key === 'db' ? 'دیستوباکال (DB)' : key === 'b' ? 'میدباکال (B)' : 'مزیوباکال (MB)'
                 return (
-                  <div key={key} className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                  <div
+                    key={key}
+                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5"
+                  >
                     <span className="text-3xs text-slate-500 block">{label}</span>
                     <div>
                       <span className="text-3xs text-slate-400 block">عمق پروب (mm)</span>
@@ -402,8 +434,8 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                           isSevere
                             ? 'bg-error-50 dark:bg-error-950/60 border-error-500 text-error-700 dark:text-error-300'
                             : isDeep
-                            ? 'bg-warning-50 dark:bg-warning-950/60 border-warning-500 text-warning-700 dark:text-warning-300'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'
+                              ? 'bg-warning-50 dark:bg-warning-950/60 border-warning-500 text-warning-700 dark:text-warning-300'
+                              : 'border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'
                         }`}
                       />
                     </div>
@@ -449,7 +481,10 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                 const isSevere = s.pd >= 6
                 const label = key === 'dl' ? 'دیستولینگوال (DL)' : key === 'l' ? 'میدلینگوال (L)' : 'مزیولینگوال (ML)'
                 return (
-                  <div key={key} className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                  <div
+                    key={key}
+                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5"
+                  >
                     <span className="text-3xs text-slate-500 block">{label}</span>
                     <div>
                       <span className="text-3xs text-slate-400 block">عمق پروب (mm)</span>
@@ -463,8 +498,8 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                           isSevere
                             ? 'bg-error-50 dark:bg-error-950/60 border-error-500 text-error-700 dark:text-error-300'
                             : isDeep
-                            ? 'bg-warning-50 dark:bg-warning-950/60 border-warning-500 text-warning-700 dark:text-warning-300'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'
+                              ? 'bg-warning-50 dark:bg-warning-950/60 border-warning-500 text-warning-700 dark:text-warning-300'
+                              : 'border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'
                         }`}
                       />
                     </div>
@@ -498,6 +533,40 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                 )
               })}
             </div>
+          </div>
+        </div>
+
+        {/* Examining Doctor & Clinical Notes */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <div>
+            <label className="text-2xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
+              پزشک معاینه‌کننده
+            </label>
+            <select
+              value={doctorId}
+              onChange={(e) => setDoctorId(e.target.value)}
+              aria-label="پزشک معاینه‌کننده"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+            >
+              <option value="">انتخاب پزشک...</option>
+              {doctors.map((d) => (
+                <option key={d.id} value={d.id}>
+                  دکتر {d.name || d.specialty || 'پزشک'}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-2xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
+              یادداشت‌های بالینی پریودنتال
+            </label>
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="توضیحات تکمیلی شاخص پلاک، هایپرپلازی لثه یا برنامه SRP..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+            />
           </div>
         </div>
       </Card>

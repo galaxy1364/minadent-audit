@@ -54,11 +54,7 @@ export interface DoctorOption {
  * clinic has not filled that in, and greying out every doctor because
  * settings are empty would make the app unusable.
  */
-export function doctorsForDay(
-  doctors: DoctorLike[],
-  schedules: ScheduleLike[],
-  weekday: number,
-): DoctorOption[] {
+export function doctorsForDay(doctors: DoctorLike[], schedules: ScheduleLike[], weekday: number): DoctorOption[] {
   return doctors.map((d) => {
     const mine = schedules.filter((s) => s.doctor_id === d.id && s.is_active !== false)
     if (mine.length === 0) return { id: d.id, worksToday: true, hours: null }
@@ -104,7 +100,7 @@ export function unitAvailability(
   date: string,
   startTime: string,
   endTime: string,
-  excludeAppointmentId?: string,
+  excludeAppointmentId?: string
 ): UnitOption[] {
   const start = toMinutes(startTime)
   const end = toMinutes(endTime)
@@ -178,10 +174,7 @@ export interface PatientPickerHint {
  * the alert cards in MOD-FEAT-011 exist, and a receptionist booking a
  * patient should see it before, not after.
  */
-export function patientPickerHint(
-  balance: number,
-  clinicalChips: string[],
-): PatientPickerHint {
+export function patientPickerHint(balance: number, clinicalChips: string[]): PatientPickerHint {
   const debt = balance > 0 ? balance : 0
   return {
     debt,

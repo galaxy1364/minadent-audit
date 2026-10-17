@@ -18,7 +18,6 @@ import { isPaymentCounted } from './finance'
  * same class of drift that made encounter totals wrong (MOD-FIX-008).
  */
 
-import { toPersianDigits } from './persianDate'
 import { toothLabel } from './toothLabel'
 
 export interface TreatmentRef {
@@ -63,31 +62,25 @@ export interface PaymentAttribution {
 export function attributableTreatments(
   treatments: TreatmentRef[],
   patientTreatmentIds: string[],
-  currentTreatmentId?: string | null,
+  currentTreatmentId?: string | null
 ): TreatmentRef[] {
   const allowed = new Set(patientTreatmentIds)
-  return treatments.filter(
-    (t) =>
-      allowed.has(t.id) &&
-      (t.status !== 'cancelled' || t.id === currentTreatmentId),
-  )
+  return treatments.filter((t) => allowed.has(t.id) && (t.status !== 'cancelled' || t.id === currentTreatmentId))
 }
 
 /** «بیلدآپ — دندان ۳۸ — دکتر مینا مازندارنی» */
 export function resolveAttribution(
   payment: PaymentRef,
   treatments: TreatmentRef[],
-  doctors: DoctorRef[],
+  doctors: DoctorRef[]
 ): PaymentAttribution {
-  const treatment = payment.treatment_id
-    ? treatments.find((t) => t.id === payment.treatment_id)
-    : undefined
+  const treatment = payment.treatment_id ? treatments.find((t) => t.id === payment.treatment_id) : undefined
 
   // The treatment's doctor wins when there is one: it is the record of who
   // actually did the work, while payment.doctor_id is only a fallback for
   // money that belongs to no single treatment.
   const doctorId = treatment?.doctor_id || payment.doctor_id || null
-  const doctorName = doctorId ? doctors.find((d) => d.id === doctorId)?.name ?? null : null
+  const doctorName = doctorId ? (doctors.find((d) => d.id === doctorId)?.name ?? null) : null
 
   const procedureName = treatment?.procedure_name || null
   const toothNumber = treatment?.tooth_number || null
@@ -124,7 +117,7 @@ export function resolveAttribution(
  */
 export function treatmentRemaining(
   treatment: TreatmentRef,
-  payments: { treatment_id?: string | null; amount: number | null; status: string }[],
+  payments: { treatment_id?: string | null; amount: number | null; status: string }[]
 ): number {
   const paid = payments
     .filter((p) => p.treatment_id === treatment.id && isPaymentCounted(p))

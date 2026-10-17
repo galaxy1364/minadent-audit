@@ -2,20 +2,51 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2.0.4" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2.0.4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2.0.4" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=2.0.4" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2.0.4" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png?v=2.0.4" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png?v=2.0.4" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167x167.png?v=2.0.4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png?v=2.0.4" />
+  <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png?v=2.0.4" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon-180x180-precomposed.png?v=2.0.4" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>مینادنتال — سامانه هوشمند کلینیک دندانپزشکی</title>
   <meta name="description" content="سیستم فوق‌هوشمند مدیریت مطب دندانپزشکی مینادنتال — نوبت‌دهی، پرونده بیماران، صورت‌حساب و تقویم درمانی." />
   <meta name="robots" content="noindex, nofollow" />
-  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
-  <link rel="manifest" href="/manifest.json?v=1.236.71" />
+  <!-- Only the real app loads remote fonts. Demo must not contact a CDN
+       before its JavaScript network guard initializes. -->
+  <script>
+    (function () {
+      try {
+        var host = window.location.hostname
+        var demo = new URLSearchParams(window.location.search).get('demo') === '1' ||
+          window.sessionStorage.getItem('minadent-demo-mode') === '1' ||
+          host === '127.0.0.1' ||
+          host === 'localhost' ||
+          host.endsWith('.invalid')
+        if (demo) return
+        var font = document.createElement('link')
+        font.rel = 'stylesheet'
+        font.href = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css'
+        document.head.appendChild(font)
+      } catch (_) {
+        // Fail closed: if the session state cannot be checked, do not
+        // initiate an external font request.
+      }
+    })()
+  </script>
+  <link rel="manifest" href="/manifest.json?v=2.0.4" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مینادنتال" />
+  <meta name="application-name" content="مینادنتال" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="theme-color" content="#8b5cf6" />
+  <meta name="theme-color" content="#3b0e73" />
   <!-- MOD-FIX-020 | Apply the colour scheme before first paint.
        The `dark` class used to be toggled only inside the header toggle's
        onClick, so it was never applied during boot: a user whose system asked

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   DEVICE_SESSION_ID,
   CLINICAL_REALTIME_TABLES,
@@ -12,6 +12,10 @@ import {
 describe('realtimeSync — Bulletproof Dual Mesh & Cloud Sync', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    stopRealtimeSync()
+  })
+
+  afterEach(() => {
     stopRealtimeSync()
   })
 

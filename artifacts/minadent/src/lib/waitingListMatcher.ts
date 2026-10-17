@@ -21,9 +21,7 @@ export function matchWaitingListForCancelledSlot(
   slot: SlotInfo,
   waitingEntries: WaitingListEntryWithRelations[]
 ): MatchCandidate[] {
-  const activeEntries = waitingEntries.filter(
-    (e) => e.status === 'waiting' && (e as any).is_active !== false
-  )
+  const activeEntries = waitingEntries.filter((e) => e.status === 'waiting' && (e as any).is_active !== false)
 
   const candidates: MatchCandidate[] = []
 

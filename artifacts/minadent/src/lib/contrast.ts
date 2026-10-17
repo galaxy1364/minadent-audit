@@ -28,9 +28,13 @@ export const WCAG = {
 /** hex را به سه مؤلفه‌ی ۰..۲۵۵ تبدیل می‌کند */
 export function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const clean = hex.replace('#', '').trim()
-  const full = clean.length === 3
-    ? clean.split('').map((c) => c + c).join('')
-    : clean
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean
   if (!/^[0-9a-fA-F]{6}$/.test(full)) {
     throw new Error(`رنگ نامعتبر: ${hex}`)
   }
@@ -85,7 +89,10 @@ export function passesUI(fg: string, bg: string): boolean {
  * کم‌ترین وزن قابل قبول را برمی‌گرداند — برای پیام خطای مفید در تست.
  * به‌جای «رد شد»، می‌گوید چقدر کم آورده.
  */
-export function contrastReport(fg: string, bg: string): {
+export function contrastReport(
+  fg: string,
+  bg: string
+): {
   ratio: number
   aaNormal: boolean
   aaLarge: boolean
@@ -103,9 +110,17 @@ export function contrastReport(fg: string, bg: string): {
 /** پالت واقعی برنامه — همتای دقیق tailwind.config.js */
 export const PALETTE = {
   primary: { 50: '#f0fdfa', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 800: '#115e59' },
-  slate:   { 50: '#f8fafc', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' },
+  slate: {
+    50: '#f8fafc',
+    400: '#94a3b8',
+    500: '#64748b',
+    600: '#475569',
+    700: '#334155',
+    800: '#1e293b',
+    900: '#0f172a',
+  },
   success: { 50: '#f0fdf4', 600: '#16a34a', 700: '#15803d' },
   warning: { 50: '#fffbeb', 600: '#d97706', 700: '#b45309' },
-  error:   { 50: '#fef2f2', 600: '#dc2626', 700: '#b91c1c' },
+  error: { 50: '#fef2f2', 600: '#dc2626', 700: '#b91c1c' },
   white: '#ffffff',
 } as const

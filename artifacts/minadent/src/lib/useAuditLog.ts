@@ -1,5 +1,5 @@
 // src/lib/useAuditLog.ts - React hook for automatic audit logging
-import { useEffect, useCallback } from 'react'
+import { useEffect } from 'react'
 import { recordAuditLog, RecordAuditParams } from './auditLogger'
 
 /**
@@ -58,10 +58,10 @@ export function withAudit<T extends (...args: any[]) => Promise<any>>(
   return async (...args: Parameters<T>) => {
     const record_id = args[0]?.id || args[1]?.id || String(Date.now())
     const summary = args[0]?.summary || args[1]?.summary || `${operation} in ${table_name}`
-    
+
     try {
       const result = await fn(...args)
-      
+
       // Log the operation
       await recordAuditLog({
         table_name,
@@ -69,7 +69,7 @@ export function withAudit<T extends (...args: any[]) => Promise<any>>(
         record_id: typeof record_id === 'object' ? JSON.stringify(record_id) : String(record_id),
         summary,
       })
-      
+
       return result
     } catch (err) {
       // Still log the attempt even if it failed

@@ -67,10 +67,7 @@ async function scanAllScreens(page: import('@playwright/test').Page, theme: 'lig
     failures.push(...formatViolations(`[${name}]`, results.violations))
   }
 
-  expect(
-    failures,
-    `${failures.length} دسترس‌پذیری در حالت ${theme} نقض شد:\n${failures.join('\n')}`,
-  ).toEqual([])
+  expect(failures, `${failures.length} دسترس‌پذیری در حالت ${theme} نقض شد:\n${failures.join('\n')}`).toEqual([])
 }
 
 test.describe('WCAG — full rule set across every module', () => {

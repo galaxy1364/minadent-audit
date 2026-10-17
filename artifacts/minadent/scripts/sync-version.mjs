@@ -49,7 +49,7 @@ const buildDate = todayISO()
 const buildTimestamp = Date.now()
 
 // Keep the existing release notes (not auto-authored) unless overridden via env.
-const releaseNotesMatch = appVersionSrc.match(/RELEASE_NOTES = '([^]*?)'\n/)
+const releaseNotesMatch = appVersionSrc.match(/RELEASE_NOTES =\s*'([^']*)'/)
 const releaseNotes = process.env.MINADENT_RELEASE_NOTES || releaseNotesMatch?.[1] || ''
 
 // 2. Write src/lib/appVersion.ts
@@ -87,20 +87,49 @@ const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
 packageJson.version = newVersion
 writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + '\n')
 
-// 5. Keep android/app/build.gradle in sync with the PWA version
-const androidGradlePath = join(root, '../../android/app/build.gradle')
-if (existsSync(androidGradlePath)) {
+// 5. Keep index.html and public/manifest.json ?v=... cache-busting query strings in sync
+const indexHtmlPath = join(root, 'index.html')
+if (existsSync(indexHtmlPath)) {
   try {
-    let gradleSrc = readFileSync(androidGradlePath, 'utf8')
-    const vParts = newVersion.split('.').map((n) => parseInt(n, 10) || 0)
-    const vCode = vParts[0] * 100000 + vParts[1] * 100 + vParts[2]
-    gradleSrc = gradleSrc.replace(/versionCode \d+/, `versionCode ${vCode}`)
-    gradleSrc = gradleSrc.replace(/versionName "[^"]+"/, `versionName "${newVersion}"`)
-    writeFileSync(androidGradlePath, gradleSrc)
-    console.log(`[sync-version] Synced android/app/build.gradle to ${newVersion} (${vCode})`)
+    const htmlSrc = readFileSync(indexHtmlPath, 'utf8')
+    const updatedHtml = htmlSrc.replace(
+      /(\/(?:manifest\.json|favicon(?:-32)?\.(?:png|ico)|icon-(?:maskable-)?(?:192|512)\.png|apple-touch-icon[^"']*\.png))\?v=[^"']+/g,
+      `$1?v=${newVersion}`,
+    )
+    if (updatedHtml !== htmlSrc) writeFileSync(indexHtmlPath, updatedHtml)
   } catch (err) {
-    console.warn('[sync-version] Could not sync android/app/build.gradle:', err.message)
+    console.warn('[sync-version] Could not sync index.html icon versions:', err.message)
+  }
+}
+
+const manifestJsonPath = join(root, 'public/manifest.json')
+if (existsSync(manifestJsonPath)) {
+  try {
+    const manifestSrc = readFileSync(manifestJsonPath, 'utf8')
+    const updatedManifest = manifestSrc.replace(/(\.png)\?v=[^"']+/g, `$1?v=${newVersion}`)
+    if (updatedManifest !== manifestSrc) writeFileSync(manifestJsonPath, updatedManifest)
+  } catch (err) {
+    console.warn('[sync-version] Could not sync public/manifest.json icon versions:', err.message)
+  }
+}
+
+// 6. Keep android/app/build.gradle in sync with the PWA version
+for (const relGradle of ['../../android/app/build.gradle', '../../../android/app/build.gradle']) {
+  const androidGradlePath = join(root, relGradle)
+  if (existsSync(androidGradlePath)) {
+    try {
+      let gradleSrc = readFileSync(androidGradlePath, 'utf8')
+      const vParts = newVersion.split('.').map((n) => parseInt(n, 10) || 0)
+      const vCode = vParts[0] * 100000 + vParts[1] * 100 + vParts[2]
+      gradleSrc = gradleSrc.replace(/versionCode \d+/, `versionCode ${vCode}`)
+      gradleSrc = gradleSrc.replace(/versionName "[^"]+"/, `versionName "${newVersion}"`)
+      writeFileSync(androidGradlePath, gradleSrc)
+      console.log(`[sync-version] Synced ${relGradle} to ${newVersion} (${vCode})`)
+    } catch (err) {
+      console.warn(`[sync-version] Could not sync ${relGradle}:`, err.message)
+    }
   }
 }
 
 console.log(`[sync-version] ${currentVersion} -> ${newVersion} (build ${buildDate})`)
+

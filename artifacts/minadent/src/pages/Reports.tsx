@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useViewMode } from '../hooks/useViewMode'
 import {
   TrendingUp,
   Users,
@@ -14,18 +15,12 @@ import {
   ArrowUp,
   ArrowDown,
   Download,
-  FileSpreadsheet,
   AlertTriangle,
   Printer,
   LayoutGrid,
   List,
   Search,
-  Eye,
   Phone,
-  Receipt,
-  FileText,
-  CheckCircle2,
-  Clock,
 } from 'lucide-react'
 import {
   AreaChart,
@@ -56,6 +51,7 @@ import {
 } from '../lib/api'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { calcAllPatientBalances } from '../lib/finance'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { toothCode } from '../lib/toothLabel'
 import {
   toJalaliString,
@@ -73,7 +69,7 @@ import { buildPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { Payment, Patient, Encounter, Treatment, Procedure, Appointment, Expense, Doctor } from '../types'
-import { Card, Button, Badge, Spinner, EmptyState, Tabs, showToast } from '../components/ui'
+import { Card, Badge, EmptyState, Tabs, showToast } from '../components/ui'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { tileThemes, getHashColor } from '../lib/colors'
@@ -83,7 +79,20 @@ import { CashFlowChart } from '../components/CashFlowChart'
 // Constants
 // ============================================================================
 
-const CHART_COLORS = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#6366f1', '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#06b6d4', '#a855f7']
+const CHART_COLORS = [
+  '#0ea5e9',
+  '#8b5cf6',
+  '#f59e0b',
+  '#10b981',
+  '#ef4444',
+  '#6366f1',
+  '#ec4899',
+  '#14b8a6',
+  '#f97316',
+  '#84cc16',
+  '#06b6d4',
+  '#a855f7',
+]
 
 const appointmentStatusLabels: Record<string, string> = {
   scheduled: 'زمان‌بندی شده',
@@ -146,20 +155,11 @@ export default function Reports() {
   const [loading, setLoading] = useState(true)
 
   // Dual View Mode ('charts' vs 'table') persisted in localStorage
-  const [viewMode, setViewMode] = useState<'charts' | 'table'>(() => {
-    try {
-      return (localStorage.getItem('minadent-reports-view') as 'charts' | 'table') || 'charts'
-    } catch {
-      return 'charts'
-    }
-  })
+  const [viewMode, setViewMode] = useViewMode<'charts' | 'table'>('minadent-reports-view', 'charts')
 
   const handleViewModeChange = (mode: 'charts' | 'table') => {
     h.tap()
     setViewMode(mode)
-    try {
-      localStorage.setItem('minadent-reports-view', mode)
-    } catch {}
   }
 
   // Quick filter reporting period rail
@@ -207,32 +207,40 @@ export default function Reports() {
     loadData()
   }, [loadData])
 
+  useDataRefresh(
+    ['payments', 'patients', 'encounters', 'treatments', 'procedures', 'appointments', 'expenses', 'implant_cases', 'doctors'],
+    loadData
+  )
+
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })
 
   // Date filtering helper for quick periods
-  const isDateInPeriod = useCallback((dateStr?: string | null, period: PeriodFilter = quickPeriod): boolean => {
-    if (period === 'all' || !dateStr) return true
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return true
-    const now = new Date()
-    if (period === 'this_month') {
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
-    }
-    if (period === 'last_month') {
-      const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-      return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()
-    }
-    if (period === 'this_quarter') {
-      const qStart = new Date(now.getTime() - 90 * 24 * 3600 * 1000)
-      return d >= qStart && d <= now
-    }
-    if (period === 'this_year') {
-      return d.getFullYear() === now.getFullYear()
-    }
-    return true
-  }, [quickPeriod])
+  const isDateInPeriod = useCallback(
+    (dateStr?: string | null, period: PeriodFilter = quickPeriod): boolean => {
+      if (period === 'all' || !dateStr) return true
+      const d = new Date(dateStr)
+      if (isNaN(d.getTime())) return true
+      const now = new Date()
+      if (period === 'this_month') {
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+      }
+      if (period === 'last_month') {
+        const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()
+      }
+      if (period === 'this_quarter') {
+        const qStart = new Date(now.getTime() - 90 * 24 * 3600 * 1000)
+        return d >= qStart && d <= now
+      }
+      if (period === 'this_year') {
+        return d.getFullYear() === now.getFullYear()
+      }
+      return true
+    },
+    [quickPeriod]
+  )
 
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
   const doctorMap = useMemo(() => new Map(doctors.map((d) => [d.id, d.name || 'نامشخص'])), [doctors])
@@ -248,10 +256,16 @@ export default function Reports() {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
       const next = new Date(now.getFullYear(), now.getMonth() - i + 1, 1)
       const rev = payments
-        .filter((p) => { const pd = new Date(p.payment_date); return pd >= d && pd < next && p.status === 'completed' })
+        .filter((p) => {
+          const pd = new Date(p.payment_date)
+          return pd >= d && pd < next && p.status === 'completed'
+        })
         .reduce((sum, p) => sum + (p.amount || 0), 0)
       const exp = expenses
-        .filter((e) => { const ed = new Date(e.date); return ed >= d && ed < next })
+        .filter((e) => {
+          const ed = new Date(e.date)
+          return ed >= d && ed < next
+        })
         .reduce((sum, e) => sum + (e.amount || 0), 0)
       const { month, year } = getJalaliMonthYear(d.toISOString())
       months.push({ label: `${persianMonths[month - 1]} ${toPersianDigits(year)}`, revenue: rev, expenses: exp })
@@ -335,7 +349,7 @@ export default function Reports() {
   const treatmentDistributionData = useMemo(() => {
     const counts: Record<string, number> = {}
     treatments.forEach((t) => {
-      const cat = t.procedure_category ? (procedureCategoryLabels[t.procedure_category] || t.procedure_category) : 'سایر'
+      const cat = t.procedure_category ? procedureCategoryLabels[t.procedure_category] || t.procedure_category : 'سایر'
       counts[cat] = (counts[cat] || 0) + 1
     })
     return Object.entries(counts).map(([name, value]) => ({ name, value }))
@@ -344,7 +358,7 @@ export default function Reports() {
   const treatmentCategoryBarData = useMemo(() => {
     const counts: Record<string, number> = {}
     procedures.forEach((p) => {
-      const cat = p.category ? (procedureCategoryLabels[p.category] || p.category) : 'سایر'
+      const cat = p.category ? procedureCategoryLabels[p.category] || p.category : 'سایر'
       counts[cat] = (counts[cat] || 0) + 1
     })
     return Object.entries(counts).map(([name, count]) => ({ name, count }))
@@ -354,7 +368,9 @@ export default function Reports() {
     const total = treatments.length
     const completed = treatments.filter((t) => t.status === 'completed').length
     const inProgress = treatments.filter((t) => t.status === 'in_progress' || t.status === 'planned').length
-    const totalValue = treatments.filter((t) => t.status !== 'cancelled').reduce((sum, t) => sum + (t.total_price || 0), 0)
+    const totalValue = treatments
+      .filter((t) => t.status !== 'cancelled')
+      .reduce((sum, t) => sum + (t.total_price || 0), 0)
     return { total, completed, inProgress, totalValue }
   }, [treatments])
 
@@ -413,9 +429,16 @@ export default function Reports() {
     const { byPatient } = calcAllPatientBalances(payments, treatments, implantCases)
     const encMap = new Map(encounters.map((e) => [e.id, e]))
     const todayStr = new Date().toISOString().slice(0, 10)
-    const daysSince = (dateStr: string) => Math.floor((new Date(todayStr).getTime() - new Date(dateStr).getTime()) / 86400000)
+    const daysSince = (dateStr: string) =>
+      Math.floor((new Date(todayStr).getTime() - new Date(dateStr).getTime()) / 86400000)
 
-    const rows: { patientId: string; name: string; balance: number; days: number; bucket: '0-30' | '31-60' | '61-90' | '90+' }[] = []
+    const rows: {
+      patientId: string
+      name: string
+      balance: number
+      days: number
+      bucket: '0-30' | '31-60' | '61-90' | '90+'
+    }[] = []
     for (const [patientId, fin] of byPatient.entries()) {
       if (fin.balance <= 0) continue
       const patient = patients.find((p) => p.id === patientId)
@@ -447,7 +470,9 @@ export default function Reports() {
       } else if (activeTab === 'appointments') {
         res[p] = appointments.filter((apt) => isDateInPeriod(apt.date, p)).length
       } else if (activeTab === 'cashflow') {
-        res[p] = payments.filter((pay) => isDateInPeriod(pay.payment_date, p)).length + expenses.filter((e) => isDateInPeriod(e.date, p)).length
+        res[p] =
+          payments.filter((pay) => isDateInPeriod(pay.payment_date, p)).length +
+          expenses.filter((e) => isDateInPeriod(e.date, p)).length
       } else if (activeTab === 'aging') {
         res[p] = agingData.rows.length
       }
@@ -501,7 +526,12 @@ export default function Reports() {
         const proc = t.procedure_name || ''
         const docName = t.doctor_id ? doctorMap.get(t.doctor_id) || '' : ''
         const q = tableSearch.toLowerCase()
-        return patName.toLowerCase().includes(q) || proc.toLowerCase().includes(q) || (t.tooth_number || '').includes(q) || docName.toLowerCase().includes(q)
+        return (
+          patName.toLowerCase().includes(q) ||
+          proc.toLowerCase().includes(q) ||
+          (t.tooth_number || '').includes(q) ||
+          docName.toLowerCase().includes(q)
+        )
       })
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
   }, [treatments, isDateInPeriod, tableSearch, patientMap, doctorMap])
@@ -515,9 +545,18 @@ export default function Reports() {
         const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}` : ''
         const docName = a.doctor_id ? doctorMap.get(a.doctor_id) || '' : ''
         const q = tableSearch.toLowerCase()
-        return patName.toLowerCase().includes(q) || (a.date || '').includes(q) || (a.start_time || '').includes(q) || docName.toLowerCase().includes(q)
+        return (
+          patName.toLowerCase().includes(q) ||
+          (a.date || '').includes(q) ||
+          (a.start_time || '').includes(q) ||
+          docName.toLowerCase().includes(q)
+        )
       })
-      .sort((a, b) => new Date(b.date + 'T' + (b.start_time || '00:00')).getTime() - new Date(a.date + 'T' + (a.start_time || '00:00')).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.date + 'T' + (b.start_time || '00:00')).getTime() -
+          new Date(a.date + 'T' + (a.start_time || '00:00')).getTime()
+      )
   }, [appointments, isDateInPeriod, tableSearch, patientMap, doctorMap])
 
   const filteredAging = useMemo(() => {
@@ -532,23 +571,24 @@ export default function Reports() {
   }, [agingData.rows, tableSearch, patientMap])
 
   // Quick payment receipt printing
-  const handlePrintPaymentReceipt = useCallback((p: Payment) => {
-    h.tap()
-    chimes.playPop()
-    const win = window.open('', '_blank', 'width=450,height=600')
-    if (!win) return
-    const pat = patientMap.get(p.patient_id)
-    const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار آزاد'
-    const methodLabels: Record<string, string> = {
-      pos: 'کارتخوان (POS)',
-      cash: 'نقدی',
-      card: 'کارت‌به‌کارت',
-      cheque: 'چک صیادی',
-      installment: 'اقساط',
-      insurance: 'سهم بیمه',
-      other: 'سایر',
-    }
-    const receiptBody = `
+  const handlePrintPaymentReceipt = useCallback(
+    (p: Payment) => {
+      h.tap()
+      chimes.playPop()
+      const win = window.open('', '_blank', 'width=450,height=600')
+      if (!win) return
+      const pat = patientMap.get(p.patient_id)
+      const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار آزاد'
+      const methodLabels: Record<string, string> = {
+        pos: 'کارتخوان (POS)',
+        cash: 'نقدی',
+        card: 'کارت‌به‌کارت',
+        cheque: 'چک صیادی',
+        installment: 'اقساط',
+        insurance: 'سهم بیمه',
+        other: 'سایر',
+      }
+      const receiptBody = `
       <div style="font-family: Tahoma, 'IRANSans', sans-serif; direction: rtl; padding: 24px; font-size: 13px; line-height: 1.6;">
         <div style="text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 16px;">
           <h2 style="margin: 0; font-size: 16px; color: #0f172a; font-weight: bold;">کلینیک دندانپزشکی مینادنت</h2>
@@ -568,47 +608,54 @@ export default function Reports() {
         </div>
       </div>
     `
-    win.document.write(buildPrintDocument({
-      title: `رسید پرداخت — ${patName}`,
-      styles: 'body { margin: 0; background: #fff; } @media print { @page { size: 80mm auto; margin: 0; } }',
-      bodyHtml: receiptBody,
-    }))
-    win.document.close()
-    chimes.playSuccess()
-  }, [patientMap])
+      win.document.write(
+        buildPrintDocument({
+          title: `رسید پرداخت — ${patName}`,
+          styles: 'body { margin: 0; background: #fff; } @media print { @page { size: 80mm auto; margin: 0; } }',
+          bodyHtml: receiptBody,
+        })
+      )
+      win.document.close()
+      chimes.playSuccess()
+    },
+    [patientMap]
+  )
 
   // ===========================================================================
   // CSV Export
   // ===========================================================================
 
-  const exportToCSV = useCallback((data: Record<string, any>[], filename: string, headers: { key: string; label: string }[]) => {
-    h.confirm()
-    try {
-      const csvRows: string[] = []
-      csvRows.push(headers.map((h) => h.label).join(','))
-      for (const row of data) {
-        const values = headers.map((h) => {
-          const val = row[h.key] ?? ''
-          const str = String(val).replace(/"/g, '""')
-          return `"${str}"`
-        })
-        csvRows.push(values.join(','))
+  const exportToCSV = useCallback(
+    (data: Record<string, any>[], filename: string, headers: { key: string; label: string }[]) => {
+      h.confirm()
+      try {
+        const csvRows: string[] = []
+        csvRows.push(headers.map((h) => h.label).join(','))
+        for (const row of data) {
+          const values = headers.map((h) => {
+            const val = row[h.key] ?? ''
+            const str = String(val).replace(/"/g, '""')
+            return `"${str}"`
+          })
+          csvRows.push(values.join(','))
+        }
+        const csv = '\uFEFF' + csvRows.join('\n') // BOM for Excel UTF-8
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `${filename}-${new Date().toISOString().slice(0, 10)}.csv`
+        a.click()
+        URL.revokeObjectURL(url)
+        chimes.playSuccess()
+        showToast('success', 'فایل CSV دانلود شد')
+      } catch {
+        chimes.playWarning()
+        showToast('error', 'خطا در ایجاد فایل')
       }
-      const csv = '\uFEFF' + csvRows.join('\n') // BOM for Excel UTF-8
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${filename}-${new Date().toISOString().slice(0, 10)}.csv`
-      a.click()
-      URL.revokeObjectURL(url)
-      chimes.playSuccess()
-      showToast('success', 'فایل CSV دانلود شد')
-    } catch {
-      chimes.playWarning()
-      showToast('error', 'خطا در ایجاد فایل')
-    }
-  }, [])
+    },
+    []
+  )
 
   const handleExportRevenue = () => {
     exportToCSV(revenue12MonthData, 'گزارش-درآمد', [
@@ -874,16 +921,18 @@ export default function Reports() {
             </tr>
           </thead>
           <tbody>
-            ${treatmentDistributionData.map((td) => {
-              const pct = treatmentStats.total > 0 ? ((td.value / treatmentStats.total) * 100).toFixed(1) : '0'
-              return `
+            ${treatmentDistributionData
+              .map((td) => {
+                const pct = treatmentStats.total > 0 ? ((td.value / treatmentStats.total) * 100).toFixed(1) : '0'
+                return `
                 <tr>
                   <td><strong>${td.name}</strong></td>
                   <td>${toPersianDigits(td.value)} مورد</td>
                   <td>${toPersianDigits(pct)}٪</td>
                 </tr>
               `
-            }).join('')}
+              })
+              .join('')}
           </tbody>
         </table>
       </div>
@@ -906,25 +955,25 @@ export default function Reports() {
           <tbody>
             <tr>
               <td>۰ تا ۳۰ روز (جاری)</td>
-              <td>${toPersianDigits(agingData.rows.filter(r => r.bucket === '0-30').length)} بیمار</td>
+              <td>${toPersianDigits(agingData.rows.filter((r) => r.bucket === '0-30').length)} بیمار</td>
               <td>${toPersianDigits(formatCurrency(agingData.totals['0-30']))}</td>
               <td style="color: #10b981;">طبیعی / در جریان</td>
             </tr>
             <tr>
               <td>۳۱ تا ۶۰ روز</td>
-              <td>${toPersianDigits(agingData.rows.filter(r => r.bucket === '31-60').length)} بیمار</td>
+              <td>${toPersianDigits(agingData.rows.filter((r) => r.bucket === '31-60').length)} بیمار</td>
               <td>${toPersianDigits(formatCurrency(agingData.totals['31-60']))}</td>
               <td style="color: #f59e0b;">پیگیری ملایم</td>
             </tr>
             <tr>
               <td>۶۱ تا ۹۰ روز</td>
-              <td>${toPersianDigits(agingData.rows.filter(r => r.bucket === '61-90').length)} بیمار</td>
+              <td>${toPersianDigits(agingData.rows.filter((r) => r.bucket === '61-90').length)} بیمار</td>
               <td>${toPersianDigits(formatCurrency(agingData.totals['61-90']))}</td>
               <td style="color: #f97316;">هشدار و اخطار مالی</td>
             </tr>
             <tr>
               <td>بیش از ۹۰ روز (معوقه سوخت‌شده)</td>
-              <td>${toPersianDigits(agingData.rows.filter(r => r.bucket === '90+').length)} بیمار</td>
+              <td>${toPersianDigits(agingData.rows.filter((r) => r.bucket === '90+').length)} بیمار</td>
               <td>${toPersianDigits(formatCurrency(agingData.totals['90+']))}</td>
               <td style="color: #ef4444; font-weight: bold;">ریسک بالا / انسداد نوبت</td>
             </tr>
@@ -967,11 +1016,23 @@ export default function Reports() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
-          <span>مجموع دریافتی دوره انتخابی: <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">{formatCurrency(totalFiltered)} تومان</strong></span>
-          <span>تعداد تراکنش‌ها: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredPayments.length)}</strong></span>
+          <span>
+            مجموع دریافتی دوره انتخابی:{' '}
+            <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">
+              {formatCurrency(totalFiltered)} تومان
+            </strong>
+          </span>
+          <span>
+            تعداد تراکنش‌ها:{' '}
+            <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredPayments.length)}</strong>
+          </span>
         </div>
         {filteredPayments.length === 0 ? (
-          <EmptyState icon={<DollarSign size={56} />} title="تراکنشی یافت نشد" description="هیچ پرداختی مطابق با فیلترها و جستجوی جاری پیدا نشد." />
+          <EmptyState
+            icon={<DollarSign size={56} />}
+            title="تراکنشی یافت نشد"
+            description="هیچ پرداختی مطابق با فیلترها و جستجوی جاری پیدا نشد."
+          />
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
             <table className="w-full text-right border-collapse text-xs">
@@ -1008,7 +1069,10 @@ export default function Reports() {
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
-                            onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`) }}
+                            onClick={() => {
+                              h.tap()
+                              if (p.patient_id) navigate(`/patients/${p.patient_id}`)
+                            }}
                             className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
                             title="مشاهده پرونده بیمار"
                           >
@@ -1017,13 +1081,19 @@ export default function Reports() {
                           <div>
                             <button
                               type="button"
-                              onClick={() => { h.tap(); if (p.patient_id) navigate(`/patients/${p.patient_id}`) }}
+                              onClick={() => {
+                                h.tap()
+                                if (p.patient_id) navigate(`/patients/${p.patient_id}`)
+                              }}
                               className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
                             >
                               {patName}
                             </button>
                             {pat?.file_number && (
-                              <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                              <span
+                                className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5"
+                                dir="ltr"
+                              >
                                 #{toPersianDigits(pat.file_number)}
                               </span>
                             )}
@@ -1040,11 +1110,16 @@ export default function Reports() {
                       </td>
                       <td className="py-3 px-3">
                         {p.pos_rrn ? (
-                          <div className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-300" dir="ltr">
+                          <div
+                            className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-300"
+                            dir="ltr"
+                          >
                             RRN: {toPersianDigits(p.pos_rrn)}
                           </div>
                         ) : p.reference ? (
-                          <div className="text-3xs font-mono text-slate-500" dir="ltr">{p.reference}</div>
+                          <div className="text-3xs font-mono text-slate-500" dir="ltr">
+                            {p.reference}
+                          </div>
                         ) : (
                           <span className="text-slate-400 text-3xs">---</span>
                         )}
@@ -1053,7 +1128,9 @@ export default function Reports() {
                         {toJalaliStringPretty(p.payment_date)}
                       </td>
                       <td className="py-3 px-3">
-                        <Badge color={p.status === 'completed' ? 'success' : p.status === 'refunded' ? 'error' : 'warning'}>
+                        <Badge
+                          color={p.status === 'completed' ? 'success' : p.status === 'refunded' ? 'error' : 'warning'}
+                        >
                           {p.status === 'completed' ? 'پرداخت شده' : p.status === 'refunded' ? 'مسترد شده' : 'معلق'}
                         </Badge>
                       </td>
@@ -1096,9 +1173,7 @@ export default function Reports() {
             const isPositive = net >= 0
             return (
               <tr key={i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                <td className="py-3 px-3 font-bold text-slate-800 dark:text-slate-100">
-                  {d.label}
-                </td>
+                <td className="py-3 px-3 font-bold text-slate-800 dark:text-slate-100">{d.label}</td>
                 <td className="py-3 px-3 font-semibold text-emerald-600 dark:text-emerald-400">
                   {formatCurrency(d.revenue)} تومان
                 </td>
@@ -1106,14 +1181,15 @@ export default function Reports() {
                   {formatCurrency(d.expenses)} تومان
                 </td>
                 <td className="py-3 px-3">
-                  <span className={`text-sm font-extrabold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                    {isPositive ? '+' : ''}{formatCurrency(net)} تومان
+                  <span
+                    className={`text-sm font-extrabold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
+                  >
+                    {isPositive ? '+' : ''}
+                    {formatCurrency(net)} تومان
                   </span>
                 </td>
                 <td className="py-3 px-3">
-                  <Badge color={isPositive ? 'success' : 'error'}>
-                    {isPositive ? 'مازاد مثبت' : 'کسری / منفی'}
-                  </Badge>
+                  <Badge color={isPositive ? 'success' : 'error'}>{isPositive ? 'مازاد مثبت' : 'کسری / منفی'}</Badge>
                 </td>
               </tr>
             )
@@ -1126,11 +1202,23 @@ export default function Reports() {
   const renderAgingTable = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
-        <span>مجموع کل بدهی‌های معوق: <strong className="text-rose-600 dark:text-rose-400 font-extrabold text-sm">{formatCurrency(agingData.grandTotal)} تومان</strong></span>
-        <span>تعداد بیماران بدهکار: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredAging.length)}</strong></span>
+        <span>
+          مجموع کل بدهی‌های معوق:{' '}
+          <strong className="text-rose-600 dark:text-rose-400 font-extrabold text-sm">
+            {formatCurrency(agingData.grandTotal)} تومان
+          </strong>
+        </span>
+        <span>
+          تعداد بیماران بدهکار:{' '}
+          <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredAging.length)}</strong>
+        </span>
       </div>
       {filteredAging.length === 0 ? (
-        <EmptyState icon={<AlertTriangle size={56} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند یا موردی یافت نشد." />
+        <EmptyState
+          icon={<AlertTriangle size={56} />}
+          title="بدهی معوقی نیست"
+          description="همه‌ی بیماران تسویه‌حساب دارند یا موردی یافت نشد."
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <table className="w-full text-right border-collapse text-xs">
@@ -1156,7 +1244,10 @@ export default function Reports() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => { h.tap(); navigate(`/patients/${r.patientId}`) }}
+                          onClick={() => {
+                            h.tap()
+                            navigate(`/patients/${r.patientId}`)
+                          }}
                           className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
                           title="مشاهده پرونده بیمار"
                         >
@@ -1165,13 +1256,19 @@ export default function Reports() {
                         <div>
                           <button
                             type="button"
-                            onClick={() => { h.tap(); navigate(`/patients/${r.patientId}`) }}
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${r.patientId}`)
+                            }}
                             className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
                           >
                             {r.name}
                           </button>
                           {pat?.file_number && (
-                            <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                            <span
+                              className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5"
+                              dir="ltr"
+                            >
                               #{toPersianDigits(pat.file_number)}
                             </span>
                           )}
@@ -1198,7 +1295,13 @@ export default function Reports() {
                     </td>
                     <td className="py-3 px-3">
                       <Badge color={r.bucket === '90+' ? 'error' : r.bucket === '61-90' ? 'warning' : 'slate'}>
-                        {r.bucket === '0-30' ? '۰ تا ۳۰ روز' : r.bucket === '31-60' ? '۳۱ تا ۶۰ روز' : r.bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز (بحرانی)'}
+                        {r.bucket === '0-30'
+                          ? '۰ تا ۳۰ روز'
+                          : r.bucket === '31-60'
+                            ? '۳۱ تا ۶۰ روز'
+                            : r.bucket === '61-90'
+                              ? '۶۱ تا ۹۰ روز'
+                              : 'بیش از ۹۰ روز (بحرانی)'}
                       </Badge>
                     </td>
                     <td className="py-3 px-3">
@@ -1207,12 +1310,19 @@ export default function Reports() {
                       </span>
                     </td>
                     <td className="py-3 px-3">
-                      <PatientDebtBar patientId={r.patientId} balance={{ balance: r.balance, paid: 0, totalCost: 0 }} variant="compact" />
+                      <PatientDebtBar
+                        patientId={r.patientId}
+                        balance={{ balance: r.balance, paid: 0, totalCost: 0 }}
+                        variant="compact"
+                      />
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => { h.tap(); navigate(`/patients/${r.patientId}`, { state: { initialTab: 'payments' } }) }}
+                        onClick={() => {
+                          h.tap()
+                          navigate(`/patients/${r.patientId}`, { state: { initialTab: 'payments' } })
+                        }}
                         className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
                       >
                         پرونده مالی
@@ -1231,11 +1341,23 @@ export default function Reports() {
   const renderPatientsTable = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
-        <span>تعداد بیماران دوره: <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">{toPersianDigits(filteredPatients.length)} نفر</strong></span>
-        <span>بیماران جدید این ماه: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(patientStats.thisMonth)}</strong></span>
+        <span>
+          تعداد بیماران دوره:{' '}
+          <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">
+            {toPersianDigits(filteredPatients.length)} نفر
+          </strong>
+        </span>
+        <span>
+          بیماران جدید این ماه:{' '}
+          <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(patientStats.thisMonth)}</strong>
+        </span>
       </div>
       {filteredPatients.length === 0 ? (
-        <EmptyState icon={<Users size={56} />} title="بیماری یافت نشد" description="هیچ پرونده‌ای منطبق با فیلتر جاری یافت نشد." />
+        <EmptyState
+          icon={<Users size={56} />}
+          title="بیماری یافت نشد"
+          description="هیچ پرونده‌ای منطبق با فیلتر جاری یافت نشد."
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <table className="w-full text-right border-collapse text-xs">
@@ -1260,7 +1382,10 @@ export default function Reports() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
+                          onClick={() => {
+                            h.tap()
+                            navigate(`/patients/${p.id}`)
+                          }}
                           className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
                           title="مشاهده پرونده بیمار"
                         >
@@ -1269,13 +1394,19 @@ export default function Reports() {
                         <div>
                           <button
                             type="button"
-                            onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${p.id}`)
+                            }}
                             className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
                           >
                             {fullName}
                           </button>
                           {p.file_number && (
-                            <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                            <span
+                              className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5"
+                              dir="ltr"
+                            >
                               #{toPersianDigits(p.file_number)}
                             </span>
                           )}
@@ -1297,21 +1428,20 @@ export default function Reports() {
                         <span className="text-slate-400 text-3xs">---</span>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
-                      {toJalaliString(p.created_at)}
-                    </td>
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">{toJalaliString(p.created_at)}</td>
                     <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
                       {p.insurance_info || (p as any).insurance_provider || 'آزاد'}
                     </td>
                     <td className="py-3 px-3">
-                      <Badge color={p.is_active ? 'success' : 'slate'}>
-                        {p.is_active ? 'فعال' : 'راکد'}
-                      </Badge>
+                      <Badge color={p.is_active ? 'success' : 'slate'}>{p.is_active ? 'فعال' : 'راکد'}</Badge>
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => { h.tap(); navigate(`/patients/${p.id}`) }}
+                        onClick={() => {
+                          h.tap()
+                          navigate(`/patients/${p.id}`)
+                        }}
                         className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
                       >
                         ورود به پرونده
@@ -1328,15 +1458,29 @@ export default function Reports() {
   )
 
   const renderTreatmentsTable = () => {
-    const totalVal = filteredTreatments.filter((t) => t.status !== 'cancelled').reduce((s, t) => s + (t.total_price || 0), 0)
+    const totalVal = filteredTreatments
+      .filter((t) => t.status !== 'cancelled')
+      .reduce((s, t) => s + (t.total_price || 0), 0)
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
-          <span>ارزش کل درمان‌های دوره: <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">{formatCurrency(totalVal)} تومان</strong></span>
-          <span>تعداد اقدامات: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredTreatments.length)}</strong></span>
+          <span>
+            ارزش کل درمان‌های دوره:{' '}
+            <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">
+              {formatCurrency(totalVal)} تومان
+            </strong>
+          </span>
+          <span>
+            تعداد اقدامات:{' '}
+            <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(filteredTreatments.length)}</strong>
+          </span>
         </div>
         {filteredTreatments.length === 0 ? (
-          <EmptyState icon={<Activity size={56} />} title="درمانی یافت نشد" description="هیچ رویه درمانی با فیلتر جاری ثبت نشده است." />
+          <EmptyState
+            icon={<Activity size={56} />}
+            title="درمانی یافت نشد"
+            description="هیچ رویه درمانی با فیلتر جاری ثبت نشده است."
+          />
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
             <table className="w-full text-right border-collapse text-xs">
@@ -1355,7 +1499,9 @@ export default function Reports() {
                 {filteredTreatments.map((t) => {
                   const pat = patientMap.get(t.patient_id)
                   const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار نامشخص'
-                  const cat = t.procedure_category ? (procedureCategoryLabels[t.procedure_category] || t.procedure_category) : 'سایر'
+                  const cat = t.procedure_category
+                    ? procedureCategoryLabels[t.procedure_category] || t.procedure_category
+                    : 'سایر'
                   const docName = t.doctor_id ? doctorMap.get(t.doctor_id) || '---' : '---'
                   return (
                     <tr key={t.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
@@ -1374,7 +1520,10 @@ export default function Reports() {
                       <td className="py-3 px-3">
                         <button
                           type="button"
-                          onClick={() => { h.tap(); if (t.patient_id) navigate(`/patients/${t.patient_id}`) }}
+                          onClick={() => {
+                            h.tap()
+                            if (t.patient_id) navigate(`/patients/${t.patient_id}`)
+                          }}
                           className="font-medium text-slate-700 dark:text-slate-300 hover:text-teal-600 transition-colors text-right"
                         >
                           {patName}
@@ -1383,17 +1532,22 @@ export default function Reports() {
                       <td className="py-3 px-3">
                         <Badge color="slate">{cat}</Badge>
                       </td>
-                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
-                        {docName}
-                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300">{docName}</td>
                       <td className="py-3 px-3">
                         <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
-                          {formatCurrency(t.total_price || 0)} <span className="text-3xs font-normal text-slate-400">ت</span>
+                          {formatCurrency(t.total_price || 0)}{' '}
+                          <span className="text-3xs font-normal text-slate-400">ت</span>
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <Badge color={t.status === 'completed' ? 'success' : t.status === 'cancelled' ? 'error' : 'primary'}>
-                          {t.status === 'completed' ? 'تکمیل شده' : t.status === 'cancelled' ? 'لغو شده' : 'در حال انجام'}
+                        <Badge
+                          color={t.status === 'completed' ? 'success' : t.status === 'cancelled' ? 'error' : 'primary'}
+                        >
+                          {t.status === 'completed'
+                            ? 'تکمیل شده'
+                            : t.status === 'cancelled'
+                              ? 'لغو شده'
+                              : 'در حال انجام'}
                         </Badge>
                       </td>
                     </tr>
@@ -1410,11 +1564,25 @@ export default function Reports() {
   const renderAppointmentsTable = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
-        <span>تعداد نوبت‌های دوره: <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">{toPersianDigits(filteredAppointments.length)}</strong></span>
-        <span>نرخ تکمیل: <strong className="text-slate-700 dark:text-slate-200">{toPersianDigits(Math.round(appointmentStats.completionRate))}٪</strong></span>
+        <span>
+          تعداد نوبت‌های دوره:{' '}
+          <strong className="text-teal-600 dark:text-teal-400 font-extrabold text-sm">
+            {toPersianDigits(filteredAppointments.length)}
+          </strong>
+        </span>
+        <span>
+          نرخ تکمیل:{' '}
+          <strong className="text-slate-700 dark:text-slate-200">
+            {toPersianDigits(Math.round(appointmentStats.completionRate))}٪
+          </strong>
+        </span>
       </div>
       {filteredAppointments.length === 0 ? (
-        <EmptyState icon={<Calendar size={56} />} title="نوبتی یافت نشد" description="هیچ نوبتی در این بازه ثبت نشده است." />
+        <EmptyState
+          icon={<Calendar size={56} />}
+          title="نوبتی یافت نشد"
+          description="هیچ نوبتی در این بازه ثبت نشده است."
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <table className="w-full text-right border-collapse text-xs">
@@ -1447,7 +1615,10 @@ export default function Reports() {
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => { h.tap(); if (a.patient_id) navigate(`/patients/${a.patient_id}`) }}
+                          onClick={() => {
+                            h.tap()
+                            if (a.patient_id) navigate(`/patients/${a.patient_id}`)
+                          }}
                           className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br ${theme.bg} ${theme.border} text-slate-800 dark:text-white font-bold text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform press-scale`}
                           title="مشاهده پرونده بیمار"
                         >
@@ -1456,34 +1627,51 @@ export default function Reports() {
                         <div>
                           <button
                             type="button"
-                            onClick={() => { h.tap(); if (a.patient_id) navigate(`/patients/${a.patient_id}`) }}
+                            onClick={() => {
+                              h.tap()
+                              if (a.patient_id) navigate(`/patients/${a.patient_id}`)
+                            }}
                             className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block text-right"
                           >
                             {patName}
                           </button>
                           {pat?.file_number && (
-                            <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5" dir="ltr">
+                            <span
+                              className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded mt-0.5"
+                              dir="ltr"
+                            >
                               #{toPersianDigits(pat.file_number)}
                             </span>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
-                      {docName}
-                    </td>
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">{docName}</td>
                     <td className="py-3 px-3">
                       <Badge color="primary">{typeLabel}</Badge>
                     </td>
                     <td className="py-3 px-3">
-                      <Badge color={a.status === 'completed' ? 'success' : a.status === 'cancelled' ? 'error' : a.status === 'confirmed' ? 'primary' : 'warning'}>
+                      <Badge
+                        color={
+                          a.status === 'completed'
+                            ? 'success'
+                            : a.status === 'cancelled'
+                              ? 'error'
+                              : a.status === 'confirmed'
+                                ? 'primary'
+                                : 'warning'
+                        }
+                      >
                         {statusLabel}
                       </Badge>
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => { h.tap(); navigate('/appointments') }}
+                        onClick={() => {
+                          h.tap()
+                          navigate('/appointments')
+                        }}
                         className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
                       >
                         مدیریت نوبت
@@ -1508,21 +1696,38 @@ export default function Reports() {
           <div className="skeleton h-64 rounded-2xl" />
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-24 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
   }
 
-  const tooltipStyle = { direction: 'rtl' as const, fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }
+  const tooltipStyle = {
+    direction: 'rtl' as const,
+    fontSize: 12,
+    borderRadius: 12,
+    border: 'none',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+  }
 
   return (
-    <div className="space-y-6" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
+    <div
+      className="space-y-6"
+      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      {...ptr.handlers}
+    >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -1604,7 +1809,9 @@ export default function Reports() {
                 } else if (activeTab === 'treatments') {
                   const data = treatments.map((t) => ({
                     procedure: t.procedure_name || '',
-                    category: t.procedure_category ? (procedureCategoryLabels[t.procedure_category] || t.procedure_category) : 'سایر',
+                    category: t.procedure_category
+                      ? procedureCategoryLabels[t.procedure_category] || t.procedure_category
+                      : 'سایر',
                     status: t.status || '',
                     price: t.total_price || 0,
                     tooth: t.tooth_number ? toothCode(t.tooth_number) : '',
@@ -1637,7 +1844,10 @@ export default function Reports() {
           { key: 'appointments', label: 'تحلیل نوبت‌ها', icon: <Calendar size={16} /> },
         ]}
         active={activeTab}
-        onChange={(t) => { h.select(); setActiveTab(t) }}
+        onChange={(t) => {
+          h.select()
+          setActiveTab(t)
+        }}
       />
 
       {/* Quick Filter Periods Rail */}
@@ -1721,10 +1931,50 @@ export default function Reports() {
               <ReorderableStatGrid
                 storageKey="reports-revenue"
                 items={[
-                  { key: 'total', node: <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="درآمد کل" value={`${formatCurrency(revenueStats.totalRevenue)} ت`} /> },
-                  { key: 'expenses', node: <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="هزینه‌های کل" value={`${formatCurrency(revenueStats.totalExpenses)} ت`} /> },
-                  { key: 'profit', node: <ModuleStatCard moduleKey="reports" icon={<DollarSign size={20} />} label="سود خالص" value={`${formatCurrency(revenueStats.profit)} ت`} /> },
-                  { key: 'avg', node: <ModuleStatCard moduleKey="reports" icon={<BarChart3 size={20} />} label="میانگین ماهانه" value={`${formatCurrency(Math.round(revenueStats.avgMonthlyRevenue))} ت`} /> },
+                  {
+                    key: 'total',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<TrendingUp size={20} />}
+                        label="درآمد کل"
+                        value={`${formatCurrency(revenueStats.totalRevenue)} ت`}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'expenses',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<ArrowDown size={20} />}
+                        label="هزینه‌های کل"
+                        value={`${formatCurrency(revenueStats.totalExpenses)} ت`}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'profit',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<DollarSign size={20} />}
+                        label="سود خالص"
+                        value={`${formatCurrency(revenueStats.profit)} ت`}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'avg',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<BarChart3 size={20} />}
+                        label="میانگین ماهانه"
+                        value={`${formatCurrency(Math.round(revenueStats.avgMonthlyRevenue))} ت`}
+                      />
+                    ),
+                  },
                 ]}
               />
 
@@ -1749,11 +1999,29 @@ export default function Reports() {
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
+                      <YAxis
+                        tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
+                        tickFormatter={(v) => formatNumber(Math.round(v / 1000000))}
+                        width={50}
+                      />
                       <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
                       <Legend />
-                      <Area type="monotone" dataKey="revenue" name="درآمد" stroke={colorTokens.success[500]} strokeWidth={2} fill="url(#revGrad)" />
-                      <Area type="monotone" dataKey="expenses" name="هزینه" stroke={colorTokens.error[500]} strokeWidth={2} fill="url(#expGrad)" />
+                      <Area
+                        type="monotone"
+                        dataKey="revenue"
+                        name="درآمد"
+                        stroke={colorTokens.success[500]}
+                        strokeWidth={2}
+                        fill="url(#revGrad)"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="expenses"
+                        name="هزینه"
+                        stroke={colorTokens.error[500]}
+                        strokeWidth={2}
+                        fill="url(#expGrad)"
+                      />
                     </AreaChart>
                   </ResponsiveContainer>
                 )}
@@ -1770,7 +2038,11 @@ export default function Reports() {
                   <ResponsiveContainer width="100%" height={250}>
                     <BarChart data={profitBarData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                       <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(Math.round(v / 1000000))} width={50} />
+                      <YAxis
+                        tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
+                        tickFormatter={(v) => formatNumber(Math.round(v / 1000000))}
+                        width={50}
+                      />
                       <RTooltip formatter={(v: number) => `${formatCurrency(v)} ت`} contentStyle={tooltipStyle} />
                       <Bar dataKey="profit" name="سود" radius={[6, 6, 0, 0]}>
                         {profitBarData.map((d, i) => (
@@ -1796,8 +2068,18 @@ export default function Reports() {
               <div className="grid grid-cols-2 gap-2.5">
                 {(['0-30', '31-60', '61-90', '90+'] as const).map((bucket) => (
                   <Card key={bucket} className={`p-3.5 ${bucket === '90+' ? 'border-2 border-error-200' : ''}`}>
-                    <p className="text-2xs text-slate-400">{bucket === '0-30' ? '۰ تا ۳۰ روز' : bucket === '31-60' ? '۳۱ تا ۶۰ روز' : bucket === '61-90' ? '۶۱ تا ۹۰ روز' : 'بیش از ۹۰ روز'}</p>
-                    <p className={`text-base font-extrabold ${bucket === '90+' ? 'text-error-600' : 'text-slate-700'}`}>{formatCurrency(agingData.totals[bucket])} ت</p>
+                    <p className="text-2xs text-slate-400">
+                      {bucket === '0-30'
+                        ? '۰ تا ۳۰ روز'
+                        : bucket === '31-60'
+                          ? '۳۱ تا ۶۰ روز'
+                          : bucket === '61-90'
+                            ? '۶۱ تا ۹۰ روز'
+                            : 'بیش از ۹۰ روز'}
+                    </p>
+                    <p className={`text-base font-extrabold ${bucket === '90+' ? 'text-error-600' : 'text-slate-700'}`}>
+                      {formatCurrency(agingData.totals[bucket])} ت
+                    </p>
                   </Card>
                 ))}
               </div>
@@ -1808,33 +2090,54 @@ export default function Reports() {
                 </div>
               </Card>
               {agingData.rows.length === 0 ? (
-                <EmptyState icon={<AlertTriangle size={56} />} title="بدهی معوقی نیست" description="همه‌ی بیماران تسویه‌حساب دارند" />
+                <EmptyState
+                  icon={<AlertTriangle size={56} />}
+                  title="بدهی معوقی نیست"
+                  description="همه‌ی بیماران تسویه‌حساب دارند"
+                />
               ) : (
                 <div className="space-y-2">
                   {agingData.rows.map((r, idx) => {
                     const theme = tileThemes[getHashColor(r.patientId)]
                     const staggerDelay = Math.min(idx, 15) * 0.05
                     return (
-                    <Card key={r.patientId} className={`p-3.5 relative overflow-hidden transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
-                      <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`} />
-                      <div
-                        className="relative z-10 flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`مشاهده پرونده ${r.name}`}
-                        onClick={() => navigate(`/patients/${r.patientId}`)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/patients/${r.patientId}`) } }}
+                      <Card
+                        key={r.patientId}
+                        className={`p-3.5 relative overflow-hidden transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                        style={{ animationDelay: `${staggerDelay}s` }}
                       >
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">{r.name}</p>
-                        <p className="text-2xs text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>
-                      </div>
-                      <div className="text-left flex flex-col items-end gap-1">
-                        <PatientDebtBar patientId={r.patientId} balance={{ balance: r.balance, paid: 0, totalCost: 0 }} variant="compact" />
-                        <Badge color={r.bucket === '90+' ? 'error' : r.bucket === '61-90' ? 'warning' : 'slate'}>{r.bucket === '0-30' ? 'جدید' : r.bucket === '90+' ? 'بحرانی' : 'پیگیری'}</Badge>
-                      </div>
-                      </div>
-                    </Card>
+                        <div
+                          className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`}
+                        />
+                        <div
+                          className="relative z-10 flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`مشاهده پرونده ${r.name}`}
+                          onClick={() => navigate(`/patients/${r.patientId}`)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              navigate(`/patients/${r.patientId}`)
+                            }
+                          }}
+                        >
+                          <div>
+                            <p className="text-sm font-bold text-slate-800">{r.name}</p>
+                            <p className="text-2xs text-slate-400">{toPersianDigits(r.days)} روز از آخرین فعالیت</p>
+                          </div>
+                          <div className="text-left flex flex-col items-end gap-1">
+                            <PatientDebtBar
+                              patientId={r.patientId}
+                              balance={{ balance: r.balance, paid: 0, totalCost: 0 }}
+                              variant="compact"
+                            />
+                            <Badge color={r.bucket === '90+' ? 'error' : r.bucket === '61-90' ? 'warning' : 'slate'}>
+                              {r.bucket === '0-30' ? 'جدید' : r.bucket === '90+' ? 'بحرانی' : 'پیگیری'}
+                            </Badge>
+                          </div>
+                        </div>
+                      </Card>
                     )
                   })}
                 </div>
@@ -1854,10 +2157,50 @@ export default function Reports() {
               <ReorderableStatGrid
                 storageKey="reports-patients"
                 items={[
-                  { key: 'total', node: <ModuleStatCard moduleKey="reports" icon={<Users size={20} />} label="کل بیماران" value={formatNumber(patientStats.total)} /> },
-                  { key: 'month', node: <ModuleStatCard moduleKey="reports" icon={<ArrowUp size={20} />} label="بیماران این ماه" value={formatNumber(patientStats.thisMonth)} /> },
-                  { key: 'lastmonth', node: <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="بیماران ماه قبل" value={formatNumber(patientStats.lastMonth)} /> },
-                  { key: 'growth', node: <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="نرخ رشد" value={`${toPersianDigits(Math.round(patientStats.growth))}٪`} /> },
+                  {
+                    key: 'total',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<Users size={20} />}
+                        label="کل بیماران"
+                        value={formatNumber(patientStats.total)}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'month',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<ArrowUp size={20} />}
+                        label="بیماران این ماه"
+                        value={formatNumber(patientStats.thisMonth)}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'lastmonth',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<ArrowDown size={20} />}
+                        label="بیماران ماه قبل"
+                        value={formatNumber(patientStats.lastMonth)}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'growth',
+                    node: (
+                      <ModuleStatCard
+                        moduleKey="reports"
+                        icon={<TrendingUp size={20} />}
+                        label="نرخ رشد"
+                        value={`${toPersianDigits(Math.round(patientStats.growth))}٪`}
+                      />
+                    ),
+                  },
                 ]}
               />
 
@@ -1872,9 +2215,20 @@ export default function Reports() {
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={patientGrowthData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                       <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS_COLOR_STRONG }} />
-                      <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} tickFormatter={(v) => formatNumber(v)} width={50} />
+                      <YAxis
+                        tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
+                        tickFormatter={(v) => formatNumber(v)}
+                        width={50}
+                      />
                       <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
-                      <Line type="monotone" dataKey="total" name="کل بیماران" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line
+                        type="monotone"
+                        dataKey="total"
+                        name="کل بیماران"
+                        stroke="#0ea5e9"
+                        strokeWidth={2}
+                        dot={{ r: 3 }}
+                      />
                     </LineChart>
                   </ResponsiveContainer>
                 )}
@@ -1911,10 +2265,30 @@ export default function Reports() {
           ) : (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <ModuleStatCard moduleKey="reports" icon={<Activity size={20} />} label="کل درمان‌ها" value={formatNumber(treatmentStats.total)} />
-                <ModuleStatCard moduleKey="reports" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(treatmentStats.completed)} />
-                <ModuleStatCard moduleKey="reports" icon={<BarChart3 size={20} />} label="در حال انجام" value={formatNumber(treatmentStats.inProgress)} />
-                <ModuleStatCard moduleKey="reports" icon={<DollarSign size={20} />} label="ارزش کل" value={`${formatCurrency(treatmentStats.totalValue)} ت`} />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<Activity size={20} />}
+                  label="کل درمان‌ها"
+                  value={formatNumber(treatmentStats.total)}
+                />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<Smile size={20} />}
+                  label="تکمیل شده"
+                  value={formatNumber(treatmentStats.completed)}
+                />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<BarChart3 size={20} />}
+                  label="در حال انجام"
+                  value={formatNumber(treatmentStats.inProgress)}
+                />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<DollarSign size={20} />}
+                  label="ارزش کل"
+                  value={`${formatCurrency(treatmentStats.totalValue)} ت`}
+                />
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1928,8 +2302,18 @@ export default function Reports() {
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <PieChart>
-                        <Pie data={treatmentDistributionData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}>
-                          {treatmentDistributionData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                        <Pie
+                          data={treatmentDistributionData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={90}
+                          label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}
+                        >
+                          {treatmentDistributionData.map((_, i) => (
+                            <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                          ))}
                         </Pie>
                         <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                       </PieChart>
@@ -1946,12 +2330,23 @@ export default function Reports() {
                     <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={treatmentCategoryBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
+                      <BarChart
+                        data={treatmentCategoryBarData}
+                        layout="vertical"
+                        margin={{ top: 0, right: 10, left: 10, bottom: 0 }}
+                      >
                         <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                        <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
+                        <YAxis
+                          dataKey="name"
+                          type="category"
+                          tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
+                          width={80}
+                        />
                         <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                         <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                          {treatmentCategoryBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                          {treatmentCategoryBarData.map((_, i) => (
+                            <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                          ))}
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
@@ -1971,10 +2366,30 @@ export default function Reports() {
           ) : (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <ModuleStatCard moduleKey="reports" icon={<Calendar size={20} />} label="کل نوبت‌ها" value={formatNumber(appointmentStats.total)} />
-                <ModuleStatCard moduleKey="reports" icon={<Smile size={20} />} label="تکمیل شده" value={formatNumber(appointmentStats.completed)} />
-                <ModuleStatCard moduleKey="reports" icon={<ArrowDown size={20} />} label="لغو شده" value={formatNumber(appointmentStats.cancelled)} />
-                <ModuleStatCard moduleKey="reports" icon={<TrendingUp size={20} />} label="نرخ تکمیل" value={`${toPersianDigits(Math.round(appointmentStats.completionRate))}٪`} />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<Calendar size={20} />}
+                  label="کل نوبت‌ها"
+                  value={formatNumber(appointmentStats.total)}
+                />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<Smile size={20} />}
+                  label="تکمیل شده"
+                  value={formatNumber(appointmentStats.completed)}
+                />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<ArrowDown size={20} />}
+                  label="لغو شده"
+                  value={formatNumber(appointmentStats.cancelled)}
+                />
+                <ModuleStatCard
+                  moduleKey="reports"
+                  icon={<TrendingUp size={20} />}
+                  label="نرخ تکمیل"
+                  value={`${toPersianDigits(Math.round(appointmentStats.completionRate))}٪`}
+                />
               </div>
 
               <Card className="p-5">
@@ -2007,8 +2422,18 @@ export default function Reports() {
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <PieChart>
-                        <Pie data={appointmentStatusPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}>
-                          {appointmentStatusPieData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                        <Pie
+                          data={appointmentStatusPieData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={90}
+                          label={(e: any) => `${e.name}: ${toPersianDigits(e.value)}`}
+                        >
+                          {appointmentStatusPieData.map((_, i) => (
+                            <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                          ))}
                         </Pie>
                         <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                       </PieChart>
@@ -2025,12 +2450,23 @@ export default function Reports() {
                     <EmptyState icon={<BarChart3 size={56} />} title="داده‌ای موجود نیست" />
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={appointmentTypeBarData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
+                      <BarChart
+                        data={appointmentTypeBarData}
+                        layout="vertical"
+                        margin={{ top: 0, right: 10, left: 10, bottom: 0 }}
+                      >
                         <XAxis type="number" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} />
-                        <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }} width={80} />
+                        <YAxis
+                          dataKey="name"
+                          type="category"
+                          tick={{ fontSize: 11, fill: CHART_AXIS_COLOR_STRONG }}
+                          width={80}
+                        />
                         <RTooltip formatter={(v: number) => formatNumber(v)} contentStyle={tooltipStyle} />
                         <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                          {appointmentTypeBarData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                          {appointmentTypeBarData.map((_, i) => (
+                            <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                          ))}
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>

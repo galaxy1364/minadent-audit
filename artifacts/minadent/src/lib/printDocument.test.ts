@@ -110,7 +110,9 @@ import patientDetail from '../pages/PatientDetail.tsx?raw'
 
 describe('🔴 هیچ صفحه‌ای سند چاپی دستی نمی‌سازد', () => {
   const PAGES: [string, string][] = [
-    ['Billing', billing], ['Prescriptions', prescriptions], ['PatientDetail', patientDetail],
+    ['Billing', billing],
+    ['Prescriptions', prescriptions],
+    ['PatientDetail', patientDetail],
   ]
 
   it('همه از پوسته‌ی مشترک استفاده می‌کنند', () => {

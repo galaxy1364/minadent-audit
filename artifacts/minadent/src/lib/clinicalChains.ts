@@ -1,6 +1,5 @@
 // src/lib/clinicalChains.ts — ADA CDT Procedure Chains & Smart Clinical Next-Step Advisor
 import type { Treatment, Procedure } from '../types'
-import { toothLabel } from './toothLabel'
 
 export interface ClinicalNextStepRecommendation {
   id: string
@@ -15,13 +14,57 @@ export interface ClinicalNextStepRecommendation {
   targetProcedureId?: string | null
 }
 
-const ENDO_KEYWORDS = ['عصب‌کشی', 'عصب کشی', 'درمان ریشه', 'اندو', 'endo', 'pulpectomy', 'پالپکتومی', 'rct', 'روت کانال']
+const ENDO_KEYWORDS = [
+  'عصب‌کشی',
+  'عصب کشی',
+  'درمان ریشه',
+  'اندو',
+  'endo',
+  'pulpectomy',
+  'پالپکتومی',
+  'rct',
+  'روت کانال',
+]
 const BUILDUP_KEYWORDS = ['بیلداپ', 'buildup', 'ترمیم تاج', 'بازسازی تاج', 'core buildup']
-const POST_KEYWORDS = ['پست و کور', 'پست', 'فایبرپست', 'فایبر پست', 'post & core', 'post and core', 'fiber post', 'cast post']
-const CROWN_KEYWORDS = ['روکش', 'crown', 'بریج', 'bridge', 'پروتز ثابت', 'روکش تمام سرامیک', 'زیرکونیا', 'pfm', 'اینله', 'انله']
-const IMPLANT_SURGERY_KEYWORDS = ['کاشت ایمپلنت', 'جراحی ایمپلنت', 'فیکسچر', 'fixture', 'implant placement', 'کاشت دندان']
+const POST_KEYWORDS = [
+  'پست و کور',
+  'پست',
+  'فایبرپست',
+  'فایبر پست',
+  'post & core',
+  'post and core',
+  'fiber post',
+  'cast post',
+]
+const CROWN_KEYWORDS = [
+  'روکش',
+  'crown',
+  'بریج',
+  'bridge',
+  'پروتز ثابت',
+  'روکش تمام سرامیک',
+  'زیرکونیا',
+  'pfm',
+  'اینله',
+  'انله',
+]
+const IMPLANT_SURGERY_KEYWORDS = [
+  'کاشت ایمپلنت',
+  'جراحی ایمپلنت',
+  'فیکسچر',
+  'fixture',
+  'implant placement',
+  'کاشت دندان',
+]
 const IMPLANT_HEALING_KEYWORDS = ['هیلینگ', 'healing', 'آنکاور', 'uncovery', 'بستن هیلینگ']
-const IMPLANT_PROSTHO_KEYWORDS = ['روکش ایمپلنت', 'پروتز ایمپلنت', 'اباتمنت', 'abutment', 'تحویل روکش ایمپلنت', 'implant crown']
+const IMPLANT_PROSTHO_KEYWORDS = [
+  'روکش ایمپلنت',
+  'پروتز ایمپلنت',
+  'اباتمنت',
+  'abutment',
+  'تحویل روکش ایمپلنت',
+  'implant crown',
+]
 const PERIO_CLEANING_KEYWORDS = ['جرم‌گیری', 'جرم گیری', 'بروساژ', 'scaling', 'srp', 'کورتاژ']
 const PERIO_REEVAL_KEYWORDS = ['ارزیابی مجدد پریو', 'معاینه مجدد لثه', 'perio re-eval', 'چکاپ پریو', 'پریودنتال']
 const EXTRACTION_KEYWORDS = ['کشیدن دندان', 'کشیدن', 'اکسترکشن', 'extraction', 'خارج کردن ریشه', 'جراحی دندان']
@@ -35,13 +78,13 @@ function matchesKeywords(text: string | null | undefined, keywords: string[]): b
 function findMatchingClinicProcedure(
   queryKeywords: string[],
   categoryName: string,
-  clinicProcedures: Procedure[] = [],
+  clinicProcedures: Procedure[] = []
 ): Procedure | undefined {
   return clinicProcedures.find(
     (p) =>
       p.is_active !== false &&
       (matchesKeywords(p.name, queryKeywords) ||
-        (p.category && p.category.toLowerCase().includes(categoryName.toLowerCase()))),
+        (p.category && p.category.toLowerCase().includes(categoryName.toLowerCase())))
   )
 }
 
@@ -52,7 +95,7 @@ function findMatchingClinicProcedure(
 export function getChainedNextSteps(
   completedTreatment: Treatment,
   toothHistory: Treatment[] = [],
-  clinicProcedures: Procedure[] = [],
+  clinicProcedures: Procedure[] = []
 ): ClinicalNextStepRecommendation[] {
   const procName = completedTreatment.procedure_name || ''
   const tooth = completedTreatment.tooth_number
@@ -66,8 +109,12 @@ export function getChainedNextSteps(
   const hasExistingBuildup = existingTreatmentsOnTooth.some((t) => matchesKeywords(t.procedure_name, BUILDUP_KEYWORDS))
   const hasExistingPost = existingTreatmentsOnTooth.some((t) => matchesKeywords(t.procedure_name, POST_KEYWORDS))
   const hasExistingCrown = existingTreatmentsOnTooth.some((t) => matchesKeywords(t.procedure_name, CROWN_KEYWORDS))
-  const hasExistingHealing = existingTreatmentsOnTooth.some((t) => matchesKeywords(t.procedure_name, IMPLANT_HEALING_KEYWORDS))
-  const hasExistingImplantProstho = existingTreatmentsOnTooth.some((t) => matchesKeywords(t.procedure_name, IMPLANT_PROSTHO_KEYWORDS))
+  const hasExistingHealing = existingTreatmentsOnTooth.some((t) =>
+    matchesKeywords(t.procedure_name, IMPLANT_HEALING_KEYWORDS)
+  )
+  const hasExistingImplantProstho = existingTreatmentsOnTooth.some((t) =>
+    matchesKeywords(t.procedure_name, IMPLANT_PROSTHO_KEYWORDS)
+  )
 
   // 1. عصب‌کشی (Endodontics) → بیلداپ یا پست‌و‌کور → روکش
   if (matchesKeywords(procName, ENDO_KEYWORDS)) {

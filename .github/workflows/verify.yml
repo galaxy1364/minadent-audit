@@ -24,6 +24,9 @@ jobs:
       - name: Typecheck
         run: pnpm --filter @workspace/minadent run typecheck
 
+      - name: Run Unit Tests
+        run: pnpm --filter @workspace/minadent run test:unit
+
       - name: Install Playwright browsers
         run: pnpm run e2e:install
 
@@ -37,3 +40,4 @@ jobs:
           name: playwright-report
           path: artifacts/minadent/playwright-report/
           retention-days: 14
+

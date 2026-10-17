@@ -2,9 +2,20 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Compass, CheckCircle2, ShieldCheck, Cpu, Database,
-  Stethoscope, Layers, Sparkles, Activity, Boxes,
-  Clock, DollarSign, HeartPulse, RefreshCw, ArrowLeft, type LucideIcon
+  CheckCircle2,
+  ShieldCheck,
+  Cpu,
+  Database,
+  Stethoscope,
+  Layers,
+  Sparkles,
+  Activity,
+  Boxes,
+  Clock,
+  DollarSign,
+  HeartPulse,
+  RefreshCw,
+  type LucideIcon,
 } from 'lucide-react'
 import { Card, Button, Badge } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
@@ -44,7 +55,8 @@ const PILLARS: Pillar[] = [
     features: [
       {
         name: 'قوس افقی پیوسته پالمر (Horizontal Anatomical Arch)',
-        description: 'نمایش تفکیک‌شده فک بالا و پایین با شماره‌گذاری ۱ تا ۸ و A تا E روی لبه‌های اکلوزال و علائم بالینی کوادرانت (┘ | └ و ┐ | ┌).',
+        description:
+          'نمایش تفکیک‌شده فک بالا و پایین با شماره‌گذاری ۱ تا ۸ و A تا E روی لبه‌های اکلوزال و علائم بالینی کوادرانت (┘ | └ و ┐ | ┌).',
         status: 'completed',
         highlight: 'v1.235.9',
       },
@@ -56,13 +68,15 @@ const PILLARS: Pillar[] = [
       },
       {
         name: 'هشدارهای حیاتی سلامت بیمار (PatientAlerts Integration)',
-        description: 'پوشش جامع آلرژی پنی‌سیلین/لیدوکائین، مصرف داروهای ضد انعقاد، بیماری‌های سیستمیک و اخطار مانده‌حساب در تمام فرم‌ها.',
+        description:
+          'پوشش جامع آلرژی پنی‌سیلین/لیدوکائین، مصرف داروهای ضد انعقاد، بیماری‌های سیستمیک و اخطار مانده‌حساب در تمام فرم‌ها.',
         status: 'completed',
         highlight: 'v1.235.12',
       },
       {
         name: 'چارت تخصصی ۶ نقطه‌ای پریودنتال (6-Point Periodontal Probing)',
-        description: 'محاسبه شاخص‌های عمق پاکت (PPD)، خونریزی در پروب (BOP) و طبقه‌بندی سلامت لثه بر اساس دستورالعمل AAP/EFP.',
+        description:
+          'محاسبه شاخص‌های عمق پاکت (PPD)، خونریزی در پروب (BOP) و طبقه‌بندی سلامت لثه بر اساس دستورالعمل AAP/EFP.',
         status: 'completed',
         highlight: 'فعال',
       },
@@ -80,7 +94,8 @@ const PILLARS: Pillar[] = [
     features: [
       {
         name: 'نگهبان تداخل تاریخ تحویل لابراتوار (Lab Due-Date Collision Guard)',
-        description: 'جلوگیری فعال از رزرو نوبت تحویل پروتز پیش از تاریخ آماده‌سازی کار در لابراتوار با اعلام هشدار دیداری.',
+        description:
+          'جلوگیری فعال از رزرو نوبت تحویل پروتز پیش از تاریخ آماده‌سازی کار در لابراتوار با اعلام هشدار دیداری.',
         status: 'completed',
         highlight: 'v1.235.13',
       },
@@ -110,7 +125,8 @@ const PILLARS: Pillar[] = [
     features: [
       {
         name: 'کسر تک‌کلیکه اقلام مصرفی از ویزیت (1-Click Encounter Depletion)',
-        description: 'پیشنهاد هوشمند کارپول بی‌حسی، سرسوزن، کامپوزیت و نخ بخیه متناسب با خدمت انجام‌شده و کسر مستقیم از موجودی.',
+        description:
+          'پیشنهاد هوشمند کارپول بی‌حسی، سرسوزن، کامپوزیت و نخ بخیه متناسب با خدمت انجام‌شده و کسر مستقیم از موجودی.',
         status: 'completed',
         highlight: 'v1.235.13',
       },
@@ -232,20 +248,17 @@ export default function Roadmap() {
         subtitle={`ماتریس جامع صفر تا صد قابلیت‌های بالینی، هوشمندی بین‌ماژولی و پایش سلامت سیستم — نسخه ${toPersianDigits(APP_VERSION)}`}
         action={
           <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={runDiagnosticScan}
-              disabled={scanning}
-              className="gap-1.5"
-            >
+            <Button variant="secondary" size="sm" onClick={runDiagnosticScan} disabled={scanning} className="gap-1.5">
               <RefreshCw size={14} className={scanning ? 'animate-spin' : ''} />
               <span>پایش سلامت زنده</span>
             </Button>
             <Button
               variant="primary"
               size="sm"
-              onClick={() => { h.tap(); navigate('/treatments') }}
+              onClick={() => {
+                h.tap()
+                navigate('/treatments')
+              }}
               className="gap-1.5 bg-gradient-to-l from-violet-600 to-indigo-600 text-white"
             >
               <Stethoscope size={14} />
@@ -258,7 +271,10 @@ export default function Roadmap() {
       {/* Tabs */}
       <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4 text-sm font-semibold">
         <button
-          onClick={() => { h.tap(); setActiveTab('roadmap') }}
+          onClick={() => {
+            h.tap()
+            setActiveTab('roadmap')
+          }}
           className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
             activeTab === 'roadmap'
               ? 'border-violet-600 text-violet-600 dark:text-violet-400'
@@ -269,7 +285,10 @@ export default function Roadmap() {
           <span>نقشه راه صفر تا صد قابلیت‌ها</span>
         </button>
         <button
-          onClick={() => { h.tap(); setActiveTab('health') }}
+          onClick={() => {
+            h.tap()
+            setActiveTab('health')
+          }}
           className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
             activeTab === 'health'
               ? 'border-violet-600 text-violet-600 dark:text-violet-400'
@@ -280,7 +299,10 @@ export default function Roadmap() {
           <span>اسکنر سلامت زنده ماژول‌ها</span>
         </button>
         <button
-          onClick={() => { h.tap(); setActiveTab('standards') }}
+          onClick={() => {
+            h.tap()
+            setActiveTab('standards')
+          }}
           className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
             activeTab === 'standards'
               ? 'border-violet-600 text-violet-600 dark:text-violet-400'
@@ -309,39 +331,39 @@ export default function Roadmap() {
                 </p>
               </div>
             </div>
-            <Badge color="success">
-              ۱۰۰٪ تست‌های بالینی پاس شده
-            </Badge>
+            <Badge color="success">۱۰۰٪ تست‌های بالینی پاس شده</Badge>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {PILLARS.map((pillar) => {
               const IconComp = pillar.icon
               return (
-                <Card key={pillar.id} className="p-5 flex flex-col justify-between hover:shadow-lg transition-all-smooth border-slate-200/80 dark:border-slate-800">
+                <Card
+                  key={pillar.id}
+                  className="p-5 flex flex-col justify-between hover:shadow-lg transition-all-smooth border-slate-200/80 dark:border-slate-800"
+                >
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2.5">
-                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${pillar.color} text-white flex items-center justify-center shadow-sm`}>
+                        <div
+                          className={`w-10 h-10 rounded-xl bg-gradient-to-br ${pillar.color} text-white flex items-center justify-center shadow-sm`}
+                        >
                           <IconComp size={18} />
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                            {pillar.title}
-                          </h3>
-                          <p className="text-2xs text-slate-400 mt-0.5">
-                            {pillar.subtitle}
-                          </p>
+                          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">{pillar.title}</h3>
+                          <p className="text-2xs text-slate-400 mt-0.5">{pillar.subtitle}</p>
                         </div>
                       </div>
-                      <Badge color="neutral">
-                        {pillar.badgeText}
-                      </Badge>
+                      <Badge color="neutral">{pillar.badgeText}</Badge>
                     </div>
 
                     <div className="space-y-3 mt-4">
                       {pillar.features.map((f, idx) => (
-                        <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/80 space-y-1">
+                        <div
+                          key={idx}
+                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/80 space-y-1"
+                        >
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                               <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
@@ -388,7 +410,9 @@ export default function Roadmap() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">پایگاه داده آفلاین (Dexie DB)</span>
+                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                  پایگاه داده آفلاین (Dexie DB)
+                </span>
                 <CheckCircle2 size={18} className="text-emerald-600" />
               </div>
               <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-2">
@@ -402,9 +426,7 @@ export default function Roadmap() {
                 <span className="text-xs font-bold text-violet-800 dark:text-violet-300">چارت آناتومیک پالمر</span>
                 <CheckCircle2 size={18} className="text-violet-600" />
               </div>
-              <p className="text-2xl font-bold text-violet-700 dark:text-violet-400 mt-2">
-                ۳۲ دندان
-              </p>
+              <p className="text-2xl font-bold text-violet-700 dark:text-violet-400 mt-2">۳۲ دندان</p>
               <p className="text-2xs text-violet-600/80 mt-1">شماره‌گذاری اکلوزال و سطوح MODBL</p>
             </div>
 
@@ -413,9 +435,7 @@ export default function Roadmap() {
                 <span className="text-xs font-bold text-blue-800 dark:text-blue-300">نگهبان تداخل لابراتوار</span>
                 <CheckCircle2 size={18} className="text-blue-600" />
               </div>
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-2">
-                فعال و برخط
-              </p>
+              <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-2">فعال و برخط</p>
               <p className="text-2xs text-blue-600/80 mt-1">بررسی خودکار موعد تحویل در نوبت‌دهی</p>
             </div>
 
@@ -424,9 +444,7 @@ export default function Roadmap() {
                 <span className="text-xs font-bold text-amber-800 dark:text-amber-300">کسر هوشمند انبار</span>
                 <CheckCircle2 size={18} className="text-amber-600" />
               </div>
-              <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-2">
-                یکپارچه با ویزیت
-              </p>
+              <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-2">یکپارچه با ویزیت</p>
               <p className="text-2xs text-amber-600/80 mt-1">تطبیق کارپول، کامپوزیت و بخیه</p>
             </div>
           </div>
@@ -454,7 +472,8 @@ export default function Roadmap() {
                 </h4>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                ردپای ممیزی غیرقابل دستکاری (Audit Trail)، تفکیک کامل سطوح دسترسی (RBAC)، قفل خودکار اپلیکیشن، ممنوعیت مطلق حذف دائمی رکوردهای مالی و بالینی و پشتیبان‌گیری رمزنگاری‌شده AES-256.
+                ردپای ممیزی غیرقابل دستکاری (Audit Trail)، تفکیک کامل سطوح دسترسی (RBAC)، قفل خودکار اپلیکیشن، ممنوعیت
+                مطلق حذف دائمی رکوردهای مالی و بالینی و پشتیبان‌گیری رمزنگاری‌شده AES-256.
               </p>
             </div>
 
@@ -466,7 +485,8 @@ export default function Roadmap() {
                 </h4>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                تطابق ۱۰۰٪ هشت شاخص کیفیت نرم‌افزار، پاسخگویی زیر ۱۰۰ میلی‌ثانیه، بیش از ۱,۴۰۰ تست خودکار فعال در ۹۸ سوئیت، صفر خطای تایپ‌اسکریپت و بازیابی خودکار در بروز خطای شبکه.
+                تطابق ۱۰۰٪ هشت شاخص کیفیت نرم‌افزار، پاسخگویی زیر ۱۰۰ میلی‌ثانیه، بیش از ۱,۴۰۰ تست خودکار فعال در ۹۸
+                سوئیت، صفر خطای تایپ‌اسکریپت و بازیابی خودکار در بروز خطای شبکه.
               </p>
             </div>
 
@@ -478,7 +498,8 @@ export default function Roadmap() {
                 </h4>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                پس‌زمینه متحرک با امواج نوری ۴ گانه منطبق بر هویت رنگی هر ماژول، شیشه‌مورفیسم کوپرتینو iOS 27، عدم وجود سفیدی خام، بازخورد لمسی هپتیک و چایم صوتی آرامش‌بخش کلینیکی.
+                پس‌زمینه متحرک با امواج نوری ۴ گانه منطبق بر هویت رنگی هر ماژول، شیشه‌مورفیسم کوپرتینو iOS 27، عدم وجود
+                سفیدی خام، بازخورد لمسی هپتیک و چایم صوتی آرامش‌بخش کلینیکی.
               </p>
             </div>
 
@@ -490,7 +511,8 @@ export default function Roadmap() {
                 </h4>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                امکان کاربری کامل کلینیک حتی در صورت قطع کامل اینترنت بدون اتلاف حتی یک بایت از اطلاعات بیماران، همراه با صف عملیات و همگام‌سازی خودکار در زمان اتصال مجدد.
+                امکان کاربری کامل کلینیک حتی در صورت قطع کامل اینترنت بدون اتلاف حتی یک بایت از اطلاعات بیماران، همراه
+                با صف عملیات و همگام‌سازی خودکار در زمان اتصال مجدد.
               </p>
             </div>
 
@@ -502,7 +524,8 @@ export default function Roadmap() {
                 </h4>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                رعایت کنتراست رنگی استاندارد، ابعاد لمسی حداقل ۴۸ پیکسل برای کاربری ایمن با دستکش استریل دندانپزشکی، اسکرول افقی داک در چارت دندانی و پشتیبانی کامل از حالت دارک/لایت.
+                رعایت کنتراست رنگی استاندارد، ابعاد لمسی حداقل ۴۸ پیکسل برای کاربری ایمن با دستکش استریل دندانپزشکی،
+                اسکرول افقی داک در چارت دندانی و پشتیبانی کامل از حالت دارک/لایت.
               </p>
             </div>
 
@@ -514,7 +537,8 @@ export default function Roadmap() {
                 </h4>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                اعتبارسنجی کد ۱۲ رقمی RRN شاپرک، چاپ رسید حرارتی ۸۰ میلی‌متری تراکنش کارتخوان، استعلام شناسه صیادی ۱۶ رقمی و فرمول حفاظت‌شده سهم پزشکان با کسر پیش‌فرض هزینه لابراتوار.
+                اعتبارسنجی کد ۱۲ رقمی RRN شاپرک، چاپ رسید حرارتی ۸۰ میلی‌متری تراکنش کارتخوان، استعلام شناسه صیادی ۱۶
+                رقمی و فرمول حفاظت‌شده سهم پزشکان با کسر پیش‌فرض هزینه لابراتوار.
               </p>
             </div>
           </div>

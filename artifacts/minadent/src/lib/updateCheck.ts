@@ -2,6 +2,7 @@ import { APP_VERSION } from './appVersion'
 
 export const AUTO_CHECK_KEY = 'minadent-auto-update-check'
 export const AUTO_APPLY_KEY = 'minadent-auto-apply-update'
+export const LAST_ACKNOWLEDGED_VERSION_KEY = 'minadent-acknowledged-version'
 
 // Some installs (home-screen PWA on iOS/Android, or a WebView shell built
 // from an older snapshot) can never actually pick up a newer bundle after
@@ -25,6 +26,15 @@ export function markAutoApplyAttempted(): void {
   sessionStorage.setItem(AUTO_APPLY_ATTEMPTED_KEY, '1')
 }
 
+export function isNewVersionUnacknowledged(): boolean {
+  if (typeof localStorage === 'undefined') return false
+  return localStorage.getItem(LAST_ACKNOWLEDGED_VERSION_KEY) !== APP_VERSION
+}
+
+export function acknowledgeCurrentVersion(): void {
+  if (typeof localStorage === 'undefined') return
+  localStorage.setItem(LAST_ACKNOWLEDGED_VERSION_KEY, APP_VERSION)
+}
 
 export interface UpdateCheckResult {
   updateAvailable: boolean
@@ -136,4 +146,3 @@ export async function applyUpdate(): Promise<void> {
     }
   }
 }
-

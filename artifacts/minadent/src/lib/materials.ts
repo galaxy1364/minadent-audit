@@ -32,10 +32,10 @@ export type MaterialLevel = keyof typeof MATERIAL_LEVELS
  * روانی اسکرول دارد.
  */
 export const MATERIAL_VALUES: Record<MaterialLevel, { blur: number; opacity: number; saturate: number }> = {
-  solid:    { blur: 0,  opacity: 1.00, saturate: 100 },
-  subtle:   { blur: 6, opacity: 0.97, saturate: 125 },
+  solid: { blur: 0, opacity: 1.0, saturate: 100 },
+  subtle: { blur: 6, opacity: 0.97, saturate: 125 },
   standard: { blur: 10, opacity: 0.94, saturate: 145 },
-  vivid:    { blur: 44, opacity: 0.62, saturate: 220 },
+  vivid: { blur: 44, opacity: 0.62, saturate: 220 },
 }
 
 const STORAGE_KEY = 'minadent_material_level'

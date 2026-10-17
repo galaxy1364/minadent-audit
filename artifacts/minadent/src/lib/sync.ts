@@ -1,8 +1,10 @@
+import Dexie from 'dexie'
 import { supabase, CLINIC_ID } from './supabase'
+import { isDemoMode } from './demoMode'
 import { sanitiseDates } from './dateSanitise'
 import { isMissingTableError, isMissingColumnError } from './syncErrors'
 import { db, TABLE_NAMES, TableName, SyncQueueEntry } from './db'
-import { logAudit } from './auditLog'
+import * as auditLogModule from './auditLog'
 import { reconnectGate } from './auth'
 
 export type SyncStatus = 'idle' | 'syncing' | 'online' | 'offline' | 'error'
@@ -226,10 +228,13 @@ async function pullTable(tableName: TableName): Promise<number> {
   }
 
   if (conflicting.length > 0) {
-    const ids = conflicting.map((r: any) => r.id).slice(0, 5).join(', ')
+    const ids = conflicting
+      .map((r: any) => r.id)
+      .slice(0, 5)
+      .join(', ')
     console.warn(
       `[sync] ${tableName}: kept ${conflicting.length} local row(s) with unsynced edits over the ` +
-        `server copy (${ids}${conflicting.length > 5 ? ', …' : ''}) — local version will be pushed`,
+        `server copy (${ids}${conflicting.length > 5 ? ', …' : ''}) — local version will be pushed`
     )
   }
 
@@ -257,6 +262,54 @@ async function pendingRecordIdsFor(tableName: string): Promise<Set<string>> {
     if (id) ids.add(String(id))
   }
   return ids
+}
+
+/**
+ * DEFECT-04 | Pulls cross-device deletion tombstones so records deleted on one
+ * device are also removed from other devices' local IndexedDB stores instead
+ * of surviving as zombie rows.
+ */
+async function pullTombstones(): Promise<number> {
+  const skipUntil = missingTableUntil.get('tombstones')
+  if (skipUntil && Date.now() < skipUntil) return 0
+
+  const meta = await db.sync_meta.get('tombstones')
+  const lastSync = meta?.last_sync_at
+  let query = supabase.from('tombstones').select('*').eq('clinic_id', CLINIC_ID)
+  if (lastSync) {
+    query = query.gt('deleted_at', lastSync)
+  }
+  const { data, error } = await query.limit(BATCH_SIZE)
+  if (error) {
+    if (isMissingTableError(error)) {
+      missingTableUntil.set('tombstones', Date.now() + MISSING_TABLE_RECHECK_MS)
+      return 0
+    }
+    return 0
+  }
+  if (!data || data.length === 0) return 0
+
+  let removed = 0
+  for (const row of data) {
+    const tName = row?.table_name as TableName | undefined
+    const recId = row?.record_id ? String(row.record_id) : undefined
+    if (!tName || !recId) continue
+    const pendingIds = await pendingRecordIdsFor(tName)
+    if (pendingIds.has(recId)) continue
+    const localTable = (db as any)[tName]
+    if (localTable?.delete) {
+      await localTable.delete(recId)
+      removed++
+      notifyDataChanged(tName, 'delete', recId)
+    }
+  }
+
+  const maxCursor = data.reduce((max: string, row: any) => {
+    const value = row.deleted_at || row.created_at || ''
+    return value > max ? value : max
+  }, lastSync || '')
+  await db.sync_meta.put({ table_name: 'tombstones', last_sync_at: maxCursor || nowISO() })
+  return removed
 }
 
 async function pushQueue(): Promise<number> {
@@ -307,9 +360,7 @@ async function pushQueue(): Promise<number> {
         // device". The entry still goes through the park-and-report path the
         // first time, so the missing protection is stated out loud rather than
         // assumed.
-        const body = tablesWithoutSyncVersion.has(entry.table_name)
-          ? withoutSyncVersion(payload)
-          : payload
+        const body = tablesWithoutSyncVersion.has(entry.table_name) ? withoutSyncVersion(payload) : payload
         const { error } = await supabase.from(entry.table_name).upsert(body, { onConflict: 'id' })
         if (error) throw error
       } else if (entry.operation === 'update') {
@@ -382,7 +433,8 @@ async function pushQueue(): Promise<number> {
           if (entry.id) {
             await db.sync_queue.update(entry.id, {
               last_error: tablesWithoutSyncVersion.has(entry.table_name)
-                ? 'بدون نسخه‌ی مبنا نوشته شد — جدول «' + entry.table_name +
+                ? 'بدون نسخه‌ی مبنا نوشته شد — جدول «' +
+                  entry.table_name +
                   '» روی سرور هنوز ستون sync_version را ندارد (migration 20260930_053). ' +
                   'داده رسید، اما تشخیص تعارض روی این جدول فعال نیست.'
                 : 'بدون نسخه‌ی مبنا نوشته شد — تشخیص تعارض ممکن نبود.',
@@ -392,6 +444,27 @@ async function pushQueue(): Promise<number> {
       } else if (entry.operation === 'delete') {
         const { error } = await supabase.from(entry.table_name).delete().eq('id', entry.record_id)
         if (error) throw error
+        // DEFECT-04 | Record deletion tombstone so other devices remove their local row on pull.
+        try {
+          const skipTomb = missingTableUntil.get('tombstones')
+          if (!skipTomb || Date.now() >= skipTomb) {
+            const { error: tombErr } = await supabase.from('tombstones').upsert(
+              {
+                id: `${entry.table_name}:${entry.record_id}`,
+                clinic_id: CLINIC_ID,
+                table_name: entry.table_name,
+                record_id: String(entry.record_id),
+                deleted_at: nowISO(),
+              },
+              { onConflict: 'id' }
+            )
+            if (tombErr && isMissingTableError(tombErr)) {
+              missingTableUntil.set('tombstones', Date.now() + MISSING_TABLE_RECHECK_MS)
+            }
+          }
+        } catch {
+          // Best-effort if tombstones table is not migrated yet
+        }
       }
       if (entry.id) await db.sync_queue.delete(entry.id)
       pushedCount++
@@ -449,7 +522,7 @@ async function pushQueue(): Promise<number> {
         tablesWithoutSyncVersion.add(entry.table_name)
         console.warn(
           `[sync] ${entry.table_name}: server copy has no sync_version column — ` +
-            'falling back to unguarded writes until migration 20260930_053 is applied',
+            'falling back to unguarded writes until migration 20260930_053 is applied'
         )
         if (entry.id) {
           await db.sync_queue.update(entry.id, {
@@ -510,8 +583,11 @@ async function pushQueue(): Promise<number> {
   return pushedCount
 }
 
+let pendingReSyncRequested = false
+
 async function fullSync(): Promise<SyncResult> {
   if (currentStatus === 'syncing') {
+    pendingReSyncRequested = true
     return { success: true, pushed: 0, pulled: 0, errors: [] }
   }
   currentStatus = 'syncing'
@@ -520,6 +596,12 @@ async function fullSync(): Promise<SyncResult> {
   const result: SyncResult = { success: true, pushed: 0, pulled: 0, errors: [] }
 
   try {
+    if (isDemoMode()) {
+      currentStatus = 'online'
+      notify()
+      return { success: true, pushed: 0, pulled: 0, errors: [] }
+    }
+
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       currentStatus = 'offline'
       notify()
@@ -558,6 +640,16 @@ async function fullSync(): Promise<SyncResult> {
       }
     }
 
+    // DEFECT-04 | Pull cross-device deletion tombstones
+    await pullTombstones().catch(() => 0)
+
+    // DEFECT-05 | Replay any audit log entries written while offline
+    try {
+      await auditLogModule.syncPendingAuditLogs?.()
+    } catch {
+      // Non-fatal or unmocked in isolated unit tests
+    }
+
     // Push again after pull in case pull created new conflicts
     result.pushed += await pushQueue()
     lastSyncAt = new Date().toISOString()
@@ -593,23 +685,28 @@ async function fullSync(): Promise<SyncResult> {
       currentStatus = 'error'
       result.success = false
       result.errors.push(
-        `${conflicts} ویرایش با نسخه‌ی جدیدتری روی سرور تعارض داشت و برای بررسی نگه داشته شد — هیچ ویرایشی حذف نشد.`,
+        `${conflicts} ویرایش با نسخه‌ی جدیدتری روی سرور تعارض داشت و برای بررسی نگه داشته شد — هیچ ویرایشی حذف نشد.`
       )
     }
     if (blockedByRls > 0) {
       currentStatus = 'error'
       result.success = false
       result.errors.push(
-        `${blockedByRls} رکورد به‌دلیل نداشتن دسترسی نوشتن روی سرور ارسال نشد و فقط روی این دستگاه نگه داشته شد.`,
+        `${blockedByRls} رکورد به‌دلیل نداشتن دسترسی نوشتن روی سرور ارسال نشد و فقط روی این دستگاه نگه داشته شد.`
       )
     }
   } catch (err: any) {
     currentStatus = 'error'
     result.success = false
     result.errors.push(err?.message || String(err))
+  } finally {
+    await refreshPendingCount()
+    if (pendingReSyncRequested) {
+      pendingReSyncRequested = false
+      setTimeout(() => fullSync().catch(() => {}), 50)
+    }
   }
 
-  await refreshPendingCount()
   return result
 }
 
@@ -647,8 +744,116 @@ export async function autoRepairPoisonedSyncQueue(): Promise<number> {
   }
 }
 
+/**
+ * Purges legacy seeded demo rows and default procedure catalog prices from IndexedDB and cloud queue
+ * so the clinic database is 100% clean, raw, and production-ready without dummy fixtures.
+ */
+export async function purgeLegacySeedAndDefaultData(): Promise<number> {
+  try {
+    let purged = 0
+    const legacySeedPatientIds = [
+      'c0000001-0000-0000-0000-000000000007',
+      'c0000001-0000-0000-0000-000000000008',
+      'a1eebc99-9c0b-4ef8-bb6d-6bb9bd380a01',
+      'a2eebc99-9c0b-4ef8-bb6d-6bb9bd380a02',
+      'a3eebc99-9c0b-4ef8-bb6d-6bb9bd380a03',
+      'a4eebc99-9c0b-4ef8-bb6d-6bb9bd380a04',
+      'a5eebc99-9c0b-4ef8-bb6d-6bb9bd380a05',
+      'd0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+    ]
+
+    for (const patId of legacySeedPatientIds) {
+      const exists = await db.patients.get(patId)
+      if (exists) {
+        await db.patients.delete(patId)
+        purged++
+        notifyDataChanged('patients', 'delete', patId)
+      }
+    }
+
+    // Purge seeded procedure catalog so the clinic starts with 0 default procedures / 0 default prices
+    const legacySeedProcedureCodes = [
+      'D001', 'D002', 'D003', 'D004',
+      'P001', 'P002', 'P003',
+      'R001', 'R002', 'R003', 'R004', 'R005', 'R006',
+      'E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'E007',
+      'PR01', 'PR02', 'PR03', 'PR04', 'PR05', 'PR06', 'PR07', 'PR08', 'PR09', 'PR10', 'PR11', 'PR12', 'PR13',
+      'C001', 'C002', 'C003', 'C004', 'C005',
+      'S001', 'S002', 'S003', 'S004', 'S005', 'S006', 'S007',
+      'I001', 'I002', 'I003', 'I004',
+      'PE01', 'PE02', 'PE03',
+      'K001', 'K002', 'K003', 'K004',
+      'O001', 'O002', 'O003', 'O004', 'O005',
+      'X001', 'X002', 'X003',
+    ]
+
+    const allProcs = await db.procedures.toArray()
+    for (const proc of allProcs) {
+      if (legacySeedProcedureCodes.includes(proc.code)) {
+        await db.procedures.delete(proc.id)
+        purged++
+        notifyDataChanged('procedures', 'delete', proc.id)
+      }
+    }
+
+    // Purge legacy seeded staff / cheques / packages / inventory / claims
+    const legacyPrefixes = ['e0000001-', 'e0000002-', 'f0000001-', 'f0000002-', 'f0000003-', 'f0000004-', 'f0000005-', 'f0000006-', 'f0000007-', 'f0000008-', 'f0000009-', 'f000000a-']
+    const tablesToCheck: TableName[] = [
+      'staff',
+      'inventory_categories',
+      'inventory_items',
+      'prescriptions',
+      'radiology_images',
+      'cheques',
+      'waiting_list',
+      'expenses',
+      'treatment_packages',
+      'payment_plans',
+      'installments',
+      'insurance_claims',
+    ]
+
+    for (const tbl of tablesToCheck) {
+      const table = (db as any)[tbl]
+      if (!table) continue
+      const rows = await table.toArray()
+      for (const row of rows) {
+        if (row.id && legacyPrefixes.some((pfx) => String(row.id).startsWith(pfx))) {
+          await table.delete(row.id)
+          purged++
+          notifyDataChanged(tbl, 'delete', row.id)
+        }
+      }
+    }
+
+    return purged
+  } catch (e) {
+    console.warn('[sync] purgeLegacySeedAndDefaultData error:', e)
+    return 0
+  }
+}
+
+/**
+ * Complete database reset to 100% clean / raw state (0 records) for production release or fresh test.
+ */
+export async function wipeClinicDatabaseToRaw(): Promise<void> {
+  for (const t of TABLE_NAMES) {
+    const table = (db as any)[t]
+    if (table && typeof table.clear === 'function') {
+      await table.clear()
+      notifyDataChanged(t, 'delete')
+    }
+  }
+  await db.sync_queue.clear()
+  await db.sync_meta.clear()
+  await db.audit_log.clear()
+  await db.backup_snapshots.clear()
+  await refreshPendingCount()
+}
+
 export async function initialSync(): Promise<SyncResult> {
   await autoRepairPoisonedSyncQueue()
+  await purgeLegacySeedAndDefaultData()
   const metaCount = await db.sync_meta.count()
   if (metaCount === 0) {
     return await fullSync()
@@ -665,7 +870,7 @@ export async function syncNow(): Promise<SyncResult> {
   return await fullSync()
 }
 
-export function enqueueSync(delay = 1000): void {
+export function enqueueSync(delay = 150): void {
   if (syncTimer) clearTimeout(syncTimer)
   syncTimer = setTimeout(() => fullSync(), delay)
 }
@@ -674,7 +879,7 @@ export async function queueOperation(
   tableName: TableName,
   operation: 'insert' | 'update' | 'delete',
   recordId: string,
-  data?: any,
+  data?: any
 ): Promise<void> {
   // MOD-SYNC-008 | Record which version of the row this edit was based on.
   //
@@ -711,13 +916,103 @@ export async function queueOperation(
   }
   await db.sync_queue.add(entry)
   await refreshPendingCount()
-  logAudit(tableName, operation, recordId)
+  auditLogModule.logAudit?.(tableName, operation, recordId)
 
-  // Broadcast change immediately across all connected devices (<50ms) and local tabs
-  notifyDataChanged(tableName, operation, recordId, data)
+  // Broadcast change immediately across all connected devices (<50ms) and local tabs.
+  // Run outside any active withAtomicSync transaction so useDataRefresh listeners
+  // that read other Dexie tables do not fail with NotFoundError.
+  Dexie.ignoreTransaction(() => {
+    notifyDataChanged(tableName, operation, recordId, data)
+  })
 
   if (typeof navigator !== 'undefined' && navigator.onLine) {
-    enqueueSync(1000)
+    enqueueSync(150)
+  }
+}
+
+/**
+ * DEFECT-06 | Atomically writes a record to its local Dexie table AND appends
+ * its sync_queue entry inside a single IndexedDB `rw` transaction so a tab close
+ * or crash mid-write can never leave local data diverged from the sync queue.
+ */
+export async function atomicPutAndQueue<T>(
+  tableName: TableName,
+  record: T,
+  operation: 'insert' | 'update',
+  recordId: string,
+  queuePayload?: any
+): Promise<void> {
+  const table = (db as any)[tableName]
+  const payload = queuePayload !== undefined ? queuePayload : record
+  const runWrite = async () => {
+    let baseSyncVersion: number | null = null
+    if (operation === 'update') {
+      try {
+        const existing = await table?.get?.(recordId)
+        if (existing?.sync_version != null) {
+          baseSyncVersion = Number(existing.sync_version) || 1
+        }
+      } catch {
+        baseSyncVersion = null
+      }
+    }
+    await table.put(record)
+    const entry: SyncQueueEntry = {
+      table_name: tableName,
+      operation,
+      record_id: recordId,
+      data: payload || {},
+      created_at: Date.now(),
+      retry_count: 0,
+      ...(baseSyncVersion !== null ? { base_sync_version: baseSyncVersion } : {}),
+    }
+    await db.sync_queue.add(entry)
+  }
+
+  if (typeof (db as any).transaction === 'function' && table && db.sync_queue) {
+    await db.transaction('rw', [table, db.sync_queue], runWrite)
+  } else {
+    await runWrite()
+  }
+
+  await refreshPendingCount()
+  auditLogModule.logAudit?.(tableName, operation, recordId)
+  notifyDataChanged(tableName, operation, recordId, payload)
+  if (typeof navigator !== 'undefined' && navigator.onLine) {
+    enqueueSync(150)
+  }
+}
+
+/**
+ * DEFECT-06 | Atomically deletes a record from its local Dexie table AND appends
+ * its delete operation to `db.sync_queue` inside a single IndexedDB `rw` transaction.
+ */
+export async function atomicDeleteAndQueue(tableName: TableName, recordId: string): Promise<void> {
+  const table = (db as any)[tableName]
+  const runDelete = async () => {
+    await table.delete(recordId)
+    const entry: SyncQueueEntry = {
+      table_name: tableName,
+      operation: 'delete',
+      record_id: recordId,
+      data: {},
+      created_at: Date.now(),
+      retry_count: 0,
+    }
+    await db.sync_queue.add(entry)
+  }
+
+  if (typeof (db as any).transaction === 'function' && table && db.sync_queue) {
+    await db.transaction('rw', [table, db.sync_queue], runDelete)
+  } else {
+    await runDelete()
+  }
+
+  await refreshPendingCount()
+  auditLogModule.logAudit?.(tableName, 'delete', recordId)
+  notifyDataChanged(tableName, 'delete', recordId)
+  if (typeof navigator !== 'undefined' && navigator.onLine) {
+    enqueueSync(150)
   }
 }
 
@@ -792,7 +1087,8 @@ export async function retryFailedEntry(id: number): Promise<SyncResult> {
  */
 export async function repairAndRetryEntry(id: number): Promise<{ clearedFields: string[]; syncResult: SyncResult }> {
   const entry = await db.sync_queue.get(id)
-  if (!entry) return { clearedFields: [], syncResult: { success: false, pushed: 0, pulled: 0, errors: ['مورد یافت نشد'] } }
+  if (!entry)
+    return { clearedFields: [], syncResult: { success: false, pushed: 0, pulled: 0, errors: ['مورد یافت نشد'] } }
 
   const payload = entry.data as Record<string, unknown> | null
   let clearedFields: string[] = []

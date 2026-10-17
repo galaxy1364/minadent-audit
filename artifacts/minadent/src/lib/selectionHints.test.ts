@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  doctorsForDay, unitAvailability, procedureDefaultPrice, patientPickerHint,
-} from './selectionHints'
+import { doctorsForDay, unitAvailability, procedureDefaultPrice, patientPickerHint } from './selectionHints'
 import type { ScheduleLike, UnitBooking } from './selectionHints'
 
 const DOCS = [{ id: 'd1' }, { id: 'd2' }]
@@ -25,10 +23,11 @@ describe('doctorsForDay', () => {
   })
 
   it('spans two shifts on the same day', () => {
-    const opts = doctorsForDay(DOCS, [
-      sched({ start_time: '09:00', end_time: '12:00' }),
-      sched({ start_time: '16:00', end_time: '20:00' }),
-    ], 1)
+    const opts = doctorsForDay(
+      DOCS,
+      [sched({ start_time: '09:00', end_time: '12:00' }), sched({ start_time: '16:00', end_time: '20:00' })],
+      1
+    )
     expect(opts.find((o) => o.id === 'd1')?.hours).toBe('09:00 تا 20:00')
   })
 
@@ -69,15 +68,24 @@ describe('unitAvailability', () => {
   })
 
   it('treats back-to-back bookings as free', () => {
-    const opts = unitAvailability(UNITS, [appt({ start_time: '09:30', end_time: '10:00' })], '2026-08-15', '10:00', '10:30')
+    const opts = unitAvailability(
+      UNITS,
+      [appt({ start_time: '09:30', end_time: '10:00' })],
+      '2026-08-15',
+      '10:00',
+      '10:30'
+    )
     expect(opts.find((o) => o.id === 'u1')?.busy).toBe(false)
   })
 
   it('ignores another day and a cancelled booking', () => {
-    const opts = unitAvailability(UNITS, [
-      appt({ date: '2026-08-16' }),
-      appt({ status: 'cancelled' }),
-    ], '2026-08-15', '10:00', '10:30')
+    const opts = unitAvailability(
+      UNITS,
+      [appt({ date: '2026-08-16' }), appt({ status: 'cancelled' })],
+      '2026-08-15',
+      '10:00',
+      '10:30'
+    )
     expect(opts.every((o) => !o.busy)).toBe(true)
   })
 
@@ -94,8 +102,7 @@ describe('unitAvailability', () => {
 
 describe('procedureDefaultPrice', () => {
   it('returns the price when one is set', () => {
-    expect(procedureDefaultPrice({ id: 'p1', default_price: 2_500_000 }))
-      .toEqual({ price: 2_500_000, missing: false })
+    expect(procedureDefaultPrice({ id: 'p1', default_price: 2_500_000 })).toEqual({ price: 2_500_000, missing: false })
   })
 
   it('flags a missing price instead of substituting zero', () => {

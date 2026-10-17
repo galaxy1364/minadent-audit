@@ -29,7 +29,7 @@ const INDEX_HTML = resolve(ROOT, 'index.html')
 
 /** Both deployed configs. They must not disagree about the policy. */
 const CSP_CONFIGS = [
-  { label: 'root vercel.json', file: resolve(ROOT, '..', 'vercel.json') },
+  { label: 'root vercel.json', file: resolve(ROOT, '..', '..', 'vercel.json') },
   { label: 'artifacts/minadent/vercel.json', file: resolve(ROOT, 'vercel.json') },
 ]
 
@@ -86,23 +86,20 @@ describe('inline scripts vs the deployed CSP', () => {
         expect(
           scriptSrc,
           `inline script is not authorised in ${file}. Add 'sha256-${hash}' to script-src ` +
-            `(or re-derive it — do NOT add 'unsafe-inline' to make this pass).`,
+            `(or re-derive it — do NOT add 'unsafe-inline' to make this pass).`
         ).toContain(`'sha256-${hash}'`)
       }
-    },
+    }
   )
 
-  it.each(CSP_CONFIGS.filter((c) => existsSync(c.file)))(
-    '$label does not exempt script-src wholesale',
-    ({ file }) => {
-      const scriptSrc = scriptSrcOf(cspOf(file))
-      expect(
-        scriptSrc,
-        `script-src in ${file} allows 'unsafe-inline', which would void the hash-based ` +
-          `exemption that keeps the pre-paint script working.`,
-      ).not.toContain("'unsafe-inline'")
-    },
-  )
+  it.each(CSP_CONFIGS.filter((c) => existsSync(c.file)))('$label does not exempt script-src wholesale', ({ file }) => {
+    const scriptSrc = scriptSrcOf(cspOf(file))
+    expect(
+      scriptSrc,
+      `script-src in ${file} allows 'unsafe-inline', which would void the hash-based ` +
+        `exemption that keeps the pre-paint script working.`
+    ).not.toContain("'unsafe-inline'")
+  })
 
   it('keeps the two deployed policies identical', () => {
     const existing = CSP_CONFIGS.filter((c) => existsSync(c.file))

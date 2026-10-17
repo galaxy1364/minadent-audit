@@ -6,6 +6,8 @@ import {
   setAutoCheckEnabled,
   isAutoApplyEnabled,
   setAutoApplyEnabled,
+  isNewVersionUnacknowledged,
+  acknowledgeCurrentVersion,
   AUTO_CHECK_KEY,
   AUTO_APPLY_KEY,
 } from './updateCheck'
@@ -24,6 +26,13 @@ describe('Automatic Version Update Engine', () => {
   it('defaults to auto-check enabled and auto-apply enabled', () => {
     expect(isAutoCheckEnabled()).toBe(true)
     expect(isAutoApplyEnabled()).toBe(true)
+  })
+
+  it('runs on major version 2.x and shows unacknowledged update on screen until acknowledged', () => {
+    expect(APP_VERSION.startsWith('2.')).toBe(true)
+    expect(isNewVersionUnacknowledged()).toBe(true)
+    acknowledgeCurrentVersion()
+    expect(isNewVersionUnacknowledged()).toBe(false)
   })
 
   it('allows toggling auto-check and auto-apply settings in localStorage', () => {

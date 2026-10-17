@@ -82,7 +82,7 @@ describe('demo mode cannot reach the real database', () => {
     expect(body.user.email).toBe('owner@minadent.test')
   })
 
-  it('still allows same-origin and CDN requests to pass through', async () => {
+  it('allows static same-origin fetch only and rejects CDN and live API calls', async () => {
     window.history.replaceState({}, '', '/?demo=1')
 
     const spy = vi.fn(() => Promise.resolve(new Response('from-the-network')))
@@ -92,10 +92,35 @@ describe('demo mode cannot reach the real database', () => {
     installDemoNetworkGuard()
 
     await fetch('/some-asset.js')
-    await fetch('https://cdn.jsdelivr.net/font.css')
+    await expect(fetch('https://cdn.jsdelivr.net/font.css')).rejects.toThrow('Blocked')
+    await expect(fetch('/api/patients')).rejects.toThrow('Blocked')
+    await expect(fetch('/api/patients', { method: 'POST' })).rejects.toThrow('Blocked')
 
-    // The guard must not break the app's own assets or the Persian webfont —
-    // blocking those would make demo mode useless for checking layout.
-    expect(spy).toHaveBeenCalledTimes(2)
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps Demo auth storage distinct from the clinic session key', async () => {
+    window.history.replaceState({}, '', '/?demo=1')
+    const { DEMO_AUTH_STORAGE_KEY } = await import('./demoMode')
+    const { SUPABASE_AUTH_STORAGE_KEY } = await import('./supabase')
+    expect(SUPABASE_AUTH_STORAGE_KEY).toBe(DEMO_AUTH_STORAGE_KEY)
+    expect(SUPABASE_AUTH_STORAGE_KEY).not.toBe('minadent-auth')
+  })
+
+  it('retains the clinic auth storage key in non-demo mode', async () => {
+    const { SUPABASE_AUTH_STORAGE_KEY } = await import('./supabase')
+    expect(SUPABASE_AUTH_STORAGE_KEY).toBe('minadent-auth')
+  })
+
+  it('returns an empty HTTP 204 without constructing an illegal response body', async () => {
+    window.history.replaceState({}, '', '/?demo=1')
+    const spy = vi.fn(() => Promise.resolve(new Response('network-hit')))
+    window.fetch = spy as unknown as typeof window.fetch
+    const { installDemoNetworkGuard } = await import('./demoMode')
+    installDemoNetworkGuard()
+    const res = await fetch('http://demo.supabase.invalid/auth/v1/logout', { method: 'POST' })
+    expect(res.status).toBe(204)
+    expect(await res.text()).toBe('')
+    expect(spy).not.toHaveBeenCalled()
   })
 })

@@ -13,7 +13,7 @@ import { calcEncounterTotal } from './finance'
 import type { Treatment } from '../types'
 
 const t = (over: Partial<Treatment>): Treatment =>
-  ({ id: 'x', encounter_id: 'e1', status: 'planned', total_price: 0, ...over } as Treatment)
+  ({ id: 'x', encounter_id: 'e1', status: 'planned', total_price: 0, ...over }) as Treatment
 
 describe('جمع مالی ویزیت', () => {
   it('ویزیت بدون درمان صفر است', () => {

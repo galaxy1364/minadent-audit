@@ -5,8 +5,34 @@ import './index.css'
 import { initGlobalErrorLogging } from './lib/errorLog'
 import { initMaterialSystem } from './lib/materials'
 import { isDemoMode, installDemoNetworkGuard, seedDemoData } from './lib/demoMode'
+import { APP_VERSION } from './lib/appVersion'
 
 initGlobalErrorLogging()
+
+// Capture PWA install prompt early so Settings / Login install buttons can invoke it on demand
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  ;(window as unknown as { __minadentInstallPrompt?: Event }).__minadentInstallPrompt = e
+  window.dispatchEvent(new CustomEvent('minadent-install-ready'))
+})
+
+// Ensure all apple-touch-icon and favicon links in document.head carry the active APP_VERSION
+// query parameter so iOS Safari and Android Chrome never reuse a stale monogram fallback icon.
+try {
+  const iconLinks = document.head.querySelectorAll<HTMLLinkElement>(
+    'link[rel="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="manifest"]'
+  )
+  iconLinks.forEach((link) => {
+    const rawHref = link.getAttribute('href')
+    if (rawHref && rawHref.startsWith('/')) {
+      const basePath = rawHref.split('?')[0]
+      const nextHref = `${basePath}?v=${APP_VERSION}`
+      if (rawHref !== nextHref) link.setAttribute('href', nextHref)
+    }
+  })
+} catch {
+  // Ignore DOM errors in non-browser environments
+}
 
 // Demo mode (`?demo=1`) has to arm itself before the first render, because
 // App starts talking to Supabase the moment it mounts. The guard is installed
@@ -33,7 +59,9 @@ initMaterialSystem()
 // cause an infinite reload loop.
 function isStaleChunkError(message: string | undefined): boolean {
   if (!message) return false
-  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(message)
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(
+    message
+  )
 }
 
 function recoverFromStaleChunk() {
@@ -51,23 +79,48 @@ window.addEventListener('error', (event) => {
   if (isStaleChunkError(event.message)) recoverFromStaleChunk()
 })
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !isDemoMode()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js')
+      .register('/sw.js', { updateViaCache: 'none' })
       .then((registration) => {
-        // Automatically check for service worker updates every 3 minutes
-        setInterval(() => {
-          registration.update().catch(() => {})
-        }, 3 * 60 * 1000)
+        const notifySwUpdate = () => {
+          window.dispatchEvent(new CustomEvent('minadent-sw-update'))
+        }
 
-        // Check for updates when the user returns to the tab
-        window.addEventListener('focus', () => {
-          registration.update().catch(() => {})
+        if (registration.waiting) {
+          notifySwUpdate()
+        }
+
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing
+          if (!installing) return
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              notifySwUpdate()
+            }
+          })
         })
+
+        // Automatically check for service worker updates every 3 minutes
+        setInterval(
+          () => {
+            registration.update().catch(() => {})
+          },
+          3 * 60 * 1000
+        )
+
+        // Check for updates when the user returns to the app on Android, iOS, or Desktop
+        const triggerSwCheck = () => {
+          registration.update().catch(() => {})
+          window.dispatchEvent(new CustomEvent('minadent-sw-update'))
+        }
+        window.addEventListener('focus', triggerSwCheck)
+        window.addEventListener('pageshow', triggerSwCheck)
+        window.addEventListener('online', triggerSwCheck)
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            registration.update().catch(() => {})
+            triggerSwCheck()
           }
         })
       })
@@ -90,7 +143,7 @@ if ('serviceWorker' in navigator) {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
+  </React.StrictMode>
 )
 
 if (isDemoMode()) {

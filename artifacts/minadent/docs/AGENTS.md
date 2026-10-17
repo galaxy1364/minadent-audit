@@ -60,9 +60,9 @@ After ANY code modification, enhancement, or bug fix:
 The project deployment credentials must ALWAYS be preserved and loaded from `.env.local`:
 - **VERCEL_TOKEN**: Persistently saved in `.env.local` (local disk)
 - **VERCEL_TEAM_ID**: `team_K4mkyTW2Ju9Xqg9uR39S3c3d`
-- **VERCEL_PROJECT_ID**: `prj_aaz8FPTn53zNAzHEE2Rfw1Lr28Pq`
-- **VERCEL_PROJECT_NAME**: `minadentalbolt-new`
+- **VERCEL_PROJECT_ID**: `prj_VhXl253p3XWueoZQ9jxWZltdzSAj`
+- **VERCEL_PROJECT_NAME**: `minadent-audit`
 - **VERCEL_ORG**: `galaxymehdi1364-6831s-projects`
-- **Production Live URL**: `https://minadentalbolt-new.vercel.app`
+- **Production Live URL**: `https://minadent-audit.vercel.app`
 
 DO NOT ask the user for this token again; always execute the automatic deploy pipeline autonomously.

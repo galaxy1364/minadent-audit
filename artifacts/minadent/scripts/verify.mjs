@@ -18,22 +18,19 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const isWindows = process.platform === 'win32'
-const pnpm = isWindows ? 'pnpm.cmd' : 'pnpm'
+const runner = isWindows ? 'npm.cmd' : 'pnpm'
 
 /**
  * @param {string} name    what this step checks, for the log
- * @param {string[]} args  the pnpm invocation
- * @param {{ optional?: boolean }} [opts] `optional: true` reports the failure
- *   and carries on instead of stopping. Used for lint, because a repo that has
- *   just gained ESLint has hundreds of pre-existing violations and failing the
- *   whole pipeline on step one would mean the later steps never run.
+ * @param {string[]} args  the runner invocation
+ * @param {{ optional?: boolean }} [opts]
  */
 function step(name, args, opts = {}) {
   return new Promise((resolveStep) => {
     const started = Date.now()
     process.stdout.write(`\n▶ ${name}\n`)
 
-    const child = spawn(pnpm, args, {
+    const child = spawn(runner, args, {
       cwd: root,
       stdio: 'inherit',
       shell: isWindows,
@@ -68,7 +65,7 @@ const results = []
 // typechecked.
 results.push(['typecheck (src)', await step('typecheck (src)', ['run', 'typecheck'])])
 results.push(['typecheck (tests)', await step('typecheck (tests)', ['run', 'typecheck:tests'])])
-results.push(['lint', await step('lint', ['run', 'lint'], { optional: true })])
+results.push(['lint', await step('lint', ['run', 'lint'])])
 
 // The suite is the gate. A build that compiles is not a build that works.
 results.push(['unit tests', await step('unit tests', ['run', 'test'])])

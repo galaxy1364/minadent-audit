@@ -8,3 +8,5 @@ pnpm-lock.yaml
 supabase/migrations
 public/sw.js
 artifacts/minadent/docs/AUDIT-2026-09-30.md
+artifacts/minadent/.prettierrc
+artifacts/minadent/.prettierrc.json

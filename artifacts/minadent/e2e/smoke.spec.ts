@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-  import { stubNetwork, waitForAppReady } from './support/harness'
+import { stubNetwork, waitForAppReady } from './support/harness'
 
 /**
  * MOD-TEST-002 | تست دود — بدون نیاز به رمز
@@ -16,11 +16,15 @@ import { test, expect } from '@playwright/test'
  * کنسول می‌گذارد و تستِ «هیچ خطای کنسولی نباشد» را قرمز می‌کند — تستی
  * که به‌خاطر محیط قرمز شود، چند روز بعد نادیده گرفته می‌شود.
  */
-test.beforeEach(async ({ page }) => { await stubNetwork(page) })
+test.beforeEach(async ({ page }) => {
+  await stubNetwork(page)
+})
 
 test('برنامه بالا می‌آید و صفحه‌ی ورود را نشان می‌دهد', async ({ page }) => {
   const consoleErrors: string[] = []
-  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+  page.on('console', (m) => {
+    if (m.type() === 'error') consoleErrors.push(m.text())
+  })
   page.on('pageerror', (e) => consoleErrors.push(String(e)))
 
   await page.goto('/')
@@ -32,7 +36,12 @@ test('برنامه بالا می‌آید و صفحه‌ی ورود را نشا�
 
   // A crash during mount used to show as a blank page with the real cause
   // only in the console.
-  const fatal = consoleErrors.filter((e) => !/favicon|Download the React DevTools|ERR_TUNNEL|ERR_FAILED|Failed to load resource|WebSocket|realtime|net::|VITE_SUPABASE/i.test(e))
+  const fatal = consoleErrors.filter(
+    (e) =>
+      !/favicon|Download the React DevTools|ERR_TUNNEL|ERR_FAILED|Failed to load resource|WebSocket|realtime|net::|VITE_SUPABASE/i.test(
+        e
+      )
+  )
   expect(fatal, `خطای کنسول هنگام بارگذاری:\n${fatal.join('\n')}`).toEqual([])
 })
 

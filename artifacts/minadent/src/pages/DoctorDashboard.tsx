@@ -3,30 +3,39 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Calendar, Users, Wallet, Stethoscope, ChevronLeft, Clock, Phone,
-  AlertCircle, CheckCircle2, FlaskConical, Pill, ScanLine, FileText,
-  ArrowUpRight, Sparkles, Armchair, Bell, User, RefreshCw, Activity,
+  Calendar,
+  Users,
+  Wallet,
+  Stethoscope,
+  ChevronLeft,
+  Clock,
+  Phone,
+  CheckCircle2,
+  FlaskConical,
+  Pill,
+  ScanLine,
+  Armchair,
+  Bell,
+  RefreshCw,
 } from 'lucide-react'
 import {
-  fetchAppointments, fetchTreatments, fetchWaitingList, fetchLabOrders,
-  fetchPatients, updateAppointment, updateWaitingEntry,
+  fetchAppointments,
+  fetchTreatments,
+  fetchWaitingList,
+  fetchLabOrders,
+  fetchPatients,
+  updateAppointment,
+  updateWaitingEntry,
 } from '../lib/api'
-import {
-  toJalaliStringPretty, toPersianDigits, formatCurrency, timeParts,
-} from '../lib/persianDate'
+import { toJalaliStringPretty, toPersianDigits, formatCurrency, timeParts } from '../lib/persianDate'
 import { Card, Badge, Button, EmptyState, showToast } from '../components/ui'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { toothLabel } from '../lib/toothLabel'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
-import {
-  computeWaitingTimeMinutes, formatWaitingTime, announcePatientCall,
-} from '../lib/operatoryWorkflow'
-import { tileThemes, getHashColor } from '../lib/colors'
-import type {
-  AppointmentWithRelations, Treatment, WaitingListEntry, LabOrder, Patient,
-} from '../types'
+import { computeWaitingTimeMinutes, formatWaitingTime, announcePatientCall } from '../lib/operatoryWorkflow'
+import type { AppointmentWithRelations, Treatment, WaitingListEntry, LabOrder, Patient } from '../types'
 
 interface DoctorDashboardProps {
   doctorId: string
@@ -73,14 +82,12 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
       setAppointments(appts.filter((a) => a.doctor_id === doctorId))
       setTreatments(trts.filter((t) => t.doctor_id === doctorId))
       setWaitingList(
-        wait.filter(
-          (w) => w.doctor_id === doctorId && (w.status === 'waiting' || w.status === 'in_chair'),
-        ),
+        wait.filter((w) => w.doctor_id === doctorId && (w.status === 'waiting' || w.status === 'in_chair'))
       )
       setLabOrders(
         (labs as unknown as LabOrder[]).filter(
-          (l) => l.doctor_id === doctorId && l.status !== 'delivered' && l.status !== 'cancelled',
-        ),
+          (l) => l.doctor_id === doctorId && l.status !== 'delivered' && l.status !== 'cancelled'
+        )
       )
       setPatients(pats)
     } catch (err) {
@@ -108,7 +115,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), [])
   const monthStart = useMemo(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10),
-    [],
+    []
   )
 
   // Metrics
@@ -117,30 +124,24 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
       appointments
         .filter((a) => a.date === todayStr && a.status !== 'cancelled')
         .sort((a, b) => (a.start_time || '').localeCompare(b.start_time || '')),
-    [appointments, todayStr],
+    [appointments, todayStr]
   )
 
-  const waitingPatients = useMemo(
-    () => waitingList.filter((w) => w.status === 'waiting'),
-    [waitingList],
-  )
+  const waitingPatients = useMemo(() => waitingList.filter((w) => w.status === 'waiting'), [waitingList])
 
   const inChairAppointments = useMemo(
     () => todayAppointments.filter((a) => a.status === 'in_chair'),
-    [todayAppointments],
+    [todayAppointments]
   )
 
-  const completedToday = useMemo(
-    () => todayAppointments.filter((a) => a.status === 'completed'),
-    [todayAppointments],
-  )
+  const completedToday = useMemo(() => todayAppointments.filter((a) => a.status === 'completed'), [todayAppointments])
 
   const monthProduction = useMemo(
     () =>
       treatments
         .filter((t) => (t.created_at || '').slice(0, 10) >= monthStart && t.status !== 'cancelled')
         .reduce((sum, t) => sum + (t.total_price || 0), 0),
-    [treatments, monthStart],
+    [treatments, monthStart]
   )
 
   // Filtered Appointments
@@ -312,9 +313,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 flex items-center justify-center">
               <Calendar size={16} />
             </div>
-            <span className="text-3xs font-bold text-slate-400">
-              {toPersianDigits(completedToday.length)} تکمیل
-            </span>
+            <span className="text-3xs font-bold text-slate-400">{toPersianDigits(completedToday.length)} تکمیل</span>
           </div>
           <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">نوبت‌های امروز</p>
           <p className="text-xl font-black text-slate-800 dark:text-slate-100 mt-0.5">
@@ -421,9 +420,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             <span>{item.label}</span>
             <span
               className={`text-3xs px-1.5 py-0.2 rounded-full font-mono ${
-                quickFilter === item.key
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
+                quickFilter === item.key ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
               }`}
             >
               {toPersianDigits(item.count)}
@@ -471,11 +468,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                       </div>
                       <p className="text-2xs text-amber-700 dark:text-amber-400 font-medium mt-0.5 flex items-center gap-2">
                         <span>زمان انتظار: {formatWaitingTime(waitMins)}</span>
-                        {entry.notes && (
-                          <span className="text-slate-400 truncate max-w-[200px]">
-                            • {entry.notes}
-                          </span>
-                        )}
+                        {entry.notes && <span className="text-slate-400 truncate max-w-[200px]">• {entry.notes}</span>}
                       </p>
                     </div>
                   </div>
@@ -651,19 +644,14 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                             </div>
                             <p className="text-2xs text-slate-500 truncate mt-0.5 flex items-center gap-2">
                               <span>{a.type || (a as any).custom_type || 'ویزیت عمومی'}</span>
-                              {a.unit?.name && (
-                                <span className="text-slate-400">• یونیت {a.unit.name}</span>
-                              )}
+                              {a.unit?.name && <span className="text-slate-400">• یونیت {a.unit.name}</span>}
                             </p>
                           </div>
                         </div>
                       </div>
 
                       {/* Status & Quick Action Buttons */}
-                      <div
-                        className="flex items-center gap-2 shrink-0"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
                         {(p?.phone || (p as any)?.mobile) && (
                           <a
                             href={`tel:${p?.phone || (p as any)?.mobile}`}
@@ -700,9 +688,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
 
       {/* Sterile Glove-Friendly Touch Grid (Fast Operatory Tool Launchpad) */}
       <div className="space-y-2 pt-2">
-        <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">
-          دسترسی سریع بخش‌های درمانی
-        </h3>
+        <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400">دسترسی سریع بخش‌های درمانی</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button
             onClick={() => {
@@ -716,9 +702,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
               <Stethoscope size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
-                ثبت درمان
-              </p>
+              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">ثبت درمان</p>
               <p className="text-3xs text-slate-400 truncate">اقدامات بالینی</p>
             </div>
           </button>
@@ -735,9 +719,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
               <Pill size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
-                صدور نسخه
-              </p>
+              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">صدور نسخه</p>
               <p className="text-3xs text-slate-400 truncate">دارو و پروتکل</p>
             </div>
           </button>
@@ -754,9 +736,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
               <ScanLine size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
-                رادیولوژی
-              </p>
+              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">رادیولوژی</p>
               <p className="text-3xs text-slate-400 truncate">گرافی و عکس‌ها</p>
             </div>
           </button>
@@ -773,9 +753,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
               <Users size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
-                پرونده‌ها
-              </p>
+              <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">پرونده‌ها</p>
               <p className="text-3xs text-slate-400 truncate">سوابق بالینی</p>
             </div>
           </button>

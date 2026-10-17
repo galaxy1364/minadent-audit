@@ -1,5 +1,5 @@
 import React from 'react'
-import { isDemoMode } from '../lib/demoMode'
+import { isDemoMode, DEMO_AUTH_STORAGE_KEY } from '../lib/demoMode'
 
 /**
  * MOD-DEMO-002 | Makes demo mode visible, so it is never mistaken for the real
@@ -25,6 +25,13 @@ export function DemoBanner() {
 
   const leave = () => {
     window.sessionStorage.removeItem('minadent-demo-mode')
+    window.sessionStorage.removeItem('minadent-demo-seeded')
+    try {
+      window.localStorage.removeItem(DEMO_AUTH_STORAGE_KEY)
+    } catch {
+      /* storage may be unavailable */
+    }
+    // Never remove `minadent-auth`: that may be the clinic's genuine session.
     window.location.href = window.location.pathname
   }
 

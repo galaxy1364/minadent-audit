@@ -78,15 +78,11 @@ vi.mock('./supabase', () => {
           // has to be able to reject one table and accept another in the same
           // tick — which is exactly the situation a missing-table guard has to
           // survive: three tables absent, one perfectly healthy.
-          return resolve(
-            state.upsertImpl ? state.upsertImpl(payload, table) : { data: payload, error: null },
-          )
+          return resolve(state.upsertImpl ? state.upsertImpl(payload, table) : { data: payload, error: null })
         }
         if (pending === 'update') {
           // Default: the version guard matched one row, i.e. the write landed.
-          return resolve(
-            state.updateImpl ? state.updateImpl(payload, table) : { data: [{ id: 'ok' }], error: null },
-          )
+          return resolve(state.updateImpl ? state.updateImpl(payload, table) : { data: [{ id: 'ok' }], error: null })
         }
         if (pending === 'delete') return resolve({ data: null, error: null })
         return resolve({
@@ -126,8 +122,7 @@ vi.mock('./db', () => {
       //   db.sync_queue.where(col).equals(val).toArray()          (pull)
       where: (col: string) => ({
         equals: (val: unknown) => ({
-          toArray: () =>
-            Promise.resolve(state.queue.filter((e: any) => e[col] === val && !e.failed)),
+          toArray: () => Promise.resolve(state.queue.filter((e: any) => e[col] === val && !e.failed)),
         }),
         toArray: () => Promise.resolve(state.queue.filter((e: any) => !e.failed)),
       }),
@@ -271,7 +266,10 @@ describe('🔴 پرونده‌ای که سرور ندارد، هرگز نبای�
     const result = await (await isolatedSyncNow())()
 
     expect(deleted, 'رکورد نباید از صف حذف شود').toEqual([])
-    expect(queue.some((e) => e.record_id === 'rec-1'), 'رکورد باید در صف بماند').toBe(true)
+    expect(
+      queue.some((e) => e.record_id === 'rec-1'),
+      'رکورد باید در صف بماند'
+    ).toBe(true)
     // Parked, not silently dropped: a table the server lacks is a known state
     // and must not turn the tick into an error.
     expect(result.success).toBe(true)
@@ -290,7 +288,7 @@ describe('🔴 پرونده‌ای که سرور ندارد، هرگز نبای�
       entry({ id: 1, table_name: 'perio_exams', record_id: 'p1' }),
       entry({ id: 2, table_name: 'ortho_exams', record_id: 'o1' }),
       entry({ id: 3, table_name: 'manual_reminders', record_id: 'm1' }),
-      entry({ id: 4, table_name: 'treatments', record_id: 't1' }),
+      entry({ id: 4, table_name: 'treatments', record_id: 't1' })
     )
 
     const result = await (await isolatedSyncNow())()
@@ -302,7 +300,7 @@ describe('🔴 پرونده‌ای که سرور ندارد، هرگز نبای�
     expect([...new Set(deleted)], 'فقط رکورد جدول سالم باید از صف خارج شود').toEqual([4])
     expect(
       ['p1', 'o1', 'm1'].map((id) => queue.some((e) => e.record_id === id)),
-      'هر سه رکوردِ جدول‌های ناموجود باید در صف بمانند',
+      'هر سه رکوردِ جدول‌های ناموجود باید در صف بمانند'
     ).toEqual([true, true, true])
   })
 
@@ -336,7 +334,10 @@ describe('✅ جدولی که سرور دارد، باید واقعاً سینک
 
       const result = await syncNow()
 
-      expect(upserted.some((u) => u.table === table), 'نوشتن باید واقعاً به سرور برود').toBe(true)
+      expect(
+        upserted.some((u) => u.table === table),
+        'نوشتن باید واقعاً به سرور برود'
+      ).toBe(true)
       expect(deleted, 'ورودیِ push موفق از صف خارج می‌شود').toContain(1)
       expect(result.heldLocallyOnly, 'سرور جدول را دارد، پس چیزی نگه داشته نشده').toBe(0)
       expect(result.errors).toEqual([])
@@ -412,7 +413,7 @@ describe('خوش‌بینی در نوشتن: تعارض هم‌زمان', () => 
         operation: 'update',
         base_sync_version: 3,
         data: { total_price: 999 },
-      }),
+      })
     )
 
     const result = await syncNow()

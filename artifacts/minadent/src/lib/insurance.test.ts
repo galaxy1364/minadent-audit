@@ -1,8 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import {
-  toRial, isConsumingClaim, usedCeiling, remainingCeiling, isPolicyValidOn,
-  splitCoverage, ceilingUsagePercent, selectApplicablePolicy, validatePolicy,
-  splitMultiTierCoverage, generateInsuranceClaimHtml, generateInsuranceClaimPrintData,
+  toRial,
+  isConsumingClaim,
+  usedCeiling,
+  remainingCeiling,
+  isPolicyValidOn,
+  splitCoverage,
+  ceilingUsagePercent,
+  selectApplicablePolicy,
+  validatePolicy,
+  splitMultiTierCoverage,
+  generateInsuranceClaimHtml,
+  generateInsuranceClaimPrintData,
 } from './insurance'
 import type { PatientPolicy } from './insurance'
 import type { InsuranceClaim } from '../types'
@@ -268,13 +277,13 @@ describe('validatePolicy', () => {
   })
 
   it('rejects a negative ceiling', () => {
-    expect(validatePolicy({ coverage_percentage: 60, ceiling_amount: -1 }))
-      .toContain('سقف تعهد نمی‌تواند منفی باشد')
+    expect(validatePolicy({ coverage_percentage: 60, ceiling_amount: -1 })).toContain('سقف تعهد نمی‌تواند منفی باشد')
   })
 
   it('rejects an end date before the start date', () => {
-    expect(validatePolicy({ coverage_percentage: 60, start_date: '2026-05-01', end_date: '2026-01-01' }))
-      .toContain('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد')
+    expect(validatePolicy({ coverage_percentage: 60, start_date: '2026-05-01', end_date: '2026-01-01' })).toContain(
+      'تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد'
+    )
   })
 
   it('allows a null ceiling for an unlimited policy', () => {
@@ -417,8 +426,12 @@ describe('splitMultiTierCoverage', () => {
   })
 
   it('validates deductible percentage', () => {
-    expect(validatePolicy({ coverage_percentage: 50, deductible_percentage: 120 })).toContain('درصد فرانشیز باید بین ۰ تا ۱۰۰ باشد')
-    expect(validatePolicy({ coverage_percentage: 50, deductible_percentage: -5 })).toContain('درصد فرانشیز باید بین ۰ تا ۱۰۰ باشد')
+    expect(validatePolicy({ coverage_percentage: 50, deductible_percentage: 120 })).toContain(
+      'درصد فرانشیز باید بین ۰ تا ۱۰۰ باشد'
+    )
+    expect(validatePolicy({ coverage_percentage: 50, deductible_percentage: -5 })).toContain(
+      'درصد فرانشیز باید بین ۰ تا ۱۰۰ باشد'
+    )
     expect(validatePolicy({ coverage_percentage: 50, deductible_percentage: 15 })).toHaveLength(0)
   })
 })
@@ -432,8 +445,22 @@ describe('generateInsuranceClaimHtml & print data', () => {
       insuranceCompany: 'بیمه ایران',
       policyNumber: '99887766',
       items: [
-        { toothNumber: 16, procedureName: 'عصب‌کشی ۳ کانال', totalFee: 5_000_000, primaryDeduction: 1_000_000, supplementaryClaimed: 3_500_000, patientPaid: 500_000 },
-        { toothNumber: 16, procedureName: 'روکش زیرکونیا', totalFee: 6_000_000, primaryDeduction: 0, supplementaryClaimed: 4_800_000, patientPaid: 1_200_000 },
+        {
+          toothNumber: 16,
+          procedureName: 'عصب‌کشی ۳ کانال',
+          totalFee: 5_000_000,
+          primaryDeduction: 1_000_000,
+          supplementaryClaimed: 3_500_000,
+          patientPaid: 500_000,
+        },
+        {
+          toothNumber: 16,
+          procedureName: 'روکش زیرکونیا',
+          totalFee: 6_000_000,
+          primaryDeduction: 0,
+          supplementaryClaimed: 4_800_000,
+          patientPaid: 1_200_000,
+        },
       ],
       doctorName: 'علی مینایی',
       doctorMedicalCouncilId: '123456',

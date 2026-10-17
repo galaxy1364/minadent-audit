@@ -39,6 +39,16 @@ const DEMO_FLAG = 'minadent-demo-mode'
  */
 export const DEMO_SUPABASE_URL = 'http://demo.supabase.invalid'
 
+export const DEMO_DB_NAME = 'minadent_sandbox_test'
+export const PROD_DB_NAME = 'minadent'
+
+// Never overwrite the clinic's real Supabase auth session while exploring Demo.
+export const DEMO_AUTH_STORAGE_KEY = 'minadent-demo-auth'
+
+export function getActiveDatabaseName(): string {
+  return isDemoMode() ? DEMO_DB_NAME : PROD_DB_NAME
+}
+
 export function isDemoMode(): boolean {
   if (typeof window === 'undefined') return false
   try {
@@ -58,10 +68,26 @@ export function isDemoMode(): boolean {
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
+  // HTTP 204 responses must never include a body (Response() throws otherwise).
+  if (status === 204 || status === 205 || status === 304) return new Response(null, { status })
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json' },
   })
+}
+
+function isAllowedDemoStaticFetch(url: string, method: string): boolean {
+  // Demo may load public, same-origin static files but must not use the
+  // deployment's live API endpoints or any cross-origin HTTP fetch.
+  if (method !== 'GET' && method !== 'HEAD') return false
+  try {
+    const dest = new URL(url, window.location.origin)
+    if (dest.origin !== window.location.origin || dest.username || dest.password) return false
+    if (/^\/(?:api|auth|rest|functions|graphql)(?:\/|$)/.test(dest.pathname)) return false
+    return /\.(?:js|mjs|css|woff2?|ttf|png|jpg|jpeg|svg|webp|gif|ico|webmanifest|json|txt)$/.test(dest.pathname)
+  } catch {
+    return false
+  }
 }
 
 let guardInstalled = false
@@ -79,7 +105,18 @@ export function installDemoNetworkGuard(): void {
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url
 
-    if (!isSupabaseUrl(url)) return realFetch(input, init)
+    if (!isSupabaseUrl(url)) {
+      const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase()
+      if (isAllowedDemoStaticFetch(url, method)) {
+        // Never auto-follow a redirect from a local asset to an external host.
+        const response = await realFetch(input, { ...init, redirect: 'manual' })
+        if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
+          throw new TypeError('[MINADENT DEMO] Blocked redirect from static asset')
+        }
+        return response
+      }
+      throw new TypeError('[MINADENT DEMO] Blocked non-Supabase network request')
+    }
 
     // The fixtures are loaded lazily, so importing them here rather than at
     // module scope keeps them out of the main bundle for everyone else.
@@ -96,6 +133,11 @@ export function installDemoNetworkGuard(): void {
       return jsonResponse(accept.includes('pgrst.object') ? DEMO_OWNER_ROW : [DEMO_OWNER_ROW])
     }
 
+    if (url.includes('/functions/v1/')) {
+      // Mock Edge Functions (SMS, payments, notifications) to prevent any external outbound traffic
+      return jsonResponse({ success: true, message: 'Sandbox mock response' }, 200)
+    }
+
     // Reads return an empty set so the sync loop is a no-op: the data on
     // screen is the seeded IndexedDB, not a fixture a server could overwrite.
     // Writes are accepted and dropped so the push queue still drains — a
@@ -103,22 +145,13 @@ export function installDemoNetworkGuard(): void {
     return jsonResponse([], 200)
   }
 
-  // Realtime opens a WebSocket, which does not go through fetch. Left alone it
-  // would retry against the `.invalid` host forever and fill the console.
-  const RealWebSocket = window.WebSocket
-  window.WebSocket = function (this: WebSocket, ...args: ConstructorParameters<typeof WebSocket>) {
-    const target = String(args[0])
-    if (isSupabaseUrl(target)) {
-      // Close it as soon as it opens so consumers see a clean failure rather
-      // than a connection that hangs unresolved.
-      queueMicrotask(() => this.dispatchEvent(new Event('error')))
-      queueMicrotask(() => this.close())
-      return
-    }
-    return new RealWebSocket(...args)
+  // Global constructor-level deny for Demo WebSockets. A fake WebSocket
+  // object without browser internal slots cannot safely dispatch/close events.
+  // Supabase realtime is disabled in Demo; fail synchronously if any caller
+  // attempts to open a socket anyway, regardless of host.
+  window.WebSocket = function DemoBlockedWebSocket() {
+    throw new DOMException('[MINADENT DEMO] WebSocket connections are disabled', 'SecurityError')
   } as unknown as typeof WebSocket
-  window.WebSocket.prototype = RealWebSocket.prototype
-  Object.assign(window.WebSocket, RealWebSocket)
 }
 
 function isSupabaseUrl(url: string): boolean {
@@ -141,11 +174,10 @@ function isSupabaseUrl(url: string): boolean {
 export async function seedDemoData(): Promise<void> {
   const { demoData, demoSession } = await import('./demoData')
 
-  // Supabase persists its session under this key (see `auth.storageKey` in
-  // supabase.ts). Writing it is what lets the app boot straight into the
-  // clinic instead of stopping at the login form.
+  // Demo auth is namespaced separately from the real clinic session.
+  // Never write a fake bearer token to the real `minadent-auth` key.
   try {
-    window.localStorage.setItem('minadent-auth', JSON.stringify(demoSession()))
+    window.localStorage.setItem(DEMO_AUTH_STORAGE_KEY, JSON.stringify(demoSession()))
   } catch {
     // A phone in private mode may refuse localStorage. Not fatal — the login
     // form still works with owner@minadent.test / demo-password.
@@ -153,15 +185,31 @@ export async function seedDemoData(): Promise<void> {
 
   const { rows } = demoData()
 
+  const { db } = await import('./db')
+  if (!db.isOpen()) {
+    await db.open()
+  }
+
+  const dbName = getActiveDatabaseName()
   await new Promise<void>((resolve, reject) => {
-    const req = indexedDB.open('minadent')
+    const req = indexedDB.open(dbName)
     req.onsuccess = () => {
       const opened = req.result
       const names = Object.keys(rows).filter((t) => opened.objectStoreNames.contains(t))
-      if (names.length === 0) { opened.close(); resolve(); return }
+      if (names.length === 0) {
+        opened.close()
+        resolve()
+        return
+      }
       const tx = opened.transaction(names, 'readwrite')
-      tx.oncomplete = () => { opened.close(); resolve() }
-      tx.onerror = () => { opened.close(); reject(tx.error) }
+      tx.oncomplete = () => {
+        opened.close()
+        resolve()
+      }
+      tx.onerror = () => {
+        opened.close()
+        reject(tx.error)
+      }
       for (const name of names) {
         const store = tx.objectStore(name)
         for (const row of rows[name]) store.put(row)

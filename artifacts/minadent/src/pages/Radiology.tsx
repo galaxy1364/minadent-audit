@@ -1,14 +1,53 @@
 // Radiology.tsx - Persian RTL Dental Clinic Radiology Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useViewMode } from '../hooks/useViewMode'
 import { useNavigate } from 'react-router-dom'
-import { Image, Search, Filter, Eye, XCircle, Smile, Camera, Calendar, User, FileText, Download, ZoomIn, Plus, Edit2, Archive, MessageSquare, CheckSquare, Square, Tags, LayoutGrid, List, CheckCircle2 } from 'lucide-react'
-import { PieChart, Pie, Cell, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Legend } from 'recharts'
+import {
+  Image,
+  Search,
+  Eye,
+  Smile,
+  Camera,
+  Calendar,
+  User,
+  FileText,
+  Download,
+  ZoomIn,
+  Plus,
+  Edit2,
+  Archive,
+  MessageSquare,
+  CheckSquare,
+  Square,
+  Tags,
+  LayoutGrid,
+  List,
+} from 'lucide-react'
+import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
 import { fetchRadiologyImages, fetchPatients, createRadiologyImage, updateRadiologyImage } from '../lib/api'
-import { toJalaliDisplay, toJalaliString, toJalaliStringPretty, formatNumber, toPersianDigits } from '../lib/persianDate'
+import {
+  toJalaliDisplay,
+  toJalaliString,
+  toJalaliStringPretty,
+  formatNumber,
+  toPersianDigits,
+} from '../lib/persianDate'
 import { createPatientRadiologyZip, downloadBlob } from '../lib/zipArchive'
 import { RadiologyImage, Patient } from '../types'
-import { Card, Button, Badge, Spinner, EmptyState, Modal, Wizard, Input, Select, Textarea, showToast } from '../components/ui'
+import {
+  Card,
+  Button,
+  Badge,
+  Spinner,
+  EmptyState,
+  Modal,
+  Wizard,
+  Input,
+  Select,
+  Textarea,
+  showToast,
+} from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
@@ -20,6 +59,7 @@ import { DentalRadiologyViewer } from '../components/DentalRadiologyViewer'
 import { toothLabel } from '../lib/toothLabel'
 import { chimes } from '../lib/chimes'
 import { h } from '../lib/haptics'
+import { useDataRefresh } from '../lib/realtimeSync'
 
 // ============================================================================
 // Constants
@@ -54,24 +94,17 @@ export default function Radiology() {
   const [loading, setLoading] = useState(true)
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx, Laboratory.tsx & Billing.tsx
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
-    try {
-      return (localStorage.getItem('minadent-radiology-view') as 'grid' | 'table') || 'grid'
-    } catch {
-      return 'grid'
-    }
-  })
+  const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-radiology-view', 'grid')
 
   const handleViewModeChange = (mode: 'grid' | 'table') => {
     h.tap()
     setViewMode(mode)
-    try {
-      localStorage.setItem('minadent-radiology-view', mode)
-    } catch {}
   }
 
   // Quick filter status/type pills rail
-  const [quickFilter, setQuickFilter] = useState<'all' | 'panoramic' | 'periapical' | 'cbct' | 'bitewing' | 'cephalometric' | 'other'>('all')
+  const [quickFilter, setQuickFilter] = useState<
+    'all' | 'panoramic' | 'periapical' | 'cbct' | 'bitewing' | 'cephalometric' | 'other'
+  >('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -91,7 +124,9 @@ export default function Radiology() {
 
   useEffect(() => {
     if (!selectedImage) return
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedImage(null) }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedImage(null)
+    }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [selectedImage])
@@ -99,7 +134,15 @@ export default function Radiology() {
   // Upload modal
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
   const [uploadWizardStep, setUploadWizardStep] = useState(0)
-  const [uploadForm, setUploadForm] = useState({ patient_id: '', image_type: 'panoramic', tooth_number: '', image_url: '', description: '', taken_at: '', notes: '' })
+  const [uploadForm, setUploadForm] = useState({
+    patient_id: '',
+    image_type: 'panoramic',
+    tooth_number: '',
+    image_url: '',
+    description: '',
+    taken_at: '',
+    notes: '',
+  })
   const [savingImage, setSavingImage] = useState(false)
   // Real gap found: this page could only ever create a new image record
   // — a typo'd tooth number or wrong date had no fix except archiving
@@ -109,7 +152,15 @@ export default function Radiology() {
 
   const openUploadModal = () => {
     setEditingImage(null)
-    setUploadForm({ patient_id: '', image_type: 'panoramic', tooth_number: '', image_url: '', description: '', taken_at: new Date().toISOString().split('T')[0], notes: '' })
+    setUploadForm({
+      patient_id: '',
+      image_type: 'panoramic',
+      tooth_number: '',
+      image_url: '',
+      description: '',
+      taken_at: new Date().toISOString().split('T')[0],
+      notes: '',
+    })
     setUploadWizardStep(0)
     setUploadModalOpen(true)
   }
@@ -134,9 +185,7 @@ export default function Radiology() {
   }
 
   const handleDownloadZip = async (onlySelected = false) => {
-    const targetImages = onlySelected
-      ? images.filter((img) => selectedRadIds.has(img.id))
-      : filteredImages
+    const targetImages = onlySelected ? images.filter((img) => selectedRadIds.has(img.id)) : filteredImages
     if (targetImages.length === 0) {
       showToast('error', 'هیچ تصویری برای خروجی یافت نشد')
       return
@@ -150,16 +199,18 @@ export default function Radiology() {
       const samePatient = targetImages.every((img) => img.patient_id === patientId)
       const patientObj = samePatient && patientId ? patients.find((p) => p.id === patientId) : null
 
-      const fallbackPatient: Patient = patientObj || ({
-        id: 'clinic-export',
-        clinic_id: 'cl-1',
-        first_name: 'آرشیو کلینیک',
-        last_name: 'دندانپزشکی',
-        file_number: 'ALL',
-        is_active: true,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      } as Patient)
+      const fallbackPatient: Patient =
+        patientObj ||
+        ({
+          id: 'clinic-export',
+          clinic_id: 'cl-1',
+          first_name: 'آرشیو کلینیک',
+          last_name: 'دندانپزشکی',
+          file_number: 'ALL',
+          is_active: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        } as Patient)
 
       const blob = await createPatientRadiologyZip({
         patient: fallbackPatient,
@@ -214,22 +265,38 @@ export default function Radiology() {
     setSelectedImage(null)
     setEditingImage(img)
     setUploadForm({
-      patient_id: img.patient_id, image_type: img.image_type || 'panoramic', tooth_number: img.tooth_number || '',
-      image_url: img.image_url || '', description: img.description || '', taken_at: img.taken_at || '', notes: img.notes || '',
+      patient_id: img.patient_id,
+      image_type: img.image_type || 'panoramic',
+      tooth_number: img.tooth_number || '',
+      image_url: img.image_url || '',
+      description: img.description || '',
+      taken_at: img.taken_at || '',
+      notes: img.notes || '',
     })
     setUploadWizardStep(0)
     setUploadModalOpen(true)
   }
 
   const handleSaveImage = () => {
-    if (!uploadForm.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
+    if (!uploadForm.patient_id) {
+      chimes.playWarning()
+      showToast('error', 'انتخاب بیمار الزامی است')
+      return
+    }
     const patientObj = patients.find((p) => p.id === uploadForm.patient_id)
     confirmAction({
       type: editingImage ? 'edit' : 'create',
       title: editingImage ? 'ویرایش تصویر رادیولوژی' : 'ثبت تصویر رادیولوژی',
       fields: [
-        { label: 'بیمار', value: patientObj ? `${patientObj.first_name} ${patientObj.last_name}` : '-', highlight: true },
-        { label: 'نوع تصویر', value: imageTypes.find((t) => t.value === uploadForm.image_type)?.label || uploadForm.image_type },
+        {
+          label: 'بیمار',
+          value: patientObj ? `${patientObj.first_name} ${patientObj.last_name}` : '-',
+          highlight: true,
+        },
+        {
+          label: 'نوع تصویر',
+          value: imageTypes.find((t) => t.value === uploadForm.image_type)?.label || uploadForm.image_type,
+        },
         { label: 'شماره دندان', value: uploadForm.tooth_number ? toothLabel(uploadForm.tooth_number) : '-' },
         { label: 'تاریخ تصویربرداری', value: uploadForm.taken_at ? toJalaliDisplay(uploadForm.taken_at) : '-' },
       ],
@@ -239,9 +306,13 @@ export default function Radiology() {
         try {
           if (editingImage) {
             await updateRadiologyImage(editingImage.id, {
-              patient_id: uploadForm.patient_id, image_type: uploadForm.image_type,
-              tooth_number: uploadForm.tooth_number || null, image_url: uploadForm.image_url || null,
-              description: uploadForm.description || null, taken_at: uploadForm.taken_at || null, notes: uploadForm.notes || null,
+              patient_id: uploadForm.patient_id,
+              image_type: uploadForm.image_type,
+              tooth_number: uploadForm.tooth_number || null,
+              image_url: uploadForm.image_url || null,
+              description: uploadForm.description || null,
+              taken_at: uploadForm.taken_at || null,
+              notes: uploadForm.notes || null,
             } as any)
             await recordAuditLog({
               table_name: 'radiology_images',
@@ -281,7 +352,9 @@ export default function Radiology() {
         } catch {
           chimes.playWarning()
           showToast('error', 'خطا در ثبت تصویر')
-        } finally { setSavingImage(false) }
+        } finally {
+          setSavingImage(false)
+        }
       },
     })
   }
@@ -324,10 +397,7 @@ export default function Radiology() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [imgs, pats] = await Promise.all([
-        fetchRadiologyImages(),
-        fetchPatients(),
-      ])
+      const [imgs, pats] = await Promise.all([fetchRadiologyImages(), fetchPatients()])
       // Archived images stay out of the active gallery — fully
       // preserved, restorable, exactly like archived patients/implants.
       setImages(imgs.filter((i) => i.is_active !== false))
@@ -343,7 +413,11 @@ export default function Radiology() {
   useEffect(() => {
     loadData()
   }, [loadData])
-  const ptr = usePullToRefresh(async () => { await loadData() })
+
+  useDataRefresh(['radiology_images', 'patients'], loadData)
+  const ptr = usePullToRefresh(async () => {
+    await loadData()
+  })
 
   // ===========================================================================
   // Derived Data & Fast Lookups
@@ -358,7 +432,9 @@ export default function Radiology() {
     const cbct = images.filter((i) => i.image_type === 'cbct').length
     const bitewing = images.filter((i) => i.image_type === 'bitewing').length
     const cephalometric = images.filter((i) => i.image_type === 'cephalometric').length
-    const other = images.filter((i) => !['panoramic', 'periapical', 'cbct', 'bitewing', 'cephalometric'].includes(i.image_type || '')).length
+    const other = images.filter(
+      (i) => !['panoramic', 'periapical', 'cbct', 'bitewing', 'cephalometric'].includes(i.image_type || '')
+    ).length
     return { all: total, panoramic, periapical, cbct, bitewing, cephalometric, other }
   }, [images])
 
@@ -374,7 +450,7 @@ export default function Radiology() {
         const typeStr = `${meta.label} ${meta.value}`
         const notes = img.notes || ''
         const q = searchQuery.toLowerCase().trim()
-        
+
         const matches =
           name.toLowerCase().includes(q) ||
           fileNum.toLowerCase().includes(q) ||
@@ -383,13 +459,14 @@ export default function Radiology() {
           tooth.toLowerCase().includes(q) ||
           typeStr.toLowerCase().includes(q) ||
           notes.toLowerCase().includes(q)
-        
+
         if (!matches) return false
       }
 
       if (quickFilter !== 'all') {
         if (quickFilter === 'other') {
-          if (['panoramic', 'periapical', 'cbct', 'bitewing', 'cephalometric'].includes(img.image_type || '')) return false
+          if (['panoramic', 'periapical', 'cbct', 'bitewing', 'cephalometric'].includes(img.image_type || ''))
+            return false
         } else if (img.image_type !== quickFilter) {
           return false
         }
@@ -519,7 +596,11 @@ export default function Radiology() {
                       title="مشاهده در نمایشگر تشخیصی"
                     >
                       {img.image_url ? (
-                        <img src={img.image_url} alt={img.description || ''} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                        <img
+                          src={img.image_url}
+                          alt={img.description || ''}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
                       ) : (
                         <Image size={18} className="text-slate-400" />
                       )}
@@ -582,7 +663,8 @@ export default function Radiology() {
                         type="button"
                         onClick={() => {
                           h.tap()
-                          if (img.patient_id) navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
+                          if (img.patient_id)
+                            navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
                         }}
                         className="text-primary-600 dark:text-primary-400 hover:underline cursor-pointer font-bold inline-flex items-center gap-1"
                         title="مشاهده چارت دندانی در پرونده بیمار"
@@ -701,19 +783,30 @@ export default function Radiology() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-32 rounded-2xl" />)}
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="skeleton h-32 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
+    <div
+      className="space-y-6"
+      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      {...ptr.handlers}
+    >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -721,17 +814,61 @@ export default function Radiology() {
         moduleKey="radiology"
         title="رادیولوژی"
         subtitle="مدیریت تصاویر رادیولوژی بیماران"
-        action={<Button variant="primary" onClick={openUploadModal}><Plus size={16} className="inline ml-1" /> ثبت تصویر</Button>}
+        action={
+          <Button variant="primary" onClick={openUploadModal}>
+            <Plus size={16} className="inline ml-1" /> ثبت تصویر
+          </Button>
+        }
       />
 
       {/* Stats Cards */}
       <ReorderableStatGrid
         storageKey="radiology"
         items={[
-          { key: 'total', node: <ModuleStatCard moduleKey="radiology" icon={<Image size={20} />} label="کل تصاویر" value={formatNumber(stats.total)} /> },
-          { key: 'pano', node: <ModuleStatCard moduleKey="radiology" icon={<Camera size={20} />} label="پانورامیک" value={formatNumber(stats.panoramic)} /> },
-          { key: 'peri', node: <ModuleStatCard moduleKey="radiology" icon={<Smile size={20} />} label="پری‌اپیکال" value={formatNumber(stats.periapical)} /> },
-          { key: 'month', node: <ModuleStatCard moduleKey="radiology" icon={<Image size={20} />} label="تصاویر این ماه" value={formatNumber(stats.thisMonth)} /> },
+          {
+            key: 'total',
+            node: (
+              <ModuleStatCard
+                moduleKey="radiology"
+                icon={<Image size={20} />}
+                label="کل تصاویر"
+                value={formatNumber(stats.total)}
+              />
+            ),
+          },
+          {
+            key: 'pano',
+            node: (
+              <ModuleStatCard
+                moduleKey="radiology"
+                icon={<Camera size={20} />}
+                label="پانورامیک"
+                value={formatNumber(stats.panoramic)}
+              />
+            ),
+          },
+          {
+            key: 'peri',
+            node: (
+              <ModuleStatCard
+                moduleKey="radiology"
+                icon={<Smile size={20} />}
+                label="پری‌اپیکال"
+                value={formatNumber(stats.periapical)}
+              />
+            ),
+          },
+          {
+            key: 'month',
+            node: (
+              <ModuleStatCard
+                moduleKey="radiology"
+                icon={<Image size={20} />}
+                label="تصاویر این ماه"
+                value={formatNumber(stats.thisMonth)}
+              />
+            ),
+          },
         ]}
       />
 
@@ -739,7 +876,10 @@ export default function Radiology() {
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('all') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('all')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
               ? 'bg-primary-600 text-white shadow-xs'
@@ -747,12 +887,17 @@ export default function Radiology() {
           }`}
         >
           <span>همه تصاویر</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+            {toPersianDigits(quickCounts.all)}
+          </span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('panoramic') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('panoramic')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'panoramic'
               ? 'bg-blue-600 text-white shadow-xs'
@@ -765,7 +910,10 @@ export default function Radiology() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('periapical') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('periapical')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'periapical'
               ? 'bg-purple-600 text-white shadow-xs'
@@ -778,7 +926,10 @@ export default function Radiology() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('cbct') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('cbct')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'cbct'
               ? 'bg-rose-600 text-white shadow-xs'
@@ -791,7 +942,10 @@ export default function Radiology() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('bitewing') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('bitewing')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'bitewing'
               ? 'bg-indigo-600 text-white shadow-xs'
@@ -804,7 +958,10 @@ export default function Radiology() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('cephalometric') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('cephalometric')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'cephalometric'
               ? 'bg-amber-600 text-white shadow-xs'
@@ -818,7 +975,10 @@ export default function Radiology() {
         {quickCounts.other > 0 && (
           <button
             type="button"
-            onClick={() => { h.select(); setQuickFilter('other') }}
+            onClick={() => {
+              h.select()
+              setQuickFilter('other')
+            }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'other'
                 ? 'bg-slate-700 text-white shadow-xs'
@@ -851,7 +1011,9 @@ export default function Radiology() {
           >
             <option value="">همه انواع تصویر</option>
             {imageTypes.map((t) => (
-              <option key={t.value} value={t.value}>{t.label}</option>
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
             ))}
           </select>
 
@@ -886,7 +1048,15 @@ export default function Radiology() {
           </div>
 
           {(searchQuery || filterType || quickFilter !== 'all') && (
-            <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setFilterType(''); setQuickFilter('all') }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearchQuery('')
+                setFilterType('')
+                setQuickFilter('all')
+              }}
+            >
               پاک کردن
             </Button>
           )}
@@ -910,7 +1080,11 @@ export default function Radiology() {
                   className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer press-scale"
                   title={selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه تصاویر جاری'}
                 >
-                  {selectedRadIds.size === filteredImages.length ? <CheckSquare size={14} className="text-primary-600" /> : <Square size={14} />}
+                  {selectedRadIds.size === filteredImages.length ? (
+                    <CheckSquare size={14} className="text-primary-600" />
+                  ) : (
+                    <Square size={14} />
+                  )}
                   <span>{selectedRadIds.size === filteredImages.length ? 'لغو انتخاب' : 'انتخاب همه'}</span>
                 </button>
               )}
@@ -941,9 +1115,7 @@ export default function Radiology() {
             <div className="sticky top-4 z-20 mb-4 flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900 text-white shadow-lg border border-slate-700 flex-wrap">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-primary-400 animate-pulse" />
-                <span className="text-xs font-bold">
-                  {toPersianDigits(selectedRadIds.size)} تصویر انتخاب شده
-                </span>
+                <span className="text-xs font-bold">{toPersianDigits(selectedRadIds.size)} تصویر انتخاب شده</span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <Button
@@ -1005,9 +1177,16 @@ export default function Radiology() {
                     role="button"
                     tabIndex={0}
                     aria-label={`مشاهده تصویر رادیولوژی ${img.description || meta?.label || ''}`.trim()}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedImage(img) } }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setSelectedImage(img)
+                      }
+                    }}
                     className={`rounded-2xl border overflow-hidden transition-all-smooth cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white dark:bg-slate-900 ${
-                      isSelected ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/10' : 'border-slate-100 dark:border-slate-800 hover:card-shadow-lg'
+                      isSelected
+                        ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/10'
+                        : 'border-slate-100 dark:border-slate-800 hover:card-shadow-lg'
                     }`}
                     onClick={() => setSelectedImage(img)}
                   >
@@ -1037,7 +1216,11 @@ export default function Radiology() {
                     {/* Image placeholder / Preview */}
                     <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center relative overflow-hidden group">
                       {img.image_url ? (
-                        <img src={img.image_url} alt={img.description || ''} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <img
+                          src={img.image_url}
+                          alt={img.description || ''}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
                       ) : (
                         <Image size={40} className="text-slate-400" />
                       )}
@@ -1045,7 +1228,10 @@ export default function Radiology() {
                         <Badge color={meta.color}>{meta.label}</Badge>
                       </div>
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-colors">
-                        <ZoomIn size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
+                        <ZoomIn
+                          size={20}
+                          className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md"
+                        />
                       </div>
                     </div>
 
@@ -1099,7 +1285,8 @@ export default function Radiology() {
                                   type="button"
                                   onClick={() => {
                                     h.tap()
-                                    if (img.patient_id) navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
+                                    if (img.patient_id)
+                                      navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
                                   }}
                                   className="text-primary-600 dark:text-primary-400 hover:underline font-bold cursor-pointer"
                                   title="مشاهده چارت دندانی"
@@ -1118,7 +1305,9 @@ export default function Radiology() {
                       </div>
 
                       {img.description && (
-                        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 mb-2.5 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-100 dark:border-slate-800">{img.description}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 mb-2.5 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                          {img.description}
+                        </p>
                       )}
 
                       {/* Glove-Friendly Quick Action Buttons (Min 38px touch targets) */}
@@ -1224,7 +1413,13 @@ export default function Radiology() {
                   </Pie>
                   <RTooltip
                     formatter={(v: number) => formatNumber(v)}
-                    contentStyle={{ direction: 'rtl', fontSize: 12, borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    contentStyle={{
+                      direction: 'rtl',
+                      fontSize: 12,
+                      borderRadius: 12,
+                      border: 'none',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                    }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -1238,7 +1433,10 @@ export default function Radiology() {
               const count = typeCounts[t.value] || 0
               const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0
               return (
-                <div key={t.value} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+                <div
+                  key={t.value}
+                  className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0"
+                >
                   <div className="flex items-center gap-2">
                     <Badge color={t.color}>{t.label}</Badge>
                   </div>
@@ -1255,123 +1453,157 @@ export default function Radiology() {
 
       {/* Image Detail Modal */}
       {selectedImage && (
-        <Modal open={!!selectedImage} onClose={() => setSelectedImage(null)} title="نمایشگر تشخیصی تصویر رادیولوژی" size="xl">
+        <Modal
+          open={!!selectedImage}
+          onClose={() => setSelectedImage(null)}
+          title="نمایشگر تشخیصی تصویر رادیولوژی"
+          size="xl"
+        >
           <div className="space-y-4">
-              {/* Diagnostic Radiology Viewer */}
-              {selectedImage.image_url ? (
-                <DentalRadiologyViewer
-                  imageUrl={selectedImage.image_url}
-                  title={`${patientName(selectedImage)} — ${getTypeMeta(selectedImage.image_type).label}`}
-                  toothNumber={selectedImage.tooth_number}
-                />
-              ) : (
-                <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-xl flex items-center justify-center overflow-hidden">
-                  <Image size={48} className="text-slate-400" />
-                </div>
-              )}
+            {/* Diagnostic Radiology Viewer */}
+            {selectedImage.image_url ? (
+              <DentalRadiologyViewer
+                imageUrl={selectedImage.image_url}
+                title={`${patientName(selectedImage)} — ${getTypeMeta(selectedImage.image_type).label}`}
+                toothNumber={selectedImage.tooth_number}
+              />
+            ) : (
+              <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-xl flex items-center justify-center overflow-hidden">
+                <Image size={48} className="text-slate-400" />
+              </div>
+            )}
 
-              {/* Info grid */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 flex items-center gap-1 mb-1"><User size={12} /> بیمار</p>
+            {/* Info grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+                <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                  <User size={12} /> بیمار
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    if (selectedImage.patient_id) navigate(`/patients/${selectedImage.patient_id}`)
+                  }}
+                  className="text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer text-right"
+                  title="مشاهده پرونده کامل بیمار"
+                >
+                  {patientName(selectedImage)}
+                </button>
+              </div>
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+                <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                  <Image size={12} /> نوع تصویر
+                </p>
+                <Badge color={getTypeMeta(selectedImage.image_type).color}>
+                  {getTypeMeta(selectedImage.image_type).label}
+                </Badge>
+              </div>
+              <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+                <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                  <Smile size={12} /> دندان
+                </p>
+                {selectedImage.tooth_number ? (
                   <button
                     type="button"
                     onClick={() => {
                       h.tap()
-                      if (selectedImage.patient_id) navigate(`/patients/${selectedImage.patient_id}`)
+                      if (selectedImage.patient_id)
+                        navigate(`/patients/${selectedImage.patient_id}`, { state: { initialTab: 'teeth' } })
                     }}
-                    className="text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer text-right"
-                    title="مشاهده پرونده کامل بیمار"
+                    className="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline cursor-pointer text-right"
+                    title="مشاهده چارت دندانی در پرونده"
                   >
-                    {patientName(selectedImage)}
+                    {toothLabel(selectedImage.tooth_number)}
                   </button>
-                </div>
-                <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 flex items-center gap-1 mb-1"><Image size={12} /> نوع تصویر</p>
-                  <Badge color={getTypeMeta(selectedImage.image_type).color}>{getTypeMeta(selectedImage.image_type).label}</Badge>
-                </div>
-                <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 flex items-center gap-1 mb-1"><Smile size={12} /> دندان</p>
-                  {selectedImage.tooth_number ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        h.tap()
-                        if (selectedImage.patient_id) navigate(`/patients/${selectedImage.patient_id}`, { state: { initialTab: 'teeth' } })
-                      }}
-                      className="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline cursor-pointer text-right"
-                      title="مشاهده چارت دندانی در پرونده"
-                    >
-                      {toothLabel(selectedImage.tooth_number)}
-                    </button>
-                  ) : (
-                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200">-</p>
-                  )}
-                </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 flex items-center gap-1 mb-1"><Calendar size={12} /> تاریخ</p>
-                  <p className="text-sm font-medium text-slate-800">{selectedImage.taken_at ? toJalaliStringPretty(selectedImage.taken_at) : toJalaliDisplay(selectedImage.created_at)}</p>
-                </div>
-              </div>
-
-              {/* Description */}
-              {selectedImage.description && (
-                <div>
-                  <p className="text-xs text-slate-400 flex items-center gap-1 mb-1"><FileText size={12} /> توضیحات</p>
-                  <p className="text-sm text-slate-700 bg-slate-50 rounded-xl p-3">{selectedImage.description}</p>
-                </div>
-              )}
-
-              {/* Notes */}
-              {selectedImage.notes && (
-                <div>
-                  <p className="text-xs text-slate-400 mb-1">یادداشت</p>
-                  <p className="text-sm text-slate-600 bg-slate-50 rounded-xl p-3">{selectedImage.notes}</p>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex items-center gap-2 pt-2">
-                <Button variant="primary" size="sm" onClick={() => { navigate(`/patients/${selectedImage.patient_id}`); setSelectedImage(null) }}>
-                  <Eye size={14} className="inline ml-1" />
-                  مشاهده پرونده
-                </Button>
-                {selectedImage.image_url && (
-                  <a href={selectedImage.image_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition-all-smooth">
-                    <Download size={14} />
-                    دانلود
-                  </a>
+                ) : (
+                  <p className="text-sm font-medium text-slate-800 dark:text-slate-200">-</p>
                 )}
-                {(() => {
-                  const phone = patientPhone(selectedImage)
-                  const cleanPhone = phone ? phone.replace(/\D/g, '').replace(/^0/, '98') : null
-                  if (!cleanPhone) return null
-                  const typeLabel = getTypeMeta(selectedImage.image_type).label
-                  const pName = patientName(selectedImage)
-                  const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${typeLabel}${selectedImage.tooth_number ? `\nشماره دندان: ${toothLabel(selectedImage.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(selectedImage.taken_at || selectedImage.created_at)}${selectedImage.image_url ? `\nلینک تصویر:\n${selectedImage.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
-                  return (
-                    <a
-                      href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-sm font-medium transition-all-smooth press-scale"
-                      title="ارسال مشخصات تصویر در واتساپ"
-                      onClick={() => chimes.playPop()}
-                    >
-                      <MessageSquare size={14} />
-                      واتساپ
-                    </a>
-                  )
-                })()}
-                <Button variant="secondary" size="sm" onClick={() => openEditImageModal(selectedImage)}>
-                  <Edit2 size={14} className="inline ml-1" />
-                  ویرایش
-                </Button>
-                <Button variant="danger" size="sm" onClick={() => handleDeleteImage(selectedImage)}>
-                  <Archive size={14} className="inline ml-1" />
-                  آرشیو
-                </Button>
               </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                  <Calendar size={12} /> تاریخ
+                </p>
+                <p className="text-sm font-medium text-slate-800">
+                  {selectedImage.taken_at
+                    ? toJalaliStringPretty(selectedImage.taken_at)
+                    : toJalaliDisplay(selectedImage.created_at)}
+                </p>
+              </div>
+            </div>
+
+            {/* Description */}
+            {selectedImage.description && (
+              <div>
+                <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                  <FileText size={12} /> توضیحات
+                </p>
+                <p className="text-sm text-slate-700 bg-slate-50 rounded-xl p-3">{selectedImage.description}</p>
+              </div>
+            )}
+
+            {/* Notes */}
+            {selectedImage.notes && (
+              <div>
+                <p className="text-xs text-slate-400 mb-1">یادداشت</p>
+                <p className="text-sm text-slate-600 bg-slate-50 rounded-xl p-3">{selectedImage.notes}</p>
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex items-center gap-2 pt-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  navigate(`/patients/${selectedImage.patient_id}`)
+                  setSelectedImage(null)
+                }}
+              >
+                <Eye size={14} className="inline ml-1" />
+                مشاهده پرونده
+              </Button>
+              {selectedImage.image_url && (
+                <a
+                  href={selectedImage.image_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition-all-smooth"
+                >
+                  <Download size={14} />
+                  دانلود
+                </a>
+              )}
+              {(() => {
+                const phone = patientPhone(selectedImage)
+                const cleanPhone = phone ? phone.replace(/\D/g, '').replace(/^0/, '98') : null
+                if (!cleanPhone) return null
+                const typeLabel = getTypeMeta(selectedImage.image_type).label
+                const pName = patientName(selectedImage)
+                const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${typeLabel}${selectedImage.tooth_number ? `\nشماره دندان: ${toothLabel(selectedImage.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(selectedImage.taken_at || selectedImage.created_at)}${selectedImage.image_url ? `\nلینک تصویر:\n${selectedImage.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
+                return (
+                  <a
+                    href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-sm font-medium transition-all-smooth press-scale"
+                    title="ارسال مشخصات تصویر در واتساپ"
+                    onClick={() => chimes.playPop()}
+                  >
+                    <MessageSquare size={14} />
+                    واتساپ
+                  </a>
+                )
+              })()}
+              <Button variant="secondary" size="sm" onClick={() => openEditImageModal(selectedImage)}>
+                <Edit2 size={14} className="inline ml-1" />
+                ویرایش
+              </Button>
+              <Button variant="danger" size="sm" onClick={() => handleDeleteImage(selectedImage)}>
+                <Archive size={14} className="inline ml-1" />
+                آرشیو
+              </Button>
+            </div>
           </div>
         </Modal>
       )}
@@ -1392,7 +1624,12 @@ export default function Radiology() {
             validate: () => (!uploadForm.patient_id ? 'انتخاب بیمار الزامی است' : null),
             content: (
               <>
-                <PatientSelect required value={uploadForm.patient_id} onChange={(v) => setUploadForm((p) => ({ ...p, patient_id: v }))} patients={patients} />
+                <PatientSelect
+                  required
+                  value={uploadForm.patient_id}
+                  onChange={(v) => setUploadForm((p) => ({ ...p, patient_id: v }))}
+                  patients={patients}
+                />
                 {uploadForm.patient_id && (
                   <div className="my-2">
                     <PatientAlerts
@@ -1402,8 +1639,18 @@ export default function Radiology() {
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
-                  <Select label="نوع تصویر" value={uploadForm.image_type} onChange={(v) => setUploadForm((p) => ({ ...p, image_type: v }))} options={imageTypes.map((t) => ({ value: t.value, label: t.label }))} />
-                  <ToothArchSelect label="دندان" value={uploadForm.tooth_number} onChange={(v) => setUploadForm((p) => ({ ...p, tooth_number: v }))} allowPrimary={false} />
+                  <Select
+                    label="نوع تصویر"
+                    value={uploadForm.image_type}
+                    onChange={(v) => setUploadForm((p) => ({ ...p, image_type: v }))}
+                    options={imageTypes.map((t) => ({ value: t.value, label: t.label }))}
+                  />
+                  <ToothArchSelect
+                    label="دندان"
+                    value={uploadForm.tooth_number}
+                    onChange={(v) => setUploadForm((p) => ({ ...p, tooth_number: v }))}
+                    allowPrimary={false}
+                  />
                 </div>
               </>
             ),
@@ -1415,8 +1662,18 @@ export default function Radiology() {
             validate: () => (!uploadForm.image_url.trim() ? 'آدرس تصویر الزامی است' : null),
             content: (
               <>
-                <Input label="آدرس تصویر (URL) *" value={uploadForm.image_url} onChange={(v) => setUploadForm((p) => ({ ...p, image_url: v }))} placeholder="https://..." dir="ltr" />
-                <PersianDateInput label="تاریخ تصویربرداری" value={uploadForm.taken_at} onChange={(v) => setUploadForm((p) => ({ ...p, taken_at: v }))} />
+                <Input
+                  label="آدرس تصویر (URL) *"
+                  value={uploadForm.image_url}
+                  onChange={(v) => setUploadForm((p) => ({ ...p, image_url: v }))}
+                  placeholder="https://..."
+                  dir="ltr"
+                />
+                <PersianDateInput
+                  label="تاریخ تصویربرداری"
+                  value={uploadForm.taken_at}
+                  onChange={(v) => setUploadForm((p) => ({ ...p, taken_at: v }))}
+                />
               </>
             ),
           },
@@ -1424,8 +1681,20 @@ export default function Radiology() {
             label: 'توضیحات',
             content: (
               <>
-                <Textarea label="توضیحات" value={uploadForm.description} onChange={(v) => setUploadForm((p) => ({ ...p, description: v }))} placeholder="توضیحات تصویر..." rows={2} />
-                <Textarea label="یادداشت" value={uploadForm.notes} onChange={(v) => setUploadForm((p) => ({ ...p, notes: v }))} placeholder="یادداشت..." rows={2} />
+                <Textarea
+                  label="توضیحات"
+                  value={uploadForm.description}
+                  onChange={(v) => setUploadForm((p) => ({ ...p, description: v }))}
+                  placeholder="توضیحات تصویر..."
+                  rows={2}
+                />
+                <Textarea
+                  label="یادداشت"
+                  value={uploadForm.notes}
+                  onChange={(v) => setUploadForm((p) => ({ ...p, notes: v }))}
+                  placeholder="یادداشت..."
+                  rows={2}
+                />
               </>
             ),
           },

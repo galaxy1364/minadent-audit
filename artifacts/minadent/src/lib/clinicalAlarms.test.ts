@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  findDueCheques,
-  findPendingImplantStages,
-  findOverdueLabOrders,
-  getUrgentClinicAlarms,
-} from './smartReminders'
+import { findDueCheques, findPendingImplantStages, findOverdueLabOrders, getUrgentClinicAlarms } from './smartReminders'
 import type { Cheque, ImplantCase, LabOrder, Patient } from '../types'
 
 describe('Smart Clinic Alarms & Reminders Engine', () => {

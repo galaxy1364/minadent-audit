@@ -6,8 +6,13 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  toJalaliString, isJalaliLeapYear, jalaliToGregorian,
-  toPersianDigits, toEnglishDigits, formatCurrency, todayLocalISO,
+  toJalaliString,
+  isJalaliLeapYear,
+  jalaliToGregorian,
+  toPersianDigits,
+  toEnglishDigits,
+  formatCurrency,
+  todayLocalISO,
   getJalaliDateInfo,
 } from './persianDate'
 

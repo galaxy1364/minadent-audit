@@ -62,10 +62,7 @@ export interface DuplicateDraft {
  * status Billing.tsx actually writes when staff reverse a payment — so a
  * reversed payment looked live and every re-entry raised a false warning.
  */
-export function findDuplicatePayments(
-  draft: DuplicateDraft,
-  existing: PaymentLike[],
-): PaymentLike[] {
+export function findDuplicatePayments(draft: DuplicateDraft, existing: PaymentLike[]): PaymentLike[] {
   if (!draft.patient_id || !draft.amount || !draft.payment_date) return []
 
   return existing.filter(
@@ -74,7 +71,7 @@ export function findDuplicatePayments(
       p.patient_id === draft.patient_id &&
       !isPaymentVoided(p) &&
       Number(p.amount) === Number(draft.amount) &&
-      String(p.payment_date).slice(0, 10) === String(draft.payment_date).slice(0, 10),
+      String(p.payment_date).slice(0, 10) === String(draft.payment_date).slice(0, 10)
   )
 }
 

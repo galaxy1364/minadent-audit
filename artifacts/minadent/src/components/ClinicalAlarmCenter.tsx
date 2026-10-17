@@ -31,7 +31,6 @@ import {
   getUrgentClinicAlarms,
   REMINDER_CATEGORY_META,
   type SmartReminder,
-  type ReminderCategory,
   type ClinicAlarmBundle,
 } from '../lib/smartReminders'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
@@ -39,6 +38,7 @@ import { showToast } from './ui'
 import { h } from '../lib/haptics'
 import { supabase } from '../lib/supabase'
 import { BellRing } from 'lucide-react'
+import { useDataRefresh } from '../lib/realtimeSync'
 
 type FilterTab = 'all' | 'cheque_due' | 'installment_due' | 'lab_overdue' | 'implant_stage_due' | 'clinical'
 
@@ -145,6 +145,11 @@ export function useClinicAlarmSummary() {
     }
   }, [refresh])
 
+  useDataRefresh(
+    ['patients', 'cheques', 'installments', 'lab_orders', 'implant_cases', 'appointments', 'treatments', 'payments', 'encounters'],
+    refresh
+  )
+
   return { bundle, loading, refresh }
 }
 
@@ -186,9 +191,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
     } else if (activeTab === 'implant_stage_due') {
       list = list.filter((i) => i.category === 'implant_stage_due')
     } else if (activeTab === 'clinical') {
-      list = list.filter((i) =>
-        ['no_show', 'unfinished_treatment', 'unresolved_appointment'].includes(i.category),
-      )
+      list = list.filter((i) => ['no_show', 'unfinished_treatment', 'unresolved_appointment'].includes(i.category))
     }
 
     if (search.trim()) {
@@ -197,7 +200,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
         (i) =>
           i.title.toLowerCase().includes(q) ||
           i.detail.toLowerCase().includes(q) ||
-          (i.extraInfo && i.extraInfo.toLowerCase().includes(q)),
+          (i.extraInfo && i.extraInfo.toLowerCase().includes(q))
       )
     }
 
@@ -300,7 +303,10 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
             <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-red-500 text-white flex items-center justify-center shadow-md">
               <Bell size={18} />
               {bundle.total > 0 && (
-                <span aria-hidden="true" className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-900 animate-ping" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-900 animate-ping"
+                />
               )}
             </div>
             <div>
@@ -363,10 +369,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
             let count = 0
             if (tab.id === 'all') count = bundle.total
             else if (tab.id === 'clinical') {
-              count =
-                bundle.counts.no_show +
-                bundle.counts.unfinished_treatment +
-                bundle.counts.unresolved_appointment
+              count = bundle.counts.no_show + bundle.counts.unfinished_treatment + bundle.counts.unresolved_appointment
             } else {
               count = bundle.counts[tab.id] || 0
             }
@@ -409,9 +412,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
               <div className="w-14 h-14 rounded-2xl bg-success-50 dark:bg-success-950/40 text-success-500 flex items-center justify-center mb-3">
                 <CheckCircle2 size={28} />
               </div>
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                هیچ هشداری در این بخش وجود ندارد
-              </p>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">هیچ هشداری در این بخش وجود ندارد</p>
               <p className="text-xs text-slate-400 max-w-[240px] mt-1">
                 تمامی سررسیدها، چک‌ها و مراحل بالینی درمان بیماران در وضعیت استاندارد قرار دارند.
               </p>
@@ -425,12 +426,9 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
               }
               const itemKey = item.id || `${item.patient.id}-${item.category}`
 
-              const isCritical =
-                item.category === 'cheque_due' && item.detail.includes('برگشتی')
+              const isCritical = item.category === 'cheque_due' && item.detail.includes('برگشتی')
               const isOverdue =
-                item.detail.includes('معوق') ||
-                item.detail.includes('گذشته') ||
-                item.detail.includes('عقب افتاده')
+                item.detail.includes('معوق') || item.detail.includes('گذشته') || item.detail.includes('عقب افتاده')
 
               return (
                 <div
@@ -439,8 +437,8 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                     isCritical
                       ? 'border-red-300 dark:border-red-900/60 bg-red-50/20 dark:bg-red-950/20'
                       : isOverdue
-                      ? 'border-amber-200 dark:border-amber-900/50'
-                      : 'border-slate-200/80 dark:border-slate-700/60'
+                        ? 'border-amber-200 dark:border-amber-900/50'
+                        : 'border-slate-200/80 dark:border-slate-700/60'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -495,7 +493,10 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                       {item.patient.phone && (
                         <a
                           href={`tel:${item.patient.phone}`}
-                          onClick={(e) => { e.stopPropagation(); h.tap() }}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                          }}
                           className="min-w-[44px] min-h-11 flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 transition-colors press-scale"
                           title={`تماس مستقیم با ${item.patient.phone}`}
                           aria-label={`تماس با ${item.patient.first_name} برای هشدار ${item.title}`}
@@ -510,7 +511,10 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                           href={`https://wa.me/${item.patient.phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(item.smsMessage || `سلام ${item.patient.first_name} عزیز، پیگیری از طرف کلینیک دندانپزشکی مینا.`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => { e.stopPropagation(); chimes.playPop() }}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            chimes.playPop()
+                          }}
                           className="min-w-[44px] min-h-11 flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 transition-colors press-scale"
                           title={`ارسال پیام در واتساپ به ${item.patient.phone}`}
                           aria-label={`ارسال پیام واتساپ به ${item.patient.first_name} درباره ${item.title}`}

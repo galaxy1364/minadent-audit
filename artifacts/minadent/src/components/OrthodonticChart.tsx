@@ -109,16 +109,14 @@ function IncisorBiteVisualizer({ overjetMm, overbitePercent }: { overjetMm: numb
 
           {/* Occlusal Reference Plane */}
           <line x1="10" y1="90" x2="230" y2="90" stroke="#475569" strokeDasharray="3,3" strokeWidth="1" />
-          <text x="15" y="85" fill="#64748b" fontSize="8" fontFamily="sans-serif">پلن اکلوزال</text>
+          <text x="15" y="85" fill="#64748b" fontSize="8" fontFamily="sans-serif">
+            پلن اکلوزال
+          </text>
 
           {/* Upper Incisor (Fixed Maxillary Incisor) */}
           <g transform="translate(130, 25)">
             {/* Root */}
-            <path
-              d="M 8 0 C 15 15, 18 35, 16 50 L 0 50 C -2 35, 1 15, 8 0 Z"
-              fill="#94a3b8"
-              opacity="0.5"
-            />
+            <path d="M 8 0 C 15 15, 18 35, 16 50 L 0 50 C -2 35, 1 15, 8 0 Z" fill="#94a3b8" opacity="0.5" />
             {/* Crown */}
             <path
               d="M 16 50 C 18 62, 14 75, 10 75 C 6 75, -1 62, 0 50 Z"
@@ -126,11 +124,16 @@ function IncisorBiteVisualizer({ overjetMm, overbitePercent }: { overjetMm: numb
               stroke="#38bdf8"
               strokeWidth="1.5"
             />
-            <text x="22" y="65" fill="#38bdf8" fontSize="8" fontWeight="bold">فک بالا (۱۱)</text>
+            <text x="22" y="65" fill="#38bdf8" fontSize="8" fontWeight="bold">
+              فک بالا (۱۱)
+            </text>
           </g>
 
           {/* Lower Incisor (Dynamic Mandibular Incisor) */}
-          <g transform={`translate(${lowerX}, ${lowerY})`} style={{ transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+          <g
+            transform={`translate(${lowerX}, ${lowerY})`}
+            style={{ transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+          >
             {/* Crown */}
             <path
               d="M 12 20 C 14 8, 11 -2, 7 -2 C 3 -2, -1 8, 0 20 Z"
@@ -139,12 +142,10 @@ function IncisorBiteVisualizer({ overjetMm, overbitePercent }: { overjetMm: numb
               strokeWidth="1.5"
             />
             {/* Root */}
-            <path
-              d="M 0 20 C 2 35, 4 50, 7 60 C 10 50, 11 35, 12 20 Z"
-              fill="#94a3b8"
-              opacity="0.5"
-            />
-            <text x="-25" y="15" fill={isCrossbite ? '#f43f5e' : '#c084fc'} fontSize="8" fontWeight="bold">فک پایین (۴۱)</text>
+            <path d="M 0 20 C 2 35, 4 50, 7 60 C 10 50, 11 35, 12 20 Z" fill="#94a3b8" opacity="0.5" />
+            <text x="-25" y="15" fill={isCrossbite ? '#f43f5e' : '#c084fc'} fontSize="8" fontWeight="bold">
+              فک پایین (۴۱)
+            </text>
           </g>
         </svg>
       </div>
@@ -196,18 +197,11 @@ interface OrthodonticChartProps {
   onSave: (examData: OrthoExamInput) => Promise<void>
 }
 
-export function OrthodonticChart({
-  patientId,
-  patientName,
-  doctors,
-  exam,
-  patient,
-  onSave,
-}: OrthodonticChartProps) {
+export function OrthodonticChart({ patientId, patientName, doctors, exam, patient, onSave }: OrthodonticChartProps) {
   // Initialize form state
   const [formData, setFormData] = useState<OrthoExamInput>(() => {
     if (exam) {
-      const { id, created_at, updated_at, ...rest } = exam
+      const { id: _id, created_at: _created_at, updated_at: _updated_at, ...rest } = exam
       return rest
     }
     return createEmptyOrthoExam(patientId)
@@ -313,9 +307,7 @@ export function OrthodonticChart({
     h.tap()
     setFormData((prev) => {
       const current = prev.habits || []
-      const updated = current.includes(habitKey)
-        ? current.filter((h) => h !== habitKey)
-        : [...current, habitKey]
+      const updated = current.includes(habitKey) ? current.filter((h) => h !== habitKey) : [...current, habitKey]
       return { ...prev, habits: updated }
     })
   }
@@ -350,7 +342,11 @@ export function OrthodonticChart({
       updated_at: new Date().toISOString(),
     }
 
-    const reportHtml = generateOrthoReportHtml(examObj, patient || ({ id: patientId, first_name: patientName, last_name: '' } as any), currentDoctor)
+    const reportHtml = generateOrthoReportHtml(
+      examObj,
+      patient || ({ id: patientId, first_name: patientName, last_name: '' } as any),
+      currentDoctor
+    )
 
     const styles = `
       body { font-family: Tahoma, 'IRANSans', Arial, sans-serif; margin: 0; padding: 0; background: #ffffff; }
@@ -383,9 +379,7 @@ export function OrthodonticChart({
             <div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 آنالیز جامع ارتودنسی و ثبت روابط اکلوزال (Angle Malocclusion)
-                <Badge color="primary">
-                  ADA {complexity.primaryCdtCode}
-                </Badge>
+                <Badge color="primary">ADA {complexity.primaryCdtCode}</Badge>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 ارزیابی سه‌بعدی روابط فک و دندان‌ها، شاخص ناهنجاری، راهنمای کانین و طرح درمان اختصاصی
@@ -407,12 +401,7 @@ export function OrthodonticChart({
               {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-indigo-600" />}
               <span>{isListening ? 'در حال شنود...' : 'معاینه صوتی (هندزفری)'}</span>
             </button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handlePrint}
-              className="min-h-[44px]"
-            >
+            <Button type="button" variant="secondary" onClick={handlePrint} className="min-h-[44px]">
               <span className="flex items-center gap-1.5">
                 <Printer className="w-4 h-4" />
                 چاپ گزارش بالینی / ارجاع
@@ -439,7 +428,9 @@ export function OrthodonticChart({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0" />
               <span className="font-semibold text-indigo-200">گفتار بالینی:</span>
-              <span className="font-mono text-white text-sm">{voiceText || '«کلاس دو دیویژن یک، اورجت ۵ میلی‌متر، کراس‌بایت قدامی...»'}</span>
+              <span className="font-mono text-white text-sm">
+                {voiceText || '«کلاس دو دیویژن یک، اورجت ۵ میلی‌متر، کراس‌بایت قدامی...»'}
+              </span>
             </div>
             <button
               onClick={toggleVoiceDictation}
@@ -464,10 +455,10 @@ export function OrthodonticChart({
                   complexity.color === 'error'
                     ? 'error'
                     : complexity.color === 'warning'
-                    ? 'warning'
-                    : complexity.color === 'info'
-                    ? 'accent'
-                    : 'success'
+                      ? 'warning'
+                      : complexity.color === 'info'
+                        ? 'accent'
+                        : 'success'
                 }
               >
                 {complexity.tierLabel}
@@ -486,8 +477,26 @@ export function OrthodonticChart({
                 <Award size={14} className="text-indigo-600" />
                 گرید {toPersianDigits(iotn.grade)}
               </span>
-              <Badge color={iotn.color === 'error' ? 'error' : iotn.color === 'warning' ? 'warning' : iotn.color === 'info' ? 'accent' : 'success'}>
-                {iotn.needLevel === 'very_great' ? 'حیاتی' : iotn.needLevel === 'great' ? 'شدید' : iotn.needLevel === 'moderate' ? 'مرزی' : iotn.needLevel === 'mild' ? 'خفیف' : 'نرمال'}
+              <Badge
+                color={
+                  iotn.color === 'error'
+                    ? 'error'
+                    : iotn.color === 'warning'
+                      ? 'warning'
+                      : iotn.color === 'info'
+                        ? 'accent'
+                        : 'success'
+                }
+              >
+                {iotn.needLevel === 'very_great'
+                  ? 'حیاتی'
+                  : iotn.needLevel === 'great'
+                    ? 'شدید'
+                    : iotn.needLevel === 'moderate'
+                      ? 'مرزی'
+                      : iotn.needLevel === 'mild'
+                        ? 'خفیف'
+                        : 'نرمال'}
               </Badge>
             </div>
           </div>
@@ -645,9 +654,7 @@ export function OrthodonticChart({
 
           {/* Left Canine */}
           <div className="space-y-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
-              دندان نیش چپ (Left Canine):
-            </label>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">دندان نیش چپ (Left Canine):</label>
             <div className="grid grid-cols-2 gap-2">
               {(['class_1', 'class_2', 'class_3', 'not_applicable'] as AngleCanineClass[]).map((cls) => {
                 const selected = formData.canine_class_left === cls
@@ -684,9 +691,7 @@ export function OrthodonticChart({
           {/* Overjet Slider & Input */}
           <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                اورجت افقی (Overjet)
-              </label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-200">اورجت افقی (Overjet)</label>
               <span className="text-sm font-bold font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600">
                 {formData.overjet_mm} mm
               </span>
@@ -717,9 +722,7 @@ export function OrthodonticChart({
           {/* Overbite Slider & Input */}
           <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                اوربایت عمودی (Overbite)
-              </label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-200">اوربایت عمودی (Overbite)</label>
               <span className="text-sm font-bold font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600">
                 {formData.overbite_percent} %
               </span>
@@ -797,7 +800,17 @@ export function OrthodonticChart({
                 <Award size={14} className="text-indigo-600" />
                 ارزیابی شاخص نیاز درمان ارتودنسی (IOTN Grade {toPersianDigits(iotn.grade)} - {iotn.needText}):
               </span>
-              <Badge color={iotn.color === 'error' ? 'error' : iotn.color === 'warning' ? 'warning' : iotn.color === 'info' ? 'accent' : 'success'}>
+              <Badge
+                color={
+                  iotn.color === 'error'
+                    ? 'error'
+                    : iotn.color === 'warning'
+                      ? 'warning'
+                      : iotn.color === 'info'
+                        ? 'accent'
+                        : 'success'
+                }
+              >
                 {iotn.gradeLabel}
               </Badge>
             </div>
@@ -979,9 +992,7 @@ export function OrthodonticChart({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Facial Profile */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
-              پروفایل بافت نرم صورت:
-            </label>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">پروفایل بافت نرم صورت:</label>
             <div className="space-y-1.5">
               {(['straight', 'convex', 'concave'] as FacialProfileType[]).map((prof) => (
                 <button
@@ -1126,9 +1137,7 @@ export function OrthodonticChart({
             <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
               یادداشت‌های اختصاصی و پلن بیومکانیک:
             </label>
-            <span className="text-2xs text-indigo-600 dark:text-indigo-400 font-medium">
-              الگوهای آماده بالینی:
-            </span>
+            <span className="text-2xs text-indigo-600 dark:text-indigo-400 font-medium">الگوهای آماده بالینی:</span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
             {[
@@ -1173,12 +1182,7 @@ export function OrthodonticChart({
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handlePrint}
-            className="min-h-[48px]"
-          >
+          <Button type="button" variant="secondary" onClick={handlePrint} className="min-h-[48px]">
             <span className="flex items-center gap-1.5">
               <Printer className="w-4 h-4" />
               پیش‌نمایش چاپ و ارجاع

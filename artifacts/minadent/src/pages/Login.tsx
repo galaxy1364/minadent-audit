@@ -1,11 +1,22 @@
-import { useState } from 'react'
-import { Loader2, Mail, Phone, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Loader2, Mail, Phone, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react'
 import { Button } from '../components/ui'
 import { MinadentLogo } from '../components/MinadentLogo'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { APP_VERSION } from '../lib/appVersion'
+import { toPersianDigits } from '../lib/persianDate'
+import {
+  checkForUpdate,
+  applyUpdate,
+  isAutoCheckEnabled,
+  isAutoApplyEnabled,
+  hasAutoApplyBeenAttempted,
+  markAutoApplyAttempted,
+  acknowledgeCurrentVersion,
+} from '../lib/updateCheck'
 
 type Mode = 'email' | 'phone'
 
@@ -39,6 +50,37 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [resetSent, setResetSent] = useState(false)
   const [resetLoading, setResetLoading] = useState(false)
+  const [remoteUpdate, setRemoteUpdate] = useState<string | null>(null)
+  const [updatingApp, setUpdatingApp] = useState(false)
+
+  useEffect(() => {
+    if (!isAutoCheckEnabled()) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const verifyVersion = async () => {
+      const res = await checkForUpdate()
+      if (res.updateAvailable && res.remoteVersion) {
+        setRemoteUpdate(res.remoteVersion)
+        if (isAutoApplyEnabled() && !hasAutoApplyBeenAttempted()) {
+          timer = setTimeout(() => {
+            setUpdatingApp(true)
+            markAutoApplyAttempted()
+            acknowledgeCurrentVersion()
+            applyUpdate()
+          }, 4000)
+        }
+      }
+    }
+    verifyVersion()
+    window.addEventListener('focus', verifyVersion)
+    window.addEventListener('pageshow', verifyVersion)
+    window.addEventListener('online', verifyVersion)
+    return () => {
+      if (timer) clearTimeout(timer)
+      window.removeEventListener('focus', verifyVersion)
+      window.removeEventListener('pageshow', verifyVersion)
+      window.removeEventListener('online', verifyVersion)
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -48,14 +90,26 @@ export default function Login() {
     let identifier = ''
     if (mode === 'email') {
       const emailClean = normalizeEmail(email)
-      if (!emailClean) { setError('ایمیل را وارد کنید'); chimes.playWarning(); return }
+      if (!emailClean) {
+        setError('ایمیل را وارد کنید')
+        chimes.playWarning()
+        return
+      }
       identifier = emailClean
     } else {
       const normalized = normalizeIranPhone(phone)
-      if (!normalized) { setError('شماره موبایل معتبر نیست (مثال: 0912xxxxxxx)'); chimes.playWarning(); return }
+      if (!normalized) {
+        setError('شماره موبایل معتبر نیست (مثال: 0912xxxxxxx)')
+        chimes.playWarning()
+        return
+      }
       identifier = normalized
     }
-    if (!password) { setError('رمز عبور را وارد کنید'); chimes.playWarning(); return }
+    if (!password) {
+      setError('رمز عبور را وارد کنید')
+      chimes.playWarning()
+      return
+    }
 
     setLoading(true)
     const { error: signInError } = await signIn(identifier, password)
@@ -78,7 +132,11 @@ export default function Login() {
       return
     }
     const emailClean = normalizeEmail(email)
-    if (!emailClean) { setError('ابتدا ایمیل خود را وارد کنید'); chimes.playWarning(); return }
+    if (!emailClean) {
+      setError('ابتدا ایمیل خود را وارد کنید')
+      chimes.playWarning()
+      return
+    }
     setResetLoading(true)
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(emailClean)
     setResetLoading(false)
@@ -110,29 +168,79 @@ export default function Login() {
           <div className="mb-2.5">
             <MinadentLogo size={56} />
           </div>
-          <h1 className="text-xl font-black text-white tracking-tight">مینادنت</h1>
-          <p className="text-xs text-slate-300 font-medium">سیستم جامع مدیریت کلینیک دندانپزشکی</p>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-black text-white tracking-tight">مینادنت</h1>
+            <span className="px-2 py-0.5 rounded-full bg-indigo-900 text-white text-2xs font-extrabold border border-indigo-500">
+              نسخه {toPersianDigits(APP_VERSION)}
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 font-medium mt-0.5">سیستم جامع مدیریت کلینیک دندانپزشکی</p>
+        </div>
+
+        <div className="mb-3 px-3 py-2 rounded-2xl bg-indigo-900 text-white border border-indigo-700 shadow-lg flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Sparkles size={15} className="shrink-0 text-amber-300 animate-pulse" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-2xs font-bold text-white truncate">
+                {remoteUpdate
+                  ? `نسخه جدید (${toPersianDigits(remoteUpdate)}) آماده نصب است`
+                  : `نسخه ${toPersianDigits(APP_VERSION)} فعال — به‌روزرسانی خودکار روشن`}
+              </p>
+              <p className="text-3xs text-indigo-100 truncate">
+                {remoteUpdate ? 'در حال ارتقای خودکار نرم‌افزار...' : 'همگام‌سازی خودکار روی اندروید، آیفون و وب'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              h.confirm()
+              setUpdatingApp(true)
+              acknowledgeCurrentVersion()
+              await applyUpdate()
+            }}
+            disabled={updatingApp}
+            aria-label="به‌روزرسانی فوری نرم‌افزار"
+            className="px-2.5 py-1.5 min-h-[34px] rounded-xl bg-white text-indigo-950 hover:bg-indigo-50 text-2xs font-extrabold shrink-0 transition-all press-scale"
+          >
+            {updatingApp ? 'دریافت...' : 'به‌روزرسانی'}
+          </button>
         </div>
 
         <div className="rounded-2xl p-[1.5px] bg-gradient-to-br from-violet-400/60 via-fuchsia-400/40 to-sky-400/60 shadow-2xl">
           <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-ios-lg p-4 sm:p-5">
-
             {/* Mode toggle */}
             <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3.5">
               <button
                 type="button"
-                onClick={() => { h.tap(); chimes.playPop(); setMode('email'); setError(''); setResetSent(false) }}
+                onClick={() => {
+                  h.tap()
+                  chimes.playPop()
+                  setMode('email')
+                  setError('')
+                  setResetSent(false)
+                }}
                 className={`flex-1 flex items-center justify-center gap-1.5 min-h-[40px] py-1.5 rounded-xl text-xs font-bold transition-all press-scale ${
-                  mode === 'email' ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm' : 'text-slate-500 dark:text-slate-400'
+                  mode === 'email'
+                    ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <Mail size={14} /> ورود با ایمیل
               </button>
               <button
                 type="button"
-                onClick={() => { h.tap(); chimes.playPop(); setMode('phone'); setError(''); setResetSent(false) }}
+                onClick={() => {
+                  h.tap()
+                  chimes.playPop()
+                  setMode('phone')
+                  setError('')
+                  setResetSent(false)
+                }}
                 className={`flex-1 flex items-center justify-center gap-1.5 min-h-[40px] py-1.5 rounded-xl text-xs font-bold transition-all press-scale ${
-                  mode === 'phone' ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm' : 'text-slate-500 dark:text-slate-400'
+                  mode === 'phone'
+                    ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <Phone size={14} /> موبایل ایران
@@ -167,7 +275,9 @@ export default function Login() {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">شماره موبایل</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    شماره موبایل
+                  </label>
                   <input
                     type="tel"
                     value={phone}
@@ -200,7 +310,9 @@ export default function Login() {
               )}
 
               {notice && !error && (
-                <p className="text-xs text-warning-700 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400 rounded-xl px-3 py-2 leading-relaxed">{notice}</p>
+                <p className="text-xs text-warning-700 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400 rounded-xl px-3 py-2 leading-relaxed">
+                  {notice}
+                </p>
               )}
               {resetSent && (
                 <p className="text-xs text-success-700 bg-success-50 dark:bg-success-900/20 dark:text-success-400 rounded-xl px-3 py-2 flex items-center gap-1.5">
@@ -219,8 +331,19 @@ export default function Login() {
                 </button>
               </div>
 
-              <Button type="submit" variant="primary" disabled={loading} className="w-full min-h-[44px] justify-center !bg-gradient-to-l !from-violet-600 !via-fuchsia-500 !to-sky-500 border-0 font-bold text-sm shadow-md shadow-violet-500/20">
-                {loading ? <Loader2 size={16} className="animate-spin" /> : <>ورود به کلینیک <ArrowRight size={16} /></>}
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={loading}
+                className="w-full min-h-[44px] justify-center !bg-gradient-to-l !from-violet-600 !via-fuchsia-500 !to-sky-500 border-0 font-bold text-sm shadow-md shadow-violet-500/20"
+              >
+                {loading ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <>
+                    ورود به کلینیک <ArrowRight size={16} />
+                  </>
+                )}
               </Button>
 
               {/* MOD-SEC-011/012: no one-tap role buttons here anymore — a

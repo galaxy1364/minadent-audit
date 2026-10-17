@@ -37,7 +37,9 @@ beforeEach(() => {
     if (tag === 'a') {
       const anchor = origCreate('a')
       Object.defineProperty(anchor, 'click', {
-        value: () => { clickCalled = true },
+        value: () => {
+          clickCalled = true
+        },
         writable: true,
       })
       // Intercept href and download setters
@@ -45,12 +47,18 @@ beforeEach(() => {
       let _download = ''
       Object.defineProperty(anchor, 'href', {
         get: () => _href,
-        set: (v) => { _href = v; capturedHref = v },
+        set: (v) => {
+          _href = v
+          capturedHref = v
+        },
         configurable: true,
       })
       Object.defineProperty(anchor, 'download', {
         get: () => _download,
-        set: (v) => { _download = v; capturedDownloadAttr = v },
+        set: (v) => {
+          _download = v
+          capturedDownloadAttr = v
+        },
         configurable: true,
       })
       return anchor
@@ -74,12 +82,15 @@ afterEach(() => {
 async function captureIcsContent(opts: Parameters<typeof downloadICSReminder>[0]): Promise<string> {
   let lastBlob: Blob | null = null
   const origBlob = globalThis.Blob
-  vi.stubGlobal('Blob', class extends origBlob {
-    constructor(parts: BlobPart[], init?: BlobPropertyBag) {
-      super(parts, init)
-      lastBlob = this
+  vi.stubGlobal(
+    'Blob',
+    class extends origBlob {
+      constructor(parts: BlobPart[], init?: BlobPropertyBag) {
+        super(parts, init)
+        lastBlob = this
+      }
     }
-  })
+  )
 
   downloadICSReminder(opts)
   vi.runAllTimers() // flush revokeObjectURL setTimeout
@@ -133,7 +144,7 @@ describe('downloadICSReminder', () => {
     const ics = await captureIcsContent({ title: 'یادآوری', dueDate: '2026-11-01' })
     // Description line should NOT appear in VEVENT header (only inside VALARMs is fine)
     const veventBlock = ics.split('BEGIN:VALARM')[0]
-    const descriptionLinesInEvent = (veventBlock.match(/^DESCRIPTION:/gm) || [])
+    const descriptionLinesInEvent = veventBlock.match(/^DESCRIPTION:/gm) || []
     expect(descriptionLinesInEvent.length).toBe(0)
   })
 
@@ -170,7 +181,7 @@ describe('downloadICSReminder', () => {
 
   it('revokes the object URL after a timeout to prevent memory leak', () => {
     downloadICSReminder({ title: 'T', dueDate: '2026-10-01' })
-    expect(revokedObjectURL).toBe('')   // not yet
+    expect(revokedObjectURL).toBe('') // not yet
     vi.runAllTimers()
     expect(revokedObjectURL).toBe('blob:test-url')
   })
@@ -179,15 +190,17 @@ describe('downloadICSReminder', () => {
     // Capture the Blob type property
     let capturedType = ''
     const origBlob = globalThis.Blob
-    vi.stubGlobal('Blob', class extends origBlob {
-      constructor(parts: BlobPart[], init?: BlobPropertyBag) {
-        super(parts, init)
-        capturedType = init?.type || ''
+    vi.stubGlobal(
+      'Blob',
+      class extends origBlob {
+        constructor(parts: BlobPart[], init?: BlobPropertyBag) {
+          super(parts, init)
+          capturedType = init?.type || ''
+        }
       }
-    })
+    )
     downloadICSReminder({ title: 'T', dueDate: '2026-10-01' })
     vi.stubGlobal('Blob', origBlob)
     expect(capturedType).toContain('text/calendar')
   })
 })
-

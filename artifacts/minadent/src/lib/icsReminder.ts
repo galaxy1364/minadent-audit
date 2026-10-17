@@ -38,7 +38,9 @@ export function downloadICSReminder(opts: {
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
-  ].filter(Boolean).join('\r\n')
+  ]
+    .filter(Boolean)
+    .join('\r\n')
 
   const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)

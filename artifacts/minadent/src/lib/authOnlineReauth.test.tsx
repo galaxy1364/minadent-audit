@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { render, screen, waitFor, act, cleanup } from '@testing-library/react'
-import {
-  AuthProvider,
-  useAuth,
-  CACHED_PROFILE_KEY,
-  OFFLINE_AUTH_KEY,
-} from './auth'
+import { AuthProvider, useAuth, CACHED_PROFILE_KEY, OFFLINE_AUTH_KEY } from './auth'
 
 // The real supabase client would try to hit the network during getSession()
 // and onAuthStateChange(); replace it with a minimal stand-in so the
@@ -67,7 +62,7 @@ describe('re-authentication of real staff once connectivity returns (task 16)', 
     render(
       <AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider>
     )
 
     // Confirm it actually started on the synthetic offline session, scoped
@@ -95,20 +90,23 @@ describe('re-authentication of real staff once connectivity returns (task 16)', 
   })
 
   it('leaves a genuine, already-real Supabase session untouched when the online event fires', async () => {
-    localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify({
-      id: 'real-staff-42',
-      clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-      full_name: 'پذیرش واقعی',
-      role: 'receptionist',
-      doctor_id: null,
-    }))
+    localStorage.setItem(
+      CACHED_PROFILE_KEY,
+      JSON.stringify({
+        id: 'real-staff-42',
+        clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        full_name: 'پذیرش واقعی',
+        role: 'receptionist',
+        doctor_id: null,
+      })
+    )
     // No OFFLINE_AUTH_KEY set and already online: nothing synthetic to tear down.
     setNavigatorOnline(true)
 
     render(
       <AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider>
     )
 
     await waitFor(() => {

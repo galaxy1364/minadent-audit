@@ -45,9 +45,27 @@ export const REQUIRE_LOGIN = true
 export type Role = keyof typeof ROLES
 
 const ALL_PATHS = [
-  '/', '/patients', '/appointments', '/treatments', '/billing', '/laboratory',
-  '/implants', '/insurance', '/inventory', '/prescriptions', '/radiology',
-  '/staff', '/reports', '/waiting-list', '/settings', '/archive', '/calendar', '/personal-finance', '/sms', '/reminders', '/roadmap',
+  '/',
+  '/patients',
+  '/appointments',
+  '/treatments',
+  '/billing',
+  '/laboratory',
+  '/implants',
+  '/insurance',
+  '/inventory',
+  '/prescriptions',
+  '/radiology',
+  '/staff',
+  '/reports',
+  '/waiting-list',
+  '/settings',
+  '/archive',
+  '/calendar',
+  '/personal-finance',
+  '/sms',
+  '/reminders',
+  '/roadmap',
 ]
 
 /** Route path prefixes each role is allowed to open. '/' always included. */
@@ -59,8 +77,35 @@ const ROLE_ACCESS: Record<Role, string[]> = {
   // Doctors send work to the lab, so they can see what they sent — the
   // treatment form creates the order and previously the doctor could not
   // then look at it.
-  doctor: ['/', '/patients', '/appointments', '/treatments', '/prescriptions', '/radiology', '/implants', '/laboratory', '/waiting-list', '/reports', '/settings', '/calendar', '/roadmap'],
-  receptionist: ['/', '/patients', '/appointments', '/billing', '/waiting-list', '/insurance', '/archive', '/settings', '/calendar', '/sms', '/reminders', '/roadmap'],
+  doctor: [
+    '/',
+    '/patients',
+    '/appointments',
+    '/treatments',
+    '/prescriptions',
+    '/radiology',
+    '/implants',
+    '/laboratory',
+    '/waiting-list',
+    '/reports',
+    '/settings',
+    '/calendar',
+    '/roadmap',
+  ],
+  receptionist: [
+    '/',
+    '/patients',
+    '/appointments',
+    '/billing',
+    '/waiting-list',
+    '/insurance',
+    '/archive',
+    '/settings',
+    '/calendar',
+    '/sms',
+    '/reminders',
+    '/roadmap',
+  ],
   assistant: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/settings', '/calendar', '/roadmap'],
   hygienist: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/settings', '/calendar', '/roadmap'],
   lab_technician: ['/', '/laboratory', '/implants', '/settings', '/calendar'],
@@ -112,7 +157,6 @@ export function getAllModulePaths(): string[] {
   return ALL_PATHS
 }
 
-
 /**
  * MOD-FIX-019 | مجوز داخل صفحه‌ی تنظیمات
  *
@@ -133,17 +177,27 @@ export function getAllModulePaths(): string[] {
  * «may they open Settings» but «which parts».
  */
 export type SettingsSection =
-  | 'general' | 'doctors' | 'procedures' | 'backup' | 'appearance' | 'haptics'
-  | 'app_lock' | 'file_number' | 'packages' | 'categories' | 'errors'
-  | 'audit' | 'rbac' | 'failed_sync' | 'devices'
+  | 'general'
+  | 'doctors'
+  | 'procedures'
+  | 'backup'
+  | 'appearance'
+  | 'haptics'
+  | 'app_lock'
+  | 'file_number'
+  | 'packages'
+  | 'categories'
+  | 'errors'
+  | 'audit'
+  | 'rbac'
+  | 'failed_sync'
+  | 'devices'
 
 /** تنظیمات شخصیِ خودِ کاربر — همه، بدون استثنا. */
 const PERSONAL: SettingsSection[] = ['appearance', 'haptics', 'app_lock']
 
 /** پیکربندی کلینیک — تصمیم کسب‌وکار. */
-const CLINIC_CONFIG: SettingsSection[] = [
-  'general', 'doctors', 'procedures', 'packages', 'categories', 'file_number',
-]
+const CLINIC_CONFIG: SettingsSection[] = ['general', 'doctors', 'procedures', 'packages', 'categories', 'file_number']
 
 /** داده و امنیت — فقط مالک. یک پشتیبان یا تغییر نقش، برگشت‌ناپذیر است. */
 const OWNER_ONLY: SettingsSection[] = ['backup', 'rbac', 'audit']
@@ -177,10 +231,7 @@ const SETTINGS_ACCESS: Record<Role, SettingsSection[]> = {
   other: PERSONAL,
 }
 
-export function canOpenSettingsSection(
-  role: string | null | undefined,
-  section: SettingsSection,
-): boolean {
+export function canOpenSettingsSection(role: string | null | undefined, section: SettingsSection): boolean {
   if (!REQUIRE_LOGIN) return true
   // No role yet means no clinic configuration — personal preferences only,
   // which is the same answer as for a non-clinical staff member.

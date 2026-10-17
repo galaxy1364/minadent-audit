@@ -13,13 +13,16 @@ import type { Payment, Treatment } from '../types'
 
 // سازنده‌های کمکی — فقط فیلدهای مؤثر بر محاسبه را می‌سازند
 const treat = (patient_id: string, total_price: number, status = 'completed'): Treatment =>
-  ({ patient_id, total_price, status } as Treatment)
+  ({ patient_id, total_price, status }) as Treatment
 
 const pay = (patient_id: string, amount: number, status = 'completed'): Payment =>
-  ({ patient_id, amount, status } as Payment)
+  ({ patient_id, amount, status }) as Payment
 
-const implant = (patient_id: string, total_cost: number, paid_amount: number) =>
-  ({ patient_id, total_cost, paid_amount })
+const implant = (patient_id: string, total_cost: number, paid_amount: number) => ({
+  patient_id,
+  total_cost,
+  paid_amount,
+})
 
 describe('calcPatientBalance — حالت‌های پایه', () => {
   it('بیمار بدون هیچ رکوردی، مانده‌حساب صفر دارد', () => {
@@ -51,10 +54,7 @@ describe('calcPatientBalance — قوانین حیاتی کلینیک', () => {
    * فیلتر نشود، بیمار برای همیشه بدهکارِ کاری می‌ماند که هرگز انجام نشده.
    */
   it('درمان لغوشده هرگز نباید در بدهی حساب شود', () => {
-    const r = calcPatientBalance([], [
-      treat('p1', 5_000_000, 'completed'),
-      treat('p1', 9_000_000, 'cancelled'),
-    ])
+    const r = calcPatientBalance([], [treat('p1', 5_000_000, 'completed'), treat('p1', 9_000_000, 'cancelled')])
     expect(r.balance).toBe(5_000_000)
     expect(r.totalCost).toBe(5_000_000)
   })
@@ -70,10 +70,7 @@ describe('calcPatientBalance — قوانین حیاتی کلینیک', () => {
    * مانده‌حساب به‌دروغ صفر می‌شود و بدهی واقعی گم می‌شود.
    */
   it('پرداخت در انتظار نباید از بدهی کم شود', () => {
-    const r = calcPatientBalance(
-      [pay('p1', 5_000_000, 'pending')],
-      [treat('p1', 5_000_000)],
-    )
+    const r = calcPatientBalance([pay('p1', 5_000_000, 'pending')], [treat('p1', 5_000_000)])
     expect(r.balance).toBe(5_000_000)
     expect(r.paid).toBe(0)
   })
@@ -81,7 +78,7 @@ describe('calcPatientBalance — قوانین حیاتی کلینیک', () => {
   it('مقادیر null نباید محاسبه را بشکنند یا NaN بدهند', () => {
     const r = calcPatientBalance(
       [{ patient_id: 'p1', amount: null, status: 'completed' } as unknown as Payment],
-      [{ patient_id: 'p1', total_price: null, status: 'completed' } as unknown as Treatment],
+      [{ patient_id: 'p1', total_price: null, status: 'completed' } as unknown as Treatment]
     )
     expect(r.balance).toBe(0)
     expect(Number.isNaN(r.balance)).toBe(false)
@@ -100,7 +97,7 @@ describe('calcPatientBalance — ایمپلنت', () => {
     const r = calcPatientBalance(
       [pay('p1', 2_000_000)],
       [treat('p1', 5_000_000)],
-      [implant('p1', 20_000_000, 5_000_000)],
+      [implant('p1', 20_000_000, 5_000_000)]
     )
     // درمان: ۵ - ۲ = ۳ | ایمپلنت: ۲۰ - ۵ = ۱۵ | مجموع = ۱۸
     expect(r.balance).toBe(18_000_000)
@@ -113,7 +110,7 @@ describe('calcAllPatientBalances — تفکیک بین بیماران', () => {
   it('داده‌ی بیماران هرگز نباید با هم قاطی شود', () => {
     const { byPatient } = calcAllPatientBalances(
       [pay('p1', 1_000_000), pay('p2', 4_000_000)],
-      [treat('p1', 5_000_000), treat('p2', 4_000_000)],
+      [treat('p1', 5_000_000), treat('p2', 4_000_000)]
     )
     expect(byPatient.get('p1')!.balance).toBe(4_000_000)
     expect(byPatient.get('p2')!.balance).toBe(0)
@@ -126,7 +123,7 @@ describe('calcAllPatientBalances — تفکیک بین بیماران', () => {
   it('مانده‌ی منفی یک بیمار، مطالبات کل را کم نمی‌کند', () => {
     const { totalOutstanding } = calcAllPatientBalances(
       [pay('p1', 9_000_000)],
-      [treat('p1', 5_000_000), treat('p2', 3_000_000)],
+      [treat('p1', 5_000_000), treat('p2', 3_000_000)]
     )
     expect(totalOutstanding).toBe(3_000_000)
   })
@@ -142,17 +139,13 @@ describe('پرداخت ایمپلنت نباید دوبار شمرده شود', 
   /** createPayment() مبلغ را روی implant_cases.paid_amount هم اضافه
    * می‌کند، پس ردیف پرداخت و paid_amount یک پول‌اند نه دو تا. */
   const implantPay = (patient_id: string, amount: number, implant_case_id: string): Payment =>
-    ({ patient_id, amount, status: 'completed', implant_case_id } as Payment)
+    ({ patient_id, amount, status: 'completed', implant_case_id }) as Payment
 
   it('پرداخت متصل به ایمپلنت فقط یک بار در «پرداخت‌شده» می‌آید', () => {
     // بیمار ۵ میلیون بابت ایمپلنت داده. اگر دوبار شمرده شود، «۱۰
     // میلیون پرداخت کرده» خوانده می‌شود و مانده‌اش ۵ میلیون کمتر از
     // واقعیت درمی‌آید — یعنی کلینیک فکر می‌کند کمتر طلبکار است.
-    const r = calcPatientBalance(
-      [implantPay('p1', 5_000_000, 'i1')],
-      [],
-      [implant('p1', 20_000_000, 5_000_000)],
-    )
+    const r = calcPatientBalance([implantPay('p1', 5_000_000, 'i1')], [], [implant('p1', 20_000_000, 5_000_000)])
     expect(r.paid).toBe(5_000_000)
     expect(r.balance).toBe(15_000_000)
   })
@@ -161,7 +154,7 @@ describe('پرداخت ایمپلنت نباید دوبار شمرده شود', 
     const r = calcPatientBalance(
       [pay('p1', 300_000), implantPay('p1', 5_000_000, 'i1')],
       [treat('p1', 1_000_000)],
-      [implant('p1', 20_000_000, 5_000_000)],
+      [implant('p1', 20_000_000, 5_000_000)]
     )
     expect(r.totalCost).toBe(21_000_000)
     expect(r.paid).toBe(5_300_000)

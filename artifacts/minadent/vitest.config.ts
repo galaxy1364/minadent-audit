@@ -13,6 +13,12 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   root: path.resolve(import.meta.dirname),
   plugins: [react()],
+  // Provide test-only env vars so the Supabase client doesn't hardcode
+  // the real production project URL/key into the test bundle.
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('https://test-project.supabase.co'),
+    'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify('test-anon-key'),
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),

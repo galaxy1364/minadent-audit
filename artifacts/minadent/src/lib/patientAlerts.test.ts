@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
-  normalizeClinicalText, isNegativeValue, splitClinicalField,
-  debtItems, buildPatientAlerts, alertChips,
+  normalizeClinicalText,
+  isNegativeValue,
+  splitClinicalField,
+  debtItems,
+  buildPatientAlerts,
+  alertChips,
 } from './patientAlerts'
 import type { AlertPatientFields } from './patientAlerts'
 
@@ -47,15 +51,11 @@ describe('isNegativeValue', () => {
 
 describe('splitClinicalField', () => {
   it('splits on every separator a human might use', () => {
-    expect(splitClinicalField('قلبی، دیابت; فشار خون/آسم')).toEqual([
-      'قلبی', 'دیابت', 'فشار خون', 'آسم',
-    ])
+    expect(splitClinicalField('قلبی، دیابت; فشار خون/آسم')).toEqual(['قلبی', 'دیابت', 'فشار خون', 'آسم'])
   })
 
   it('keeps a sentence without separators whole', () => {
-    expect(splitClinicalField('سابقه جراحی قلب باز در سال ۹۸')).toEqual([
-      'سابقه جراحی قلب باز در سال ۹۸',
-    ])
+    expect(splitClinicalField('سابقه جراحی قلب باز در سال ۹۸')).toEqual(['سابقه جراحی قلب باز در سال ۹۸'])
   })
 
   it('drops fillers mixed in with real findings', () => {
@@ -83,10 +83,7 @@ describe('buildPatientAlerts', () => {
   })
 
   it('puts the allergy above the debt, never the other way round', () => {
-    const alerts = buildPatientAlerts(
-      pat({ allergies: 'پنی‌سیلین' }),
-      { balance: 5_000_000 },
-    )
+    const alerts = buildPatientAlerts(pat({ allergies: 'پنی‌سیلین' }), { balance: 5_000_000 })
     expect(alerts.map((a) => a.kind)).toEqual(['allergy', 'debt'])
   })
 
@@ -97,16 +94,13 @@ describe('buildPatientAlerts', () => {
         medical_conditions: 'قلبی',
         medications: 'وارفارین',
       }),
-      { balance: 1_000 },
+      { balance: 1_000 }
     )
     expect(alerts.map((a) => a.kind)).toEqual(['allergy', 'condition', 'medication', 'debt'])
   })
 
   it('merges the two condition fields and drops the duplicate', () => {
-    const alerts = buildPatientAlerts(
-      pat({ medical_conditions: 'دیابت', medical_history: 'دیابت، فشار خون' }),
-      null,
-    )
+    const alerts = buildPatientAlerts(pat({ medical_conditions: 'دیابت', medical_history: 'دیابت، فشار خون' }), null)
     const condition = alerts.find((a) => a.kind === 'condition')
     expect(condition?.items).toEqual(['دیابت', 'فشار خون'])
   })
@@ -154,10 +148,7 @@ describe('debtItems', () => {
 
 describe('alertChips', () => {
   it('shows clinical facts but leaves money to its own card', () => {
-    const alerts = buildPatientAlerts(
-      pat({ allergies: 'پنی‌سیلین', medications: 'وارفارین' }),
-      { balance: 9_000 },
-    )
+    const alerts = buildPatientAlerts(pat({ allergies: 'پنی‌سیلین', medications: 'وارفارین' }), { balance: 9_000 })
     const chips = alertChips(alerts)
     expect(chips).toContain('پنی‌سیلین')
     expect(chips).toContain('وارفارین')
@@ -181,7 +172,7 @@ describe('alertChips', () => {
         diabetes_hba1c: 7.9,
         pregnancy_trimester: 2,
       }),
-      null,
+      null
     )
     const chips = alertChips(alerts, 10)
     expect(chips.some((c) => c.includes('ضد انعقاد') && c.includes('2.8'))).toBe(true)

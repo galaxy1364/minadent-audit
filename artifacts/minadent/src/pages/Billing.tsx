@@ -1,3 +1,5 @@
+import { useViewMode } from '../hooks/useViewMode'
+
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
@@ -9,29 +11,122 @@ import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothCode } from '../lib/toothLabel'
 import { buildPrintDocument } from '../lib/printDocument'
 import { resolveAttribution, attributableTreatments, treatmentRemaining } from '../lib/paymentAttribution'
-import { validateCheque, chequeModeHint, formatSayadId, validateSayadId, SAYAD_STATUS_CONFIG, type SayadCreditStatus } from '../lib/chequeValidation'
+import {
+  validateCheque,
+  chequeModeHint,
+  formatSayadId,
+  validateSayadId,
+  SAYAD_STATUS_CONFIG,
+  type SayadCreditStatus,
+} from '../lib/chequeValidation'
 import { POS_BANKS, validatePosRrn, detectDuplicatePosRrn, generatePosReceiptHtml } from '../lib/posTerminal'
 import { findDuplicatePayments, duplicateWarning } from '../lib/duplicatePayment'
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
 import { formatCrossFamilyPaymentNote } from '../lib/familyBilling'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { CreditCard, Plus, Search, DollarSign, TrendingUp, Wallet, Calendar, CalendarClock, CheckCircle2, AlertCircle, Edit2, Filter, Receipt, Banknote, Clock, Printer, Ban, Archive, MessageSquare, Users, Sparkles, Loader2, FileText, LayoutGrid, List, User } from 'lucide-react'
+import {
+  CreditCard,
+  Plus,
+  Search,
+  DollarSign,
+  TrendingUp,
+  Wallet,
+  Calendar,
+  CalendarClock,
+  CheckCircle2,
+  AlertCircle,
+  Edit2,
+  Filter,
+  Receipt,
+  Banknote,
+  Printer,
+  Ban,
+  Archive,
+  MessageSquare,
+  Users,
+  Sparkles,
+  Loader2,
+  FileText,
+  LayoutGrid,
+  List,
+} from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
-import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, PieChart, Pie, Cell as RCell } from 'recharts'
-import { fetchPayments, createPayment, updatePayment, fetchEncounters, fetchCheques, createCheque, updateCheque, fetchPaymentPlans, createPaymentPlan, updatePaymentPlan, updateInstallment, fetchPatients, fetchExpenses, createExpense, updateExpense, deactivateExpense, fetchTreatments, fetchImplantCases, fetchDoctors, fetchLabOrders } from '../lib/api'
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip as RTooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell as RCell,
+} from 'recharts'
+import {
+  fetchPayments,
+  createPayment,
+  updatePayment,
+  fetchEncounters,
+  fetchCheques,
+  createCheque,
+  updateCheque,
+  fetchPaymentPlans,
+  createPaymentPlan,
+  updatePaymentPlan,
+  updateInstallment,
+  fetchPatients,
+  fetchExpenses,
+  createExpense,
+  updateExpense,
+  deactivateExpense,
+  fetchTreatments,
+  fetchImplantCases,
+  fetchDoctors,
+  fetchLabOrders,
+} from '../lib/api'
 import { calculateDoctorShare } from '../lib/doctorShare'
 import { buildSchedule, splitAmount, planProgress, reconcilePlan } from '../lib/installments'
 import { checkOverpayment } from '../lib/finance'
-import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits, toEnglishDigits } from '../lib/persianDate'
+import {
+  toJalaliDisplay,
+  toJalaliStringPretty,
+  formatCurrency,
+  formatNumber,
+  toPersianDigits,
+  toEnglishDigits,
+} from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { Payment, Encounter, Cheque, PaymentPlan, PaymentPlanWithRelations, Patient, Expense, Treatment, ImplantCase, Installment } from '../types'
+import {
+  Payment,
+  Encounter,
+  Cheque,
+  PaymentPlanWithRelations,
+  Patient,
+  Expense,
+  Treatment,
+  ImplantCase,
+  Installment,
+} from '../types'
 import { calcAllPatientBalances } from '../lib/finance'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { fetchCashRegisterSessions, openCashRegisterSession, closeCashRegisterSession } from '../lib/api'
 import type { CashRegisterSession } from '../types'
-import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Modal } from '../components/ui'
+import {
+  Wizard,
+  Card,
+  Button,
+  Input,
+  Select,
+  Textarea,
+  Badge,
+  Spinner,
+  EmptyState,
+  Tabs,
+  showToast,
+  Modal,
+} from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
@@ -74,7 +169,20 @@ const planStatuses: { value: string; label: string; color: string }[] = [
 
 const pieColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
 
-const persianMonthNames = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
+const persianMonthNames = [
+  'فروردین',
+  'اردیبهشت',
+  'خرداد',
+  'تیر',
+  'مرداد',
+  'شهریور',
+  'مهر',
+  'آبان',
+  'آذر',
+  'دی',
+  'بهمن',
+  'اسفند',
+]
 
 // ============================================================================
 // Main Component
@@ -106,24 +214,17 @@ export default function Billing() {
   const [activeTab, setActiveTab] = useState('payments')
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
-    try {
-      return (localStorage.getItem('minadent-billing-view') as 'grid' | 'table') || 'grid'
-    } catch {
-      return 'grid'
-    }
-  })
+  const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-billing-view', 'grid')
 
   const handleViewModeChange = (mode: 'grid' | 'table') => {
     h.tap()
-    setViewMode(mode)
-    try {
-      localStorage.setItem('minadent-billing-view', mode)
-    } catch {}
+    setViewModeState(mode)
   }
 
   // Quick filter status pills rail
-  const [quickFilter, setQuickFilter] = useState<'all' | 'card' | 'cash' | 'transfer' | 'installment' | 'cheque' | 'debtors'>('all')
+  const [quickFilter, setQuickFilter] = useState<
+    'all' | 'card' | 'cash' | 'transfer' | 'installment' | 'cheque' | 'debtors'
+  >('all')
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
@@ -196,7 +297,14 @@ export default function Billing() {
   // pattern). This modal captures that cheque's details; the installment
   // itself only becomes 'paid' later, when that specific cheque clears.
   const [chequeInstallment, setChequeInstallment] = useState<{ inst: any; plan: any } | null>(null)
-  const [instChequeForm, setInstChequeForm] = useState({ bank_name: '', cheque_number: '', account_number: '', sayad_id: '', due_date: '', payee_name: '' })
+  const [instChequeForm, setInstChequeForm] = useState({
+    bank_name: '',
+    cheque_number: '',
+    account_number: '',
+    sayad_id: '',
+    due_date: '',
+    payee_name: '',
+  })
   const [savingInstCheque, setSavingInstCheque] = useState(false)
   const [planWizardStep, setPlanWizardStep] = useState(0)
   const [savingPlan, setSavingPlan] = useState(false)
@@ -274,8 +382,25 @@ export default function Billing() {
   useEffect(() => {
     loadData()
   }, [loadData])
-  useDataRefresh(['payments', 'treatments', 'implant_cases', 'cheques', 'payment_plans', 'installments', 'expenses', 'patients', 'cash_register_sessions', 'encounters', 'lab_orders'], loadData)
-  const ptr = usePullToRefresh(async () => { await loadData() })
+  useDataRefresh(
+    [
+      'payments',
+      'treatments',
+      'implant_cases',
+      'cheques',
+      'payment_plans',
+      'installments',
+      'expenses',
+      'patients',
+      'cash_register_sessions',
+      'encounters',
+      'lab_orders',
+    ],
+    loadData
+  )
+  const ptr = usePullToRefresh(async () => {
+    await loadData()
+  })
 
   // Arrived here from a finished treatment session's 'ارسال به مالی'
   // button — carries the patient, encounter, and calculated total so
@@ -305,7 +430,11 @@ export default function Billing() {
 
   // into recording the payment instead of a plain patient list.
   useEffect(() => {
-    const state = location.state as { openPaymentForPatientId?: string; suggestedAmount?: number; fromEncounterId?: string } | null
+    const state = location.state as {
+      openPaymentForPatientId?: string
+      suggestedAmount?: number
+      fromEncounterId?: string
+    } | null
     if (!state?.openPaymentForPatientId) return
     returnPatientRef.current = state.openPaymentForPatientId
     setPaymentForm((p) => ({
@@ -329,40 +458,58 @@ export default function Billing() {
     return map
   }, [patients])
 
-  const getPatientName = (patientId: string) => {
-    const p = patientMap.get(patientId)
-    return p ? `${p.first_name} ${p.last_name}` : 'نامشخص'
-  }
+  const getPatientName = useCallback(
+    (patientId: string) => {
+      const p = patientMap.get(patientId)
+      return p ? `${p.first_name} ${p.last_name}` : 'نامشخص'
+    },
+    [patientMap]
+  )
 
   // Top-level (not nested inside another useMemo) so both `stats` below
   // and the payment-form debt breakdown can both read the full
   // per-patient balance objects (not just the plain balance number).
   const patientBalancesMap = useMemo(
     () => calcAllPatientBalances(payments, treatments, implantCases).byPatient,
-    [payments, treatments, implantCases],
+    [payments, treatments, implantCases]
   )
 
   const stats = useMemo(() => {
     const totalRevenue = payments.filter((p) => p.status === 'completed').reduce((sum, p) => sum + p.amount, 0)
     const now = new Date()
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-    const monthlyRevenue = payments.filter((p) => p.status === 'completed' && p.payment_date >= monthStart).reduce((sum, p) => sum + p.amount, 0)
+    const monthlyRevenue = payments
+      .filter((p) => p.status === 'completed' && p.payment_date >= monthStart)
+      .reduce((sum, p) => sum + p.amount, 0)
     // Guarantee cheques are collateral against a payment plan's balance —
     // that balance is already counted once in outstandingBalance via the
     // plan's installments, so including the guarantee cheque here too
     // would double-count the same debt as if it were separate incoming cash.
-    const pendingCheques = cheques.filter((c) => c.purpose !== 'guarantee' && (c.status === 'pending' || c.status === 'deposited'))
+    const pendingCheques = cheques.filter(
+      (c) => c.purpose !== 'guarantee' && (c.status === 'pending' || c.status === 'deposited')
+    )
     const pendingChequeAmount = pendingCheques.reduce((sum, c) => sum + c.amount, 0)
     const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0)
 
     // Same shared basis (treatments minus payments) as Dashboard and
     // Patients, so the number is provably identical everywhere instead
     // of silently drifting from a cached encounters.total_amount field.
-    const outstandingBalance = Array.from(patientBalancesMap.values()).reduce((s, fin) => s + (fin.balance > 0 ? fin.balance : 0), 0)
+    const outstandingBalance = Array.from(patientBalancesMap.values()).reduce(
+      (s, fin) => s + (fin.balance > 0 ? fin.balance : 0),
+      0
+    )
     const patientBalances = new Map(Array.from(patientBalancesMap.entries()).map(([id, fin]) => [id, fin.balance]))
 
-    return { totalRevenue, monthlyRevenue, pendingCheques: pendingCheques.length, pendingChequeAmount, outstandingBalance, patientBalances, totalExpenses }
-  }, [payments, cheques, encounters, expenses, treatments, implantCases, patientBalancesMap])
+    return {
+      totalRevenue,
+      monthlyRevenue,
+      pendingCheques: pendingCheques.length,
+      pendingChequeAmount,
+      outstandingBalance,
+      patientBalances,
+      totalExpenses,
+    }
+  }, [payments, cheques, expenses, patientBalancesMap])
 
   // Revenue chart data - last 6 months
   const revenueChartData = useMemo(() => {
@@ -383,13 +530,17 @@ export default function Billing() {
   // Payment method distribution for pie chart
   const pieChartData = useMemo(() => {
     const methodCounts = new Map<string, number>()
-    payments.filter((p) => p.status === 'completed').forEach((p) => {
-      methodCounts.set(p.payment_method, (methodCounts.get(p.payment_method) || 0) + p.amount)
-    })
-    return paymentMethods.map((m) => ({
-      name: m.label,
-      value: methodCounts.get(m.value) || 0,
-    })).filter((d) => d.value > 0)
+    payments
+      .filter((p) => p.status === 'completed')
+      .forEach((p) => {
+        methodCounts.set(p.payment_method, (methodCounts.get(p.payment_method) || 0) + p.amount)
+      })
+    return paymentMethods
+      .map((m) => ({
+        name: m.label,
+        value: methodCounts.get(m.value) || 0,
+      }))
+      .filter((d) => d.value > 0)
   }, [payments])
 
   // Filtered payments
@@ -419,7 +570,7 @@ export default function Billing() {
       if (filterStatus && p.status !== filterStatus) return false
       return true
     })
-  }, [payments, searchQuery, filterMethod, filterStatus, quickFilter, patientMap, patientBalancesMap])
+  }, [payments, searchQuery, filterMethod, filterStatus, quickFilter, patientMap, patientBalancesMap, getPatientName])
 
   // Filtered cheques
   const filteredCheques = useMemo(() => {
@@ -431,7 +582,7 @@ export default function Billing() {
       if (filterChequeStatus && c.status !== filterChequeStatus) return false
       return true
     })
-  }, [cheques, searchQuery, filterChequeStatus, patientMap])
+  }, [cheques, searchQuery, filterChequeStatus, getPatientName])
 
   // Patient balances list
   const patientBalanceList = useMemo(() => {
@@ -446,11 +597,25 @@ export default function Billing() {
   // ===========================================================================
 
   const handleSavePayment = () => {
-    if (!paymentForm.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
-    if (!paymentForm.amount || Number(paymentForm.amount) <= 0) { chimes.playWarning(); showToast('error', 'مبلغ را وارد کنید'); return }
-    if (!paymentForm.payment_method) { chimes.playWarning(); showToast('error', 'انتخاب روش پرداخت الزامی است'); return }
+    if (!paymentForm.patient_id) {
+      chimes.playWarning()
+      showToast('error', 'انتخاب بیمار الزامی است')
+      return
+    }
+    if (!paymentForm.amount || Number(paymentForm.amount) <= 0) {
+      chimes.playWarning()
+      showToast('error', 'مبلغ را وارد کنید')
+      return
+    }
+    if (!paymentForm.payment_method) {
+      chimes.playWarning()
+      showToast('error', 'انتخاب روش پرداخت الزامی است')
+      return
+    }
 
-    const cleanRrn = toEnglishDigits(paymentForm.pos_rrn || '').replace(/[\s\-_/]/g, '').trim()
+    const cleanRrn = toEnglishDigits(paymentForm.pos_rrn || '')
+      .replace(/[\s\-_/]/g, '')
+      .trim()
     if ((paymentForm.payment_method === 'card' || paymentForm.payment_method === 'transfer') && cleanRrn) {
       const rrnCheck = validatePosRrn(cleanRrn)
       if (!rrnCheck.isValid) {
@@ -477,11 +642,14 @@ export default function Billing() {
       // 22.5m billable and 42.5m recorded as paid, never flagged.
       // Warns, does not block — paying ahead is real.
       warning: (() => {
-        const dupes = findDuplicatePayments({
-          patient_id: paymentForm.patient_id,
-          amount: Number(paymentForm.amount) || 0,
-          payment_date: paymentForm.payment_date,
-        }, payments as never)
+        const dupes = findDuplicatePayments(
+          {
+            patient_id: paymentForm.patient_id,
+            amount: Number(paymentForm.amount) || 0,
+            payment_date: paymentForm.payment_date,
+          },
+          payments as never
+        )
         const dupWarn = duplicateWarning(dupes)
         if (dupWarn) return `⚠ ${dupWarn}`
 
@@ -492,8 +660,14 @@ export default function Billing() {
       fields: [
         { label: 'بیمار', value: patient ? `${patient.first_name} ${patient.last_name}` : '-', highlight: true },
         { label: 'مبلغ', value: `${formatCurrency(Number(paymentForm.amount))} ت` },
-        ...(paymentForm.discountPercent && Number(paymentForm.discountPercent) > 0 ? [{ label: 'تخفیف اعمال‌شده', value: `${toPersianDigits(paymentForm.discountPercent)}٪` }] : []),
-        { label: 'روش', value: paymentMethods.find((m) => m.value === paymentForm.payment_method)?.label || paymentForm.payment_method },
+        ...(paymentForm.discountPercent && Number(paymentForm.discountPercent) > 0
+          ? [{ label: 'تخفیف اعمال‌شده', value: `${toPersianDigits(paymentForm.discountPercent)}٪` }]
+          : []),
+        {
+          label: 'روش',
+          value:
+            paymentMethods.find((m) => m.value === paymentForm.payment_method)?.label || paymentForm.payment_method,
+        },
         { label: 'تاریخ', value: toJalaliDisplay(paymentForm.payment_date) },
         ...(cleanRrn ? [{ label: 'کد مرجع شاپرک (RRN)', value: cleanRrn }] : []),
       ],
@@ -502,26 +676,34 @@ export default function Billing() {
         setSavingPayment(true)
         try {
           const newPayment = await createPayment({
-            patient_id: paymentForm.patient_id, encounter_id: paymentForm.encounter_id || null,
+            patient_id: paymentForm.patient_id,
+            encounter_id: paymentForm.encounter_id || null,
             implant_case_id: paymentForm.implant_case_id || null,
             treatment_id: paymentForm.treatment_id || null,
             doctor_id: treatments.find((t) => t.id === paymentForm.treatment_id)?.doctor_id || null,
-            amount: Number(paymentForm.amount), payment_method: paymentForm.payment_method,
-            reference: paymentForm.reference || null, notes: paymentForm.notes || null,
-            status: paymentForm.status, payment_date: paymentForm.payment_date, created_by: null,
+            amount: Number(paymentForm.amount),
+            payment_method: paymentForm.payment_method,
+            reference: paymentForm.reference || null,
+            notes: paymentForm.notes || null,
+            status: paymentForm.status,
+            payment_date: paymentForm.payment_date,
+            created_by: null,
             pos_rrn: cleanRrn || null,
-            pos_bank_name: paymentForm.payment_method === 'card' || paymentForm.payment_method === 'transfer' ? (POS_BANKS[paymentForm.pos_bank_name]?.name || paymentForm.pos_bank_name || null) : null,
+            pos_bank_name:
+              paymentForm.payment_method === 'card' || paymentForm.payment_method === 'transfer'
+                ? POS_BANKS[paymentForm.pos_bank_name]?.name || paymentForm.pos_bank_name || null
+                : null,
             pos_terminal_id: toEnglishDigits(paymentForm.pos_terminal_id || '').trim() || null,
             card_last4: toEnglishDigits(paymentForm.card_last4 || '').trim() || null,
           } as any)
-          
+
           await recordAuditLog({
             table_name: 'payments',
             operation: 'insert',
             record_id: newPayment.id,
             summary: `پرداخت جدید: ${paymentForm.amount} تومان با روش ${paymentForm.payment_method}`,
           })
-          
+
           chimes.playSuccess()
           showToast('success', 'پرداخت ثبت شد')
           setPaymentModalOpen(false)
@@ -542,8 +724,16 @@ export default function Billing() {
   }
 
   const handleSaveCheque = () => {
-    if (!chequeForm.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
-    if (!chequeForm.amount || Number(chequeForm.amount) <= 0) { chimes.playWarning(); showToast('error', 'مبلغ را وارد کنید'); return }
+    if (!chequeForm.patient_id) {
+      chimes.playWarning()
+      showToast('error', 'انتخاب بیمار الزامی است')
+      return
+    }
+    if (!chequeForm.amount || Number(chequeForm.amount) <= 0) {
+      chimes.playWarning()
+      showToast('error', 'مبلغ را وارد کنید')
+      return
+    }
     const patient = patientMap.get(chequeForm.patient_id)
     confirmAction({
       type: 'create',
@@ -553,26 +743,40 @@ export default function Billing() {
         { label: 'مبلغ', value: `${formatCurrency(Number(chequeForm.amount))} ت` },
         { label: 'بانک', value: chequeForm.bank_name || '-' },
         { label: 'سررسید', value: toJalaliDisplay(chequeForm.due_date) },
-        ...(chequeForm.sayad_status ? [{ label: 'رتبه صیاد', value: SAYAD_STATUS_CONFIG[chequeForm.sayad_status]?.label || chequeForm.sayad_status }] : []),
+        ...(chequeForm.sayad_status
+          ? [
+              {
+                label: 'رتبه صیاد',
+                value: SAYAD_STATUS_CONFIG[chequeForm.sayad_status]?.label || chequeForm.sayad_status,
+              },
+            ]
+          : []),
       ],
       confirmLabel: 'ثبت چک',
       onConfirm: async () => {
         setSavingCheque(true)
         try {
           await createCheque({
-            patient_id: chequeForm.patient_id, amount: Number(chequeForm.amount),
-            bank_name: chequeForm.bank_name || null, branch: chequeForm.branch || null,
-            cheque_number: chequeForm.cheque_number || null, account_number: chequeForm.account_number || null,
-            issue_date: chequeForm.issue_date, due_date: chequeForm.due_date,
-            payee_name: chequeForm.payee_name || null, sayad_id: toEnglishDigits(chequeForm.sayad_id || '').trim() || null, notes: chequeForm.notes || null,
+            patient_id: chequeForm.patient_id,
+            amount: Number(chequeForm.amount),
+            bank_name: chequeForm.bank_name || null,
+            branch: chequeForm.branch || null,
+            cheque_number: chequeForm.cheque_number || null,
+            account_number: chequeForm.account_number || null,
+            issue_date: chequeForm.issue_date,
+            due_date: chequeForm.due_date,
+            payee_name: chequeForm.payee_name || null,
+            sayad_id: toEnglishDigits(chequeForm.sayad_id || '').trim() || null,
+            notes: chequeForm.notes || null,
             sayad_status: chequeForm.sayad_status || 'white',
             // MOD-FEAT-029: the کind is now the user's choice. Guarantee
             // cheques used to be creatable only inside createPaymentPlan,
             // so a guarantee taken on its own had to be recorded as a
             // payment cheque — the one kind that is expected to clear.
             purpose: chequeForm.isGuarantee ? 'guarantee' : 'payment',
-            payment_plan_id: chequeForm.isGuarantee ? (chequeForm.payment_plan_id || null) : null,
-            status: chequeForm.status, created_by: null,
+            payment_plan_id: chequeForm.isGuarantee ? chequeForm.payment_plan_id || null : null,
+            status: chequeForm.status,
+            created_by: null,
           } as any)
           chimes.playSuccess()
           showToast('success', 'چک ثبت شد')
@@ -589,14 +793,34 @@ export default function Billing() {
   }
 
   const handleSavePlan = () => {
-    if (!planForm.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
-    if (!planForm.total_amount || Number(planForm.total_amount) <= 0) { chimes.playWarning(); showToast('error', 'مبلغ کل را وارد کنید'); return }
+    if (!planForm.patient_id) {
+      chimes.playWarning()
+      showToast('error', 'انتخاب بیمار الزامی است')
+      return
+    }
+    if (!planForm.total_amount || Number(planForm.total_amount) <= 0) {
+      chimes.playWarning()
+      showToast('error', 'مبلغ کل را وارد کنید')
+      return
+    }
     const count = Number(planForm.installment_count)
-    if (count < 1) { chimes.playWarning(); showToast('error', 'تعداد اقساط باید حداقل ۱ باشد'); return }
+    if (count < 1) {
+      chimes.playWarning()
+      showToast('error', 'تعداد اقساط باید حداقل ۱ باشد')
+      return
+    }
     // Guarantee cheque is always mandatory for a payment plan — it secures
     // the full balance, separate from the cash-only monthly installments.
-    if (!planForm.guarantee_cheque_number.trim()) { chimes.playWarning(); showToast('error', 'شماره چک ضمانت الزامی است'); return }
-    if (!planForm.guarantee_due_date) { chimes.playWarning(); showToast('error', 'تاریخ سررسید چک ضمانت الزامی است'); return }
+    if (!planForm.guarantee_cheque_number.trim()) {
+      chimes.playWarning()
+      showToast('error', 'شماره چک ضمانت الزامی است')
+      return
+    }
+    if (!planForm.guarantee_due_date) {
+      chimes.playWarning()
+      showToast('error', 'تاریخ سررسید چک ضمانت الزامی است')
+      return
+    }
     const guaranteeSayadDigits = toEnglishDigits(planForm.guarantee_sayad_id || '').trim()
     if (guaranteeSayadDigits && (guaranteeSayadDigits.length !== 16 || !/^[0-9]+$/.test(guaranteeSayadDigits))) {
       chimes.playWarning()
@@ -613,15 +837,22 @@ export default function Billing() {
         { label: 'تعداد اقساط', value: toPersianDigits(count) },
         // Shows the real first and last figures rather than one rounded
         // number the final instalment will not match.
-        { label: 'مبلغ هر قسط', value: (() => {
-          const parts = splitAmount(Number(planForm.total_amount), count)
-          const first = parts[0] ?? 0
-          const last = parts[parts.length - 1] ?? 0
-          return first === last
-            ? `${formatCurrency(first)} ت`
-            : `${formatCurrency(first)} ت — قسط آخر ${formatCurrency(last)} ت`
-        })() },
-        { label: 'چک ضمانت', value: `${formatCurrency(Number(planForm.total_amount))} ت — شماره ${planForm.guarantee_cheque_number}`, highlight: true },
+        {
+          label: 'مبلغ هر قسط',
+          value: (() => {
+            const parts = splitAmount(Number(planForm.total_amount), count)
+            const first = parts[0] ?? 0
+            const last = parts[parts.length - 1] ?? 0
+            return first === last
+              ? `${formatCurrency(first)} ت`
+              : `${formatCurrency(first)} ت — قسط آخر ${formatCurrency(last)} ت`
+          })(),
+        },
+        {
+          label: 'چک ضمانت',
+          value: `${formatCurrency(Number(planForm.total_amount))} ت — شماره ${planForm.guarantee_cheque_number}`,
+          highlight: true,
+        },
       ],
       confirmLabel: 'ایجاد طرح',
       onConfirm: async () => {
@@ -638,22 +869,33 @@ export default function Billing() {
             due_date: row.due_date,
             status: 'pending',
           }))
-          await createPaymentPlan({
-            patient_id: planForm.patient_id, encounter_id: planForm.encounter_id || null,
-            total_amount: totalAmount, installment_count: count, start_date: planForm.start_date,
-            status: 'active', notes: planForm.notes || null, created_by: null,
-          } as any, installments as any, {
-            patient_id: planForm.patient_id,
-            bank_name: planForm.guarantee_bank_name || null,
-            branch: planForm.guarantee_branch || null,
-            cheque_number: planForm.guarantee_cheque_number,
-            account_number: planForm.guarantee_account_number || null,
-            sayad_id: guaranteeSayadDigits || null,
-            issue_date: planForm.guarantee_issue_date,
-            due_date: planForm.guarantee_due_date,
-            payee_name: planForm.guarantee_payee_name || null,
-            status: 'pending', notes: 'چک ضمانت طرح قسطی', created_by: null,
-          } as any)
+          await createPaymentPlan(
+            {
+              patient_id: planForm.patient_id,
+              encounter_id: planForm.encounter_id || null,
+              total_amount: totalAmount,
+              installment_count: count,
+              start_date: planForm.start_date,
+              status: 'active',
+              notes: planForm.notes || null,
+              created_by: null,
+            } as any,
+            installments as any,
+            {
+              patient_id: planForm.patient_id,
+              bank_name: planForm.guarantee_bank_name || null,
+              branch: planForm.guarantee_branch || null,
+              cheque_number: planForm.guarantee_cheque_number,
+              account_number: planForm.guarantee_account_number || null,
+              sayad_id: guaranteeSayadDigits || null,
+              issue_date: planForm.guarantee_issue_date,
+              due_date: planForm.guarantee_due_date,
+              payee_name: planForm.guarantee_payee_name || null,
+              status: 'pending',
+              notes: 'چک ضمانت طرح قسطی',
+              created_by: null,
+            } as any
+          )
           chimes.playSuccess()
           showToast('success', 'طرح قسطی و چک ضمانت ایجاد شد')
           setPlanModalOpen(false)
@@ -751,11 +993,14 @@ export default function Billing() {
           // even after a real cheque had legitimately cleared.
           if (willClear) {
             await createPayment({
-              patient_id: cheque.patient_id, encounter_id: null,
-              amount: cheque.amount, payment_method: 'cheque',
+              patient_id: cheque.patient_id,
+              encounter_id: null,
+              amount: cheque.amount,
+              payment_method: 'cheque',
               reference: cheque.cheque_number || null,
               notes: `وصول چک شماره ${cheque.cheque_number || '-'}`,
-              status: 'completed', payment_date: new Date().toISOString().slice(0, 10),
+              status: 'completed',
+              payment_date: new Date().toISOString().slice(0, 10),
               created_by: null,
             } as any)
             // If this cheque was securing one specific installment (the
@@ -764,7 +1009,10 @@ export default function Billing() {
             // would sit forever marked 'pending' even though the money
             // just landed, showing as a false overdue/upcoming reminder.
             if ((cheque as any).installment_id) {
-              await updateInstallment((cheque as any).installment_id, { status: 'paid', payment_date: new Date().toISOString().slice(0, 10) })
+              await updateInstallment((cheque as any).installment_id, {
+                status: 'paid',
+                payment_date: new Date().toISOString().slice(0, 10),
+              })
             }
           }
           chimes.playSuccess()
@@ -784,23 +1032,33 @@ export default function Billing() {
       type: 'status',
       title: 'پرداخت قسط',
       fields: [
-        { label: 'قسط', value: `قسط ${toPersianDigits(installment.installment_number)} — ${formatCurrency(installment.amount)} ت`, highlight: true },
+        {
+          label: 'قسط',
+          value: `قسط ${toPersianDigits(installment.installment_number)} — ${formatCurrency(installment.amount)} ت`,
+          highlight: true,
+        },
         { label: 'تاریخ', value: toJalaliDisplay(new Date().toISOString().slice(0, 10)) },
       ],
       confirmLabel: 'تایید پرداخت',
       onConfirm: async () => {
         try {
-          await updateInstallment(installment.id, { status: 'paid', payment_date: new Date().toISOString().slice(0, 10) })
+          await updateInstallment(installment.id, {
+            status: 'paid',
+            payment_date: new Date().toISOString().slice(0, 10),
+          })
           // Same fix as cheques/insurance: an installment's own status
           // field isn't what calcPatientBalance reads — without a real
           // Payment record, the patient's balance stayed unchanged even
           // after every installment was fully paid off.
           await createPayment({
-            patient_id: plan.patient_id, encounter_id: null,
-            amount: installment.amount, payment_method: 'cash',
+            patient_id: plan.patient_id,
+            encounter_id: null,
+            amount: installment.amount,
+            payment_method: 'cash',
             reference: null,
             notes: `پرداخت قسط ${installment.installment_number} از طرح قسطی`,
-            status: 'completed', payment_date: new Date().toISOString().slice(0, 10),
+            status: 'completed',
+            payment_date: new Date().toISOString().slice(0, 10),
             created_by: null,
           } as any)
           // If every installment in this plan is now paid, the plan
@@ -828,10 +1086,50 @@ export default function Billing() {
     <ReorderableStatGrid
       storageKey="billing"
       items={[
-        { key: 'revenue', node: <ModuleStatCard moduleKey="billing" icon={<DollarSign size={20} />} label="کل درآمد" value={`${formatCurrency(stats.totalRevenue)} ت`} /> },
-        { key: 'monthly', node: <ModuleStatCard moduleKey="billing" icon={<TrendingUp size={20} />} label="درآمد این ماه" value={`${formatCurrency(stats.monthlyRevenue)} ت`} /> },
-        { key: 'outstanding', node: <ModuleStatCard moduleKey="billing" icon={<Wallet size={20} />} label="مطالبات معوق" value={`${formatCurrency(stats.outstandingBalance)} ت`} /> },
-        { key: 'cheques', node: <ModuleStatCard moduleKey="billing" icon={<Banknote size={20} />} label="چک‌های در انتظار" value={`${formatCurrency(stats.pendingChequeAmount)} ت`} /> },
+        {
+          key: 'revenue',
+          node: (
+            <ModuleStatCard
+              moduleKey="billing"
+              icon={<DollarSign size={20} />}
+              label="کل درآمد"
+              value={`${formatCurrency(stats.totalRevenue)} ت`}
+            />
+          ),
+        },
+        {
+          key: 'monthly',
+          node: (
+            <ModuleStatCard
+              moduleKey="billing"
+              icon={<TrendingUp size={20} />}
+              label="درآمد این ماه"
+              value={`${formatCurrency(stats.monthlyRevenue)} ت`}
+            />
+          ),
+        },
+        {
+          key: 'outstanding',
+          node: (
+            <ModuleStatCard
+              moduleKey="billing"
+              icon={<Wallet size={20} />}
+              label="مطالبات معوق"
+              value={`${formatCurrency(stats.outstandingBalance)} ت`}
+            />
+          ),
+        },
+        {
+          key: 'cheques',
+          node: (
+            <ModuleStatCard
+              moduleKey="billing"
+              icon={<Banknote size={20} />}
+              label="چک‌های در انتظار"
+              value={`${formatCurrency(stats.pendingChequeAmount)} ت`}
+            />
+          ),
+        },
       ]}
     />
   )
@@ -860,7 +1158,10 @@ export default function Billing() {
     <Card className="p-0 overflow-hidden">
       <button
         type="button"
-        onClick={() => { h.tap(); setChartsOpen((o) => !o) }}
+        onClick={() => {
+          h.tap()
+          setChartsOpen((o) => !o)
+        }}
         aria-expanded={chartsOpen}
         className="w-full flex items-center justify-between gap-2 px-4 py-3 text-right"
       >
@@ -874,11 +1175,7 @@ export default function Billing() {
         />
       </button>
 
-      {chartsOpen && (
-        <div className="px-3 pb-3">
-          {renderChartBodies()}
-        </div>
-      )}
+      {chartsOpen && <div className="px-3 pb-3">{renderChartBodies()}</div>}
     </Card>
   )
 
@@ -890,7 +1187,12 @@ export default function Billing() {
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={revenueChartData}>
             <XAxis dataKey="month" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }} axisLine={false} tickLine={false} tickFormatter={(v) => formatNumber(v)} />
+            <YAxis
+              tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v) => formatNumber(v)}
+            />
             <RTooltip
               contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
               formatter={(value: number) => [`${formatCurrency(value)} تومان`, 'درآمد']}
@@ -908,7 +1210,15 @@ export default function Billing() {
         ) : (
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
-              <Pie data={pieChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} innerRadius={40}>
+              <Pie
+                data={pieChartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={70}
+                innerRadius={40}
+              >
                 {pieChartData.map((_, i) => (
                   <RCell key={i} fill={pieColors[i % pieColors.length]} />
                 ))}
@@ -937,7 +1247,10 @@ export default function Billing() {
   const handlePrintReceipt = (p: Payment) => {
     const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
     const win = window.open('', '_blank', 'width=550,height=700')
-    if (!win) { showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد'); return }
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+      return
+    }
     const receiptStyles = `
         body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; }
         .header { text-align: center; border-bottom: 2px solid #0d9488; padding-bottom: 16px; margin-bottom: 24px; }
@@ -961,7 +1274,10 @@ export default function Billing() {
             // MOD-FEAT-032: the receipt uses the portable code. A box-drawing
             // bracket is a font gamble on a printer and on whatever reads a
             // shared receipt; UR۱ survives both.
-            if (a.procedureName) rows.push(`<tr><td>بابت</td><td>${a.procedureName}${a.toothNumber ? ` — دندان ${toothCode(a.toothNumber)}` : ''}</td></tr>`)
+            if (a.procedureName)
+              rows.push(
+                `<tr><td>بابت</td><td>${a.procedureName}${a.toothNumber ? ` — دندان ${toothCode(a.toothNumber)}` : ''}</td></tr>`
+              )
             if (a.doctorName) rows.push(`<tr><td>پزشک</td><td>دکتر ${a.doctorName}</td></tr>`)
             return rows.join('')
           })()}
@@ -971,7 +1287,14 @@ export default function Billing() {
         </table>
         <div class="footer"><span>مینادنت — سیستم مدیریت کلینیک</span><span>مهر و امضا</span></div>
       `
-    win.document.write(buildPrintDocument({ title: 'رسید پرداخت', styles: receiptStyles, bodyHtml: receiptBody, shareText: `رسید پرداخت — مینادنت\nبیمار: ${getPatientName(p.patient_id)}\nمبلغ: ${formatCurrency(p.amount)} ت\nتاریخ: ${toJalaliStringPretty(p.payment_date)}` }))
+    win.document.write(
+      buildPrintDocument({
+        title: 'رسید پرداخت',
+        styles: receiptStyles,
+        bodyHtml: receiptBody,
+        shareText: `رسید پرداخت — مینادنت\nبیمار: ${getPatientName(p.patient_id)}\nمبلغ: ${formatCurrency(p.amount)} ت\nتاریخ: ${toJalaliStringPretty(p.payment_date)}`,
+      })
+    )
     win.document.close()
     win.focus()
   }
@@ -1007,7 +1330,10 @@ export default function Billing() {
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } }) }}
+                      onClick={() => {
+                        h.tap()
+                        navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
+                      }}
                       className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform"
                       title="مشاهده پرونده بیمار"
                     >
@@ -1016,13 +1342,19 @@ export default function Billing() {
                     <div>
                       <button
                         type="button"
-                        onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } }) }}
+                        onClick={() => {
+                          h.tap()
+                          navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
+                        }}
                         className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors block"
                       >
                         {getPatientName(p.patient_id)}
                       </button>
                       {pat?.file_number && (
-                        <span className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5" dir="ltr">
+                        <span
+                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5"
+                          dir="ltr"
+                        >
                           #{toPersianDigits(pat.file_number)}
                         </span>
                       )}
@@ -1043,7 +1375,9 @@ export default function Billing() {
                       </span>
                     )}
                     {p.reference && !p.pos_rrn && (
-                      <span className="text-3xs text-slate-400 font-mono" dir="ltr">{p.reference}</span>
+                      <span className="text-3xs text-slate-400 font-mono" dir="ltr">
+                        {p.reference}
+                      </span>
                     )}
                   </div>
                 </td>
@@ -1055,14 +1389,17 @@ export default function Billing() {
                     <span className="text-3xs text-slate-400">دکتر {attribution.doctorName}</span>
                   )}
                 </td>
-                <td className="py-3 px-3 text-slate-500 text-3xs">
-                  {toJalaliStringPretty(p.payment_date)}
-                </td>
+                <td className="py-3 px-3 text-slate-500 text-3xs">{toJalaliStringPretty(p.payment_date)}</td>
                 <td className="py-3 px-3">
                   {bal > 0 ? (
                     <button
                       type="button"
-                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments', openPaymentModal: true } }) }}
+                      onClick={() => {
+                        h.tap()
+                        navigate(`/patients/${p.patient_id}`, {
+                          state: { initialTab: 'payments', openPaymentModal: true },
+                        })
+                      }}
                       className="text-3xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-lg border border-rose-200/80 hover:bg-rose-100 transition-colors flex items-center gap-1"
                       title="تسویه سریع مانده بدهی"
                     >
@@ -1093,10 +1430,16 @@ export default function Billing() {
                         onClick={() => {
                           chimes.playPop()
                           h.tap()
-                          const patient = patientMap.get(p.patient_id) || ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
+                          const patient =
+                            patientMap.get(p.patient_id) ||
+                            ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
                           const slipHtml = generatePosReceiptHtml(p, patient, { name: 'کلینیک تخصصی دندانپزشکی مینا' })
                           const win = window.open('', '_blank', 'width=420,height=600')
-                          if (win) { win.document.write(slipHtml); win.document.close(); win.focus() }
+                          if (win) {
+                            win.document.write(slipHtml)
+                            win.document.close()
+                            win.focus()
+                          }
                         }}
                         className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-colors"
                         title="چاپ فیش پوز"
@@ -1118,7 +1461,10 @@ export default function Billing() {
                     )}
                     {bal > 0 && (
                       <button
-                        onClick={() => { h.tap(); openPaymentModal(p.patient_id) }}
+                        onClick={() => {
+                          h.tap()
+                          openPaymentModal(p.patient_id)
+                        }}
                         className="min-h-[36px] px-2 rounded-xl text-3xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors flex items-center gap-1"
                         title="پرداخت جدید برای این پرونده"
                       >
@@ -1141,20 +1487,28 @@ export default function Billing() {
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('all') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('all')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'all'
-              ? 'bg-teal-600 text-white shadow-xs'
+              ? 'bg-teal-700 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
           <span>همه پرداخت‌ها</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(payments.length)}</span>
+          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+            {toPersianDigits(payments.length)}
+          </span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('card') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('card')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'card'
               ? 'bg-indigo-600 text-white shadow-xs'
@@ -1162,12 +1516,15 @@ export default function Billing() {
           }`}
         >
           <CreditCard size={14} />
-          <span>کارتخوان POS ({toPersianDigits(payments.filter(p => p.payment_method === 'card').length)})</span>
+          <span>کارتخوان POS ({toPersianDigits(payments.filter((p) => p.payment_method === 'card').length)})</span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('cash') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('cash')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'cash'
               ? 'bg-emerald-600 text-white shadow-xs'
@@ -1175,48 +1532,60 @@ export default function Billing() {
           }`}
         >
           <Banknote size={14} />
-          <span>نقدی ({toPersianDigits(payments.filter(p => p.payment_method === 'cash').length)})</span>
+          <span>نقدی ({toPersianDigits(payments.filter((p) => p.payment_method === 'cash').length)})</span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('transfer') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('transfer')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'transfer'
               ? 'bg-sky-600 text-white shadow-xs'
               : 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200/80 hover:bg-sky-100'
           }`}
         >
-          <span>انتقال بانکی ({toPersianDigits(payments.filter(p => p.payment_method === 'transfer').length)})</span>
+          <span>انتقال بانکی ({toPersianDigits(payments.filter((p) => p.payment_method === 'transfer').length)})</span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('installment') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('installment')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'installment'
               ? 'bg-amber-600 text-white shadow-xs'
               : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
           }`}
         >
-          <span>اقساط ({toPersianDigits(payments.filter(p => p.payment_method === 'installment').length)})</span>
+          <span>اقساط ({toPersianDigits(payments.filter((p) => p.payment_method === 'installment').length)})</span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('cheque') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('cheque')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'cheque'
               ? 'bg-purple-600 text-white shadow-xs'
               : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
           }`}
         >
-          <span>چک صیاد ({toPersianDigits(payments.filter(p => p.payment_method === 'cheque').length)})</span>
+          <span>چک صیاد ({toPersianDigits(payments.filter((p) => p.payment_method === 'cheque').length)})</span>
         </button>
 
         <button
           type="button"
-          onClick={() => { h.select(); setQuickFilter('debtors') }}
+          onClick={() => {
+            h.select()
+            setQuickFilter('debtors')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
             quickFilter === 'debtors'
               ? 'bg-rose-600 text-white shadow-xs'
@@ -1274,7 +1643,13 @@ export default function Billing() {
         <Button variant="secondary" size="md" className="min-h-[44px]" onClick={() => setShowFilters(!showFilters)}>
           <Filter size={16} /> فیلتر
         </Button>
-        <Button onClick={() => { setPaymentWizardStep(0); setPaymentModalOpen(true) }} className="min-h-[44px] bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
+        <Button
+          onClick={() => {
+            setPaymentWizardStep(0)
+            setPaymentModalOpen(true)
+          }}
+          className="min-h-[44px] bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold"
+        >
           <Plus size={16} /> ثبت پرداخت
         </Button>
       </div>
@@ -1282,15 +1657,37 @@ export default function Billing() {
       {showFilters && (
         <Card className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Select label="روش پرداخت" value={filterMethod} onChange={setFilterMethod} options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))} placeholder="همه روش‌ها" />
-            <Select label="وضعیت" value={filterStatus} onChange={setFilterStatus} options={paymentStatuses.map((s) => ({ value: s.value, label: s.label }))} placeholder="همه وضعیت‌ها" />
+            <Select
+              label="روش پرداخت"
+              value={filterMethod}
+              onChange={setFilterMethod}
+              options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))}
+              placeholder="همه روش‌ها"
+            />
+            <Select
+              label="وضعیت"
+              value={filterStatus}
+              onChange={setFilterStatus}
+              options={paymentStatuses.map((s) => ({ value: s.value, label: s.label }))}
+              placeholder="همه وضعیت‌ها"
+            />
           </div>
         </Card>
       )}
 
       {/* Content: Empty vs Table vs Grid */}
       {filteredPayments.length === 0 ? (
-        <Card className="p-8"><EmptyState icon={<CreditCard size={56} />} title="پرداختی یافت نشد" description={searchQuery || filterMethod || filterStatus || quickFilter !== 'all' ? "فیلترها را تغییر دهید" : "برای ثبت پرداخت جدید کلیک کنید"} /></Card>
+        <Card className="p-8">
+          <EmptyState
+            icon={<CreditCard size={56} />}
+            title="پرداختی یافت نشد"
+            description={
+              searchQuery || filterMethod || filterStatus || quickFilter !== 'all'
+                ? 'فیلترها را تغییر دهید'
+                : 'برای ثبت پرداخت جدید کلیک کنید'
+            }
+          />
+        </Card>
       ) : viewMode === 'table' ? (
         renderPaymentsTable()
       ) : (
@@ -1304,205 +1701,250 @@ export default function Billing() {
             const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ب' : 'م'
 
             return (
-              <Card key={p.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
-                <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
+              <Card
+                key={p.id}
+                className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                style={{ animationDelay: `${staggerDelay}s` }}
+              >
+                <div
+                  className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`}
+                />
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 flex-wrap">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } }) }}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
-                      title="مشاهده پرونده مالی بیمار"
-                      aria-label={`پرونده مالی ${getPatientName(p.patient_id)}`}
-                    >
-                      {initials}
-                    </button>
-                    <div>
-                      <p className="text-sm font-bold text-slate-800">{formatCurrency(p.amount)} تومان</p>
-                      {/* MOD-FEAT-031: «وقتی کلیک کنیم، کل پرداختی‌ها،
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
+                        }}
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                        title="مشاهده پرونده مالی بیمار"
+                        aria-label={`پرونده مالی ${getPatientName(p.patient_id)}`}
+                      >
+                        {initials}
+                      </button>
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">{formatCurrency(p.amount)} تومان</p>
+                        {/* MOD-FEAT-031: «وقتی کلیک کنیم، کل پرداختی‌ها،
                           تاریخش، بابت چه دندونی، کدوم دکتر». The name is
                           the natural handle — it is what someone is
                           looking at when the question occurs to them. */}
-                      <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
-                          }}
-                          className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
-                          title="مشاهده پرونده کامل بیمار"
-                        >
-                          {getPatientName(p.patient_id)}
-                        </button>
-                        {patientMap.get(p.patient_id)?.file_number && (
+                        <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
                           <button
                             type="button"
                             onClick={() => {
                               h.tap()
-                              navigate(`/patients/${p.patient_id}`)
+                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
                             }}
-                            title="شماره پرونده بیمار"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                            dir="ltr"
+                            className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
+                            title="مشاهده پرونده کامل بیمار"
                           >
-                            <FileText size={8} className="text-primary-400" />
-                            <span>{toPersianDigits(patientMap.get(p.patient_id)!.file_number!)}</span>
+                            {getPatientName(p.patient_id)}
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => { h.tap(); setFinanceOverviewPatientId(p.patient_id) }}
-                          className="text-3xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-                          title="نمایش وضعیت مالی این بیمار در پنجره شناور"
-                        >
-                          خلاصه مالی
-                        </button>
-                        <span>- {methodMeta.label} - {toJalaliStringPretty(p.payment_date)}</span>
-                      </div>
-                      {/* MOD-FEAT-020: shown for every payment, including the
+                          {patientMap.get(p.patient_id)?.file_number && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                h.tap()
+                                navigate(`/patients/${p.patient_id}`)
+                              }}
+                              title="شماره پرونده بیمار"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              dir="ltr"
+                            >
+                              <FileText size={8} className="text-primary-400" />
+                              <span>{toPersianDigits(patientMap.get(p.patient_id)!.file_number!)}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              setFinanceOverviewPatientId(p.patient_id)
+                            }}
+                            className="text-3xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                            title="نمایش وضعیت مالی این بیمار در پنجره شناور"
+                          >
+                            خلاصه مالی
+                          </button>
+                          <span>
+                            - {methodMeta.label} - {toJalaliStringPretty(p.payment_date)}
+                          </span>
+                        </div>
+                        {/* MOD-FEAT-020: shown for every payment, including the
                           older ones that predate attribution — «بابت مشخص
                           نشده» is information, not noise: it marks exactly
                           which rows still need a human to say what they were
                           for. */}
-                      <p className="text-2xs text-slate-400 mt-0.5">{resolveAttribution(p, treatments as never, doctors as never).label}</p>
-                      {/* MOD-FEAT-027: «فقط پرداختی نیست — مقدار بدهی هم
+                        <p className="text-2xs text-slate-400 mt-0.5">
+                          {resolveAttribution(p, treatments as never, doctors as never).label}
+                        </p>
+                        {/* MOD-FEAT-027: «فقط پرداختی نیست — مقدار بدهی هم
                           باید قید بشه». A payment row that shows only what
                           came in cannot answer the question actually being
                           asked at the desk: is this patient settled now? */}
-                      {(() => {
-                        const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
-                        return bal > 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              h.tap()
-                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments', openPaymentModal: true } })
-                            }}
-                            className="text-2xs font-bold text-error-600 mt-0.5 hover:underline flex items-center gap-1 cursor-pointer"
-                            title="تسویه مستقیم این مانده در پرونده بیمار"
-                          >
-                            <span>مانده‌حساب این بیمار: {formatCurrency(bal)} ت</span>
-                            <span className="text-3xs underline">(تسویه سریع)</span>
-                          </button>
-                        ) : (
-                          <p className="text-2xs text-success-600 mt-0.5">این بیمار تسویه است</p>
-                        )
-                      })()}
+                        {(() => {
+                          const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
+                          return bal > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                h.tap()
+                                navigate(`/patients/${p.patient_id}`, {
+                                  state: { initialTab: 'payments', openPaymentModal: true },
+                                })
+                              }}
+                              className="text-2xs font-bold text-error-600 mt-0.5 hover:underline flex items-center gap-1 cursor-pointer"
+                              title="تسویه مستقیم این مانده در پرونده بیمار"
+                            >
+                              <span>مانده‌حساب این بیمار: {formatCurrency(bal)} ت</span>
+                              <span className="text-3xs underline">(تسویه سریع)</span>
+                            </button>
+                          ) : (
+                            <p className="text-2xs text-success-600 mt-0.5">این بیمار تسویه است</p>
+                          )
+                        })()}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {p.pos_rrn && (
+                        <span
+                          className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-xs border border-emerald-200 dark:border-emerald-800"
+                          title={`پایانه شاپرک: ${p.pos_bank_name || 'کارتخوان'}`}
+                        >
+                          <CreditCard size={12} className="text-emerald-600" />
+                          <span dir="ltr">RRN: {toPersianDigits(p.pos_rrn)}</span>
+                        </span>
+                      )}
+                      {p.reference && (
+                        <span className="text-xs text-slate-400" dir="ltr">
+                          {p.reference}
+                        </span>
+                      )}
+                      <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {p.pos_rrn && (
-                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-xs border border-emerald-200 dark:border-emerald-800" title={`پایانه شاپرک: ${p.pos_bank_name || 'کارتخوان'}`}>
-                        <CreditCard size={12} className="text-emerald-600" />
-                        <span dir="ltr">RRN: {toPersianDigits(p.pos_rrn)}</span>
-                      </span>
-                    )}
-                    {p.reference && <span className="text-xs text-slate-400" dir="ltr">{p.reference}</span>}
-                    <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
-                  </div>
-                </div>
-                {p.notes && <p className="text-xs text-slate-400 mt-2">{p.notes}</p>}
-                <div className="flex gap-1 mt-2 pt-2 border-t border-slate-100 flex-wrap">
-                  {/* MOD-FEAT-030: «یه پرداخت هم اضافه کن که مستقیم بزنیم
+                  {p.notes && <p className="text-xs text-slate-400 mt-2">{p.notes}</p>}
+                  <div className="flex gap-1 mt-2 pt-2 border-t border-slate-100 flex-wrap">
+                    {/* MOD-FEAT-030: «یه پرداخت هم اضافه کن که مستقیم بزنیم
                       بتونیم از اینجا هم پرداخت انجام بدیم». The row already
                       knows the patient and their outstanding balance, so
                       the next payment starts from here instead of a blank
                       form and a dropdown. Only shown while they still owe. */}
-                  {(patientBalancesMap.get(p.patient_id)?.balance ?? 0) > 0 && (
-                    <button
-                      onClick={() => { h.tap(); openPaymentModal(p.patient_id) }}
-                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors"
-                    >
-                      <Plus size={12} /> پرداخت جدید
-                    </button>
-                  )}
-                  <button onClick={() => handlePrintReceipt(p)} className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-primary-600 hover:bg-primary-50 transition-colors"><Printer size={12} /> چاپ رسید</button>
-                  {(p.pos_rrn || p.payment_method === 'card') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        chimes.playPop()
-                        h.tap()
-                        const patient = patientMap.get(p.patient_id) || ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
-                        const slipHtml = generatePosReceiptHtml(p, patient, {
-                          name: 'کلینیک تخصصی دندانپزشکی مینا',
-                        })
-                        const win = window.open('', '_blank', 'width=420,height=600')
-                        if (win) {
-                          win.document.write(slipHtml)
-                          win.document.close()
-                          win.focus()
-                        } else {
-                          showToast('error', 'اجازه‌ی باز کردن پنجره چاپ داده نشد')
-                        }
-                      }}
-                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors font-medium border border-emerald-200"
-                      title="چاپ رسید حرارتی کارتخوان (POS Slip)"
-                    >
-                      <Receipt size={12} className="text-emerald-600" /> رسید پوز
-                    </button>
-                  )}
-                  {(() => {
-                    const patient = patientMap.get(p.patient_id)
-                    const cleanPhone = patient?.phone ? patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
-                    if (!cleanPhone) return null
-                    const waReceiptText = `سلام ${patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'} عزیز،\nرسید دریافت وجه کلینیک دندانپزشکی مینا:\nمبلغ: ${formatCurrency(p.amount)} تومان\nروش: ${methodMeta.label}\nتاریخ: ${toJalaliStringPretty(p.payment_date)}\nبا تشکر از پرداخت شما.`
-                    return (
-                      <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReceiptText)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
-                        title="ارسال رسید به واتساپ بیمار"
-                        onClick={() => chimes.playPop()}
+                    {(patientBalancesMap.get(p.patient_id)?.balance ?? 0) > 0 && (
+                      <button
+                        onClick={() => {
+                          h.tap()
+                          openPaymentModal(p.patient_id)
+                        }}
+                        className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors"
                       >
-                        <MessageSquare size={12} /> ارسال واتساپ
-                      </a>
-                    )
-                  })()}
-                  <button onClick={() => {
-                    h.warning()
-                    // Per clinic policy: a recorded payment is never
-                    // permanently deleted — that would erase an
-                    // accounting/legal record with no way back. Marking
-                    // it 'cancelled' reuses updatePayment's existing,
-                    // already-correct recalculation of the linked
-                    // encounter/implant-case paid_amount (it recomputes
-                    // from the payments that still count), so the
-                    // balance corrects itself exactly as a real reversal
-                    // would — the record itself just stays, permanently.
-                    //
-                    // MOD-MONEY-002 | This used to write 'failed'. Every other
-                    // cancel path in the app writes 'cancelled' (api.ts
-                    // cancelPayment, Billing's cheque and plan cancels), and
-                    // isPaymentCounted treats both as voids — but
-                    // treatmentRemaining and duplicatePayment only knew about
-                    // 'cancelled', so a reversed payment was excluded from the
-                    // patient's balance while still being counted as paid
-                    // against its treatment, and re-entering it raised a false
-                    // "duplicate" warning. Using the same word everywhere
-                    // removes the split-brain entirely.
-                    confirmAction({
-                      type: 'status', title: 'لغو پرداخت',
-                      warning: 'این پرداخت هرگز پاک نمی‌شود — فقط لغو می‌شود و از مانده‌حساب کسر می‌گردد، سابقه‌اش برای همیشه باقی می‌ماند.',
-                      fields: [{ label: 'مبلغ', value: `${formatCurrency(p.amount)} ت`, highlight: true }, { label: 'بیمار', value: getPatientName(p.patient_id) }],
-                      confirmLabel: 'تایید لغو',
-                      onConfirm: async () => {
-                        try {
-                          await updatePayment(p.id, { status: 'cancelled' } as any)
+                        <Plus size={12} /> پرداخت جدید
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handlePrintReceipt(p)}
+                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-primary-600 hover:bg-primary-50 transition-colors"
+                    >
+                      <Printer size={12} /> چاپ رسید
+                    </button>
+                    {(p.pos_rrn || p.payment_method === 'card') && (
+                      <button
+                        type="button"
+                        onClick={() => {
                           chimes.playPop()
-                          showToast('success', 'پرداخت لغو شد — مانده‌حساب اصلاح شد')
-                          loadData()
-                        } catch {
-                          chimes.playWarning()
-                          showToast('error', 'خطا در لغو')
-                        }
-                      },
-                    })
-                  }} className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={12} /> لغو پرداخت</button>
-                </div>
+                          h.tap()
+                          const patient =
+                            patientMap.get(p.patient_id) ||
+                            ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
+                          const slipHtml = generatePosReceiptHtml(p, patient, {
+                            name: 'کلینیک تخصصی دندانپزشکی مینا',
+                          })
+                          const win = window.open('', '_blank', 'width=420,height=600')
+                          if (win) {
+                            win.document.write(slipHtml)
+                            win.document.close()
+                            win.focus()
+                          } else {
+                            showToast('error', 'اجازه‌ی باز کردن پنجره چاپ داده نشد')
+                          }
+                        }}
+                        className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors font-medium border border-emerald-200"
+                        title="چاپ رسید حرارتی کارتخوان (POS Slip)"
+                      >
+                        <Receipt size={12} className="text-emerald-600" /> رسید پوز
+                      </button>
+                    )}
+                    {(() => {
+                      const patient = patientMap.get(p.patient_id)
+                      const cleanPhone = patient?.phone ? patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+                      if (!cleanPhone) return null
+                      const waReceiptText = `سلام ${patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'} عزیز،\nرسید دریافت وجه کلینیک دندانپزشکی مینا:\nمبلغ: ${formatCurrency(p.amount)} تومان\nروش: ${methodMeta.label}\nتاریخ: ${toJalaliStringPretty(p.payment_date)}\nبا تشکر از پرداخت شما.`
+                      return (
+                        <a
+                          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReceiptText)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                          title="ارسال رسید به واتساپ بیمار"
+                          onClick={() => chimes.playPop()}
+                        >
+                          <MessageSquare size={12} /> ارسال واتساپ
+                        </a>
+                      )
+                    })()}
+                    <button
+                      onClick={() => {
+                        h.warning()
+                        // Per clinic policy: a recorded payment is never
+                        // permanently deleted — that would erase an
+                        // accounting/legal record with no way back. Marking
+                        // it 'cancelled' reuses updatePayment's existing,
+                        // already-correct recalculation of the linked
+                        // encounter/implant-case paid_amount (it recomputes
+                        // from the payments that still count), so the
+                        // balance corrects itself exactly as a real reversal
+                        // would — the record itself just stays, permanently.
+                        //
+                        // MOD-MONEY-002 | This used to write 'failed'. Every other
+                        // cancel path in the app writes 'cancelled' (api.ts
+                        // cancelPayment, Billing's cheque and plan cancels), and
+                        // isPaymentCounted treats both as voids — but
+                        // treatmentRemaining and duplicatePayment only knew about
+                        // 'cancelled', so a reversed payment was excluded from the
+                        // patient's balance while still being counted as paid
+                        // against its treatment, and re-entering it raised a false
+                        // "duplicate" warning. Using the same word everywhere
+                        // removes the split-brain entirely.
+                        confirmAction({
+                          type: 'status',
+                          title: 'لغو پرداخت',
+                          warning:
+                            'این پرداخت هرگز پاک نمی‌شود — فقط لغو می‌شود و از مانده‌حساب کسر می‌گردد، سابقه‌اش برای همیشه باقی می‌ماند.',
+                          fields: [
+                            { label: 'مبلغ', value: `${formatCurrency(p.amount)} ت`, highlight: true },
+                            { label: 'بیمار', value: getPatientName(p.patient_id) },
+                          ],
+                          confirmLabel: 'تایید لغو',
+                          onConfirm: async () => {
+                            try {
+                              await updatePayment(p.id, { status: 'cancelled' } as any)
+                              chimes.playPop()
+                              showToast('success', 'پرداخت لغو شد — مانده‌حساب اصلاح شد')
+                              loadData()
+                            } catch {
+                              chimes.playWarning()
+                              showToast('error', 'خطا در لغو')
+                            }
+                          },
+                        })
+                      }}
+                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-error-600 hover:bg-error-50 transition-colors"
+                    >
+                      <Ban size={12} /> لغو پرداخت
+                    </button>
+                  </div>
                 </div>
               </Card>
             )
@@ -1568,11 +2010,17 @@ export default function Billing() {
     confirmAction({
       type: 'status',
       title: 'بستن صندوق',
-      warning: discrepancy !== 0 ? `مغایرت ${formatCurrency(Math.abs(discrepancy))} تومان ${discrepancy > 0 ? '(اضافه)' : '(کسری)'} شناسایی شد` : undefined,
+      warning:
+        discrepancy !== 0
+          ? `مغایرت ${formatCurrency(Math.abs(discrepancy))} تومان ${discrepancy > 0 ? '(اضافه)' : '(کسری)'} شناسایی شد`
+          : undefined,
       fields: [
         { label: 'موجودی مورد انتظار', value: `${formatCurrency(expectedCashInDrawer)} ت` },
         { label: 'موجودی شمارش‌شده', value: `${formatCurrency(counted)} ت`, highlight: true },
-        { label: 'مغایرت', value: `${discrepancy === 0 ? 'بدون مغایرت' : formatCurrency(Math.abs(discrepancy)) + ' ت'}` },
+        {
+          label: 'مغایرت',
+          value: `${discrepancy === 0 ? 'بدون مغایرت' : formatCurrency(Math.abs(discrepancy)) + ' ت'}`,
+        },
       ],
       confirmLabel: 'بستن صندوق',
       onConfirm: async () => {
@@ -1603,7 +2051,12 @@ export default function Billing() {
           <p className="text-xs text-slate-500 mb-4">برای شروع کار روزانه، صندوق را با موجودی اولیه باز کنید</p>
           <div className="max-w-xs mx-auto space-y-3">
             <CurrencyInput label="موجودی اولیه (تومان)" value={openingBalanceInput} onChange={setOpeningBalanceInput} />
-            <Button variant="primary" onClick={handleOpenRegister} disabled={savingRegister} className="w-full justify-center">
+            <Button
+              variant="primary"
+              onClick={handleOpenRegister}
+              disabled={savingRegister}
+              className="w-full justify-center"
+            >
               {savingRegister ? <Spinner size={16} /> : 'باز کردن صندوق'}
             </Button>
           </div>
@@ -1630,9 +2083,24 @@ export default function Billing() {
             </div>
             <div className="space-y-3 pt-3 border-t border-slate-100">
               <p className="text-xs font-bold text-slate-500">بستن صندوق (پایان روز)</p>
-              <CurrencyInput label="موجودی شمارش‌شده (تومان)" value={countedBalanceInput} onChange={setCountedBalanceInput} />
-              <Textarea label="یادداشت (اختیاری)" value={closingNotes} onChange={setClosingNotes} rows={2} placeholder="توضیح مغایرت در صورت وجود" />
-              <Button variant="primary" onClick={handleCloseRegister} disabled={savingRegister || !countedBalanceInput} className="w-full justify-center">
+              <CurrencyInput
+                label="موجودی شمارش‌شده (تومان)"
+                value={countedBalanceInput}
+                onChange={setCountedBalanceInput}
+              />
+              <Textarea
+                label="یادداشت (اختیاری)"
+                value={closingNotes}
+                onChange={setClosingNotes}
+                rows={2}
+                placeholder="توضیح مغایرت در صورت وجود"
+              />
+              <Button
+                variant="primary"
+                onClick={handleCloseRegister}
+                disabled={savingRegister || !countedBalanceInput}
+                className="w-full justify-center"
+              >
                 {savingRegister ? <Spinner size={16} /> : 'بستن صندوق'}
               </Button>
             </div>
@@ -1644,24 +2112,27 @@ export default function Billing() {
         <div>
           <p className="text-xs font-bold text-slate-500 mb-2">تاریخچه‌ی صندوق</p>
           <div className="space-y-2">
-            {cashSessions.filter((s) => s.status === 'closed').slice(0, 15).map((s) => (
-              <Card key={s.id} className="p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">{toJalaliStringPretty(s.opened_at.slice(0, 10))}</span>
-                  {s.discrepancy === 0 ? (
-                    <Badge color="success">بدون مغایرت</Badge>
-                  ) : (
-                    <Badge color="error">مغایرت {formatCurrency(Math.abs(s.discrepancy || 0))} ت</Badge>
-                  )}
-                </div>
-                <div className="grid grid-cols-3 gap-2 mt-2 text-2xs text-slate-500">
-                  <span>اولیه: {formatCurrency(s.opening_balance)}</span>
-                  <span>مورد انتظار: {formatCurrency(s.expected_closing_balance || 0)}</span>
-                  <span>شمارش‌شده: {formatCurrency(s.counted_closing_balance || 0)}</span>
-                </div>
-                {s.notes && <p className="text-2xs text-slate-400 mt-1.5">{s.notes}</p>}
-              </Card>
-            ))}
+            {cashSessions
+              .filter((s) => s.status === 'closed')
+              .slice(0, 15)
+              .map((s) => (
+                <Card key={s.id} className="p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">{toJalaliStringPretty(s.opened_at.slice(0, 10))}</span>
+                    {s.discrepancy === 0 ? (
+                      <Badge color="success">بدون مغایرت</Badge>
+                    ) : (
+                      <Badge color="error">مغایرت {formatCurrency(Math.abs(s.discrepancy || 0))} ت</Badge>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 mt-2 text-2xs text-slate-500">
+                    <span>اولیه: {formatCurrency(s.opening_balance)}</span>
+                    <span>مورد انتظار: {formatCurrency(s.expected_closing_balance || 0)}</span>
+                    <span>شمارش‌شده: {formatCurrency(s.counted_closing_balance || 0)}</span>
+                  </div>
+                  {s.notes && <p className="text-2xs text-slate-400 mt-1.5">{s.notes}</p>}
+                </Card>
+              ))}
           </div>
         </div>
       )}
@@ -1677,20 +2148,43 @@ export default function Billing() {
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="جستجوی بیمار..." aria-label="جستجوی بیمار" className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجوی بیمار..."
+            aria-label="جستجوی بیمار"
+            className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+          />
         </div>
-        <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)}><Filter size={16} /> فیلتر</Button>
-        <Button onClick={() => { setChequeWizardStep(0); setChequeModalOpen(true) }}><Plus size={16} /> ثبت چک</Button>
+        <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)}>
+          <Filter size={16} /> فیلتر
+        </Button>
+        <Button
+          onClick={() => {
+            setChequeWizardStep(0)
+            setChequeModalOpen(true)
+          }}
+        >
+          <Plus size={16} /> ثبت چک
+        </Button>
       </div>
 
       {showFilters && (
         <Card className="p-4">
-          <Select label="وضعیت چک" value={filterChequeStatus} onChange={setFilterChequeStatus} options={chequeStatuses.map((s) => ({ value: s.value, label: s.label }))} placeholder="همه وضعیت‌ها" />
+          <Select
+            label="وضعیت چک"
+            value={filterChequeStatus}
+            onChange={setFilterChequeStatus}
+            options={chequeStatuses.map((s) => ({ value: s.value, label: s.label }))}
+            placeholder="همه وضعیت‌ها"
+          />
         </Card>
       )}
 
       {filteredCheques.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<Banknote size={56} />} title="چکی یافت نشد" /></Card>
+        <Card className="p-6">
+          <EmptyState icon={<Banknote size={56} />} title="چکی یافت نشد" />
+        </Card>
       ) : (
         <div className="space-y-2">
           {filteredCheques.map((c, idx) => {
@@ -1702,103 +2196,143 @@ export default function Billing() {
             const theme = tileThemes[getHashColor(c.patient_id)]
             const staggerDelay = Math.min(idx, 15) * 0.05
             return (
-              <Card key={c.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
-                <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
+              <Card
+                key={c.id}
+                className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                style={{ animationDelay: `${staggerDelay}s` }}
+              >
+                <div
+                  className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`}
+                />
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 flex-wrap">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isOverdue ? 'bg-error-50 text-error-600' : statusMeta.color === 'success' ? 'bg-success-50 text-success-600' : 'bg-warning-50 text-warning-600'}`}>
-                      <Banknote size={18} />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-sm font-bold text-slate-800">{formatCurrency(c.amount)} تومان</p>
-                        {c.purpose === 'guarantee' && (
-                          <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-700 font-bold">ضمانت طرح قسطی</span>
-                        )}
-                        {(c as any).installment_id && (
-                          <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-primary-100 text-primary-700 font-bold">چک قسط</span>
-                        )}
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center ${isOverdue ? 'bg-error-50 text-error-600' : statusMeta.color === 'success' ? 'bg-success-50 text-success-600' : 'bg-warning-50 text-warning-600'}`}
+                      >
+                        <Banknote size={18} />
                       </div>
-                      <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'payments', focusSection: 'section-cheques' } })
-                          }}
-                          className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
-                          title="مشاهده چک‌های بیمار در پرونده"
-                        >
-                          {getPatientName(c.patient_id)}
-                        </button>
-                        {patientMap.get(c.patient_id)?.file_number && (
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-bold text-slate-800">{formatCurrency(c.amount)} تومان</p>
+                          {c.purpose === 'guarantee' && (
+                            <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-700 font-bold">
+                              ضمانت طرح قسطی
+                            </span>
+                          )}
+                          {(c as any).installment_id && (
+                            <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-primary-100 text-primary-700 font-bold">
+                              چک قسط
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
                           <button
                             type="button"
                             onClick={() => {
                               h.tap()
-                              navigate(`/patients/${c.patient_id}`)
+                              navigate(`/patients/${c.patient_id}`, {
+                                state: { initialTab: 'payments', focusSection: 'section-cheques' },
+                              })
                             }}
-                            title="شماره پرونده بیمار"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                            dir="ltr"
+                            className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
+                            title="مشاهده چک‌های بیمار در پرونده"
                           >
-                            <FileText size={8} className="text-primary-400" />
-                            <span>{toPersianDigits(patientMap.get(c.patient_id)!.file_number!)}</span>
+                            {getPatientName(c.patient_id)}
                           </button>
-                        )}
-                        <span>- سررسید: {toJalaliStringPretty(c.due_date)}</span>
-                      </div>
-                      {c.bank_name && <p className="text-xs text-slate-400">بانک: {c.bank_name} {c.cheque_number && `- شماره: ${toPersianDigits(c.cheque_number)}`}</p>}
-                      {(c as any).sayad_id && (
-                        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                          <span className="text-2xs text-slate-400 font-mono" dir="ltr">
-                            صیاد: {formatSayadId((c as any).sayad_id)}
-                          </span>
-                          {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
-                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}>
-                              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].color }} />
-                              {SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].label.split(' ')[0]}
-                            </span>
+                          {patientMap.get(c.patient_id)?.file_number && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                h.tap()
+                                navigate(`/patients/${c.patient_id}`)
+                              }}
+                              title="شماره پرونده بیمار"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              dir="ltr"
+                            >
+                              <FileText size={8} className="text-primary-400" />
+                              <span>{toPersianDigits(patientMap.get(c.patient_id)!.file_number!)}</span>
+                            </button>
                           )}
+                          <span>- سررسید: {toJalaliStringPretty(c.due_date)}</span>
                         </div>
+                        {c.bank_name && (
+                          <p className="text-xs text-slate-400">
+                            بانک: {c.bank_name} {c.cheque_number && `- شماره: ${toPersianDigits(c.cheque_number)}`}
+                          </p>
+                        )}
+                        {(c as any).sayad_id && (
+                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span className="text-2xs text-slate-400 font-mono" dir="ltr">
+                              صیاد: {formatSayadId((c as any).sayad_id)}
+                            </span>
+                            {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
+                              <span
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}
+                              >
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full"
+                                  style={{
+                                    backgroundColor: SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].color,
+                                  }}
+                                />
+                                {SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].label.split(' ')[0]}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isOverdue && <Badge color="error">علی‌رغم سررسید</Badge>}
+                      {c.status === 'pending' && !isOverdue && daysLeft <= 7 && (
+                        <Badge color="warning">{toPersianDigits(daysLeft)} روز مانده</Badge>
+                      )}
+                      <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
+                      {/* Quick status change */}
+                      <select
+                        value={c.status}
+                        onChange={(e) => quickChequeStatusChange(c, e.target.value)}
+                        aria-label={`تغییر وضعیت چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
+                        className="min-h-[44px] text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                      >
+                        {chequeStatuses.map((s) => (
+                          <option key={s.value} value={s.value}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
+                      {c.status !== 'cleared' && (
+                        <button
+                          onClick={() => handleDeleteCheque(c)}
+                          aria-label={`لغو چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
+                          title="لغو"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"
+                        >
+                          <Ban size={14} />
+                        </button>
+                      )}
+                      {c.status === 'pending' && (
+                        <button
+                          onClick={() =>
+                            downloadICSReminder({
+                              title: `سررسید چک — ${getPatientName(c.patient_id)}`,
+                              description: `مبلغ ${formatCurrency(c.amount)} تومان`,
+                              dueDate: c.due_date,
+                              filename: `cheque-reminder-${c.id}.ics`,
+                            })
+                          }
+                          aria-label={`افزودن یادآوری سررسید چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} برای ${toJalaliStringPretty(c.due_date)} به تقویم`}
+                          title="افزودن یادآوری به تقویم گوشی"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                        >
+                          <CalendarClock size={14} />
+                        </button>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {isOverdue && <Badge color="error">علی‌رغم سررسید</Badge>}
-                    {c.status === 'pending' && !isOverdue && daysLeft <= 7 && <Badge color="warning">{toPersianDigits(daysLeft)} روز مانده</Badge>}
-                    <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
-                    {/* Quick status change */}
-                    <select
-                      value={c.status}
-                      onChange={(e) => quickChequeStatusChange(c, e.target.value)}
-                      aria-label={`تغییر وضعیت چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
-                      className="min-h-[44px] text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary-400"
-                    >
-                      {chequeStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                    </select>
-                    {c.status !== 'cleared' && (
-                      <button onClick={() => handleDeleteCheque(c)} aria-label={`لغو چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
-                    )}
-                    {c.status === 'pending' && (
-                      <button
-                        onClick={() => downloadICSReminder({
-                          title: `سررسید چک — ${getPatientName(c.patient_id)}`,
-                          description: `مبلغ ${formatCurrency(c.amount)} تومان`,
-                          dueDate: c.due_date,
-                          filename: `cheque-reminder-${c.id}.ics`,
-                        })}
-                        aria-label={`افزودن یادآوری سررسید چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} برای ${toJalaliStringPretty(c.due_date)} به تقویم`}
-                        title="افزودن یادآوری به تقویم گوشی"
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
-                      >
-                        <CalendarClock size={14} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {c.notes && <p className="text-xs text-slate-400 mt-2">{c.notes}</p>}
+                  {c.notes && <p className="text-xs text-slate-400 mt-2">{c.notes}</p>}
                 </div>
               </Card>
             )
@@ -1815,156 +2349,232 @@ export default function Billing() {
   const renderPlansTab = () => {
     const todayStr = new Date().toISOString().slice(0, 10)
     return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-700">طرح‌های قسطی</h3>
-        <Button onClick={() => { setPlanWizardStep(0); setPlanModalOpen(true) }}><Plus size={16} /> طرح قسطی جدید</Button>
-      </div>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-700">طرح‌های قسطی</h3>
+          <Button
+            onClick={() => {
+              setPlanWizardStep(0)
+              setPlanModalOpen(true)
+            }}
+          >
+            <Plus size={16} /> طرح قسطی جدید
+          </Button>
+        </div>
 
-      {paymentPlans.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<Calendar size={56} />} title="طرح قسطی ثبت نشده" /></Card>
-      ) : (
-        <div className="space-y-3">
-          {paymentPlans.map((plan, idx) => {
-            const statusMeta = planStatuses.find((s) => s.value === plan.status) || planStatuses[0]
-            const installments = (plan as any).installments || []
-            // Progress comes from the tested helper: it excludes
-            // cancelled rows, which the inline version counted as money
-            // still owed forever.
-            const prog = planProgress(installments, todayStr)
-            const paidCount = prog.paidCount
-            const paidAmount = prog.paid
-            const progress = prog.total > 0 ? (prog.paid / prog.total) * 100 : 0
-            // If someone edited an instalment after the plan was agreed,
-            // the rows and the header disagree. Say so rather than
-            // showing whichever number happens to be rendered.
-            const check = reconcilePlan({ planTotal: plan.total_amount, installments })
-            const theme = tileThemes[getHashColor(plan.patient_id)]
-            const staggerDelay = Math.min(idx, 15) * 0.05
-            return (
-              <Card key={plan.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
-                <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 flex-wrap mb-3">
-                  <div>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          h.tap()
-                          navigate(`/patients/${plan.patient_id}`, { state: { initialTab: 'payments', focusSection: 'section-payment-plans' } })
-                        }}
-                        className="font-bold text-sm text-slate-800 hover:text-primary-600 hover:underline cursor-pointer"
-                        title="مشاهده اقساط بیمار در پرونده"
-                      >
-                        {getPatientName(plan.patient_id)}
-                      </button>
-                      {patientMap.get(plan.patient_id)?.file_number && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            navigate(`/patients/${plan.patient_id}`)
-                          }}
-                          title="شماره پرونده بیمار"
-                          className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                          dir="ltr"
-                        >
-                          <FileText size={8} className="text-primary-400" />
-                          <span>{toPersianDigits(patientMap.get(plan.patient_id)!.file_number!)}</span>
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500">مبلغ کل: {formatCurrency(plan.total_amount)} تومان - {toPersianDigits(plan.installment_count)} قسط</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
-                    {paidCount === 0 && (
-                      <button onClick={() => handleDeletePlan(plan)} aria-label={`لغو طرح قسطی ${formatCurrency(plan.total_amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                <div className="mb-3">
-                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                    <span>{toPersianDigits(paidCount)} از {toPersianDigits(plan.installment_count)} قسط پرداخت شده</span>
-                    <span>{formatCurrency(paidAmount)} / {formatCurrency(plan.total_amount)} ت</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full rounded-full bg-success-500 transition-all-smooth" style={{ width: `${progress}%` }} />
-                  </div>
-                  <div className="flex items-center gap-3 flex-wrap mt-1.5 text-xs">
-                    {prog.overdueCount > 0 && (
-                      <span className="text-error-600 font-medium">{toPersianDigits(prog.overdueCount)} قسط سررسید گذشته</span>
-                    )}
-                    {prog.nextDue && (
-                      <span className="text-slate-500">قسط بعدی: {toJalaliDisplay(prog.nextDue)}</span>
-                    )}
-                  </div>
-                  {!check.ok && (
-                    <p className="mt-2 text-xs text-amber-700">
-                      ⚠ {check.message} ({formatCurrency(Math.abs(check.difference))} ت اختلاف)
-                    </p>
-                  )}
-                </div>
-
-                {/* Installments */}
-                {installments.length > 0 && (
-                  <div className="space-y-1.5">
-                    {installments.map((inst: any) => (
-                      <div key={inst.id} className="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-100">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-400">قسط {toPersianDigits(inst.installment_number)}</span>
-                          <span className="text-sm text-slate-700">{formatCurrency(inst.amount)} ت</span>
-                          <span className="text-xs text-slate-400">سررسید: {toJalaliStringPretty(inst.due_date)}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {inst.status === 'paid' ? (
-                            <Badge color="success"><CheckCircle2 size={10} /> پرداخت شده</Badge>
-                          ) : inst.status === 'overdue' ? (
-                            <Badge color="error">نکول</Badge>
-                          ) : (
-                            <>
-                              <Badge color="warning">در انتظار</Badge>
-                              <Button size="sm" variant="success" onClick={() => markInstallmentPaid(inst, plan)} className="min-h-[44px]">نقدی</Button>
-                              <Button size="sm" variant="secondary" onClick={() => { h.tap(); setChequeInstallment({ inst, plan }); setInstChequeForm({ bank_name: '', cheque_number: '', account_number: '', sayad_id: '', due_date: inst.due_date, payee_name: '' }) }} className="min-h-[44px]">با چک</Button>
-                              <button
-                                onClick={() => { h.tap(); setRescheduleInstallment(inst); setRescheduleDate(inst.due_date) }}
-                                aria-label={`تغییر موعد قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`}
-                                title="تغییر موعد قسط — مثلاً وقتی بیمار می‌گوید دیرتر پرداخت می‌کند"
-                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-warning-600 hover:bg-warning-50 transition-colors"
-                              >
-                                <Edit2 size={14} />
-                              </button>
-                              <button
-                                onClick={() => downloadICSReminder({
-                                  title: `سررسید قسط — ${getPatientName(plan.patient_id)}`,
-                                  description: `قسط ${inst.installment_number} — مبلغ ${formatCurrency(inst.amount)} تومان`,
-                                  dueDate: inst.due_date,
-                                  filename: `installment-reminder-${inst.id}.ics`,
-                                })}
-                                aria-label={`افزودن یادآوری قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومانی بیمار ${getPatientName(plan.patient_id)} برای ${toJalaliStringPretty(inst.due_date)} به تقویم`}
-                                title="افزودن یادآوری به تقویم گوشی"
-                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
-                              >
-                                <CalendarClock size={14} />
-                              </button>
-                            </>
+        {paymentPlans.length === 0 ? (
+          <Card className="p-6">
+            <EmptyState icon={<Calendar size={56} />} title="طرح قسطی ثبت نشده" />
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {paymentPlans.map((plan, idx) => {
+              const statusMeta = planStatuses.find((s) => s.value === plan.status) || planStatuses[0]
+              const installments = (plan as any).installments || []
+              // Progress comes from the tested helper: it excludes
+              // cancelled rows, which the inline version counted as money
+              // still owed forever.
+              const prog = planProgress(installments, todayStr)
+              const paidCount = prog.paidCount
+              const paidAmount = prog.paid
+              const progress = prog.total > 0 ? (prog.paid / prog.total) * 100 : 0
+              // If someone edited an instalment after the plan was agreed,
+              // the rows and the header disagree. Say so rather than
+              // showing whichever number happens to be rendered.
+              const check = reconcilePlan({ planTotal: plan.total_amount, installments })
+              const theme = tileThemes[getHashColor(plan.patient_id)]
+              const staggerDelay = Math.min(idx, 15) * 0.05
+              return (
+                <Card
+                  key={plan.id}
+                  className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                  style={{ animationDelay: `${staggerDelay}s` }}
+                >
+                  <div
+                    className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`}
+                  />
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-3 flex-wrap mb-3">
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${plan.patient_id}`, {
+                                state: { initialTab: 'payments', focusSection: 'section-payment-plans' },
+                              })
+                            }}
+                            className="font-bold text-sm text-slate-800 hover:text-primary-600 hover:underline cursor-pointer"
+                            title="مشاهده اقساط بیمار در پرونده"
+                          >
+                            {getPatientName(plan.patient_id)}
+                          </button>
+                          {patientMap.get(plan.patient_id)?.file_number && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                h.tap()
+                                navigate(`/patients/${plan.patient_id}`)
+                              }}
+                              title="شماره پرونده بیمار"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              dir="ltr"
+                            >
+                              <FileText size={8} className="text-primary-400" />
+                              <span>{toPersianDigits(patientMap.get(plan.patient_id)!.file_number!)}</span>
+                            </button>
                           )}
                         </div>
+                        <p className="text-xs text-slate-500">
+                          مبلغ کل: {formatCurrency(plan.total_amount)} تومان - {toPersianDigits(plan.installment_count)}{' '}
+                          قسط
+                        </p>
                       </div>
-                    ))}
+                      <div className="flex items-center gap-2">
+                        <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
+                        {paidCount === 0 && (
+                          <button
+                            onClick={() => handleDeletePlan(plan)}
+                            aria-label={`لغو طرح قسطی ${formatCurrency(plan.total_amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`}
+                            title="لغو"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"
+                          >
+                            <Ban size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div className="mb-3">
+                      <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                        <span>
+                          {toPersianDigits(paidCount)} از {toPersianDigits(plan.installment_count)} قسط پرداخت شده
+                        </span>
+                        <span>
+                          {formatCurrency(paidAmount)} / {formatCurrency(plan.total_amount)} ت
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-success-500 transition-all-smooth"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center gap-3 flex-wrap mt-1.5 text-xs">
+                        {prog.overdueCount > 0 && (
+                          <span className="text-error-600 font-medium">
+                            {toPersianDigits(prog.overdueCount)} قسط سررسید گذشته
+                          </span>
+                        )}
+                        {prog.nextDue && (
+                          <span className="text-slate-500">قسط بعدی: {toJalaliDisplay(prog.nextDue)}</span>
+                        )}
+                      </div>
+                      {!check.ok && (
+                        <p className="mt-2 text-xs text-amber-700">
+                          ⚠ {check.message} ({formatCurrency(Math.abs(check.difference))} ت اختلاف)
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Installments */}
+                    {installments.length > 0 && (
+                      <div className="space-y-1.5">
+                        {installments.map((inst: any) => (
+                          <div
+                            key={inst.id}
+                            className="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-100"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-slate-400">
+                                قسط {toPersianDigits(inst.installment_number)}
+                              </span>
+                              <span className="text-sm text-slate-700">{formatCurrency(inst.amount)} ت</span>
+                              <span className="text-xs text-slate-400">
+                                سررسید: {toJalaliStringPretty(inst.due_date)}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {inst.status === 'paid' ? (
+                                <Badge color="success">
+                                  <CheckCircle2 size={10} /> پرداخت شده
+                                </Badge>
+                              ) : inst.status === 'overdue' ? (
+                                <Badge color="error">نکول</Badge>
+                              ) : (
+                                <>
+                                  <Badge color="warning">در انتظار</Badge>
+                                  <Button
+                                    size="sm"
+                                    variant="success"
+                                    onClick={() => markInstallmentPaid(inst, plan)}
+                                    className="min-h-[44px]"
+                                  >
+                                    نقدی
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => {
+                                      h.tap()
+                                      setChequeInstallment({ inst, plan })
+                                      setInstChequeForm({
+                                        bank_name: '',
+                                        cheque_number: '',
+                                        account_number: '',
+                                        sayad_id: '',
+                                        due_date: inst.due_date,
+                                        payee_name: '',
+                                      })
+                                    }}
+                                    className="min-h-[44px]"
+                                  >
+                                    با چک
+                                  </Button>
+                                  <button
+                                    onClick={() => {
+                                      h.tap()
+                                      setRescheduleInstallment(inst)
+                                      setRescheduleDate(inst.due_date)
+                                    }}
+                                    aria-label={`تغییر موعد قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`}
+                                    title="تغییر موعد قسط — مثلاً وقتی بیمار می‌گوید دیرتر پرداخت می‌کند"
+                                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-warning-600 hover:bg-warning-50 transition-colors"
+                                  >
+                                    <Edit2 size={14} />
+                                  </button>
+                                  <button
+                                    onClick={() =>
+                                      downloadICSReminder({
+                                        title: `سررسید قسط — ${getPatientName(plan.patient_id)}`,
+                                        description: `قسط ${inst.installment_number} — مبلغ ${formatCurrency(inst.amount)} تومان`,
+                                        dueDate: inst.due_date,
+                                        filename: `installment-reminder-${inst.id}.ics`,
+                                      })
+                                    }
+                                    aria-label={`افزودن یادآوری قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومانی بیمار ${getPatientName(plan.patient_id)} برای ${toJalaliStringPretty(inst.due_date)} به تقویم`}
+                                    title="افزودن یادآوری به تقویم گوشی"
+                                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                                  >
+                                    <CalendarClock size={14} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {plan.notes && <p className="text-xs text-slate-400 mt-2">{plan.notes}</p>}
                   </div>
-                )}
-                {plan.notes && <p className="text-xs text-slate-400 mt-2">{plan.notes}</p>}
-                </div>
-              </Card>
-            )
-          })}
-        </div>
-      )}
-    </div>
+                </Card>
+              )
+            })}
+          </div>
+        )}
+      </div>
     )
   }
 
@@ -1976,20 +2586,35 @@ export default function Billing() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
   const openCreateExpense = () => {
     setEditingExpense(null)
-    setExpenseForm({ category: '', amount: '', description: '', date: new Date().toISOString().slice(0, 10), payment_method: 'cash' })
+    setExpenseForm({
+      category: '',
+      amount: '',
+      description: '',
+      date: new Date().toISOString().slice(0, 10),
+      payment_method: 'cash',
+    })
     setExpenseWizardStep(0)
     setExpenseModalOpen(true)
   }
 
   const openEditExpense = (e: Expense) => {
     setEditingExpense(e)
-    setExpenseForm({ category: e.category, amount: String(e.amount), description: e.description || '', date: e.date, payment_method: e.payment_method || 'cash' })
+    setExpenseForm({
+      category: e.category,
+      amount: String(e.amount),
+      description: e.description || '',
+      date: e.date,
+      payment_method: e.payment_method || 'cash',
+    })
     setExpenseWizardStep(0)
     setExpenseModalOpen(true)
   }
 
   const handleSaveExpense = async () => {
-    if (!expenseForm.category.trim() || !expenseForm.amount) { showToast('error', 'دسته‌بندی و مبلغ الزامی است'); return }
+    if (!expenseForm.category.trim() || !expenseForm.amount) {
+      showToast('error', 'دسته‌بندی و مبلغ الزامی است')
+      return
+    }
     setSavingExpense(true)
     try {
       const payload = {
@@ -2009,7 +2634,11 @@ export default function Billing() {
       }
       setExpenseModalOpen(false)
       loadData()
-    } catch { showToast('error', 'خطا در ثبت هزینه') } finally { setSavingExpense(false) }
+    } catch {
+      showToast('error', 'خطا در ثبت هزینه')
+    } finally {
+      setSavingExpense(false)
+    }
   }
 
   const handleDeleteExpense = (e: Expense) => {
@@ -2017,9 +2646,16 @@ export default function Billing() {
     confirmAction({
       type: 'status',
       title: 'غیرفعال کردن هزینه',
-      fields: [{ label: 'دسته‌بندی', value: e.category, highlight: true }, { label: 'مبلغ', value: `${formatCurrency(e.amount)} ت` }],
+      fields: [
+        { label: 'دسته‌بندی', value: e.category, highlight: true },
+        { label: 'مبلغ', value: `${formatCurrency(e.amount)} ت` },
+      ],
       confirmLabel: 'غیرفعال کن',
-      onConfirm: async () => { await deactivateExpense(e.id); showToast('success', 'غیرفعال شد'); loadData() },
+      onConfirm: async () => {
+        await deactivateExpense(e.id)
+        showToast('success', 'غیرفعال شد')
+        loadData()
+      },
     })
   }
 
@@ -2034,14 +2670,30 @@ export default function Billing() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-          <ModuleStatCard moduleKey="billing" icon={<Receipt size={20} />} label="کل هزینه‌ها" value={`${formatCurrency(totalExpenses)} ت`} />
+            <ModuleStatCard
+              moduleKey="billing"
+              icon={<Receipt size={20} />}
+              label="کل هزینه‌ها"
+              value={`${formatCurrency(totalExpenses)} ت`}
+            />
           </div>
-          <Button variant="primary" size="sm" onClick={openCreateExpense}><Plus size={16} className="inline ml-1" /> هزینه جدید</Button>
+          <Button variant="primary" size="sm" onClick={openCreateExpense}>
+            <Plus size={16} className="inline ml-1" /> هزینه جدید
+          </Button>
         </div>
 
         {expenses.length === 0 ? (
           <Card className="p-5">
-            <EmptyState icon={<Receipt size={56} />} title="هزینه‌ای ثبت نشده است" description="برای ثبت هزینه جدید کلیک کنید" action={<Button size="sm" onClick={openCreateExpense}><Plus size={16} /> افزودن</Button>} />
+            <EmptyState
+              icon={<Receipt size={56} />}
+              title="هزینه‌ای ثبت نشده است"
+              description="برای ثبت هزینه جدید کلیک کنید"
+              action={
+                <Button size="sm" onClick={openCreateExpense}>
+                  <Plus size={16} /> افزودن
+                </Button>
+              }
+            />
           </Card>
         ) : (
           <Card className="p-0 overflow-hidden">
@@ -2057,18 +2709,33 @@ export default function Billing() {
                   </tr>
                 </thead>
                 <tbody>
-                  {expenses.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((e) => (
-                    <tr key={e.id} className="border-b border-slate-50 hover:bg-slate-50 transition-all-smooth">
-                      <td className="px-4 py-3 font-medium text-slate-800">{e.category}</td>
-                      <td className="px-4 py-3 text-error-600 font-bold">{formatCurrency(e.amount)} ت</td>
-                      <td className="px-4 py-3 text-slate-600">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
-                      <td className="px-4 py-3 text-slate-500 max-w-[200px] truncate">{e.description || '-'}</td>
-                      <td className="px-4 py-3">
-                        <button onClick={() => openEditExpense(e)} aria-label={`ویرایش هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"><Edit2 size={14} /></button>
-                        <button onClick={() => handleDeleteExpense(e)} aria-label={`غیرفعال کردن هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`} title="غیرفعال کردن" className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"><Archive size={14} /></button>
-                      </td>
-                    </tr>
-                  ))}
+                  {expenses
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+                    .map((e) => (
+                      <tr key={e.id} className="border-b border-slate-50 hover:bg-slate-50 transition-all-smooth">
+                        <td className="px-4 py-3 font-medium text-slate-800">{e.category}</td>
+                        <td className="px-4 py-3 text-error-600 font-bold">{formatCurrency(e.amount)} ت</td>
+                        <td className="px-4 py-3 text-slate-600">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
+                        <td className="px-4 py-3 text-slate-500 max-w-[200px] truncate">{e.description || '-'}</td>
+                        <td className="px-4 py-3">
+                          <button
+                            onClick={() => openEditExpense(e)}
+                            aria-label={`ویرایش هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`}
+                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                          >
+                            <Edit2 size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteExpense(e)}
+                            aria-label={`غیرفعال کردن هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`}
+                            title="غیرفعال کردن"
+                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"
+                          >
+                            <Archive size={14} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
@@ -2091,12 +2758,30 @@ export default function Billing() {
       steps={[
         {
           label: 'مبلغ و دسته',
-          validate: () => (!expenseForm.category.trim() ? 'دسته‌بندی الزامی است' : (!expenseForm.amount || Number(expenseForm.amount) <= 0) ? 'مبلغ الزامی است' : null),
+          validate: () =>
+            !expenseForm.category.trim()
+              ? 'دسته‌بندی الزامی است'
+              : !expenseForm.amount || Number(expenseForm.amount) <= 0
+                ? 'مبلغ الزامی است'
+                : null,
           content: (
             <>
-              <Input label="دسته‌بندی *" value={expenseForm.category} onChange={(v) => setExpenseForm((p) => ({ ...p, category: v }))} placeholder="مثال: اجاره، حقوق، تجهیزات..." />
-              <CurrencyInput label="مبلغ (تومان) *" value={expenseForm.amount} onChange={(v) => setExpenseForm((p) => ({ ...p, amount: v }))} />
-              <PersianDateInput label="تاریخ" value={expenseForm.date} onChange={(v) => setExpenseForm((p) => ({ ...p, date: v }))} />
+              <Input
+                label="دسته‌بندی *"
+                value={expenseForm.category}
+                onChange={(v) => setExpenseForm((p) => ({ ...p, category: v }))}
+                placeholder="مثال: اجاره، حقوق، تجهیزات..."
+              />
+              <CurrencyInput
+                label="مبلغ (تومان) *"
+                value={expenseForm.amount}
+                onChange={(v) => setExpenseForm((p) => ({ ...p, amount: v }))}
+              />
+              <PersianDateInput
+                label="تاریخ"
+                value={expenseForm.date}
+                onChange={(v) => setExpenseForm((p) => ({ ...p, date: v }))}
+              />
             </>
           ),
         },
@@ -2104,8 +2789,19 @@ export default function Billing() {
           label: 'پرداخت و توضیحات',
           content: (
             <>
-              <Select label="روش پرداخت" value={expenseForm.payment_method} onChange={(v) => setExpenseForm((p) => ({ ...p, payment_method: v }))} options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))} />
-              <Textarea label="توضیحات" value={expenseForm.description} onChange={(v) => setExpenseForm((p) => ({ ...p, description: v }))} placeholder="توضیحات..." rows={3} />
+              <Select
+                label="روش پرداخت"
+                value={expenseForm.payment_method}
+                onChange={(v) => setExpenseForm((p) => ({ ...p, payment_method: v }))}
+                options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))}
+              />
+              <Textarea
+                label="توضیحات"
+                value={expenseForm.description}
+                onChange={(v) => setExpenseForm((p) => ({ ...p, description: v }))}
+                placeholder="توضیحات..."
+                rows={3}
+              />
             </>
           ),
         },
@@ -2121,43 +2817,73 @@ export default function Billing() {
       </div>
 
       {patientBalanceList.length === 0 ? (
-        <Card className="p-6"><EmptyState icon={<CheckCircle2 size={56} />} title="مطالبات معوقی وجود ندارد" description="همه حساب‌ها تسویه هستند" /></Card>
+        <Card className="p-6">
+          <EmptyState
+            icon={<CheckCircle2 size={56} />}
+            title="مطالبات معوقی وجود ندارد"
+            description="همه حساب‌ها تسویه هستند"
+          />
+        </Card>
       ) : (
         <div className="space-y-2">
           {patientBalanceList.map((b, idx) => {
             const theme = tileThemes[getHashColor(b.patientId)]
             const staggerDelay = Math.min(idx, 15) * 0.05
             return (
-            <Card key={b.patientId} className={`p-4 cursor-pointer relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
-              <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
-              <div
-                className="relative z-10 flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
-                role="button"
-                tabIndex={0}
-                aria-label={`ثبت پرداخت برای ${getPatientName(b.patientId) || ''}`.trim()}
-                onClick={() => { h.tap(); navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: true } }) }}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.tap(); navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: true } }) } }}
+              <Card
+                key={b.patientId}
+                className={`p-4 cursor-pointer relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                style={{ animationDelay: `${staggerDelay}s` }}
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-error-50 text-error-600 flex items-center justify-center">
-                    <Wallet size={18} />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-sm font-bold text-slate-800">{getPatientName(b.patientId)}</p>
-                      {patientMap.get(b.patientId)?.file_number && (
-                        <span className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold" dir="ltr">
-                          <FileText size={8} className="text-primary-400" />
-                          <span>{toPersianDigits(patientMap.get(b.patientId)!.file_number!)}</span>
-                        </span>
-                      )}
+                <div
+                  className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`}
+                />
+                <div
+                  className="relative z-10 flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`ثبت پرداخت برای ${getPatientName(b.patientId) || ''}`.trim()}
+                  onClick={() => {
+                    h.tap()
+                    navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: true } })
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      h.tap()
+                      navigate(`/patients/${b.patientId}`, {
+                        state: { initialTab: 'payments', openPaymentModal: true },
+                      })
+                    }
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-error-50 text-error-600 flex items-center justify-center">
+                      <Wallet size={18} />
                     </div>
-                    <p className="text-xs text-error-600 font-medium">کلیک برای تسویه حساب فوری در پرونده</p>
+                    <div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-sm font-bold text-slate-800">{getPatientName(b.patientId)}</p>
+                        {patientMap.get(b.patientId)?.file_number && (
+                          <span
+                            className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold"
+                            dir="ltr"
+                          >
+                            <FileText size={8} className="text-primary-400" />
+                            <span>{toPersianDigits(patientMap.get(b.patientId)!.file_number!)}</span>
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-error-600 font-medium">کلیک برای تسویه حساب فوری در پرونده</p>
+                    </div>
                   </div>
+                  <PatientDebtBar
+                    patientId={b.patientId}
+                    balance={{ balance: b.balance, paid: 0, totalCost: 0 }}
+                    variant="compact"
+                  />
                 </div>
-                <PatientDebtBar patientId={b.patientId} balance={{ balance: b.balance, paid: 0, totalCost: 0 }} variant="compact" />
-              </div>
-            </Card>
+              </Card>
             )
           })}
         </div>
@@ -2178,7 +2904,7 @@ export default function Billing() {
           commissionPercent: isMehdi ? 100 : isMina ? 50 : 50,
         },
         treatments,
-        labOrders,
+        labOrders
       )
       return { doc, breakdown, role }
     })
@@ -2194,7 +2920,8 @@ export default function Billing() {
               <span>محاسبه کارانه و سهم پزشکان (قرارداد اجرایی مستر)</span>
             </h3>
             <p className="text-xs text-slate-500 mt-1">
-              فرمول قفل‌شده کلینیک: سهم مهدی (کل کارکرد − هزینه لابراتوار)، سهم دکتر مینا ((کارکرد − قطعات ایمپلنت − لابراتوار) ÷ ۲)
+              فرمول قفل‌شده کلینیک: سهم مهدی (کل کارکرد − هزینه لابراتوار)، سهم دکتر مینا ((کارکرد − قطعات ایمپلنت −
+              لابراتوار) ÷ ۲)
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -2207,23 +2934,32 @@ export default function Billing() {
 
         {shareCards.length === 0 ? (
           <Card className="p-6">
-            <EmptyState icon={<Users size={56} />} title="پزشکی تعریف نشده است" description="در بخش کاربران و پرسنل پزشکان کلینیک را ثبت نمایید." />
+            <EmptyState
+              icon={<Users size={56} />}
+              title="پزشکی تعریف نشده است"
+              description="در بخش کاربران و پرسنل پزشکان کلینیک را ثبت نمایید."
+            />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {shareCards.map(({ doc, breakdown, role }) => (
-              <Card key={doc.id} className="p-5 space-y-4 relative overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+              <Card
+                key={doc.id}
+                className="p-5 space-y-4 relative overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
+              >
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold">
                       {(doc.name || 'د')[0]}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                        {doc.name || 'پزشک'}
-                      </h4>
+                      <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">{doc.name || 'پزشک'}</h4>
                       <p className="text-2xs text-slate-500">
-                        {role === 'mehdi' ? 'مالک کلینیک (فرمول ۱۰۰٪)' : role === 'mina' ? 'دکتر مینا (فرمول ۵۰٪ منهای قطعات و لابراتوار)' : `درصد کارانه: ${toPersianDigits(breakdown.commissionPercent)}٪`}
+                        {role === 'mehdi'
+                          ? 'مالک کلینیک (فرمول ۱۰۰٪)'
+                          : role === 'mina'
+                            ? 'دکتر مینا (فرمول ۵۰٪ منهای قطعات و لابراتوار)'
+                            : `درصد کارانه: ${toPersianDigits(breakdown.commissionPercent)}٪`}
                       </p>
                     </div>
                   </div>
@@ -2281,24 +3017,34 @@ export default function Billing() {
   // Render: Modals
   // ===========================================================================
 
-  const encounterOptions = encounters.filter((e) => e.patient_id === paymentForm.patient_id).map((e) => ({ value: e.id, label: `ویزیت ${toJalaliStringPretty(e.encounter_date)}` }))
-  const implantCaseOptions = implantCases.filter((c) => c.patient_id === paymentForm.patient_id).map((c) => ({ value: c.id, label: `پرونده ایمپلنت - ${formatCurrency(c.total_cost || 0)} ت` }))
+  const encounterOptions = encounters
+    .filter((e) => e.patient_id === paymentForm.patient_id)
+    .map((e) => ({ value: e.id, label: `ویزیت ${toJalaliStringPretty(e.encounter_date)}` }))
+  const implantCaseOptions = implantCases
+    .filter((c) => c.patient_id === paymentForm.patient_id)
+    .map((c) => ({ value: c.id, label: `پرونده ایمپلنت - ${formatCurrency(c.total_cost || 0)} ت` }))
 
   // MOD-FEAT-020: «بابت کدام درمان». Each option carries the tooth and the
   // remaining amount, because the two questions asked at the desk are
   // always "which tooth is this for" and "how much is still owed on it".
   const patientTreatmentIds = treatments.filter((t) => t.patient_id === paymentForm.patient_id).map((t) => t.id)
-  const treatmentOptions = attributableTreatments(treatments as never, patientTreatmentIds, paymentForm.treatment_id || null)
-    .map((t) => {
-      const remaining = treatmentRemaining(t, payments as never)
-      const tooth = t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''
-      return { value: t.id, label: `${t.procedure_name || 'رویه'}${tooth} — مانده ${formatCurrency(remaining)} ت` }
-    })
+  const treatmentOptions = attributableTreatments(
+    treatments as never,
+    patientTreatmentIds,
+    paymentForm.treatment_id || null
+  ).map((t) => {
+    const remaining = treatmentRemaining(t, payments as never)
+    const tooth = t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''
+    return { value: t.id, label: `${t.procedure_name || 'رویه'}${tooth} — مانده ${formatCurrency(remaining)} ت` }
+  })
 
   const renderPaymentModal = () => (
     <Wizard
       open={paymentModalOpen}
-      onClose={() => { h.cancel(); setPaymentModalOpen(false) }}
+      onClose={() => {
+        h.cancel()
+        setPaymentModalOpen(false)
+      }}
       title="ثبت پرداخت جدید"
       step={paymentWizardStep}
       onStepChange={setPaymentWizardStep}
@@ -2308,10 +3054,23 @@ export default function Billing() {
       steps={[
         {
           label: 'بیمار و مبلغ',
-          validate: () => (!paymentForm.patient_id ? 'انتخاب بیمار الزامی است' : (!paymentForm.amount || Number(paymentForm.amount) <= 0) ? 'مبلغ را وارد کنید' : null),
+          validate: () =>
+            !paymentForm.patient_id
+              ? 'انتخاب بیمار الزامی است'
+              : !paymentForm.amount || Number(paymentForm.amount) <= 0
+                ? 'مبلغ را وارد کنید'
+                : null,
           content: (
             <>
-              <PatientSelect required value={paymentForm.patient_id} onChange={(v) => setPaymentForm((p) => ({ ...p, patient_id: v, encounter_id: '', implant_case_id: '' }))} patients={patients} balances={patientBalancesMap} />
+              <PatientSelect
+                required
+                value={paymentForm.patient_id}
+                onChange={(v) =>
+                  setPaymentForm((p) => ({ ...p, patient_id: v, encounter_id: '', implant_case_id: '' }))
+                }
+                patients={patients}
+                balances={patientBalancesMap}
+              />
               {paymentForm.patient_id && (
                 <div className="my-2">
                   <PatientAlerts
@@ -2320,62 +3079,79 @@ export default function Billing() {
                   />
                 </div>
               )}
-              {paymentForm.patient_id && (() => {
-                const fin = patientBalancesMap.get(paymentForm.patient_id)
-                if (!fin) return null
-                return (
-                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">کل هزینه‌ی درمان</span>
-                      <span className="font-bold text-slate-700">{formatCurrency(fin.totalCost)} ت</span>
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">قبلاً پرداخت‌شده</span>
-                      <span className="font-bold text-success-600">{formatCurrency(fin.paid)} ت</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm pt-1.5 border-t border-slate-200">
-                      <span className="font-bold text-slate-700">مانده‌حساب</span>
-                      <span className={`font-extrabold ${fin.balance > 0 ? 'text-error-600' : 'text-success-600'}`}>{formatCurrency(Math.abs(fin.balance))} ت {fin.balance > 0 ? '(بدهکار)' : fin.balance < 0 ? '(بستانکار)' : ''}</span>
-                    </div>
-                    {fin.balance > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setPaymentForm((p) => ({ ...p, amount: String(fin.balance) }))}
-                        className="text-2xs text-primary-600 font-semibold hover:underline"
-                      >
-                        پر کردن مبلغ با کل بدهی
-                      </button>
-                    )}
-                    {fin.balance <= 0 && (
-                      <div className="flex items-center gap-1.5 mt-1 text-2xs text-warning-700 bg-warning-50 px-2 py-1.5 rounded-lg">
-                        <AlertCircle size={12} className="shrink-0" />
-                        این بیمار تسویه‌حساب کامل دارد — قبل از ثبت پرداخت جدید مطمئن شوید که این پرداخت تکراری نیست.
+              {paymentForm.patient_id &&
+                (() => {
+                  const fin = patientBalancesMap.get(paymentForm.patient_id)
+                  if (!fin) return null
+                  return (
+                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-500">کل هزینه‌ی درمان</span>
+                        <span className="font-bold text-slate-700">{formatCurrency(fin.totalCost)} ت</span>
                       </div>
-                    )}
-                    {/* MOD-FEAT-030: the settled-patient warning above never
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-500">قبلاً پرداخت‌شده</span>
+                        <span className="font-bold text-success-600">{formatCurrency(fin.paid)} ت</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm pt-1.5 border-t border-slate-200">
+                        <span className="font-bold text-slate-700">مانده‌حساب</span>
+                        <span className={`font-extrabold ${fin.balance > 0 ? 'text-error-600' : 'text-success-600'}`}>
+                          {formatCurrency(Math.abs(fin.balance))} ت{' '}
+                          {fin.balance > 0 ? '(بدهکار)' : fin.balance < 0 ? '(بستانکار)' : ''}
+                        </span>
+                      </div>
+                      {fin.balance > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPaymentForm((p) => ({ ...p, amount: String(fin.balance) }))}
+                          className="text-2xs text-primary-600 font-semibold hover:underline"
+                        >
+                          پر کردن مبلغ با کل بدهی
+                        </button>
+                      )}
+                      {fin.balance <= 0 && (
+                        <div className="flex items-center gap-1.5 mt-1 text-2xs text-warning-700 bg-warning-50 px-2 py-1.5 rounded-lg">
+                          <AlertCircle size={12} className="shrink-0" />
+                          این بیمار تسویه‌حساب کامل دارد — قبل از ثبت پرداخت جدید مطمئن شوید که این پرداخت تکراری نیست.
+                        </div>
+                      )}
+                      {/* MOD-FEAT-030: the settled-patient warning above never
                         fired for the real duplicate — that patient owed
                         money. Two identical payments 2 minutes apart went in
                         silently. */}
-                    {(() => {
-                      const warn = duplicateWarning(findDuplicatePayments({
-                        patient_id: paymentForm.patient_id,
-                        amount: Number(paymentForm.amount) || 0,
-                        payment_date: paymentForm.payment_date,
-                        // پرداخت ویرایش نمی‌شود، فقط لغو — پس رکوردی برای
-                        // کنار گذاشتن وجود ندارد.
-                      }, payments as never))
-                      return warn ? (
-                        <div className="flex items-start gap-1.5 mt-1 text-2xs text-error-700 bg-error-50 px-2 py-1.5 rounded-lg">
-                          <AlertCircle size={12} className="shrink-0 mt-0.5" />
-                          <span>{warn}</span>
-                        </div>
-                      ) : null
-                    })()}
-                  </div>
-                )
-              })()}
+                      {(() => {
+                        const warn = duplicateWarning(
+                          findDuplicatePayments(
+                            {
+                              patient_id: paymentForm.patient_id,
+                              amount: Number(paymentForm.amount) || 0,
+                              payment_date: paymentForm.payment_date,
+                              // پرداخت ویرایش نمی‌شود، فقط لغو — پس رکوردی برای
+                              // کنار گذاشتن وجود ندارد.
+                            },
+                            payments as never
+                          )
+                        )
+                        return warn ? (
+                          <div className="flex items-start gap-1.5 mt-1 text-2xs text-error-700 bg-error-50 px-2 py-1.5 rounded-lg">
+                            <AlertCircle size={12} className="shrink-0 mt-0.5" />
+                            <span>{warn}</span>
+                          </div>
+                        ) : null
+                      })()}
+                    </div>
+                  )
+                })()}
               {paymentForm.patient_id && encounterOptions.length > 0 && (
-                <Select label="ویزیت مرتبط" value={paymentForm.encounter_id} onChange={(v) => setPaymentForm((p) => ({ ...p, encounter_id: v, implant_case_id: v ? '' : p.implant_case_id }))} options={encounterOptions} placeholder="بدون ویزیت" />
+                <Select
+                  label="ویزیت مرتبط"
+                  value={paymentForm.encounter_id}
+                  onChange={(v) =>
+                    setPaymentForm((p) => ({ ...p, encounter_id: v, implant_case_id: v ? '' : p.implant_case_id }))
+                  }
+                  options={encounterOptions}
+                  placeholder="بدون ویزیت"
+                />
               )}
               {/* MOD-FEAT-020: without this the ledger could say who paid and
                   how much, but never what for — leaving "which tooth was
@@ -2401,10 +3177,22 @@ export default function Billing() {
                 />
               )}
               {paymentForm.patient_id && implantCaseOptions.length > 0 && (
-                <Select label="پرونده ایمپلنت مرتبط" value={paymentForm.implant_case_id} onChange={(v) => setPaymentForm((p) => ({ ...p, implant_case_id: v, encounter_id: v ? '' : p.encounter_id }))} options={implantCaseOptions} placeholder="بدون پرونده ایمپلنت" />
+                <Select
+                  label="پرونده ایمپلنت مرتبط"
+                  value={paymentForm.implant_case_id}
+                  onChange={(v) =>
+                    setPaymentForm((p) => ({ ...p, implant_case_id: v, encounter_id: v ? '' : p.encounter_id }))
+                  }
+                  options={implantCaseOptions}
+                  placeholder="بدون پرونده ایمپلنت"
+                />
               )}
               <div className="grid grid-cols-2 gap-3">
-                <CurrencyInput label="مبلغ (تومان)" value={paymentForm.amount} onChange={(v) => setPaymentForm((p) => ({ ...p, amount: v }))} />
+                <CurrencyInput
+                  label="مبلغ (تومان)"
+                  value={paymentForm.amount}
+                  onChange={(v) => setPaymentForm((p) => ({ ...p, amount: v }))}
+                />
                 <Input
                   label="تخفیف (٪)"
                   type="number"
@@ -2413,7 +3201,11 @@ export default function Billing() {
                     const fin = patientBalancesMap.get(paymentForm.patient_id)
                     const base = fin ? fin.balance : Number(paymentForm.amount) || 0
                     const pct = Number(v) || 0
-                    setPaymentForm((p) => ({ ...p, discountPercent: v, amount: pct > 0 && base > 0 ? String(Math.round(base * (1 - pct / 100))) : p.amount }))
+                    setPaymentForm((p) => ({
+                      ...p,
+                      discountPercent: v,
+                      amount: pct > 0 && base > 0 ? String(Math.round(base * (1 - pct / 100))) : p.amount,
+                    }))
                   }}
                   placeholder="0"
                 />
@@ -2452,14 +3244,20 @@ export default function Billing() {
                     }
                     if (v === 'installment') {
                       setPaymentModalOpen(false)
-                      setPlanForm((p) => ({ ...p, patient_id: paymentForm.patient_id, total_amount: paymentForm.amount }))
+                      setPlanForm((p) => ({
+                        ...p,
+                        patient_id: paymentForm.patient_id,
+                        total_amount: paymentForm.amount,
+                      }))
                       setPlanWizardStep(0)
                       setPlanModalOpen(true)
                       return
                     }
                     if (v === 'insurance') {
                       setPaymentModalOpen(false)
-                      navigate('/insurance', { state: { quickStartPatientId: paymentForm.patient_id, quickStartAmount: paymentForm.amount } })
+                      navigate('/insurance', {
+                        state: { quickStartPatientId: paymentForm.patient_id, quickStartAmount: paymentForm.amount },
+                      })
                       return
                     }
                     setPaymentForm((p) => ({ ...p, payment_method: v }))
@@ -2467,7 +3265,12 @@ export default function Billing() {
                   options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))}
                   placeholder="انتخاب روش پرداخت..."
                 />
-                <Select label="وضعیت" value={paymentForm.status} onChange={(v) => setPaymentForm((p) => ({ ...p, status: v }))} options={paymentStatuses.map((s) => ({ value: s.value, label: s.label }))} />
+                <Select
+                  label="وضعیت"
+                  value={paymentForm.status}
+                  onChange={(v) => setPaymentForm((p) => ({ ...p, status: v }))}
+                  options={paymentStatuses.map((s) => ({ value: s.value, label: s.label }))}
+                />
               </div>
               {(paymentForm.payment_method === 'card' || paymentForm.payment_method === 'transfer') && (
                 <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700/80 space-y-3">
@@ -2498,7 +3301,10 @@ export default function Billing() {
                           setPosCommunicating(false)
                           chimes.playSuccess()
                           h.confirm()
-                          showToast('success', `تراکنش کارتخوان با کد مرجع شاپرک ${toPersianDigits(generatedRrn)} تایید شد`)
+                          showToast(
+                            'success',
+                            `تراکنش کارتخوان با کد مرجع شاپرک ${toPersianDigits(generatedRrn)} تایید شد`
+                          )
                         }, 900)
                       }}
                       className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-2xs font-bold border border-teal-200 dark:border-teal-800 transition-all flex items-center gap-1 press-scale disabled:opacity-60"
@@ -2522,7 +3328,10 @@ export default function Billing() {
                       label="پایانه / ارائه‌دهنده کارتخوان"
                       value={paymentForm.pos_bank_name}
                       onChange={(v) => setPaymentForm((p) => ({ ...p, pos_bank_name: v }))}
-                      options={Object.entries(POS_BANKS).map(([k, b]) => ({ value: k, label: `${b.short} (${b.name})` }))}
+                      options={Object.entries(POS_BANKS).map(([k, b]) => ({
+                        value: k,
+                        label: `${b.short} (${b.name})`,
+                      }))}
                     />
                     <Input
                       label="کد مرجع شاپرک (۱۲ رقم RRN)"
@@ -2532,22 +3341,23 @@ export default function Billing() {
                       dir="ltr"
                     />
                   </div>
-                  {paymentForm.pos_rrn && (() => {
-                    const check = validatePosRrn(paymentForm.pos_rrn)
-                    const dup = detectDuplicatePosRrn(paymentForm.pos_rrn, payments)
-                    return (
-                      <div className="flex items-center justify-between text-xs px-1">
-                        <span className={check.isValid ? 'text-emerald-600 font-medium' : 'text-rose-500'}>
-                          {check.isValid ? '✓ کد مرجع معتبر ۱۲ رقمی' : check.error}
-                        </span>
-                        {dup.isDuplicate && (
-                          <span className="text-amber-600 font-bold flex items-center gap-1">
-                            <AlertCircle size={12} /> هشدار: کد مرجع قبلاً در سیستم ثبت شده است
+                  {paymentForm.pos_rrn &&
+                    (() => {
+                      const check = validatePosRrn(paymentForm.pos_rrn)
+                      const dup = detectDuplicatePosRrn(paymentForm.pos_rrn, payments)
+                      return (
+                        <div className="flex items-center justify-between text-xs px-1">
+                          <span className={check.isValid ? 'text-emerald-600 font-medium' : 'text-rose-500'}>
+                            {check.isValid ? '✓ کد مرجع معتبر ۱۲ رقمی' : check.error}
                           </span>
-                        )}
-                      </div>
-                    )
-                  })()}
+                          {dup.isDuplicate && (
+                            <span className="text-amber-600 font-bold flex items-center gap-1">
+                              <AlertCircle size={12} /> هشدار: کد مرجع قبلاً در سیستم ثبت شده است
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })()}
                   <div className="grid grid-cols-2 gap-2.5">
                     <Input
                       label="شماره پایانه (Terminal ID)"
@@ -2566,8 +3376,18 @@ export default function Billing() {
                   </div>
                 </div>
               )}
-              <PersianDateInput label="تاریخ پرداخت" value={paymentForm.payment_date} onChange={(v) => setPaymentForm((p) => ({ ...p, payment_date: v }))} />
-              <Input label="شماره مرجع / پیگیری اختیاری" value={paymentForm.reference} onChange={(v) => setPaymentForm((p) => ({ ...p, reference: v }))} placeholder="شماره تراکنش" dir="ltr" />
+              <PersianDateInput
+                label="تاریخ پرداخت"
+                value={paymentForm.payment_date}
+                onChange={(v) => setPaymentForm((p) => ({ ...p, payment_date: v }))}
+              />
+              <Input
+                label="شماره مرجع / پیگیری اختیاری"
+                value={paymentForm.reference}
+                onChange={(v) => setPaymentForm((p) => ({ ...p, reference: v }))}
+                placeholder="شماره تراکنش"
+                dir="ltr"
+              />
             </>
           ),
         },
@@ -2575,7 +3395,12 @@ export default function Billing() {
           label: 'یادداشت',
           content: (
             <div className="space-y-2">
-              <Textarea label="یادداشت" value={paymentForm.notes} onChange={(v) => setPaymentForm((p) => ({ ...p, notes: v }))} rows={3} />
+              <Textarea
+                label="یادداشت"
+                value={paymentForm.notes}
+                onChange={(v) => setPaymentForm((p) => ({ ...p, notes: v }))}
+                rows={3}
+              />
               {(() => {
                 const currentPat = patients.find((p) => p.id === paymentForm.patient_id)
                 if (!currentPat) return null
@@ -2615,7 +3440,10 @@ export default function Billing() {
   const renderChequeModal = () => (
     <Wizard
       open={chequeModalOpen}
-      onClose={() => { h.cancel(); setChequeModalOpen(false) }}
+      onClose={() => {
+        h.cancel()
+        setChequeModalOpen(false)
+      }}
       title="ثبت چک جدید"
       step={chequeWizardStep}
       onStepChange={setChequeWizardStep}
@@ -2626,15 +3454,25 @@ export default function Billing() {
         {
           label: 'بیمار و مبلغ',
           validate: () => {
-            const { error } = validateCheque({
-              patient_id: chequeForm.patient_id, amount: chequeForm.amount,
-              isGuarantee: chequeForm.isGuarantee, payment_plan_id: chequeForm.payment_plan_id || null,
-            }, 'basics')
+            const { error } = validateCheque(
+              {
+                patient_id: chequeForm.patient_id,
+                amount: chequeForm.amount,
+                isGuarantee: chequeForm.isGuarantee,
+                payment_plan_id: chequeForm.payment_plan_id || null,
+              },
+              'basics'
+            )
             return error
           },
           content: (
             <>
-              <PatientSelect value={chequeForm.patient_id} onChange={(v) => setChequeForm((p) => ({ ...p, patient_id: v }))} patients={patients} balances={patientBalancesMap} />
+              <PatientSelect
+                value={chequeForm.patient_id}
+                onChange={(v) => setChequeForm((p) => ({ ...p, patient_id: v }))}
+                patients={patients}
+                balances={patientBalancesMap}
+              />
               {chequeForm.patient_id && (
                 <div className="my-2">
                   <PatientAlerts
@@ -2643,18 +3481,31 @@ export default function Billing() {
                   />
                 </div>
               )}
-              <CurrencyInput label="مبلغ (تومان)" value={chequeForm.amount} onChange={(v) => setChequeForm((p) => ({ ...p, amount: v }))} />
-              <Input label="در وجه" value={chequeForm.payee_name} onChange={(v) => setChequeForm((p) => ({ ...p, payee_name: v }))} />
+              <CurrencyInput
+                label="مبلغ (تومان)"
+                value={chequeForm.amount}
+                onChange={(v) => setChequeForm((p) => ({ ...p, amount: v }))}
+              />
+              <Input
+                label="در وجه"
+                value={chequeForm.payee_name}
+                onChange={(v) => setChequeForm((p) => ({ ...p, payee_name: v }))}
+              />
 
               {/* MOD-FEAT-029: the two kinds carry different obligations —
                   one gets banked, the other gets held — so the choice is
                   made before any of the fields that depend on it. */}
-              <div className={`p-3 rounded-xl border ${chequeForm.isGuarantee ? 'border-slate-300 bg-slate-50 dark:bg-slate-800' : 'border-primary-200 bg-primary-50 dark:bg-primary-900/20'}`}>
+              <div
+                className={`p-3 rounded-xl border ${chequeForm.isGuarantee ? 'border-slate-300 bg-slate-50 dark:bg-slate-800' : 'border-primary-200 bg-primary-50 dark:bg-primary-900/20'}`}
+              >
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={chequeForm.isGuarantee}
-                    onChange={(e) => { h.tap(); setChequeForm((p) => ({ ...p, isGuarantee: e.target.checked, payment_plan_id: '' })) }}
+                    onChange={(e) => {
+                      h.tap()
+                      setChequeForm((p) => ({ ...p, isGuarantee: e.target.checked, payment_plan_id: '' }))
+                    }}
                     className="w-4 h-4 accent-slate-600"
                   />
                   <span className="text-sm font-bold text-slate-700 dark:text-slate-200">این چک ضمانت است</span>
@@ -2671,7 +3522,10 @@ export default function Billing() {
                   onChange={(v) => setChequeForm((p) => ({ ...p, payment_plan_id: v }))}
                   options={paymentPlans
                     .filter((pl) => pl.patient_id === chequeForm.patient_id)
-                    .map((pl) => ({ value: pl.id, label: `طرح ${formatCurrency(pl.total_amount)} ت — ${toPersianDigits(pl.installment_count ?? 0)} قسط` }))}
+                    .map((pl) => ({
+                      value: pl.id,
+                      label: `طرح ${formatCurrency(pl.total_amount)} ت — ${toPersianDigits(pl.installment_count ?? 0)} قسط`,
+                    }))}
                   placeholder={chequeForm.patient_id ? 'انتخاب طرح قسطی…' : 'اول بیمار را انتخاب کنید'}
                 />
               )}
@@ -2689,9 +3543,12 @@ export default function Billing() {
             // needs in order to bank it is not optional. A guarantee is
             // held, so it is.
             return validateCheque({
-              patient_id: chequeForm.patient_id, amount: chequeForm.amount,
-              isGuarantee: chequeForm.isGuarantee, payment_plan_id: chequeForm.payment_plan_id || null,
-              cheque_number: chequeForm.cheque_number, bank_name: chequeForm.bank_name,
+              patient_id: chequeForm.patient_id,
+              amount: chequeForm.amount,
+              isGuarantee: chequeForm.isGuarantee,
+              payment_plan_id: chequeForm.payment_plan_id || null,
+              cheque_number: chequeForm.cheque_number,
+              bank_name: chequeForm.bank_name,
               due_date: chequeForm.due_date,
               sayad_id: chequeForm.sayad_id,
             }).error
@@ -2699,20 +3556,52 @@ export default function Billing() {
           content: (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="نام بانک" value={chequeForm.bank_name} onChange={(v) => setChequeForm((p) => ({ ...p, bank_name: v }))} />
-                <Input label="شعبه" value={chequeForm.branch} onChange={(v) => setChequeForm((p) => ({ ...p, branch: v }))} />
+                <Input
+                  label="نام بانک"
+                  value={chequeForm.bank_name}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, bank_name: v }))}
+                />
+                <Input
+                  label="شعبه"
+                  value={chequeForm.branch}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, branch: v }))}
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="شماره چک" value={chequeForm.cheque_number} onChange={(v) => setChequeForm((p) => ({ ...p, cheque_number: v }))} dir="ltr" />
-                <Input label="شماره حساب" value={chequeForm.account_number} onChange={(v) => setChequeForm((p) => ({ ...p, account_number: v }))} dir="ltr" />
+                <Input
+                  label="شماره چک"
+                  value={chequeForm.cheque_number}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, cheque_number: v }))}
+                  dir="ltr"
+                />
+                <Input
+                  label="شماره حساب"
+                  value={chequeForm.account_number}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, account_number: v }))}
+                  dir="ltr"
+                />
               </div>
               <div>
-                <Input label="شناسه صیاد ۱۶ رقمی (اختیاری)" value={chequeForm.sayad_id} onChange={(v) => setChequeForm((p) => ({ ...p, sayad_id: v }))} placeholder="۱۶ رقمی، از روی چک" dir="ltr" />
+                <Input
+                  label="شناسه صیاد ۱۶ رقمی (اختیاری)"
+                  value={chequeForm.sayad_id}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, sayad_id: v }))}
+                  placeholder="۱۶ رقمی، از روی چک"
+                  dir="ltr"
+                />
                 {chequeForm.sayad_id && (
                   <div className="mt-1 flex items-center justify-between text-xs px-1">
-                    <span className="text-slate-500 font-mono" dir="ltr">{formatSayadId(chequeForm.sayad_id)}</span>
-                    <span className={validateSayadId(chequeForm.sayad_id).isValid ? 'text-emerald-600 font-medium' : 'text-rose-500'}>
-                      {validateSayadId(chequeForm.sayad_id).isValid ? '✓ شناسه معتبر ۱۶ رقمی' : validateSayadId(chequeForm.sayad_id).error}
+                    <span className="text-slate-500 font-mono" dir="ltr">
+                      {formatSayadId(chequeForm.sayad_id)}
+                    </span>
+                    <span
+                      className={
+                        validateSayadId(chequeForm.sayad_id).isValid ? 'text-emerald-600 font-medium' : 'text-rose-500'
+                      }
+                    >
+                      {validateSayadId(chequeForm.sayad_id).isValid
+                        ? '✓ شناسه معتبر ۱۶ رقمی'
+                        : validateSayadId(chequeForm.sayad_id).error}
                     </span>
                   </div>
                 )}
@@ -2741,7 +3630,15 @@ export default function Billing() {
                       >
                         <span className="w-3 h-3 rounded-full mb-1" style={{ backgroundColor: cfg.color }} />
                         <span className="text-3xs truncate max-w-full">
-                          {statusKey === 'white' ? 'سفید' : statusKey === 'yellow' ? 'زرد' : statusKey === 'orange' ? 'نارنجی' : statusKey === 'brown' ? 'قهوه‌ای' : 'قرمز'}
+                          {statusKey === 'white'
+                            ? 'سفید'
+                            : statusKey === 'yellow'
+                              ? 'زرد'
+                              : statusKey === 'orange'
+                                ? 'نارنجی'
+                                : statusKey === 'brown'
+                                  ? 'قهوه‌ای'
+                                  : 'قرمز'}
                         </span>
                       </button>
                     )
@@ -2762,17 +3659,35 @@ export default function Billing() {
           content: (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <PersianDateInput label="تاریخ صدور" value={chequeForm.issue_date} onChange={(v) => setChequeForm((p) => ({ ...p, issue_date: v }))} />
-                <PersianDateInput label="تاریخ سررسید" value={chequeForm.due_date} onChange={(v) => setChequeForm((p) => ({ ...p, due_date: v }))} />
+                <PersianDateInput
+                  label="تاریخ صدور"
+                  value={chequeForm.issue_date}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, issue_date: v }))}
+                />
+                <PersianDateInput
+                  label="تاریخ سررسید"
+                  value={chequeForm.due_date}
+                  onChange={(v) => setChequeForm((p) => ({ ...p, due_date: v }))}
+                />
               </div>
-              <Select label="وضعیت" value={chequeForm.status} onChange={(v) => setChequeForm((p) => ({ ...p, status: v }))} options={chequeStatuses.map((s) => ({ value: s.value, label: s.label }))} />
+              <Select
+                label="وضعیت"
+                value={chequeForm.status}
+                onChange={(v) => setChequeForm((p) => ({ ...p, status: v }))}
+                options={chequeStatuses.map((s) => ({ value: s.value, label: s.label }))}
+              />
             </>
           ),
         },
         {
           label: 'یادداشت',
           content: (
-            <Textarea label="یادداشت" value={chequeForm.notes} onChange={(v) => setChequeForm((p) => ({ ...p, notes: v }))} rows={3} />
+            <Textarea
+              label="یادداشت"
+              value={chequeForm.notes}
+              onChange={(v) => setChequeForm((p) => ({ ...p, notes: v }))}
+              rows={3}
+            />
           ),
         },
       ]}
@@ -2782,7 +3697,10 @@ export default function Billing() {
   const renderPlanModal = () => (
     <Wizard
       open={planModalOpen}
-      onClose={() => { h.cancel(); setPlanModalOpen(false) }}
+      onClose={() => {
+        h.cancel()
+        setPlanModalOpen(false)
+      }}
       title="طرح قسطی جدید"
       step={planWizardStep}
       onStepChange={setPlanWizardStep}
@@ -2792,11 +3710,26 @@ export default function Billing() {
       steps={[
         {
           label: 'بیمار و مبلغ',
-          validate: () => (!planForm.patient_id ? 'انتخاب بیمار الزامی است' : (!planForm.total_amount || Number(planForm.total_amount) <= 0) ? 'مبلغ کل را وارد کنید' : null),
+          validate: () =>
+            !planForm.patient_id
+              ? 'انتخاب بیمار الزامی است'
+              : !planForm.total_amount || Number(planForm.total_amount) <= 0
+                ? 'مبلغ کل را وارد کنید'
+                : null,
           content: (
             <>
-              <PatientSelect required value={planForm.patient_id} onChange={(v) => setPlanForm((p) => ({ ...p, patient_id: v }))} patients={patients} balances={patientBalancesMap} />
-              <CurrencyInput label="مبلغ کل (تومان) *" value={planForm.total_amount} onChange={(v) => setPlanForm((p) => ({ ...p, total_amount: v }))} />
+              <PatientSelect
+                required
+                value={planForm.patient_id}
+                onChange={(v) => setPlanForm((p) => ({ ...p, patient_id: v }))}
+                patients={patients}
+                balances={patientBalancesMap}
+              />
+              <CurrencyInput
+                label="مبلغ کل (تومان) *"
+                value={planForm.total_amount}
+                onChange={(v) => setPlanForm((p) => ({ ...p, total_amount: v }))}
+              />
             </>
           ),
         },
@@ -2806,12 +3739,28 @@ export default function Billing() {
           content: (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="تعداد اقساط" type="number" value={planForm.installment_count} onChange={(v) => setPlanForm((p) => ({ ...p, installment_count: v }))} dir="ltr" />
-                <PersianDateInput label="تاریخ شروع" value={planForm.start_date} onChange={(v) => setPlanForm((p) => ({ ...p, start_date: v }))} />
+                <Input
+                  label="تعداد اقساط"
+                  type="number"
+                  value={planForm.installment_count}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, installment_count: v }))}
+                  dir="ltr"
+                />
+                <PersianDateInput
+                  label="تاریخ شروع"
+                  value={planForm.start_date}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, start_date: v }))}
+                />
               </div>
               {planForm.total_amount && planForm.installment_count && Number(planForm.installment_count) > 0 && (
                 <div className="p-3 rounded-xl bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 text-sm">
-                  <p>مبلغ هر قسط: <span className="font-bold">{formatCurrency(Math.round(Number(planForm.total_amount) / Number(planForm.installment_count)))}</span> تومان</p>
+                  <p>
+                    مبلغ هر قسط:{' '}
+                    <span className="font-bold">
+                      {formatCurrency(Math.round(Number(planForm.total_amount) / Number(planForm.installment_count)))}
+                    </span>{' '}
+                    تومان
+                  </p>
                   <p className="text-xs text-primary-500 mt-1">اقساط به صورت ماهانه و از تاریخ شروع محاسبه می‌شوند</p>
                 </div>
               )}
@@ -2830,24 +3779,63 @@ export default function Billing() {
           content: (
             <>
               <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-sm mb-1">
-                <p>هر طرح قسطی نیازمند یک چک ضمانت به مبلغ کل بدهی است. این چک جدا از اقساط ماهانه (که نقدی ثبت می‌شوند) نگهداری می‌شود.</p>
+                <p>
+                  هر طرح قسطی نیازمند یک چک ضمانت به مبلغ کل بدهی است. این چک جدا از اقساط ماهانه (که نقدی ثبت می‌شوند)
+                  نگهداری می‌شود.
+                </p>
                 {planForm.total_amount && (
                   <p className="mt-1 font-bold">مبلغ چک ضمانت: {formatCurrency(Number(planForm.total_amount))} تومان</p>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="نام بانک" value={planForm.guarantee_bank_name} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_bank_name: v }))} />
-                <Input label="شعبه" value={planForm.guarantee_branch} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_branch: v }))} />
+                <Input
+                  label="نام بانک"
+                  value={planForm.guarantee_bank_name}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_bank_name: v }))}
+                />
+                <Input
+                  label="شعبه"
+                  value={planForm.guarantee_branch}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_branch: v }))}
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="شماره چک" value={planForm.guarantee_cheque_number} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_cheque_number: v }))} dir="ltr" />
-                <Input label="شماره حساب" value={planForm.guarantee_account_number} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_account_number: v }))} dir="ltr" />
+                <Input
+                  label="شماره چک *"
+                  value={planForm.guarantee_cheque_number}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_cheque_number: v }))}
+                  dir="ltr"
+                />
+                <Input
+                  label="شماره حساب"
+                  value={planForm.guarantee_account_number}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_account_number: v }))}
+                  dir="ltr"
+                />
               </div>
-              <Input label="شناسه صیاد (اختیاری)" value={planForm.guarantee_sayad_id} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_sayad_id: v }))} placeholder="۱۶ رقمی، از روی چک" dir="ltr" />
-              <Input label="در وجه" value={planForm.guarantee_payee_name} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_payee_name: v }))} />
+              <Input
+                label="شناسه صیاد (اختیاری)"
+                value={planForm.guarantee_sayad_id}
+                onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_sayad_id: v }))}
+                placeholder="۱۶ رقمی، از روی چک"
+                dir="ltr"
+              />
+              <Input
+                label="در وجه"
+                value={planForm.guarantee_payee_name}
+                onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_payee_name: v }))}
+              />
               <div className="grid grid-cols-2 gap-3">
-                <PersianDateInput label="تاریخ صدور" value={planForm.guarantee_issue_date} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_issue_date: v }))} />
-                <PersianDateInput label="تاریخ سررسید" value={planForm.guarantee_due_date} onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_due_date: v }))} />
+                <PersianDateInput
+                  label="تاریخ صدور"
+                  value={planForm.guarantee_issue_date}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_issue_date: v }))}
+                />
+                <PersianDateInput
+                  label="تاریخ سررسید *"
+                  value={planForm.guarantee_due_date}
+                  onChange={(v) => setPlanForm((p) => ({ ...p, guarantee_due_date: v }))}
+                />
               </div>
             </>
           ),
@@ -2855,7 +3843,12 @@ export default function Billing() {
         {
           label: 'یادداشت',
           content: (
-            <Textarea label="یادداشت" value={planForm.notes} onChange={(v) => setPlanForm((p) => ({ ...p, notes: v }))} rows={3} />
+            <Textarea
+              label="یادداشت"
+              value={planForm.notes}
+              onChange={(v) => setPlanForm((p) => ({ ...p, notes: v }))}
+              rows={3}
+            />
           ),
         },
       ]}
@@ -2870,11 +3863,15 @@ export default function Billing() {
     return (
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-24 rounded-2xl" />
+          ))}
         </div>
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-20 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
@@ -2891,12 +3888,21 @@ export default function Billing() {
   ]
 
   return (
-    <div className="space-y-4" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }} {...ptr.handlers}>
+    <div
+      className="space-y-4"
+      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      {...ptr.handlers}
+    >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -2912,7 +3918,7 @@ export default function Billing() {
         {financeOverviewPatientId && (
           <PatientFinanceOverview
             hasMedicalAlerts={(() => {
-              const p = patients.find(x => x.id === financeOverviewPatientId)
+              const p = patients.find((x) => x.id === financeOverviewPatientId)
               return !!p?.allergies || !!p?.medical_conditions
             })()}
             patientId={financeOverviewPatientId}
@@ -2930,7 +3936,14 @@ export default function Billing() {
         )}
       </Modal>
 
-      <Tabs tabs={tabs} active={activeTab} onChange={(key) => { h.select(); setActiveTab(key) }} />
+      <Tabs
+        tabs={tabs}
+        active={activeTab}
+        onChange={(key) => {
+          h.select()
+          setActiveTab(key)
+        }}
+      />
 
       {activeTab === 'payments' && renderPaymentsTab()}
       {activeTab === 'register' && renderCashRegisterTab()}
@@ -2949,8 +3962,9 @@ export default function Billing() {
         <div className="space-y-3 p-1">
           {rescheduleInstallment && (
             <p className="text-xs text-slate-500">
-              قسط {toPersianDigits(rescheduleInstallment.installment_number)} — {formatCurrency(rescheduleInstallment.amount)} تومان.
-              موعد فعلی: {toJalaliStringPretty(rescheduleInstallment.due_date)}. یادآوری‌ها خودکار با موعد جدید هماهنگ می‌شوند.
+              قسط {toPersianDigits(rescheduleInstallment.installment_number)} —{' '}
+              {formatCurrency(rescheduleInstallment.amount)} تومان. موعد فعلی:{' '}
+              {toJalaliStringPretty(rescheduleInstallment.due_date)}. یادآوری‌ها خودکار با موعد جدید هماهنگ می‌شوند.
             </p>
           )}
           <PersianDateInput label="موعد جدید" value={rescheduleDate} onChange={setRescheduleDate} />
@@ -2963,8 +3977,11 @@ export default function Billing() {
                 showToast('success', 'موعد قسط تغییر کرد')
                 setRescheduleInstallment(null)
                 await loadData()
-              } catch { showToast('error', 'خطا در تغییر موعد') }
-              finally { setSavingReschedule(false) }
+              } catch {
+                showToast('error', 'خطا در تغییر موعد')
+              } finally {
+                setSavingReschedule(false)
+              }
             }}
             disabled={savingReschedule || !rescheduleDate}
             className="w-full"
@@ -2978,24 +3995,55 @@ export default function Billing() {
         <div className="space-y-3 p-1">
           {chequeInstallment && (
             <p className="text-xs text-slate-500">
-              قسط {toPersianDigits(chequeInstallment.inst.installment_number)} — {formatCurrency(chequeInstallment.inst.amount)} تومان.
-              این قسط تا وصول واقعی چک، «در انتظار» می‌ماند — به محض پاس‌شدن چک (از تب «چک‌ها»)، هم مانده‌حساب کم می‌شود و هم این قسط خودکار «پرداخت‌شده» علامت می‌خورد.
+              قسط {toPersianDigits(chequeInstallment.inst.installment_number)} —{' '}
+              {formatCurrency(chequeInstallment.inst.amount)} تومان. این قسط تا وصول واقعی چک، «در انتظار» می‌ماند — به
+              محض پاس‌شدن چک (از تب «چک‌ها»)، هم مانده‌حساب کم می‌شود و هم این قسط خودکار «پرداخت‌شده» علامت می‌خورد.
             </p>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Input label="نام بانک" value={instChequeForm.bank_name} onChange={(v) => setInstChequeForm((p) => ({ ...p, bank_name: v }))} />
-            <Input label="شماره چک" value={instChequeForm.cheque_number} onChange={(v) => setInstChequeForm((p) => ({ ...p, cheque_number: v }))} dir="ltr" />
+            <Input
+              label="نام بانک"
+              value={instChequeForm.bank_name}
+              onChange={(v) => setInstChequeForm((p) => ({ ...p, bank_name: v }))}
+            />
+            <Input
+              label="شماره چک"
+              value={instChequeForm.cheque_number}
+              onChange={(v) => setInstChequeForm((p) => ({ ...p, cheque_number: v }))}
+              dir="ltr"
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Input label="شماره حساب" value={instChequeForm.account_number} onChange={(v) => setInstChequeForm((p) => ({ ...p, account_number: v }))} dir="ltr" />
-            <Input label="شناسه صیاد (اختیاری)" value={instChequeForm.sayad_id} onChange={(v) => setInstChequeForm((p) => ({ ...p, sayad_id: v }))} dir="ltr" />
+            <Input
+              label="شماره حساب"
+              value={instChequeForm.account_number}
+              onChange={(v) => setInstChequeForm((p) => ({ ...p, account_number: v }))}
+              dir="ltr"
+            />
+            <Input
+              label="شناسه صیاد (اختیاری)"
+              value={instChequeForm.sayad_id}
+              onChange={(v) => setInstChequeForm((p) => ({ ...p, sayad_id: v }))}
+              dir="ltr"
+            />
           </div>
-          <Input label="در وجه" value={instChequeForm.payee_name} onChange={(v) => setInstChequeForm((p) => ({ ...p, payee_name: v }))} />
-          <PersianDateInput label="تاریخ سررسید چک" value={instChequeForm.due_date} onChange={(v) => setInstChequeForm((p) => ({ ...p, due_date: v }))} />
+          <Input
+            label="در وجه"
+            value={instChequeForm.payee_name}
+            onChange={(v) => setInstChequeForm((p) => ({ ...p, payee_name: v }))}
+          />
+          <PersianDateInput
+            label="تاریخ سررسید چک"
+            value={instChequeForm.due_date}
+            onChange={(v) => setInstChequeForm((p) => ({ ...p, due_date: v }))}
+          />
           <Button
             onClick={async () => {
               if (!chequeInstallment) return
-              if (!instChequeForm.cheque_number.trim()) { showToast('error', 'شماره چک الزامی است'); return }
+              if (!instChequeForm.cheque_number.trim()) {
+                showToast('error', 'شماره چک الزامی است')
+                return
+              }
               setSavingInstCheque(true)
               try {
                 await createCheque({
@@ -3009,15 +4057,21 @@ export default function Billing() {
                   issue_date: new Date().toISOString().slice(0, 10),
                   due_date: instChequeForm.due_date,
                   payee_name: instChequeForm.payee_name || null,
-                  status: 'pending', notes: `چک قسط شماره ${chequeInstallment.inst.installment_number}`, created_by: null,
-                  purpose: 'payment', payment_plan_id: chequeInstallment.plan.id,
+                  status: 'pending',
+                  notes: `چک قسط شماره ${chequeInstallment.inst.installment_number}`,
+                  created_by: null,
+                  purpose: 'payment',
+                  payment_plan_id: chequeInstallment.plan.id,
                   installment_id: chequeInstallment.inst.id,
                 } as any)
                 showToast('success', 'چک قسط ثبت شد — تا وصول، «در انتظار» می‌ماند')
                 setChequeInstallment(null)
                 await loadData()
-              } catch { showToast('error', 'خطا در ثبت چک') }
-              finally { setSavingInstCheque(false) }
+              } catch {
+                showToast('error', 'خطا در ثبت چک')
+              } finally {
+                setSavingInstCheque(false)
+              }
             }}
             disabled={savingInstCheque || !instChequeForm.cheque_number.trim() || !instChequeForm.due_date}
             className="w-full"

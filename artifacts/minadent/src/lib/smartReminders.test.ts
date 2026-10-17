@@ -1,5 +1,5 @@
 // smartReminders.test.ts — coverage for the clinic alarm engine (no fake assertions)
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   findBirthdays,
   findDebtors,
@@ -22,28 +22,61 @@ const TODAY_STR = '2026-09-16'
 
 function makePatient(overrides: Partial<Patient> = {}): Patient {
   return {
-    id: 'p1', clinic_id: 'clinic-1', first_name: 'سارا', last_name: 'حسینی',
-    national_id: null, phone: null, phone2: null, email: null,
-    birth_date: null, gender: 'female', blood_type: null,
-    address: null, city: null, province: null, postal_code: null,
-    medical_history: null, allergies: null, medications: null,
-    medical_conditions: null, insurance_info: null, insurance_number: null,
-    notes: null, vip_level: 0, file_number: null,
-    family_head_id: null, family_relationship: null,
-    created_at: '2024-01-01T00:00:00Z', updated_at: '2024-01-01T00:00:00Z',
-    is_active: true, sync_version: 1, avatar_url: null, file_number_manual: null,
+    id: 'p1',
+    clinic_id: 'clinic-1',
+    first_name: 'سارا',
+    last_name: 'حسینی',
+    national_id: null,
+    phone: null,
+    phone2: null,
+    email: null,
+    birth_date: null,
+    gender: 'female',
+    blood_type: null,
+    address: null,
+    city: null,
+    province: null,
+    postal_code: null,
+    medical_history: null,
+    allergies: null,
+    medications: null,
+    medical_conditions: null,
+    insurance_info: null,
+    insurance_number: null,
+    notes: null,
+    vip_level: 0,
+    file_number: null,
+    family_head_id: null,
+    family_relationship: null,
+    created_at: '2024-01-01T00:00:00Z',
+    updated_at: '2024-01-01T00:00:00Z',
+    is_active: true,
+    sync_version: 1,
+    avatar_url: null,
+    file_number_manual: null,
     ...overrides,
   } as Patient
 }
 
 function makeAppt(overrides: Partial<AppointmentWithRelations> = {}): AppointmentWithRelations {
   return {
-    id: 'a1', patient_id: 'p1', doctor_id: null, unit_id: null,
-    date: TODAY_STR, start_time: '09:00', end_time: '10:00',
-    type: 'consultation', status: 'scheduled', notes: null,
-    estimated_fee: null, recurrence_group_id: null,
-    patient: makePatient(), doctor: null, unit: null,
-    created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+    id: 'a1',
+    patient_id: 'p1',
+    doctor_id: null,
+    unit_id: null,
+    date: TODAY_STR,
+    start_time: '09:00',
+    end_time: '10:00',
+    type: 'consultation',
+    status: 'scheduled',
+    notes: null,
+    estimated_fee: null,
+    recurrence_group_id: null,
+    patient: makePatient(),
+    doctor: null,
+    unit: null,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
     is_active: true,
     ...overrides,
   } as AppointmentWithRelations
@@ -51,20 +84,34 @@ function makeAppt(overrides: Partial<AppointmentWithRelations> = {}): Appointmen
 
 function makeTreatment(overrides: Partial<Treatment> = {}): Treatment {
   return {
-    id: 't1', patient_id: 'p1', doctor_id: null, tooth_number: null,
-    procedure_id: null, status: 'planned', fee: 1000000, discount: 0,
-    notes: null, created_at: '2026-01-01T00:00:00Z',
-    updated_at: '2026-01-01T00:00:00Z', is_active: true,
+    id: 't1',
+    patient_id: 'p1',
+    doctor_id: null,
+    tooth_number: null,
+    procedure_id: null,
+    status: 'planned',
+    fee: 1000000,
+    discount: 0,
+    notes: null,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
+    is_active: true,
     ...overrides,
   } as Treatment
 }
 
 function makeInstallment(overrides: Partial<Installment> = {}): Installment {
   return {
-    id: 'i1', patient_id: 'p1', payment_plan_id: 'pp1',
-    amount: 500000, due_date: '2026-09-01', status: 'pending',
-    paid_at: null, notes: null,
-    created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+    id: 'i1',
+    patient_id: 'p1',
+    payment_plan_id: 'pp1',
+    amount: 500000,
+    due_date: '2026-09-01',
+    status: 'pending',
+    paid_at: null,
+    notes: null,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
     is_active: true,
     ...overrides,
   } as Installment
@@ -72,10 +119,17 @@ function makeInstallment(overrides: Partial<Installment> = {}): Installment {
 
 function makeCheque(overrides: Partial<Cheque> = {}): Cheque {
   return {
-    id: 'c1', patient_id: 'p1', cheque_number: '123456', bank_name: 'ملت',
-    amount: 2000000, due_date: TODAY_STR, status: 'pending',
-    sayad_id: null, notes: null,
-    created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+    id: 'c1',
+    patient_id: 'p1',
+    cheque_number: '123456',
+    bank_name: 'ملت',
+    amount: 2000000,
+    due_date: TODAY_STR,
+    status: 'pending',
+    sayad_id: null,
+    notes: null,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
     is_active: true,
     ...overrides,
   } as Cheque
@@ -119,10 +173,17 @@ describe('findBirthdays', () => {
 describe('findDebtors', () => {
   function makePayment(amount: number, patient_id = 'p1'): Payment {
     return {
-      id: 'pay1', patient_id, amount, method: 'cash',
-      treatment_id: null, doctor_id: null, notes: null,
-      status: 'completed', implant_case_id: null,
-      created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+      id: 'pay1',
+      patient_id,
+      amount,
+      method: 'cash',
+      treatment_id: null,
+      doctor_id: null,
+      notes: null,
+      status: 'completed',
+      implant_case_id: null,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
       is_active: true,
     } as unknown as Payment
   }
@@ -143,8 +204,16 @@ describe('findDebtors', () => {
   it('sorts by balance descending', () => {
     const p1 = makePatient({ id: 'p1' })
     const p2 = makePatient({ id: 'p2' })
-    const t1 = { ...makeTreatment({ id: 't1', patient_id: 'p1', total_price: 5000000 } as any), total_price: 5000000, patient_share: null }
-    const t2 = { ...makeTreatment({ id: 't2', patient_id: 'p2', total_price: 2000000 } as any), total_price: 2000000, patient_share: null }
+    const t1 = {
+      ...makeTreatment({ id: 't1', patient_id: 'p1', total_price: 5000000 } as any),
+      total_price: 5000000,
+      patient_share: null,
+    }
+    const t2 = {
+      ...makeTreatment({ id: 't2', patient_id: 'p2', total_price: 2000000 } as any),
+      total_price: 2000000,
+      patient_share: null,
+    }
     const r = findDebtors([p1, p2], [t1 as any, t2 as any], [], [], 1)
     expect(r.length).toBeGreaterThanOrEqual(2)
     expect(r[0].priority).toBeGreaterThan(r[1].priority)
@@ -155,7 +224,18 @@ describe('findDebtors', () => {
 
 describe('findLapsedPatients', () => {
   const enc = (id: string, patient_id: string, date: string): Encounter =>
-    ({ id, patient_id, doctor_id: null, encounter_date: date, chief_complaint: null, diagnosis: null, notes: null, created_at: date + 'T00:00:00Z', updated_at: date + 'T00:00:00Z', is_active: true } as unknown as Encounter)
+    ({
+      id,
+      patient_id,
+      doctor_id: null,
+      encounter_date: date,
+      chief_complaint: null,
+      diagnosis: null,
+      notes: null,
+      created_at: date + 'T00:00:00Z',
+      updated_at: date + 'T00:00:00Z',
+      is_active: true,
+    }) as unknown as Encounter
 
   it('flags patient not seen in 181+ days', () => {
     const p = makePatient()
@@ -204,6 +284,15 @@ describe('findDueInstallments', () => {
 // ─── findNoShows ──────────────────────────────────────────────
 
 describe('findNoShows', () => {
+  // findNoShows computes its lookback cutoff from new Date(); pin the clock to
+  // the fixture date so these tests do not rot as the calendar moves on.
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(TODAY)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
   it('flags recent no_show without rebooking', () => {
     const p = makePatient()
     const a = makeAppt({ date: '2026-09-10', status: 'no_show' })
@@ -243,10 +332,14 @@ describe('findUnfinishedTreatmentFollowups', () => {
   })
   it('ignores completed/cancelled treatments', () => {
     const p = makePatient()
-    expect(findUnfinishedTreatmentFollowups(
-      [makeTreatment({ status: 'completed' }), makeTreatment({ id: 't2', status: 'cancelled' })],
-      [], [p], TODAY
-    )).toHaveLength(0)
+    expect(
+      findUnfinishedTreatmentFollowups(
+        [makeTreatment({ status: 'completed' }), makeTreatment({ id: 't2', status: 'cancelled' })],
+        [],
+        [p],
+        TODAY
+      )
+    ).toHaveLength(0)
   })
 })
 
@@ -292,7 +385,9 @@ describe('findDueCheques', () => {
   })
   it('ignores cleared and cancelled cheques', () => {
     const p = makePatient()
-    expect(findDueCheques([makeCheque({ status: 'cleared' }), makeCheque({ id: 'c2', status: 'cancelled' })], [p], TODAY)).toHaveLength(0)
+    expect(
+      findDueCheques([makeCheque({ status: 'cleared' }), makeCheque({ id: 'c2', status: 'cancelled' })], [p], TODAY)
+    ).toHaveLength(0)
   })
   it('bounced prioritised over overdue over today', () => {
     const p = makePatient()
@@ -325,10 +420,19 @@ describe('getUrgentClinicAlarms', () => {
   it('sets hasUrgentClinical for overdue lab order', () => {
     const p = makePatient()
     const labOrder = {
-      id: 'lo1', patient_id: 'p1', doctor_id: null, treatment_id: null,
-      work_type: 'پروتز', status: 'sent', deadline: '2026-09-01',
-      received_at: null, delivery_appointment_id: null, notes: null,
-      created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', is_active: true,
+      id: 'lo1',
+      patient_id: 'p1',
+      doctor_id: null,
+      treatment_id: null,
+      work_type: 'پروتز',
+      status: 'sent',
+      deadline: '2026-09-01',
+      received_at: null,
+      delivery_appointment_id: null,
+      notes: null,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+      is_active: true,
     }
     const b = getUrgentClinicAlarms({ patients: [p], labOrders: [labOrder] as any, today: TODAY })
     expect(b.hasUrgentClinical).toBe(true)
@@ -337,7 +441,7 @@ describe('getUrgentClinicAlarms', () => {
     const p = makePatient({ birth_date: '1990-09-16' })
     const b = getUrgentClinicAlarms({ patients: [p], today: TODAY })
     expect(b.counts.birthday).toBe(1)
-    expect(b.all.some(r => r.category === 'birthday')).toBe(true)
+    expect(b.all.some((r) => r.category === 'birthday')).toBe(true)
   })
   it('countsByCategory equals counts', () => {
     const b = getUrgentClinicAlarms({ patients: [], today: TODAY })

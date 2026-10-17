@@ -26,7 +26,10 @@ describe('🔴 یک محاسبه، دو صفحه', () => {
   it('هیچ‌کدام محاسبه‌ی محلی مانده ندارند', () => {
     // یک جمع دستی روی payments در هر صفحه، همان دو عددی است که از هم
     // می‌افتند.
-    for (const [name, src] of [['Dashboard', dashboard], ['Billing', billing]] as const) {
+    for (const [name, src] of [
+      ['Dashboard', dashboard],
+      ['Billing', billing],
+    ] as const) {
       expect(src, name).not.toMatch(/reduce\([^)]*\.amount/)
     }
   })

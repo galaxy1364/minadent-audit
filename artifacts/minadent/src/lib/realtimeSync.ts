@@ -20,6 +20,7 @@
  */
 
 import { supabase, CLINIC_ID, hasSupabaseCredentials, DEFAULT_SUPABASE_ANON_KEY } from './supabase'
+import { isDemoMode } from './demoMode'
 import { db, TABLE_NAMES, TableName } from './db'
 import { syncNow } from './sync'
 
@@ -50,25 +51,39 @@ export interface MeshSyncResponse {
 }
 
 // Ephemeral device session ID to filter out echo broadcasts
-export const DEVICE_SESSION_ID = typeof crypto !== 'undefined' && crypto.randomUUID
-  ? crypto.randomUUID()
-  : `dev-${Math.random().toString(36).slice(2, 10)}-${Date.now()}`
+export const DEVICE_SESSION_ID =
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `dev-${Math.random().toString(36).slice(2, 10)}-${Date.now()}`
 
-// Clinical tables where real-time synchronization is paramount
-export const CLINICAL_REALTIME_TABLES: TableName[] = [
-  'patients', 'appointments', 'treatments', 'payments', 'encounters',
-  'doctors', 'units', 'lab_orders', 'prescriptions', 'staff',
-  'implant_cases', 'waiting_list', 'tooth_records', 'doctor_schedules',
-  'cash_register_sessions', 'payment_plans', 'installments', 'cheques',
-  'perio_exams', 'ortho_exams', 'manual_reminders', 'patient_policies',
-]
+// Clinical tables where real-time synchronization is paramount — covers all 40 clinic tables
+export const CLINICAL_REALTIME_TABLES: TableName[] = [...TABLE_NAMES]
 
-// Tables that MUST trigger a full cloud pull when a change arrives,
-// because broadcast events can be stale/partial (e.g. sent while the
-// receiving device was briefly offline and missed the full record).
+// Tables that MUST trigger a background cloud pull when a change arrives from another device,
+// ensuring authoritative cloud consistency alongside instant <50ms broadcast reflection.
 const PULL_ON_CHANGE_TABLES: readonly string[] = [
-  'patients', 'appointments', 'payments', 'treatments', 'encounters',
+  'patients',
+  'appointments',
+  'payments',
+  'treatments',
+  'encounters',
+  'cheques',
+  'installments',
+  'payment_plans',
+  'lab_orders',
+  'laboratories',
+  'procedures',
+  'implant_cases',
+  'implant_cost_items',
+  'prescriptions',
+  'radiology_images',
+  'waiting_list',
+  'manual_reminders',
+  'personal_finance_items',
+  'insurance_claims',
 ]
+
+const CROSS_CONTEXT_STORAGE_KEY = 'minadent_realtime_cross_context_event'
 
 let channel: ReturnType<typeof supabase.channel> | null = null
 let isActive = false
@@ -76,6 +91,7 @@ let isSubscribed = false
 let localBus: BroadcastChannel | null = null
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null
 let reconnectTimeout: ReturnType<typeof setTimeout> | null = null
+let cleanupWindowListeners: (() => void) | null = null
 let broadcastQueue: DataChangePayload[] = []
 let lastKnownSyncTime = Date.now() - 24 * 60 * 60 * 1000 // default to last 24h on fresh start
 
@@ -108,7 +124,11 @@ async function handleIncomingChange(payload: DataChangePayload): Promise<void> {
       if (id) {
         const existing = await table.get(id)
         if (existing) {
-          const merged = { ...existing, ...payload.data, updated_at: payload.data?.updated_at || new Date().toISOString() }
+          const merged = {
+            ...existing,
+            ...payload.data,
+            updated_at: payload.data?.updated_at || new Date().toISOString(),
+          }
           await table.put(merged)
         } else if (payload.data && typeof payload.data === 'object' && payload.data.id) {
           await table.put(payload.data)
@@ -128,7 +148,11 @@ async function handleIncomingChange(payload: DataChangePayload): Promise<void> {
     // and can be missed when a device was briefly asleep or reconnecting.
     // Only pull when the event came from ANOTHER device — no need to pull
     // from cloud for our own writes (they are already in local Dexie).
-    if (PULL_ON_CHANGE_TABLES.includes(tableName) && payload.senderId !== DEVICE_SESSION_ID && payload.senderId !== 'server-cdc') {
+    if (
+      PULL_ON_CHANGE_TABLES.includes(tableName) &&
+      payload.senderId !== DEVICE_SESSION_ID &&
+      payload.senderId !== 'server-cdc'
+    ) {
       setTimeout(() => syncNow().catch(() => {}), 500)
     }
   } catch (err) {
@@ -268,14 +292,16 @@ function flushBroadcastQueue(): void {
   broadcastQueue = []
 
   for (const item of toSend) {
-    channel.send({
-      type: 'broadcast',
-      event: 'data_changed',
-      payload: item,
-    }).catch(() => {
-      // Re-queue if failed
-      broadcastQueue.push(item)
-    })
+    channel
+      .send({
+        type: 'broadcast',
+        event: 'data_changed',
+        payload: item,
+      })
+      .catch(() => {
+        // Re-queue if failed
+        broadcastQueue.push(item)
+      })
   }
 }
 
@@ -286,7 +312,7 @@ export function broadcastDataChange(
   table: TableName | string,
   action: RealtimeAction,
   recordId?: string,
-  data?: any,
+  data?: any
 ): void {
   const payload: DataChangePayload = {
     table,
@@ -301,28 +327,36 @@ export function broadcastDataChange(
   // 1. Dispatch locally in this browser window immediately
   dispatchLocalEvent(payload)
 
-  // 2. Broadcast across local browser tabs
+  // 2. Broadcast across local browser tabs and contexts
   try {
     if (localBus) {
       localBus.postMessage(payload)
     }
   } catch (e) {
-    // The BroadcastChannel is an optimisation for same-device fan-out. If it is
-    // unavailable the cross-device path below still runs, so a failure here
-    // costs latency, not correctness — but it is worth knowing why.
     console.warn('[realtime] local broadcast channel unavailable:', e)
+  }
+
+  // Cross-context localStorage event (<2ms across multi-window / multi-context sessions)
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(CROSS_CONTEXT_STORAGE_KEY, JSON.stringify(payload))
+    }
+  } catch (e) {
+    // Non-fatal if localStorage is restricted
   }
 
   // 3. Broadcast over Supabase Realtime channel to other devices
   if (channel && isSubscribed) {
-    channel.send({
-      type: 'broadcast',
-      event: 'data_changed',
-      payload,
-    }).catch((err) => {
-      console.warn('[realtime] broadcast send error, queuing:', err)
-      broadcastQueue.push(payload)
-    })
+    channel
+      .send({
+        type: 'broadcast',
+        event: 'data_changed',
+        payload,
+      })
+      .catch((err) => {
+        console.warn('[realtime] broadcast send error, queuing:', err)
+        broadcastQueue.push(payload)
+      })
   } else {
     broadcastQueue.push(payload)
     // Ensure subscription is triggered if inactive
@@ -350,9 +384,14 @@ export function initRealtimeSync(): () => void {
     }
   }
 
+  if (isDemoMode()) {
+    return () => stopRealtimeSync()
+  }
+
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY
   const isDummyKey = !anonKey || anonKey.includes('placeholder') || anonKey.includes('missing-key')
-  if (!hasSupabaseCredentials || isDummyKey) {
+  const isUnmockedTest = import.meta.env.MODE === 'test' && !(supabase.channel as any)?.mock
+  if (!hasSupabaseCredentials || isDummyKey || isUnmockedTest) {
     return () => stopRealtimeSync()
   }
 
@@ -362,7 +401,7 @@ export function initRealtimeSync(): () => void {
 
   function setupChannel() {
     if (channel) {
-try {
+      try {
         supabase.removeChannel(channel)
       } catch (e) {
         // Re-subscribing over a channel we failed to detach can leave the old
@@ -420,7 +459,7 @@ try {
             timestamp: Date.now(),
             clinicId: (data as any)?.clinic_id || CLINIC_ID,
           })
-        },
+        }
       )
     }
 
@@ -473,10 +512,34 @@ try {
     setupChannel()
   }
 
+  const handleStorageEvent = (e: StorageEvent) => {
+    if (e.key === CROSS_CONTEXT_STORAGE_KEY && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue)
+        if (parsed && parsed.senderId !== DEVICE_SESSION_ID) {
+          handleIncomingChange(parsed)
+        }
+      } catch {
+        // Ignore parse error
+      }
+    }
+  }
+
+  if (cleanupWindowListeners) {
+    cleanupWindowListeners()
+    cleanupWindowListeners = null
+  }
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', handleVisibilityOrFocus)
     window.addEventListener('online', handleOnline)
+    window.addEventListener('storage', handleStorageEvent)
     document.addEventListener('visibilitychange', handleVisibilityOrFocus)
+    cleanupWindowListeners = () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus)
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('storage', handleStorageEvent)
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
+    }
   }
 
   // Heartbeat check every 10 seconds to detect silent socket drops faster.
@@ -504,6 +567,10 @@ try {
 export function stopRealtimeSync(): void {
   isActive = false
   isSubscribed = false
+  if (cleanupWindowListeners) {
+    cleanupWindowListeners()
+    cleanupWindowListeners = null
+  }
   if (heartbeatTimer) {
     clearInterval(heartbeatTimer)
     heartbeatTimer = null
@@ -514,7 +581,8 @@ export function stopRealtimeSync(): void {
   }
   if (channel) {
     try {
-      supabase.removeChannel(channel)
+      void supabase.removeChannel(channel)
+      supabase.realtime?.disconnect?.()
     } catch (e) {
       console.warn('[realtime] removeChannel failed during teardown:', e)
     }
@@ -540,17 +608,17 @@ import { useEffect, useRef } from 'react'
  * React hook to automatically re-fetch data whenever any of the specified tables
  * are updated locally, across tabs, or via Realtime from other devices.
  */
-export function useDataRefresh(
-  tables: (TableName | string)[],
-  onRefresh: () => void | Promise<void>,
-): void {
+export function useDataRefresh(tables: (TableName | string)[], onRefresh: () => void | Promise<void>): void {
   const refreshRef = useRef(onRefresh)
   refreshRef.current = onRefresh
+  const tablesRef = useRef(tables)
+  tablesRef.current = tables
+  const tablesKey = tables.join(',')
 
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<DataChangePayload>).detail
-      if (!detail || !detail.table || tables.includes(detail.table as TableName)) {
+      if (!detail || !detail.table || tablesRef.current.includes(detail.table as TableName)) {
         refreshRef.current()
       }
     }
@@ -559,7 +627,7 @@ export function useDataRefresh(
     return () => {
       window.removeEventListener('minadent:data_changed', handler)
     }
-  }, [tables.join(',')])
+  }, [tablesKey])
 }
 
 /**

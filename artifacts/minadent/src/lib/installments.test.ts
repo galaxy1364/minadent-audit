@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  splitAmount, installmentDueDates, buildSchedule, planProgress, reconcilePlan,
-} from './installments'
+import { splitAmount, installmentDueDates, buildSchedule, planProgress, reconcilePlan } from './installments'
 import type { LedgerInstallment } from './installments'
 
 function inst(over: Partial<LedgerInstallment> = {}): LedgerInstallment {
@@ -94,10 +92,7 @@ describe('planProgress', () => {
   const TODAY = '2026-08-15'
 
   it('separates paid from outstanding', () => {
-    const p = planProgress(
-      [inst({ status: 'paid' }), inst(), inst()],
-      TODAY,
-    )
+    const p = planProgress([inst({ status: 'paid' }), inst(), inst()], TODAY)
     expect(p.total).toBe(3_000_000)
     expect(p.paid).toBe(1_000_000)
     expect(p.remaining).toBe(2_000_000)
@@ -106,10 +101,7 @@ describe('planProgress', () => {
   })
 
   it('counts an instalment overdue only once its date has passed', () => {
-    const p = planProgress(
-      [inst({ due_date: '2026-07-01' }), inst({ due_date: '2026-09-01' })],
-      TODAY,
-    )
+    const p = planProgress([inst({ due_date: '2026-07-01' }), inst({ due_date: '2026-09-01' })], TODAY)
     expect(p.overdueCount).toBe(1)
   })
 
@@ -127,8 +119,12 @@ describe('planProgress', () => {
 
   it('reports the earliest unpaid date as next due', () => {
     const p = planProgress(
-      [inst({ due_date: '2026-10-01' }), inst({ due_date: '2026-09-01' }), inst({ due_date: '2026-08-01', status: 'paid' })],
-      TODAY,
+      [
+        inst({ due_date: '2026-10-01' }),
+        inst({ due_date: '2026-09-01' }),
+        inst({ due_date: '2026-08-01', status: 'paid' }),
+      ],
+      TODAY
     )
     expect(p.nextDue).toBe('2026-09-01')
   })
@@ -142,7 +138,10 @@ describe('planProgress', () => {
 
 describe('reconcilePlan', () => {
   it('agrees when the rows match the plan', () => {
-    const r = reconcilePlan({ planTotal: 1_000_000, installments: splitAmount(1_000_000, 3).map((a) => inst({ amount: a })) })
+    const r = reconcilePlan({
+      planTotal: 1_000_000,
+      installments: splitAmount(1_000_000, 3).map((a) => inst({ amount: a })),
+    })
     expect(r.ok).toBe(true)
     expect(r.difference).toBe(0)
   })
@@ -151,14 +150,20 @@ describe('reconcilePlan', () => {
     // Which number is right — the agreed plan or the edited rows — is
     // the clinic's call. Silently picking one would hide a disagreement
     // about money.
-    const r = reconcilePlan({ planTotal: 1_000_000, installments: [inst({ amount: 400_000 }), inst({ amount: 400_000 })] })
+    const r = reconcilePlan({
+      planTotal: 1_000_000,
+      installments: [inst({ amount: 400_000 }), inst({ amount: 400_000 })],
+    })
     expect(r.ok).toBe(false)
     expect(r.difference).toBe(-200_000)
     expect(r.message).toContain('کمتر')
   })
 
   it('reports an overshoot too', () => {
-    const r = reconcilePlan({ planTotal: 500_000, installments: [inst({ amount: 400_000 }), inst({ amount: 400_000 })] })
+    const r = reconcilePlan({
+      planTotal: 500_000,
+      installments: [inst({ amount: 400_000 }), inst({ amount: 400_000 })],
+    })
     expect(r.difference).toBe(300_000)
     expect(r.message).toContain('بیشتر')
   })
@@ -208,7 +213,10 @@ describe('🔴 سررسیدها روی همان روزِ شمسی می‌مان�
     const start = jalaliToGregorian(1405, 11, 15)
     const parts = installmentDueDates(start, 4).map(asJalali)
     expect(parts).toEqual([
-      [1405, 11, 15], [1405, 12, 15], [1406, 1, 15], [1406, 2, 15],
+      [1405, 11, 15],
+      [1405, 12, 15],
+      [1406, 1, 15],
+      [1406, 2, 15],
     ])
   })
 })
@@ -228,7 +236,7 @@ describe('🔴 روز ۳۱ به آخر ماه کوتاه چسبانده می‌�
     const start = jalaliToGregorian(1405, 6, 31)
     const parts = installmentDueDates(start, 8).map(asJalali)
     expect(parts[0]).toEqual([1405, 6, 31])
-    expect(parts[1][2]).toBe(30)          // مهر
+    expect(parts[1][2]).toBe(30) // مهر
     expect(parts[7]).toEqual([1406, 1, 31]) // فروردین دوباره ۳۱ روز دارد
   })
 

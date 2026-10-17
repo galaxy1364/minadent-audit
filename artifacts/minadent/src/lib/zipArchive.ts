@@ -14,7 +14,7 @@ const crcTable = new Uint32Array(256)
 for (let i = 0; i < 256; i++) {
   let c = i
   for (let k = 0; k < 8; k++) {
-    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1)
+    c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
   }
   crcTable[i] = c >>> 0
 }
@@ -52,14 +52,9 @@ interface ProcessedZipEntry {
 
 function toDosDateTime(d: Date): { dosTime: number; dosDate: number } {
   const dosTime =
-    ((d.getHours() & 0x1f) << 11) |
-    ((d.getMinutes() & 0x3f) << 5) |
-    ((Math.floor(d.getSeconds() / 2)) & 0x1f)
+    ((d.getHours() & 0x1f) << 11) | ((d.getMinutes() & 0x3f) << 5) | (Math.floor(d.getSeconds() / 2) & 0x1f)
 
-  const dosDate =
-    (((d.getFullYear() - 1980) & 0x7f) << 9) |
-    (((d.getMonth() + 1) & 0x0f) << 5) |
-    (d.getDate() & 0x1f)
+  const dosDate = (((d.getFullYear() - 1980) & 0x7f) << 9) | (((d.getMonth() + 1) & 0x0f) << 5) | (d.getDate() & 0x1f)
 
   return { dosTime, dosDate }
 }
@@ -231,9 +226,7 @@ export interface PatientRadiologyZipOptions {
  * Creates a comprehensive, downloadable ZIP package of all selected radiology images of a patient.
  * Includes clean human-readable filenames, DICOM metadata JSON, offline printable HTML report, and manifest.
  */
-export async function createPatientRadiologyZip(
-  options: PatientRadiologyZipOptions
-): Promise<Blob> {
+export async function createPatientRadiologyZip(options: PatientRadiologyZipOptions): Promise<Blob> {
   const {
     patient,
     images,

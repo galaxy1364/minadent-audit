@@ -7,8 +7,14 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  WCAG, hexToRgb, relativeLuminance, contrastRatio,
-  passesAA, passesUI, contrastReport, PALETTE,
+  WCAG,
+  hexToRgb,
+  relativeLuminance,
+  contrastRatio,
+  passesAA,
+  passesUI,
+  contrastReport,
+  PALETTE,
 } from './contrast'
 
 describe('صحت ریاضی — در برابر مقادیر مرجع W3C', () => {
@@ -86,8 +92,9 @@ describe('ممیزی پالت واقعی — رنگ برند', () => {
   })
 
   it('primary-800 حتی امن‌تر از primary-700 است (حالت هاور)', () => {
-    expect(contrastRatio(PALETTE.white, PALETTE.primary[800]))
-      .toBeGreaterThan(contrastRatio(PALETTE.white, PALETTE.primary[700]))
+    expect(contrastRatio(PALETTE.white, PALETTE.primary[800])).toBeGreaterThan(
+      contrastRatio(PALETTE.white, PALETTE.primary[700])
+    )
   })
 
   /**

@@ -101,17 +101,20 @@ export function caseFinancials(c: ImplantCaseLike): CaseFinancials {
 /** The linear workflow. `failed` sits outside it: a case can fail from
  * any stage, and nothing follows it. */
 export const IMPLANT_STAGES = [
-  'planned', 'surgery_done', 'healing', 'impression', 'crown_delivery', 'completed',
+  'planned',
+  'surgery_done',
+  'healing',
+  'impression',
+  'crown_delivery',
+  'completed',
 ] as const
 
-export type ImplantStage = typeof IMPLANT_STAGES[number] | 'failed'
+export type ImplantStage = (typeof IMPLANT_STAGES)[number] | 'failed'
 
 export function stageIndex(stage: string | null | undefined): number {
   const i = IMPLANT_STAGES.indexOf((stage || 'planned') as never)
   return i === -1 ? 0 : i
 }
-
-
 
 /**
  * Chronological order of the recorded dates.

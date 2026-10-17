@@ -10,29 +10,37 @@ android {
         applicationId "ir.minadent.audit"
         minSdk 24
         targetSdk 34
-        versionCode 123672
-        versionName "1.236.72"
+        versionCode 200004
+        versionName "2.0.4"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         release {
-            storeFile file("keystore.jks")
-            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "minadent123456"
-            keyAlias System.getenv("KEY_ALIAS") ?: "minadent"
-            keyPassword System.getenv("KEY_PASSWORD") ?: "minadent123456"
+            def keystorePropsFile = rootProject.file("keystore.properties")
+            def keystoreProps = new Properties()
+            if (keystorePropsFile.exists()) {
+                keystorePropsFile.withInputStream { keystoreProps.load(it) }
+            }
+            def ksFile = keystoreProps.getProperty("storeFile") ?: System.getenv("KEYSTORE_FILE") ?: "keystore.jks"
+            storeFile file(ksFile)
+            storePassword keystoreProps.getProperty("storePassword") ?: System.getenv("KEYSTORE_PASSWORD")
+            keyAlias keystoreProps.getProperty("keyAlias") ?: System.getenv("KEY_ALIAS")
+            keyPassword keystoreProps.getProperty("keyPassword") ?: System.getenv("KEY_PASSWORD")
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (signingConfigs.release.storePassword) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.release
+            // Uses standard Android debug keystore; never sign debug builds with release credentials
         }
     }
 

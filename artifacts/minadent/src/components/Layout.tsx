@@ -1083,12 +1083,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
             >
               <MinadentLogo size={40} className="shrink-0" />
               <div className="text-right">
-                <div className="flex items-center gap-1.5">
-                  <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-none">مینادنتال</p>
-                  <span className="px-1.5 py-0.5 rounded-md bg-primary-700 text-white text-3xs font-extrabold leading-none">
-                    v{toPersianDigits(APP_VERSION)}
-                  </span>
-                </div>
+                <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-none">مینادنتال</p>
                 {currentItem && (
                   <p className="text-3xs font-semibold leading-none mt-1" style={{ color: currentItem.color }}>
                     {currentItem.label}

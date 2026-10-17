@@ -943,7 +943,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
         <div className="module-page-blob module-page-blob-3" />
         <div className="module-page-blob module-page-blob-4" />
       </div>
-      <header className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-all-smooth" role="banner">
+      <header className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-colors duration-200 transform-gpu" style={{ transform: 'translateZ(0)', willChange: 'transform' }} role="banner">
         <div className="flex items-center justify-between px-3.5 h-[60px] sm:h-[64px] max-w-7xl mx-auto w-full">
           {isPatientDetailRoute ? (
             <button
@@ -957,15 +957,16 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
           ) : (
             <button
               onClick={() => { h.tap(); navigate('/') }}
-              className="flex items-center gap-2 active:opacity-80 transition-opacity press-scale shrink-0"
+              className="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-100/95 dark:from-slate-800/95 dark:via-slate-850/90 dark:to-slate-900/95 border-t border-t-white dark:border-t-white/20 border-b border-b-slate-300/80 dark:border-b-black/60 border-x border-slate-200/70 dark:border-slate-700/60 shadow-[0_4px_12px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.6),0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 transition-all press-scale shrink-0 group"
+              style={{ transform: 'translateY(-1px)' }}
             >
-              <MinadentLogo size={40} className="shrink-0" />
+              <MinadentLogo size={36} className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform" />
               <div className="text-right">
-                <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-none">
+                <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
                   مینادنتال
                 </p>
                 {currentItem && (
-                  <p className="text-3xs font-semibold leading-none mt-1" style={{ color: currentItem.color }}>
+                  <p className="text-3xs font-extrabold leading-none mt-1 tracking-wide drop-shadow-xs" style={{ color: currentItem.color }}>
                     {currentItem.label}
                   </p>
                 )}

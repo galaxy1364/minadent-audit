@@ -37,26 +37,18 @@ for (const p of possiblePaths) {
   }
 }
 
-// Check if vercel command exists
+// Check if vercel command is authenticated
 try {
-  const vercelVer = execSync('npx --yes vercel --version', { encoding: 'utf8' }).trim()
-  console.log('vercel CLI via npx version:', vercelVer)
+  const whoami = execSync('npx --yes vercel whoami', { encoding: 'utf8' }).trim()
+  console.log('vercel whoami:', whoami)
 } catch (e) {
-  console.log('npx vercel failed:', e.message)
+  console.log('vercel whoami failed:', e.message, e.stdout?.toString(), e.stderr?.toString())
 }
 
-// Check git remote
+// Check git log
 try {
-  const remote = execSync('git remote -v', { encoding: 'utf8' }).trim()
-  console.log('Git remotes:\n' + remote)
-} catch (e) {
-  console.log('git remote failed:', e.message)
-}
-
-// Check last commit details
-try {
-  const gitLog = execSync('git log -n 3 --format="%h %ci %s"', { encoding: 'utf8' }).trim()
-  console.log('Last 3 commits:\n' + gitLog)
+  const gitLog = execSync('git log -n 15 --format="%h %ci %s"', { encoding: 'utf8' }).trim()
+  console.log('Last 15 commits:\n' + gitLog)
 } catch (e) {
   console.log('git log failed:', e.message)
 }

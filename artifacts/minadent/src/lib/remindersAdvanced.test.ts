@@ -25,7 +25,7 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
   const mockPatientName = (id: string | null | undefined) => (id === 'pat-1' ? 'سارا محمدی' : 'بیمار تستی')
 
   it('چک برگشت‌خورده اولویت فوری ۱ دریافت می‌کند و حاوی پیامک اخطار است', () => {
-    const cheques: Cheque[] = [
+    const cheques = [
       {
         id: 'c-bounced',
         clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
@@ -35,9 +35,9 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
         amount: 25_000_000,
         due_date: '2026-10-15',
         status: 'bounced',
-        purpose: 'treatment',
+        purpose: 'payment',
       },
-    ]
+    ] as unknown as Cheque[]
 
     const reminders = aggregateChequeReminders(cheques, [], [], [], mockPatientName, today)
     expect(reminders).toHaveLength(1)
@@ -50,7 +50,7 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
   })
 
   it('چک خرج‌شده به لابراتوار/پزشک مشخصات دریافت‌کننده را در عنوان و یادآوری نمایش می‌دهد', () => {
-    const cheques: Cheque[] = [
+    const cheques = [
       {
         id: 'c-transferred',
         clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
@@ -63,9 +63,9 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
         transferred_to_name: 'لابراتوار دندان پویا',
         transferred_to_type: 'laboratory',
         transferred_date: '1405/07/25',
-        purpose: 'treatment',
+        purpose: 'payment',
       },
-    ]
+    ] as unknown as Cheque[]
 
     const reminders = aggregateChequeReminders(cheques, [], [], [], mockPatientName, today)
     expect(reminders).toHaveLength(1)
@@ -77,7 +77,7 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
   })
 
   it('پس از تسویه ۱۰۰٪ هزینه درمان، یادآوری استرداد لاشه چک ضمانت با اولویت ۱ فعال می‌شود', () => {
-    const cheques: Cheque[] = [
+    const cheques = [
       {
         id: 'c-guarantee',
         clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
@@ -90,20 +90,22 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
         purpose: 'guarantee',
         guarantee_status: 'held',
       },
-    ]
+    ] as unknown as Cheque[]
 
-    const treatments: Treatment[] = [
+    const treatments = [
       {
         id: 't1',
         clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
         patient_id: 'pat-1',
         procedure_name: 'ارتودنسی کامل',
+        patient_share: 40_000_000,
+        total_price: 40_000_000,
         cost: 40_000_000,
         status: 'completed',
         created_at: '2026-01-01',
         updated_at: '2026-01-01',
       },
-    ]
+    ] as unknown as Treatment[]
 
     const payments = [
       { patient_id: 'pat-1', amount: 40_000_000 },
@@ -123,7 +125,7 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
   })
 
   it('چک ضمانتی که قبلاً مسترد شده است هیچ یادآوری تولید نمی‌کند', () => {
-    const cheques: Cheque[] = [
+    const cheques = [
       {
         id: 'c-returned',
         clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
@@ -135,7 +137,7 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
         purpose: 'guarantee',
         guarantee_status: 'returned',
       },
-    ]
+    ] as unknown as Cheque[]
 
     const reminders = aggregateChequeReminders(cheques, [], [], [], mockPatientName, today)
     expect(reminders).toHaveLength(0)

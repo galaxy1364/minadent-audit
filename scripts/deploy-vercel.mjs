@@ -13,7 +13,7 @@ while (!deployed && attempts < maxAttempts) {
     const out = execSync('npx --yes vercel deploy --prod --yes', {
       encoding: 'utf8',
       env: { ...process.env, CI: '1' },
-      timeout: 120000 // 2 minutes timeout
+      timeout: 360000 // 6 minutes timeout
     })
     console.log('✅ Vercel Deployment Output:\n', out)
     deployed = true

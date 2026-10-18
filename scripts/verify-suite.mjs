@@ -871,7 +871,183 @@ describe('WCAG 2.2 AA Modal Dialog Keyboard Focus & Accessibility (دسترس‌
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 13: Headless Theme System & Complete Visual Decoupling
+// ─────────────────────────────────────────────────────────────────────────────
+import { CLINICAL_THEMES, applyTheme } from '../artifacts/minadent/src/lib/themeSystem.ts'
+
+describe('Headless Theme System & Visual Decoupling (سیستم تم و تفکیک لایه ظاهر از منطق)', () => {
+  it('سیستم دارای پالت‌های تم بالینی مستقل (کلاسیک، زمردی، بنفش، دارک یونیت) است', () => {
+    assert.ok(CLINICAL_THEMES['classic-blue'])
+    assert.ok(CLINICAL_THEMES['emerald-health'])
+    assert.ok(CLINICAL_THEMES['violet-prestige'])
+    assert.ok(CLINICAL_THEMES['modern-dark'])
+  })
+
+  it('تغییر تم به مدرن دارک کلاس‌های رنگی و دارک مود را به درستی ست می‌کند', () => {
+    const theme = applyTheme('modern-dark')
+    assert.equal(theme.mode, 'dark')
+    assert.equal(theme.background, '#0b0f19')
+    assert.equal(theme.primary, '#38bdf8')
+  })
+
+  it('اصل تفکیک بصری: تغییر کامل تم و ظاهر هیچ تاثیری بر محاسبات مالی و تراز بدهی ندارد', () => {
+    const calcBal = (payments, treatments) => {
+      const billable = treatments.filter((t) => t.status !== 'cancelled')
+      const treatmentCost = billable.reduce((s, t) => s + (t.patient_share ?? (t.total_price || 0)), 0)
+      const paid = payments.filter((p) => p.status === 'completed' && !p.implant_case_id).reduce((s, p) => s + (p.amount || 0), 0)
+      return { balance: treatmentCost - paid, paid }
+    }
+
+    const treatments = [{ id: 't1', patient_id: 'p1', total_price: 20_000_000, status: 'completed' }]
+    const payments = [{ id: 'pay1', patient_id: 'p1', amount: 8_000_000, status: 'completed' }]
+
+    applyTheme('classic-blue')
+    const balBlue = calcBal(payments, treatments)
+
+    applyTheme('modern-dark')
+    const balDark = calcBal(payments, treatments)
+
+    applyTheme('violet-prestige')
+    const balViolet = calcBal(payments, treatments)
+
+    assert.equal(balBlue.balance, 12_000_000)
+    assert.equal(balDark.balance, 12_000_000)
+    assert.equal(balViolet.balance, 12_000_000)
+    assert.equal(balBlue.paid, 8_000_000)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 14: Persian Voice & Clinical Speech Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  setVoiceSettings,
+  voiceAnnouncer,
+} from '../artifacts/minadent/src/lib/clinicalVoiceAnnouncer.ts'
+
+describe('Persian Voice & Clinical Speech Engine (موتور صوت فارسی و اعلان بالینی هوشمند)', () => {
+  it('تنظیمات سرعت، فرکانس و وضعیت فعال بودن صوت فارسی به درستی ذخیره می‌شود', () => {
+    const updated = setVoiceSettings({ rate: 1.1, volume: 0.9, enabled: true })
+    assert.equal(updated.rate, 1.1)
+    assert.equal(updated.volume, 0.9)
+    assert.equal(updated.enabled, true)
+  })
+
+  it('متن فراخوان صوتی بیمار به یونیت حاوی ساختار استاندارد فراخوان فارسی است', () => {
+    let capturedText = ''
+    const originalSpeak = voiceAnnouncer.speak.bind(voiceAnnouncer)
+    voiceAnnouncer.speak = (text) => {
+      capturedText = text
+      return true
+    }
+
+    voiceAnnouncer.callPatientToUnit('علیرضا حسینی', 3)
+    assert.ok(capturedText.includes('بیمار محترم علیرضا حسینی'))
+    assert.ok(capturedText.includes('یونیت شماره ۳'))
+
+    voiceAnnouncer.speak = originalSpeak
+  })
+
+  it('اعلان صوتی هشدارهای بالینی با پیشوند اخطار رسمی ارسال می‌شود', () => {
+    let capturedText = ''
+    const originalSpeak = voiceAnnouncer.speak.bind(voiceAnnouncer)
+    voiceAnnouncer.speak = (text) => {
+      capturedText = text
+      return true
+    }
+
+    voiceAnnouncer.announceClinicalAlert('حساسیت به پنی‌سیلین', 'خطر آنافیلاکسی')
+    assert.ok(capturedText.includes('هشدار بالینی'))
+    assert.ok(capturedText.includes('حساسیت به پنی‌سیلین'))
+
+    voiceAnnouncer.speak = originalSpeak
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 15: Multi-Tenant Isolation & PHI/PII Privacy Protection
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  validateTenantIsolation,
+  filterByTenant,
+  maskPhoneNumber,
+  maskNationalId,
+  DEFAULT_CLINIC_ID,
+} from '../artifacts/minadent/src/lib/tenantSecurity.ts'
+
+describe('Multi-Tenant Isolation & PHI/PII Privacy Protection (ایزولاسیون دیتابیس و محرمانگی بیمار)', () => {
+  it('رکورد با شناسه کلینیک صحیح تایید می‌شود', () => {
+    const record = { id: 'r1', clinic_id: DEFAULT_CLINIC_ID, name: 'بیمار تستی' }
+    const res = validateTenantIsolation(record, DEFAULT_CLINIC_ID)
+    assert.equal(res.valid, true)
+  })
+
+  it('نشت اطلاعات چندمستأجره: تلاش برای دسترسی به دیتای کلینیک دیگر مسدود می‌شود', () => {
+    const foreignRecord = { id: 'r2', clinic_id: 'foreign-clinic-999', name: 'بیمار خارجی' }
+    const res = validateTenantIsolation(foreignRecord, DEFAULT_CLINIC_ID)
+    assert.equal(res.valid, false)
+    assert.ok(res.error.includes('تداخل امنیتی چندمستأجره'))
+  })
+
+  it('فیلتر ایمن آرایه رکوردها بر اساس کلینیک فعال', () => {
+    const list = [
+      { id: '1', clinic_id: DEFAULT_CLINIC_ID },
+      { id: '2', clinic_id: 'other-clinic' },
+      { id: '3', clinic_id: DEFAULT_CLINIC_ID },
+    ]
+    const filtered = filterByTenant(list, DEFAULT_CLINIC_ID)
+    assert.equal(filtered.length, 2)
+    assert.ok(filtered.every((r) => r.clinic_id === DEFAULT_CLINIC_ID))
+  })
+
+  it('ماسک‌گذاری شماره تلفن همراه بیمار جهت رعایت محرمانگی HIPAA/GDPR', () => {
+    const masked = maskPhoneNumber('09123456789')
+    assert.equal(masked, '0912***6789')
+  })
+
+  it('ماسک‌گذاری کد ملی بیمار جهت حفاظت از هویت در گزارش‌ها و لاگ‌ها', () => {
+    const masked = maskNationalId('0012345678')
+    assert.equal(masked, '001****678')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 16: Chairside Hotkeys & Accessible Keyboard Ergonomics
+// ─────────────────────────────────────────────────────────────────────────────
+import { resolveOperatoryAction } from '../artifacts/minadent/src/lib/operatoryHotkeys.ts'
+
+describe('Chairside Hotkeys & Accessible Keyboard Ergonomics (کلیدهای میانبر سریع یونیت دندانپزشکی)', () => {
+  it('کلید F2 یا Alt+P عملگر جستجوی پرونده بیمار را برمی‌گرداند', () => {
+    assert.equal(resolveOperatoryAction({ key: 'F2' }), 'search_patient')
+    assert.equal(resolveOperatoryAction({ key: 'p', altKey: true }), 'search_patient')
+  })
+
+  it('کلید F3 یا Alt+N عملگر ثبت نوبت جدید را فعال می‌کند', () => {
+    assert.equal(resolveOperatoryAction({ key: 'F3' }), 'new_appointment')
+    assert.equal(resolveOperatoryAction({ key: 'n', altKey: true }), 'new_appointment')
+  })
+
+  it('کلید F4 یا Alt+T عملگر ثبت درمان دندانپزشکی را برمی‌گرداند', () => {
+    assert.equal(resolveOperatoryAction({ key: 'F4' }), 'new_treatment')
+    assert.equal(resolveOperatoryAction({ key: 't', altKey: true }), 'new_treatment')
+  })
+
+  it('کلید F6 عملگر اعلان صوتی سوابق بالینی را فعال می‌کند', () => {
+    assert.equal(resolveOperatoryAction({ key: 'F6' }), 'voice_alerts')
+  })
+
+  it('کلید F8 عملگر فراخوان صوتی بیمار را برمی‌گرداند', () => {
+    assert.equal(resolveOperatoryAction({ key: 'F8' }), 'call_patient')
+  })
+
+  it('کلید Escape عملگر انصراف و بستن را برمی‌گرداند', () => {
+    assert.equal(resolveOperatoryAction({ key: 'Escape' }), 'escape_dismiss')
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 

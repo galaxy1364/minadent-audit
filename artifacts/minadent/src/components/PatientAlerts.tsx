@@ -3,12 +3,13 @@
 // All the decisions about WHAT to show live in lib/patientAlerts.ts so
 // they can be tested. This file only decides how it looks.
 import { useState, useEffect, useMemo } from 'react'
-import { X, AlertTriangle, HeartPulse, Pill, Wallet } from 'lucide-react'
+import { X, AlertTriangle, HeartPulse, Pill, Wallet, Volume2 } from 'lucide-react'
 import { buildPatientAlerts } from '../lib/patientAlerts'
 import type { PatientAlert, PatientAlertKind, AlertPatientFields, AlertBalance } from '../lib/patientAlerts'
 import { toPersianDigits } from '../lib/persianDate'
 import { chimes } from '../lib/chimes'
 import { h } from '../lib/haptics'
+import { voiceAnnouncer } from '../lib/clinicalVoiceAnnouncer'
 
 const ICONS: Record<PatientAlertKind, React.ReactNode> = {
   allergy: <AlertTriangle size={16} />,
@@ -79,6 +80,11 @@ export function PatientAlerts({ patient, balance }: Props) {
 }
 
 function AlertCard({ alert, onDismiss }: { alert: PatientAlert; onDismiss: () => void }) {
+  const handlePlayVoice = () => {
+    h.tap()
+    voiceAnnouncer.announceClinicalAlert(alert.title, alert.items.join('، '))
+  }
+
   return (
     <div className={`rounded-xl border shadow-lg px-3 py-2.5 flex items-start gap-2 ${STYLES[alert.kind]}`}>
       <span className="mt-0.5 flex-shrink-0">{ICONS[alert.kind]}</span>
@@ -90,14 +96,25 @@ function AlertCard({ alert, onDismiss }: { alert: PatientAlert; onDismiss: () =>
           {toPersianDigits(alert.items.join(' — '))}
         </p>
       </div>
-      <button
-        type="button"
-        onClick={onDismiss}
-        aria-label={`بستن هشدار ${alert.title}`}
-        className="flex-shrink-0 p-1 rounded-lg hover:bg-white/20 transition-all-smooth press-scale"
-      >
-        <X size={14} />
-      </button>
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={handlePlayVoice}
+          title="پخش صوتی هشدار پزشکی"
+          aria-label={`پخش صوتی هشدار ${alert.title}`}
+          className="p-1 rounded-lg hover:bg-white/25 active:bg-white/35 transition-all-smooth press-scale"
+        >
+          <Volume2 size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={`بستن هشدار ${alert.title}`}
+          className="p-1 rounded-lg hover:bg-white/20 transition-all-smooth press-scale"
+        >
+          <X size={14} />
+        </button>
+      </div>
     </div>
   )
 }

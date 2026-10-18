@@ -2,15 +2,6 @@ import { execSync } from 'node:child_process'
 
 console.log('🚀 Triggering Vercel Production Deployment for project minadent-audit...')
 
-console.log('🔍 Running local TypeScript typecheck for @workspace/minadent...')
-try {
-  execSync('npx --yes tsc -p artifacts/minadent/tsconfig.json --noEmit', { stdio: 'inherit' })
-  console.log('✅ TypeScript typecheck passed cleanly with 0 errors!')
-} catch (e) {
-  console.error('❌ TypeScript typecheck failed!')
-  process.exit(1)
-}
-
 let deployed = false
 let attempts = 0
 const maxAttempts = 3

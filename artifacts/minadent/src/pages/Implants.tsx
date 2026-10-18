@@ -12,10 +12,11 @@ import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel } from '../lib/toothLabel'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Smile, Plus, Search, Edit2, Eye, Package, Calendar, DollarSign, ShieldCheck, AlertTriangle, CheckCircle2, Clock, Activity, Layers, CalendarClock, ScanLine, Archive, Ban, ChevronLeft, MessageSquare, Award, LayoutGrid, List } from 'lucide-react'
+import { Smile, Plus, Search, Edit2, Eye, Package, Calendar, DollarSign, ShieldCheck, AlertTriangle, CheckCircle2, Clock, Activity, Layers, CalendarClock, ScanLine, Archive, Ban, ChevronLeft, MessageSquare, Award, LayoutGrid, List, Phone } from 'lucide-react'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
-import { fetchImplantCases, createImplantCase, updateImplantCase, createImplantComponent, deactivateImplantComponent, fetchPatients, fetchDoctors, createExpense, fetchInventoryItems, fetchImplantCostItems, createImplantCostItem, updateImplantCostItem, fetchLabOrders } from '../lib/api'
+import { fetchImplantCases, createImplantCase, updateImplantCase, createImplantComponent, deactivateImplantComponent, fetchPatients, fetchDoctors, createExpense, fetchInventoryItems, fetchImplantCostItems, createImplantCostItem, updateImplantCostItem, fetchLabOrders, fetchPayments, fetchTreatments, fetchCheques } from '../lib/api'
+import { calcPatientBalance, type PatientBalance } from '../lib/finance'
 import { validateImplantCase, caseFinancials } from '../lib/implants'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CLINIC_ID } from '../lib/supabase'
@@ -23,7 +24,7 @@ import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, to
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder } from '../types'
+import { ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder, Cheque, Payment, Treatment } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
@@ -120,7 +121,20 @@ export default function Implants() {
   const [patients, setPatients] = useState<Patient[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [inventoryItems, setInventoryItems] = useState<any[]>([])
+  const [payments, setPayments] = useState<Payment[]>([])
+  const [treatments, setTreatments] = useState<Treatment[]>([])
+  const [cheques, setCheques] = useState<Cheque[]>([])
   const [loading, setLoading] = useState(true)
+
+  // Fast O(1) patient balance map for immediate clinical and financial clarity
+  const patientBalancesMap = useMemo(() => {
+    const map = new Map<string, PatientBalance>()
+    const patientIds = new Set(patients.map((p) => p.id))
+    for (const pid of patientIds) {
+      map.set(pid, calcPatientBalance(pid, treatments, payments, cases, cheques))
+    }
+    return map
+  }, [patients, treatments, payments, cases, cheques])
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
   const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-implants-view', 'grid')
@@ -208,7 +222,7 @@ export default function Implants() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [cs, pats, docs, invItems, lines, orders] = await Promise.all([
+      const [cs, pats, docs, invItems, lines, orders, pmts, trts, chqs] = await Promise.all([
         fetchImplantCases(),
         fetchPatients(),
         fetchDoctors(),
@@ -217,6 +231,9 @@ export default function Implants() {
         fetchImplantCostItems(),
         // MOD-FEAT-041: linked lab orders, so the card can say where the crown is.
         fetchLabOrders(),
+        fetchPayments(),
+        fetchTreatments(),
+        fetchCheques(),
       ])
       setAllCostItems(lines)
       setLabOrders(orders)
@@ -227,6 +244,9 @@ export default function Implants() {
       setPatients(pats)
       setDoctors(docs)
       setInventoryItems(invItems.filter((i: any) => i.quantity > 0))
+      setPayments(pmts)
+      setTreatments(trts)
+      setCheques(chqs)
     } catch (err) {
       console.error('Error loading implant cases:', err)
       showToast('error', 'خطا در بارگذاری موارد ایمپلنت')
@@ -238,7 +258,7 @@ export default function Implants() {
   useEffect(() => {
     loadData()
   }, [loadData])
-  useDataRefresh(['implant_cases', 'patients', 'doctors', 'inventory_items', 'lab_orders'], loadData)
+  useDataRefresh(['implant_cases', 'patients', 'doctors', 'inventory_items', 'lab_orders', 'payments', 'treatments', 'cheques'], loadData)
 
   // Arrived here from a treatment session that included an implant
   // procedure — 'ارسال به ایمپلنت' carries the patient and doctor
@@ -815,7 +835,8 @@ export default function Implants() {
             <div className="mt-2">
               <PatientDebtBar
                 patientId={c.patient_id}
-                balance={{ balance: total - paid, paid, totalCost: total }}
+                balance={patientBalancesMap.get(c.patient_id) || { balance: total - paid, paid, totalCost: total }}
+                cheques={cheques}
                 variant="compact"
               />
             </div>
@@ -993,7 +1014,19 @@ export default function Implants() {
                   </div>
                 </td>
                 <td className="py-3 px-3 text-center">
-                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                    {/* Direct 1-Click Phone Dialer */}
+                    {p?.phone && (
+                      <a
+                        href={`tel:${p.phone.replace(/\s+/g, '')}`}
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-primary-600 bg-primary-50 dark:bg-primary-950/40 hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-colors press-scale cursor-pointer"
+                        title={`تماس تلفنی مستقیم با ${patientName(c)} (${p.phone})`}
+                        aria-label={`تماس با ${patientName(c)}`}
+                      >
+                        <Phone size={15} />
+                      </a>
+                    )}
+
                     {/* Implant Passport */}
                     <button
                       type="button"
@@ -1014,7 +1047,7 @@ export default function Implants() {
                           prosthesisDoctor: prosDoctor,
                         })
                       }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/50 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
                       title="صدور و چاپ شناسنامه رسمی ایمپلنت"
                       aria-label="شناسنامه ایمپلنت"
                     >
@@ -1025,7 +1058,7 @@ export default function Implants() {
                     <button
                       type="button"
                       onClick={() => openComponentModal(c.id)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-accent-700 hover:bg-accent-50 dark:hover:bg-accent-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-accent-700 bg-accent-50/50 hover:bg-accent-100 dark:hover:bg-accent-950/50 transition-colors press-scale cursor-pointer"
                       title="افزودن کامپوننت / اباتمنت"
                       aria-label="افزودن کامپوننت"
                     >
@@ -1040,7 +1073,7 @@ export default function Implants() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
                         title="پیام در واتساپ"
                         aria-label="واتساپ بیمار"
                         onClick={() => chimes.playPop()}
@@ -1053,7 +1086,7 @@ export default function Implants() {
                     <button
                       type="button"
                       onClick={() => openEditCaseModal(c)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="ویرایش مورد ایمپلنت"
                       aria-label="ویرایش"
                     >
@@ -1064,7 +1097,7 @@ export default function Implants() {
                     <button
                       type="button"
                       onClick={() => { h.tap(); navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } }) }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="پرونده بیمار"
                       aria-label="پرونده بیمار"
                     >
@@ -1565,14 +1598,26 @@ export default function Implants() {
                 )}
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+                <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  {/* Direct 1-Click Phone Dialer */}
+                  {c.patient?.phone && (
+                    <a
+                      href={`tel:${c.patient.phone.replace(/\s+/g, '')}`}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-bold hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-all-smooth press-scale cursor-pointer"
+                      title={`تماس تلفنی مستقیم با ${patientName(c)} (${c.patient.phone})`}
+                      aria-label={`تماس با ${patientName(c)}`}
+                    >
+                      <Phone size={14} />
+                      تماس
+                    </a>
+                  )}
                   {/* MOD-FIX-023: the «تغییر مرحله…» dropdown that lived here
                       wrote a column nothing reads any more. The chain above
                       moves by recording what happened; a manual override
                       beside it was a second, contradicting truth. */}
                   <button
                     onClick={() => openComponentModal(c.id)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-accent-50 text-accent-700 text-xs font-bold hover:bg-accent-100 transition-all-smooth press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-accent-50 text-accent-700 text-xs font-bold hover:bg-accent-100 transition-all-smooth press-scale cursor-pointer"
                   >
                     <Package size={14} />
                     افزودن کامپوننت
@@ -1580,7 +1625,7 @@ export default function Implants() {
                   <button
                     onClick={() => handleSettleSurgery(c)}
                     disabled={!!c.surgery_settled}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-success-50 text-success-700 text-xs font-bold hover:bg-success-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-success-50 text-success-700 text-xs font-bold hover:bg-success-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
                   >
                     <DollarSign size={14} />
                     {c.surgery_settled ? 'جراحی تسویه شده' : 'ثبت تسویه جراحی'}
@@ -1589,7 +1634,7 @@ export default function Implants() {
                     <button
                       onClick={() => handleSettleProsthesis(c)}
                       disabled={!!c.prosthesis_settled}
-                      className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-secondary-50 text-secondary-700 text-xs font-bold hover:bg-secondary-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-secondary-50 text-secondary-700 text-xs font-bold hover:bg-secondary-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
                     >
                       <DollarSign size={14} />
                       {c.prosthesis_settled ? 'پروتز تسویه شده' : 'ثبت تسویه پروتز'}
@@ -1604,7 +1649,7 @@ export default function Implants() {
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer"
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer"
                         title="ارسال گزارش وضعیت ایمپلنت در واتساپ"
                         onClick={() => chimes.playPop()}
                       >
@@ -1708,10 +1753,16 @@ export default function Implants() {
               <>
                 <PatientSelect required value={caseForm.patient_id} onChange={(v) => setCaseForm({ ...caseForm, patient_id: v })} patients={patients} />
                 {caseForm.patient_id && (
-                  <div className="my-2">
+                  <div className="my-2 space-y-2">
                     <PatientAlerts
                       patient={patients.find((p) => p.id === caseForm.patient_id) || null}
-                      balance={null}
+                      balance={patientBalancesMap.get(caseForm.patient_id) || null}
+                    />
+                    <PatientDebtBar
+                      patientId={caseForm.patient_id}
+                      balance={patientBalancesMap.get(caseForm.patient_id)}
+                      cheques={cheques}
+                      variant="full"
                     />
                   </div>
                 )}

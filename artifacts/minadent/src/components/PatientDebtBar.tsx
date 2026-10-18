@@ -43,9 +43,10 @@ export interface PatientDebtBarProps {
    * than folded into it — the arithmetic stays exactly as it was.
    */
   cheques?: ChequeLike[]
+  onAction?: () => void
 }
 
-export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'full', cheques }: PatientDebtBarProps) {
+export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'full', cheques, onAction }: PatientDebtBarProps) {
   const navigate = useNavigate()
   const owed = balance?.balance ?? 0
   const familyOwed = familyBalance?.balance ?? 0
@@ -57,6 +58,10 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
     e.stopPropagation()
     chimes.playPop()
     h.tap()
+    if (onAction) {
+      onAction()
+      return
+    }
     navigate('/billing', {
       state: { openPaymentForPatientId: patientId, suggestedAmount: owed > 0 ? owed : undefined },
     })
@@ -115,7 +120,7 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
           <button
             type="button"
             onClick={goToPayment}
-            className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-700 text-white text-xs font-bold press-scale"
+            className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold press-scale cursor-pointer"
           >
             <CreditCard size={14} />
             ثبت پرداخت
@@ -137,6 +142,10 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
             )}
           </div>
         </div>
+      )}
+
+      {cheques && cheques.length > 0 && (
+        <PatientChequeRows patientId={patientId} cheques={cheques} />
       )}
     </div>
   )

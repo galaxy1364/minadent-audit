@@ -13,6 +13,8 @@ import {
   AlertCircle,
   Users,
   Printer,
+  ArrowRightLeft,
+  Undo2,
 } from 'lucide-react'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { calcPatientBalance, isPaymentVoided } from '../lib/finance'
@@ -450,9 +452,11 @@ export function PatientFinanceOverview({
                                     h.tap()
                                     onPayInstallment(inst, plan)
                                   }}
-                                  className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-violet-600 hover:bg-violet-700 active:scale-95 text-white transition-all-smooth shadow-sm press-scale"
+                                  aria-label={`ثبت پرداخت قسط ${formatCurrency(inst.amount)} تومانی با سررسید ${toJalaliStringPretty(inst.due_date)}`}
+                                  className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 active:scale-95 text-white transition-all-smooth shadow-sm press-scale cursor-pointer flex items-center gap-1.5"
                                 >
-                                  ثبت پرداخت
+                                  <CheckCircle2 size={13} />
+                                  <span>ثبت پرداخت</span>
                                 </button>
                               )}
                             </>
@@ -580,9 +584,11 @@ export function PatientFinanceOverview({
                             h.confirm()
                             onClearCheque(c)
                           }}
-                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all-smooth shadow-sm press-scale cursor-pointer"
+                          aria-label={`ثبت وصول چک ${formatCurrency(c.amount)} تومانی با سررسید ${toJalaliStringPretty(c.due_date)}`}
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all-smooth shadow-sm press-scale cursor-pointer flex items-center gap-1.5"
                         >
-                          ثبت وصول
+                          <CheckCircle2 size={13} />
+                          <span>ثبت وصول</span>
                         </button>
                       )}
 
@@ -592,9 +598,11 @@ export function PatientFinanceOverview({
                             h.tap()
                             onTransferCheque(c)
                           }}
-                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 transition-all-smooth press-scale cursor-pointer"
+                          aria-label={`خرج کردن و واگذاری چک ${formatCurrency(c.amount)} تومانی به غیر`}
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1.5 border border-sky-200 dark:border-sky-800"
                         >
-                          خرج چک
+                          <ArrowRightLeft size={13} />
+                          <span>خرج چک</span>
                         </button>
                       )}
 
@@ -604,9 +612,11 @@ export function PatientFinanceOverview({
                             h.tap()
                             onReturnGuarantee(c)
                           }}
-                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-teal-100 hover:bg-teal-200 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 transition-all-smooth press-scale cursor-pointer"
+                          aria-label={`استرداد لاشه چک ضمانت ${formatCurrency(c.amount)} تومانی به بیمار`}
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-100 hover:bg-teal-200 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1.5 border border-teal-200 dark:border-teal-800"
                         >
-                          عودت به بیمار
+                          <Undo2 size={13} />
+                          <span>عودت به بیمار</span>
                         </button>
                       )}
 
@@ -617,9 +627,11 @@ export function PatientFinanceOverview({
                             h.error()
                             onBounceCheque(c)
                           }}
-                          className="px-2 py-1 rounded-lg text-3xs font-bold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/40 dark:text-red-300 transition-all-smooth press-scale cursor-pointer"
+                          aria-label={`ثبت برگشت چک ${formatCurrency(c.amount)} تومانی با سررسید ${toJalaliStringPretty(c.due_date)}`}
+                          className="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/40 dark:text-red-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1 border border-red-200 dark:border-red-800"
                         >
-                          برگشت
+                          <AlertTriangle size={13} />
+                          <span>برگشت</span>
                         </button>
                       )}
                     </div>

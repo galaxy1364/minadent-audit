@@ -1567,20 +1567,33 @@ export default function Billing() {
                   )}
                   {(() => {
                     const patient = patientMap.get(p.patient_id)
-                    const cleanPhone = patient?.phone ? patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
-                    if (!cleanPhone) return null
-                    const waReceiptText = `سلام ${patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'} عزیز،\nرسید دریافت وجه کلینیک دندانپزشکی مینا:\nمبلغ: ${formatCurrency(p.amount)} تومان\nروش: ${methodMeta.label}\nتاریخ: ${toJalaliStringPretty(p.payment_date)}\nبا تشکر از پرداخت شما.`
+                    if (!patient?.phone) return null
+                    const cleanPhone = patient.phone.replace(/\D/g, '').replace(/^0/, '98')
+                    const waReceiptText = `سلام ${patient.first_name} ${patient.last_name} عزیز،\nرسید دریافت وجه کلینیک دندانپزشکی مینا:\nمبلغ: ${formatCurrency(p.amount)} تومان\nروش: ${methodMeta.label}\nتاریخ: ${toJalaliStringPretty(p.payment_date)}\nبا تشکر از پرداخت شما.`
                     return (
-                      <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReceiptText)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
-                        title="ارسال رسید به واتساپ بیمار"
-                        onClick={() => chimes.playPop()}
-                      >
-                        <MessageSquare size={12} /> ارسال واتساپ
-                      </a>
+                      <>
+                        <a
+                          href={`tel:${patient.phone}`}
+                          className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                          title={`تماس تلفنی با بیمار (${patient.phone})`}
+                          aria-label={`تماس تلفنی با ${patient.first_name} ${patient.last_name}`}
+                          onClick={() => chimes.playPop()}
+                        >
+                          <Phone size={12} /> تماس
+                        </a>
+                        {cleanPhone && (
+                          <a
+                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReceiptText)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                            title="ارسال رسید به واتساپ بیمار"
+                            onClick={() => chimes.playPop()}
+                          >
+                            <MessageSquare size={12} /> ارسال واتساپ
+                          </a>
+                        )}
+                      </>
                     )
                   })()}
                   <button onClick={() => {
@@ -2127,6 +2140,17 @@ export default function Billing() {
                     <p className="text-xs text-slate-500">مبلغ کل: {formatCurrency(plan.total_amount)} تومان - {toPersianDigits(plan.installment_count)} قسط</p>
                   </div>
                   <div className="flex items-center gap-2">
+                    {patientMap.get(plan.patient_id)?.phone && (
+                      <a
+                        href={`tel:${patientMap.get(plan.patient_id)!.phone}`}
+                        title={`تماس تلفنی با بیمار (${patientMap.get(plan.patient_id)!.phone})`}
+                        aria-label={`تماس تلفنی با ${getPatientName(plan.patient_id)}`}
+                        onClick={(e) => { e.stopPropagation(); chimes.playPop() }}
+                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
+                      >
+                        <Phone size={14} />
+                      </a>
+                    )}
                     <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
                     {paidCount === 0 && (
                       <button onClick={() => handleDeletePlan(plan)} aria-label={`لغو طرح قسطی ${formatCurrency(plan.total_amount)} تومانی بیمار ${getPatientName(plan.patient_id)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>

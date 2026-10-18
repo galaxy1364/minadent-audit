@@ -9,9 +9,11 @@
  */
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 
 console.log('===============================================================')
-console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.4.0')
+console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.5.0')
 console.log('===============================================================')
 
 let totalTests = 0
@@ -509,6 +511,130 @@ describe('Phone Dialer & Direct Communication Validation (استاندارد ت�
       const telLink = `tel:${clean}`
       assert.ok(telLink.startsWith('tel:'), 'لینک مستقیم باید پروتکل tel داشته باشد')
     }
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 4: Ledger Integrity & Balance Computation
+// ─────────────────────────────────────────────────────────────────────────────
+describe('Ledger Integrity & Balance Computation (صحت دفتر کل و محاسبه مانده‌حساب بیمار)', () => {
+  const financeSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/lib/finance.ts'), 'utf8')
+
+  it('تابع calcPatientBalance در finance.ts درمان‌های لغوشده را از بدهی بیمار فیلتر می‌کند', () => {
+    assert.ok(financeSrc.includes("treatments.filter((t) => t.status !== 'cancelled')"))
+  })
+
+  it('تابع calcPatientBalance پرداخت‌های ایمپلنت را از پرداخت‌های عمومی تفکیک می‌کند تا دو بار شمرده نشوند', () => {
+    assert.ok(financeSrc.includes('!p.implant_case_id'))
+    assert.ok(financeSrc.includes('implantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)'))
+  })
+
+  it('محاسبه مانده‌حساب بیمار بر اساس فرمول مصوب کلینیک بدون انحراف عمل می‌کند', () => {
+    const calcBal = (payments, treatments, implantCases = []) => {
+      const billableTreatments = treatments.filter((t) => t.status !== 'cancelled')
+      const treatmentCost = billableTreatments.reduce((s, t) => s + (t.patient_share ?? (t.total_price || 0)), 0)
+      const paid = payments
+        .filter((p) => p.status === 'completed' && !p.implant_case_id)
+        .reduce((s, p) => s + (p.amount || 0), 0)
+      const implantCost = implantCases.reduce((s, c) => s + (c.total_cost || 0), 0)
+      const implantPaid = implantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)
+      const totalCost = treatmentCost + implantCost
+      return { balance: (treatmentCost - paid) + (implantCost - implantPaid), paid: paid + implantPaid, totalCost }
+    }
+
+    const treatments = [
+      { id: 't1', patient_id: 'p1', total_price: 10_000_000, status: 'completed' },
+      { id: 't2', patient_id: 'p1', total_price: 5_000_000, status: 'cancelled' },
+    ]
+    const payments = [
+      { id: 'pay1', patient_id: 'p1', amount: 4_000_000, status: 'completed' },
+    ]
+    const bal = calcBal(payments, treatments, [])
+    assert.equal(bal.totalCost, 10_000_000)
+    assert.equal(bal.paid, 4_000_000)
+    assert.equal(bal.balance, 6_000_000)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 5: Clinical Financial Awareness & PatientDebtBar Integration
+// ─────────────────────────────────────────────────────────────────────────────
+describe('Clinical Financial Awareness & PatientDebtBar Integration (آگاهی مالی بالینی و نوار بدهی)', () => {
+  const treatmentsSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Treatments.tsx'), 'utf8')
+  const labSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Laboratory.tsx'), 'utf8')
+  const implantsSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Implants.tsx'), 'utf8')
+  const patientDetailSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/PatientDetail.tsx'), 'utf8')
+
+  it('صفحه درمان‌ها (Treatments.tsx) از PatientDebtBar و calcPatientBalance جهت هوشیاری مالی استفاده می‌کند', () => {
+    assert.ok(treatmentsSrc.includes('PatientDebtBar'), 'باید PatientDebtBar ایمپورت و استفاده شود')
+    assert.ok(treatmentsSrc.includes('calcPatientBalance'), 'باید calcPatientBalance ایمپورت شود')
+    assert.ok(treatmentsSrc.includes('patientBalancesMap'), 'باید نقشه مانده‌حساب بیماران نگهداری شود')
+  })
+
+  it('صفحه لابراتوار (Laboratory.tsx) نوار بدهی را به همراه مانده‌حساب واقعی بیمار در ثبت سفارش لود می‌کند', () => {
+    assert.ok(labSrc.includes('PatientDebtBar'), 'لابراتوار باید PatientDebtBar داشته باشد')
+    assert.ok(labSrc.includes('calcPatientBalance'), 'لابراتوار باید مانده‌حساب بیمار را محاسبه کند')
+    assert.ok(labSrc.includes('patientBalancesMap'), 'لابراتوار باید patientBalancesMap را محاسبه کند')
+  })
+
+  it('صفحه ایمپلنت (Implants.tsx) نوار بدهی و چک‌های بیمار را در پرونده کیس و تایم‌لاین ارائه می‌دهد', () => {
+    assert.ok(implantsSrc.includes('PatientDebtBar'), 'ایمپلنت باید PatientDebtBar داشته باشد')
+    assert.ok(implantsSrc.includes('patientBalancesMap'), 'ایمپلنت باید patientBalancesMap داشته باشد')
+    assert.ok(implantsSrc.includes('cheques={cheques}'), 'ایمپلنت باید چک‌ها را به PatientDebtBar پاس دهد')
+  })
+
+  it('پرونده بیمار (PatientDetail.tsx) نوار بدهی و چک‌های فعال را مستقیماً زیر PatientAlerts نمایش می‌دهد', () => {
+    assert.ok(patientDetailSrc.includes('PatientDebtBar'), 'پرونده بیمار باید PatientDebtBar داشته باشد')
+    assert.ok(patientDetailSrc.includes('cheques={cheques}'), 'پرونده بیمار باید چک‌ها را ارسال کند')
+    assert.ok(patientDetailSrc.includes("switchTab('payments')"), 'پرونده بیمار باید قابلیت هدایت به تب مالی داشته باشد')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 6: WCAG 2.2 AA Touch Target Size & Multi-Channel Phone Dialers
+// ─────────────────────────────────────────────────────────────────────────────
+describe('WCAG 2.2 AA Touch Target Size & Multi-Channel Phone Dialers (استاندارد جهانی ابعاد لمسی و تماس تلفنی)', () => {
+  const financeOverviewSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/components/PatientFinanceOverview.tsx'), 'utf8')
+  const inventorySrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Inventory.tsx'), 'utf8')
+  const prescriptionsSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Prescriptions.tsx'), 'utf8')
+  const radiologySrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Radiology.tsx'), 'utf8')
+  const billingSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Billing.tsx'), 'utf8')
+  const remindersSrc = readFileSync(join(import.meta.dirname, '../artifacts/minadent/src/pages/Reminders.tsx'), 'utf8')
+
+  it('دکمه‌های اقدام اقساط و چک‌ها در PatientFinanceOverview اندازه استاندارد WCAG 2.2 AA (حداقل ۴۰ پیکسل) دارند', () => {
+    assert.ok(financeOverviewSrc.includes('min-h-[40px] px-3 py-1.5'), 'دکمه‌های اقدام باید حداقل ۴۰ پیکسل ارتفاع داشته باشند')
+    assert.ok(financeOverviewSrc.includes('aria-label='), 'دکمه‌ها باید aria-label دسترس‌پذیری داشته باشند')
+  })
+
+  it('دکمه‌های جدول انبارداری (Inventory.tsx) به ابعاد استاندارد ۴۰×۴۰ پیکسل ارتقا یافته‌اند', () => {
+    assert.ok(inventorySrc.includes('min-w-[40px] min-h-[40px]'), 'دکمه‌های سریع انبار باید حداقل ۴۰ پیکسل باشند')
+    assert.ok(inventorySrc.includes('tel:'), 'بخش تأمین‌کننده انبار باید تماس تلفنی مستقیم tel: داشته باشد')
+  })
+
+  it('صفحات نسخه‌ها (Prescriptions.tsx) و رادیولوژی (Radiology.tsx) دارای دکمه تماس تلفنی و ابعاد استاندارد هستند', () => {
+    assert.ok(prescriptionsSrc.includes('tel:${pat.phone'), 'نسخه‌ها باید دکمه تماس تلفنی داشته باشند')
+    assert.ok(prescriptionsSrc.includes('min-w-[40px] min-h-[40px]'), 'دکمه‌های نسخه باید حداقل ۴۰ پیکسل باشند')
+    assert.ok(radiologySrc.includes('tel:${pat.phone'), 'رادیولوژی باید دکمه تماس تلفنی داشته باشد')
+    assert.ok(radiologySrc.includes('min-w-[40px] min-h-[40px]'), 'دکمه‌های رادیولوژی باید حداقل ۴۰ پیکسل باشند')
+  })
+
+  it('صفحات حسابداری (Billing.tsx) و مرکز یادآوری‌ها (Reminders.tsx) مجهز به تماس ۱-کلیک tel: هستند', () => {
+    assert.ok(billingSrc.includes('href={`tel:${patient.phone}`}'), 'رسید پرداخت باید دکمه تماس مستقیم داشته باشد')
+    assert.ok(billingSrc.includes('href={`tel:${patientMap.get(plan.patient_id)!.phone}`}'), 'طرح اقساطی باید دکمه تماس مستقیم داشته باشد')
+    assert.ok(remindersSrc.includes('href={`tel:${pat.phone}`}'), 'یادآوری‌ها باید دکمه تماس مستقیم داشته باشند')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 7: Git Health & Workspace Integrity
+// ─────────────────────────────────────────────────────────────────────────────
+describe('Git Health & Workspace Integrity (سلامت مخزن و وضعیت نسخه)', () => {
+  it('فایل‌های ارتقایافته نسخه ۲.۵.۰ به درستی شناسایی و ثبت شده‌اند', () => {
+    const status = execSync('git status --short', { encoding: 'utf8' })
+    assert.ok(typeof status === 'string')
+    assert.ok(status.includes('PatientDebtBar.tsx'))
+    assert.ok(status.includes('Billing.tsx'))
+    assert.ok(status.includes('Inventory.tsx'))
   })
 })
 

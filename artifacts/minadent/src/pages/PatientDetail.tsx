@@ -5043,6 +5043,21 @@ export default function PatientDetail() {
           <PatientAlerts patient={patient} balance={{ balance: patientBalance.balance }} />
         </div>
 
+        {patient && (
+          <div id="patient-debt-bar" className="my-2">
+            <PatientDebtBar
+              patientId={patient.id}
+              balance={patientBalance}
+              cheques={cheques}
+              variant="full"
+              onAction={() => {
+                h.tap()
+                switchTab('payments')
+              }}
+            />
+          </div>
+        )}
+
       {/* Header */}
       {renderHeader()}
 

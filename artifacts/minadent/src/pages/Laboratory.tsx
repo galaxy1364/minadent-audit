@@ -22,7 +22,7 @@ import {
   generateLabDispatchSlip,
 } from '../lib/labCourierTracking'
 import { downloadICSReminder } from '../lib/icsReminder'
-import { fetchLabOrders, createLabOrder, updateLabOrder, fetchLabs, createLab, updateLab, fetchPatients, fetchDoctors, fetchTreatments, updateTreatment, updateImplantCase } from '../lib/api'
+import { fetchLabOrders, createLabOrder, updateLabOrder, fetchLabs, createLab, updateLab, fetchPatients, fetchDoctors, fetchTreatments, updateTreatment, updateImplantCase, fetchPayments, fetchImplantCases, fetchCheques } from '../lib/api'
 import {
   formatShelfLocation, validateShelf, alarmInfo, suggestAlarmDate,
   isReadyForDelivery, readyForDelivery, sortByUrgency, summariseLab, deliveryPatch,
@@ -31,10 +31,12 @@ import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, toPersianDigits 
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import type { LabOrder, Laboratory, Patient, Doctor, Treatment } from '../types'
+import type { LabOrder, Laboratory, Patient, Doctor, Treatment, Payment, ImplantCase, Cheque } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
+import { PatientDebtBar } from '../components/PatientDebtBar'
+import { calcPatientBalance } from '../lib/finance'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
 import { ToothArchSelect } from '../components/ToothArchSelect'
 import { readChartHandoff } from '../lib/chartHandoff'
@@ -119,6 +121,9 @@ export default function Laboratory() {
   const [patients, setPatients] = useState<Patient[]>([])
   const [treatments, setTreatments] = useState<Treatment[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
+  const [payments, setPayments] = useState<Payment[]>([])
+  const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
+  const [cheques, setCheques] = useState<Cheque[]>([])
   const [loading, setLoading] = useState(true)
 
   // View toggle: 'orders' or 'labs'
@@ -211,22 +216,24 @@ export default function Laboratory() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [orders, l, pats, docs, trts] = await Promise.all([
+      const [orders, l, pats, docs, trts, pays, impl, chqs] = await Promise.all([
         fetchLabOrders(),
         fetchLabs(),
         fetchPatients(),
         fetchDoctors(),
         fetchTreatments(),
+        fetchPayments(),
+        fetchImplantCases(),
+        fetchCheques(),
       ])
       setLabOrders(orders as unknown as LabOrder[])
-      // Show every lab (active + deactivated) with an inline badge and
-      // reactivate action, matching the same pattern used for staff —
-      // consistent parity across every 'people/vendors you manage' list,
-      // rather than hiding deactivated ones entirely behind Archive.
       setLabs(l)
       setPatients(pats)
       setDoctors(docs)
       setTreatments(trts)
+      setPayments(pays)
+      setImplantCases(impl)
+      setCheques(chqs)
     } catch (err) {
       console.error('Error loading lab data:', err)
       showToast('error', 'خطا در بارگذاری اطلاعات لابراتوار')
@@ -234,6 +241,14 @@ export default function Laboratory() {
       setLoading(false)
     }
   }, [])
+
+  const patientBalancesMap = useMemo(() => {
+    const map = new Map<string, { totalCost: number; paid: number; balance: number }>()
+    for (const pat of patients) {
+      map.set(pat.id, calcPatientBalance(pat.id, payments, treatments, implantCases))
+    }
+    return map
+  }, [patients, payments, treatments, implantCases])
 
   useEffect(() => {
     loadData()
@@ -925,21 +940,37 @@ export default function Laboratory() {
                     ? <Badge color="primary">قفسه {toPersianDigits(location)}</Badge>
                     : <Badge color="warning">مکان ثبت نشده</Badge>}
                   {(() => {
-                    const cleanPhone = patient?.phone ? patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
-                    if (!cleanPhone) return null
+                    const pPhone = patient?.phone
+                    const cleanPhone = pPhone ? pPhone.replace(/\D/g, '').replace(/^0/, '98') : null
+                    if (!cleanPhone && !pPhone) return null
                     const waText = `سلام ${patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'} عزیز، کار لابراتواری شما (${o.work_type || 'پروتز دندانی'}) به کلینیک تحویل داده شده و آماده تحویل است. لطفاً جهت تعیین نوبت مراجعه با کلینیک تماس حاصل فرمایید.`
                     return (
-                      <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="press-scale inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-                        title="اطلاع‌رسانی به بیمار در واتساپ"
-                        onClick={() => chimes.playPop()}
-                      >
-                        <MessageSquare size={14} />
-                        اطلاع به بیمار
-                      </a>
+                      <div className="flex items-center gap-1.5">
+                        {pPhone && (
+                          <a
+                            href={`tel:${pPhone}`}
+                            aria-label={`تماس با بیمار ${patient ? `${patient.first_name} ${patient.last_name}` : ''}`}
+                            title={`تماس مستقیم با بیمار (${pPhone})`}
+                            className="press-scale min-w-[38px] min-h-[38px] p-2 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center justify-center cursor-pointer"
+                            onClick={() => chimes.playPop()}
+                          >
+                            <Phone size={14} />
+                          </a>
+                        )}
+                        {cleanPhone && (
+                          <a
+                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="press-scale inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
+                            title="اطلاع‌رسانی به بیمار در واتساپ"
+                            onClick={() => chimes.playPop()}
+                          >
+                            <MessageSquare size={14} />
+                            اطلاع به بیمار
+                          </a>
+                        )}
+                      </div>
                     )
                   })()}
                   <Button
@@ -1266,21 +1297,37 @@ export default function Laboratory() {
             {/* Quick WhatsApp message to patient */}
             {(() => {
               const patient = patientMap.get(order.patient_id)
-              const cleanPhone = patient?.phone ? patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
-              if (!cleanPhone) return null
+              const pPhone = patient?.phone
+              const cleanPhone = pPhone ? pPhone.replace(/\D/g, '').replace(/^0/, '98') : null
+              if (!cleanPhone && !pPhone) return null
               const workLabel = workTypeMeta?.label || order.work_type || 'کار لابراتوار'
               const waText = `سلام ${patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'} عزیز، وضعیت سفارش کار دندانپزشکی شما (${workLabel}) در کلینیک: «${statusMeta.label}». جهت هماهنگی لطفاً با کلینیک در تماس باشید.`
               return (
-                <a
-                  href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="press-scale p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                  title="ارسال پیام واتساپ به بیمار"
-                  onClick={() => chimes.playPop()}
-                >
-                  <MessageSquare size={14} />
-                </a>
+                <div className="flex items-center gap-1">
+                  {pPhone && (
+                    <a
+                      href={`tel:${pPhone}`}
+                      aria-label={`تماس تلفنی با بیمار ${patient ? `${patient.first_name} ${patient.last_name}` : ''}`}
+                      title={`تماس مستقیم با بیمار (${pPhone})`}
+                      className="press-scale min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                      onClick={() => chimes.playPop()}
+                    >
+                      <Phone size={14} />
+                    </a>
+                  )}
+                  {cleanPhone && (
+                    <a
+                      href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="press-scale min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                      title="ارسال پیام واتساپ به بیمار"
+                      onClick={() => chimes.playPop()}
+                    >
+                      <MessageSquare size={14} />
+                    </a>
+                  )}
+                </div>
               )
             })()}
             {/* Quick status change */}
@@ -1454,6 +1501,17 @@ export default function Laboratory() {
                       >
                         <span>{next.label}</span>
                       </button>
+                    )}
+                    {p?.phone && (
+                      <a
+                        href={`tel:${p.phone}`}
+                        aria-label={`تماس تلفنی با بیمار ${p.first_name || ''} ${p.last_name || ''}`}
+                        title={`تماس مستقیم با بیمار (${p.phone})`}
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer"
+                        onClick={() => chimes.playPop()}
+                      >
+                        <Phone size={14} />
+                      </a>
                     )}
                     {cleanPhone && (
                       <a
@@ -1706,10 +1764,16 @@ export default function Laboratory() {
                     </div>
                   )}
                   {lab.phone && (
-                    <div className="flex items-center gap-2 text-xs text-slate-600">
-                      <Phone size={12} className="text-slate-400" />
-                      <span dir="ltr">{toPersianDigits(lab.phone)}</span>
-                    </div>
+                    <a
+                      href={`tel:${lab.phone}`}
+                      aria-label={`تماس با لابراتوار ${lab.name}`}
+                      title={`تماس مستقیم با لابراتوار (${lab.phone})`}
+                      className="min-h-[40px] px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors cursor-pointer"
+                    >
+                      <Phone size={13} className="text-teal-600 shrink-0" />
+                      <span dir="ltr" className="font-bold">{toPersianDigits(lab.phone)}</span>
+                      <span className="text-3xs text-teal-600 mr-auto font-medium">تماس مستقیم</span>
+                    </a>
                   )}
                   {lab.email && (
                     <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -1820,10 +1884,16 @@ export default function Laboratory() {
                   patients={patients}
                 />
                 {orderForm.patient_id && (
-                  <div className="my-2">
+                  <div className="my-2 space-y-2">
                     <PatientAlerts
                       patient={patientMap.get(orderForm.patient_id) || null}
-                      balance={null}
+                      balance={patientBalancesMap.get(orderForm.patient_id) || null}
+                    />
+                    <PatientDebtBar
+                      patientId={orderForm.patient_id}
+                      balance={patientBalancesMap.get(orderForm.patient_id)}
+                      cheques={cheques.filter((c) => c.patient_id === orderForm.patient_id)}
+                      variant="compact"
                     />
                   </div>
                 )}

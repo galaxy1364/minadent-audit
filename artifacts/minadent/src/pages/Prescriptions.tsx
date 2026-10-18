@@ -7,7 +7,7 @@ import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPrintDocument } from '../lib/printDocument'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { readChartHandoff } from '../lib/chartHandoff'
-import { Pill, FileText, Search, Plus, Eye, Edit2, TrendingUp, Smile, Printer, Ban, AlertTriangle, Calculator, ShieldAlert, MessageSquare, FileHeart, Copy, LayoutGrid, List, CheckCircle2, Clock } from 'lucide-react'
+import { Pill, FileText, Search, Plus, Eye, Edit2, TrendingUp, Smile, Printer, Ban, AlertTriangle, Calculator, ShieldAlert, MessageSquare, FileHeart, Copy, LayoutGrid, List, CheckCircle2, Clock, Phone } from 'lucide-react'
 import { checkDrugInteractions, calculatePediatricDosage } from '../lib/drugSafety'
 import { buildPatientMedicationGuideDocument } from '../lib/patientMedicationGuide'
 import {
@@ -602,12 +602,24 @@ export default function Prescriptions() {
                   </div>
                 </td>
                 <td className="py-3 px-3 text-center">
-                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                    {/* Direct 1-Click Phone Dialer */}
+                    {pat?.phone && (
+                      <a
+                        href={`tel:${pat.phone.replace(/\s+/g, '')}`}
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/70 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                        title={`تماس تلفنی مستقیم با ${patientName(p)} (${pat.phone})`}
+                        aria-label={`تماس با ${patientName(p)}`}
+                      >
+                        <Phone size={15} />
+                      </a>
+                    )}
+
                     {/* Print Prescription */}
                     <button
                       type="button"
                       onClick={() => handlePrint(p)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/50 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
                       title="چاپ نسخه رسمی سربرگ‌دار"
                       aria-label="چاپ نسخه"
                     >
@@ -618,7 +630,7 @@ export default function Prescriptions() {
                     <button
                       type="button"
                       onClick={() => handlePrintGuide(p)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-700 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
                       title="چاپ راهنمای مصرف دارو برای بیمار"
                       aria-label="راهنمای بیمار"
                     >
@@ -633,7 +645,7 @@ export default function Prescriptions() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
                         title="ارسال اقلام نسخه در واتساپ"
                         aria-label="واتساپ بیمار"
                         onClick={() => chimes.playPop()}
@@ -646,7 +658,7 @@ export default function Prescriptions() {
                     <button
                       type="button"
                       onClick={() => openEditModal(p)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="ویرایش نسخه"
                       aria-label="ویرایش"
                     >
@@ -657,7 +669,7 @@ export default function Prescriptions() {
                     <button
                       type="button"
                       onClick={() => { h.tap(); navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } }) }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="پرونده بیمار"
                       aria-label="پرونده بیمار"
                     >
@@ -669,7 +681,7 @@ export default function Prescriptions() {
                       <button
                         type="button"
                         onClick={() => handleDelete(p)}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-error-500 hover:bg-error-50 dark:hover:bg-error-950/50 transition-colors cursor-pointer"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-error-500 hover:bg-error-50 dark:hover:bg-error-950/50 transition-colors cursor-pointer"
                         title="لغو نسخه"
                         aria-label="لغو نسخه"
                       >
@@ -946,7 +958,7 @@ export default function Prescriptions() {
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                   <span className="text-xs text-slate-500">{toJalaliStringPretty(p.created_at)}</span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     {(() => {
                       const pat = patients.find((pt) => pt.id === p.patient_id)
                       const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
@@ -955,24 +967,34 @@ export default function Prescriptions() {
                       const medsFormatted = items.map((m, idx) => `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`).join('\n')
                       const waText = `سلام ${patientName(p)} عزیز،\nاقلام نسخه‌ی دارویی شما در کلینیک دندانپزشکی مینادنت:\nپزشک: ${doctorName(p)}\nتاریخ: ${toJalaliStringPretty(p.created_at)}\n\n${medsFormatted}${p.notes ? `\n\nتوضیحات: ${p.notes}` : ''}\n\nلطفاً طبق دستور مصرف نمایید - کلینیک مینادنت`
                       return (
-                        <a
-                          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs flex items-center gap-1 transition-all-smooth press-scale"
-                          title="ارسال اقلام نسخه در واتساپ"
-                          onClick={() => chimes.playPop()}
-                        >
-                          <MessageSquare size={14} /> واتساپ
-                        </a>
+                        <>
+                          <a
+                            href={`tel:${pat!.phone!.replace(/\s+/g, '')}`}
+                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
+                            title={`تماس تلفنی مستقیم با ${patientName(p)} (${pat!.phone})`}
+                            aria-label={`تماس با ${patientName(p)}`}
+                          >
+                            <Phone size={14} /> تماس
+                          </a>
+                          <a
+                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
+                            title="ارسال اقلام نسخه در واتساپ"
+                            onClick={() => chimes.playPop()}
+                          >
+                            <MessageSquare size={14} /> واتساپ
+                          </a>
+                        </>
                       )
                     })()}
-                    <button onClick={() => handleCopyElectronicRx(p)} className="text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1" title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"><Copy size={14} /> کپی پرتال</button>
-                    <button onClick={() => openEditModal(p)} className="text-slate-500 hover:text-slate-700 text-xs flex items-center gap-1"><Edit2 size={14} /> ویرایش</button>
-                    <button onClick={() => handlePrint(p)} className="text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1"><Printer size={14} /> چاپ</button>
-                    <button onClick={() => handlePrintGuide(p)} className="text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1" title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"><FileHeart size={14} /> راهنمای بیمار</button>
-                    <button onClick={() => handleDelete(p)} className="text-error-500 hover:text-error-700 text-xs flex items-center gap-1"><Ban size={14} /> لغو</button>
-                    <button onClick={() => navigate(`/patients/${p.patient_id}`)} className="text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1"><Eye size={14} /> پرونده</button>
+                    <button onClick={() => handleCopyElectronicRx(p)} className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1 font-medium transition-colors" title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"><Copy size={14} /> کپی پرتال</button>
+                    <button onClick={() => openEditModal(p)} className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 text-xs flex items-center gap-1 font-medium transition-colors"><Edit2 size={14} /> ویرایش</button>
+                    <button onClick={() => handlePrint(p)} className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors"><Printer size={14} /> چاپ</button>
+                    <button onClick={() => handlePrintGuide(p)} className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1 font-medium transition-colors" title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"><FileHeart size={14} /> راهنمای بیمار</button>
+                    <button onClick={() => handleDelete(p)} className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-rose-200 dark:border-rose-900/40 text-error-500 hover:text-error-700 text-xs flex items-center gap-1 font-medium transition-colors"><Ban size={14} /> لغو</button>
+                    <button onClick={() => navigate(`/patients/${p.patient_id}`)} className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors"><Eye size={14} /> پرونده</button>
                   </div>
                 </div>
 

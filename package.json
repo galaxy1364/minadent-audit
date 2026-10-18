@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "test": "node scripts/verify-suite.mjs && git add package.json && git commit -m \"chore: clean up test script\" && git push origin main",
+    "test": "node scripts/verify-suite.mjs && node scripts/git-deploy.mjs",
     "preinstall": "node scripts/preinstall.mjs",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",

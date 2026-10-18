@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useNavigate } from 'react-router-dom'
-import { Package, Boxes, Search, Plus, Minus, Edit2, AlertTriangle, TrendingDown, PackageCheck, Smile, ScanLine, Archive } from 'lucide-react'
+import { Package, Boxes, Search, Plus, Minus, Edit2, AlertTriangle, TrendingDown, PackageCheck, Smile, ScanLine, Archive, Phone } from 'lucide-react'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -569,9 +569,25 @@ export default function Inventory() {
                               <Edit2 size={12} className="opacity-0 group-hover:opacity-100 text-primary-500 transition-opacity" />
                             </button>
                             {i.supplier && (
-                              <span className="block text-2xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                                تأمین‌کننده: {i.supplier}
-                              </span>
+                              <div className="flex items-center gap-1 text-2xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
+                                <span>تأمین‌کننده:</span>
+                                {(() => {
+                                  const phoneMatch = i.supplier.match(/(?:0|\+?98)?9\d{9}|0\d{2,3}\d{7,8}/)
+                                  if (phoneMatch) {
+                                    return (
+                                      <a
+                                        href={`tel:${phoneMatch[0]}`}
+                                        className="text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-0.5 font-bold"
+                                        title={`تماس با تأمین‌کننده: ${phoneMatch[0]}`}
+                                      >
+                                        <Phone size={10} />
+                                        <span>{i.supplier}</span>
+                                      </a>
+                                    )
+                                  }
+                                  return <span>{i.supplier}</span>
+                                })()}
+                              </div>
                             )}
                           </td>
                           <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{i.brand || '-'}</td>
@@ -597,38 +613,38 @@ export default function Inventory() {
                             </button>
                           </td>
                           <td className="px-4 py-3">
-                            <div className="flex items-center gap-1 justify-end">
+                            <div className="flex items-center gap-1.5 justify-end">
                               <button
                                 onClick={() => handleQuickIncrement(i)}
                                 aria-label="افزایش یک عدد موجودی"
                                 title="افزایش سریع موجودی (+۱)"
-                                className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition-all-smooth press-scale border border-emerald-200/60 dark:border-emerald-800/40"
+                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition-all-smooth press-scale border border-emerald-200/60 dark:border-emerald-800/40"
                               >
-                                <Plus size={14} />
+                                <Plus size={16} />
                               </button>
                               <button
                                 onClick={() => handleQuickDecrement(i)}
                                 aria-label="مصرف یا کاهش یک عدد موجودی"
                                 title="ثبت مصرف و کاهش موجودی (-۱)"
-                                className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 flex items-center justify-center transition-all-smooth press-scale border border-amber-200/60 dark:border-amber-800/40"
+                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 flex items-center justify-center transition-all-smooth press-scale border border-amber-200/60 dark:border-amber-800/40"
                               >
-                                <Minus size={14} />
+                                <Minus size={16} />
                               </button>
                               <button
                                 onClick={() => openEditModal(i)}
                                 aria-label="ویرایش کالا"
                                 title="ویرایش کالا"
-                                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/60"
+                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/60"
                               >
-                                <Edit2 size={14} />
+                                <Edit2 size={16} />
                               </button>
                               <button
                                 onClick={() => handleDelete(i)}
                                 aria-label="غیرفعال کردن کالا"
                                 title="غیرفعال‌سازی"
-                                className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition-all-smooth press-scale border border-rose-200/60 dark:border-rose-800/40"
+                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition-all-smooth press-scale border border-rose-200/60 dark:border-rose-800/40"
                               >
-                                <Archive size={14} />
+                                <Archive size={16} />
                               </button>
                             </div>
                           </td>

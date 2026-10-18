@@ -9,7 +9,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Activity, ClipboardList, Stethoscope, Search, Eye, Smile, Plus, Edit2, Ban, Layers,
   DollarSign, FlaskConical, CheckCircle2, X, UserPlus, ChevronRight, Bone,
-  ChevronDown, Wallet, Receipt, CalendarClock, Users, Pill, MessageSquare, AlertCircle, Sparkles, Trash2, AlertTriangle, HeartPulse
+  ChevronDown, Wallet, Receipt, CalendarClock, Users, Pill, MessageSquare, AlertCircle, Sparkles, Trash2, AlertTriangle, HeartPulse, Phone
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
 import {
@@ -26,6 +26,7 @@ import { groupPatientTreatments } from '../lib/patientTreatmentGroups'
 import type { PatientPolicy } from '../lib/insurance'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
+import { PatientDebtBar } from '../components/PatientDebtBar'
 import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
 import { Encounter, EncounterWithRelations, Treatment, Procedure, Patient, Doctor, Laboratory, ToothRecord, LabOrder, InsuranceClaim, Payment, Cheque, Installment, ImplantCaseWithRelations, InventoryItemWithRelations } from '../types'
 import { Card, Button, Badge, Spinner, EmptyState, Input, Select, Textarea, Modal, Wizard, showToast } from '../components/ui'
@@ -38,7 +39,7 @@ import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { findLinkedLabOrder, decideLabHandoff } from '../lib/labHandoff'
-import { calcEncounterTotal } from '../lib/finance'
+import { calcEncounterTotal, calcPatientBalance } from '../lib/finance'
 import { startingStepIndex, toothStepMode, seededSummary, findProcedureChain } from '../lib/treatmentWizardFlow'
 import { evaluateClinicalPrerequisites } from '../lib/clinicalPrerequisites'
 import { buildChartHandoff } from '../lib/chartHandoff'
@@ -435,6 +436,14 @@ export default function Treatments() {
   }, [clinicalPatientId])
 
   // ── Derived Data ──────────────────────────────────────────────
+
+  const patientBalancesMap = useMemo(() => {
+    const map = new Map<string, { totalCost: number; paid: number; balance: number }>()
+    for (const pat of patients) {
+      map.set(pat.id, calcPatientBalance(pat.id, payments, treatments, implantCases))
+    }
+    return map
+  }, [patients, payments, treatments, implantCases])
 
   const archConditions = useMemo(() => {
     return deriveToothConditions(
@@ -1714,8 +1723,17 @@ export default function Treatments() {
                   )}
                 </div>
                 {encForm.patient_id && (
-                  <div className="mt-2">
-                    <PatientAlerts patient={patientMap.get(encForm.patient_id) || null} balance={null} />
+                  <div className="mt-2 space-y-2">
+                    <PatientAlerts
+                      patient={patientMap.get(encForm.patient_id) || null}
+                      balance={patientBalancesMap.get(encForm.patient_id) || null}
+                    />
+                    <PatientDebtBar
+                      patientId={encForm.patient_id}
+                      balance={patientBalancesMap.get(encForm.patient_id)}
+                      cheques={cheques.filter((c) => c.patient_id === encForm.patient_id)}
+                      variant="compact"
+                    />
                   </div>
                 )}
                 {doctors.filter((d) => d.is_active).length === 0 ? (
@@ -1766,11 +1784,19 @@ export default function Treatments() {
       <Modal open={!!detailEnc} onClose={() => { h.cancel(); setDetailEnc(null); setLastSelectedTooth('') }} title={detailEnc ? `ویزیت: ${encounterPatientName(detailEnc)}` : ''} size="full">
         {detailEnc && (
           <div className="space-y-5">
-            {/* Clinical & Medical Alerts */}
-            <PatientAlerts
-              patient={detailEnc.patient || patientMap.get(detailEnc.patient_id) || null}
-              balance={null}
-            />
+            {/* Clinical & Medical Alerts & Debt Bar */}
+            <div className="space-y-2">
+              <PatientAlerts
+                patient={detailEnc.patient || patientMap.get(detailEnc.patient_id) || null}
+                balance={patientBalancesMap.get(detailEnc.patient_id) || null}
+              />
+              <PatientDebtBar
+                patientId={detailEnc.patient_id}
+                balance={patientBalancesMap.get(detailEnc.patient_id)}
+                cheques={cheques.filter((c) => c.patient_id === detailEnc.patient_id)}
+                variant="compact"
+              />
+            </div>
 
             {/* Info bar */}
             <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-slate-50">
@@ -1783,21 +1809,36 @@ export default function Treatments() {
                 {(() => {
                   const pPhone = detailEnc.patient?.phone || patientMap.get(detailEnc.patient_id)?.phone
                   const cleanPhone = pPhone ? pPhone.replace(/\D/g, '').replace(/^0/, '98') : null
-                  if (!cleanPhone) return null
+                  if (!cleanPhone && !pPhone) return null
                   const pName = encounterPatientName(detailEnc)
                   const dName = encounterDoctorName(detailEnc)
                   const waText = `سلام ${pName} عزیز،\nخلاصه وضعیت پرونده درمانی شما در کلینیک دندانپزشکی مینا:\nتاریخ ویزیت: ${toJalaliStringPretty(detailEnc.encounter_date)}\nپزشک معالج: ${dName}${detailEnc.diagnosis ? `\nتشخیص: ${detailEnc.diagnosis}` : ''}${detailEnc.total_amount ? `\nمبلغ خدمات: ${formatCurrency(detailEnc.total_amount)} تومان` : ''}\nبا تشکر از اعتماد شما - کلینیک دندانپزشکی مینا`
                   return (
-                    <a
-                      href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-all-smooth press-scale"
-                      title="ارسال پرونده در واتساپ"
-                      onClick={() => chimes.playPop()}
-                    >
-                      <MessageSquare size={14} /> ارسال در واتساپ
-                    </a>
+                    <div className="flex items-center gap-1.5">
+                      {pPhone && (
+                        <a
+                          href={`tel:${pPhone}`}
+                          aria-label={`تماس تلفنی مستقیم با ${pName}`}
+                          title={`تماس مستقیم با بیمار (${pPhone})`}
+                          className="min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded-lg flex items-center justify-center text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                          onClick={() => chimes.playPop()}
+                        >
+                          <Phone size={14} />
+                        </a>
+                      )}
+                      {cleanPhone && (
+                        <a
+                          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[40px] flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-all-smooth press-scale"
+                          title="ارسال پرونده در واتساپ"
+                          onClick={() => chimes.playPop()}
+                        >
+                          <MessageSquare size={14} /> ارسال در واتساپ
+                        </a>
+                      )}
+                    </div>
                   )
                 })()}
                 <Button
@@ -2096,6 +2137,16 @@ export default function Treatments() {
                     </div>
                   })()}
                 </div>
+                {treatPatientId && (
+                  <div className="mb-3">
+                    <PatientDebtBar
+                      patientId={treatPatientId}
+                      balance={patientBalancesMap.get(treatPatientId)}
+                      cheques={cheques.filter((c) => c.patient_id === treatPatientId)}
+                      variant="compact"
+                    />
+                  </div>
+                )}
                 {suggestedTeeth.length > 0 && (
                   <div className="mb-3 rounded-2xl border border-amber-300 bg-amber-50/90 dark:bg-amber-950/30 p-3">
                     <p className="text-xs font-black text-amber-900 dark:text-amber-200 mb-2">یافته‌های ثبت‌شده در ویزیت · دندان درمان را انتخاب کنید</p>
@@ -2579,6 +2630,20 @@ export default function Treatments() {
             patients={patients}
             placeholder="انتخاب بیمار..."
           />
+          {quickTreatPatientId && (
+            <div className="space-y-2">
+              <PatientAlerts
+                patient={patientMap.get(quickTreatPatientId) || null}
+                balance={patientBalancesMap.get(quickTreatPatientId) || null}
+              />
+              <PatientDebtBar
+                patientId={quickTreatPatientId}
+                balance={patientBalancesMap.get(quickTreatPatientId)}
+                cheques={cheques.filter((c) => c.patient_id === quickTreatPatientId)}
+                variant="compact"
+              />
+            </div>
+          )}
           <Select
             label="پزشک (اختیاری)"
             value={quickTreatDoctorId}

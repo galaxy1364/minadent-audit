@@ -2376,6 +2376,71 @@ function AdminDashboard({ role }: { role: string }) {
           )
         )}
 
+        {/* ═══ Drill-down: چک‌های سررسید، برگشتی، خرج‌شده و ضمانت ═══ */}
+        {drillDown === 'cheques' && (
+          smartReminders.cheque_due.length === 0 ? (
+            <div className="text-center py-8">
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">وضعیت چک‌ها کاملاً شفاف و به‌روز است</p>
+              <p className="text-xs text-slate-400 mt-1">هیچ چک سررسید شده، برگشتی یا واگذارشده نیازمند پیگیری در سیستم وجود ندارد.</p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">
+              {smartReminders.cheque_due.map((r, idx) => (
+                <div
+                  key={r.id || idx}
+                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 shadow-2xs">
+                      <Banknote size={20} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.patient.first_name} {r.patient.last_name}</p>
+                        {r.detail.includes('برگشتی') ? (
+                          <span className="text-3xs font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                            برگشتی
+                          </span>
+                        ) : r.detail.includes('خرج‌شده') ? (
+                          <span className="text-3xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            واگذار به غیر
+                          </span>
+                        ) : r.detail.includes('ضمانت') ? (
+                          <span className="text-3xs font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                            امانی ضمانت
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate mt-0.5">{r.detail}</p>
+                      {r.dueDate && <p className="text-2xs text-slate-400 mt-0.5">سررسید: {toJalaliStringPretty(r.dueDate)}</p>}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {r.patient.phone && (
+                      <a
+                        href={`tel:${r.patient.phone}`}
+                        onClick={(e) => { e.stopPropagation(); h.tap() }}
+                        className="w-11 h-11 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center border border-emerald-200/50 dark:border-emerald-800/40 transition-colors press-scale"
+                        title={`تماس مستقیم با ${r.patient.phone}`}
+                        aria-label={`تماس با ${r.patient.first_name}`}
+                      >
+                        <Phone size={16} />
+                      </a>
+                    )}
+                    <button
+                      onClick={() => { setDrillDown(null); navigate(r.actionPath || '/billing') }}
+                      className="min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-100 hover:bg-orange-200 dark:bg-orange-900/40 text-orange-800 dark:text-orange-200 transition-colors"
+                    >
+                      مدیریت چک
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
         {/* ═══ Drill-down: مانده بدهی بیماران ═══ */}
         {drillDown === 'debtors' && (
           smartReminders.debtor.length === 0 ? (

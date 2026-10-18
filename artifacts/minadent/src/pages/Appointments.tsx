@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Calendar, Clock, CheckCircle2, User, ChevronRight, ChevronLeft, Plus, Search, AlertCircle, Edit2, Stethoscope, DollarSign, FileText, Activity, List, Grid, X, UserPlus, Globe, Ban, Printer, MessageSquare, UserCheck, Volume2, Armchair, Sparkles, Tv, FlaskConical } from 'lucide-react'
+import { Calendar, Clock, CheckCircle2, User, ChevronRight, ChevronLeft, Plus, Search, AlertCircle, Edit2, Stethoscope, DollarSign, FileText, Activity, List, Grid, X, UserPlus, Globe, Ban, Printer, MessageSquare, UserCheck, Volume2, Armchair, Sparkles, Tv, FlaskConical, Phone } from 'lucide-react'
 import { fetchTreatments, fetchPayments, fetchImplantCases, fetchAppointments, createAppointment, updateAppointment, checkConflict, fetchPatients, updatePatient, fetchDoctors, fetchUnits, peekNextFileNumber, createPatient, createEncounter, createPayment, fetchDoctorSchedules, fetchOnlineBookingRequests, rejectBookingRequest, updateLabOrder, fetchLabOrders, updateImplantCase, fetchWaitingList, updateWaitingEntry } from '../lib/api'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { supabase } from '../lib/supabase'
@@ -1069,9 +1069,22 @@ export default function Appointments() {
                           <span className={`status-pill ${sm.bg} ${sm.color}`}>{sm.label}</span>
                         </div>
                       </div>
-                      <button onClick={(e) => { e.stopPropagation(); handleDelete(appt) }} aria-label="لغو نوبت" title="لغو نوبت" className="p-1.5 rounded-lg bg-error-50 text-error-500 press-scale">
-                        <Ban size={14} />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        {appt.patient?.phone && (
+                          <a
+                            href={`tel:${appt.patient.phone}`}
+                            className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-300 hover:bg-primary-100 transition-all-smooth press-scale"
+                            title={`تماس تلفنی سریع با ${patientName(appt)}`}
+                            aria-label={`تماس با ${patientName(appt)}`}
+                            onClick={(e) => { e.stopPropagation(); chimes.playPop() }}
+                          >
+                            <Phone size={14} />
+                          </a>
+                        )}
+                        <button onClick={(e) => { e.stopPropagation(); handleDelete(appt) }} aria-label="لغو نوبت" title="لغو نوبت" className="p-1.5 rounded-lg bg-error-50 text-error-500 press-scale">
+                          <Ban size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )
@@ -1277,7 +1290,21 @@ export default function Appointments() {
 
                   {/* Quick action + delete */}
                   <div className="flex flex-col gap-1.5 items-center flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                    {/* Direct WhatsApp Reminder to Patient */}
+                    {/* Direct 1-Click Phone Dialer & WhatsApp Reminder to Patient */}
+                    {appt.patient?.phone && (
+                      <a
+                        href={`tel:${appt.patient.phone}`}
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-all-smooth press-scale"
+                        title={`تماس تلفنی مستقیم با ${patientName(appt)}`}
+                        aria-label={`تماس با ${patientName(appt)}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          chimes.playPop()
+                        }}
+                      >
+                        <Phone size={16} />
+                      </a>
+                    )}
                     {(() => {
                       const cleanPhone = appt.patient?.phone ? appt.patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
                       if (!cleanPhone) return null
@@ -1288,8 +1315,9 @@ export default function Appointments() {
                           href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all-smooth press-scale"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-all-smooth press-scale"
                           title="ارسال پیام یادآوری واتساپ به بیمار"
+                          aria-label={`ارسال پیام واتساپ به ${patientName(appt)}`}
                           onClick={() => chimes.playPop()}
                         >
                           <MessageSquare size={16} />

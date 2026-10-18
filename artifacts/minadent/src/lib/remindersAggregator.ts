@@ -139,7 +139,7 @@ export function aggregateChequeReminders(
       const totalTreatmentCost = patientTreatments.reduce((sum, t) => sum + (t.cost || 0), 0)
       const totalPaid = payments.filter((p) => p.patient_id === c.patient_id).reduce((sum, p) => sum + (p.amount || 0), 0)
       const activeInsts = installments.filter((i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue'))
-      const isSettled = (totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost) || (totalTreatmentCost > 0 && activeInsts.length === 0)
+      const isSettled = totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost && activeInsts.length === 0
 
       if (isSettled) {
         list.push({
@@ -171,12 +171,12 @@ export function aggregateChequeReminders(
           actionPath: c.patient_id ? `/patients/${c.patient_id}` : '/billing',
           actionNeeded: 'بررسی وضعیت اقساط و امانت چک',
         })
-        continue
       }
+      continue
     }
 
-    // 4. Pending Cheques
-    if (c.status === 'pending') {
+    // 4. Pending Cheques (Treatment/Ordinary)
+    if (c.status === 'pending' && c.purpose !== 'guarantee') {
       list.push({
         id: `cheque-${c.id}`,
         category: 'cheque',
@@ -219,18 +219,20 @@ export function aggregateInstallmentReminders(
       title: isOverdue
         ? `قسط شماره ${inst.installment_number} — ${toPersianDigits(Math.abs(dl))} روز تاخیر در پرداخت`
         : dl === 0
-        ? `سررسید قسط درمانی شماره ${inst.installment_number} (امروز)`
+        ? `سررسید قسط درمانی شماره ${inst.installment_number} (سررسید امروز)`
         : `سررسید قسط درمانی شماره ${inst.installment_number} (${toPersianDigits(dl)} روز دیگر)`,
       patientName: pName,
       patientId: inst.patient_id || undefined,
       dueDate: inst.due_date,
       amount: inst.amount,
       daysLeft: dl,
-      priority: isOverdue ? 2 : dl <= 2 ? 3 : 5,
+      priority: (isOverdue || dl === 0) ? 2 : dl <= 3 ? 3 : 5,
       actionPath: inst.patient_id ? `/patients/${inst.patient_id}` : '/billing',
       actionNeeded: 'ثبت و دریافت قسط بیمار',
       smsTemplate: isOverdue
         ? `${pName} گرامی، سررسید قسط درمانی شماره ${inst.installment_number} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)} بوده است (${toPersianDigits(Math.abs(dl))} روز تاخیر). خواهشمند است جهت تسویه اقدام فرمایید. کلینیک مینادنت`
+        : dl === 0
+        ? `${pName} گرامی، امروز موعد پرداخت قسط درمانی شماره ${inst.installment_number} شما به مبلغ ${formatCurrency(inst.amount)} تومان می‌باشد. لطفاً جهت پرداخت اقدام فرمایید. کلینیک مینادنت`
         : `${pName} گرامی، یادآوری سررسید قسط درمانی شماره ${inst.installment_number} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)}. کلینیک مینادنت`,
     })
   }

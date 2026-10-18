@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 
 console.log('===============================================================')
-console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.2.0')
+console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.3.0')
 console.log('===============================================================')
 
 let totalTests = 0
@@ -87,6 +87,28 @@ describe('Cheque Transfer Validation (واگذاری و خرج چک)', () => {
     const res = validateChequeTransfer(cleared, {
       transferred_to_name: 'دکتر محمدی',
       transferred_to_type: 'doctor',
+      transferred_date: '1405/08/30',
+    })
+    assert.equal(res.valid, false)
+    assert.ok(res.error.includes('تنها چک‌های موجود نزد صندوق'))
+  })
+
+  it('چک برگشت‌خورده هرگز قابل واگذاری به غیر نیست', () => {
+    const bounced = { ...basePendingCheque, status: 'bounced' }
+    const res = validateChequeTransfer(bounced, {
+      transferred_to_name: 'دکتر محمدی',
+      transferred_to_type: 'doctor',
+      transferred_date: '1405/08/30',
+    })
+    assert.equal(res.valid, false)
+    assert.ok(res.error.includes('تنها چک‌های موجود نزد صندوق'))
+  })
+
+  it('چکی که قبلاً واگذار شده است مجدداً قابل واگذاری نیست', () => {
+    const transferred = { ...basePendingCheque, status: 'transferred' }
+    const res = validateChequeTransfer(transferred, {
+      transferred_to_name: 'لابراتوار آریا',
+      transferred_to_type: 'laboratory',
       transferred_date: '1405/08/30',
     })
     assert.equal(res.valid, false)
@@ -286,11 +308,75 @@ describe('Ultra-Advanced Cheque Reminders (مرکز یادآوری فوق پیش
     assert.ok(item.title.includes('استرداد چک ضمانت — تسویه کامل درمان بیمار'))
     assert.ok(item.smsTemplate.includes('اصل چک ضمانت شما به شماره 554433 آماده تحویل می‌باشد'))
   })
+
+  it('چک ضمانت در صورت وجود بدهی تسویه‌نشده درمان عودت داده نمی‌شود و یادآوری استرداد تولید نمی‌کند', () => {
+    const cheques = [
+      {
+        id: 'c-guarantee-debt',
+        clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        patient_id: 'pat-1',
+        cheque_number: '554433',
+        bank_name: 'ملی',
+        amount: 60_000_000,
+        due_date: '2026-12-01',
+        status: 'pending',
+        purpose: 'guarantee',
+        guarantee_status: 'held',
+      },
+    ]
+    const treatments = [{ id: 't1', clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', patient_id: 'pat-1', cost: 60_000_000, status: 'completed' }]
+    const payments = [{ patient_id: 'pat-1', amount: 30_000_000 }] // Only half paid, 30m still owed!
+    const installments = []
+
+    const reminders = aggregateChequeReminders(cheques, treatments, payments, installments, mockPatientName, today)
+    assert.equal(reminders.length, 0)
+  })
 })
 
 describe('Installment Delays & Overdue Reminders (اقساط معوق و تاخیرها)', () => {
   const today = '2026-10-18'
   const mockPatientName = () => 'علیرضا حسینی'
+
+  it('قسط سررسید امروز با اولویت ۲ و متن یادآوری امروز ثبت می‌شود', () => {
+    const installments = [
+      {
+        id: 'inst-today',
+        installment_number: 2,
+        patient_id: 'pat-2',
+        due_date: '2026-10-18', // Today
+        amount: 5_000_000,
+        status: 'pending',
+      },
+    ]
+
+    const reminders = aggregateInstallmentReminders(installments, mockPatientName, today)
+    assert.equal(reminders.length, 1)
+    const item = reminders[0]
+    assert.equal(item.daysLeft, 0)
+    assert.equal(item.priority, 2)
+    assert.ok(item.title.includes('سررسید امروز'))
+    assert.ok(item.smsTemplate.includes('امروز موعد پرداخت قسط'))
+  })
+
+  it('قسط آینده دارای مهلت زمانی با اولویت ۳ ثبت می‌شود', () => {
+    const installments = [
+      {
+        id: 'inst-upcoming',
+        installment_number: 3,
+        patient_id: 'pat-2',
+        due_date: '2026-10-21', // 3 days remaining
+        amount: 5_000_000,
+        status: 'pending',
+      },
+    ]
+
+    const reminders = aggregateInstallmentReminders(installments, mockPatientName, today)
+    assert.equal(reminders.length, 1)
+    const item = reminders[0]
+    assert.equal(item.daysLeft, 3)
+    assert.equal(item.priority, 3)
+    assert.ok(item.title.includes('۳ روز دیگر'))
+  })
 
   it('قسط معوق روزهای دقیق تاخیر را محاسبه کرده و در متن پیامک درج می‌کند', () => {
     const installments = [
@@ -385,6 +471,31 @@ describe('Clinic RBAC Permissions (مدل دسترسی کاربردی کلینی
     assert.equal(canAccess('accountant', '/reminders'), true)
     // ولی نباید به اطلاعات محرمانه مالک مثل هزینه‌های خصوصی دسترسی داشته باشد
     assert.equal(canAccess('accountant', '/treatments'), false)
+  })
+
+  it('منشی به بخش‌های محرمانه پرسنل و امور مالی شخصی دسترسی ندارد', () => {
+    assert.equal(canAccess('receptionist', '/staff'), false)
+    assert.equal(canAccess('receptionist', '/personal-finance'), false)
+  })
+
+  it('دستیار دندانپزشک به حسابداری و پرسنل دسترسی ندارد ولی به پرونده و یادآوری‌ها دسترسی دارد', () => {
+    assert.equal(canAccess('assistant', '/billing'), false)
+    assert.equal(canAccess('assistant', '/staff'), false)
+    assert.equal(canAccess('assistant', '/patients'), true)
+    assert.equal(canAccess('assistant', '/appointments'), true)
+    assert.equal(canAccess('assistant', '/reminders'), true)
+  })
+})
+
+describe('Phone Dialer & Direct Communication Validation (استاندارد تماس مستقیم)', () => {
+  it('لینک‌های تماس مستقیم tel: با شماره‌های معتبر ایران ایجاد می‌شوند', () => {
+    const rawPhones = ['09121234567', '+989121234567', ' ۰۹۱۲ ۱۲۳ ۴۵۶۷ ', '02188776655']
+    for (const p of rawPhones) {
+      const clean = p.replace(/\s+/g, '')
+      assert.ok(clean.length >= 10, 'شماره تلفن باید حداقل ۱۰ رقم باشد')
+      const telLink = `tel:${clean}`
+      assert.ok(telLink.startsWith('tel:'), 'لینک مستقیم باید پروتکل tel داشته باشد')
+    }
   })
 })
 

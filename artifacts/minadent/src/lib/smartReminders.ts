@@ -331,33 +331,51 @@ export function findDueCheques(
 
   for (const c of cheques) {
     if (c.status === 'cleared' || c.status === 'cancelled') continue
+    if (c.guarantee_status === 'returned') continue
     const p = patientMap.get(c.patient_id)
     if (!p) continue
 
     const isBounced = c.status === 'bounced'
+    const isTransferred = c.status === 'transferred'
+    const isGuarantee = c.purpose === 'guarantee'
     const isOverdue = c.due_date < todayStr
     const isDueToday = c.due_date === todayStr
 
-    if (!isBounced && !isOverdue && !isDueToday) continue
+    if (!isBounced && !isTransferred && !isGuarantee && !isOverdue && !isDueToday) continue
 
     const overdueDays = isOverdue ? daysSince(c.due_date, today) : 0
     let detail = ''
     let priority = 0
+    let actionNeeded = ''
+    let smsMessage = ''
 
     if (isBounced) {
-      detail = `چک برگشتی به مبلغ ${formatCurrency(c.amount)} ت — شماره ${c.cheque_number || 'نامشخص'}`
+      detail = `🚨 چک برگشتی به مبلغ ${formatCurrency(c.amount)} ت — شماره ${c.cheque_number || 'نامشخص'}`
       priority = 200000 + Math.floor(c.amount / 10000)
+      actionNeeded = 'اقدام فوری وصول و پیگیری چک برگشتی'
+      smsMessage = `${p.first_name} عزیز، پیرو اعلام عدم وصول چک شماره ${c.cheque_number || ''} عهده بانک ${c.bank_name || ''}، لطفاً جهت تعیین تکلیف و پرداخت در اسرع وقت با کلینیک مینادنت تماس بگیرید.`
+    } else if (isTransferred) {
+      const recipientType = c.transferred_to_type === 'laboratory' ? 'لابراتوار' : c.transferred_to_type === 'doctor' ? 'پزشک' : c.transferred_to_type === 'supplier' ? 'تامین‌کننده' : 'طرف حساب'
+      detail = `چک خرج‌شده به ${c.transferred_to_name || 'طرف حساب'} (${recipientType}) — سررسید: ${toPersianDigits(c.due_date)}`
+      priority = isOverdue ? 160000 + (overdueDays * 1000) : isDueToday ? 115000 : 90000
+      actionNeeded = 'پیگیری وصول چک واگذار شده به غیر'
+      smsMessage = `${p.first_name} عزیز، یادآوری سررسید چک واگذار شده به شماره ${c.cheque_number || ''} به مبلغ ${formatCurrency(c.amount)} تومان. کلینیک مینادنت`
+    } else if (isGuarantee) {
+      detail = `چک امانی ضمانت نزد صندوق کلینیک (شماره: ${c.cheque_number || '—'}) به مبلغ ${formatCurrency(c.amount)} ت`
+      priority = isOverdue ? 85000 : 70000
+      actionNeeded = 'بررسی وضعیت اقساط و استرداد لاشه چک'
+      smsMessage = `${p.first_name} عزیز، وضعیت چک ضمانت شما به شماره ${c.cheque_number || ''} در سیستم کلینیک مینادنت ثبت و محفوظ است.`
     } else if (isDueToday) {
       detail = `چک سررسید امروز — ${formatCurrency(c.amount)} ت (${c.bank_name || 'بانک'})`
       priority = 110000 + Math.floor(c.amount / 10000)
+      actionNeeded = 'اقدام به وصول یا خرج چک'
+      smsMessage = `${p.first_name} عزیز، چک شما به مبلغ ${formatCurrency(c.amount)} تومان سررسید شده است. کلینیک دندانپزشکی مینا`
     } else {
       detail = `چک ${toPersianDigits(overdueDays)} روز گذشته از موعد (معوق) — ${formatCurrency(c.amount)} ت (${c.bank_name || 'بانک'})`
       priority = 150000 + (overdueDays * 1000) + Math.floor(c.amount / 10000)
+      actionNeeded = 'پیگیری وصول چک معوق'
+      smsMessage = `${p.first_name} عزیز، چک شما به مبلغ ${formatCurrency(c.amount)} تومان ${toPersianDigits(overdueDays)} روز معوق گردیده است. کلینیک دندانپزشکی مینا`
     }
-
-    const smsMessage = isBounced
-      ? `${p.first_name} عزیز، چک شماره ${c.cheque_number || ''} شما برگشت خورده است. لطفاً جهت تعیین تکلیف با کلینیک دندانپزشکی مینا تماس بگیرید.`
-      : `${p.first_name} عزیز، چک شما به مبلغ ${formatCurrency(c.amount)} تومان سررسید شده است. کلینیک دندانپزشکی مینا`
 
     result.push({
       id: `cheque-${c.id}`,
@@ -366,7 +384,7 @@ export function findDueCheques(
       title: `${p.first_name} ${p.last_name}`,
       patientName: `${p.first_name} ${p.last_name}`,
       detail,
-      actionNeeded: detail,
+      actionNeeded,
       smsMessage,
       priority,
       urgency: 'urgent',

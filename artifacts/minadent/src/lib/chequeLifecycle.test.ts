@@ -9,18 +9,19 @@ import { summariseCheques, chequeHeadline } from './chequeSummary'
 import type { Cheque } from '../types'
 
 describe('Cheque Transfer Validation (اعتبارسنجی واگذاری و خرج چک)', () => {
-  const basePendingCheque: Cheque = {
+  const basePendingCheque = {
     id: 'chq-101',
     clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+    patient_id: 'pat-1',
     cheque_number: '12345678',
     bank_name: 'بانک ملت',
     amount: 15_000_000,
     due_date: '2026-11-20',
     status: 'pending',
-    purpose: 'treatment',
+    purpose: 'payment',
     created_at: '2026-10-01T10:00:00Z',
     updated_at: '2026-10-01T10:00:00Z',
-  }
+  } as unknown as Cheque
 
   it('نام دریافت‌کننده الزامی است', () => {
     const res = validateChequeTransfer(basePendingCheque, {
@@ -76,9 +77,10 @@ describe('Cheque Transfer Validation (اعتبارسنجی واگذاری و خ�
 })
 
 describe('Guarantee Cheque Return Validation (اعتبارسنجی استرداد چک ضمانت)', () => {
-  const baseGuaranteeCheque: Cheque = {
+  const baseGuaranteeCheque = {
     id: 'chq-202',
     clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+    patient_id: 'pat-1',
     cheque_number: '98765432',
     bank_name: 'بانک صادرات',
     amount: 50_000_000,
@@ -88,10 +90,10 @@ describe('Guarantee Cheque Return Validation (اعتبارسنجی استردا�
     guarantee_status: 'held',
     created_at: '2026-09-01T10:00:00Z',
     updated_at: '2026-09-01T10:00:00Z',
-  }
+  } as unknown as Cheque
 
   it('تنها چک‌های با ماهیت ضمانت قابل استرداد به عنوان ضمانت هستند', () => {
-    const regularCheque: Cheque = { ...baseGuaranteeCheque, purpose: 'treatment' }
+    const regularCheque = { ...baseGuaranteeCheque, purpose: 'payment' } as unknown as Cheque
     const res = validateGuaranteeReturn(regularCheque, {
       returned_at: '1405/08/26',
     })
@@ -100,7 +102,7 @@ describe('Guarantee Cheque Return Validation (اعتبارسنجی استردا�
   })
 
   it('چک ضمانتی که قبلاً مسترد شده است مجدداً قابل عودت نیست', () => {
-    const returnedCheque: Cheque = { ...baseGuaranteeCheque, guarantee_status: 'returned' }
+    const returnedCheque = { ...baseGuaranteeCheque, guarantee_status: 'returned' } as unknown as Cheque
     const res = validateGuaranteeReturn(returnedCheque, {
       returned_at: '1405/08/26',
     })
@@ -127,27 +129,27 @@ describe('Guarantee Cheque Return Validation (اعتبارسنجی استردا�
 })
 
 describe('Cheque Accounting Summary (خلاصه جامع کاردکس چک‌های کلینیک)', () => {
-  const sampleCheques: Cheque[] = [
+  const sampleCheques = [
     {
       id: 'c1',
       clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
       amount: 10_000_000,
       status: 'pending',
-      purpose: 'treatment',
+      purpose: 'payment',
     },
     {
       id: 'c2',
       clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
       amount: 20_000_000,
       status: 'deposited',
-      purpose: 'treatment',
+      purpose: 'payment',
     },
     {
       id: 'c3',
       clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
       amount: 5_000_000,
       status: 'bounced',
-      purpose: 'treatment',
+      purpose: 'payment',
     },
     {
       id: 'c4',
@@ -156,7 +158,7 @@ describe('Cheque Accounting Summary (خلاصه جامع کاردکس چک‌ه�
       status: 'transferred',
       transferred_to_name: 'لابراتوار آریا',
       transferred_to_type: 'laboratory',
-      purpose: 'treatment',
+      purpose: 'payment',
     },
     {
       id: 'c5',
@@ -174,7 +176,7 @@ describe('Cheque Accounting Summary (خلاصه جامع کاردکس چک‌ه�
       purpose: 'guarantee',
       guarantee_status: 'returned',
     },
-  ]
+  ] as unknown as Cheque[]
 
   it('محاسبه صحیح تعداد و مجموع مبالغ بر اساس وضعیت', () => {
     const summary = summariseCheques(sampleCheques)

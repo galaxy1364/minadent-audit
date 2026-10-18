@@ -35,6 +35,7 @@ import DentalChart from '../components/DentalChart'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { SignatureCanvas } from '../components/SignatureCanvas'
 import { CONSENT_TEMPLATES } from '../lib/consentTemplates'
+import { validateConsentModification } from '../lib/consentValidation'
 import { PeriodontalChart } from '../components/PeriodontalChart'
 import { OrthodonticChart } from '../components/OrthodonticChart'
 import { DentalRadiologyViewer } from '../components/DentalRadiologyViewer'
@@ -998,6 +999,14 @@ export default function PatientDetail() {
       template_key: consentForm.template_key || null,
       signed_at: isSigned ? new Date().toISOString() : null,
     } as any
+
+    if (editingConsent) {
+      const validation = validateConsentModification(editingConsent as any, payload)
+      if (!validation.valid) {
+        showToast('error', validation.error || 'فرم امضاشده قابل دستکاری نیست')
+        return
+      }
+    }
     confirmAction({
       type: editingConsent ? 'edit' : 'create',
       title: editingConsent ? 'ویرایش فرم رضایت‌نامه' : 'فرم رضایت‌نامه‌ی جدید',

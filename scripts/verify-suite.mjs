@@ -638,6 +638,240 @@ describe('Git Health & Workspace Integrity (سلامت مخزن و وضعیت ن
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 8: Clinical Procedure Contraindications & Medical Safety Hard-Stops
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateProcedureContraindications } from '../artifacts/minadent/src/lib/procedureContraindications.ts'
+
+describe('Clinical Procedure Contraindications & Medical Safety Hard-Stops (هشدارهای بالینی و منع مصرف)', () => {
+  it('MRONJ: سابقه مصرف بیس‌فسفونات در جراحی کشیدن دندان یا ایمپلنت با هارد استاپ مسدود می‌شود', () => {
+    const patient = {
+      id: 'p-bis',
+      bisphosphonate_use: true,
+      medical_history: 'پوکی استخوان، مصرف آلندرونات هفتگی',
+    }
+    const alerts = evaluateProcedureContraindications('جراحی کشیدن دندان عقل نهفته', patient)
+    assert.ok(alerts.length > 0)
+    const mronj = alerts.find((a) => a.id === 'mronj-hard-stop')
+    assert.ok(mronj, 'باید الرت استئونکروز فک صادر شود')
+    assert.equal(mronj.severity, 'critical')
+    assert.equal(mronj.hardStop, true)
+    assert.ok(mronj.riskDescription.includes('نکروز استخوان فک'))
+  })
+
+  it('خونریزی حاد: بیمار مصرف‌کننده وارفارین با INR > 3.0 در جراحی با هارد استاپ مواجه می‌شود', () => {
+    const patient = {
+      id: 'p-inr',
+      anticoagulant_use: true,
+      inr_value: 3.5,
+    }
+    const alerts = evaluateProcedureContraindications('جراحی کاشت فیکسچر ایمپلنت', patient)
+    const alert = alerts.find((a) => a.id === 'anticoagulant-bleeding-risk')
+    assert.ok(alert)
+    assert.equal(alert.severity, 'critical')
+    assert.equal(alert.hardStop, true)
+    assert.ok(alert.clinicalGuideline.includes('مشاوره با پزشک معالج قلب'))
+  })
+
+  it('اندوکاردیت: بیمار با سابقه دریچه مصنوعی قلب موظف به رعایت پروتکل پروفیلاکسی AHA است', () => {
+    const patient = {
+      id: 'p-cardiac',
+      endocarditis_prophylaxis: true,
+      allergies: 'پنی‌سیلین',
+    }
+    const alerts = evaluateProcedureContraindications('جرم‌گیری عمیق زیر لثه و تسطیح ریشه', patient)
+    const endo = alerts.find((a) => a.id === 'endocarditis-prophylaxis-alert')
+    assert.ok(endo)
+    assert.equal(endo.severity, 'critical')
+    assert.ok(endo.clinicalGuideline.includes('کلیندامایسین ۶۰۰ میلی‌گرم یا آزیترومایسین'))
+  })
+
+  it('وازوکانستریکتور: بیمار با فشار خون ۱۷۰/۱۰۵ از بی‌حسی دارای آدرنالین منع شده و مپیواکائین ساده پیشنهاد می‌شود', () => {
+    const patient = {
+      id: 'p-htn',
+      bp_systolic: 170,
+      bp_diastolic: 105,
+    }
+    const alerts = evaluateProcedureContraindications('جراحی دندان با بی‌حسی با آدرنالین', patient)
+    const vaso = alerts.find((a) => a.id === 'vasoconstrictor-cardiac-alert')
+    assert.ok(vaso)
+    assert.equal(vaso.severity, 'critical')
+    assert.ok(vaso.clinicalGuideline.includes('مپیواکائین ۳٪ بدون آدرنالین'))
+  })
+
+  it('بارداری: رادیوگرافی در سه‌ماهه اول بارداری با هارد استاپ احتیاطی ارگانوژنز مواجه می‌شود', () => {
+    const patient = {
+      id: 'p-preg',
+      pregnancy_trimester: 1,
+    }
+    const alerts = evaluateProcedureContraindications('رادیوگرافی پانورامیک OPG', patient)
+    const preg = alerts.find((a) => a.id === 'pregnancy-radiography-precaution')
+    assert.ok(preg)
+    assert.equal(preg.severity, 'critical')
+    assert.equal(preg.hardStop, true)
+  })
+
+  it('دیابت کنترل‌نشده (HbA1c = 8.8%) جراحی کاشت ایمپلنت را به دلیل خطر استئواینتگریشن مسدود می‌کند', () => {
+    const patient = {
+      id: 'p-dm',
+      diabetes_hba1c: 8.8,
+    }
+    const alerts = evaluateProcedureContraindications('کاشت فیکسچر ایمپلنت دندان', patient)
+    const dm = alerts.find((a) => a.id === 'diabetes-osseointegration-risk')
+    assert.ok(dm)
+    assert.equal(dm.severity, 'critical')
+    assert.equal(dm.hardStop, true)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 9: Informed Consent Legal Integrity & Immutability
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  validateConsentModification,
+  computeConsentIntegrityHash,
+  isProcedureConsentRequired,
+} from '../artifacts/minadent/src/lib/consentValidation.ts'
+
+describe('Informed Consent Legal Integrity & Immutability (سندیت قانونی و منع دستکاری رضایت‌نامه)', () => {
+  const signedConsent = {
+    id: 'c-101',
+    clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+    patient_id: 'pat-10',
+    doctor_id: 'doc-1',
+    treatment_description: 'جراحی خارج کردن دندان عقل نهفته فک پایین',
+    risks: 'احتمال آسیب موقت یا دائم به عصب لبیال و لینگوال، خونریزی و تورم',
+    notes: 'بیمار توضیحات شفاهی را دریافت نمود.',
+    signed_by_patient: true,
+    signature_data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...',
+  }
+
+  it('فرم رضایت‌نامه امضاشده توسط بیمار تحت هیچ شرایطی اجازه تغییر شرح درمان یا خطرات را نمی‌دهد', () => {
+    const res = validateConsentModification(signedConsent, {
+      treatment_description: 'جراحی دندان عقل و ایمپلنت همزمان',
+    })
+    assert.equal(res.valid, false)
+    assert.equal(res.immutableBlocked, true)
+    assert.ok(res.error.includes('فرم رضایت‌نامه قبلاً توسط بیمار امضا شده است'))
+  })
+
+  it('فرم رضایت‌نامه امضا‌نشده اجازه به‌روزرسانی شرح و خطرات درمان را دارد', () => {
+    const unsignedConsent = { ...signedConsent, signed_by_patient: false, signature_data: null }
+    const res = validateConsentModification(unsignedConsent, {
+      treatment_description: 'جراحی دندان عقل با پیوند استخوان',
+    })
+    assert.equal(res.valid, true)
+  })
+
+  it('محاسبه هش یکتا (Digital Integrity Fingerprint) نسبت به تغییر کاراکترهای رضایت‌نامه حساس است', () => {
+    const hash1 = computeConsentIntegrityHash(signedConsent)
+    assert.ok(hash1.startsWith('MD-CONSENT-'))
+    const tampered = { ...signedConsent, treatment_description: signedConsent.treatment_description + ' دستکاری' }
+    const hash2 = computeConsentIntegrityHash(tampered)
+    assert.notEqual(hash1, hash2)
+  })
+
+  it('تشخیص خودکار رویه‌های درمانی نیازمند رضایت‌نامه کتبی الزامی (Mandatory Consent)', () => {
+    assert.equal(isProcedureConsentRequired('جراحی کاشت فیکسچر ایمپلنت'), true)
+    assert.equal(isProcedureConsentRequired('سینوس لیفت باز و پیوند استخوان'), true)
+    assert.equal(isProcedureConsentRequired('جراحی عقل نهفته در استخوان'), true)
+    assert.equal(isProcedureConsentRequired('معاینه ساده دهان و دندان'), false)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 10: American Dental Association (ADA) CDT Standard Coding
+// ─────────────────────────────────────────────────────────────────────────────
+import { findCdtCode, formatCdtLabel } from '../artifacts/minadent/src/lib/cdtCodes.ts'
+
+describe('American Dental Association (ADA) CDT Standard Coding (کدگذاری استاندارد بین‌المللی ADA CDT)', () => {
+  it('نگاشت صحیح رویه‌های دندانپزشکی فارسی به کدهای رسمی CDT', () => {
+    const rct = findCdtCode('عصب‌کشی دندان مولار ۳ کانال')
+    assert.equal(rct?.code, 'D3330')
+    assert.equal(rct?.category, 'Endodontics')
+
+    const implant = findCdtCode('جراحی کاشت فیکسچر ایمپلنت')
+    assert.equal(implant?.code, 'D6010')
+    assert.equal(implant?.category, 'Implant Services')
+
+    const scaling = findCdtCode('جرم‌گیری و بروساژ دندان‌های دائمی')
+    assert.equal(scaling?.code, 'D1110')
+    assert.equal(scaling?.category, 'Preventive')
+
+    const crown = findCdtCode('روکش تمام سرامیک زیرکونیا')
+    assert.equal(crown?.code, 'D2740')
+    assert.equal(crown?.category, 'Restorative')
+  })
+
+  it('پشتیبانی از جستجوی مستقیم کد CDT استاندارد', () => {
+    const evalCode = findCdtCode('D0120')
+    assert.ok(evalCode?.persianTitle.includes('معاینه دوره‌ای'))
+    assert.equal(evalCode?.category, 'Diagnostic')
+  })
+
+  it('فرمت‌بندی برچسب رسمی با پیشوند کد CDT', () => {
+    const label = formatCdtLabel('جراحی خارج کردن دندان عقل نهفته در استخوان (کامپلت بونی)')
+    assert.ok(label.includes('D7240'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 11: OWASP Top 10 Web Application Security & Stored XSS Prevention
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  sanitizeClinicalText,
+  escapeHtml,
+  containsMaliciousPayload,
+} from '../artifacts/minadent/src/lib/securitySanitizer.ts'
+
+describe('OWASP Top 10 Web Security & Stored XSS Prevention (امنیت وب و پاکسازی XSS پرونده)', () => {
+  it('شناسایی و جلوگیری از تزریق تگ اسکریپت مخرب در یادداشت‌های بالینی', () => {
+    const malicious = 'بیمار دارای درد شدید <script>alert("hacked")</script> در دندان ۱۶'
+    assert.equal(containsMaliciousPayload(malicious), true)
+    const cleaned = sanitizeClinicalText(malicious)
+    assert.equal(cleaned.includes('<script>'), false)
+    assert.equal(cleaned.includes('alert'), false)
+    assert.equal(cleaned, 'بیمار دارای درد شدید  در دندان ۱۶')
+  })
+
+  it('حذف ایونت هندلرهای جاوااسکریپت و پروتکل‌های ناامن (onerror, javascript:)', () => {
+    const maliciousImg = '<img src="x" onerror="stealCookies()"/> دستور مصرف دارو'
+    const cleaned = sanitizeClinicalText(maliciousImg)
+    assert.equal(cleaned.includes('onerror'), false)
+    assert.equal(cleaned.includes('stealCookies'), false)
+    assert.ok(cleaned.includes('دستور مصرف دارو'))
+  })
+
+  it('کدگذاری کاراکترهای ویژه HTML برای جلوگیری از HTML Breakout', () => {
+    const raw = '<div class="test">"A & B"</div>'
+    const escaped = escapeHtml(raw)
+    assert.equal(escaped, '&lt;div class=&quot;test&quot;&gt;&quot;A &amp; B&quot;&lt;/div&gt;')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 12: WCAG 2.2 AA Modal Dialog Keyboard Focus & Accessibility
+// ─────────────────────────────────────────────────────────────────────────────
+import { handleModalKeyNavigation, getModalAriaProps } from '../artifacts/minadent/src/lib/modalA11y.ts'
+
+describe('WCAG 2.2 AA Modal Dialog Keyboard Focus & Accessibility (دسترس‌پذیری کیبورد مودال‌ها)', () => {
+  it('تولید ویژگی‌های استاندارد دسترسی‌پذیری WAI-ARIA برای دیالوگ‌های بالینی', () => {
+    const props = getModalAriaProps(true, 'فرم ثبت درمان')
+    assert.equal(props.role, 'dialog')
+    assert.equal(props['aria-modal'], true)
+    assert.equal(props['aria-hidden'], false)
+    assert.equal(props['aria-label'], 'فرم ثبت درمان')
+  })
+
+  it('بستن دیالوگ با کلید Escape', () => {
+    let closed = false
+    const event = { key: 'Escape', preventDefault: () => {}, stopPropagation: () => {} }
+    handleModalKeyNavigation({}, event, () => { closed = true })
+    assert.equal(closed, true)
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+

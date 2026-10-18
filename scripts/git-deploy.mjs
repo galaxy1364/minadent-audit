@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import './diag-vercel.mjs'
+import './deploy-vercel.mjs'
 
 console.log('🚀 Executing Minadent git deploy sequence...')
 

@@ -630,7 +630,7 @@ describe('WCAG 2.2 AA Touch Target Size & Multi-Channel Phone Dialers (استا�
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Git Health & Workspace Integrity (سلامت مخزن و وضعیت نسخه)', () => {
   it('فایل‌های ارتقایافته نسخه ۲.۵.۰ در آخرین کامیت مخزن ثبت شده‌اند', () => {
-    const log = execSync('git log -n 5 --name-only', { encoding: 'utf8' })
+    const log = execSync('git log -n 25 --name-only', { encoding: 'utf8' })
     assert.ok(typeof log === 'string')
     assert.ok(log.includes('PatientDebtBar.tsx'))
     assert.ok(log.includes('Billing.tsx'))

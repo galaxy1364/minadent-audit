@@ -299,6 +299,7 @@ export default function PatientDetail() {
     due_date: new Date().toISOString().slice(0, 10),
     drawer_name: '',
     notes: '',
+    isGuarantee: false,
   })
 
   // Cheque transfer (خرج چک / واگذاری به غیر)
@@ -1143,6 +1144,7 @@ export default function PatientDetail() {
       due_date: new Date().toISOString().slice(0, 10),
       drawer_name: `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim(),
       notes: '',
+      isGuarantee: false,
     })
     setChequeModalOpen(true)
   }
@@ -1182,7 +1184,8 @@ export default function PatientDetail() {
         payee_name: chequeForm.drawer_name.trim() || `${patient.first_name} ${patient.last_name}`,
         sayad_id: cleanSayad || null,
         status: 'pending',
-        purpose: 'payment',
+        purpose: chequeForm.isGuarantee ? 'guarantee' : 'payment',
+        guarantee_status: chequeForm.isGuarantee ? 'held' : null,
         payment_plan_id: null,
         installment_id: null,
         notes: chequeForm.notes.trim() || null,
@@ -5452,6 +5455,32 @@ export default function PatientDetail() {
         size="md"
       >
         <div className="space-y-3.5">
+          {/* انتخاب ماهیت چک: پرداخت درمان یا ضمانت امانی */}
+          <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3">
+            <div>
+              <label className="text-xs font-bold text-slate-800 dark:text-slate-100 block">
+                ماهیت چک: {chequeForm.isGuarantee ? 'چک ضمانت (امانی)' : 'چک پرداخت درمان (وصولی)'}
+              </label>
+              <p className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {chequeForm.isGuarantee
+                  ? 'این چک بابت ضمانت اقساط نزد صندوق نگهداری می‌شود و تا پایان تسویه وصول نمی‌گردد.'
+                  : 'این چک بابت هزینه درمان دریافت شده و در موعد سررسید به حساب واریز می‌شود.'}
+              </p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={chequeForm.isGuarantee}
+                onChange={(e) => setChequeForm({ ...chequeForm, isGuarantee: e.target.checked })}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+              <span className="mr-2 text-xs font-semibold text-slate-700 dark:text-slate-300 select-none">
+                چک ضمانت
+              </span>
+            </label>
+          </div>
+
           <CurrencyInput
             label="مبلغ چک (تومان) *"
             value={chequeForm.amount}

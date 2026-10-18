@@ -780,17 +780,19 @@ export default function Reminders() {
                           type="button"
                           onClick={() => handleResolve(it.manualSource!, 'completed')}
                           title="انجام شد"
-                          className="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
+                          aria-label="علامت‌گذاری به عنوان انجام شده"
+                          className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
                         >
-                          <Check size={14} />
+                          <Check size={16} />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleResolve(it.manualSource!, 'cancelled')}
                           title="لغو"
-                          className="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                          aria-label="لغو یادآوری دستی"
+                          className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                         >
-                          <XIcon size={14} />
+                          <XIcon size={16} />
                         </button>
                       </>
                     )}
@@ -800,10 +802,11 @@ export default function Reminders() {
                       <button
                         type="button"
                         onClick={() => { h.tap(); navigate(it.actionPath!) }}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
+                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
                         title={it.actionNeeded || 'انتقال به پرونده یا نوبت'}
+                        aria-label={it.actionNeeded || 'مشاهده پرونده یا نوبت'}
                       >
-                        <ExternalLink size={14} />
+                        <ExternalLink size={16} />
                       </button>
                     )}
 
@@ -811,10 +814,12 @@ export default function Reminders() {
                     {pat?.phone && (
                       <a
                         href={`tel:${pat.phone}`}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
+                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
                         title={`تماس تلفنی با بیمار (${pat.phone})`}
+                        aria-label={`تماس با ${it.patientName}`}
+                        onClick={(e) => { e.stopPropagation(); chimes.playPop() }}
                       >
-                        <Phone size={14} />
+                        <Phone size={16} />
                       </a>
                     )}
 
@@ -826,10 +831,12 @@ export default function Reminders() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
+                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
                         title="پیام در واتساپ"
+                        aria-label={`ارسال پیام واتساپ به ${it.patientName}`}
+                        onClick={(e) => { e.stopPropagation(); chimes.playPop() }}
                       >
-                        <MessageSquare size={14} />
+                        <MessageSquare size={16} />
                       </a>
                     )}
 
@@ -838,20 +845,22 @@ export default function Reminders() {
                       type="button"
                       onClick={() => handleSendSms(it)}
                       disabled={sendingSmsId === it.id}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
+                      className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
                       title="ارسال پیامک یادآوری"
+                      aria-label={`ارسال پیامک یادآوری به ${it.patientName}`}
                     >
-                      {sendingSmsId === it.id ? <Spinner size={13} /> : <Send size={13} />}
+                      {sendingSmsId === it.id ? <Spinner size={15} /> : <Send size={15} />}
                     </button>
 
                     {/* ICS export */}
                     <button
                       type="button"
                       onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                       title="افزودن به تقویم گوشی"
+                      aria-label="دانلود رویداد تقویم"
                     >
-                      <CalendarClock size={13} />
+                      <CalendarClock size={15} />
                     </button>
                   </div>
                 </td>

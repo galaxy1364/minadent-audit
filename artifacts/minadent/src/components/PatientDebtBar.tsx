@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Wallet, CreditCard, Banknote, ShieldAlert } from 'lucide-react'
+import { Wallet, CreditCard, Banknote, ShieldAlert, ArrowUpRight } from 'lucide-react'
 import { formatCurrency, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -169,6 +169,16 @@ export function PatientChequeRows({ patientId, cheques }: { patientId: string; c
           <span className="text-2xs text-warning-800 dark:text-warning-300">
             {toPersianDigits(s.inFlight.count)} چک در جریان — {formatCurrency(s.inFlight.total)} ت
             {s.inFlight.nextDue && ` · نزدیک‌ترین سررسید ${toJalaliStringPretty(s.inFlight.nextDue)}`}
+          </span>
+        </button>
+      )}
+
+      {s.transferred.count > 0 && (
+        <button type="button" onClick={open} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-right press-scale">
+          <ArrowUpRight size={14} className="text-purple-600 shrink-0" />
+          <span className="text-2xs text-purple-800 dark:text-purple-300">
+            {toPersianDigits(s.transferred.count)} چک واگذار شده به غیر — {formatCurrency(s.transferred.total)} ت
+            {s.transferred.nextDue && ` · نزدیک‌ترین سررسید ${toJalaliStringPretty(s.transferred.nextDue)}`}
           </span>
         </button>
       )}

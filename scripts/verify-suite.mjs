@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 
 console.log('===============================================================')
-console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.3.0')
+console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.4.0')
 console.log('===============================================================')
 
 let totalTests = 0
@@ -203,6 +203,19 @@ describe('Cheque Cardex & Accounting Summary (خلاصه مالی و کاردک�
     assert.ok(headline.includes('واگذار به غیر'))
     assert.ok(headline.includes('امانی ضمانت'))
     assert.ok(headline.includes('نزد صندوق'))
+  })
+
+  it('تفکیک چک‌های واگذار شده بیمار خاص در کاردکس سطر بدهی (PatientDebtBar)', () => {
+    const patientCheques = [
+      { id: 'pc1', patient_id: 'pat-10', amount: 14_000_000, status: 'transferred', transferred_to_name: 'لابراتوار دنتال', purpose: 'treatment' },
+      { id: 'pc2', patient_id: 'pat-10', amount: 20_000_000, status: 'pending', purpose: 'guarantee', guarantee_status: 'held' },
+      { id: 'pc3', patient_id: 'pat-20', amount: 8_000_000, status: 'transferred', transferred_to_name: 'دکتر بهرامی', purpose: 'treatment' },
+    ]
+    const s10 = summariseCheques(patientCheques, 'pat-10')
+    assert.equal(s10.transferred.count, 1)
+    assert.equal(s10.transferred.total, 14_000_000)
+    assert.equal(s10.guarantee.count, 1)
+    assert.equal(s10.guarantee.total, 20_000_000)
   })
 })
 

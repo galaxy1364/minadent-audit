@@ -629,12 +629,12 @@ describe('WCAG 2.2 AA Touch Target Size & Multi-Channel Phone Dialers (استا�
 // SUITE 7: Git Health & Workspace Integrity
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Git Health & Workspace Integrity (سلامت مخزن و وضعیت نسخه)', () => {
-  it('فایل‌های ارتقایافته نسخه ۲.۵.۰ به درستی شناسایی و ثبت شده‌اند', () => {
-    const status = execSync('git status --short', { encoding: 'utf8' })
-    assert.ok(typeof status === 'string')
-    assert.ok(status.includes('PatientDebtBar.tsx'))
-    assert.ok(status.includes('Billing.tsx'))
-    assert.ok(status.includes('Inventory.tsx'))
+  it('فایل‌های ارتقایافته نسخه ۲.۵.۰ در آخرین کامیت مخزن ثبت شده‌اند', () => {
+    const log = execSync('git log -n 1 --name-only', { encoding: 'utf8' })
+    assert.ok(typeof log === 'string')
+    assert.ok(log.includes('PatientDebtBar.tsx'))
+    assert.ok(log.includes('Billing.tsx'))
+    assert.ok(log.includes('Inventory.tsx'))
   })
 })
 

@@ -47,7 +47,7 @@ export function resolveOfflineConflict<T extends SyncRecord>(
   versionA: T, // e.g., Secretary edit
   versionB: T  // e.g., Doctor edit
 ): ConflictResolutionResult<T> {
-  const merged = { ...baseRecord }
+  const merged: Record<string, any> = { ...baseRecord }
   const resolvedFields: string[] = []
   let hasConflict = false
   const conflictDetails: string[] = []

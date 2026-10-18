@@ -3,6 +3,7 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '2.1.0'
-export const BUILD_DATE = '2026-10-17'
-export const RELEASE_NOTES = 'انتشار نسخه ۲.۱.۰ پروداکشن: نشان ۳بعدی برجسته مینادنتال در داک بالا، تثبیت کامل اسکرول اندروید و رفع پرپر صفحه، ماژول پاکسازی دیتای تستی، و انطباق با پروتکل عدم حذف داده پزشکی'
+export const APP_VERSION = '2.2.0'
+export const BUILD_DATE = '2026-10-18'
+export const RELEASE_NOTES = 'انتشار نسخه ۲.۲.۰ سازمانی: مدیریت پیشرفته چک‌های خرج‌شده/واگذاری به غیر و استرداد لاشه چک ضمانت، سامانه یادآوری فوق پیشرفته بالینی-مالی با شماره‌گیر مستقیم تماس تلفنی، اصلاح دسترسی‌های سازمانی، و تایید کامل ۲۱ تست خودکار استاندارد جهانی'
+

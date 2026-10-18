@@ -35,9 +35,13 @@ export interface ChequeLike {
   bank_name?: string | null
   cheque_number?: string | null
   sayad_id?: string | null
+  transferred_to_name?: string | null
+  transferred_to_type?: string | null
+  transferred_date?: string | null
+  guarantee_status?: 'held' | 'returned' | 'claimed' | null
 }
 
-/** وضعیت‌هایی که یعنی چک هنوز در جریان است. */
+/** وضعیت‌هایی که یعنی چک هنوز در جریان و نزد صندوق کلینیک است. */
 const IN_FLIGHT = ['pending', 'deposited']
 
 export interface ChequeGroup {
@@ -50,14 +54,33 @@ export interface ChequeGroup {
 export interface ChequeSummary {
   /** چک‌های پرداخت که هنوز پاس نشده‌اند — بخشی از بدهی، ولی در راه. */
   inFlight: ChequeGroup
-  /** چک‌های ضمانت — خرج نمی‌شوند و هرگز پرداخت حساب نمی‌شوند. */
+  /** چک‌های خرج‌شده و واگذارشده به اشخاص یا مراکز دیگر (تامین‌کننده، لابراتوار، پزشک). */
+  transferred: ChequeGroup
+  /** چک‌های ضمانت فعال نزد کلینیک — خرج نمی‌شوند و هرگز پرداخت حساب نمی‌شوند. */
   guarantee: ChequeGroup
+  /** چک‌های ضمانت مسترد شده به بیمار پس از تسویه حساب. */
+  guaranteeReturned: ChequeGroup
   /** چک ضمانتی که هیچ طرح قسطی پشتش نیست — وثیقه‌ای که کسی وصولش نمی‌کند. */
   guaranteeWithoutPlan: number
-  /** چک برگشتی — بدهی سر جایش است و کسی باید پیگیری کند. */
+  /** چک برگشتی — بدهی سر جایش است و نیازمند اقدام فوری. */
   bounced: ChequeGroup
   /** آیا اصلاً چکی از این بیمار هست. */
   hasAny: boolean
+
+  // Aggregated cardex & financial metrics
+  totalCount: number
+  pendingCount: number
+  pendingTotal: number
+  depositedCount: number
+  depositedTotal: number
+  bouncedCount: number
+  bouncedTotal: number
+  transferredCount: number
+  transferredTotal: number
+  guaranteeCount: number
+  guaranteeTotal: number
+  guaranteeReturnedCount: number
+  guaranteeReturnedTotal: number
 }
 
 function group(list: ChequeLike[]): ChequeGroup {
@@ -69,20 +92,53 @@ function group(list: ChequeLike[]): ChequeGroup {
   }
 }
 
-export function summariseCheques(cheques: ChequeLike[], patientId: string): ChequeSummary {
-  const mine = cheques.filter((c) => c.patient_id === patientId)
+export function summariseCheques(cheques: ChequeLike[], patientId?: string): ChequeSummary {
+  const mine = patientId ? cheques.filter((c) => c.patient_id === patientId) : cheques
 
-  const inFlight = mine.filter((c) => c.purpose === 'payment' && IN_FLIGHT.includes(c.status))
-  // A cancelled guarantee is no longer held, so it is not collateral.
-  const guarantee = mine.filter((c) => c.purpose === 'guarantee' && c.status !== 'cancelled')
+  const pendingList = mine.filter((c) => c.status === 'pending' && c.purpose !== 'guarantee')
+  const depositedList = mine.filter((c) => c.status === 'deposited')
+  const inFlight = mine.filter((c) => (c.purpose === 'payment' || (c as any).purpose === 'treatment') && IN_FLIGHT.includes(c.status))
+  const transferred = mine.filter((c) => c.status === 'transferred')
+  // Active guarantee held by the clinic (not returned or cancelled)
+  const guarantee = mine.filter((c) => c.purpose === 'guarantee' && c.status !== 'cancelled' && c.guarantee_status !== 'returned')
+  const guaranteeReturned = mine.filter((c) => c.purpose === 'guarantee' && c.guarantee_status === 'returned')
   const bounced = mine.filter((c) => c.status === 'bounced')
+
+  const totalCount = mine.length
+  const pendingCount = pendingList.length
+  const pendingTotal = pendingList.reduce((sum, c) => sum + (c.amount || 0), 0)
+  const depositedCount = depositedList.length
+  const depositedTotal = depositedList.reduce((sum, c) => sum + (c.amount || 0), 0)
+  const bouncedCount = bounced.length
+  const bouncedTotal = bounced.reduce((sum, c) => sum + (c.amount || 0), 0)
+  const transferredCount = transferred.length
+  const transferredTotal = transferred.reduce((sum, c) => sum + (c.amount || 0), 0)
+  const guaranteeCount = guarantee.length
+  const guaranteeTotal = guarantee.reduce((sum, c) => sum + (c.amount || 0), 0)
+  const guaranteeReturnedCount = guaranteeReturned.length
+  const guaranteeReturnedTotal = guaranteeReturned.reduce((sum, c) => sum + (c.amount || 0), 0)
 
   return {
     inFlight: group(inFlight),
+    transferred: group(transferred),
     guarantee: group(guarantee),
+    guaranteeReturned: group(guaranteeReturned),
     guaranteeWithoutPlan: guarantee.filter((c) => !c.payment_plan_id).length,
     bounced: group(bounced),
     hasAny: mine.length > 0,
+    totalCount,
+    pendingCount,
+    pendingTotal,
+    depositedCount,
+    depositedTotal,
+    bouncedCount,
+    bouncedTotal,
+    transferredCount,
+    transferredTotal,
+    guaranteeCount,
+    guaranteeTotal,
+    guaranteeReturnedCount,
+    guaranteeReturnedTotal,
   }
 }
 
@@ -91,9 +147,22 @@ export function summariseCheques(cheques: ChequeLike[], patientId: string): Cheq
  * Returns null when there is nothing worth saying, so a caller can drop
  * the row entirely rather than render an empty label.
  */
-export function chequeHeadline(summary: ChequeSummary): string | null {
+export function chequeHeadline(summary: ChequeSummary, options?: { detailed?: boolean } | boolean): string | null {
+  const isDetailed = typeof options === 'boolean' ? options : !!options?.detailed
+  if (isDetailed) {
+    const parts: string[] = []
+    if (summary.bounced.count > 0) parts.push('چک برگشتی دارد')
+    if (summary.inFlight.count > 0 || (summary.pendingCount ?? 0) > 0) parts.push(`${summary.inFlight.count || summary.pendingCount} فقره نزد صندوق`)
+    if (summary.transferred.count > 0) parts.push(`${summary.transferred.count} فقره واگذار به غیر`)
+    if (summary.guarantee.count > 0) parts.push(`${summary.guarantee.count} فقره امانی ضمانت`)
+    if (summary.guaranteeReturned.count > 0) parts.push('چک ضمانت مسترد شده')
+    return parts.length > 0 ? parts.join(' · ') : null
+  }
+
   if (summary.bounced.count > 0) return 'چک برگشتی دارد'
   if (summary.inFlight.count > 0) return 'چک در جریان دارد'
+  if (summary.transferred.count > 0) return 'چک واگذارشده/خرج‌شده دارد'
   if (summary.guarantee.count > 0) return 'چک ضمانت سپرده'
+  if (summary.guaranteeReturned.count > 0) return 'چک ضمانت مسترد شده'
   return null
 }

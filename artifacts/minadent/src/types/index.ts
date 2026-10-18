@@ -687,7 +687,17 @@ export interface Cheque {
    * plan — when this cheque clears, that exact installment auto-marks
    * paid too. purpose stays 'payment' for these, not 'guarantee'. */
   installment_id: string | null
-  status: string
+  status: 'pending' | 'deposited' | 'cleared' | 'bounced' | 'transferred' | 'cancelled' | string
+  /** مشخصات خرج کردن و واگذاری چک به غیر (تامین‌کننده، لابراتوار، پزشک یا اشخاص دیگر) */
+  transferred_to_name?: string | null
+  transferred_to_type?: 'laboratory' | 'doctor' | 'supplier' | 'expense' | 'other' | null
+  transferred_to_id?: string | null
+  transferred_date?: string | null
+  transferred_notes?: string | null
+  /** وضعیت عودت و استرداد چک ضمانت به بیمار پس از تسویه حساب */
+  guarantee_status?: 'held' | 'returned' | 'claimed' | null
+  guarantee_returned_at?: string | null
+  guarantee_return_notes?: string | null
   notes: string | null
   created_by: string | null
   created_at: string

@@ -11,13 +11,13 @@ import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothCode } from '../lib/toothLabel'
 import { buildPrintDocument } from '../lib/printDocument'
 import { resolveAttribution, attributableTreatments, treatmentRemaining } from '../lib/paymentAttribution'
-import { validateCheque, chequeModeHint, formatSayadId, validateSayadId, SAYAD_STATUS_CONFIG, type SayadCreditStatus } from '../lib/chequeValidation'
+import { validateCheque, chequeModeHint, formatSayadId, validateSayadId, SAYAD_STATUS_CONFIG, validateChequeTransfer, validateGuaranteeReturn, type SayadCreditStatus, type ChequeTransferDraft, type GuaranteeReturnDraft } from '../lib/chequeValidation'
 import { POS_BANKS, validatePosRrn, detectDuplicatePosRrn, generatePosReceiptHtml } from '../lib/posTerminal'
 import { findDuplicatePayments, duplicateWarning } from '../lib/duplicatePayment'
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
 import { formatCrossFamilyPaymentNote } from '../lib/familyBilling'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { CreditCard, Plus, Search, DollarSign, TrendingUp, Wallet, Calendar, CalendarClock, CheckCircle2, AlertCircle, Edit2, Filter, Receipt, Banknote, Clock, Printer, Ban, Archive, MessageSquare, Users, Sparkles, Loader2, FileText, LayoutGrid, List, User } from 'lucide-react'
+import { CreditCard, Plus, Search, DollarSign, TrendingUp, Wallet, Calendar, CalendarClock, CheckCircle2, AlertCircle, Edit2, Filter, Receipt, Banknote, Clock, Printer, Ban, Archive, MessageSquare, Users, Sparkles, Loader2, FileText, LayoutGrid, List, User, ArrowRightLeft, Undo2, ArrowUpRight, Phone } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, PieChart, Pie, Cell as RCell } from 'recharts'
 import { fetchPayments, createPayment, updatePayment, fetchEncounters, fetchCheques, createCheque, updateCheque, fetchPaymentPlans, createPaymentPlan, updatePaymentPlan, updateInstallment, fetchPatients, fetchExpenses, createExpense, updateExpense, deactivateExpense, fetchTreatments, fetchImplantCases, fetchDoctors, fetchLabOrders } from '../lib/api'
@@ -60,9 +60,10 @@ const paymentStatuses: { value: string; label: string; color: string }[] = [
 ]
 
 const chequeStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'pending', label: 'در انتظار', color: 'warning' },
-  { value: 'deposited', label: 'وصول شده در بانک', color: 'primary' },
+  { value: 'pending', label: 'در انتظار (نزد صندوق)', color: 'warning' },
+  { value: 'deposited', label: 'واگذار به بانک (در جریان وصول)', color: 'primary' },
   { value: 'cleared', label: 'پاس شد', color: 'success' },
+  { value: 'transferred', label: 'خرج شده (واگذار به غیر)', color: 'info' },
   { value: 'bounced', label: 'برگشت خورده', color: 'error' },
   { value: 'cancelled', label: 'لغو شده', color: 'error' },
 ]
@@ -177,6 +178,29 @@ export default function Billing() {
     isGuarantee: false,
     payment_plan_id: '',
   })
+
+  // Cheque transfer (خرج چک / واگذاری به غیر)
+  const [transferModalOpen, setTransferModalOpen] = useState(false)
+  const [chequeToTransfer, setChequeToTransfer] = useState<Cheque | null>(null)
+  const [transferForm, setTransferForm] = useState<ChequeTransferDraft>({
+    transferred_to_name: '',
+    transferred_to_type: 'laboratory',
+    transferred_date: new Date().toISOString().slice(0, 10),
+    transferred_notes: '',
+  })
+  const [savingTransfer, setSavingTransfer] = useState(false)
+
+  // Guarantee return modal (استرداد چک ضمانت به بیمار)
+  const [guaranteeReturnModalOpen, setGuaranteeReturnModalOpen] = useState(false)
+  const [chequeToReturn, setChequeToReturn] = useState<Cheque | null>(null)
+  const [guaranteeReturnForm, setGuaranteeReturnForm] = useState<GuaranteeReturnDraft>({
+    guarantee_returned_at: new Date().toISOString().slice(0, 10),
+    guarantee_return_notes: '',
+  })
+  const [savingGuaranteeReturn, setSavingGuaranteeReturn] = useState(false)
+
+  // Cheque quick filter tab
+  const [chequeFilterTab, setChequeFilterTab] = useState<'all' | 'pending' | 'transferred' | 'guarantee' | 'bounced' | 'cleared'>('all')
 
   // Payment plan modal
   const [planModalOpen, setPlanModalOpen] = useState(false)
@@ -419,12 +443,32 @@ export default function Billing() {
     return cheques.filter((c) => {
       if (searchQuery) {
         const name = getPatientName(c.patient_id).toLowerCase()
-        if (!name.includes(searchQuery.toLowerCase())) return false
+        const chequeNo = c.cheque_number ? String(c.cheque_number).toLowerCase() : ''
+        const recipient = c.transferred_to_name ? c.transferred_to_name.toLowerCase() : ''
+        const bank = c.bank_name ? c.bank_name.toLowerCase() : ''
+        const q = searchQuery.toLowerCase().trim()
+        if (!name.includes(q) && !chequeNo.includes(q) && !recipient.includes(q) && !bank.includes(q)) return false
       }
       if (filterChequeStatus && c.status !== filterChequeStatus) return false
+
+      if (chequeFilterTab === 'pending') {
+        return c.status === 'pending' && c.purpose !== 'guarantee'
+      }
+      if (chequeFilterTab === 'transferred') {
+        return c.status === 'transferred'
+      }
+      if (chequeFilterTab === 'guarantee') {
+        return c.purpose === 'guarantee'
+      }
+      if (chequeFilterTab === 'bounced') {
+        return c.status === 'bounced'
+      }
+      if (chequeFilterTab === 'cleared') {
+        return c.status === 'cleared'
+      }
       return true
     })
-  }, [cheques, searchQuery, filterChequeStatus, patientMap])
+  }, [cheques, searchQuery, filterChequeStatus, chequeFilterTab, patientMap])
 
   // Patient balances list
   const patientBalanceList = useMemo(() => {
@@ -718,8 +762,92 @@ export default function Billing() {
     })
   }
 
+  const handleOpenTransferModal = (cheque: Cheque) => {
+    h.tap()
+    setChequeToTransfer(cheque)
+    setTransferForm({
+      transferred_to_name: cheque.transferred_to_name || '',
+      transferred_to_type: cheque.transferred_to_type || 'laboratory',
+      transferred_date: cheque.transferred_date || new Date().toISOString().slice(0, 10),
+      transferred_notes: cheque.transferred_notes || '',
+    })
+    setTransferModalOpen(true)
+  }
+
+  const handleSaveTransfer = async () => {
+    if (!chequeToTransfer) return
+    const check = validateChequeTransfer(transferForm)
+    if (!check.isValid) {
+      showToast('error', check.error || 'خطا در اطلاعات واگذاری')
+      return
+    }
+    h.confirm()
+    setSavingTransfer(true)
+    try {
+      await updateCheque(chequeToTransfer.id, {
+        status: 'transferred',
+        transferred_to_name: transferForm.transferred_to_name.trim(),
+        transferred_to_type: transferForm.transferred_to_type,
+        transferred_date: transferForm.transferred_date,
+        transferred_notes: transferForm.transferred_notes?.trim() || null,
+      })
+      chimes.playSuccess()
+      showToast('success', `چک با موفقیت خرج شد و به ${transferForm.transferred_to_name} واگذار گردید`)
+      setTransferModalOpen(false)
+      setChequeToTransfer(null)
+      await loadData()
+    } catch {
+      chimes.playAlarm()
+      showToast('error', 'خطا در ثبت واگذاری چک')
+    } finally {
+      setSavingTransfer(false)
+    }
+  }
+
+  const handleOpenGuaranteeReturnModal = (cheque: Cheque) => {
+    h.tap()
+    setChequeToReturn(cheque)
+    setGuaranteeReturnForm({
+      guarantee_returned_at: cheque.guarantee_returned_at || new Date().toISOString().slice(0, 10),
+      guarantee_return_notes: cheque.guarantee_return_notes || '',
+    })
+    setGuaranteeReturnModalOpen(true)
+  }
+
+  const handleSaveGuaranteeReturn = async () => {
+    if (!chequeToReturn) return
+    const check = validateGuaranteeReturn(guaranteeReturnForm)
+    if (!check.isValid) {
+      showToast('error', check.error || 'خطا در اطلاعات عودت چک')
+      return
+    }
+    h.confirm()
+    setSavingGuaranteeReturn(true)
+    try {
+      await updateCheque(chequeToReturn.id, {
+        guarantee_status: 'returned',
+        guarantee_returned_at: guaranteeReturnForm.guarantee_returned_at,
+        guarantee_return_notes: guaranteeReturnForm.guarantee_return_notes?.trim() || null,
+      })
+      chimes.playSuccess()
+      showToast('success', 'چک ضمانت با موفقیت به بیمار مسترد شد')
+      setGuaranteeReturnModalOpen(false)
+      setChequeToReturn(null)
+      await loadData()
+    } catch {
+      chimes.playAlarm()
+      showToast('error', 'خطا در ثبت عودت چک ضمانت')
+    } finally {
+      setSavingGuaranteeReturn(false)
+    }
+  }
+
   const quickChequeStatusChange = (cheque: Cheque, newStatus: string) => {
     h.select()
+    if (newStatus === 'transferred') {
+      handleOpenTransferModal(cheque)
+      return
+    }
     const meta = chequeStatuses.find((s) => s.value === newStatus) || chequeStatuses[0]
     const willClear = newStatus === 'cleared' && cheque.status !== 'cleared'
     confirmAction({
@@ -1670,9 +1798,9 @@ export default function Billing() {
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="جستجوی بیمار..." aria-label="جستجوی بیمار" className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="جستجوی بیمار، شماره چک یا گیرنده..." aria-label="جستجوی چک" className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
         </div>
-        <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)}><Filter size={16} /> فیلتر</Button>
+        <Button variant="secondary" size="md" onClick={() => setShowFilters(!showFilters)}><Filter size={16} /> فیلتر پیشرفته</Button>
         <Button onClick={() => { setChequeWizardStep(0); setChequeModalOpen(true) }}><Plus size={16} /> ثبت چک</Button>
       </div>
 
@@ -1681,6 +1809,39 @@ export default function Billing() {
           <Select label="وضعیت چک" value={filterChequeStatus} onChange={setFilterChequeStatus} options={chequeStatuses.map((s) => ({ value: s.value, label: s.label }))} placeholder="همه وضعیت‌ها" />
         </Card>
       )}
+
+      {/* Quick Filter Pills */}
+      <div className="flex items-center gap-1.5 flex-wrap overflow-x-auto pb-1">
+        {[
+          { key: 'all', label: 'همه چک‌ها', count: cheques.length },
+          { key: 'pending', label: 'نزد صندوق (در انتظار)', count: cheques.filter((c) => c.status === 'pending' && c.purpose !== 'guarantee').length },
+          { key: 'transferred', label: 'خرج شده (واگذار به غیر)', count: cheques.filter((c) => c.status === 'transferred').length },
+          { key: 'guarantee', label: 'چک‌های ضمانت', count: cheques.filter((c) => c.purpose === 'guarantee').length },
+          { key: 'bounced', label: 'برگشتی', count: cheques.filter((c) => c.status === 'bounced').length },
+          { key: 'cleared', label: 'وصول شده', count: cheques.filter((c) => c.status === 'cleared').length },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => {
+              h.tap()
+              setChequeFilterTab(tab.key as any)
+            }}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all press-scale flex items-center gap-1.5 cursor-pointer ${
+              chequeFilterTab === tab.key
+                ? 'bg-primary-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+            }`}
+          >
+            <span>{tab.label}</span>
+            <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
+              chequeFilterTab === tab.key ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+            }`}>
+              {toPersianDigits(tab.count)}
+            </span>
+          </button>
+        ))}
+      </div>
 
       {filteredCheques.length === 0 ? (
         <Card className="p-6"><EmptyState icon={<Banknote size={56} />} title="چکی یافت نشد" /></Card>
@@ -1692,106 +1853,201 @@ export default function Billing() {
             const now = new Date()
             const daysLeft = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
             const isOverdue = daysLeft < 0 && c.status === 'pending'
+            const isTransferred = c.status === 'transferred'
+            const isGuarantee = c.purpose === 'guarantee'
+            const isGuaranteeReturned = isGuarantee && c.guarantee_status === 'returned'
             const theme = tileThemes[getHashColor(c.patient_id)]
             const staggerDelay = Math.min(idx, 15) * 0.05
+            const patientObj = patientMap.get(c.patient_id)
             return (
               <Card key={c.id} className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`} style={{ animationDelay: `${staggerDelay}s` }}>
                 <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`} />
                 <div className="relative z-10">
-                  <div className="flex items-center gap-3 flex-wrap">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isOverdue ? 'bg-error-50 text-error-600' : statusMeta.color === 'success' ? 'bg-success-50 text-success-600' : 'bg-warning-50 text-warning-600'}`}>
-                      <Banknote size={18} />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-sm font-bold text-slate-800">{formatCurrency(c.amount)} تومان</p>
-                        {c.purpose === 'guarantee' && (
-                          <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-700 font-bold">ضمانت طرح قسطی</span>
-                        )}
-                        {(c as any).installment_id && (
-                          <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-primary-100 text-primary-700 font-bold">چک قسط</span>
-                        )}
+                  <div className="flex items-center gap-3 flex-wrap justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isOverdue ? 'bg-error-50 text-error-600' : isTransferred ? 'bg-sky-50 text-sky-600' : isGuaranteeReturned ? 'bg-teal-50 text-teal-600' : statusMeta.color === 'success' ? 'bg-success-50 text-success-600' : 'bg-warning-50 text-warning-600'}`}>
+                        <Banknote size={18} />
                       </div>
-                      <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'payments', focusSection: 'section-cheques' } })
-                          }}
-                          className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
-                          title="مشاهده چک‌های بیمار در پرونده"
-                        >
-                          {getPatientName(c.patient_id)}
-                        </button>
-                        {patientMap.get(c.patient_id)?.file_number && (
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatCurrency(c.amount)} تومان</p>
+                          {isGuarantee && (
+                            <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold">
+                              ضمانت طرح قسطی
+                            </span>
+                          )}
+                          {(c as any).installment_id && (
+                            <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 font-bold">چک قسط</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
                           <button
                             type="button"
                             onClick={() => {
                               h.tap()
-                              navigate(`/patients/${c.patient_id}`)
+                              navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'payments', focusSection: 'section-cheques' } })
                             }}
-                            title="شماره پرونده بیمار"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                            dir="ltr"
+                            className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
+                            title="مشاهده چک‌های بیمار در پرونده"
                           >
-                            <FileText size={8} className="text-primary-400" />
-                            <span>{toPersianDigits(patientMap.get(c.patient_id)!.file_number!)}</span>
+                            {getPatientName(c.patient_id)}
                           </button>
-                        )}
-                        <span>- سررسید: {toJalaliStringPretty(c.due_date)}</span>
-                      </div>
-                      {c.bank_name && <p className="text-xs text-slate-400">بانک: {c.bank_name} {c.cheque_number && `- شماره: ${toPersianDigits(c.cheque_number)}`}</p>}
-                      {(c as any).sayad_id && (
-                        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                          <span className="text-2xs text-slate-400 font-mono" dir="ltr">
-                            صیاد: {formatSayadId((c as any).sayad_id)}
-                          </span>
-                          {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
-                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}>
-                              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].color }} />
-                              {SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].label.split(' ')[0]}
-                            </span>
+                          {patientObj?.file_number && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                h.tap()
+                                navigate(`/patients/${c.patient_id}`)
+                              }}
+                              title="شماره پرونده بیمار"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              dir="ltr"
+                            >
+                              <FileText size={8} className="text-primary-400" />
+                              <span>{toPersianDigits(patientObj.file_number)}</span>
+                            </button>
                           )}
+                          <span>- سررسید: {toJalaliStringPretty(c.due_date)}</span>
                         </div>
+                        {c.bank_name && <p className="text-xs text-slate-400">بانک: {c.bank_name} {c.cheque_number && `- شماره: ${toPersianDigits(c.cheque_number)}`}</p>}
+                        {(c as any).sayad_id && (
+                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span className="text-2xs text-slate-400 font-mono" dir="ltr">
+                              صیاد: {formatSayadId((c as any).sayad_id)}
+                            </span>
+                            {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
+                              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}>
+                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].color }} />
+                                {SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].label.split(' ')[0]}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {isOverdue && <Badge color="error">علی‌رغم سررسید</Badge>}
+                      {c.status === 'pending' && !isOverdue && daysLeft <= 7 && <Badge color="warning">{toPersianDigits(daysLeft)} روز مانده</Badge>}
+                      <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
+
+                      {/* Quick status change */}
+                      <select
+                        value={c.status}
+                        onChange={(e) => quickChequeStatusChange(c, e.target.value)}
+                        aria-label={`تغییر وضعیت چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
+                        className="min-h-[44px] text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                      >
+                        {chequeStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                      </select>
+
+                      {/* Action: Transfer / Endorse */}
+                      {c.status === 'pending' && !isGuarantee && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenTransferModal(c)}
+                          title="خرج کردن / واگذاری چک به غیر (لابراتوار، تامین‌کننده، پزشک)"
+                          className="min-h-[44px] px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100 border border-sky-200 dark:border-sky-800 transition-colors flex items-center gap-1 cursor-pointer press-scale"
+                        >
+                          <ArrowRightLeft size={13} />
+                          <span>خرج چک</span>
+                        </button>
+                      )}
+
+                      {/* Action: Return Guarantee */}
+                      {isGuarantee && !isGuaranteeReturned && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenGuaranteeReturnModal(c)}
+                          title="استرداد چک ضمانت به بیمار"
+                          className="min-h-[44px] px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 border border-teal-200 dark:border-teal-800 transition-colors flex items-center gap-1 cursor-pointer press-scale"
+                        >
+                          <Undo2 size={13} />
+                          <span>عودت به بیمار</span>
+                        </button>
+                      )}
+
+                      {/* Patient Phone Call */}
+                      {patientObj?.phone && (
+                        <a
+                          href={`tel:${patientObj.phone}`}
+                          title={`تماس تلفنی با بیمار (${patientObj.phone})`}
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
+                        >
+                          <Phone size={14} />
+                        </a>
+                      )}
+
+                      {c.status !== 'cleared' && (
+                        <button onClick={() => handleDeleteCheque(c)} aria-label={`لغو چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"><Ban size={14} /></button>
+                      )}
+
+                      {c.status === 'pending' && (
+                        <button
+                          onClick={() => downloadICSReminder({
+                            title: `سررسید چک — ${getPatientName(c.patient_id)}`,
+                            description: `مبلغ ${formatCurrency(c.amount)} تومان`,
+                            dueDate: c.due_date,
+                            filename: `cheque-reminder-${c.id}.ics`,
+                          })}
+                          aria-label={`افزودن یادآوری سررسید چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} برای ${toJalaliStringPretty(c.due_date)} به تقویم`}
+                          title="افزودن یادآوری به تقویم گوشی"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors cursor-pointer"
+                        >
+                          <CalendarClock size={14} />
+                        </button>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {isOverdue && <Badge color="error">علی‌رغم سررسید</Badge>}
-                    {c.status === 'pending' && !isOverdue && daysLeft <= 7 && <Badge color="warning">{toPersianDigits(daysLeft)} روز مانده</Badge>}
-                    <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
-                    {/* Quick status change */}
-                    <select
-                      value={c.status}
-                      onChange={(e) => quickChequeStatusChange(c, e.target.value)}
-                      aria-label={`تغییر وضعیت چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
-                      className="min-h-[44px] text-xs px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary-400"
-                    >
-                      {chequeStatuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                    </select>
-                    {c.status !== 'cleared' && (
-                      <button onClick={() => handleDeleteCheque(c)} aria-label={`لغو چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`} title="لغو" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"><Ban size={14} /></button>
-                    )}
-                    {c.status === 'pending' && (
+
+                  {/* Transferred Banner */}
+                  {isTransferred && (
+                    <div className="mt-2.5 p-2.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/40 text-xs text-sky-800 dark:text-sky-200 flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <ArrowUpRight size={14} className="text-sky-600 dark:text-sky-400" />
+                        <span className="font-bold">واگذار شده به: {c.transferred_to_name}</span>
+                        <span className="text-3xs px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 font-medium">
+                          {c.transferred_to_type === 'laboratory' ? 'لابراتوار دندانسازی' : c.transferred_to_type === 'doctor' ? 'پزشک' : c.transferred_to_type === 'supplier' ? 'تامین‌کننده کالا/مواد' : c.transferred_to_type === 'expense' ? 'هزینه جاری کلینیک' : 'سایر'}
+                        </span>
+                        {c.transferred_date && <span className="text-3xs text-sky-600 dark:text-sky-400">- تاریخ واگذاری: {toJalaliStringPretty(c.transferred_date)}</span>}
+                        {c.transferred_notes && <span className="text-3xs text-slate-500 dark:text-slate-400">({c.transferred_notes})</span>}
+                      </div>
                       <button
-                        onClick={() => downloadICSReminder({
-                          title: `سررسید چک — ${getPatientName(c.patient_id)}`,
-                          description: `مبلغ ${formatCurrency(c.amount)} تومان`,
-                          dueDate: c.due_date,
-                          filename: `cheque-reminder-${c.id}.ics`,
-                        })}
-                        aria-label={`افزودن یادآوری سررسید چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} برای ${toJalaliStringPretty(c.due_date)} به تقویم`}
-                        title="افزودن یادآوری به تقویم گوشی"
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                        type="button"
+                        onClick={() => handleOpenTransferModal(c)}
+                        title="ویرایش مشخصات واگذاری چک"
+                        className="text-3xs px-2 py-1 rounded-lg bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-bold hover:bg-sky-50 transition-colors cursor-pointer"
                       >
-                        <CalendarClock size={14} />
+                        ویرایش واگذاری
                       </button>
-                    )}
-                  </div>
-                </div>
-                {c.notes && <p className="text-xs text-slate-400 mt-2">{c.notes}</p>}
+                    </div>
+                  )}
+
+                  {/* Guarantee State Banner */}
+                  {isGuarantee && (
+                    isGuaranteeReturned ? (
+                      <div className="mt-2.5 p-2.5 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-900/40 text-xs text-teal-800 dark:text-teal-200 flex items-center gap-1.5 flex-wrap">
+                        <CheckCircle2 size={14} className="text-teal-600 dark:text-teal-400" />
+                        <span className="font-bold">چک ضمانت مسترد شد به بیمار</span>
+                        {c.guarantee_returned_at && <span className="text-3xs text-teal-600 dark:text-teal-400">در تاریخ {toJalaliStringPretty(c.guarantee_returned_at)}</span>}
+                        {c.guarantee_return_notes && <span className="text-3xs text-slate-500 dark:text-slate-400">({c.guarantee_return_notes})</span>}
+                      </div>
+                    ) : (
+                      <div className="mt-2 p-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-3xs font-medium">وثیقه و ضمانت فعال نزد کلینیک — پس از تسویه کامل اقساط، به بیمار عودت دهید.</span>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenGuaranteeReturnModal(c)}
+                          className="text-3xs px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold hover:bg-teal-700 transition-colors flex items-center gap-1 cursor-pointer press-scale"
+                        >
+                          <Undo2 size={12} />
+                          <span>استرداد به بیمار</span>
+                        </button>
+                      </div>
+                    )
+                  )}
+
+                  {c.notes && <p className="text-xs text-slate-400 mt-2">{c.notes}</p>}
                 </div>
               </Card>
             )
@@ -3018,6 +3274,128 @@ export default function Billing() {
             {savingInstCheque ? <Spinner size={16} /> : 'ثبت چک قسط'}
           </Button>
         </div>
+      </Modal>
+
+      {/* مودال خرج کردن و واگذاری چک به غیر */}
+      <Modal
+        open={transferModalOpen}
+        onClose={() => { h.cancel(); setTransferModalOpen(false) }}
+        title="خرج کردن و واگذاری چک به غیر"
+      >
+        {chequeToTransfer && (
+          <div className="space-y-4 p-1">
+            <div className="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-200">
+              <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                <span className="font-bold">بیمار: {getPatientName(chequeToTransfer.patient_id)}</span>
+                <span className="font-mono font-bold text-sm text-sky-700 dark:text-sky-300">{formatCurrency(chequeToTransfer.amount)} تومان</span>
+              </div>
+              <div className="flex items-center gap-2 text-3xs text-sky-600 dark:text-sky-400 flex-wrap">
+                <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
+                <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
+                <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
+                {(chequeToTransfer as any).sayad_id && <span dir="ltr">صیاد: {formatSayadId((chequeToTransfer as any).sayad_id)}</span>}
+              </div>
+            </div>
+
+            <Input
+              label="نام تحویل‌گیرنده / طرف حساب *"
+              placeholder="مثلاً: لابراتوار دندانسازی پارس، دکتر سمیعی، شرکت تجهیزات"
+              value={transferForm.transferred_to_name}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_name: v }))}
+              required
+            />
+
+            <Select
+              label="نوع طرف حساب / دسته‌بندی هزینه *"
+              value={transferForm.transferred_to_type}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_type: v as any }))}
+              options={[
+                { value: 'laboratory', label: 'لابراتوار و پروتز دندانی' },
+                { value: 'doctor', label: 'پزشک / کارانه و حق‌الزحمه' },
+                { value: 'supplier', label: 'تامین‌کننده کالا، تجهیزات و مواد' },
+                { value: 'expense', label: 'هزینه‌های جاری و متفرقه کلینیک' },
+                { value: 'other', label: 'سایر اشخاص / تسویه حساب' },
+              ]}
+            />
+
+            <PersianDateInput
+              label="تاریخ واگذاری / خرج چک *"
+              value={transferForm.transferred_date}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_date: v }))}
+            />
+
+            <Textarea
+              label="توضیحات و بابت (اختیاری)"
+              placeholder="توضیح فاکتور، سفارش لابراتوار یا شماره بارنامه مرتبط"
+              value={transferForm.transferred_notes || ''}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_notes: v }))}
+              rows={2}
+            />
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <Button variant="secondary" onClick={() => { h.cancel(); setTransferModalOpen(false) }}>
+                انصراف
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSaveTransfer}
+                disabled={savingTransfer || !transferForm.transferred_to_name.trim()}
+                className="bg-sky-600 hover:bg-sky-700"
+              >
+                {savingTransfer ? <Spinner size={16} /> : 'ثبت واگذاری و خرج چک'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* مودال استرداد چک ضمانت به بیمار */}
+      <Modal
+        open={guaranteeReturnModalOpen}
+        onClose={() => { h.cancel(); setGuaranteeReturnModalOpen(false) }}
+        title="استرداد چک ضمانت به بیمار"
+      >
+        {chequeToReturn && (
+          <div className="space-y-4 p-1">
+            <div className="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs text-teal-900 dark:text-teal-200">
+              <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                <span className="font-bold">بیمار: {getPatientName(chequeToReturn.patient_id)}</span>
+                <span className="font-mono font-bold text-sm text-teal-700 dark:text-teal-300">{formatCurrency(chequeToReturn.amount)} تومان</span>
+              </div>
+              <p className="text-3xs text-teal-600 dark:text-teal-400">
+                این چک به عنوان وثیقه نگهداری شده و اکنون پس از تسویه حساب آماده تحویل فیزیکی به بیمار است.
+              </p>
+            </div>
+
+            <PersianDateInput
+              label="تاریخ عودت چک به بیمار *"
+              value={guaranteeReturnForm.guarantee_returned_at}
+              onChange={(v) => setGuaranteeReturnForm((p) => ({ ...p, guarantee_returned_at: v }))}
+            />
+
+            <Textarea
+              label="توضیحات و رسید عودت (اختیاری)"
+              placeholder="مثلاً: تحویل فیزیکی به شخص بیمار با اخذ رسید و امضا"
+              value={guaranteeReturnForm.guarantee_return_notes || ''}
+              onChange={(v) => setGuaranteeReturnForm((p) => ({ ...p, guarantee_return_notes: v }))}
+              rows={2}
+            />
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <Button variant="secondary" onClick={() => { h.cancel(); setGuaranteeReturnModalOpen(false) }}>
+                انصراف
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSaveGuaranteeReturn}
+                disabled={savingGuaranteeReturn || !guaranteeReturnForm.guarantee_returned_at}
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                {savingGuaranteeReturn ? <Spinner size={16} /> : 'تایید عودت چک به بیمار'}
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       {ConfirmActionModal}

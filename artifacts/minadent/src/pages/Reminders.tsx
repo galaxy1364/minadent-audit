@@ -38,6 +38,12 @@ import {
 import { getClinicSetting, setClinicSetting } from '../lib/clinicSettings'
 import { h } from '../lib/haptics'
 import { supabase } from '../lib/supabase'
+import {
+  aggregateChequeReminders,
+  aggregateInstallmentReminders,
+  aggregateAppointmentReminders,
+  sortAggregatedReminders,
+} from '../lib/remindersAggregator'
 import type { Patient, ManualReminder, Treatment } from '../types'
 
 const LEAD_DAYS_KEY = 'minadent-reminder-lead-days'
@@ -147,6 +153,8 @@ export default function Reminders() {
   const loadData = useCallback(() => {
     setLoading(true)
     const today = new Date().toISOString().slice(0, 10)
+    const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
+
     return Promise.all([
       fetchCheques(),
       fetchAllInstallments(),
@@ -154,7 +162,7 @@ export default function Reminders() {
       fetchImplantCases(),
       fetchPatients(),
       fetchManualReminders(),
-      fetchAppointments(today),
+      fetchAppointments(weekAgo),
       fetchPersonalFinanceItems(),
       fetchTreatments(),
       fetchEncounters(),
@@ -170,45 +178,32 @@ export default function Reminders() {
         const daysLeft = (d: string) => Math.floor((new Date(d).getTime() - new Date(today).getTime()) / 86400000)
 
         const list: ReminderItem[] = []
-        for (const c of cheques) {
-          if (c.status !== 'pending') continue
-          list.push({
-            id: `cheque-${c.id}`,
-            category: 'cheque',
-            title: `سررسید چک`,
-            patientName: patientName(c.patient_id),
-            patientId: c.patient_id || undefined,
-            dueDate: c.due_date,
-            amount: c.amount,
-            daysLeft: daysLeft(c.due_date),
-          })
-        }
-        for (const inst of installments as any[]) {
-          if (inst.status !== 'pending') continue
-          list.push({
-            id: `inst-${inst.id}`,
-            category: 'installment',
-            title: `قسط شماره ${inst.installment_number}`,
-            patientName: patientName(inst.patient_id),
-            patientId: inst.patient_id || undefined,
-            dueDate: inst.due_date,
-            amount: inst.amount,
-            daysLeft: daysLeft(inst.due_date),
-          })
-        }
+
+        // 1. CHEQUES (Pending, Bounced, Transferred, Guarantee Release)
+        list.push(...(aggregateChequeReminders(cheques, treatments as Treatment[], payments as any, installments as any, patientName, today) as ReminderItem[]))
+
+        // 2. INSTALLMENTS (Pending & Overdue with exact delay calculation)
+        list.push(...(aggregateInstallmentReminders(installments as any, patientName, today) as ReminderItem[]))
+
+        // 3. LAB ORDERS
         for (const l of labOrders as any[]) {
           if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
           list.push({
             id: `lab-${l.id}`,
             category: 'lab',
-            title: 'موعد تحویل لابراتوار',
+            title: `موعد تحویل سفارش لابراتوار: ${l.work_type || 'کار پروتزی'}`,
             patientName: patientName(l.patient_id),
             patientId: l.patient_id || undefined,
             dueDate: l.deadline,
             daysLeft: daysLeft(l.deadline),
             reminderSentAt: l.reminder_sent_at || null,
+            actionPath: '/lab-orders',
+            actionNeeded: 'پیگیری دریافت کار از لابراتوار',
+            priority: 4,
           })
         }
+
+        // 4. IMPLANT STAGES
         for (const im of implantCases as any[]) {
           if (im.surgery_date && im.surgery_date >= today) {
             list.push({
@@ -220,6 +215,8 @@ export default function Reminders() {
               dueDate: im.surgery_date,
               daysLeft: daysLeft(im.surgery_date),
               reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null,
+              actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+              priority: 3,
             })
           }
           if (im.healing_abutment_date && im.healing_abutment_date >= today) {
@@ -232,6 +229,8 @@ export default function Reminders() {
               dueDate: im.healing_abutment_date,
               daysLeft: daysLeft(im.healing_abutment_date),
               reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null,
+              actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+              priority: 4,
             })
           }
           if (im.impression_date && im.impression_date >= today) {
@@ -244,6 +243,8 @@ export default function Reminders() {
               dueDate: im.impression_date,
               daysLeft: daysLeft(im.impression_date),
               reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null,
+              actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+              priority: 4,
             })
           }
           if (im.crown_delivery_date && im.crown_delivery_date >= today) {
@@ -256,10 +257,13 @@ export default function Reminders() {
               dueDate: im.crown_delivery_date,
               daysLeft: daysLeft(im.crown_delivery_date),
               reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null,
+              actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+              priority: 3,
             })
           }
         }
-        // Manual reminders
+
+        // 5. MANUAL REMINDERS
         for (const mr of manualReminders) {
           if (mr.status !== 'pending') continue
           list.push({
@@ -273,24 +277,14 @@ export default function Reminders() {
             daysLeft: daysLeft(mr.due_date),
             manualSource: mr,
             reminderSentAt: (mr as any).reminder_sent_at || null,
+            priority: 4,
           })
         }
-        // Upcoming appointments (within 14 days)
-        for (const a of appointments as any[]) {
-          if (a.status === 'cancelled' || a.status === 'completed' || a.status === 'no_show') continue
-          const dl = daysLeft(a.date)
-          if (dl > 14) continue
-          list.push({
-            id: `appt-${a.id}`,
-            category: 'appointment',
-            title: 'نوبت ویزیت',
-            patientName: patientName(a.patient_id),
-            patientId: a.patient_id || undefined,
-            dueDate: a.date,
-            daysLeft: dl,
-          })
-        }
-        // Personal finance
+
+        // 6. APPOINTMENTS (Upcoming and No-Show Follow-up within past 7 days)
+        list.push(...(aggregateAppointmentReminders(appointments as any, patientName, today) as ReminderItem[]))
+
+        // 7. PERSONAL FINANCE
         for (const pf of personalItems as any[]) {
           if (pf.status !== 'active' || !pf.due_date) continue
           const typeLabel = { loan: 'وام', rent: 'اجاره', cheque: 'چک شخصی', debt: 'بدهی', other: 'مالی شخصی' }[pf.item_type as string] || 'مالی شخصی'
@@ -302,10 +296,11 @@ export default function Reminders() {
             dueDate: pf.due_date,
             amount: pf.monthly_amount || (pf.total_amount - pf.paid_amount) || undefined,
             daysLeft: daysLeft(pf.due_date),
+            priority: 5,
           })
         }
 
-        // Post-Operative Checkups (24 to 48 hours post surgery)
+        // 8. Post-Operative Checkups (24 to 48 hours post surgery)
         const postOps = findPostOpCheckups(treatments as Treatment[], pats, today)
         for (const po of postOps) {
           list.push({
@@ -323,7 +318,7 @@ export default function Reminders() {
           })
         }
 
-        // Suture Removals (7 to 10 days post-surgery without booked appointment)
+        // 9. Suture Removals (7 to 10 days post-surgery without booked appointment)
         const sutureRemovals = findSutureRemovalReminders(treatments as Treatment[], pats, appointments as any, today)
         for (const sr of sutureRemovals) {
           list.push({
@@ -341,7 +336,7 @@ export default function Reminders() {
           })
         }
 
-        // Preventive Hygiene & Periodontal Recalls (6-month periodic recall)
+        // 10. Preventive Hygiene & Periodontal Recalls (6-month periodic recall)
         const hygieneRecalls = findHygieneRecalls(pats, encounters as any, appointments as any, 180, today)
         for (const hr of hygieneRecalls) {
           list.push({
@@ -359,8 +354,8 @@ export default function Reminders() {
           })
         }
 
-        list.sort((a, b) => a.daysLeft - b.daysLeft)
-        setItems(list)
+        // Multi-level sorting: Primary by priority ascending (1 = highest urgency), secondary by daysLeft
+        setItems(sortAggregatedReminders(list as any) as ReminderItem[])
 
         // Calculate clinic-wide retention metrics
         const summary = calculateClinicRetentionSummary({
@@ -812,6 +807,17 @@ export default function Reminders() {
                       </button>
                     )}
 
+                    {/* Direct Phone Call */}
+                    {pat?.phone && (
+                      <a
+                        href={`tel:${pat.phone}`}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
+                        title={`تماس تلفنی با بیمار (${pat.phone})`}
+                      >
+                        <Phone size={14} />
+                      </a>
+                    )}
+
                     {/* WhatsApp */}
                     {cleanPhone && (
                       <a
@@ -959,7 +965,7 @@ export default function Reminders() {
                 )}
               </div>
 
-              {/* Glove-friendly action buttons */}
+              {/* Glove-friendly action buttons (WCAG 2.2 AA >= 44x44px touch target) */}
               <div className="flex items-center gap-1.5 shrink-0 self-center">
                 {it.manualSource ? (
                   <>
@@ -967,7 +973,7 @@ export default function Reminders() {
                       type="button"
                       onClick={() => handleResolve(it.manualSource!, 'completed')}
                       title="انجام شد"
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
                     >
                       <Check size={18} />
                     </button>
@@ -975,24 +981,37 @@ export default function Reminders() {
                       type="button"
                       onClick={() => handleResolve(it.manualSource!, 'cancelled')}
                       title="لغو"
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                     >
                       <XIcon size={18} />
                     </button>
                   </>
                 ) : (
                   <>
+                    {/* Action link */}
                     {it.actionPath && (
                       <button
                         type="button"
                         onClick={() => { h.tap(); navigate(it.actionPath!) }}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
                         title={it.actionNeeded || 'انتقال به بخش مربوطه'}
                       >
                         <ExternalLink size={16} />
                       </button>
                     )}
 
+                    {/* Direct Phone Call */}
+                    {pat?.phone && (
+                      <a
+                        href={`tel:${pat.phone}`}
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
+                        title={`تماس تلفنی مستقیم با ${it.patientName} (${pat.phone})`}
+                      >
+                        <Phone size={16} />
+                      </a>
+                    )}
+
+                    {/* WhatsApp */}
                     {cleanPhone && (
                       <a
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
@@ -1000,27 +1019,29 @@ export default function Reminders() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
                         title="پیام در واتساپ"
                       >
                         <MessageSquare size={16} />
                       </a>
                     )}
 
+                    {/* Send SMS */}
                     <button
                       type="button"
                       onClick={() => handleSendSms(it)}
                       disabled={sendingSmsId === it.id}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
                       title="ارسال پیامک یادآوری"
                     >
                       {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
                     </button>
 
+                    {/* Calendar ICS Export */}
                     <button
                       type="button"
                       onClick={() => downloadICSReminder({ title: `${it.title} — ${it.patientName}`, description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined, dueDate: it.dueDate, filename: `reminder-${it.id}.ics` })}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                       title="افزودن به تقویم گوشی"
                     >
                       <CalendarClock size={16} />

@@ -56,15 +56,16 @@ const ROLE_ACCESS: Record<Role, string[]> = {
   // A manager runs the clinic day to day but is not its owner. Everything
   // except the owner's private books.
   manager: ALL_PATHS.filter((p) => p !== '/personal-finance'),
-  // Doctors send work to the lab, so they can see what they sent — the
-  // treatment form creates the order and previously the doctor could not
-  // then look at it.
-  doctor: ['/', '/patients', '/appointments', '/treatments', '/prescriptions', '/radiology', '/implants', '/laboratory', '/waiting-list', '/reports', '/settings', '/calendar', '/roadmap'],
-  receptionist: ['/', '/patients', '/appointments', '/billing', '/waiting-list', '/insurance', '/archive', '/settings', '/calendar', '/sms', '/reminders', '/roadmap'],
-  assistant: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/settings', '/calendar', '/roadmap'],
-  hygienist: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/settings', '/calendar', '/roadmap'],
-  lab_technician: ['/', '/laboratory', '/implants', '/settings', '/calendar'],
-  accountant: ['/', '/billing', '/insurance', '/reports', '/archive', '/settings', '/personal-finance', '/reminders'],
+  // Doctors need treatments, implants, lab, prescriptions, radiology, and REMINDERS
+  // for post-op follow-ups, suture removals, and implant stages.
+  doctor: ['/', '/patients', '/appointments', '/treatments', '/prescriptions', '/radiology', '/implants', '/laboratory', '/waiting-list', '/reports', '/settings', '/calendar', '/reminders', '/roadmap'],
+  // Receptionists need patients, appointments, billing, waiting-list, treatments (for chair readiness),
+  // insurance, reminders, calendar, and SMS.
+  receptionist: ['/', '/patients', '/appointments', '/treatments', '/billing', '/waiting-list', '/insurance', '/archive', '/settings', '/calendar', '/sms', '/reminders', '/roadmap'],
+  assistant: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/reminders', '/settings', '/calendar', '/roadmap'],
+  hygienist: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/reminders', '/settings', '/calendar', '/roadmap'],
+  lab_technician: ['/', '/laboratory', '/implants', '/reminders', '/settings', '/calendar'],
+  accountant: ['/', '/patients', '/billing', '/insurance', '/reports', '/archive', '/settings', '/personal-finance', '/reminders'],
   // Present on the payroll, not users of the clinical system. Listed so
   // the absence is a decision rather than a gap.
   cleaner: ['/'],

@@ -46,6 +46,8 @@ export interface PatientFinanceOverviewProps {
   onPayInstallment?: (installment: Installment, plan: PaymentPlan) => void
   onClearCheque?: (cheque: ChequeLike) => void
   onBounceCheque?: (cheque: ChequeLike) => void
+  onTransferCheque?: (cheque: ChequeLike) => void
+  onReturnGuarantee?: (cheque: ChequeLike) => void
   hasMedicalAlerts?: boolean
   currentPatient?: Patient
   allPatients?: Patient[]
@@ -70,6 +72,8 @@ export function PatientFinanceOverview({
   onPayInstallment,
   onClearCheque,
   onBounceCheque,
+  onTransferCheque,
+  onReturnGuarantee,
   hasMedicalAlerts = false,
   currentPatient,
   allPatients = [],
@@ -476,8 +480,10 @@ export function PatientFinanceOverview({
             {myCheques.map((c) => {
               const isBounced = c.status === 'bounced'
               const isCleared = c.status === 'cleared'
-              const isOverdue = !isCleared && !isBounced && c.due_date < todayStr
-              const isDueToday = !isCleared && !isBounced && c.due_date === todayStr
+              const isTransferred = c.status === 'transferred'
+              const isGuaranteeReturned = c.purpose === 'guarantee' && c.guarantee_status === 'returned'
+              const isOverdue = !isCleared && !isBounced && !isTransferred && !isGuaranteeReturned && c.due_date < todayStr
+              const isDueToday = !isCleared && !isBounced && !isTransferred && !isGuaranteeReturned && c.due_date === todayStr
 
               return (
                 <div
@@ -488,13 +494,17 @@ export function PatientFinanceOverview({
                       ? 'bg-red-50/50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50'
                       : isCleared
                       ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/60 dark:border-slate-700/60'
+                      : isTransferred
+                      ? 'bg-sky-50/50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-900/50'
+                      : isGuaranteeReturned
+                      ? 'bg-teal-50/50 dark:bg-teal-950/30 border-teal-200 dark:border-teal-900/50'
                       : isOverdue
                       ? 'bg-amber-50/40 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/50'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         {formatCurrency(c.amount)} ت
                       </p>
@@ -509,6 +519,10 @@ export function PatientFinanceOverview({
                             ? 'bg-red-100 text-red-700 dark:bg-red-950/80 dark:text-red-300'
                             : isCleared
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300'
+                            : isTransferred
+                            ? 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300'
+                            : isGuaranteeReturned
+                            ? 'bg-teal-100 text-teal-700 dark:bg-teal-950/80 dark:text-teal-300'
                             : isOverdue
                             ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300'
                             : 'bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300'
@@ -518,10 +532,16 @@ export function PatientFinanceOverview({
                           ? 'برگشتی'
                           : isCleared
                           ? 'وصول شد'
+                          : isTransferred
+                          ? `خرج شده (واگذار به ${c.transferred_to_name || 'غیر'})`
+                          : isGuaranteeReturned
+                          ? 'مسترد شده به بیمار'
                           : isOverdue
                           ? 'سررسید گذشته'
                           : isDueToday
                           ? 'سررسید امروز'
+                          : c.purpose === 'guarantee'
+                          ? 'ضمانت فعال'
                           : 'در انتظار وصول'}
                       </span>
                     </div>
@@ -532,11 +552,27 @@ export function PatientFinanceOverview({
                       سررسید: {toJalaliStringPretty(c.due_date)}
                       {c.purpose === 'guarantee' && !c.payment_plan_id && ' · بدون طرح قسطی'}
                     </p>
+
+                    {isTransferred && (
+                      <p className="text-3xs text-sky-700 dark:text-sky-300 mt-1 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-lg border border-sky-100 dark:border-sky-900/40">
+                        واگذار شده به {c.transferred_to_name}
+                        {c.transferred_date ? ` در تاریخ ${toJalaliStringPretty(c.transferred_date)}` : ''}
+                        {c.transferred_notes ? ` (${c.transferred_notes})` : ''}
+                      </p>
+                    )}
+
+                    {isGuaranteeReturned && (
+                      <p className="text-3xs text-teal-700 dark:text-teal-300 mt-1 bg-teal-50 dark:bg-teal-950/40 px-2 py-0.5 rounded-lg border border-teal-100 dark:border-teal-900/40">
+                        تحویل داده شده به بیمار
+                        {c.guarantee_returned_at ? ` در تاریخ ${toJalaliStringPretty(c.guarantee_returned_at)}` : ''}
+                        {c.guarantee_return_notes ? ` (${c.guarantee_return_notes})` : ''}
+                      </p>
+                    )}
                   </div>
 
                   {/* Actions on Cheque */}
                   {!isCleared && (
-                    <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+                    <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto flex-wrap">
                       {onClearCheque && (
                         <button
                           onClick={() => {
@@ -544,9 +580,33 @@ export function PatientFinanceOverview({
                             h.confirm()
                             onClearCheque(c)
                           }}
-                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all-smooth shadow-sm press-scale"
+                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all-smooth shadow-sm press-scale cursor-pointer"
                         >
                           ثبت وصول
+                        </button>
+                      )}
+
+                      {c.status === 'pending' && c.purpose !== 'guarantee' && onTransferCheque && (
+                        <button
+                          onClick={() => {
+                            h.tap()
+                            onTransferCheque(c)
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 transition-all-smooth press-scale cursor-pointer"
+                        >
+                          خرج چک
+                        </button>
+                      )}
+
+                      {c.purpose === 'guarantee' && c.guarantee_status !== 'returned' && onReturnGuarantee && (
+                        <button
+                          onClick={() => {
+                            h.tap()
+                            onReturnGuarantee(c)
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-3xs font-bold bg-teal-100 hover:bg-teal-200 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 transition-all-smooth press-scale cursor-pointer"
+                        >
+                          عودت به بیمار
                         </button>
                       )}
 
@@ -557,7 +617,7 @@ export function PatientFinanceOverview({
                             h.error()
                             onBounceCheque(c)
                           }}
-                          className="px-2 py-1 rounded-lg text-3xs font-bold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/40 dark:text-red-300 transition-all-smooth press-scale"
+                          className="px-2 py-1 rounded-lg text-3xs font-bold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/40 dark:text-red-300 transition-all-smooth press-scale cursor-pointer"
                         >
                           برگشت
                         </button>

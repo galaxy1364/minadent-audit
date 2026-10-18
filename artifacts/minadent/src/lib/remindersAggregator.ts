@@ -1,0 +1,314 @@
+/**
+ * remindersAggregator.ts — Ultra-Advanced Clinical, Financial & Cheque Reminder Aggregator
+ *
+ * Implements ISO/IEC 25010 modular architecture:
+ * Separates reminder generation, priority calculation, and status tracking
+ * from UI rendering.
+ */
+import type { Cheque, Treatment, AppointmentWithRelations, Patient } from '../types'
+
+/**
+ * Converts Latin digits to Persian digits natively
+ */
+export function toPersianDigits(s: string | number): string {
+  const str = String(s)
+  const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
+  return str.replace(/[0-9]/g, (w) => persianDigits[+w])
+}
+
+/**
+ * Formats numeric amounts into Persian currency string with commas
+ */
+export function formatCurrency(amount?: number | null): string {
+  if (amount == null) return '۰'
+  return toPersianDigits(Math.round(amount).toLocaleString('en-US'))
+}
+
+/**
+ * Converts ISO/Gregorian date string to Jalali string via standard Intl API
+ */
+export function toJalaliString(dateStr?: string | null): string {
+  if (!dateStr) return ''
+  try {
+    const d = new Date(dateStr)
+    if (isNaN(d.getTime())) return String(dateStr)
+    return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d)
+  } catch {
+    return String(dateStr)
+  }
+}
+
+
+export interface AggregatedReminder {
+  id: string
+  category: 'cheque' | 'installment' | 'lab' | 'implant' | 'manual' | 'appointment' | 'personal' | 'post_op' | 'suture' | 'hygiene'
+  title: string
+  patientName: string
+  patientId?: string
+  dueDate: string
+  amount?: number
+  daysLeft: number
+  actionPath?: string
+  actionNeeded?: string
+  smsTemplate?: string
+  priority?: number
+  reminderSentAt?: string | null
+}
+
+export function computeDaysLeft(dateStr: string, todayStr: string): number {
+  return Math.floor((new Date(dateStr).getTime() - new Date(todayStr).getTime()) / 86400000)
+}
+
+/**
+ * Generates all cheque reminders:
+ * - Bounced cheques (🚨 Priority 1 Urgent)
+ * - Transferred/Spent cheques (Priority 2/5 Counterparty follow-up)
+ * - Guarantee release prompts upon 100% plan settlement (Priority 1)
+ * - Held guarantee cheques
+ * - Pending portfolio cheques
+ */
+export function aggregateChequeReminders(
+  cheques: Cheque[],
+  treatments: Treatment[],
+  payments: Array<{ patient_id?: string; amount?: number }>,
+  installments: Array<{ patient_id?: string; status?: string }>,
+  patientNameFn: (id: string | null | undefined) => string,
+  today: string
+): AggregatedReminder[] {
+  const list: AggregatedReminder[] = []
+
+  for (const c of cheques) {
+    const dl = computeDaysLeft(c.due_date, today)
+    const pName = patientNameFn(c.patient_id)
+
+    // 1. Bounced Cheque (Priority 1)
+    if (c.status === 'bounced') {
+      list.push({
+        id: `cheque-bounced-${c.id}`,
+        category: 'cheque',
+        title: `🚨 چک برگشت‌خورده — شماره ${c.cheque_number || 'بدون شماره'} (${c.bank_name || 'بانک'})`,
+        patientName: pName,
+        patientId: c.patient_id || undefined,
+        dueDate: c.due_date,
+        amount: c.amount,
+        daysLeft: dl,
+        priority: 1,
+        actionPath: '/billing',
+        actionNeeded: 'اقدام فوری وصول و پیگیری چک برگشتی',
+        smsTemplate: `${pName} گرامی، پیرو اعلام عدم وصول چک شماره ${c.cheque_number || ''} عهده بانک ${c.bank_name || ''}، خواهشمند است جهت تعیین تکلیف و پرداخت در اسرع وقت با کلینیک مینادنت تماس حاصل فرمایید.`,
+      })
+      continue
+    }
+
+    // 2. Transferred / Spent Cheque (Priority 2 or 5)
+    if (c.status === 'transferred') {
+      const recipientTypeLabel = {
+        laboratory: 'لابراتوار',
+        doctor: 'پزشک',
+        supplier: 'تامین‌کننده',
+        expense: 'هزینه کلینیک',
+        other: 'طرف حساب',
+      }[c.transferred_to_type || 'other'] || 'طرف حساب'
+
+      list.push({
+        id: `cheque-transferred-${c.id}`,
+        category: 'cheque',
+        title: `چک خرج‌شده به ${c.transferred_to_name || 'طرف حساب'} (${recipientTypeLabel}) — پیگیری وصول`,
+        patientName: pName,
+        patientId: c.patient_id || undefined,
+        dueDate: c.due_date,
+        amount: c.amount,
+        daysLeft: dl,
+        priority: dl <= 3 ? 2 : 5,
+        actionPath: '/billing',
+        actionNeeded: 'پیگیری وصول چک واگذار شده به غیر',
+        smsTemplate: `${pName} گرامی، یادآوری سررسید چک واگذار شده به شماره ${c.cheque_number || ''} به مبلغ ${formatCurrency(c.amount)} تومان در تاریخ ${toJalaliString(c.due_date)}. کلینیک مینادنت`,
+      })
+      continue
+    }
+
+    // 3. Guarantee Cheques
+    if (c.purpose === 'guarantee') {
+      if (c.guarantee_status === 'returned') continue
+
+      const patientTreatments = treatments.filter((t) => t.patient_id === c.patient_id && t.status !== 'cancelled')
+      const totalTreatmentCost = patientTreatments.reduce((sum, t) => sum + (t.cost || 0), 0)
+      const totalPaid = payments.filter((p) => p.patient_id === c.patient_id).reduce((sum, p) => sum + (p.amount || 0), 0)
+      const activeInsts = installments.filter((i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue'))
+      const isSettled = (totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost) || (totalTreatmentCost > 0 && activeInsts.length === 0)
+
+      if (isSettled) {
+        list.push({
+          id: `cheque-guarantee-return-${c.id}`,
+          category: 'cheque',
+          title: `🎯 استرداد چک ضمانت — تسویه کامل درمان بیمار (چک: ${c.cheque_number || 'امانی'})`,
+          patientName: pName,
+          patientId: c.patient_id || undefined,
+          dueDate: today,
+          amount: c.amount,
+          daysLeft: 0,
+          priority: 1,
+          actionPath: c.patient_id ? `/patients/${c.patient_id}` : '/billing',
+          actionNeeded: 'ثبت عودت لاشه چک ضمانت به بیمار',
+          smsTemplate: `${pName} گرامی، با توجه به تسویه کامل هزینه‌های درمانی در کلینیک دندانپزشکی مینادنت، اصل چک ضمانت شما به شماره ${c.cheque_number || ''} آماده تحویل می‌باشد. لطفاً جهت دریافت لاشه چک مراجعه فرمایید.`,
+        })
+        continue
+      } else if (dl <= 7) {
+        list.push({
+          id: `cheque-guarantee-held-${c.id}`,
+          category: 'cheque',
+          title: `چک ضمانت نزد صندوق (امانی — شماره ${c.cheque_number || ''})`,
+          patientName: pName,
+          patientId: c.patient_id || undefined,
+          dueDate: c.due_date,
+          amount: c.amount,
+          daysLeft: dl,
+          priority: 5,
+          actionPath: c.patient_id ? `/patients/${c.patient_id}` : '/billing',
+          actionNeeded: 'بررسی وضعیت اقساط و امانت چک',
+        })
+        continue
+      }
+    }
+
+    // 4. Pending Cheques
+    if (c.status === 'pending') {
+      list.push({
+        id: `cheque-${c.id}`,
+        category: 'cheque',
+        title: `سررسید چک دریافتی — شماره ${c.cheque_number || ''} (${c.bank_name || 'بانک'})`,
+        patientName: pName,
+        patientId: c.patient_id || undefined,
+        dueDate: c.due_date,
+        amount: c.amount,
+        daysLeft: dl,
+        priority: dl <= 0 ? 2 : dl <= 3 ? 3 : 5,
+        actionPath: '/billing',
+        actionNeeded: 'اقدام به وصول یا خرج چک',
+        smsTemplate: `${pName} گرامی، یادآوری سررسید چک دریافتی به شماره ${c.cheque_number || ''} به مبلغ ${formatCurrency(c.amount)} تومان در تاریخ ${toJalaliString(c.due_date)}. کلینیک مینادنت`,
+      })
+    }
+  }
+
+  return list
+}
+
+/**
+ * Generates installment reminders with exact delay calculation for overdue installments
+ */
+export function aggregateInstallmentReminders(
+  installments: Array<{ id: string; installment_number: number; patient_id?: string; due_date: string; amount: number; status?: string }>,
+  patientNameFn: (id: string | null | undefined) => string,
+  today: string
+): AggregatedReminder[] {
+  const list: AggregatedReminder[] = []
+
+  for (const inst of installments) {
+    if (inst.status !== 'pending' && inst.status !== 'overdue') continue
+    const dl = computeDaysLeft(inst.due_date, today)
+    const pName = patientNameFn(inst.patient_id)
+    const isOverdue = dl < 0 || inst.status === 'overdue'
+
+    list.push({
+      id: `inst-${inst.id}`,
+      category: 'installment',
+      title: isOverdue
+        ? `قسط شماره ${inst.installment_number} — ${toPersianDigits(Math.abs(dl))} روز تاخیر در پرداخت`
+        : dl === 0
+        ? `سررسید قسط درمانی شماره ${inst.installment_number} (امروز)`
+        : `سررسید قسط درمانی شماره ${inst.installment_number} (${toPersianDigits(dl)} روز دیگر)`,
+      patientName: pName,
+      patientId: inst.patient_id || undefined,
+      dueDate: inst.due_date,
+      amount: inst.amount,
+      daysLeft: dl,
+      priority: isOverdue ? 2 : dl <= 2 ? 3 : 5,
+      actionPath: inst.patient_id ? `/patients/${inst.patient_id}` : '/billing',
+      actionNeeded: 'ثبت و دریافت قسط بیمار',
+      smsTemplate: isOverdue
+        ? `${pName} گرامی، سررسید قسط درمانی شماره ${inst.installment_number} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)} بوده است (${toPersianDigits(Math.abs(dl))} روز تاخیر). خواهشمند است جهت تسویه اقدام فرمایید. کلینیک مینادنت`
+        : `${pName} گرامی، یادآوری سررسید قسط درمانی شماره ${inst.installment_number} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)}. کلینیک مینادنت`,
+    })
+  }
+
+  return list
+}
+
+/**
+ * Generates appointment reminders:
+ * - Missed / No-Show within the past 7 days (Priority 3)
+ * - Upcoming appointments (Today = 2, Tomorrow = 3, within 14 days = 6)
+ */
+export function aggregateAppointmentReminders(
+  appointments: Array<{ id: string; patient_id?: string; date: string; start_time?: string; status?: string }>,
+  patientNameFn: (id: string | null | undefined) => string,
+  today: string
+): AggregatedReminder[] {
+  const list: AggregatedReminder[] = []
+
+  for (const a of appointments) {
+    if (a.status === 'cancelled') continue
+    const dl = computeDaysLeft(a.date, today)
+    const pName = patientNameFn(a.patient_id)
+
+    // No-Show or missed within the past week
+    if (a.status === 'no_show' || ((a.status === 'scheduled' || a.status === 'confirmed') && a.date < today)) {
+      list.push({
+        id: `appt-noshow-${a.id}`,
+        category: 'appointment',
+        title: `پیگیری عدم حضور در نوبت (No-Show)`,
+        patientName: pName,
+        patientId: a.patient_id || undefined,
+        dueDate: a.date,
+        daysLeft: dl,
+        priority: 3,
+        actionPath: '/appointments',
+        actionNeeded: 'هماهنگی و تعیین مجدد نوبت بیمار',
+        smsTemplate: `${pName} گرامی، نوبت ویزیت شما در تاریخ ${toJalaliString(a.date)} در کلینیک مینادنت انجام نشد. جهت هماهنگی و تعیین نوبت جایگزین، لطفاً با کلینیک تماس حاصل فرمایید.`,
+      })
+      continue
+    }
+
+    // Upcoming appointments
+    if (a.date >= today && a.status !== 'completed') {
+      if (dl > 14) continue
+      const apptTitle = dl === 0
+        ? `نوبت امروز ساعت ${a.start_time || ''}`
+        : dl === 1
+        ? `نوبت فردا ساعت ${a.start_time || ''}`
+        : `نوبت ویزیت (${toPersianDigits(dl)} روز دیگر) ساعت ${a.start_time || ''}`
+
+      list.push({
+        id: `appt-${a.id}`,
+        category: 'appointment',
+        title: apptTitle,
+        patientName: pName,
+        patientId: a.patient_id || undefined,
+        dueDate: a.date,
+        daysLeft: dl,
+        priority: dl === 0 ? 2 : dl === 1 ? 3 : 6,
+        actionPath: '/appointments',
+        actionNeeded: 'مشاهده تقویم نوبت‌ها',
+        smsTemplate: `${pName} گرامی، نوبت دندانپزشکی شما در کلینیک مینادنت برای تاریخ ${toJalaliString(a.date)} ساعت ${a.start_time || ''} هماهنگ شده است. لطفاً ۱۰ دقیقه قبل از ساعت مقرر در کلینیک حضور داشته باشید.`,
+      })
+    }
+  }
+
+  return list
+}
+
+/**
+ * Sorts reminders deterministically by urgency priority ascending (1 = highest urgency), then daysLeft ascending
+ */
+export function sortAggregatedReminders(items: AggregatedReminder[]): AggregatedReminder[] {
+  return [...items].sort((a, b) => {
+    const pA = a.priority ?? 5
+    const pB = b.priority ?? 5
+    if (pA !== pB) return pA - pB
+    return a.daysLeft - b.daysLeft
+  })
+}

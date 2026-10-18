@@ -189,3 +189,64 @@ export function chequeModeHint(isGuarantee: boolean): string {
     : 'این چک باید پاس شود. وقتی پاس شد، به‌عنوان پرداخت ثبت می‌شود و از بدهی کم می‌شود.'
 }
 
+export interface ChequeTransferDraft {
+  transferred_to_name: string
+  transferred_to_type: 'laboratory' | 'doctor' | 'supplier' | 'expense' | 'other'
+  transferred_date: string
+  transferred_notes?: string
+}
+
+export function validateChequeTransfer(
+  chequeOrDraft: any,
+  maybeDraft?: Partial<ChequeTransferDraft>
+): { isValid: boolean; valid: boolean; error: string | null } {
+  const cheque = maybeDraft ? chequeOrDraft : null
+  const draft = maybeDraft || chequeOrDraft || {}
+
+  if (cheque) {
+    if (cheque.status !== 'pending') {
+      return { isValid: false, valid: false, error: 'تنها چک‌های موجود نزد صندوق قابل واگذاری هستند' }
+    }
+  }
+
+  if (!draft.transferred_to_name || !String(draft.transferred_to_name).trim()) {
+    return { isValid: false, valid: false, error: 'نام و مشخصات دریافت‌کننده (طرف حساب) الزامی است' }
+  }
+  if (!draft.transferred_to_type || !String(draft.transferred_to_type).trim()) {
+    return { isValid: false, valid: false, error: 'نوع طرف حساب (لابراتوار، پزشک، تامین‌کننده، هزینه یا سایر) الزامی است' }
+  }
+  if (!draft.transferred_date || !String(draft.transferred_date).trim()) {
+    return { isValid: false, valid: false, error: 'تاریخ واگذاری / خرج کردن چک الزامی است' }
+  }
+  return { isValid: true, valid: true, error: undefined }
+}
+
+export interface GuaranteeReturnDraft {
+  guarantee_returned_at: string
+  guarantee_return_notes?: string
+}
+
+export function validateGuaranteeReturn(
+  chequeOrDraft: any,
+  maybeDraft?: Partial<GuaranteeReturnDraft> & { returned_at?: string; notes?: string }
+): { isValid: boolean; valid: boolean; error: string | null | undefined } {
+  const cheque = maybeDraft ? chequeOrDraft : null
+  const draft = maybeDraft || chequeOrDraft || {}
+
+  if (cheque) {
+    if (cheque.purpose !== 'guarantee') {
+      return { isValid: false, valid: false, error: 'تنها چک‌های با ماهیت ضمانت قابل استرداد هستند' }
+    }
+    if (cheque.guarantee_status === 'returned') {
+      return { isValid: false, valid: false, error: 'این چک قبلاً به بیمار عودت داده شده است' }
+    }
+  }
+
+  const returnDate = draft.guarantee_returned_at || draft.returned_at
+  if (!returnDate || !String(returnDate).trim()) {
+    return { isValid: false, valid: false, error: 'تاریخ تحویل لاشه چک ضمانت الزامی است' }
+  }
+  return { isValid: true, valid: true, error: undefined }
+}
+
+

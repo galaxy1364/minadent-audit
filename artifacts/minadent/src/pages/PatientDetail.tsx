@@ -20,6 +20,7 @@ import { buildSchedule } from '../lib/installments'
 import { Patient, Doctor, PatientTimeline, Treatment, Appointment, Payment, ToothRecord, Prescription, RadiologyImage, Encounter, ImplantCase, TreatmentPhase, ConsentForm, LabOrder, Cheque, PerioExam, OrthoExam, OrthoExamInput, PaymentPlan, Installment } from '../types'
 import { Modal, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Wizard, MultiSelectChips } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
+import { validateChequeTransfer, validateGuaranteeReturn, formatSayadId, type ChequeTransferDraft, type GuaranteeReturnDraft } from '../lib/chequeValidation'
 import { calcPlanProgress, groupByTooth, nextStatus } from '../lib/treatmentPlan'
 import { evaluateClinicalPrerequisites, PrerequisiteEvaluation } from '../lib/clinicalPrerequisites'
 import { groupPhasesByPlan, comparePlanOptions, generateComparativePlanPrintData, PlanOptionSummary } from '../lib/alternativePlans'
@@ -299,6 +300,26 @@ export default function PatientDetail() {
     drawer_name: '',
     notes: '',
   })
+
+  // Cheque transfer (خرج چک / واگذاری به غیر)
+  const [transferModalOpen, setTransferModalOpen] = useState(false)
+  const [chequeToTransfer, setChequeToTransfer] = useState<Cheque | null>(null)
+  const [transferForm, setTransferForm] = useState<ChequeTransferDraft>({
+    transferred_to_name: '',
+    transferred_to_type: 'laboratory',
+    transferred_date: new Date().toISOString().slice(0, 10),
+    transferred_notes: '',
+  })
+  const [savingTransfer, setSavingTransfer] = useState(false)
+
+  // Guarantee return modal (استرداد چک ضمانت به بیمار)
+  const [guaranteeReturnModalOpen, setGuaranteeReturnModalOpen] = useState(false)
+  const [chequeToReturn, setChequeToReturn] = useState<Cheque | null>(null)
+  const [guaranteeReturnForm, setGuaranteeReturnForm] = useState<GuaranteeReturnDraft>({
+    guarantee_returned_at: new Date().toISOString().slice(0, 10),
+    guarantee_return_notes: '',
+  })
+  const [savingGuaranteeReturn, setSavingGuaranteeReturn] = useState(false)
 
   const [planModalOpen, setPlanModalOpen] = useState(false)
   const [savingPlan, setSavingPlan] = useState(false)
@@ -1383,6 +1404,86 @@ export default function PatientDetail() {
         }
       },
     })
+  }
+
+  const handleOpenTransferModal = (cheque: any) => {
+    h.tap()
+    setChequeToTransfer(cheque)
+    setTransferForm({
+      transferred_to_name: cheque.transferred_to_name || '',
+      transferred_to_type: cheque.transferred_to_type || 'laboratory',
+      transferred_date: cheque.transferred_date || new Date().toISOString().slice(0, 10),
+      transferred_notes: cheque.transferred_notes || '',
+    })
+    setTransferModalOpen(true)
+  }
+
+  const handleSaveTransfer = async () => {
+    if (!chequeToTransfer) return
+    const check = validateChequeTransfer(transferForm)
+    if (!check.isValid) {
+      showToast('error', check.error || 'خطا در اطلاعات واگذاری')
+      return
+    }
+    h.confirm()
+    setSavingTransfer(true)
+    try {
+      await updateCheque(chequeToTransfer.id, {
+        status: 'transferred',
+        transferred_to_name: transferForm.transferred_to_name.trim(),
+        transferred_to_type: transferForm.transferred_to_type,
+        transferred_date: transferForm.transferred_date,
+        transferred_notes: transferForm.transferred_notes?.trim() || null,
+      })
+      chimes.playSuccess()
+      showToast('success', `چک با موفقیت خرج شد و به ${transferForm.transferred_to_name} واگذار گردید`)
+      setTransferModalOpen(false)
+      setChequeToTransfer(null)
+      loadTabData()
+    } catch {
+      chimes.playAlarm()
+      showToast('error', 'خطا در ثبت واگذاری چک')
+    } finally {
+      setSavingTransfer(false)
+    }
+  }
+
+  const handleOpenGuaranteeReturnModal = (cheque: any) => {
+    h.tap()
+    setChequeToReturn(cheque)
+    setGuaranteeReturnForm({
+      guarantee_returned_at: cheque.guarantee_returned_at || new Date().toISOString().slice(0, 10),
+      guarantee_return_notes: cheque.guarantee_return_notes || '',
+    })
+    setGuaranteeReturnModalOpen(true)
+  }
+
+  const handleSaveGuaranteeReturn = async () => {
+    if (!chequeToReturn) return
+    const check = validateGuaranteeReturn(guaranteeReturnForm)
+    if (!check.isValid) {
+      showToast('error', check.error || 'خطا در اطلاعات عودت چک')
+      return
+    }
+    h.confirm()
+    setSavingGuaranteeReturn(true)
+    try {
+      await updateCheque(chequeToReturn.id, {
+        guarantee_status: 'returned',
+        guarantee_returned_at: guaranteeReturnForm.guarantee_returned_at,
+        guarantee_return_notes: guaranteeReturnForm.guarantee_return_notes?.trim() || null,
+      })
+      chimes.playSuccess()
+      showToast('success', 'چک ضمانت با موفقیت به بیمار مسترد شد')
+      setGuaranteeReturnModalOpen(false)
+      setChequeToReturn(null)
+      loadTabData()
+    } catch {
+      chimes.playAlarm()
+      showToast('error', 'خطا در ثبت عودت چک ضمانت')
+    } finally {
+      setSavingGuaranteeReturn(false)
+    }
   }
 
   // Full patient-chart print — everything an insurance submission or a
@@ -3432,6 +3533,8 @@ export default function PatientDetail() {
             onPayInstallment={handlePayInstallment}
             onClearCheque={handleClearCheque}
             onBounceCheque={handleBounceCheque}
+            onTransferCheque={handleOpenTransferModal}
+            onReturnGuarantee={handleOpenGuaranteeReturnModal}
           />
         </Card>
       </div>
@@ -5412,6 +5515,128 @@ export default function PatientDetail() {
             </Button>
           </div>
         </div>
+      </Modal>
+
+      {/* مودال خرج کردن و واگذاری چک به غیر */}
+      <Modal
+        open={transferModalOpen}
+        onClose={() => { h.cancel(); setTransferModalOpen(false) }}
+        title="خرج کردن و واگذاری چک به غیر"
+      >
+        {chequeToTransfer && (
+          <div className="space-y-4 p-1">
+            <div className="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-200">
+              <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                <span className="font-bold">بیمار: {patient ? `${patient.first_name} ${patient.last_name}` : ''}</span>
+                <span className="font-mono font-bold text-sm text-sky-700 dark:text-sky-300">{formatCurrency(chequeToTransfer.amount)} تومان</span>
+              </div>
+              <div className="flex items-center gap-2 text-3xs text-sky-600 dark:text-sky-400 flex-wrap">
+                <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
+                <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
+                <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
+                {chequeToTransfer.sayad_id && <span dir="ltr">صیاد: {formatSayadId(chequeToTransfer.sayad_id)}</span>}
+              </div>
+            </div>
+
+            <Input
+              label="نام تحویل‌گیرنده / طرف حساب *"
+              placeholder="مثلاً: لابراتوار دندانسازی پارس، دکتر سمیعی، شرکت تجهیزات"
+              value={transferForm.transferred_to_name}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_name: v }))}
+              required
+            />
+
+            <Select
+              label="نوع طرف حساب / دسته‌بندی هزینه *"
+              value={transferForm.transferred_to_type}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_type: v as any }))}
+              options={[
+                { value: 'laboratory', label: 'لابراتوار و پروتز دندانی' },
+                { value: 'doctor', label: 'پزشک / کارانه و حق‌الزحمه' },
+                { value: 'supplier', label: 'تامین‌کننده کالا، تجهیزات و مواد' },
+                { value: 'expense', label: 'هزینه‌های جاری و متفرقه کلینیک' },
+                { value: 'other', label: 'سایر اشخاص / تسویه حساب' },
+              ]}
+            />
+
+            <PersianDateInput
+              label="تاریخ واگذاری / خرج چک *"
+              value={transferForm.transferred_date}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_date: v }))}
+            />
+
+            <Textarea
+              label="توضیحات و بابت (اختیاری)"
+              placeholder="توضیح فاکتور، سفارش لابراتوار یا شماره بارنامه مرتبط"
+              value={transferForm.transferred_notes || ''}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_notes: v }))}
+              rows={2}
+            />
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <Button variant="secondary" onClick={() => { h.cancel(); setTransferModalOpen(false) }}>
+                انصراف
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSaveTransfer}
+                disabled={savingTransfer || !transferForm.transferred_to_name.trim()}
+                className="bg-sky-600 hover:bg-sky-700"
+              >
+                {savingTransfer ? <Spinner size={16} /> : 'ثبت واگذاری و خرج چک'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* مودال استرداد چک ضمانت به بیمار */}
+      <Modal
+        open={guaranteeReturnModalOpen}
+        onClose={() => { h.cancel(); setGuaranteeReturnModalOpen(false) }}
+        title="استرداد چک ضمانت به بیمار"
+      >
+        {chequeToReturn && (
+          <div className="space-y-4 p-1">
+            <div className="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs text-teal-900 dark:text-teal-200">
+              <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                <span className="font-bold">بیمار: {patient ? `${patient.first_name} ${patient.last_name}` : ''}</span>
+                <span className="font-mono font-bold text-sm text-teal-700 dark:text-teal-300">{formatCurrency(chequeToReturn.amount)} تومان</span>
+              </div>
+              <p className="text-3xs text-teal-600 dark:text-teal-400">
+                این چک به عنوان وثیقه نگهداری شده و اکنون پس از تسویه حساب آماده تحویل فیزیکی به بیمار است.
+              </p>
+            </div>
+
+            <PersianDateInput
+              label="تاریخ عودت چک به بیمار *"
+              value={guaranteeReturnForm.guarantee_returned_at}
+              onChange={(v) => setGuaranteeReturnForm((p) => ({ ...p, guarantee_returned_at: v }))}
+            />
+
+            <Textarea
+              label="توضیحات و رسید عودت (اختیاری)"
+              placeholder="مثلاً: تحویل فیزیکی به شخص بیمار با اخذ رسید و امضا"
+              value={guaranteeReturnForm.guarantee_return_notes || ''}
+              onChange={(v) => setGuaranteeReturnForm((p) => ({ ...p, guarantee_return_notes: v }))}
+              rows={2}
+            />
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <Button variant="secondary" onClick={() => { h.cancel(); setGuaranteeReturnModalOpen(false) }}>
+                انصراف
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSaveGuaranteeReturn}
+                disabled={savingGuaranteeReturn || !guaranteeReturnForm.guarantee_returned_at}
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                {savingGuaranteeReturn ? <Spinner size={16} /> : 'تایید عودت چک به بیمار'}
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       {/* Direct Payment Plan Modal (تعریف طرح اقساط) */}

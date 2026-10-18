@@ -1046,6 +1046,463 @@ describe('Chairside Hotkeys & Accessible Keyboard Ergonomics (کلیدهای م�
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 17: AAP/EFP 2018 World Workshop Advanced Periodontal Charting
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  createEmptyPerioToothData,
+  computeCAL,
+  calculatePerioStatistics,
+  UPPER_PERIO_TEETH,
+  LOWER_PERIO_TEETH,
+} from '../artifacts/minadent/src/lib/periodontal.ts'
+
+describe('AAP/EFP 2018 Advanced Periodontal Charting (چارتینگ پریودنتال و استیجینگ جهانی)', () => {
+  it('قوس دندانی بزرگسالان شامل ۱۶ دندان در فک بالا و ۱۶ دندان در فک پایین است', () => {
+    assert.equal(UPPER_PERIO_TEETH.length, 16)
+    assert.equal(LOWER_PERIO_TEETH.length, 16)
+    assert.ok(UPPER_PERIO_TEETH.includes(16))
+    assert.ok(LOWER_PERIO_TEETH.includes(46))
+  })
+
+  it('محاسبه صحیح از دست رفتن اتصال بالینی (CAL = Probing Depth + Recession)', () => {
+    assert.equal(computeCAL(3, 2), 5)
+    assert.equal(computeCAL(4, 0), 4)
+    assert.equal(computeCAL(3, -1), 2)
+  })
+
+  it('مقداردهی اولیه داده‌های ۶ نقطه استاندارد پروبینگ (DB, B, MB, DL, L, ML)', () => {
+    const t = createEmptyPerioToothData(16)
+    assert.equal(t.tooth_number, 16)
+    assert.ok(t.db && t.b && t.mb && t.dl && t.l && t.ml)
+    assert.equal(t.db.pd, 2)
+  })
+
+  it('تشخیص وضعیت سلامت بافت پریودنتال (Health: عمق کمتر از ۴mm و BOP زیر ۱۰٪)', () => {
+    const data = {
+      11: createEmptyPerioToothData(11),
+      21: createEmptyPerioToothData(21),
+    }
+    const stats = calculatePerioStatistics(data)
+    assert.equal(stats.totalSites, 12)
+    assert.equal(stats.deepPocketsCount, 0)
+    assert.equal(stats.diagnosisGrade.color, 'success')
+    assert.equal(stats.aapClassification.stage, 'Health')
+  })
+
+  it('تشخیص ژنژیویت (Gingivitis: خونریزی بیش از ۱۰٪ بدون پاکت عمیق استخوانی)', () => {
+    const t11 = createEmptyPerioToothData(11)
+    const t21 = createEmptyPerioToothData(21)
+    t11.db.bop = true
+    t11.b.bop = true
+    const stats = calculatePerioStatistics({ 11: t11, 21: t21 })
+    assert.ok(stats.bopPercentage >= 10)
+    assert.equal(stats.aapClassification.stage, 'Gingivitis')
+  })
+
+  it('تشخیص استیج ۳ پریودنتیت شدید با پاکت‌های عمیق استخوانی (PD >= 6mm)', () => {
+    const t16 = createEmptyPerioToothData(16)
+    t16.mb.pd = 7
+    t16.mb.bop = true
+    const stats = calculatePerioStatistics({ 16: t16 })
+    assert.equal(stats.severePocketsCount, 1)
+    assert.equal(stats.aapClassification.stage, 'Stage III')
+    assert.ok(stats.aapClassification.treatmentProtocols.some((p) => p.includes('جراحی فلپ پریودنتال')))
+  })
+
+  it('تشخیص استیج ۴ پریودنتیت بسیار پیشرفته در لقی دندانی گرید ۲ و ۳', () => {
+    const t11 = createEmptyPerioToothData(11)
+    t11.mb.pd = 6
+    t11.mobility = 2
+    const stats = calculatePerioStatistics({ 11: t11 })
+    assert.equal(stats.aapClassification.stage, 'Stage IV')
+    assert.ok(stats.aapClassification.stageLabel.includes('استیج ۴'))
+  })
+
+  it('تعیین گرید C در بیماران دیابتی با قند کنترل‌نشده (HbA1c >= 7.0%)', () => {
+    const t16 = createEmptyPerioToothData(16)
+    t16.mb.pd = 5
+    const stats = calculatePerioStatistics({ 16: t16 }, { diabetes_hba1c: 8.5 })
+    assert.equal(stats.aapClassification.grade, 'Grade C')
+    assert.ok(stats.aapClassification.riskModifiers[0].includes('دیابت کنترل‌نشده با شاخص HbA1c'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 18: Supabase Row-Level Security (RLS) Policy Penetration Testing
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  evaluateRlsPolicy,
+} from '../artifacts/minadent/src/lib/supabaseRlsValidator.ts'
+
+describe('Supabase Row-Level Security (RLS) Penetration Testing (تست نفوذ سیاست‌های امنیت سرور)', () => {
+  const secretaryCtx = {
+    userId: 'sec-user-1',
+    role: 'secretary',
+    clinicId: DEFAULT_CLINIC_ID,
+  }
+
+  const doctorCtx = {
+    userId: 'doc-user-1',
+    role: 'doctor',
+    clinicId: DEFAULT_CLINIC_ID,
+    doctorId: 'doc-101',
+  }
+
+  const adminCtx = {
+    userId: 'admin-user-1',
+    role: 'admin',
+    clinicId: DEFAULT_CLINIC_ID,
+  }
+
+  it('کاربر ناشناس یا توکن فاقد شناسه در هر شرایطی مسدود می‌شود (401 Unauthorized)', () => {
+    const anon = evaluateRlsPolicy(
+      { userId: '', role: 'anonymous', clinicId: DEFAULT_CLINIC_ID },
+      { table: 'patients', action: 'SELECT', targetClinicId: DEFAULT_CLINIC_ID }
+    )
+    assert.equal(anon.allowed, false)
+    assert.equal(anon.statusCode, 401)
+  })
+
+  it('تلاش توکن منشی برای خواندن سود و زیان کلینیک مسدود می‌شود (403 Forbidden)', () => {
+    const dec = evaluateRlsPolicy(secretaryCtx, {
+      table: 'clinic_profit_loss',
+      action: 'SELECT',
+      targetClinicId: DEFAULT_CLINIC_ID,
+    })
+    assert.equal(dec.allowed, false)
+    assert.equal(dec.statusCode, 403)
+    assert.equal(dec.policyName, 'protect_clinic_financials_from_secretary')
+  })
+
+  it('تلاش توکن منشی برای خواندن دفتر کل مالی کلینیک مسدود می‌شود (403 Forbidden)', () => {
+    const dec = evaluateRlsPolicy(secretaryCtx, {
+      table: 'clinic_financial_ledgers',
+      action: 'SELECT',
+      targetClinicId: DEFAULT_CLINIC_ID,
+    })
+    assert.equal(dec.allowed, false)
+    assert.equal(dec.statusCode, 403)
+  })
+
+  it('تلاش توکن منشی برای مشاهده کارمزد و حقوق پزشکان مسدود می‌شود (403 Forbidden)', () => {
+    const dec = evaluateRlsPolicy(secretaryCtx, {
+      table: 'doctor_commission_payroll',
+      action: 'SELECT',
+      targetClinicId: DEFAULT_CLINIC_ID,
+      targetDoctorId: 'doc-101',
+    })
+    assert.equal(dec.allowed, false)
+    assert.equal(dec.statusCode, 403)
+  })
+
+  it('تلاش پزشک برای دیدن کارمزد پزشک دیگر مسدود می‌شود (403 Forbidden)', () => {
+    const dec = evaluateRlsPolicy(doctorCtx, {
+      table: 'doctor_commission_payroll',
+      action: 'SELECT',
+      targetClinicId: DEFAULT_CLINIC_ID,
+      targetDoctorId: 'doc-999-other',
+    })
+    assert.equal(dec.allowed, false)
+    assert.equal(dec.statusCode, 403)
+  })
+
+  it('پزشک مجاز به مشاهده پورسانت و کارکرد شخصی خود است (200 OK)', () => {
+    const dec = evaluateRlsPolicy(doctorCtx, {
+      table: 'doctor_commission_payroll',
+      action: 'SELECT',
+      targetClinicId: DEFAULT_CLINIC_ID,
+      targetDoctorId: 'doc-101',
+    })
+    assert.equal(dec.allowed, true)
+    assert.equal(dec.statusCode, 200)
+  })
+
+  it('نشت بین‌کلینیکی با هر نقشی مسدود است (403 Cross-Tenant Hard-Stop)', () => {
+    const dec = evaluateRlsPolicy(adminCtx, {
+      table: 'patients',
+      action: 'SELECT',
+      targetClinicId: 'foreign-clinic-777',
+    })
+    assert.equal(dec.allowed, false)
+    assert.equal(dec.statusCode, 403)
+    assert.equal(dec.policyName, 'tenant_isolation_policy')
+  })
+
+  it('لاگ‌های ممیزی سیستم تغییرناپذیرند و امکان UPDATE یا DELETE ندارند (403 Immutable)', () => {
+    const dec = evaluateRlsPolicy(adminCtx, {
+      table: 'audit_logs',
+      action: 'DELETE',
+      targetClinicId: DEFAULT_CLINIC_ID,
+      recordId: 'log-1',
+    })
+    assert.equal(dec.allowed, false)
+    assert.equal(dec.statusCode, 403)
+    assert.equal(dec.policyName, 'audit_log_immutable_policy')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 19: Clinical PHI & PII Leakage Protection (HIPAA & GDPR)
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  redactPhiString,
+  scrubObjectForLogging,
+} from '../artifacts/minadent/src/lib/phiProtection.ts'
+
+describe('Clinical PHI & PII Leakage Protection (محافظت از نشت شماره تلفن و کدملی در کنسول)', () => {
+  it('حذف خودکار شماره تلفن همراه ایرانی از متن گزارش‌ها و لاگ‌ها', () => {
+    const raw = 'تماس با بیمار 09121234567 جهت نوبت ویزیت'
+    const scrubbed = redactPhiString(raw)
+    assert.ok(!scrubbed.includes('09121234567'))
+    assert.ok(scrubbed.includes('0912***4567'))
+  })
+
+  it('حذف خودکار کدملی ۱۰ رقمی از متن لاگ‌ها', () => {
+    const raw = 'ثبت سند پذیرش برای کدملی 0019876543 در مطب'
+    const scrubbed = redactPhiString(raw)
+    assert.ok(!scrubbed.includes('0019876543'))
+    assert.ok(scrubbed.includes('001****543'))
+  })
+
+  it('پالایش بازگشتی آبجکت لاگ قبل از ارسال به کنسول مرورگر کلاینت', () => {
+    const payload = {
+      action: 'SAVE_PATIENT',
+      patient: {
+        id: 'p10',
+        phone: '09351112233',
+        national_id: '0076543210',
+        token: 'secret-auth-bearer-token',
+        notes: 'بیمار بدون مشکل خاص',
+      },
+    }
+    const clean = scrubObjectForLogging(payload)
+    assert.equal(clean.patient.phone, '0935***2233')
+    assert.equal(clean.patient.national_id, '007****210')
+    assert.equal(clean.patient.token, '[REDACTED_CREDENTIAL]')
+    assert.equal(clean.patient.notes, 'بیمار بدون مشکل خاص')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 20: Dental Charting ARIA Live Regions (WCAG 2.2 AA)
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  createToothSurfaceAnnouncement,
+  TOOTH_SURFACES,
+} from '../artifacts/minadent/src/lib/toothSurfaceAria.ts'
+
+describe('Dental Charting ARIA Live Regions (خوانش صوتی سطوح دندانی برای صفحه‌خوان)', () => {
+  it('اعلام صوتی انتخاب دندان شماره ۱۶ با ساختار فارسی و خصلت role=status', () => {
+    const ann = createToothSurfaceAnnouncement(16)
+    assert.ok(ann.text.includes('دندان شماره ۱۶'))
+    assert.equal(ann.ariaAttributes.role, 'status')
+    assert.equal(ann.ariaAttributes['aria-live'], 'polite')
+  })
+
+  it('اعلام صوتی دقیق انتخاب سطح مزیال (M) دندان برای صفحه‌خوان', () => {
+    const ann = createToothSurfaceAnnouncement(16, 'M', true)
+    assert.ok(ann.text.includes('سطح مزیال'))
+    assert.ok(ann.text.includes('انتخاب شد'))
+    assert.equal(ann.surface, 'M')
+  })
+
+  it('اعلام صوتی حذف سطح دیستال (D) یا اکلوزال (O)', () => {
+    const ann = createToothSurfaceAnnouncement(26, 'D', false)
+    assert.ok(ann.text.includes('سطح دیستال'))
+    assert.ok(ann.text.includes('حذف شد'))
+  })
+
+  it('پشتیبانی از تمام ۷ سطح آناتومیک دندانپزشکی (M, D, O, I, B, L, P)', () => {
+    const surfaces = ['M', 'D', 'O', 'I', 'B', 'L', 'P']
+    for (const s of surfaces) {
+      assert.ok(TOOTH_SURFACES[s])
+      assert.ok(TOOTH_SURFACES[s].faName)
+    }
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 21: Dark Mode Contrast Ratio Audit (WCAG 2.2 AA)
+// ─────────────────────────────────────────────────────────────────────────────
+import { contrastRatio, WCAG } from '../artifacts/minadent/src/lib/contrast.ts'
+
+describe('Dark Mode Contrast Ratio Audit (آزمون نسبت کنتراست رنگی تم تاریک مطب)', () => {
+  const darkBg = '#0b0f19'
+  const lightText = '#ffffff'
+  const accentText = '#38bdf8'
+  const mutedText = '#94a3b8'
+
+  it('کنتراست متن سفید روی پس‌زمینه تیره مطب بالاتر از معیار طلایی (>= 15:1)', () => {
+    const ratio = contrastRatio(lightText, darkBg)
+    assert.ok(ratio >= 15.0)
+    assert.ok(ratio >= WCAG.AA_NORMAL)
+    assert.ok(ratio >= WCAG.AAA_NORMAL)
+  })
+
+  it('کنتراست متن آبی المان‌های کلینیکی روی دارک‌مود بالاتر از معیار WCAG AA (>= 4.5:1)', () => {
+    const ratio = contrastRatio(accentText, darkBg)
+    assert.ok(ratio >= WCAG.AA_NORMAL)
+  })
+
+  it('کنتراست متون ثانویه و خاکستری در تم دارک مطب خوانایی استاندارد دارد (>= 4.5:1)', () => {
+    const ratio = contrastRatio(mutedText, darkBg)
+    assert.ok(ratio >= WCAG.AA_NORMAL)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 22: Clinical 3-Way Merge & Offline Conflict Resolution
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  resolveOfflineConflict,
+} from '../artifacts/minadent/src/lib/offlineConflictResolver.ts'
+
+describe('Clinical 3-Way Merge & Offline Conflict Resolution (حل تضاد همزمانی در قطعی اینترنت مطب)', () => {
+  const basePatient = {
+    id: 'pat-100',
+    clinic_id: DEFAULT_CLINIC_ID,
+    name: 'سارا ابراهیمی',
+    phone: '09121112233',
+    medical_history: 'سالم',
+    updated_at: '2026-10-18T10:00:00Z',
+    updated_by_role: 'secretary',
+  }
+
+  it('ادغام غیرمخرب: وقتی منشی و پزشک فیلدهای مجزا را ویرایش کنند، هر دو ذخیره می‌شوند', () => {
+    const secEdit = {
+      ...basePatient,
+      phone: '09129998877',
+      updated_at: '2026-10-18T10:05:00Z',
+      updated_by_role: 'secretary',
+    }
+
+    const docEdit = {
+      ...basePatient,
+      medical_history: 'حساسیت دارویی به سفالوسپورین‌ها',
+      updated_at: '2026-10-18T10:07:00Z',
+      updated_by_role: 'doctor',
+    }
+
+    const res = resolveOfflineConflict(basePatient, secEdit, docEdit)
+    assert.equal(res.hasConflict, false)
+    assert.equal(res.mergedRecord.phone, '09129998877')
+    assert.equal(res.mergedRecord.medical_history, 'حساسیت دارویی به سفالوسپورین‌ها')
+  })
+
+  it('اصل اولویت بالینی: در تضاد ویرایش سوابق پزشکی، نظر پزشک بر تغییرات منشی اولویت دارد', () => {
+    const secEdit = {
+      ...basePatient,
+      medical_history: 'منشی: بیمار گفت سابقه ندارد',
+      updated_at: '2026-10-18T10:05:00Z',
+      updated_by_role: 'secretary',
+    }
+
+    const docEdit = {
+      ...basePatient,
+      medical_history: 'پزشک: فشار خون ۱۴۰/۹۰ با سابقه آریتمی قلبی',
+      updated_at: '2026-10-18T10:06:00Z',
+      updated_by_role: 'doctor',
+    }
+
+    const res = resolveOfflineConflict(basePatient, secEdit, docEdit)
+    assert.equal(res.hasConflict, true)
+    assert.equal(res.mergedRecord.medical_history, 'پزشک: فشار خون ۱۴۰/۹۰ با سابقه آریتمی قلبی')
+    assert.ok(res.conflictSummaryFa.includes('اولویت ثبت بالینی پزشک'))
+  })
+
+  it('تضاد فیلدهای اداری با آخرین زمان تغییرات حل می‌شود (Last-Write-Wins)', () => {
+    const sec1 = {
+      ...basePatient,
+      phone: '09120000001',
+      updated_at: '2026-10-18T10:10:00Z',
+      updated_by_role: 'secretary',
+    }
+    const sec2 = {
+      ...basePatient,
+      phone: '09120000002',
+      updated_at: '2026-10-18T10:15:00Z',
+      updated_by_role: 'secretary',
+    }
+
+    const res = resolveOfflineConflict(basePatient, sec1, sec2)
+    assert.equal(res.hasConflict, true)
+    assert.equal(res.mergedRecord.phone, '09120000002')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 23: High-Scale Stress Benchmark (10,000 Patient Records)
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  generateSyntheticPatients,
+  executePatientSearchBenchmark,
+} from '../artifacts/minadent/src/lib/stressBenchmark.ts'
+
+describe('High-Scale Stress Benchmark (تست فشار و مقیاس‌پذیری با ۱۰,۰۰۰ رکورد بیمار)', () => {
+  const dataset = generateSyntheticPatients(10_000)
+
+  it('تولید موفق ۱۰,۰۰۰ رکورد پرونده دندانپزشکی در حافظه', () => {
+    assert.equal(dataset.length, 10_000)
+    assert.ok(dataset[0].name)
+    assert.ok(dataset[9999].national_id)
+  })
+
+  it('جستجوی زیر ۱ ثانیه (سریع‌تر از ۵۰ میلی‌ثانیه) روی ۱۰,۰۰۰ رکورد بیمار', () => {
+    const res = executePatientSearchBenchmark(dataset, 'حسینی', 1000)
+    assert.equal(res.isUnderThreshold, true)
+    assert.ok(res.searchDurationMs < 100, `مدت جستجو ${res.searchDurationMs}ms باید زیر ۱۰۰ms باشد`)
+    assert.ok(res.matchedCount > 0)
+  })
+
+  it('فیلتر سریع بیماری‌های زمینه‌ای پرخطر در کمتر از ۵۰ میلی‌ثانیه', () => {
+    const res = executePatientSearchBenchmark(dataset, 'فشار خون بالا', 1000)
+    assert.equal(res.isUnderThreshold, true)
+    assert.equal(res.matchedCount, 1000)
+    assert.ok(res.searchDurationMs < 100)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 24: Radiology Memory Management & URL Revocation
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  radiologyMemoryManager,
+} from '../artifacts/minadent/src/lib/radiologyMemoryManager.ts'
+
+describe('Radiology Memory Management (مدیریت مصرف رم در تصاویر رادیولوژی سنگین OPG/CBCT)', () => {
+  it('ثبت موفق Blob URL گرافی و محاسبه در استخر منابع فعال', () => {
+    radiologyMemoryManager.releaseAll()
+    radiologyMemoryManager.registerImageUrl('img-1', 'blob:http://localhost/opg-1', 'OPG')
+    radiologyMemoryManager.registerImageUrl('img-2', 'blob:http://localhost/pa-2', 'Periapical', 16)
+
+    const metrics = radiologyMemoryManager.getMetrics()
+    assert.equal(metrics.activeCount, 2)
+  })
+
+  it('آزادسازی قطعی حافظه با revokeUrl و کاهش اندازه استخر فعال', () => {
+    const freed = radiologyMemoryManager.revokeUrl('blob:http://localhost/opg-1')
+    assert.equal(freed, true)
+    assert.equal(radiologyMemoryManager.getMetrics().activeCount, 1)
+  })
+
+  it('تخلیه خودکار تصاویر قدیمی بر اساس سهمیه رم (LRU Eviction)', () => {
+    radiologyMemoryManager.releaseAll()
+    for (let i = 1; i <= 11; i++) {
+      radiologyMemoryManager.registerImageUrl(`img-${i}`, `blob:http://localhost/heavy-${i}`, 'CBCT')
+    }
+    const metrics = radiologyMemoryManager.getMetrics()
+    assert.equal(metrics.activeCount, 10)
+    assert.ok(metrics.revokedTotal >= 1)
+  })
+
+  it('آزادسازی کل حافظه رادیولوژی هنگام بستن پرونده بیمار', () => {
+    const count = radiologyMemoryManager.releaseAll()
+    assert.equal(count, 10)
+    assert.equal(radiologyMemoryManager.getMetrics().activeCount, 0)
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')

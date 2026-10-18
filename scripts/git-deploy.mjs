@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'fix(deploy): add preinstall script and deploy v2.5.0 to minadent-audit vercel'
+    const commitMsg = 'feat(clinical-audit): add AAP perio, Supabase RLS, PHI protection, ARIA live regions, 3-way merge, stress & radiology benchmarks (v2.5.2)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

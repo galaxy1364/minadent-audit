@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process'
-import './deploy-vercel.mjs'
 
 console.log('🚀 Executing Minadent git deploy sequence...')
 
@@ -10,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'test(verify-suite): add automated tests for clinical debt bar, dialers and WCAG 2.2 AA targets'
+    const commitMsg = 'fix(deploy): add preinstall script and deploy v2.5.0 to minadent-audit vercel'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')
@@ -23,7 +22,10 @@ try {
   console.log('4. Git latest commit:')
   console.log(execSync('git log -n 1 --oneline', { encoding: 'utf8' }))
 
-  console.log('✅ Successfully synced to origin main for Vercel project minadent-audit!')
+  console.log('5. Triggering Vercel deployment...')
+  execSync('node scripts/deploy-vercel.mjs', { stdio: 'inherit' })
+
+  console.log('✅ Successfully completed deploy pipeline for Vercel project minadent-audit!')
 } catch (err) {
   console.error('❌ Git deploy error:', err.message)
   if (err.stdout) console.log('Stdout:', err.stdout.toString())

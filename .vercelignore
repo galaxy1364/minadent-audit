@@ -11,6 +11,19 @@
 attached_assets/
 conversation/
 agents/
+Minadent-Audit/
+android/
+audit-output/
+.agents/
+.claude/
+.codebuddy/
+.config/
+.conversation/
+.cursor/
+.gemini/
+.kiro/
+.qodo/
+.remote-code-express/
 
 # Build output — the cloud build produces its own
 artifacts/minadent/dist/

@@ -5,7 +5,7 @@ console.log('🚀 Executing Minadent git deploy sequence...')
 
 try {
   console.log('1. Staging modified files...')
-  execSync('git add artifacts/ package.json scripts/ .claude/', { encoding: 'utf8' })
+  execSync('git add artifacts/ package.json scripts/ .claude/ .vercelignore', { encoding: 'utf8' })
 
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {

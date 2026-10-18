@@ -1589,7 +1589,7 @@ function ZeroStatePurgeCard({ onPurged }: { onPurged: () => void }) {
       {/* Confirmation Modal */}
       {modalOpen && (
         <Modal
-          isOpen={modalOpen}
+          open={modalOpen}
           onClose={() => !purging && setModalOpen(false)}
           title="تایید پاک‌سازی داده‌های آزمایشی"
         >
@@ -1616,7 +1616,7 @@ function ZeroStatePurgeCard({ onPurged }: { onPurged: () => void }) {
               </label>
               <Input
                 value={confirmInput}
-                onChange={(e) => setConfirmInput(e.target.value)}
+                onChange={(val) => setConfirmInput(val)}
                 placeholder={REQUIRED_CONFIRM_PHRASE}
                 disabled={purging}
                 dir="rtl"

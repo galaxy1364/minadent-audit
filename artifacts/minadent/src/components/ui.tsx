@@ -123,18 +123,20 @@ export function Button({ children, onClick, variant = 'primary', size = 'md', cl
   )
 }
 
-export function Input({ label, value, onChange, placeholder, type = 'text', className = '', error, dir, hint }: { label?: string; value: string | number; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string; error?: string; dir?: string; hint?: string }) {
+export function Input({ label, value, onChange, placeholder, type = 'text', className = '', error, dir, hint, disabled, required }: { label?: string; value: string | number; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string; error?: string; dir?: string; hint?: string; disabled?: boolean; required?: boolean }) {
   return (
     <div className={className}>
-      {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
+      {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}{required && <span className="text-error-500 mr-1">*</span>}</label>}
       <input
         type={type}
         value={value}
+        disabled={disabled}
+        required={required}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => h.light()}
         placeholder={placeholder}
         dir={dir}
-        className={`w-full px-3 py-2 rounded-input border bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all-smooth ${error ? 'border-error-300 dark:border-error-600' : 'border-slate-200 dark:border-slate-600'}`}
+        className={`w-full px-3 py-2 rounded-input border bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all-smooth ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${error ? 'border-error-300 dark:border-error-600' : 'border-slate-200 dark:border-slate-600'}`}
       />
       {error && <p className="text-xs text-error-500 mt-1">{error}</p>}
       {!error && hint && <p className="text-2xs text-slate-400 dark:text-slate-500 mt-1">{hint}</p>}

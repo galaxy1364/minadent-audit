@@ -136,7 +136,7 @@ export function aggregateChequeReminders(
       if (c.guarantee_status === 'returned') continue
 
       const patientTreatments = treatments.filter((t) => t.patient_id === c.patient_id && t.status !== 'cancelled')
-      const totalTreatmentCost = patientTreatments.reduce((sum, t) => sum + (t.cost || 0), 0)
+      const totalTreatmentCost = patientTreatments.reduce((sum, t: any) => sum + (t.patient_share ?? (t.total_price ?? (t.cost || 0))), 0)
       const totalPaid = payments.filter((p) => p.patient_id === c.patient_id).reduce((sum, p) => sum + (p.amount || 0), 0)
       const activeInsts = installments.filter((i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue'))
       const isSettled = totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost && activeInsts.length === 0
@@ -176,7 +176,7 @@ export function aggregateChequeReminders(
     }
 
     // 4. Pending Cheques (Treatment/Ordinary)
-    if (c.status === 'pending' && c.purpose !== 'guarantee') {
+    if (c.status === 'pending') {
       list.push({
         id: `cheque-${c.id}`,
         category: 'cheque',

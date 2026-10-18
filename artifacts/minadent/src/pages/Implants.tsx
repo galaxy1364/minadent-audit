@@ -131,10 +131,17 @@ export default function Implants() {
     const map = new Map<string, PatientBalance>()
     const patientIds = new Set(patients.map((p) => p.id))
     for (const pid of patientIds) {
-      map.set(pid, calcPatientBalance(pid, treatments, payments, cases, cheques))
+      map.set(
+        pid,
+        calcPatientBalance(
+          payments.filter((p) => p.patient_id === pid),
+          treatments.filter((t) => t.patient_id === pid),
+          cases.filter((c) => c.patient_id === pid),
+        ),
+      )
     }
     return map
-  }, [patients, treatments, payments, cases, cheques])
+  }, [patients, treatments, payments, cases])
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
   const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-implants-view', 'grid')

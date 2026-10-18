@@ -199,7 +199,7 @@ export interface ChequeTransferDraft {
 export function validateChequeTransfer(
   chequeOrDraft: any,
   maybeDraft?: Partial<ChequeTransferDraft>
-): { isValid: boolean; valid: boolean; error: string | null } {
+): { isValid: boolean; valid: boolean; error?: string | null } {
   const cheque = maybeDraft ? chequeOrDraft : null
   const draft = maybeDraft || chequeOrDraft || {}
 

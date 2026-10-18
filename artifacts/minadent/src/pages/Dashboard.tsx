@@ -11,7 +11,7 @@ import {
   Clock, TrendingUp, TrendingDown, Smile, AlertTriangle, Package,
   ClipboardList, Wallet, Zap, ChevronLeft, ChevronDown, Timer, Moon, Sun, Target, Settings2,
   CheckCircle2, ArrowUpRight, ArrowDownRight, Sparkles, Building2,
-  RefreshCw, Download, FileText, Bell, AlertCircle, Banknote, CalendarClock, MessageSquare,
+  RefreshCw, Download, FileText, Bell, AlertCircle, Banknote, CalendarClock, MessageSquare, Phone,
 } from 'lucide-react'
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer,

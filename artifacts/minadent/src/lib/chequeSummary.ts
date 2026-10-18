@@ -38,7 +38,10 @@ export interface ChequeLike {
   transferred_to_name?: string | null
   transferred_to_type?: string | null
   transferred_date?: string | null
+  transferred_notes?: string | null
   guarantee_status?: 'held' | 'returned' | 'claimed' | null
+  guarantee_returned_at?: string | null
+  guarantee_return_notes?: string | null
 }
 
 /** وضعیت‌هایی که یعنی چک هنوز در جریان و نزد صندوق کلینیک است. */

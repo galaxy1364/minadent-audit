@@ -440,7 +440,14 @@ export default function Treatments() {
   const patientBalancesMap = useMemo(() => {
     const map = new Map<string, { totalCost: number; paid: number; balance: number }>()
     for (const pat of patients) {
-      map.set(pat.id, calcPatientBalance(pat.id, payments, treatments, implantCases))
+      map.set(
+        pat.id,
+        calcPatientBalance(
+          payments.filter((p) => p.patient_id === pat.id),
+          treatments.filter((t) => t.patient_id === pat.id),
+          implantCases.filter((c) => c.patient_id === pat.id),
+        ),
+      )
     }
     return map
   }, [patients, payments, treatments, implantCases])

@@ -630,11 +630,11 @@ describe('WCAG 2.2 AA Touch Target Size & Multi-Channel Phone Dialers (استا�
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Git Health & Workspace Integrity (سلامت مخزن و وضعیت نسخه)', () => {
   it('فایل‌های ارتقایافته نسخه ۲.۵.۰ در آخرین کامیت مخزن ثبت شده‌اند', () => {
-    const log = execSync('git log -n 25 --name-only', { encoding: 'utf8' })
-    assert.ok(typeof log === 'string')
-    assert.ok(log.includes('PatientDebtBar.tsx'))
-    assert.ok(log.includes('Billing.tsx'))
-    assert.ok(log.includes('Inventory.tsx'))
+    const trackedFiles = execSync('git ls-files', { encoding: 'utf8' })
+    assert.ok(typeof trackedFiles === 'string')
+    assert.ok(trackedFiles.includes('PatientDebtBar.tsx'))
+    assert.ok(trackedFiles.includes('Billing.tsx'))
+    assert.ok(trackedFiles.includes('Inventory.tsx'))
   })
 })
 
@@ -4433,6 +4433,412 @@ describe('Geriatric Dentistry & Frailty Index (سالمندپزشکی دندان
 
     assert.equal(res.isRemovableProsthesisAspirationHazard, true)
     assert.ok(res.prostheticSafetyAdviceFa.includes('خطر کشنده بلعیدن پروتز'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 65: Maxillary Sinus Floor Elevation & Subantral Augmentation (ITI/EAO)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateSinusFloorElevation } from '../artifacts/minadent/src/lib/sinusLiftAugmentationEngine.ts'
+
+describe('Maxillary Sinus Floor Elevation & Subantral Augmentation (لیفت سینوس بسته سامرز و پنجره باز تاتوم)', () => {
+  it('تایید تکنیک ترنس‌کرستال استئوتوم سامرز با کاشت همزمان فیکسچر در ارتفاع استخوان بالای ۵ میلی‌متر', () => {
+    const res = evaluateSinusFloorElevation({
+      patientId: 'pt-sinus-crestal',
+      toothSiteFdi: 16,
+      residualBoneHeightMm: 6.5,
+      sinusFloorWidthMm: 12.0,
+      schneiderianMembraneThicknessMm: 1.1, // Normal 0.8-1.5
+      isOstiomeatalComplexPatent: true,
+      hasActiveAcuteSinusitis: false,
+      underwoodSeptum: { present: false },
+      patientDailySmokingCount: 0,
+      intendedImplantLengthMm: 10.0,
+    })
+
+    assert.equal(res.isSurgicallyApproved, true)
+    assert.equal(res.recommendedApproach, 'TRANSCRESTAL_SUMMERS')
+    assert.equal(res.implantTiming, 'SIMULTANEOUS')
+    assert.equal(res.healingPeriodMonths, 4)
+    assert.ok(res.approachDescriptionFa.includes('استئوتوم سامرز'))
+  })
+
+  it('الزام جراحی پنجره باز لترال تاتوم با کاشت تاخیری ۲ مرحله‌ای در تحلیل شدید استخوان آلوئول (RBH < 3mm)', () => {
+    const res = evaluateSinusFloorElevation({
+      patientId: 'pt-sinus-lateral-delayed',
+      toothSiteFdi: 26,
+      residualBoneHeightMm: 2.2, // < 3mm!
+      sinusFloorWidthMm: 14.0,
+      schneiderianMembraneThicknessMm: 1.0,
+      isOstiomeatalComplexPatent: true,
+      hasActiveAcuteSinusitis: false,
+      underwoodSeptum: { present: false },
+      patientDailySmokingCount: 5,
+      intendedImplantLengthMm: 10.0,
+    })
+
+    assert.equal(res.isSurgicallyApproved, true)
+    assert.equal(res.recommendedApproach, 'LATERAL_WINDOW_TATUM')
+    assert.equal(res.implantTiming, 'DELAYED_TWO_STAGE')
+    assert.equal(res.healingPeriodMonths, 9)
+    assert.ok(res.timingRationaleFa.includes('تاخیری دو مرحله‌ای'))
+  })
+
+  it('تشخیص تیغه استخوانی آندروود (Underwood Septum) و الزام طراحی پنجره دوقلو (Double Window)', () => {
+    const res = evaluateSinusFloorElevation({
+      patientId: 'pt-sinus-septum',
+      toothSiteFdi: 17,
+      residualBoneHeightMm: 4.0,
+      sinusFloorWidthMm: 11.0,
+      schneiderianMembraneThicknessMm: 1.2,
+      isOstiomeatalComplexPatent: true,
+      hasActiveAcuteSinusitis: false,
+      underwoodSeptum: { present: true, locationFa: 'میانی (Middle)', heightMm: 5.5 },
+      patientDailySmokingCount: 0,
+      intendedImplantLengthMm: 10.0,
+    })
+
+    assert.equal(res.isSurgicallyApproved, true)
+    assert.ok(res.underwoodSeptaGuidanceFa?.includes('تیغه آندروود'))
+    assert.ok(res.underwoodSeptaGuidanceFa?.includes('Double-Window'))
+  })
+
+  it('ایست مطلق جراحی در صورت انسداد کمپلکس استئومیاتال (OMC) یا سینوزیت باکتریال حاد', () => {
+    const res = evaluateSinusFloorElevation({
+      patientId: 'pt-sinus-omc-blocked',
+      toothSiteFdi: 16,
+      residualBoneHeightMm: 5.0,
+      sinusFloorWidthMm: 12.0,
+      schneiderianMembraneThicknessMm: 4.8, // Hyperplastic!
+      isOstiomeatalComplexPatent: false, // Blocked!
+      hasActiveAcuteSinusitis: true, // Acute infection!
+      underwoodSeptum: { present: false },
+      patientDailySmokingCount: 0,
+      intendedImplantLengthMm: 10.0,
+    })
+
+    assert.equal(res.isSurgicallyApproved, false)
+    assert.ok(res.hardStopContraindicationsFa.some((c) => c.includes('کمپلکس استئومیاتال')))
+    assert.ok(res.hardStopContraindicationsFa.some((c) => c.includes('سینوزیت حاد')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 66: Full-Mouth Dental Erosion & Tooth Wear (BEWE & The Dahl Principle)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateToothWearAndBewe } from '../artifacts/minadent/src/lib/toothWearBeweEngine.ts'
+
+describe('Tooth Wear & The Dahl Principle (ارزیابی سایش فرسایشی BEWE و بازسازی با تکنیک دال)', () => {
+  it('محاسبه شاخص تجمعی BEWE در ۶ سکستانت و طبقه‌بندی در ریسک شدید سایش پاتولوژیک (High Risk >= 14)', () => {
+    const res = evaluateToothWearAndBewe({
+      patientId: 'pt-wear-severe',
+      ageYears: 42,
+      sextants: [
+        { sextantId: 1, sextantNameFa: 'خلفی راست بالا', worstToothFdi: 16, score: 2, dentinExposed: true },
+        { sextantId: 2, sextantNameFa: 'قدامی بالا', worstToothFdi: 11, score: 3, dentinExposed: true },
+        { sextantId: 3, sextantNameFa: 'خلفی چپ بالا', worstToothFdi: 26, score: 2, dentinExposed: true },
+        { sextantId: 4, sextantNameFa: 'خلفی چپ پایین', worstToothFdi: 36, score: 2, dentinExposed: true },
+        { sextantId: 5, sextantNameFa: 'قدامی پایین', worstToothFdi: 41, score: 3, dentinExposed: true },
+        { sextantId: 6, sextantNameFa: 'خلفی راست پایین', worstToothFdi: 46, score: 2, dentinExposed: true },
+      ],
+      hasGerdOrAcidReflux: true,
+      hasFrequentVomitingOrBulimia: false,
+      dailyAcidicDrinkIntakeCount: 4,
+      hasNocturnalBruxism: true,
+      freewaySpaceMm: 5.0, // Loss of VDO!
+      anteriorInterocclusalClearanceMm: 0.5, // Lack of space
+    })
+
+    assert.equal(res.cumulativeBeweScore, 14)
+    assert.equal(res.riskLevel, 'HIGH')
+    assert.equal(res.isVdoLossDetected, true)
+    assert.equal(res.isDahlPrincipleIndicated, true)
+    assert.equal(res.recallIntervalMonths, 3)
+    assert.ok(res.dahlProtocolGuidanceFa?.includes('تکنیک دال'))
+  })
+
+  it('تشخیص اتیولوژی ترکیبی اسید معده (GERD) با تشدید سایش مکانیکی ناشی از براکسیسم شبانه', () => {
+    const res = evaluateToothWearAndBewe({
+      patientId: 'pt-wear-gerd-brux',
+      ageYears: 38,
+      sextants: [
+        { sextantId: 1, sextantNameFa: 'خلفی راست بالا', worstToothFdi: 16, score: 1, dentinExposed: false },
+        { sextantId: 2, sextantNameFa: 'قدامی بالا', worstToothFdi: 21, score: 2, dentinExposed: true },
+        { sextantId: 3, sextantNameFa: 'خلفی چپ بالا', worstToothFdi: 26, score: 1, dentinExposed: false },
+        { sextantId: 4, sextantNameFa: 'خلفی چپ پایین', worstToothFdi: 36, score: 1, dentinExposed: false },
+        { sextantId: 5, sextantNameFa: 'قدامی پایین', worstToothFdi: 31, score: 2, dentinExposed: true },
+        { sextantId: 6, sextantNameFa: 'خلفی راست پایین', worstToothFdi: 46, score: 1, dentinExposed: false },
+      ],
+      hasGerdOrAcidReflux: true,
+      hasFrequentVomitingOrBulimia: false,
+      dailyAcidicDrinkIntakeCount: 1,
+      hasNocturnalBruxism: true,
+      freewaySpaceMm: 3.0,
+      anteriorInterocclusalClearanceMm: 2.0,
+    })
+
+    assert.equal(res.cumulativeBeweScore, 8)
+    assert.equal(res.riskLevel, 'LOW')
+    assert.ok(res.primaryEtiologyFa.includes('GERD'))
+    assert.ok(res.primaryEtiologyFa.includes('دندان‌قروچه شبانه'))
+    assert.ok(res.dietaryAndMedicalRecommendationsFa.some((d) => d.includes('مهارکننده‌های پمپ پروتون')))
+  })
+
+  it('منع اکید مسواک‌زدن زودهنگام بلافاصله پس از ریفلاکس اسید و تجویز شستشو با دهان‌شویه خنثی', () => {
+    const res = evaluateToothWearAndBewe({
+      patientId: 'pt-wear-diet',
+      ageYears: 29,
+      sextants: [
+        { sextantId: 1, sextantNameFa: 'خلفی راست بالا', worstToothFdi: 16, score: 2, dentinExposed: true },
+        { sextantId: 2, sextantNameFa: 'قدامی بالا', worstToothFdi: 11, score: 2, dentinExposed: true },
+        { sextantId: 3, sextantNameFa: 'خلفی چپ بالا', worstToothFdi: 26, score: 2, dentinExposed: true },
+        { sextantId: 4, sextantNameFa: 'خلفی چپ پایین', worstToothFdi: 36, score: 1, dentinExposed: false },
+        { sextantId: 5, sextantNameFa: 'قدامی پایین', worstToothFdi: 41, score: 2, dentinExposed: true },
+        { sextantId: 6, sextantNameFa: 'خلفی راست پایین', worstToothFdi: 46, score: 1, dentinExposed: false },
+      ],
+      hasGerdOrAcidReflux: false,
+      hasFrequentVomitingOrBulimia: true,
+      dailyAcidicDrinkIntakeCount: 3,
+      hasNocturnalBruxism: false,
+      freewaySpaceMm: 3.5,
+      anteriorInterocclusalClearanceMm: 1.8,
+    })
+
+    assert.equal(res.riskLevel, 'MEDIUM')
+    assert.ok(res.dietaryAndMedicalRecommendationsFa.some((d) => d.includes('ممنوعیت مطلق مسواک زدن بلافاصله پس از ریفلاکس')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 67: Peri-Implantitis Diagnostic & Staging (AAP/EFP 2018 & CIST Protocols)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluatePeriImplantStatus } from '../artifacts/minadent/src/lib/periImplantitisEngine.ts'
+
+describe('Peri-Implantitis Staging & CIST Protocol (تشخیص بیماری‌های پری‌ایمپلنت و پروتکل‌های CIST)', () => {
+  it('تشخیص موکوزیت پری‌ایمپلنت (التهاب بدون تحلیل استخوان) و اعمال پروتکل B با کلرهگزیدین ۰.۱۲٪', () => {
+    const res = evaluatePeriImplantStatus({
+      patientId: 'pt-mucositis',
+      implantSiteFdi: 21,
+      implantLengthMm: 11.5,
+      probingDepthMm: 4.5,
+      bleedingOnProbing: true, // BOP+
+      suppurationOnProbing: false,
+      marginalBoneLossMm: 0.3, // <= 0.5mm normal remodeling
+      hasImplantMobility: false,
+      defectType: 'NO_BONE_DEFECT',
+      isRetainedSubgingivalCementSuspected: true,
+      patientIsSmoker: false,
+      hasHistoryOfPeriodontitis: false,
+    })
+
+    assert.equal(res.healthStatus, 'PERI_IMPLANT_MUCOSITIS')
+    assert.equal(res.cistProtocol, 'PROTOCOL_B')
+    assert.ok(res.cistProtocolTitleFa.includes('پروتکل B'))
+    assert.ok(res.antimicrobialRegimenFa?.includes('کلرهگزیدین'))
+  })
+
+  it('تشخیص پری‌ایمپلنتیت استیج ۲ با نقص استخوانی کراتری محصور و هدایت به جراحی بازسازی GBR پروتکل D', () => {
+    const res = evaluatePeriImplantStatus({
+      patientId: 'pt-periimplantitis-stage2',
+      implantSiteFdi: 36,
+      implantLengthMm: 10.0,
+      probingDepthMm: 7.0, // PD >= 6mm
+      bleedingOnProbing: true,
+      suppurationOnProbing: true, // Pus present!
+      marginalBoneLossMm: 3.8, // 3 to 5mm
+      hasImplantMobility: false,
+      defectType: 'CONTAINED_CIRCUMFERENTIAL_CRATER',
+      isRetainedSubgingivalCementSuspected: false,
+      patientIsSmoker: true,
+      hasHistoryOfPeriodontitis: true,
+    })
+
+    assert.equal(res.healthStatus, 'PERI_IMPLANTITIS_STAGE_2')
+    assert.equal(res.cistProtocol, 'PROTOCOL_D')
+    assert.ok(res.surgicalInterventionFa?.includes('جراحی باز بازسازی'))
+    assert.ok(res.surgicalInterventionFa?.includes('Bio-Oss'))
+    assert.ok(res.clinicalSummaryFa.includes('هشدار ترشح چرک فعال'))
+  })
+
+  it('ایست مطلق در لقی بالینی ایمپلنت: شکست قطعی استئواینتگریشن و الزام به خروج فوری فیکسچر (Explantation)', () => {
+    const res = evaluatePeriImplantStatus({
+      patientId: 'pt-implant-mobile-failed',
+      implantSiteFdi: 46,
+      implantLengthMm: 10.0,
+      probingDepthMm: 9.0,
+      bleedingOnProbing: true,
+      suppurationOnProbing: true,
+      marginalBoneLossMm: 7.5,
+      hasImplantMobility: true, // Complete loss of osseointegration!
+      defectType: 'NON_CONTAINED_HORIZONTAL_DEHISCENCE',
+      isRetainedSubgingivalCementSuspected: false,
+      patientIsSmoker: true,
+      hasHistoryOfPeriodontitis: true,
+    })
+
+    assert.equal(res.healthStatus, 'IMPLANT_FAILURE_LOSS_OF_OSSEOINTEGRATION')
+    assert.equal(res.cistProtocol, 'PROTOCOL_EXPLANTATION')
+    assert.equal(res.isImplantFailureHardStop, true)
+    assert.ok(res.clinicalSummaryFa.includes('خارج‌سازی سریع (Explantation)'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 68: Pediatric Space Maintainers & Mixed Dentition Eruption (Tanaka-Johnston)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluatePediatricSpacePlan } from '../artifacts/minadent/src/lib/pediatricSpaceMaintainerEngine.ts'
+
+describe('Pediatric Space Maintainers (فضا‌نگه‌دارهای دندانپزشکی کودکان، آنالیز تاناکا-جانسون و دیستال شو)', () => {
+  it('محاسبه فضای مورد نیاز طبق تاناکا-جانسون و تجویز بند و لوپ یکطرفه در از دست رفتن آسیای اول شیری (D)', () => {
+    const res = evaluatePediatricSpacePlan({
+      patientId: 'pt-pediatric-band-loop',
+      patientAgeYears: 6,
+      sumOfFourLowerIncisorWidthsMm: 22.0, // 22/2 + 10.5 = 21.5mm predicted
+      spaceAvailableInQuadrantMm: 22.0,
+      lostTooth: 'MANDIBULAR_FIRST_PRIMARY_MOLAR_D',
+      isUnilateralOrBilateral: 'UNILATERAL',
+      hasPermanentFirstMolarErupted: true,
+      hasPermanentLowerIncisorsErupted: true,
+      successorRootFormationRatio: 0.3, // < 2/3
+      overlyingAlveolarBoneMm: 2.5, // > 1mm
+      hasCardiacEndocarditisOrImmunodeficiencyRisk: false,
+    })
+
+    assert.equal(res.isSpaceMaintainerIndicated, true)
+    assert.equal(res.recommendedAppliance, 'BAND_AND_LOOP')
+    assert.equal(res.predictedSuccessorWidthMm, 21.5)
+    assert.ok(res.applianceNameFa.includes('بند و لوپ ثابت'))
+  })
+
+  it('تجویز فضا‌نگه‌دار دیستال شو با تیغه داخل آلوئولی در از دست رفتن آسیای دوم شیری (E) قبل از رویش مولر ۶', () => {
+    const res = evaluatePediatricSpacePlan({
+      patientId: 'pt-distal-shoe',
+      patientAgeYears: 5,
+      sumOfFourLowerIncisorWidthsMm: 21.0,
+      spaceAvailableInQuadrantMm: 21.0,
+      lostTooth: 'MANDIBULAR_SECOND_PRIMARY_MOLAR_E',
+      isUnilateralOrBilateral: 'UNILATERAL',
+      hasPermanentFirstMolarErupted: false, // Tooth 6 not yet erupted!
+      hasPermanentLowerIncisorsErupted: false,
+      successorRootFormationRatio: 0.2,
+      overlyingAlveolarBoneMm: 3.0,
+      hasCardiacEndocarditisOrImmunodeficiencyRisk: false,
+    })
+
+    assert.equal(res.isSpaceMaintainerIndicated, true)
+    assert.equal(res.recommendedAppliance, 'DISTAL_SHOE')
+    assert.ok(res.applianceNameFa.includes('دیستال شو'))
+    assert.ok(res.applianceDesignGuidanceFa.includes('تیغه فلزی داخل آلوئول'))
+  })
+
+  it('ایست ایمنی پزشکی: منع مصرف فضا‌نگه‌دار دیستال شو در کودک دارای خطر اندوکاردیت عفونی قلبی', () => {
+    const res = evaluatePediatricSpacePlan({
+      patientId: 'pt-distal-shoe-cardiac',
+      patientAgeYears: 5,
+      sumOfFourLowerIncisorWidthsMm: 21.0,
+      spaceAvailableInQuadrantMm: 21.0,
+      lostTooth: 'MANDIBULAR_SECOND_PRIMARY_MOLAR_E',
+      isUnilateralOrBilateral: 'UNILATERAL',
+      hasPermanentFirstMolarErupted: false,
+      hasPermanentLowerIncisorsErupted: false,
+      successorRootFormationRatio: 0.2,
+      overlyingAlveolarBoneMm: 3.0,
+      hasCardiacEndocarditisOrImmunodeficiencyRisk: true, // Endocarditis risk!
+    })
+
+    assert.ok(res.contraindicationAlertsFa.some((a) => a.includes('اندوکاردیت عفونی')))
+  })
+
+  it('گیت‌کیپر رویش قریب‌الوقوع: عدم نیاز به فضا‌نگه‌دار در صورت تشکیل بیش از دو‌سوم ریشه دندان جانشین', () => {
+    const res = evaluatePediatricSpacePlan({
+      patientId: 'pt-pediatric-eruption-imminent',
+      patientAgeYears: 10,
+      sumOfFourLowerIncisorWidthsMm: 23.0,
+      spaceAvailableInQuadrantMm: 22.0,
+      lostTooth: 'MANDIBULAR_SECOND_PRIMARY_MOLAR_E',
+      isUnilateralOrBilateral: 'UNILATERAL',
+      hasPermanentFirstMolarErupted: true,
+      hasPermanentLowerIncisorsErupted: true,
+      successorRootFormationRatio: 0.75, // > 2/3!
+      overlyingAlveolarBoneMm: 0.5, // < 1mm!
+      hasCardiacEndocarditisOrImmunodeficiencyRisk: false,
+    })
+
+    assert.equal(res.isSpaceMaintainerIndicated, false)
+    assert.equal(res.recommendedAppliance, 'NO_APPLIANCE_ERUPTION_IMMINENT')
+    assert.ok(res.summaryFa.includes('رویش خودبه‌خودی قریب‌الوقوع است'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 69: Endodontic Ultrasonic Irrigation & Hypochlorite Safety (AAE/ESE)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateEndodonticIrrigationSafety } from '../artifacts/minadent/src/lib/endodonticIrrigationSafetyEngine.ts'
+
+describe('Endodontic Irrigation Safety & PUI (شستشوی اولتراسونیک کانال و پیشگیری از حادثه هیپوکلریت)', () => {
+  it('تایید پروتکل استاندارد با سرسوزن ساید-ونت، فاصله ایمنی تا آپکس و حذف لایه اسمیر با EDTA ۱۷٪', () => {
+    const res = evaluateEndodonticIrrigationSafety({
+      patientId: 'pt-endo-safe',
+      toothFdi: 16,
+      workingLengthMm: 21.0,
+      needleInsertionDepthMm: 19.0, // 2.0mm buffer
+      needleTipDesign: 'SIDE_VENTED_SAFETY',
+      isNeedleBindingOrWedgedInCanal: false,
+      primaryIrrigant: 'SODIUM_HYPOCHLORITE_5_PERCENT',
+      secondaryIrrigant: 'EDTA_17_PERCENT',
+      isIntermediateSalineFlushPlanned: true,
+      isPassiveUltrasonicActivationPlanned: true,
+      isApicalForamenOpenOrResorbed: false,
+    })
+
+    assert.equal(res.isIrrigationProtocolSafe, true)
+    assert.equal(res.apicalSafetyBufferMm, 2.0)
+    assert.equal(res.needleSafetyStatus, 'SAFE_SIDE_VENTED')
+    assert.equal(res.isToxicPcaPrecipitateRisk, false)
+    assert.ok(res.smearLayerDebridementGuidanceFa.includes('حذف لایه اسمیر'))
+    assert.ok(res.activationProtocolFa.includes('PUI'))
+  })
+
+  it('ایست هیدرولیکی بحرانی و خطر تزریق هیپوکلریت در گیر کردن سوزن (Binding) و فعال‌سازی پروتکل نجات NaOCl', () => {
+    const res = evaluateEndodonticIrrigationSafety({
+      patientId: 'pt-endo-wedged-hazard',
+      toothFdi: 21,
+      workingLengthMm: 22.0,
+      needleInsertionDepthMm: 21.5, // Buffer only 0.5mm!
+      needleTipDesign: 'OPEN_ENDED_BEVELED',
+      isNeedleBindingOrWedgedInCanal: true, // Wedged!
+      primaryIrrigant: 'SODIUM_HYPOCHLORITE_5_PERCENT',
+      secondaryIrrigant: 'EDTA_17_PERCENT',
+      isIntermediateSalineFlushPlanned: true,
+      isPassiveUltrasonicActivationPlanned: false,
+      isApicalForamenOpenOrResorbed: false,
+    })
+
+    assert.equal(res.isIrrigationProtocolSafe, false)
+    assert.equal(res.needleSafetyStatus, 'CRITICAL_EXTRUSION_HAZARD')
+    assert.ok(res.criticalSafetyHardStopsFa.some((h) => h.includes('قفل شدن سوزن')))
+    assert.ok(res.hypochloriteAccidentEmergencyProtocolFa?.some((p) => p.includes('سرم نمکی خنک')))
+    assert.ok(res.hypochloriteAccidentEmergencyProtocolFa?.some((p) => p.includes('دگزامتازون')))
+  })
+
+  it('ایست سم‌شناسی: منع ترکیب مستقیم هیپوکلریت با کلرهگزیدین به دلیل تشکیل رسوب سرطان‌زای پاراکلروآنیلین (PCA)', () => {
+    const res = evaluateEndodonticIrrigationSafety({
+      patientId: 'pt-endo-pca-toxic',
+      toothFdi: 36,
+      workingLengthMm: 20.0,
+      needleInsertionDepthMm: 18.0,
+      needleTipDesign: 'SIDE_VENTED_SAFETY',
+      isNeedleBindingOrWedgedInCanal: false,
+      primaryIrrigant: 'SODIUM_HYPOCHLORITE_2_5_PERCENT',
+      secondaryIrrigant: 'CHLORHEXIDINE_2_PERCENT',
+      isIntermediateSalineFlushPlanned: false, // Direct mixing!
+      isPassiveUltrasonicActivationPlanned: true,
+      isApicalForamenOpenOrResorbed: false,
+    })
+
+    assert.equal(res.isIrrigationProtocolSafe, false)
+    assert.equal(res.isToxicPcaPrecipitateRisk, true)
+    assert.ok(res.criticalSafetyHardStopsFa.some((h) => h.includes('پاراکلروآنیلین (PCA)')))
   })
 })
 

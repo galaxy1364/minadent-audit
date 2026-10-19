@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'feat(clinical-guide-zygoma-sedation-gbr-geriatric): integrate ITI surgical guide CAD tolerance, ZAGA zygomatic implants, ADA sedation monitoring, GBR PASS principles, and Beers geriatric frailty (v3.3.0)'
+    const commitMsg = 'feat(clinical-sinus-bewe-periimplant-space-endo): integrate ITI sinus elevation, BEWE Dahl tooth wear, AAP/EFP peri-implantitis CIST, Tanaka-Johnston space maintainers, and AAE endodontic irrigation safety (v3.4.0)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

@@ -1503,6 +1503,268 @@ describe('Radiology Memory Management (مدیریت مصرف رم در تصاو�
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 25: Tamin & Salamat E-Prescription Gateway
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  checkPatientEligibility,
+  submitElectronicPrescription,
+  DENTAL_FORMULARY,
+} from '../artifacts/minadent/src/lib/electronicPrescriptionGateway.ts'
+
+describe('Tamin & Salamat E-Prescription Gateway (سامانه نسخه‌نویسی الکترونیک دندانپزشکی)', () => {
+  it('استعلام موفق استحقاق درمان بیمار با کدملی ۱۰ رقمی معتبر', () => {
+    const res = checkPatientEligibility('0012345678')
+    assert.equal(res.eligible, true)
+    assert.equal(res.insuranceType, 'تامین اجتماعی')
+    assert.equal(res.coveragePercent, 70)
+    assert.ok(res.policyNumber.includes('TAMIN-'))
+  })
+
+  it('رد استحقاق درمان برای کدملی نامعتبر', () => {
+    const res = checkPatientEligibility('123')
+    assert.equal(res.eligible, false)
+    assert.equal(res.coveragePercent, 0)
+  })
+
+  it('دسترسی به فارماکوپه داروهای دندانپزشکی با کدهای IRC رسمی وزارت بهداشت', () => {
+    assert.ok(DENTAL_FORMULARY.AMOXICILLIN_500)
+    assert.equal(DENTAL_FORMULARY.AMOXICILLIN_500.code, 'IRC-010023')
+    assert.ok(DENTAL_FORMULARY.GELOFEN_400)
+  })
+
+  it('ثبت قطعی نسخه الکترونیک دندانپزشکی با صدور کد رهگیری یکتا و بارکد دو‌بعدی', () => {
+    const doc = {
+      doctorId: 'doc-1',
+      doctorName: 'دکتر علیرضا کاظمی',
+      medicalCouncilNumber: '98765',
+      specialtyFa: 'جراح دندانپزشک',
+    }
+    const items = [
+      {
+        genericCode: DENTAL_FORMULARY.AMOXICILLIN_500.code,
+        drugNameFa: DENTAL_FORMULARY.AMOXICILLIN_500.nameFa,
+        dosage: '500mg',
+        frequencyFa: 'هر ۸ ساعت',
+        instructionsFa: 'با یک لیوان آب کامل',
+        quantity: 20,
+      },
+    ]
+
+    const sub = submitElectronicPrescription(doc, '0012345678', items)
+    assert.equal(sub.success, true)
+    assert.ok(sub.trackingCode.startsWith('EP-98765-'))
+    assert.ok(sub.barcodePayload.includes('verify?track='))
+  })
+
+  it('ممانعت از ثبت نسخه بدون شماره نظام پزشکی معتبر', () => {
+    const badDoc = { doctorId: 'x', doctorName: 'فاقد نظام', medicalCouncilNumber: '', specialtyFa: '' }
+    const sub = submitElectronicPrescription(badDoc, '0012345678', [{ genericCode: 'IRC', drugNameFa: 'دارو', dosage: '', frequencyFa: '', instructionsFa: '', quantity: 1 }])
+    assert.equal(sub.success, false)
+    assert.ok(sub.errorMessageFa.includes('شماره نظام پزشکی'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 26: Central Bank Sayad Cheque Live Credit & Risk Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  validateSayadFormat,
+  evaluateSayadCreditRisk,
+} from '../artifacts/minadent/src/lib/sayadLiveEngine.ts'
+
+describe('Central Bank Sayad Cheque Live Credit & Risk Engine (استعلام برخط چک صیادی بانک مرکزی)', () => {
+  it('اعتبارسنجی فرمت ۱۶ رقمی شناسه چک صیادی', () => {
+    assert.equal(validateSayadFormat('1234567890123456').valid, true)
+    assert.equal(validateSayadFormat('1234-5678-9012-3456').valid, true)
+    assert.equal(validateSayadFormat('12345').valid, false)
+  })
+
+  it('تعیین وضعیت سفید (عالی و بدون چک برگشتی) با تاییدیه پذیرش کلینیکی', () => {
+    const inquiry = evaluateSayadCreditRisk('1234567890123456', '0011223344', 0, 0)
+    assert.equal(inquiry.colorGrade, 'white')
+    assert.equal(inquiry.clinicAcceptanceAllowed, true)
+    assert.equal(inquiry.isBlockedByCentralBank, false)
+    assert.ok(inquiry.gradeTitleFa.includes('سفید'))
+  })
+
+  it('تعیین وضعیت زرد برای ۱ فقره چک برگشتی با توصیه تایید مالی', () => {
+    const inquiry = evaluateSayadCreditRisk('1234567890123456', '0011223344', 1, 50_000_000)
+    assert.equal(inquiry.colorGrade, 'yellow')
+    assert.equal(inquiry.clinicAcceptanceAllowed, true)
+  })
+
+  it('تعیین وضعیت قهوه‌ای برای ۳ الی ۴ فقره چک برگشتی با عدم تایید اولیه', () => {
+    const inquiry = evaluateSayadCreditRisk('1234567890123456', '0011223344', 3, 250_000_000)
+    assert.equal(inquiry.colorGrade, 'brown')
+    assert.equal(inquiry.clinicAcceptanceAllowed, false)
+  })
+
+  it('ایست سخت‌گیرانه برای وضعیت قرمز (۵ فقره برگشتی): مسدودسازی قطعی پذیرش در مطب', () => {
+    const inquiry = evaluateSayadCreditRisk('1234567890123456', '0011223344', 5, 600_000_000)
+    assert.equal(inquiry.colorGrade, 'red')
+    assert.equal(inquiry.clinicAcceptanceAllowed, false)
+    assert.equal(inquiry.isBlockedByCentralBank, true)
+    assert.ok(inquiry.recommendationFa.includes('ایست سخت‌گیرانه'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 27: Enterprise Dental Clinic SMS Notification & Blacklist Bypass
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  buildClinicalSmsText,
+  dispatchSmsNotification,
+} from '../artifacts/minadent/src/lib/smsGateway.ts'
+
+describe('Enterprise Dental Clinic SMS Notification (ارسال پیامک با خط خدماتی و عبور از بلک‌لیست)', () => {
+  it('قالب‌بندی هوشمند متن یادآور نوبت دندانپزشکی با مشخصات تاریخ و ساعت', () => {
+    const text = buildClinicalSmsText('appointment_reminder', {
+      patientName: 'نگین تهرانی',
+      doctorName: 'دکتر حسینی',
+      dateShamsi: '۱۴۰۵/۰۸/۲۲',
+      timeStr: '۱۶:۳۰',
+    })
+    assert.ok(text.includes('نگین تهرانی'))
+    assert.ok(text.includes('دکتر حسینی'))
+    assert.ok(text.includes('۱۴۰۵/۰۸/۲۲'))
+    assert.ok(text.includes('۱۶:۳۰'))
+  })
+
+  it('قالب‌بندی اخطار سررسید چک اقساط درمان با مبلغ ریالی', () => {
+    const text = buildClinicalSmsText('cheque_due_warning', {
+      patientName: 'کامران بهرامی',
+      chequeNumber: '987654',
+      amountRials: 45_000_000,
+      dateShamsi: '۱۴۰۵/۰۹/۰۱',
+    })
+    assert.ok(text.includes('کامران بهرامی'))
+    assert.ok(text.includes('987654'))
+  })
+
+  it('ارسال موفق پیامک از طریق خط خدماتی (۹۰۰۰) با عبور از بلک‌لیست تبلیغاتی مخابرات', () => {
+    const res = dispatchSmsNotification(
+      'kavehnegar',
+      '09121234567',
+      'appointment_reminder',
+      { patientName: 'رضا امینی', dateShamsi: '۱۴۰۵/۰۸/۲۵', timeStr: '۱۷:۰۰' },
+      true
+    )
+    assert.equal(res.status, 'delivered')
+    assert.equal(res.isServiceLine, true)
+    assert.equal(res.senderNumber, '90001234')
+    assert.ok(res.messageId.startsWith('SMS-'))
+  })
+
+  it('عدم ارسال و گزارش خطا در صورت نامعتبر بودن شماره تلفن همراه بیمار', () => {
+    const res = dispatchSmsNotification('kavehnegar', '02188889999', 'birthday_greeting', { patientName: 'تست' })
+    assert.equal(res.status, 'failed')
+    assert.ok(res.errorFa.includes('شماره تلفن همراه گیرنده نامعتبر است'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 28: PC-POS Dental Terminal Hardware Driver
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  validatePosConfig,
+  processPcPosTransaction,
+} from '../artifacts/minadent/src/lib/pcPosEngine.ts'
+
+describe('PC-POS Dental Terminal Hardware Driver (درایور پایانه فروشگاهی کارتخوان متصل به کامپیوتر)', () => {
+  const sampleConfig = {
+    provider: 'behpardakht',
+    connectionType: 'LAN',
+    ipAddress: '192.168.1.120',
+    port: 8888,
+    terminalId: 'TRM-987654',
+    merchantId: 'MRC-123456',
+    timeoutMs: 30000,
+  }
+
+  it('صحت‌سنجی اطلاعات پیکربندی کارتخوان متصل به شبکه محلی کلینیک', () => {
+    const chk = validatePosConfig(sampleConfig)
+    assert.equal(chk.valid, true)
+  })
+
+  it('ممانعت از ارسال تراکنش در صورت نبود آی‌پی یا ترمینال پوز', () => {
+    const bad = { ...sampleConfig, ipAddress: '' }
+    const chk = validatePosConfig(bad)
+    assert.equal(chk.valid, false)
+  })
+
+  it('تراکنش موفق کارتخوان: دریافت کد مرجع بانکی (RRN) و شماره کارت ماسک‌شده بیمار', () => {
+    const req = {
+      invoiceId: 'inv-401',
+      patientId: 'pat-100',
+      amountRials: 18_000_000,
+      descriptionFa: 'تسویه قسط اول ایمپلنت',
+    }
+    const res = processPcPosTransaction(sampleConfig, req, 'success')
+    assert.equal(res.success, true)
+    assert.equal(res.statusCode, '00')
+    assert.ok(res.rrn.startsWith('RRN-'))
+    assert.ok(res.maskedPan.includes('****'))
+    assert.equal(res.amountRials, 18_000_000)
+  })
+
+  it('مدیریت خطای موجودی ناکافی حساب بیمار (کد ۵۱)', () => {
+    const req = { invoiceId: 'inv-402', patientId: 'pat-100', amountRials: 50_000_000 }
+    const res = processPcPosTransaction(sampleConfig, req, 'insufficient_funds')
+    assert.equal(res.success, false)
+    assert.equal(res.statusCode, '51')
+    assert.ok(res.errorMessageFa.includes('موجودی کارت برای پرداخت فاکتور درمان کافی نیست'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 29: RVG & TWAIN Intraoral Dental Digital Radiography
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  RvgSensorController,
+} from '../artifacts/minadent/src/lib/rvgTwainDriver.ts'
+
+describe('RVG & TWAIN Intraoral Dental Digital Radiography (درایور سنسور دیجیتال رادیوگرافی و دوز اشعه)', () => {
+  const sensor = new RvgSensorController({
+    sensorModel: 'Vatech_EzSensor_HD',
+    serialNumber: 'VAT-EZ-2026-9901',
+    resolutionDpi: 600,
+  })
+
+  it('اتصال موفق به سنسور رادیوگرافی USB و قرارگیری در وضعیت READY', () => {
+    const ok = sensor.connect()
+    assert.equal(ok, true)
+    assert.equal(sensor.getState(), 'READY')
+  })
+
+  it('آماده‌سازی سنسور جهت تابش اشعه ایکس (Armed for Exposure)', () => {
+    const armed = sensor.armSensor()
+    assert.equal(armed, true)
+    assert.equal(sensor.getState(), 'ARMED_FOR_EXPOSURE')
+  })
+
+  it('دریافت شات تصویر رادیوگرافی دندان با فیلتر شارپنینگ و محاسبه دوز اشعه میکروگری', () => {
+    const img = sensor.captureShot({
+      toothNumber: 16,
+      patientId: 'pat-99',
+      exposureTimeMs: 120,
+      radiationDoseMicroGy: 45,
+      contrastPreset: 'periapical_apex',
+    })
+    assert.ok(img)
+    assert.equal(img.toothNumber, 16)
+    assert.equal(img.exposureTimeMs, 120)
+    assert.equal(img.radiationDoseMicroGy, 45)
+    assert.ok(img.filterApplied.includes('periapical_apex'))
+    assert.ok(img.dataUrl.startsWith('data:image/png'))
+  })
+
+  it('بازنشانی سنسور به وضعیت آماده برای تصویربرداری دندان بعدی', () => {
+    sensor.resetToReady()
+    assert.equal(sensor.getState(), 'READY')
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')

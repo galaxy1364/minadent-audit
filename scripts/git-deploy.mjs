@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'feat(clinical-audit): add AAP perio, Supabase RLS, PHI protection, ARIA live regions, 3-way merge, stress & radiology benchmarks (v2.5.2)'
+    const commitMsg = 'feat(hardware-ehealth): integrate E-Prescription gateway, Sayad CBI risk engine, service line SMS, PC-POS, and RVG TWAIN driver (v2.6.0)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

@@ -4059,9 +4059,387 @@ describe('Dental 3D Printing & ISO 10993 Biocompatibility (پرینت سه‌ب�
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 60: Digital Implant Surgical Guide CAD Tolerance & Sleeve Deviation
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateSurgicalGuideCad } from '../artifacts/minadent/src/lib/surgicalGuideToleranceEngine.ts'
+
+describe('Surgical Guide CAD Tolerance (رواداری مکانیکی اسلیو و انحراف سه‌بعدی گاید جراحی)', () => {
+  it('رواداری مکانیکی استاندارد اسلیو و مته (0.08mm) و تایید گاید جراحی با تکیه‌گاه دندانی', () => {
+    const res = evaluateSurgicalGuideCad({
+      guideId: 'GUIDE-36-OK',
+      patientId: 'pt-guide-tooth',
+      targetToothFdi: 36,
+      implantLengthMm: 10.0,
+      implantDiameterMm: 4.2,
+      sleeveInnerDiameterMm: 5.08,
+      drillOuterDiameterMm: 5.00, // 0.08mm clearance
+      sleeveHeightOffsetMm: 9.0,
+      supportType: 'TOOTH_SUPPORTED',
+      anchorBonePinsCount: 0,
+      inspectionWindowsCount: 3,
+      plannedDistanceToVitalStructureMm: 4.5,
+      vitalStructureNameFa: 'عصب آلوئولار تحتانی (IAN)',
+    })
+
+    assert.equal(res.sleeveClearanceGapMm, 0.08)
+    assert.equal(res.mechanicalToleranceStatus, 'OPTIMAL_TOLERANCE')
+    assert.equal(res.hasVitalStructureCollisionRisk, false)
+    assert.equal(res.isGuideCadApproved, true)
+    assert.ok(res.effectiveAnatomicalSafetyBufferMm >= 1.5)
+  })
+
+  it('ایست قرمز انحراف آپیکال در صورت کافی نبودن حاشیه ایمنی تا کانال عصب دندان (< 1.5mm)', () => {
+    const res = evaluateSurgicalGuideCad({
+      guideId: 'GUIDE-46-COLLISION',
+      patientId: 'pt-collision',
+      targetToothFdi: 46,
+      implantLengthMm: 11.5,
+      implantDiameterMm: 4.5,
+      sleeveInnerDiameterMm: 5.25, // 0.25mm clearance -> excessive wobble!
+      drillOuterDiameterMm: 5.00,
+      sleeveHeightOffsetMm: 10.0,
+      supportType: 'BONE_SUPPORTED', // High deviation
+      anchorBonePinsCount: 0,
+      inspectionWindowsCount: 2,
+      plannedDistanceToVitalStructureMm: 2.2, // Too close!
+      vitalStructureNameFa: 'کانال عصب IAN',
+    })
+
+    assert.equal(res.mechanicalToleranceStatus, 'EXCESSIVE_WOBBLE_DEVIATION')
+    assert.equal(res.hasVitalStructureCollisionRisk, true)
+    assert.equal(res.isGuideCadApproved, false)
+    assert.ok(res.cadDesignAlertsFa.some((a) => a.includes('حاشیه ایمنی باقیمانده')))
+  })
+
+  it('الزام به حداقل ۳ پین تثبیت استخوانی در گایدهای متکی بر بافت مخاطی', () => {
+    const res = evaluateSurgicalGuideCad({
+      guideId: 'GUIDE-MUCOSA-INADEQUATE',
+      patientId: 'pt-edentulous',
+      targetToothFdi: 15,
+      implantLengthMm: 10.0,
+      implantDiameterMm: 4.0,
+      sleeveInnerDiameterMm: 5.1,
+      drillOuterDiameterMm: 5.0,
+      sleeveHeightOffsetMm: 9.0,
+      supportType: 'MUCOSA_SUPPORTED',
+      anchorBonePinsCount: 1, // Only 1 pin!
+      inspectionWindowsCount: 2,
+      plannedDistanceToVitalStructureMm: 5.0,
+      vitalStructureNameFa: 'سینوس فک بالا',
+    })
+
+    assert.equal(res.isGuideCadApproved, false)
+    assert.ok(res.cadDesignAlertsFa.some((a) => a.includes('حداقل ۳ عدد فیکساسیون پین')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 61: Zygomatic & Pterygoid Implant Quad-Zygoma Biomechanics
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateZygomaticCase } from '../artifacts/minadent/src/lib/zygomaticImplantEngine.ts'
+
+describe('Zygomatic Implants & ZAGA Protocol (ایمپلنت‌های زایگوماتیک، کواک-زایگوما و ZAGA)', () => {
+  it('تایید اندیکاسیون پروتکل Quad-Zygoma در تحلیل شدید زون ۱ و ۲ ماگزیلا (ارتفاع زیر ۳ میلی‌متر)', () => {
+    const res = evaluateZygomaticCase({
+      patientId: 'pt-quad-zygoma',
+      modality: 'QUAD_ZYGOMA',
+      cawoodHowellAtrophyClass: 'CLASS_VI',
+      anteriorMaxillaBoneHeightMm: 2.0, // < 4mm
+      posteriorMaxillaBoneHeightMm: 1.5, // < 3mm
+      hasPreExistingChronicSinusitis: false,
+      fixtures: [
+        { id: 'z1', side: 'RIGHT', position: 'ANTERIOR_ZYGOMA', lengthMm: 45, apicalZygomaticBoneEngagementMm: 5.5, insertionTorqueNcm: 50, distanceToLowerOrbitalRimMm: 4.0, anteriorSinusWallConcavityMm: 6.0 },
+        { id: 'z2', side: 'RIGHT', position: 'POSTERIOR_ZYGOMA', lengthMm: 40, apicalZygomaticBoneEngagementMm: 5.0, insertionTorqueNcm: 50, distanceToLowerOrbitalRimMm: 4.5, anteriorSinusWallConcavityMm: 6.0 },
+        { id: 'z3', side: 'LEFT', position: 'ANTERIOR_ZYGOMA', lengthMm: 45, apicalZygomaticBoneEngagementMm: 5.0, insertionTorqueNcm: 50, distanceToLowerOrbitalRimMm: 4.0, anteriorSinusWallConcavityMm: 6.0 },
+        { id: 'z4', side: 'LEFT', position: 'POSTERIOR_ZYGOMA', lengthMm: 40, apicalZygomaticBoneEngagementMm: 5.5, insertionTorqueNcm: 50, distanceToLowerOrbitalRimMm: 4.5, anteriorSinusWallConcavityMm: 6.0 },
+      ],
+    })
+
+    assert.equal(res.isSurgicallyFeasible, true)
+    assert.equal(res.isQuadZygomaIndicated, true)
+    assert.equal(res.predominantZagaType, 'ZAGA_4')
+    assert.equal(res.immediateLoadingFeasible, true)
+    assert.equal(res.sinusitisRiskTier, 'LOW')
+  })
+
+  it('ایست مسدودکننده در صورت درگیری ناکافی آپیکال در استخوان گونه (< 4.0mm) یا نزدیکی به حدقه چشم (< 3.0mm)', () => {
+    const res = evaluateZygomaticCase({
+      patientId: 'pt-zygoma-fail',
+      modality: 'HYBRID_ZYGOMA',
+      cawoodHowellAtrophyClass: 'CLASS_V',
+      anteriorMaxillaBoneHeightMm: 6.0,
+      posteriorMaxillaBoneHeightMm: 2.0,
+      hasPreExistingChronicSinusitis: false,
+      fixtures: [
+        { id: 'z1', side: 'RIGHT', position: 'POSTERIOR_ZYGOMA', lengthMm: 35, apicalZygomaticBoneEngagementMm: 2.8, insertionTorqueNcm: 40, distanceToLowerOrbitalRimMm: 2.0, anteriorSinusWallConcavityMm: 2.0 }, // Violations!
+      ],
+    })
+
+    assert.equal(res.isSurgicallyFeasible, false)
+    assert.ok(res.anatomicalViolationsFa.some((v) => v.includes('استخوان گونه') || v.includes('کف مجاز ۴.۰')))
+    assert.ok(res.anatomicalViolationsFa.some((v) => v.includes('لبه تحتانی کاسه چشم') || v.includes('حاشیه ایمنی ۳')))
+  })
+
+  it('هشدار سینوزیت مزمن فعال و الزام به پاکسازی آندوسکوپیک پیش از جراحی', () => {
+    const res = evaluateZygomaticCase({
+      patientId: 'pt-zygoma-sinusitis',
+      modality: 'HYBRID_ZYGOMA',
+      cawoodHowellAtrophyClass: 'CLASS_V',
+      anteriorMaxillaBoneHeightMm: 6.0,
+      posteriorMaxillaBoneHeightMm: 2.0,
+      hasPreExistingChronicSinusitis: true, // Chronic active sinusitis!
+      fixtures: [
+        { id: 'z1', side: 'RIGHT', position: 'POSTERIOR_ZYGOMA', lengthMm: 40, apicalZygomaticBoneEngagementMm: 5.0, insertionTorqueNcm: 50, distanceToLowerOrbitalRimMm: 4.0, anteriorSinusWallConcavityMm: 3.0 },
+      ],
+    })
+
+    assert.equal(res.sinusitisRiskTier, 'HIGH')
+    assert.ok(res.anatomicalViolationsFa.some((v) => v.includes('سینوزیت مزمن')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 62: Dental Sedation & Anesthesia Hemodynamic Monitoring
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateSedationSafety } from '../artifacts/minadent/src/lib/dentalSedationMonitor.ts'
+
+describe('Dental Sedation & Hemodynamic Safety (پایش سدیشن دندانپزشکی، کاپنوگرافی و ایست هیپوکسی)', () => {
+  it('پایش پایدار علائم همودینامیک و تایید شاخص‌های کپنوگرافی EtCO2 و اشباع اکسیژن بالای ۹۵٪', () => {
+    const res = evaluateSedationSafety({
+      patientId: 'pt-sedation-stable',
+      sedationLevel: 'MODERATE_CONSCIOUS',
+      heartRateBpm: 75,
+      systolicBpMmHg: 120,
+      diastolicBpMmHg: 80,
+      spo2Percent: 98,
+      etco2MmHg: 38,
+      respiratoryRateBpm: 14,
+      hoursSinceClearLiquids: 3,
+      hoursSinceSolidFood: 8,
+      sedationAgentsInUse: ['MIDAZOLAM', 'NITROUS_OXIDE'],
+    })
+
+    assert.equal(res.isHemodynamicallyStable, true)
+    assert.equal(res.airwayStatus, 'NORMAL')
+    assert.equal(res.npoStatus, 'VALID_NPO')
+    assert.equal(res.criticalAlertsFa.length, 0)
+  })
+
+  it('هشدار بحرانی هیپوکسی (SpO2 < 90%) و ایست تنفسی با دستورات تزریق فلومازنیل و نالوکسان', () => {
+    const res = evaluateSedationSafety({
+      patientId: 'pt-sedation-hypoxia',
+      sedationLevel: 'DEEP_SEDATION',
+      heartRateBpm: 48, // Bradycardia < 50
+      systolicBpMmHg: 88,
+      diastolicBpMmHg: 52,
+      spo2Percent: 86, // Severe hypoxia < 90%
+      etco2MmHg: 0, // Loss of capnogram!
+      respiratoryRateBpm: 4,
+      hoursSinceClearLiquids: 4,
+      hoursSinceSolidFood: 7,
+      sedationAgentsInUse: ['MIDAZOLAM', 'FENTANYL'],
+    })
+
+    assert.equal(res.isHemodynamicallyStable, false)
+    assert.equal(res.airwayStatus, 'CRITICAL_AIRWAY_EMERGENCY')
+    assert.ok(res.criticalAlertsFa.some((a) => a.includes('هیپوکسی شدید')))
+    assert.ok(res.criticalAlertsFa.some((a) => a.includes('کپنوگرافی')))
+    assert.ok(res.emergencyReversalOrdersFa.some((r) => r.includes('فلومازنیل')))
+    assert.ok(res.emergencyReversalOrdersFa.some((r) => r.includes('نالوکسان')))
+  })
+
+  it('ایست قرمز جراحی در صورت نقض پروتکل ناشتایی NPO به دلیل ریسک آسپیراسیون ریوی', () => {
+    const res = evaluateSedationSafety({
+      patientId: 'pt-sedation-npo-fail',
+      sedationLevel: 'MODERATE_CONSCIOUS',
+      heartRateBpm: 78,
+      systolicBpMmHg: 122,
+      diastolicBpMmHg: 78,
+      spo2Percent: 97,
+      etco2MmHg: 40,
+      respiratoryRateBpm: 16,
+      hoursSinceClearLiquids: 1, // < 2h violation!
+      hoursSinceSolidFood: 3, // < 6h violation!
+      sedationAgentsInUse: ['MIDAZOLAM'],
+    })
+
+    assert.equal(res.npoStatus, 'NPO_VIOLATION_ASPIRATION_RISK')
+    assert.equal(res.isHemodynamicallyStable, false)
+    assert.ok(res.criticalAlertsFa.some((a) => a.includes('آسپیراسیون ریوی')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 63: Regenerative Periodontal & Bone Grafting Membrane Resorption
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateGuidedBoneRegeneration } from '../artifacts/minadent/src/lib/guidedBoneRegeneration.ts'
+
+describe('Guided Bone Regeneration & PASS Principles (بازسازی هدایت‌شده استخوان و اصول PASS)', () => {
+  it('تایید رعایت اصول چهارگانه PASS در نقص ۳ دیواره استخوانی با ترکیب اتوگرافت و زنوگرافت ۵۰:۵۰', () => {
+    const res = evaluateGuidedBoneRegeneration({
+      patientId: 'pt-gbr-pass-ok',
+      toothOrImplantSiteFdi: 11,
+      defectMorphology: 'INTRABONY_3_WALL',
+      defectDepthMm: 5.0,
+      defectWidthMm: 4.0,
+      isCorticalDecorticationPlanned: true,
+      isTensionFreePeriostealReleasePlanned: true,
+      isMembraneTackFixationPlanned: true,
+      isSpaceMaintenanceSecured: true,
+      plannedSutureMaterial: 'PTFE_MONOFILAMENT',
+      patientIsHeavySmoker: false,
+    })
+
+    assert.equal(res.isPassPrincipleCompliant, true)
+    assert.equal(res.healingPeriodMonths, 4)
+    assert.ok(res.recommendedGraftMatrixFa.includes('۵۰:۵۰ اتوگرافت'))
+    assert.ok(res.recommendedMembraneTypeFa.includes('Bio-Gide'))
+  })
+
+  it('ایست جراحی در صورت نقض آزادسازی پریوست و خطر باز شدن لبه‌های فلپ (Dehiscence)', () => {
+    const res = evaluateGuidedBoneRegeneration({
+      patientId: 'pt-gbr-tension-fail',
+      toothOrImplantSiteFdi: 21,
+      defectMorphology: 'HORIZONTAL_RIDGE_AUGMENTATION',
+      defectDepthMm: 4.0,
+      defectWidthMm: 5.0,
+      isCorticalDecorticationPlanned: true,
+      isTensionFreePeriostealReleasePlanned: false, // Violation!
+      isMembraneTackFixationPlanned: true,
+      isSpaceMaintenanceSecured: true,
+      plannedSutureMaterial: 'PTFE_MONOFILAMENT',
+      patientIsHeavySmoker: false,
+    })
+
+    assert.equal(res.isPassPrincipleCompliant, false)
+    assert.ok(res.gbrWarningsFa.some((w) => w.includes('اصل P در PASS') || w.includes('آزادسازی پریوست')))
+  })
+
+  it('منع مصرف نخ‌های بخیه بافته‌شده ابریشم (Silk) به دلیل پدیده فتیله‌ای باکتری‌ها و الزام مونوفیلامنت PTFE', () => {
+    const res = evaluateGuidedBoneRegeneration({
+      patientId: 'pt-gbr-silk-fail',
+      toothOrImplantSiteFdi: 36,
+      defectMorphology: 'HORIZONTAL_RIDGE_AUGMENTATION',
+      defectDepthMm: 4.0,
+      defectWidthMm: 4.0,
+      isCorticalDecorticationPlanned: true,
+      isTensionFreePeriostealReleasePlanned: true,
+      isMembraneTackFixationPlanned: true,
+      isSpaceMaintenanceSecured: true,
+      plannedSutureMaterial: 'SILK_BRAIDED', // Violation!
+      patientIsHeavySmoker: false,
+    })
+
+    assert.equal(res.isPassPrincipleCompliant, false)
+    assert.ok(res.gbrWarningsFa.some((w) => w.includes('Wicking Effect') || w.includes('فتیله‌ای')))
+  })
+
+  it('تجویز غشای غیرقابل جذب dPTFE تقویت‌شده با تیتانیوم در نقایص بازسازی عمودی ریج', () => {
+    const res = evaluateGuidedBoneRegeneration({
+      patientId: 'pt-gbr-vertical',
+      toothOrImplantSiteFdi: 46,
+      defectMorphology: 'VERTICAL_RIDGE_AUGMENTATION',
+      defectDepthMm: 6.0,
+      defectWidthMm: 5.0,
+      isCorticalDecorticationPlanned: true,
+      isTensionFreePeriostealReleasePlanned: true,
+      isMembraneTackFixationPlanned: true,
+      isSpaceMaintenanceSecured: true,
+      plannedSutureMaterial: 'PTFE_MONOFILAMENT',
+      patientIsHeavySmoker: false,
+    })
+
+    assert.equal(res.healingPeriodMonths, 9)
+    assert.ok(res.recommendedMembraneTypeFa.includes('dPTFE') || res.recommendedMembraneTypeFa.includes('تیتانیوم'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 64: Geriatric Dentistry & Cognitive Polypharmacy Frailty Index
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateGeriatricFrailtyProfile } from '../artifacts/minadent/src/lib/geriatricFrailtyEngine.ts'
+
+describe('Geriatric Dentistry & Frailty Index (سالمندپزشکی دندانپزشکی، داروهای Beers و خطر آسپیراسیون)', () => {
+  it('محاسبه بار آنتی‌کولینرژیک Beers (ACB >= 3) و تشخیص زروستومی حاد و افت شناختی', () => {
+    const res = evaluateGeriatricFrailtyProfile({
+      patientId: 'pt-geriatric-acb',
+      ageYears: 76,
+      cfsScore: 4,
+      miniCogScore: 4,
+      unstimulatedSalivaryFlowMlMin: 0.05, // < 0.1 ml/min severe hyposalivation
+      dailyMedicationsList: ['Amitriptyline 25mg', 'Oxybutynin 5mg', 'Amlodipine 5mg'],
+      exposedDecayedRootsCount: 3,
+      hasDysphagiaOrSwallowingDifficulties: false,
+      hasParkinsonsOrPostStrokeDeficit: false,
+      hasSmallUnilateralRemovableDentures: false,
+    })
+
+    assert.ok(res.anticholinergicBurdenScore >= 6)
+    assert.ok(res.xerostomiaSeverityFa.includes('خشکی دهان و زروستومی شدید'))
+    assert.ok(res.rootCariesTreatmentProtocolFa.some((p) => p.includes('Silver Diamine Fluoride') || p.includes('SDF 38%')))
+  })
+
+  it('صدور پروتکل توقف غیرتهاجمی پوسیدگی‌های متعدد ریشه با فلوراید دی‌آمین نقره (SDF 38%)', () => {
+    const res = evaluateGeriatricFrailtyProfile({
+      patientId: 'pt-root-decay',
+      ageYears: 80,
+      cfsScore: 5,
+      miniCogScore: 3,
+      unstimulatedSalivaryFlowMlMin: 0.15,
+      dailyMedicationsList: ['Metformin 500mg'],
+      exposedDecayedRootsCount: 5,
+      hasDysphagiaOrSwallowingDifficulties: false,
+      hasParkinsonsOrPostStrokeDeficit: false,
+      hasSmallUnilateralRemovableDentures: false,
+    })
+
+    assert.ok(res.rootCariesTreatmentProtocolFa.some((p) => p.includes('Prevident 5000')))
+    assert.ok(res.rootCariesTreatmentProtocolFa.some((p) => p.includes('وارنیش فلوراید')))
+  })
+
+  it('هشدار بحرانی پنومونی آسپیراسیون در سالمند دارای دیسفاژی و افت عملکردی', () => {
+    const res = evaluateGeriatricFrailtyProfile({
+      patientId: 'pt-aspiration-stroke',
+      ageYears: 82,
+      cfsScore: 7, // Severe frailty
+      miniCogScore: 2, // Cognitive impairment
+      unstimulatedSalivaryFlowMlMin: 0.08,
+      dailyMedicationsList: ['Aspirin 80mg', 'Atorvastatin 20mg'],
+      exposedDecayedRootsCount: 2,
+      hasDysphagiaOrSwallowingDifficulties: true, // Dysphagia!
+      hasParkinsonsOrPostStrokeDeficit: true,
+      hasSmallUnilateralRemovableDentures: false,
+    })
+
+    assert.equal(res.aspirationPneumoniaRiskTier, 'CRITICAL_HIGH')
+    assert.ok(res.aspirationPneumoniaAlertFa?.includes('پنومونی آسپیراسیون'))
+    assert.ok(res.caregiverHygieneActionPlanFa.some((a) => a.includes('کلرهگزیدین ۰.۱۲٪')))
+  })
+
+  it('ایست ایمنی پروتز: ممنوعیت پلاک متحرک تک‌دندانی به عنوان خطر خفگی در سالمند دچار افت شناختی', () => {
+    const res = evaluateGeriatricFrailtyProfile({
+      patientId: 'pt-choking-hazard',
+      ageYears: 79,
+      cfsScore: 6,
+      miniCogScore: 1, // Severe cognitive impairment
+      unstimulatedSalivaryFlowMlMin: 0.2,
+      dailyMedicationsList: ['Donepezil 10mg'],
+      exposedDecayedRootsCount: 0,
+      hasDysphagiaOrSwallowingDifficulties: false,
+      hasParkinsonsOrPostStrokeDeficit: false,
+      hasSmallUnilateralRemovableDentures: true, // Choking hazard!
+    })
+
+    assert.equal(res.isRemovableProsthesisAspirationHazard, true)
+    assert.ok(res.prostheticSafetyAdviceFa.includes('خطر کشنده بلعیدن پروتز'))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 
 
 

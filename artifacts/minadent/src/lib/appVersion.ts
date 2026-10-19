@@ -3,6 +3,6 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.2.0'
+export const APP_VERSION = '3.3.0'
 export const BUILD_DATE = '2026-10-19'
-export const RELEASE_NOTES = 'انتشار نسخه ۳.۲.۰ فوق پیشرفته مینادنت: پروتکل جامع ترومای فک و دندان IADT 2020، طب خواب و اورال اپلاینس اسلیپ آپنه (AASM/AADSM)، دندانپزشکی بیومیمتیک و تنش پلیمریزاسیون C-Factor (IDS/DME/Ribbond)، دوزیمتری و ایمنی لیزر و فوتوبیومدولاسیون PBM، و استانداردهای پرینت سه‌بعدی زیست‌سازگار ISO 10993'
+export const RELEASE_NOTES = 'انتشار نسخه ۳.۳.۰ فوق پیشرفته مینادنت: رواداری مکانیکی اسلیو و انحراف سه‌بعدی گاید جراحی ایمپلنت (ITI)، جراحی ایمپلنت‌های زایگوماتیک، کواک-زایگوما و پروتکل ZAGA، مانیتورینگ همودینامیک و کاپنوگرافی سدیشن دندانپزشکی (ADA/ASA)، اصول طلایی PASS در بازسازی هدایت‌شده استخوان (GBR)، و سالمندپزشکی دندانپزشکی، داروهای آنتی‌کولینرژیک Beers و پیشگیری از پنومونی آسپیراسیون'

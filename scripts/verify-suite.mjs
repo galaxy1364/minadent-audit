@@ -3645,9 +3645,424 @@ describe('Interpol DVI Matcher & Forensic Odontology (تشخیص هویت دند
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 55: Maxillofacial Trauma & Dental Traumatology IADT Protocol
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateDentalTraumaProtocol } from '../artifacts/minadent/src/lib/dentalTraumaIadtEngine.ts'
+
+describe('Maxillofacial Trauma & IADT Guidelines (ترومای دندانی و پروتکل جهانی IADT)', () => {
+  it('ممنوعیت قطعی ریپلنت دندان شیری اوولس‌شده به دلیل حفظ جوانه دندان دائمی', () => {
+    const res = evaluateDentalTraumaProtocol({
+      patientId: 'pt-ped-trauma',
+      patientAgeYears: 4,
+      toothFdi: 51,
+      injuryType: 'AVULSION',
+      isPrimaryDentition: true, // Primary tooth!
+      isApexOpen: true,
+      mobilityGrade: 3,
+      hasTetanusImmunizationWithin5Years: true,
+    })
+
+    assert.equal(res.recommendedSplintType, 'NONE')
+    assert.equal(res.splintDurationWeeks, 0)
+    assert.ok(res.injuryDiagnosisFa.includes('عدم جاگذاری مجدد'))
+    assert.ok(res.splintGuidanceFa.includes('نباید به هیچ وجه ریپلنت شوند'))
+  })
+
+  it('پروتکل اوولسیون دندان دائمی با زمان خشکی کمتر از ۶۰ دقیقه و اسپلینت فیزیولوژیک ۲ هفته‌ای', () => {
+    const res = evaluateDentalTraumaProtocol({
+      patientId: 'pt-avulsion-fresh',
+      patientAgeYears: 12,
+      toothFdi: 11,
+      injuryType: 'AVULSION',
+      isPrimaryDentition: false,
+      isApexOpen: false, // Closed apex
+      mobilityGrade: 3,
+      extraOralDryTimeMinutes: 25,
+      storageMedium: 'COLD_MILK',
+      hasTetanusImmunizationWithin5Years: true,
+    })
+
+    assert.equal(res.recommendedSplintType, 'FLEXIBLE_PHYSIOLOGICAL')
+    assert.equal(res.splintDurationWeeks, 2)
+    assert.ok(res.endodonticProtocolFa.includes('روز ۷ تا ۱۰'))
+  })
+
+  it('پروتکل شکستگی ریشه یک‌سوم میانی با اسپلینت فیزیولوژیک ۴ هفته‌ای', () => {
+    const res = evaluateDentalTraumaProtocol({
+      patientId: 'pt-root-frac-mid',
+      patientAgeYears: 18,
+      toothFdi: 21,
+      injuryType: 'ROOT_FRACTURE_MIDDLE_THIRD',
+      isPrimaryDentition: false,
+      isApexOpen: false,
+      mobilityGrade: 2,
+      hasTetanusImmunizationWithin5Years: true,
+    })
+
+    assert.equal(res.recommendedSplintType, 'FLEXIBLE_PHYSIOLOGICAL')
+    assert.equal(res.splintDurationWeeks, 4)
+    assert.ok(res.injuryDiagnosisFa.includes('یک‌سوم میانی'))
+  })
+
+  it('بررسی وضعیت واکسیناسیون کزاز و تجویز داکسی‌سیکلین در بیماران بالای ۸ سال', () => {
+    const res = evaluateDentalTraumaProtocol({
+      patientId: 'pt-avulsion-tetanus',
+      patientAgeYears: 15,
+      toothFdi: 11,
+      injuryType: 'AVULSION',
+      isPrimaryDentition: false,
+      isApexOpen: false,
+      mobilityGrade: 3,
+      extraOralDryTimeMinutes: 15,
+      storageMedium: 'HBSS_OR_VIASPAN',
+      hasTetanusImmunizationWithin5Years: false, // Needs tetanus!
+    })
+
+    assert.equal(res.tetanusBoosterRequired, true)
+    assert.ok(res.systemicAntibioticPrescriptionFa?.includes('داکسی‌سیکلین'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 56: Dental Sleep Medicine & Obstructive Sleep Apnea (OSA) Oral Appliance
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateSleepApneaOralAppliance } from '../artifacts/minadent/src/lib/sleepApneaDentalEngine.ts'
+
+describe('Dental Sleep Medicine & OSA Oral Appliance (طب خواب دندانپزشکی و اورال اپلاینس MAD)', () => {
+  it('تایید دستگاه جلوآورنده فک پایین (MAD) به عنوان خط اول درمان در آپنه متوسط (AHI: 18)', () => {
+    const res = evaluateSleepApneaOralAppliance({
+      patientId: 'pt-osa-mod',
+      ageYears: 52,
+      bmi: 28,
+      neckCircumferenceCm: 41,
+      stopBangScore: 4,
+      epworthSleepinessScore: 12,
+      polysomnographyAhi: 18, // Moderate OSA
+      isCpapIntolerantOrRefusing: false,
+      soundTeethMaxillaCount: 14,
+      soundTeethMandibleCount: 14,
+      hasSeverePeriodontalMobility: false,
+      hasActiveTmdPainOrSevereTrismus: false,
+      maxVoluntaryProtrusionMm: 10,
+    })
+
+    assert.equal(res.osaSeverity, 'MODERATE_OSA')
+    assert.equal(res.isMadApplianceIndicated, true)
+    assert.equal(res.dentalContraindicationsFa.length, 0)
+    assert.ok(res.clinicalRecommendationsFa.some((r) => r.includes('خط اول درمان تایید می‌شود')))
+  })
+
+  it('محاسبه پروتکشن اولیه ۶۵٪ جورج گیج و سقف مجاز تیتراسیون هفتگی', () => {
+    const res = evaluateSleepApneaOralAppliance({
+      patientId: 'pt-george-gauge',
+      ageYears: 48,
+      bmi: 26,
+      neckCircumferenceCm: 39,
+      stopBangScore: 2,
+      epworthSleepinessScore: 8,
+      polysomnographyAhi: 12, // Mild OSA
+      isCpapIntolerantOrRefusing: false,
+      soundTeethMaxillaCount: 14,
+      soundTeethMandibleCount: 14,
+      hasSeverePeriodontalMobility: false,
+      hasActiveTmdPainOrSevereTrismus: false,
+      maxVoluntaryProtrusionMm: 10, // 10mm max voluntary
+    })
+
+    assert.equal(res.recommendedInitialProtrusionMm, 6.5) // 65% of 10mm
+    assert.equal(res.maxSafeTitrationMm, 8.5) // 85% of 10mm
+    assert.ok(res.titrationProtocolFa.includes('تیتراسیون هفتگی به میزان ۰.۵ میلی‌متر'))
+  })
+
+  it('مسدودسازی تجویز MAD در صورت لقی شدید دندانی یا ناکافی بودن دندان‌های پایه (< 8)', () => {
+    const res = evaluateSleepApneaOralAppliance({
+      patientId: 'pt-osa-contraindicated',
+      ageYears: 65,
+      bmi: 32,
+      neckCircumferenceCm: 44,
+      stopBangScore: 6,
+      epworthSleepinessScore: 16,
+      polysomnographyAhi: 22,
+      isCpapIntolerantOrRefusing: true,
+      soundTeethMaxillaCount: 6, // Inadequate!
+      soundTeethMandibleCount: 7, // Inadequate!
+      hasSeverePeriodontalMobility: true, // Severe mobility!
+      hasActiveTmdPainOrSevereTrismus: false,
+      maxVoluntaryProtrusionMm: 8,
+    })
+
+    assert.equal(res.isMadApplianceIndicated, false)
+    assert.ok(res.dentalContraindicationsFa.some((c) => c.includes('تعداد ناکافی')))
+    assert.ok(res.dentalContraindicationsFa.some((c) => c.includes('لقی شدید دندانی')))
+  })
+
+  it('ارائه راهنمای پلاک ریپوزیشنر صبحگاهی جهت پیشگیری از اپن‌بایت خلفی', () => {
+    const res = evaluateSleepApneaOralAppliance({
+      patientId: 'pt-morning-splint',
+      ageYears: 44,
+      bmi: 25,
+      neckCircumferenceCm: 38,
+      stopBangScore: 3,
+      epworthSleepinessScore: 10,
+      polysomnographyAhi: 10,
+      isCpapIntolerantOrRefusing: false,
+      soundTeethMaxillaCount: 14,
+      soundTeethMandibleCount: 14,
+      hasSeverePeriodontalMobility: false,
+      hasActiveTmdPainOrSevereTrismus: false,
+      maxVoluntaryProtrusionMm: 10,
+    })
+
+    assert.ok(res.morningRepositionerGuidanceFa.includes('پلاک ریپوزیشنر صبحگاهی'))
+    assert.ok(res.morningRepositionerGuidanceFa.includes('اپن‌بایت خلفی'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 57: Restorative Biomimetic Dentistry & C-Factor Cavity Stress
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateBiomimeticRestorativePlan } from '../artifacts/minadent/src/lib/biomimeticRestorativeEngine.ts'
+
+describe('Biomimetic Dentistry & C-Factor Stress (دندانپزشکی بیومیمتیک و تنش پلیمریزاسیون)', () => {
+  it('محاسبه ضریب C-Factor در حفره کلاس یک (۵.۰) و تشخیص تنش بحرانی انقباض پلیمریزاسیون', () => {
+    const res = evaluateBiomimeticRestorativePlan({
+      toothFdi: 16,
+      cavityClass: 'CLASS_I', // 5 bonded / 1 unbonded = 5.0
+      cavityDepthMm: 3.5,
+      isVitalTooth: true,
+      minimumRemainingWallThicknessMm: 3.0,
+      gingivalMarginRelationToBoneCrestMm: 4.0,
+      hasHeavyOcclusalFacetWear: false,
+    })
+
+    assert.equal(res.cFactor, 5)
+    assert.equal(res.polymerizationStressLevel, 'EXTREME_STRESS')
+    assert.ok(res.biomimeticStepsFa.some((s) => s.includes('Immediate Dentin Sealing')))
+  })
+
+  it('تایید تکنیک بالابردن مارژین عمیق (DME) با حفظ پهنای بیولوژیک (فاصله ۳ میلی‌متر تا استخوان)', () => {
+    const res = evaluateBiomimeticRestorativePlan({
+      toothFdi: 46,
+      cavityClass: 'CLASS_II_MO',
+      cavityDepthMm: 4.5,
+      isVitalTooth: true,
+      minimumRemainingWallThicknessMm: 2.5,
+      gingivalMarginRelationToBoneCrestMm: 3.0, // >= 2.0 mm
+      hasHeavyOcclusalFacetWear: false,
+    })
+
+    assert.equal(res.isDeepMarginElevationIndicated, true)
+    assert.equal(res.requiresSurgicalCrownLengthening, false)
+    assert.ok(res.biomimeticStepsFa.some((s) => s.includes('Deep Margin Elevation')))
+  })
+
+  it('الزام جراحی افزایش طول تاج در نقض پهنای بیولوژیک (فاصله زیر ۲ میلی‌متر تا استخوان)', () => {
+    const res = evaluateBiomimeticRestorativePlan({
+      toothFdi: 26,
+      cavityClass: 'CLASS_II_MOD',
+      cavityDepthMm: 5.0,
+      isVitalTooth: false,
+      minimumRemainingWallThicknessMm: 2.0,
+      gingivalMarginRelationToBoneCrestMm: 1.2, // < 2.0 mm violation!
+      hasHeavyOcclusalFacetWear: false,
+    })
+
+    assert.equal(res.requiresSurgicalCrownLengthening, true)
+    assert.ok(res.clinicalWarningsFa.some((w) => w.includes('Biological Width Violation')))
+  })
+
+  it('الزام پوشش کوسپال با اورلی/اونلی بیومیمتیک در ضخامت دیواره باقیمانده کمتر از ۲ میلی‌متر', () => {
+    const res = evaluateBiomimeticRestorativePlan({
+      toothFdi: 36,
+      cavityClass: 'CLASS_II_MOD',
+      cavityDepthMm: 4.5,
+      isVitalTooth: true,
+      minimumRemainingWallThicknessMm: 1.4, // < 2.0 mm -> requires cuspal coverage
+      gingivalMarginRelationToBoneCrestMm: 3.5,
+      hasHeavyOcclusalFacetWear: true,
+    })
+
+    assert.equal(res.requiresCuspalCoverageOverlay, true)
+    assert.ok(res.recommendedRestorationTypeFa.includes('اونلی/اورلی بیومیمتیک'))
+    assert.ok(res.biomimeticStepsFa.some((s) => s.includes('Ribbond')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 58: Laser Dentistry & Photobiomodulation (PBM) Wavelength & Dosimetry
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateLaserDosimetry } from '../artifacts/minadent/src/lib/laserDentistryEngine.ts'
+
+describe('Laser Dentistry & PBM Dosimetry (لیزر دندانپزشکی، فوتوبیومدولاسیون و ایمنی چشمی)', () => {
+  it('محاسبه دقیق فلوئنس دوزیمتری فوتوبیومدولاسیون و تطابق با پنجره درمانی آرنت-شولتز (2-8 J/cm²)', () => {
+    const res = evaluateLaserDosimetry({
+      laserType: 'PBM_RED_660NM',
+      procedure: 'PHOTOBIOMODULATION_PBM_TMJ_PAIN',
+      powerWatts: 0.2, // 200 mW
+      isPulsedMode: false,
+      exposureTimeSeconds: 4,
+      fiberOrSpotDiameterMm: 5.0, // Area = ~0.196 cm² -> Fluence = 0.8J / 0.196 = ~4.1 J/cm²
+      isWaterAirCoolingActive: false,
+      patientEyeProtectionOdRating: 6.0,
+    })
+
+    assert.equal(res.isSafeToOperate, true)
+    assert.equal(res.therapeuticEfficacyStatus, 'OPTIMAL_THERAPEUTIC')
+    assert.ok(res.fluenceJoulesPerCm2 >= 2.0 && res.fluenceJoulesPerCm2 <= 8.0)
+    assert.ok(res.clinicalGuidanceFa.some((g) => g.includes('سیتوکروم C اکسیداز')))
+  })
+
+  it('مسدودسازی قطعی شلیک لیزر در صورت نامعتبر بودن درجه عینک محافظتی (OD < 5.0)', () => {
+    const res = evaluateLaserDosimetry({
+      laserType: 'DIODE_810NM',
+      procedure: 'SOFT_TISSUE_GINGIVECTOMY_FRENECTOMY',
+      powerWatts: 1.2,
+      isPulsedMode: true,
+      dutyCyclePercent: 50,
+      exposureTimeSeconds: 15,
+      fiberOrSpotDiameterMm: 0.4,
+      isWaterAirCoolingActive: false,
+      patientEyeProtectionOdRating: 3.5, // < 5.0 violation!
+    })
+
+    assert.equal(res.isSafeToOperate, false)
+    assert.equal(res.eyeSafetyCompliant, false)
+    assert.ok(res.safetyViolationsFa.some((v) => v.includes('ANSI Z136.3')))
+  })
+
+  it('اخطار خطر آسیب حرارتی و نکروز پالپ در صورت نبود اسپری آب کافی در تراش بافت سخت لیزر اربیوم', () => {
+    const res = evaluateLaserDosimetry({
+      laserType: 'ER_YAG_2940NM',
+      procedure: 'HARD_TISSUE_CAVITY_PREP_ENAMEL_DENTIN',
+      powerWatts: 3.0,
+      isPulsedMode: true,
+      dutyCyclePercent: 100,
+      exposureTimeSeconds: 20,
+      fiberOrSpotDiameterMm: 0.8,
+      isWaterAirCoolingActive: true,
+      waterFlowRateMlMin: 20, // < 50 ml/min violation!
+      patientEyeProtectionOdRating: 6.0,
+    })
+
+    assert.equal(res.thermalPulpProtectionStatus, 'DANGEROUS_THERMAL_INJURY_RISK')
+    assert.ok(res.safetyViolationsFa.some((v) => v.includes('نکروز حاد پالپ')))
+  })
+
+  it('ممانعت از توان پیوسته بالای ۲ وات لیزر دیود در جراحی بافت نرم لثه', () => {
+    const res = evaluateLaserDosimetry({
+      laserType: 'DIODE_940_980NM',
+      procedure: 'SOFT_TISSUE_GINGIVECTOMY_FRENECTOMY',
+      powerWatts: 3.5, // Continuous > 2.0W violation
+      isPulsedMode: false,
+      exposureTimeSeconds: 10,
+      fiberOrSpotDiameterMm: 0.4,
+      isWaterAirCoolingActive: false,
+      patientEyeProtectionOdRating: 5.5,
+    })
+
+    assert.ok(res.safetyViolationsFa.some((v) => v.includes('نکروز پریوست')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 59: In-House Dental 3D Printing & Photopolymer Resin Biocompatibility
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateDental3dPrintBiocompatibility } from '../artifacts/minadent/src/lib/dental3dPrintingEngine.ts'
+
+describe('Dental 3D Printing & ISO 10993 Biocompatibility (پرینت سه‌بعدی و استاندارد زیست‌سازگاری)', () => {
+  it('صدور تاییدیه زیست‌سازگاری ISO 10993 برای نایت‌گارد با درصد تبدیل مونومر بالای ۹۰٪', () => {
+    const res = evaluateDental3dPrintBiocompatibility({
+      batchId: 'BATCH-2026-NIGHTGUARD-01',
+      resinBrandAndName: 'Formlabs Dental LT Clear V2',
+      resinLotNumber: 'LOT-98765',
+      resinExpiryDateIso: '2027-08-30',
+      application: 'NIGHT_GUARD_SPLINT',
+      layerThicknessMicrons: 100,
+      washSolvent: 'IPA_99_PERCENT',
+      totalWashDurationMinutes: 6,
+      isTwoStageWashUsed: true,
+      postCureUvWavelengthNm: 405,
+      postCureChamberTemperatureCelsius: 60,
+      postCureDurationMinutes: 25,
+      isNitrogenInertPurgeUsed: true,
+    })
+
+    assert.equal(res.isBiocompatibilityCertified, true)
+    assert.equal(res.deviceMedicalClass, 'CLASS_IIA')
+    assert.ok(res.estimatedMonomerConversionPercent >= 90)
+    assert.equal(res.cytotoxicityRisk, 'SAFE_BIOCOMPATIBLE')
+  })
+
+  it('هشدار سمیت مونومر (Cytotoxicity Leaching) در صورت کیورینگ ناقص با تبدیل مونومر زیر ۹۰٪', () => {
+    const res = evaluateDental3dPrintBiocompatibility({
+      batchId: 'BATCH-2026-FAIL-CURE',
+      resinBrandAndName: 'Generic Dental Crown Resin',
+      resinLotNumber: 'LOT-11111',
+      resinExpiryDateIso: '2027-01-01',
+      application: 'TEMPORARY_CROWN_BRIDGE',
+      layerThicknessMicrons: 50,
+      washSolvent: 'IPA_99_PERCENT',
+      totalWashDurationMinutes: 5,
+      isTwoStageWashUsed: false,
+      postCureUvWavelengthNm: 405,
+      postCureChamberTemperatureCelsius: 25, // Cold chamber
+      postCureDurationMinutes: 10, // < 20 min!
+      isNitrogenInertPurgeUsed: false,
+    })
+
+    assert.equal(res.isBiocompatibilityCertified, false)
+    assert.equal(res.cytotoxicityRisk, 'TOXIC_UNREACTED_MONOMER_LEACHING_RISK')
+    assert.ok(res.qualityViolationsFa.some((v) => v.includes('تحریک مخاط دهان')))
+  })
+
+  it('توقف ایمنی در صورت شستشوی طولانی‌مدت در الکل (> 10 دقیقه) به دلیل ایجاد میکروترک', () => {
+    const res = evaluateDental3dPrintBiocompatibility({
+      batchId: 'BATCH-2026-OVERWASH',
+      resinBrandAndName: 'NextDent SG',
+      resinLotNumber: 'LOT-22222',
+      resinExpiryDateIso: '2027-05-15',
+      application: 'SURGICAL_GUIDE',
+      layerThicknessMicrons: 100,
+      washSolvent: 'IPA_99_PERCENT',
+      totalWashDurationMinutes: 18, // > 10 min violation!
+      isTwoStageWashUsed: true,
+      postCureUvWavelengthNm: 405,
+      postCureChamberTemperatureCelsius: 60,
+      postCureDurationMinutes: 20,
+      isNitrogenInertPurgeUsed: false,
+    })
+
+    assert.equal(res.isBiocompatibilityCertified, false)
+    assert.ok(res.qualityViolationsFa.some((v) => v.includes('میکروترک')))
+  })
+
+  it('دستورالعمل استریلیزاسیون گاید جراحی در اتوکلاو ۱۲۱ درجه (نه ۱۳۴ درجه جهت ممانعت از دفرمگی)', () => {
+    const res = evaluateDental3dPrintBiocompatibility({
+      batchId: 'BATCH-2026-GUIDE-OK',
+      resinBrandAndName: 'NextDent SG',
+      resinLotNumber: 'LOT-33333',
+      resinExpiryDateIso: '2027-09-01',
+      application: 'SURGICAL_GUIDE',
+      layerThicknessMicrons: 100,
+      washSolvent: 'IPA_99_PERCENT',
+      totalWashDurationMinutes: 6,
+      isTwoStageWashUsed: true,
+      postCureUvWavelengthNm: 405,
+      postCureChamberTemperatureCelsius: 60,
+      postCureDurationMinutes: 20,
+      isNitrogenInertPurgeUsed: true,
+    })
+
+    assert.ok(res.autoclaveSterilizationGuidanceFa?.includes('۱۲۱ درجه'))
+    assert.ok(res.autoclaveSterilizationGuidanceFa?.includes('۱۳۴ درجه باعث دفرمگی'))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 
 
 

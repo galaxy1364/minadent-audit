@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'feat(clinical-ao4-aligner-cyp450-oncology-forensic): integrate All-on-4/6 biomechanics, aligner IPR staging, CYP450 pharmacokinetics, AJCC 8th oral oncology TNM, and Interpol DVI forensic odontology (v3.1.0)'
+    const commitMsg = 'feat(clinical-trauma-sleep-biomimetic-laser-3dprint): integrate IADT dental trauma, OSA dental sleep medicine, biomimetic C-factor restorative, laser PBM dosimetry, and ISO 10993 3D printing (v3.2.0)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

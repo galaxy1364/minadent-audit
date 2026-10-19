@@ -3143,9 +3143,512 @@ describe('Pediatric Behavior & Anesthetic Limits (هدایت رفتاری اطف
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 50: Full-Mouth Dental Implant All-on-4 / All-on-6 Biomechanics
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateAllOnFourBiomechanics } from '../artifacts/minadent/src/lib/allOnFourBiomechanics.ts'
+
+describe('All-on-4 / All-on-6 Biomechanics (بیومکانیک ایمپلنت فول‌موس و محاسبه کانتلیور)', () => {
+  it('محاسبه دقیق A-P Spread و سقف مجاز کانتلیور دیستال فک پایین (۱.۵ برابر اسپرد قدامی-خلفی)', () => {
+    const res = evaluateAllOnFourBiomechanics({
+      patientId: 'pt-ao4-mandible',
+      arch: 'MANDIBLE',
+      protocol: 'ALL_ON_FOUR',
+      boneDensity: 'D2',
+      implants: [
+        { id: 'i1', fdiPosition: 32, tiltAngleDegrees: 0, insertionTorqueNcm: 45, isqStability: 75, apCoordinateMm: 5, lateralCoordinateMm: -5 },
+        { id: 'i2', fdiPosition: 42, tiltAngleDegrees: 0, insertionTorqueNcm: 45, isqStability: 75, apCoordinateMm: 5, lateralCoordinateMm: 5 },
+        { id: 'i3', fdiPosition: 35, tiltAngleDegrees: 30, insertionTorqueNcm: 40, isqStability: 72, apCoordinateMm: 15, lateralCoordinateMm: -18 },
+        { id: 'i4', fdiPosition: 45, tiltAngleDegrees: 30, insertionTorqueNcm: 40, isqStability: 72, apCoordinateMm: 15, lateralCoordinateMm: 18 },
+      ],
+      plannedDistalCantileverMm: 12, // <= 15mm max safe limit
+      patientHasParafunctionBruxism: false,
+      opposingDentition: 'COMPLETE_DENTURE',
+    })
+
+    assert.equal(res.isBiomechanicallySound, true)
+    assert.equal(res.apSpreadMm, 10)
+    assert.equal(res.maxPermissibleCantileverMm, 15)
+    assert.equal(res.cantileverStatus, 'SAFE')
+    assert.equal(res.immediateLoadingFeasible, true)
+  })
+
+  it('ایست قرمز اضافه‌بار بیومکانیکی (Critical Overload) در صورت تجاوز کانتلیور از حد ایمن فک بالا', () => {
+    const res = evaluateAllOnFourBiomechanics({
+      patientId: 'pt-ao4-maxilla-fail',
+      arch: 'MAXILLA',
+      protocol: 'ALL_ON_FOUR',
+      boneDensity: 'D3',
+      implants: [
+        { id: 'i1', fdiPosition: 12, tiltAngleDegrees: 0, insertionTorqueNcm: 40, isqStability: 70, apCoordinateMm: 4, lateralCoordinateMm: -6 },
+        { id: 'i2', fdiPosition: 22, tiltAngleDegrees: 0, insertionTorqueNcm: 40, isqStability: 70, apCoordinateMm: 4, lateralCoordinateMm: 6 },
+        { id: 'i3', fdiPosition: 15, tiltAngleDegrees: 35, insertionTorqueNcm: 35, isqStability: 68, apCoordinateMm: 13, lateralCoordinateMm: -18 },
+        { id: 'i4', fdiPosition: 25, tiltAngleDegrees: 35, insertionTorqueNcm: 35, isqStability: 68, apCoordinateMm: 13, lateralCoordinateMm: 18 },
+      ],
+      plannedDistalCantileverMm: 15, // Over permissible 9mm in maxilla (apSpread=9 * 1.0 = 9mm)
+      patientHasParafunctionBruxism: false,
+      opposingDentition: 'NATURAL_DENTITION',
+    })
+
+    assert.equal(res.cantileverStatus, 'CRITICAL_OVERLOAD')
+    assert.equal(res.isBiomechanicallySound, false)
+    assert.ok(res.clinicalAlertsFa.some((a) => a.includes('کانتلیور')))
+  })
+
+  it('تجویز اباتمنت‌های زاویه‌دار ۱۷ و ۳۰ درجه (MUA) برای فیکسچرهای مایل خلفی', () => {
+    const res = evaluateAllOnFourBiomechanics({
+      patientId: 'pt-mua-test',
+      arch: 'MANDIBLE',
+      protocol: 'ALL_ON_FOUR',
+      boneDensity: 'D1',
+      implants: [
+        { id: 'i1', fdiPosition: 32, tiltAngleDegrees: 0, insertionTorqueNcm: 50, isqStability: 80, apCoordinateMm: 5, lateralCoordinateMm: -5 },
+        { id: 'i2', fdiPosition: 42, tiltAngleDegrees: 12, insertionTorqueNcm: 50, isqStability: 80, apCoordinateMm: 5, lateralCoordinateMm: 5 },
+        { id: 'i3', fdiPosition: 35, tiltAngleDegrees: 30, insertionTorqueNcm: 50, isqStability: 78, apCoordinateMm: 16, lateralCoordinateMm: -18 },
+        { id: 'i4', fdiPosition: 45, tiltAngleDegrees: 30, insertionTorqueNcm: 50, isqStability: 78, apCoordinateMm: 16, lateralCoordinateMm: 18 },
+      ],
+      plannedDistalCantileverMm: 10,
+      patientHasParafunctionBruxism: false,
+      opposingDentition: 'COMPLETE_DENTURE',
+    })
+
+    const mua32 = res.muaRecommendations.find((m) => m.fdiPosition === 32)
+    const mua42 = res.muaRecommendations.find((m) => m.fdiPosition === 42)
+    const mua35 = res.muaRecommendations.find((m) => m.fdiPosition === 35)
+
+    assert.equal(mua32?.recommendedMuaAngleDegrees, 0)
+    assert.equal(mua42?.recommendedMuaAngleDegrees, 17)
+    assert.equal(mua35?.recommendedMuaAngleDegrees, 30)
+  })
+
+  it('ممانعت از بارگذاری فوری (Immediate Loading) در صورت ناکافی بودن گشتاور یا همزمانی براکسیسم با استخوان D4', () => {
+    const res = evaluateAllOnFourBiomechanics({
+      patientId: 'pt-delayed-load',
+      arch: 'MAXILLA',
+      protocol: 'ALL_ON_FOUR',
+      boneDensity: 'D4',
+      implants: [
+        { id: 'i1', fdiPosition: 12, tiltAngleDegrees: 0, insertionTorqueNcm: 25, isqStability: 60, apCoordinateMm: 5, lateralCoordinateMm: -5 }, // Low torque!
+        { id: 'i2', fdiPosition: 22, tiltAngleDegrees: 0, insertionTorqueNcm: 30, isqStability: 62, apCoordinateMm: 5, lateralCoordinateMm: 5 },
+        { id: 'i3', fdiPosition: 14, tiltAngleDegrees: 25, insertionTorqueNcm: 30, isqStability: 60, apCoordinateMm: 14, lateralCoordinateMm: -16 },
+        { id: 'i4', fdiPosition: 24, tiltAngleDegrees: 25, insertionTorqueNcm: 30, isqStability: 60, apCoordinateMm: 14, lateralCoordinateMm: 16 },
+      ],
+      plannedDistalCantileverMm: 6,
+      patientHasParafunctionBruxism: true, // Bruxism + D4
+      opposingDentition: 'NATURAL_DENTITION',
+    })
+
+    assert.equal(res.immediateLoadingFeasible, false)
+    assert.ok(res.clinicalAlertsFa.some((a) => a.includes('بارگذاری تاخیری') || a.includes('تورک کمتر از ۳۵')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 51: Digital Orthodontic Clear Aligner Staging & IPR Protocol
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateClearAlignerPlan } from '../artifacts/minadent/src/lib/clearAlignerIprEngine.ts'
+
+describe('Digital Orthodontic Clear Aligner & IPR Engine (استیجینگ الاینر شفاف و پروتکل سایش مینا)', () => {
+  it('تشخیص سرعت بیش از حد استیجینگ دندان‌ها (> 0.25mm در هر پلاک) و هشدار ریسک خارج شدن الاینر از ترکینگ', () => {
+    const res = evaluateClearAlignerPlan({
+      patientId: 'pt-aligner-speed',
+      arch: 'MAXILLA',
+      totalTrays: 10,
+      dailyWearHours: 22,
+      movements: [
+        { toothFdi: 11, totalMovementMmOrDegrees: 4.0, totalTraysCount: 10, movementType: 'TRANSLATION_MESIODISTAL', isCanineOrPremolar: false }, // 0.40 mm/tray > 0.25
+        { toothFdi: 21, totalMovementMmOrDegrees: 1.5, totalTraysCount: 10, movementType: 'TRANSLATION_MESIODISTAL', isCanineOrPremolar: false },
+      ],
+      iprPrescriptions: [],
+      patientHasPeriodontalBoneLoss: false,
+      isDeepBiteCase: false,
+    })
+
+    assert.equal(res.hasCriticalVelocityViolation, true)
+    assert.equal(res.isStagingSafe, false)
+    assert.ok(res.velocityViolations.some((v) => v.toothFdi === 11 && v.severity === 'CRITICAL_TRACKING_LOSS'))
+  })
+
+  it('تجویز هوشمند اتچمنت‌های چرخشی (Optimized Rotation) در چرخش‌های بیش از ۱۵ درجه', () => {
+    const res = evaluateClearAlignerPlan({
+      patientId: 'pt-aligner-attach',
+      arch: 'MANDIBLE',
+      totalTrays: 15,
+      dailyWearHours: 22,
+      movements: [
+        { toothFdi: 33, totalMovementMmOrDegrees: 22, totalTraysCount: 15, movementType: 'ROTATION', isCanineOrPremolar: true },
+        { toothFdi: 43, totalMovementMmOrDegrees: 1.2, totalTraysCount: 15, movementType: 'EXTRUSION', isCanineOrPremolar: true },
+      ],
+      iprPrescriptions: [],
+      patientHasPeriodontalBoneLoss: false,
+      isDeepBiteCase: false,
+    })
+
+    assert.ok(res.prescribedAttachments.some((a) => a.toothFdi === 33 && a.attachment === 'OPTIMIZED_ROTATION'))
+    assert.ok(res.prescribedAttachments.some((a) => a.toothFdi === 43 && a.attachment === 'OPTIMIZED_EXTRUSION'))
+  })
+
+  it('ایست سایش بین‌دندانی (IPR) در صورت درخواست بیش از ۰.۵ میلی‌متر در هر نقطه تماس یا فراتر رفتن قوس از ۴ میلی‌متر', () => {
+    const res = evaluateClearAlignerPlan({
+      patientId: 'pt-aligner-ipr-excess',
+      arch: 'MANDIBLE',
+      totalTrays: 14,
+      dailyWearHours: 22,
+      movements: [],
+      iprPrescriptions: [
+        { contactSite: '32-31', scheduledTrayNumber: 3, reductionAmountMm: 0.65, enamelThicknessRemainingEstimateMm: 0.8 }, // > 0.5mm
+        { contactSite: '31-41', scheduledTrayNumber: 3, reductionAmountMm: 0.5, enamelThicknessRemainingEstimateMm: 0.8 },
+      ],
+      patientHasPeriodontalBoneLoss: false,
+      isDeepBiteCase: false,
+    })
+
+    assert.equal(res.isIprSafe, false)
+    assert.ok(res.iprWarningsFa.some((w) => w.includes('سقف ایمن ۰.۵mm')))
+  })
+
+  it('تنظیم دوره استفاده به ۲۱ روز در روزهای با همکاری ناکافی بیمار (< 20 ساعت در شبانه‌روز)', () => {
+    const res = evaluateClearAlignerPlan({
+      patientId: 'pt-aligner-compliance',
+      arch: 'MAXILLA',
+      totalTrays: 12,
+      dailyWearHours: 16, // < 20 hours
+      movements: [
+        { toothFdi: 12, totalMovementMmOrDegrees: 1.5, totalTraysCount: 12, movementType: 'TRANSLATION_MESIODISTAL', isCanineOrPremolar: false },
+      ],
+      iprPrescriptions: [],
+      patientHasPeriodontalBoneLoss: false,
+      isDeepBiteCase: false,
+    })
+
+    assert.equal(res.recommendedWearDaysPerTray, 21)
+    assert.ok(res.patientWearGuidelinesFa.some((g) => g.includes('۳ هفته')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 52: Cytochrome P450 Drug-Drug Interaction & Renal Clearance Matrix
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluatePharmacokinetics } from '../artifacts/minadent/src/lib/pharmacokineticsEngine.ts'
+
+describe('Pharmacokinetics & CYP450 DDI Engine (تداخلات دارویی سیتوکرومی و دوز کلیوی)', () => {
+  it('ایست قرمز مطلق تجویز کلاریترومایسین با استاتین‌ها (CYP3A4) به دلیل خطر رابدومیولیز کشنده و نارسایی حاد کلیه', () => {
+    const res = evaluatePharmacokinetics(
+      {
+        patientId: 'pt-ddi-statin',
+        ageYears: 62,
+        weightKg: 78,
+        estimatedEgfrMlMin: 85,
+        isOnHemodialysis: false,
+        activeMaintenanceMedications: ['Atorvastatin 40mg', 'Aspirin 80mg'],
+      },
+      {
+        medicationName: 'Clarithromycin',
+        dosage: '500mg',
+        frequencyFa: 'هر ۱۲ ساعت',
+        durationDays: 7,
+      }
+    )
+
+    assert.equal(res.hasCriticalHardStopDdi, true)
+    assert.equal(res.canSafelyPrescribe, false)
+    const alert = res.interactionAlerts.find((a) => a.enzymePathway.includes('CYP3A4'))
+    assert.ok(alert)
+    assert.equal(alert?.severity, 'CRITICAL_HARD_STOP')
+    assert.ok(alert?.clinicalRiskFa.includes('رابدومیولیز'))
+    assert.ok(alert?.mandatoryAlternativeFa.includes('آزیترومایسین') || alert?.mandatoryAlternativeFa.includes('آموکسی‌سیلین'))
+  })
+
+  it('مسدودسازی قطعی ژل دهانی میکونازول/فلوکونازول در بیمار مصرف‌کننده وارفارین (CYP2C9) جهت پیشگیری از جهش INR و خونریزی', () => {
+    const res = evaluatePharmacokinetics(
+      {
+        patientId: 'pt-ddi-warfarin',
+        ageYears: 70,
+        weightKg: 68,
+        estimatedEgfrMlMin: 72,
+        isOnHemodialysis: false,
+        activeMaintenanceMedications: ['Warfarin 5mg', 'Metoprolol 50mg'],
+      },
+      {
+        medicationName: 'Fluconazole',
+        dosage: '100mg',
+        frequencyFa: 'روزی یک عدد',
+        durationDays: 14,
+      }
+    )
+
+    assert.equal(res.hasCriticalHardStopDdi, true)
+    assert.equal(res.canSafelyPrescribe, false)
+    const alert = res.interactionAlerts.find((a) => a.enzymePathway.includes('CYP2C9'))
+    assert.ok(alert)
+    assert.ok(alert?.clinicalRiskFa.includes('جهش ناگهانی'))
+    assert.ok(alert?.mandatoryAlternativeFa.includes('نیتروستاتین') || alert?.mandatoryAlternativeFa.includes('Nystatin'))
+  })
+
+  it('منع مصرف مطلق مسکن‌های NSAID در بیمار مصرف‌کننده لیتیم و جایگزینی با استامینوفن', () => {
+    const res = evaluatePharmacokinetics(
+      {
+        patientId: 'pt-ddi-lithium',
+        ageYears: 45,
+        weightKg: 75,
+        estimatedEgfrMlMin: 90,
+        isOnHemodialysis: false,
+        activeMaintenanceMedications: ['Lithium 300mg'],
+      },
+      {
+        medicationName: 'Ibuprofen',
+        dosage: '400mg',
+        frequencyFa: 'هر ۶ ساعت',
+        durationDays: 3,
+      }
+    )
+
+    assert.equal(res.hasCriticalHardStopDdi, true)
+    assert.equal(res.canSafelyPrescribe, false)
+    assert.ok(res.interactionAlerts.some((a) => a.clinicalRiskFa.includes('مسمومیت کشنده لیتیم')))
+  })
+
+  it('تعدیل دوز و افزایش فواصل تجویز آموکسی‌سیلین در بیمار دیالیزی و تجویز بعد از جلسه دیالیز', () => {
+    const res = evaluatePharmacokinetics(
+      {
+        patientId: 'pt-dialysis',
+        ageYears: 58,
+        weightKg: 65,
+        estimatedEgfrMlMin: 10,
+        isOnHemodialysis: true, // Dialysis patient
+        activeMaintenanceMedications: ['Calcium Carbonate'],
+      },
+      {
+        medicationName: 'Amoxicillin',
+        dosage: '500mg',
+        frequencyFa: 'هر ۸ ساعت',
+        durationDays: 7,
+      }
+    )
+
+    assert.equal(res.renalDosing.isAdjustmentRequired, true)
+    assert.ok(res.renalDosing.adjustedPrescriptionFa.includes('هر ۲۴ ساعت'))
+    assert.ok(res.renalDosing.hemodialysisTimingFa?.includes('جلسه دیالیز'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 53: WHO Oral Cancer TNM Staging, Dysplasia Grading & Biopsy Margin Protocol
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateOralPathologyStaging } from '../artifacts/minadent/src/lib/oralPathologyStaging.ts'
+
+describe('Oral Pathology & AJCC 8th TNM Staging (استیجینگ سرطان دهان و گریدینگ پاتولوژی)', () => {
+  it('استیجینگ دقیق AJCC 8th تومور زبان با در نظر گرفتن عمق تهاجم (DOI > 10mm -> T3)', () => {
+    const res = evaluateOralPathologyStaging({
+      patientId: 'pt-tongue-tumor',
+      site: 'LATERAL_TONGUE',
+      clinicalDescriptionFa: 'زخم ایندوریت اولسراتیو کناره جانبی زبان',
+      diameterMaxCm: 3.0,
+      depthOfInvasionMm: 12.0, // > 10mm elevates to T3
+      hasCorticalBoneInvasion: false,
+      hasDeepExtrinsicMuscleInvasion: false,
+      hasMasticatorSpaceOrSkullBaseInvasion: false,
+      ipsilateralLymphNodesCount: 0,
+      largestLymphNodeDiameterCm: 0,
+      hasContralateralOrBilateralNodes: false,
+      hasExtranodalExtensionEne: false,
+      hasDistantMetastasis: false,
+    })
+
+    assert.equal(res.tCategory, 'T3')
+    assert.equal(res.nCategory, 'N0')
+    assert.equal(res.overallStage, 'STAGE_III')
+    assert.equal(res.urgentOncologyReferralRequired, true)
+  })
+
+  it('استیجینگ بیماری پیشرفته موضعی Stage IVA در تهاجم کورتیکال فک و درگیری چندگانه غدد لنفاوی', () => {
+    const res = evaluateOralPathologyStaging({
+      patientId: 'pt-oscc-advanced',
+      site: 'GINGIVA_ALVEOLAR_RIDGE',
+      clinicalDescriptionFa: 'توده اگسوفیتیک استخوان آلوئولار فک پایین',
+      diameterMaxCm: 3.5,
+      depthOfInvasionMm: 8.0,
+      hasCorticalBoneInvasion: true, // T4a!
+      hasDeepExtrinsicMuscleInvasion: false,
+      hasMasticatorSpaceOrSkullBaseInvasion: false,
+      ipsilateralLymphNodesCount: 2, // Multiple ipsilateral -> N2b
+      largestLymphNodeDiameterCm: 3.5,
+      hasContralateralOrBilateralNodes: false,
+      hasExtranodalExtensionEne: false,
+      hasDistantMetastasis: false,
+    })
+
+    assert.equal(res.tCategory, 'T4a')
+    assert.equal(res.nCategory, 'N2b')
+    assert.equal(res.overallStage, 'STAGE_IVA')
+    assert.ok(res.overallStageFa.includes('مرحله ۴-آ'))
+  })
+
+  it('هشدار انکولوژی حاشیه جراحی مثبت (Involved Margin < 1mm) و الزام رزکسیون مجدد', () => {
+    const res = evaluateOralPathologyStaging({
+      patientId: 'pt-margin-test',
+      site: 'FLOOR_OF_MOUTH',
+      clinicalDescriptionFa: 'رزکسیون ضایعه کف دهان',
+      diameterMaxCm: 1.5,
+      depthOfInvasionMm: 3.0,
+      hasCorticalBoneInvasion: false,
+      hasDeepExtrinsicMuscleInvasion: false,
+      hasMasticatorSpaceOrSkullBaseInvasion: false,
+      ipsilateralLymphNodesCount: 0,
+      largestLymphNodeDiameterCm: 0,
+      hasContralateralOrBilateralNodes: false,
+      hasExtranodalExtensionEne: false,
+      hasDistantMetastasis: false,
+      surgicalMarginClearanceMm: 0.6, // < 1mm -> INVOLVED_POSITIVE
+    })
+
+    assert.equal(res.marginStatus, 'INVOLVED_POSITIVE')
+    assert.ok(res.clinicalActionPlanFa.some((a) => a.includes('جراحی مجدد')))
+  })
+
+  it('طبقه‌بندی دیسپلازی شدید لکوپلاکیا و ارجاع اورژانسی ۴۸ ساعته', () => {
+    const res = evaluateOralPathologyStaging({
+      patientId: 'pt-leukoplakia',
+      site: 'BUCCAL_MUCOSA',
+      clinicalDescriptionFa: 'پلاک سفید غیرقابل برداشت مخاط بوکال (لکوپلاکیا)',
+      diameterMaxCm: 1.8,
+      depthOfInvasionMm: 0,
+      hasCorticalBoneInvasion: false,
+      hasDeepExtrinsicMuscleInvasion: false,
+      hasMasticatorSpaceOrSkullBaseInvasion: false,
+      ipsilateralLymphNodesCount: 0,
+      largestLymphNodeDiameterCm: 0,
+      hasContralateralOrBilateralNodes: false,
+      hasExtranodalExtensionEne: false,
+      hasDistantMetastasis: false,
+      histopathologicalDysplasia: 'SEVERE_DYSPLASIA',
+    })
+
+    assert.equal(res.malignancyRiskTier, 'HIGH_PREMALIGNANT')
+    assert.equal(res.urgentOncologyReferralRequired, true)
+    assert.ok(res.clinicalActionPlanFa.some((a) => a.includes('۴۸ ساعت')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 54: Interpol DVI Matcher & Forensic Dental Identification
+// ─────────────────────────────────────────────────────────────────────────────
+import { matchForensicDentalProfiles } from '../artifacts/minadent/src/lib/forensicOdontology.ts'
+
+describe('Interpol DVI Matcher & Forensic Odontology (تشخیص هویت دندانپزشکی قانونی و قربانیان بحران)', () => {
+  it('رد قطعی هویت (Exclusion) در تناقض بیولوژیکی: دندان کشیده‌شده در سوابق، اما موجود در جسد', () => {
+    const res = matchForensicDentalProfiles(
+      {
+        amRecordId: 'AM-2026-01',
+        subjectFullName: 'سعید رضایی',
+        recordDateIso: '2024-05-10',
+        teeth: [
+          { toothFdi: 16, presence: 'MISSING_ANTEMORTEM', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: false },
+        ],
+      },
+      {
+        pmCaseNumber: 'PM-992-CORONER',
+        remainsIdentifier: 'ناشناس شماره ۱۲',
+        examinationDateIso: '2026-10-18',
+        teeth: [
+          { toothFdi: 16, presence: 'PRESENT', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: false }, // Biologically impossible!
+        ],
+      }
+    )
+
+    assert.equal(res.isExclusion, true)
+    assert.equal(res.abfoConclusion, 'EXCLUSION')
+    assert.equal(res.confidenceScorePercent, 0)
+    assert.ok(res.conclusionFa.includes('رد قطعی'))
+  })
+
+  it('احراز هویت قطعی (Positive Identification) با تطابق کامل ایمپلنت، درمان ریشه و ترمیم‌های چندسطحی', () => {
+    const res = matchForensicDentalProfiles(
+      {
+        amRecordId: 'AM-2026-02',
+        subjectFullName: 'فرشید محمودی',
+        recordDateIso: '2025-01-15',
+        teeth: [
+          { toothFdi: 16, presence: 'PRESENT', material: 'AMALGAM', surfaces: ['M', 'O', 'D'], hasEndodonticObturation: false, hasImplantFixture: false },
+          { toothFdi: 21, presence: 'PRESENT', material: 'CERAMIC_CROWN', surfaces: ['B', 'L', 'M', 'D', 'I'], hasEndodonticObturation: false, hasImplantFixture: false },
+          { toothFdi: 36, presence: 'PRESENT', material: 'PFM_CROWN', surfaces: [], hasEndodonticObturation: true, hasImplantFixture: false },
+          { toothFdi: 46, presence: 'PRESENT', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: true },
+        ],
+      },
+      {
+        pmCaseNumber: 'PM-881-CORONER',
+        remainsIdentifier: 'جسد شماره ۳',
+        examinationDateIso: '2026-10-18',
+        teeth: [
+          { toothFdi: 16, presence: 'PRESENT', material: 'AMALGAM', surfaces: ['M', 'O', 'D'], hasEndodonticObturation: false, hasImplantFixture: false },
+          { toothFdi: 21, presence: 'PRESENT', material: 'CERAMIC_CROWN', surfaces: ['B', 'L', 'M', 'D', 'I'], hasEndodonticObturation: false, hasImplantFixture: false },
+          { toothFdi: 36, presence: 'PRESENT', material: 'PFM_CROWN', surfaces: [], hasEndodonticObturation: true, hasImplantFixture: false },
+          { toothFdi: 46, presence: 'PRESENT', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: true },
+        ],
+      }
+    )
+
+    assert.equal(res.isExclusion, false)
+    assert.equal(res.abfoConclusion, 'POSITIVE_IDENTIFICATION')
+    assert.ok(res.concordantPointsCount >= 6)
+    assert.ok(res.confidenceScorePercent >= 95)
+    assert.ok(res.coronerLegalCertificateFa.includes('سازمان پزشکی قانونی کشور'))
+  })
+
+  it('تمایز تفاوت‌های قابل توجیه زمانی (درمان دندان پس از تاریخ پرونده پزشکی) از تناقضات غیرقابل توجیه', () => {
+    const res = matchForensicDentalProfiles(
+      {
+        amRecordId: 'AM-2026-03',
+        subjectFullName: 'مریم حسنی',
+        recordDateIso: '2022-03-01', // 4 years old record
+        teeth: [
+          { toothFdi: 14, presence: 'PRESENT', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: false },
+        ],
+      },
+      {
+        pmCaseNumber: 'PM-102',
+        remainsIdentifier: 'بقایای الف',
+        examinationDateIso: '2026-10-18',
+        teeth: [
+          { toothFdi: 14, presence: 'PRESENT', material: 'COMPOSITE_RESIN', surfaces: ['O'], hasEndodonticObturation: false, hasImplantFixture: false }, // Plausible new restoration
+        ],
+      }
+    )
+
+    assert.equal(res.isExclusion, false)
+    assert.equal(res.explainableDiscrepanciesCount, 1)
+    assert.equal(res.unexplainableDiscrepanciesCount, 0)
+  })
+
+  it('صدور گواهی رسمی کارشناسی دندانپزشکی قانونی منطبق با پروتکل اینترپل DVI', () => {
+    const res = matchForensicDentalProfiles(
+      {
+        amRecordId: 'AM-100',
+        subjectFullName: 'نادر افشار',
+        recordDateIso: '2025-06-01',
+        teeth: [
+          { toothFdi: 11, presence: 'PRESENT', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: false },
+        ],
+      },
+      {
+        pmCaseNumber: 'PM-200',
+        remainsIdentifier: 'کیس ب',
+        examinationDateIso: '2026-10-18',
+        teeth: [
+          { toothFdi: 11, presence: 'PRESENT', material: 'VIRGIN_SOUND', surfaces: [], hasEndodonticObturation: false, hasImplantFixture: false },
+        ],
+      }
+    )
+
+    assert.ok(res.coronerLegalCertificateFa.includes('اینترپل DVI'))
+    assert.ok(res.forensicSummaryFa.includes('خلاصه اودنتولوژی قانونی'))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 
 
 

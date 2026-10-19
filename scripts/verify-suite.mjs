@@ -4842,6 +4842,333 @@ describe('Endodontic Irrigation Safety & PUI (شستشوی اولتراسونی�
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 70: 3D Dynamic Smile Design & Duchenne Lip Dynamics (Fradeani/Coachman)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateSmileDynamics } from '../artifacts/minadent/src/lib/smileDynamicsEngine.ts'
+
+describe('Smile Dynamics & Facial Esthetics (طراحی پویای لبخند، خط انسیزال و لبخند لثه‌ای)', () => {
+  it('تایید هارمونی کامل زیبایی لبخند با قوس هماهنگ (Consonant)، خط تقارن بدون انحراف و فونتیک ایده‌آل', () => {
+    const res = evaluateSmileDynamics({
+      patientId: 'pt-smile-ideal',
+      gender: 'FEMALE',
+      dentalMidlineDeviationMm: 0.5,
+      incisalCantingDegrees: 0.8,
+      incisalDisplayAtRestMm: 3.2, // Ideal 2.5-4.0
+      continuousGingivalExposureMm: 1.5,
+      smileArc: 'CONSONANT',
+      fSoundLipContactQuality: 'PERFECT_WET_DRY_BORDER',
+      sSoundClosestSpeakingSpaceMm: 1.2,
+      isAlteredPassiveEruptionDetected: false,
+      isUpperLipHypermobile: false,
+      hasVerticalMaxillaryExcessVme: false,
+    })
+
+    assert.equal(res.isSmileAestheticallyHarmonious, true)
+    assert.equal(res.lipLineCategory, 'AVERAGE_AESTHETIC')
+    assert.ok(res.clinicalSummaryFa.includes('تعادل و هارمونی کامل'))
+  })
+
+  it('تشخیص لبخند لثه‌ای حاد (Gummy Smile > 3mm) ناشی از رویش غیرفعال دگرگون‌شده (APE) و لب هایپرموبایل', () => {
+    const res = evaluateSmileDynamics({
+      patientId: 'pt-smile-gummy',
+      gender: 'FEMALE',
+      dentalMidlineDeviationMm: 1.0,
+      incisalCantingDegrees: 1.2,
+      incisalDisplayAtRestMm: 4.5,
+      continuousGingivalExposureMm: 4.5, // > 3mm Gummy smile!
+      smileArc: 'CONSONANT',
+      fSoundLipContactQuality: 'PERFECT_WET_DRY_BORDER',
+      sSoundClosestSpeakingSpaceMm: 1.1,
+      isAlteredPassiveEruptionDetected: true,
+      isUpperLipHypermobile: true,
+      hasVerticalMaxillaryExcessVme: false,
+    })
+
+    assert.equal(res.isSmileAestheticallyHarmonious, false)
+    assert.equal(res.lipLineCategory, 'HIGH_GUMMY_SMILE')
+    assert.ok(res.gummySmileTreatmentPlanFa?.some((t) => t.includes('افزایش طول تاج زیبایی')))
+    assert.ok(res.gummySmileTreatmentPlanFa?.some((t) => t.includes('ریپوزیشنینگ لب') || t.includes('بوتاکس')))
+  })
+
+  it('تشخیص اختلال فونتیک سوت‌زنی و ریسک سایش لبه‌های دندان در فضای تکلم کمتر از ۱ میلی‌متر', () => {
+    const res = evaluateSmileDynamics({
+      patientId: 'pt-smile-phonetic',
+      gender: 'MALE',
+      dentalMidlineDeviationMm: 2.5, // > 2mm
+      incisalCantingDegrees: 2.8, // > 2°
+      incisalDisplayAtRestMm: 0.5, // Too short
+      continuousGingivalExposureMm: -1.0, // Low lip line
+      smileArc: 'FLAT',
+      fSoundLipContactQuality: 'TOO_LABIAL_IMPACT',
+      sSoundClosestSpeakingSpaceMm: 0.6, // < 1.0mm
+      isAlteredPassiveEruptionDetected: false,
+      isUpperLipHypermobile: false,
+      hasVerticalMaxillaryExcessVme: false,
+    })
+
+    assert.equal(res.isSmileAestheticallyHarmonious, false)
+    assert.equal(res.lipLineCategory, 'LOW_LIP_LINE')
+    assert.ok(res.phoneticEvaluationFa.includes('فضای تکلم حروف صفیری'))
+    assert.ok(res.aestheticInterventionsFa.some((a) => a.includes('انحراف زاویه‌ای خط انسیزال')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 71: Orthognathic Surgical Planning & Jaw Biomechanics (Epker/Wolford)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateOrthognathicPlan } from '../artifacts/minadent/src/lib/orthognathicPlanningEngine.ts'
+
+describe('Orthognathic Planning & Cephalometric Jaw Biomechanics (برنامه‌ریزی جراحی فک و ارتوگناتیک)', () => {
+  it('طرح درمان دومرحله‌ای لوفورت ۱ و BSSO با پیش‌بینی برجستگی لب بالا و کنترل بخیه پره بینی (Alar Cinch)', () => {
+    const res = evaluateOrthognathicPlan({
+      patientId: 'pt-orthognathic-class3',
+      skeletalClassification: 'CLASS_III_PROGNATHIC',
+      maxillaryLeFortAdvancementMm: 4.5,
+      maxillaryLeFortImpactionMm: 2.0,
+      mandibularBssoAdvancementMm: -3.5, // Setback
+      mandibularAsymmetryCorrectionMm: 0,
+      genioplastyAdvancementMm: 3.0,
+      genioplastyVerticalReductionMm: 0,
+      transverseExpansionRequiredMm: 2.5,
+      patientAgeYears: 22,
+      hasPreExistingIanSensoryDeficit: false,
+    })
+
+    assert.equal(res.isPlanSurgicallyFeasible, true)
+    assert.equal(res.relapseRiskTier, 'LOW')
+    assert.ok(res.softTissueAestheticPredictionsFa.some((p) => p.includes('برجستگی لب بالا')))
+    assert.ok(res.softTissueAestheticPredictionsFa.some((p) => p.includes('Alar Cinch Suture')))
+    assert.ok(res.neurovascularPrecautionsFa.some((n) => n.includes('عصب آلوئولار تحتانی (IAN)')))
+  })
+
+  it('ایست جراحی و الزام جراحی SARPE در تنگی شدید عرضی ماگزیلا فراتر از ۵ میلی‌متر', () => {
+    const res = evaluateOrthognathicPlan({
+      patientId: 'pt-orthognathic-sarpe',
+      skeletalClassification: 'CLASS_II_RETROGNATHIC',
+      maxillaryLeFortAdvancementMm: 2.0,
+      maxillaryLeFortImpactionMm: 0,
+      mandibularBssoAdvancementMm: 6.0,
+      mandibularAsymmetryCorrectionMm: 0,
+      genioplastyAdvancementMm: 0,
+      genioplastyVerticalReductionMm: 0,
+      transverseExpansionRequiredMm: 7.0, // > 5mm!
+      patientAgeYears: 26,
+      hasPreExistingIanSensoryDeficit: false,
+    })
+
+    assert.equal(res.isPlanSurgicallyFeasible, false)
+    assert.ok(res.surgicalSafetyWarningsFa.some((w) => w.includes('SARPE')))
+  })
+
+  it('هشدار ریسک بالای بازگشت اسکلتی (Relapse) در جلوآوردن بیش از ۸ میلی‌متر فک پایین و الزام پیچ‌های بیکورتیکال', () => {
+    const res = evaluateOrthognathicPlan({
+      patientId: 'pt-orthognathic-bsso-relapse',
+      skeletalClassification: 'CLASS_II_RETROGNATHIC',
+      maxillaryLeFortAdvancementMm: 0,
+      maxillaryLeFortImpactionMm: 0,
+      mandibularBssoAdvancementMm: 9.5, // > 8mm high relapse!
+      mandibularAsymmetryCorrectionMm: 0,
+      genioplastyAdvancementMm: 4.0,
+      genioplastyVerticalReductionMm: 0,
+      transverseExpansionRequiredMm: 0,
+      patientAgeYears: 20,
+      hasPreExistingIanSensoryDeficit: true,
+    })
+
+    assert.equal(res.relapseRiskTier, 'HIGH_RELAPSE_RISK')
+    assert.ok(res.fixationGuidanceFa.includes('Bicortical Positional Screws'))
+    assert.ok(res.surgicalSafetyWarningsFa.some((w) => w.includes('اختلال حسی قبلی در عصب فک پایین')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 72: Digital Occlusion & T-Scan Force-Balance Biomechanics (Kerstein DTR)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateDigitalOcclusion } from '../artifacts/minadent/src/lib/digitalOcclusionTScanEngine.ts'
+
+describe('Digital Occlusion & T-Scan Force Balance (آنالیز دیجیتال تی-اسکن و پروتکل DTR دیسکلوژن)', () => {
+  it('تایید تعادل اکلوزال متقارن دوطرفه (۴۹٪/۵۱٪) و زمان دیسکلوژن فیزیولوژیک زیر ۰.۴ ثانیه', () => {
+    const res = evaluateDigitalOcclusion({
+      patientId: 'pt-tscan-balanced',
+      leftSideForcePercentage: 49.5,
+      rightSideForcePercentage: 50.5,
+      anteriorForcePercentage: 11.0,
+      posteriorForcePercentage: 89.0,
+      rightLateralDisclusionTimeSeconds: 0.28,
+      leftLateralDisclusionTimeSeconds: 0.32,
+      protrusiveDisclusionTimeSeconds: 0.25,
+      individualToothForces: [
+        { toothFdi: 16, percentageOfTotalForce: 12.0, hasPorcelainRestorationOrImplant: false },
+        { toothFdi: 26, percentageOfTotalForce: 11.5, hasPorcelainRestorationOrImplant: false },
+      ],
+      hasMyofascialTmdHeadaches: false,
+    })
+
+    assert.equal(res.isOcclusalBalanceHarmonious, true)
+    assert.equal(res.isForceSpikeDetected, false)
+    assert.equal(res.isDtrTherapyIndicated, false)
+    assert.ok(res.forceBalanceStatusFa.includes('تعادل کامل و متقارن'))
+  })
+
+  it('کشف تمرکز خطرناک نیرو (Force Spike > 20%) روی تک‌دندان ایمپلنت با هشدار شکست پرسلن', () => {
+    const res = evaluateDigitalOcclusion({
+      patientId: 'pt-tscan-spike',
+      leftSideForcePercentage: 62.0, // Heavy asymmetry!
+      rightSideForcePercentage: 38.0,
+      anteriorForcePercentage: 9.0,
+      posteriorForcePercentage: 91.0,
+      rightLateralDisclusionTimeSeconds: 0.35,
+      leftLateralDisclusionTimeSeconds: 0.38,
+      protrusiveDisclusionTimeSeconds: 0.30,
+      individualToothForces: [
+        { toothFdi: 26, percentageOfTotalForce: 28.5, hasPorcelainRestorationOrImplant: true }, // Dangerous spike!
+        { toothFdi: 27, percentageOfTotalForce: 14.0, hasPorcelainRestorationOrImplant: false },
+      ],
+      hasMyofascialTmdHeadaches: false,
+    })
+
+    assert.equal(res.isForceSpikeDetected, true)
+    assert.equal(res.highestForceToothFdi, 26)
+    assert.equal(res.highestForcePercent, 28.5)
+    assert.ok(res.occlusalTraumaRiskAlertsFa.some((a) => a.includes('تمرکز بحرانی نیرو (Force Spike)')))
+    assert.ok(res.clinicalCoronoplastyGuidanceFa.some((c) => c.includes('تعدیل انتخابی اکلوژن')))
+  })
+
+  it('تشخیص زمان دیسکلوژن طولانی پاتولوژیک (DT >= 0.5s) و هدایت به درمان DTR کرونوپلاستی جهت مهار سردرد', () => {
+    const res = evaluateDigitalOcclusion({
+      patientId: 'pt-tscan-dtr',
+      leftSideForcePercentage: 54.0,
+      rightSideForcePercentage: 46.0,
+      anteriorForcePercentage: 10.0,
+      posteriorForcePercentage: 90.0,
+      rightLateralDisclusionTimeSeconds: 1.45, // Pathologic friction > 0.5s!
+      leftLateralDisclusionTimeSeconds: 1.20,
+      protrusiveDisclusionTimeSeconds: 0.95,
+      individualToothForces: [
+        { toothFdi: 16, percentageOfTotalForce: 14.0, hasPorcelainRestorationOrImplant: false },
+      ],
+      hasMyofascialTmdHeadaches: true,
+    })
+
+    assert.equal(res.isDtrTherapyIndicated, true)
+    assert.ok(res.disclusionTimeDiagnosisFa.includes('طولانی و پاتولوژیک'))
+    assert.ok(res.clinicalCoronoplastyGuidanceFa.some((g) => g.includes('DTR Therapy')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 73: Regenerative Endodontics & SCAP Stem-Cell Revascularization (AAE)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateRegenerativeEndoCase } from '../artifacts/minadent/src/lib/regenerativeEndoProtocol.ts'
+
+describe('Regenerative Endodontics & SCAP Protocol (باززنده‌سازی پالپ، سلول‌های بنیادی پاپیلای آپیکال)', () => {
+  it('تایید پروتکل دوجلسه‌ای ریوکولاریزاسیون دندان نابالغ با خمیر دوگانه (DAP) و هیپوکلریت ۱.۵٪', () => {
+    const res = evaluateRegenerativeEndoCase({
+      patientId: 'pt-scap-immature',
+      toothFdi: 21,
+      patientAgeYears: 9,
+      apicalDiameterMm: 2.2, // > 1.0mm open apex
+      rootDevelopmentStage: 'STAGE_2_HALF_ROOT',
+      hasPulpNecrosisAndPeriapicalLesion: true,
+      plannedNaOclConcentrationPercent: 1.5, // Sparing stem cells
+      plannedIntracanalMedicament: 'DOUBLE_ANTIBIOTIC_PASTE_DAP',
+      isMechanicalCanalInstrumentationPlanned: false, // No filing
+      anestheticForSecondVisit: 'MEPIVACAINE_3_PERCENT_PLAIN', // No epi
+    })
+
+    assert.equal(res.isRegenerativeEndoIndicated, true)
+    assert.equal(res.biologicalSafetyWarningsFa.length, 0)
+    assert.ok(res.secondVisitRevascularizationProtocolFa.some((p) => p.includes('تحریک خونریزی آپیکال')))
+    assert.ok(res.secondVisitRevascularizationProtocolFa.some((p) => p.includes('ام‌تی‌ای سفید')))
+  })
+
+  it('هشدار سیتوتوکسیک در صورت استفاده از غلظت بالای هیپوکلریت سدیم و خمیر تریپل حاوی ماینوسیکلین', () => {
+    const res = evaluateRegenerativeEndoCase({
+      patientId: 'pt-scap-toxic-med',
+      toothFdi: 11,
+      patientAgeYears: 10,
+      apicalDiameterMm: 1.8,
+      rootDevelopmentStage: 'STAGE_3_TWO_THIRDS',
+      hasPulpNecrosisAndPeriapicalLesion: true,
+      plannedNaOclConcentrationPercent: 5.25, // Cytotoxic!
+      plannedIntracanalMedicament: 'TRIPLE_ANTIBIOTIC_PASTE_TAP', // Minocycline staining!
+      isMechanicalCanalInstrumentationPlanned: true, // Dangerous filing!
+      anestheticForSecondVisit: 'LIDOCAINE_2_PERCENT_WITH_EPI', // Epi blocks bleeding!
+    })
+
+    assert.equal(res.isRegenerativeEndoIndicated, true)
+    assert.ok(res.biologicalSafetyWarningsFa.some((w) => w.includes('غلظت بالای هیپوکلریت')))
+    assert.ok(res.biologicalSafetyWarningsFa.some((w) => w.includes('تغییر رنگ شدید تاج')))
+    assert.ok(res.biologicalSafetyWarningsFa.some((w) => w.includes('سوهان‌کاری و اینسترومنتیشن مکانیکی')))
+    assert.ok(res.biologicalSafetyWarningsFa.some((w) => w.includes('Epinephrine')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 74: Periodontal Plastic Surgery & Cairo Root Coverage (Cairo RT1-RT3)
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluatePeriodontalPlasticSurgery } from '../artifacts/minadent/src/lib/periodontalPlasticSurgeryEngine.ts'
+
+describe('Periodontal Plastic Surgery & Cairo Root Coverage (جراحی پلاستیک لثه و پیش‌بینی پوشش ریشه کایرو)', () => {
+  it('پیش‌بینی پوشش ۱۰۰٪ کامل ریشه در کلاس یک کایرو (RT1) با تکنیک تونل MCAT و پیوند بافت همبند SCTG', () => {
+    const res = evaluatePeriodontalPlasticSurgery({
+      patientId: 'pt-cairo-rt1',
+      toothFdi: 11,
+      isAestheticZone: true,
+      buccalRecessionDepthMm: 3.0,
+      interproximalAttachmentLossMm: 0, // Zero loss = RT1!
+      keratinizedTissueWidthMm: 1.5,
+      gingivalThicknessMm: 0.6, // Thin phenotype
+      hasNonCariousCervicalLesionNccl: true,
+      patientIsActiveSmoker: false,
+    })
+
+    assert.equal(res.cairoClassification, 'CAIRO_RT1')
+    assert.equal(res.recommendedSurgicalApproach, 'CORONALLY_ADVANCED_TUNNEL_MCAT')
+    assert.ok(res.rootCoveragePredictabilityFa.includes('پوشش ۱۰۰٪ کامل ریشه'))
+    assert.ok(res.phenotypeModificationGuidanceFa.includes('فنوتیپ لثه‌ای بسیار نازک'))
+    assert.ok(res.rootSurfaceConditioningFa.includes('EDTA ۲۴٪'))
+  })
+
+  it('پیش‌بینی پوشش نسبی ریشه در کلاس دو کایرو (RT2) با تحلیل لثه اینترپروگزیمال کمتر از باکال', () => {
+    const res = evaluatePeriodontalPlasticSurgery({
+      patientId: 'pt-cairo-rt2',
+      toothFdi: 23,
+      isAestheticZone: false,
+      buccalRecessionDepthMm: 4.0,
+      interproximalAttachmentLossMm: 2.0, // <= 4.0mm = RT2!
+      keratinizedTissueWidthMm: 2.5,
+      gingivalThicknessMm: 1.2,
+      hasNonCariousCervicalLesionNccl: false,
+      patientIsActiveSmoker: false,
+    })
+
+    assert.equal(res.cairoClassification, 'CAIRO_RT2')
+    assert.equal(res.recommendedSurgicalApproach, 'CAF_PLUS_CONNECTIVE_TISSUE_GRAFT_SCTG')
+    assert.ok(res.rootCoveragePredictabilityFa.includes('پوشش نسبی ریشه'))
+  })
+
+  it('ممنوعیت جراحی روت کاوریج در کلاس سه کایرو (RT3) به دلیل تخریب استخوان بین‌دندانی فراتر از باکال', () => {
+    const res = evaluatePeriodontalPlasticSurgery({
+      patientId: 'pt-cairo-rt3',
+      toothFdi: 31,
+      isAestheticZone: false,
+      buccalRecessionDepthMm: 2.5,
+      interproximalAttachmentLossMm: 5.0, // > 2.5mm = RT3!
+      keratinizedTissueWidthMm: 0.5,
+      gingivalThicknessMm: 0.5,
+      hasNonCariousCervicalLesionNccl: false,
+      patientIsActiveSmoker: true,
+    })
+
+    assert.equal(res.cairoClassification, 'CAIRO_RT3')
+    assert.equal(res.recommendedSurgicalApproach, 'NON_SURGICAL_MAINTENANCE_MONITORING')
+    assert.ok(res.rootCoveragePredictabilityFa.includes('عدم پیش‌بینی پوشش ریشه'))
+    assert.ok(res.surgicalPrecautionsFa.some((p) => p.includes('مصرف فعال دخانیات')))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')

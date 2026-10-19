@@ -1765,6 +1765,306 @@ describe('RVG & TWAIN Intraoral Dental Digital Radiography (درایور سنس�
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 30: AI Dental Radiography Pathology Detector & Vision Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  analyzeDentalRadiograph,
+} from '../artifacts/minadent/src/lib/dentalAiVision.ts'
+
+describe('AI Dental Radiography Pathology Detector (موتور بینایی ماشین هوش مصنوعی تحلیل رادیوگرافی)', () => {
+  it('تشخیص خودکار پوسیدگی عمیق عاجی (D3) با خطر درگیری پالپ در دندان شماره ۱۶', () => {
+    const res = analyzeDentalRadiograph({
+      scanId: 'scan-101',
+      modality: 'Bitewing',
+      targetTeeth: [16, 15],
+      contrastEnhancementApplied: true,
+      features: {
+        crownRadiolucencyDepthByTooth: { 16: 65, 15: 10 },
+      },
+    })
+
+    assert.equal(res.cariesCount, 1)
+    const caries16 = res.findings.find((f) => f.toothNumber === 16 && f.type === 'caries')
+    assert.ok(caries16)
+    assert.equal(caries16.severity, 'severe')
+    assert.ok(caries16.clinicalDescriptionFa.includes('D3'))
+    assert.ok(caries16.recommendedTreatmentFa.includes('درمان ریشه'))
+  })
+
+  it('تشخیص ضایعه پری‌اپیکال آپکس نوک ریشه (کیست/گرانولوم) در دندان شماره ۲۱', () => {
+    const res = analyzeDentalRadiograph({
+      scanId: 'scan-102',
+      modality: 'Periapical',
+      targetTeeth: [21],
+      contrastEnhancementApplied: true,
+      features: {
+        apicalRadiolucencySizeMmByTooth: { 21: 5.5 },
+      },
+    })
+
+    assert.equal(res.periapicalLesionsCount, 1)
+    const parl21 = res.findings.find((f) => f.toothNumber === 21 && f.type === 'periapical_radiolucency')
+    assert.ok(parl21)
+    assert.equal(parl21.severity, 'severe')
+    assert.ok(parl21.clinicalDescriptionFa.includes('5.5 میلی‌متر'))
+  })
+
+  it('محاسبه شاخص کلی سلامت دهان و تولید گزارش تفسیری رادیولوژی به فارسی', () => {
+    const res = analyzeDentalRadiograph({
+      scanId: 'scan-103',
+      modality: 'OPG',
+      targetTeeth: [16, 26, 36, 46],
+      contrastEnhancementApplied: true,
+      features: {
+        crownRadiolucencyDepthByTooth: { 36: 40 },
+        crestalResorptionPercentByTooth: { 46: 35 },
+      },
+    })
+
+    assert.ok(res.overallOralHealthIndex < 100)
+    assert.ok(res.overallOralHealthIndex > 0)
+    assert.ok(res.persianSummaryReport.includes('گزارش تفسیر هوش مصنوعی'))
+    assert.ok(res.persianSummaryReport.includes('OPG'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 31: Multi-Factor Clinical Dental Prognosis & Failure Risk Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  assessImplantFailureRisk,
+  assessEndodonticPrognosis,
+} from '../artifacts/minadent/src/lib/clinicalPrognosisEngine.ts'
+
+describe('Multi-Factor Clinical Dental Prognosis (موتور پیش‌بینی ریسک شکست بالینی و پیش‌آگهی)', () => {
+  it('محاسبه خطر شکست ایمپلنت در استخوان نرم D4 و گشتاور ناکافی زیر ۱۵ N.cm', () => {
+    const res = assessImplantFailureRisk({
+      patientAge: 58,
+      boneDensity: 'D4',
+      insertionTorqueNcm: 12,
+      isSmoker: false,
+      hasPeriodontalDiseaseHistory: false,
+      isImmediatePlacement: false,
+    })
+
+    assert.equal(res.primaryStabilityStatus, 'insufficient')
+    assert.ok(res.failureRiskPercent >= 30)
+    assert.ok(res.identifiedRiskFactorsFa.some((f) => f.includes('عدم ثبات اولیه')))
+    assert.ok(res.recommendedPrecautionsFa.some((p) => p.includes('Submerged')))
+  })
+
+  it('تشخیص ریسک بالای شکست در افراد سیگاری با دیابت کنترل‌نشده (HbA1c >= 8.5%)', () => {
+    const res = assessImplantFailureRisk({
+      patientAge: 52,
+      boneDensity: 'D2',
+      insertionTorqueNcm: 40,
+      hba1c: 8.8,
+      isSmoker: true,
+      cigarettesPerDay: 15,
+      hasPeriodontalDiseaseHistory: true,
+      isImmediatePlacement: false,
+    })
+
+    assert.ok(res.failureRiskPercent >= 40)
+    assert.equal(res.riskTier, 'critical')
+    assert.equal(res.recommendedHealingPeriodMonths, 6)
+  })
+
+  it('محاسبه پیش‌آگهی روت کانال با خمیدگی شدید کانال (>30 درجه) و درد حاد قبل از درمان', () => {
+    const endo = assessEndodonticPrognosis({
+      toothNumber: 46,
+      canalCurvatureDegrees: 35,
+      periapicalLesionMm: 4,
+      hasPreOperativeSeverePain: true,
+      hasPulpNecrosis: true,
+      isRetreatment: false,
+    })
+
+    assert.ok(endo.flareUpRiskPercent >= 20)
+    assert.equal(endo.riskTier, 'high')
+    assert.ok(endo.recommendedProtocolFa.includes('هیدروکسید کلسیم'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 32: Cryptographic Medical Provenance & Forensic Tamper-Proof Ledger
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  createGenesisBlock,
+  appendProvenanceBlock,
+  verifyProvenanceChain,
+} from '../artifacts/minadent/src/lib/medicalProvenance.ts'
+
+describe('Cryptographic Medical Provenance (زنجیره اثبات اصالت و پلمپ دیجیتال پزشکی قانونی)', () => {
+  it('ایجاد بلاک جنسیس اولیه با هش پیشین صفر و امضای قانونی معتبر', () => {
+    const genesis = createGenesisBlock(DEFAULT_CLINIC_ID, 'pat-900')
+    assert.equal(genesis.index, 0)
+    assert.ok(genesis.signature.startsWith('LEGAL-SEAL-0-'))
+    assert.ok(genesis.blockHash.startsWith('0x'))
+  })
+
+  it('افزودن متوالی رویدادهای درمانی و راستی‌آزمایی ۱۰۰٪ بی‌نقص کل زنجیره', () => {
+    const b0 = createGenesisBlock(DEFAULT_CLINIC_ID, 'pat-900')
+    const b1 = appendProvenanceBlock(b0, 'doc-1', 'doctor', 'ALLERGY_RECORDED', { allergy: 'حساسیت دارویی پنی‌سیلین' })
+    const b2 = appendProvenanceBlock(b1, 'doc-1', 'doctor', 'CONSENT_SIGNED', { form: 'جراحی ایمپلنت', signedAt: '1405/08/20' })
+    const b3 = appendProvenanceBlock(b2, 'sec-1', 'secretary', 'PAYMENT_RECEIVED', { amountRials: 15_000_000 })
+
+    const chain = [b0, b1, b2, b3]
+    const check = verifyProvenanceChain(chain)
+    assert.equal(check.isChainValid, true)
+    assert.equal(check.totalBlocks, 4)
+  })
+
+  it('تشخیص قطعی دستکاری و جعل سابقه: در صورت تغییر حتی یک کاراکتر، پلمپ بلاک شکسته می‌شود', () => {
+    const b0 = createGenesisBlock(DEFAULT_CLINIC_ID, 'pat-900')
+    const b1 = appendProvenanceBlock(b0, 'doc-1', 'doctor', 'ALLERGY_RECORDED', { allergy: 'سالم' })
+    const b2 = appendProvenanceBlock(b1, 'doc-1', 'doctor', 'TREATMENT_COMPLETED', { tooth: 16 })
+
+    const tamperedB1 = { ...b1, payloadHash: '0xTAMPERED_FAKE_HASH_0000000000' }
+    const tamperedChain = [b0, tamperedB1, b2]
+
+    const check = verifyProvenanceChain(tamperedChain)
+    assert.equal(check.isChainValid, false)
+    assert.ok(check.verificationSummaryFa.includes('مخدوش'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 33: CDC & ADA Infection Control Autoclave Tracking Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  validateSterilizationCycle,
+  generateSterilePouchBarcodes,
+  traceCyclePatients,
+} from '../artifacts/minadent/src/lib/sterilizationTracking.ts'
+
+describe('CDC & ADA Infection Control Autoclave Tracking (رهگیری کنترل عفونت و اتوکلاو)', () => {
+  it('تایید چرخه استاندارد کلاس B اتوکلاو در دمای ۱۳۴ درجه و فشار ۲.۱ بار', () => {
+    const cycle = validateSterilizationCycle({
+      cycleId: 'CYC-2026-881',
+      autoclaveMachineId: 'AUTO-01',
+      cycleNumber: 881,
+      program: 'B_134_WRAPPED',
+      temperatureCelsius: 134.5,
+      pressureBar: 2.15,
+      holdTimeMinutes: 4.5,
+      sterilizationDate: '2026-10-19T08:00:00Z',
+      operatorName: 'خانم احمدی',
+      chemicalIndicatorPassed: true,
+      biologicalIndicatorPassed: true,
+      sterilizedPouchIds: [],
+    })
+
+    assert.equal(cycle.status, 'passed')
+  })
+
+  it('قرنطینه خودکار چرخه اتوکلاو در صورت افت دما یا عدم تغییر رنگ اندیکاتور شیمیایی', () => {
+    const badCycle = validateSterilizationCycle({
+      cycleId: 'CYC-2026-882',
+      autoclaveMachineId: 'AUTO-01',
+      cycleNumber: 882,
+      program: 'B_134_WRAPPED',
+      temperatureCelsius: 131.0,
+      pressureBar: 1.8,
+      holdTimeMinutes: 3.0,
+      sterilizationDate: '2026-10-19T09:00:00Z',
+      operatorName: 'خانم احمدی',
+      chemicalIndicatorPassed: false,
+      sterilizedPouchIds: [],
+    })
+
+    assert.equal(badCycle.status, 'quarantined')
+  })
+
+  it('تولید بارکد قابل رهگیری پک‌های استریل و ردیابی بیماران درمان‌شده با چرخه مشکوک', () => {
+    const cycleId = 'CYC-2026-881'
+    const pouches = generateSterilePouchBarcodes(cycleId, ['SURGERY_KIT', 'IMPLANT_CASSETTE'])
+    assert.equal(pouches.length, 2)
+    assert.ok(pouches[0].pouchBarcode.includes('SUR'))
+
+    pouches[0].usedInPatientEncounterId = 'enc-patient-440'
+
+    const recall = traceCyclePatients(cycleId, pouches)
+    assert.equal(recall.totalPacks, 1)
+    assert.equal(recall.recalledEncounters[0], 'enc-patient-440')
+    assert.equal(recall.requiresNotification, true)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 34: Emergency Dental Triage & Acute Prioritization Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  evaluateEmergencyTriage,
+} from '../artifacts/minadent/src/lib/dentalTriageEngine.ts'
+
+describe('Emergency Dental Triage & Prioritization (تریاژ اورژانس دندانپزشکی و اولویت‌بندی حاد)', () => {
+  it('کد قرمز اورژانس حیاتی: تورم گسترش‌یابنده به زیر فک با خطر انسداد راه هوایی (سلولیت لودویگ)', () => {
+    const res = evaluateEmergencyTriage({
+      hasAirwayDifficulty: true,
+      hasExpandingFacialSwelling: true,
+      hasAvulsedPermanentTooth: false,
+      hasUncontrolledBleeding: false,
+      painScoreVas: 9,
+      hasDirectPulpExposure: false,
+    })
+
+    assert.equal(res.category, 'RED_IMMEDIATE')
+    assert.equal(res.priorityScore, 100)
+    assert.equal(res.maxWaitTimeMinutes, 0)
+    assert.equal(res.notifyOnCallDoctorImmediately, true)
+    assert.ok(res.actionRequiredFa.includes('اورژانس ۱۱۵'))
+  })
+
+  it('کد قرمز ترومای دندان: خروج کامل دندان دائمی (Avulsion) در زمان طلایی کمتر از ۶۰ دقیقه', () => {
+    const res = evaluateEmergencyTriage({
+      hasAirwayDifficulty: false,
+      hasExpandingFacialSwelling: false,
+      hasAvulsedPermanentTooth: true,
+      avulsionElapsedMinutes: 25,
+      hasUncontrolledBleeding: false,
+      painScoreVas: 8,
+      hasDirectPulpExposure: true,
+    })
+
+    assert.equal(res.category, 'RED_IMMEDIATE')
+    assert.equal(res.priorityScore, 95)
+    assert.equal(res.maxWaitTimeMinutes, 15)
+    assert.ok(res.patientFirstAidInstructionsFa.includes('شیر سرد'))
+    assert.ok(res.patientFirstAidInstructionsFa.includes('به ریشه دندان دست نزنید'))
+  })
+
+  it('کد زرد درد شدید و اکسپوز پالپ دندان بدون خطر حیاتی', () => {
+    const res = evaluateEmergencyTriage({
+      hasAirwayDifficulty: false,
+      hasExpandingFacialSwelling: false,
+      hasAvulsedPermanentTooth: false,
+      hasUncontrolledBleeding: false,
+      painScoreVas: 8,
+      hasDirectPulpExposure: true,
+    })
+
+    assert.equal(res.category, 'YELLOW_URGENT')
+    assert.ok(res.priorityScore >= 80)
+    assert.ok(res.actionRequiredFa.includes('پالپوتومی'))
+  })
+
+  it('کد سبز درمان‌های انتخابی و روتین فاقد درد حاد', () => {
+    const res = evaluateEmergencyTriage({
+      hasAirwayDifficulty: false,
+      hasExpandingFacialSwelling: false,
+      hasAvulsedPermanentTooth: false,
+      hasUncontrolledBleeding: false,
+      painScoreVas: 2,
+      hasDirectPulpExposure: false,
+    })
+
+    assert.equal(res.category, 'GREEN_ROUTINE')
+    assert.equal(res.notifyOnCallDoctorImmediately, false)
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')

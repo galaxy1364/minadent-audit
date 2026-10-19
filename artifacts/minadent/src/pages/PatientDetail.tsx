@@ -38,6 +38,8 @@ import { CONSENT_TEMPLATES } from '../lib/consentTemplates'
 import { validateConsentModification } from '../lib/consentValidation'
 import { PeriodontalChart } from '../components/PeriodontalChart'
 import { OrthodonticChart } from '../components/OrthodonticChart'
+import { SmileDesignStudio } from '../components/SmileDesignStudio'
+import { OrthognathicStudio } from '../components/OrthognathicStudio'
 import { DentalRadiologyViewer } from '../components/DentalRadiologyViewer'
 import { BeforeAfterViewer } from '../components/BeforeAfterViewer'
 import { resolveFamilyHousehold, FAMILY_RELATIONSHIPS, validateFamilyLinkage } from '../lib/familyLinkage'
@@ -222,7 +224,7 @@ export default function PatientDetail() {
   const getInitialMainTab = (tab: string) => {
     if (['overview'].includes(tab)) return 'overview'
     if (['appointments'].includes(tab)) return 'appointments'
-    if (['teeth', 'treatments', 'implants', 'perio', 'ortho', 'phases'].includes(tab)) return 'clinical'
+    if (['teeth', 'treatments', 'implants', 'perio', 'ortho', 'smile_design', 'orthognathic', 'phases'].includes(tab)) return 'clinical'
     if (['payments', 'labOrders', 'prescriptions', 'radiology', 'consent', 'insurance', 'documents', 'timeline'].includes(tab)) return 'finance_docs'
     return 'overview'
   }
@@ -5108,6 +5110,8 @@ export default function PatientDetail() {
             { id: 'implants', label: 'پرونده ایمپلنت و جراحی', icon: patientConcepts.implants.icon, color: patientConcepts.implants.color, bg: 'bg-indigo-100 dark:bg-indigo-900/30' },
             { id: 'perio', label: 'چارت پریودنتال', icon: HeartPulse, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-900/30' },
             { id: 'ortho', label: 'آنالیز ارتودنسی', icon: Sparkles, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-100 dark:bg-pink-900/30' },
+            { id: 'smile_design', label: 'طراحی لبخند (DSD و استتیک)', icon: Sparkles, color: 'text-fuchsia-600 dark:text-fuchsia-400', bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/30' },
+            { id: 'orthognathic', label: 'جراحی ارتوگناتیک (فک و بایومکانیک)', icon: Activity, color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-100 dark:bg-cyan-900/30' },
             { id: 'phases', label: 'طرح درمان مرحله‌ای و فازبندی', icon: Layers, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/30' },
           ])}
 
@@ -5173,6 +5177,20 @@ export default function PatientDetail() {
                 const updated = await fetchOrthoExams(patient.id)
                 setOrthoExams(updated)
               }}
+            />
+          )}
+          {subView === 'smile_design' && (
+            <SmileDesignStudio
+              patientId={patient.id}
+              patientName={`${patient.first_name} ${patient.last_name}`}
+              gender={patient.gender === 'male' ? 'MALE' : 'FEMALE'}
+            />
+          )}
+          {subView === 'orthognathic' && (
+            <OrthognathicStudio
+              patientId={patient.id}
+              patientName={`${patient.first_name} ${patient.last_name}`}
+              patientAge={calculateAge(patient.birth_date) || 24}
             />
           )}
           {subView === 'prescriptions' && renderPrescriptions()}

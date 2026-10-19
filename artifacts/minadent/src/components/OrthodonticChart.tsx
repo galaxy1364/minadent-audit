@@ -56,6 +56,9 @@ import {
 import { buildPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { SmileDesignStudio } from './SmileDesignStudio'
+import { OrthognathicStudio } from './OrthognathicStudio'
+import { calculateAge } from '../lib/patientUtils'
 
 // ── Interactive Incisor Bite Cross-Section Visualizer (SVG) ──
 function IncisorBiteVisualizer({ overjetMm, overbitePercent }: { overjetMm: number; overbitePercent: number }) {
@@ -214,6 +217,7 @@ export function OrthodonticChart({
   })
 
   const [saving, setSaving] = useState(false)
+  const [chartViewMode, setChartViewMode] = useState<'ANGLE_CHART' | 'SMILE_DESIGN' | 'ORTHOGNATHIC'>('ANGLE_CHART')
 
   // Real-time analysis metrics
   const ojAnalysis = useMemo(() => analyzeOverjet(formData.overjet_mm), [formData.overjet_mm])
@@ -543,7 +547,70 @@ export function OrthodonticChart({
         </div>
       </Card>
 
-      {/* ── Section 1: Angle's Classification of Malocclusion ── */}
+      {/* ── Sub-Navigation Studio Switcher (گزینه‌های ۱ و ۲ و آنالیز اکلوزال) ── */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80">
+        <button
+          type="button"
+          onClick={() => { h.tap(); setChartViewMode('ANGLE_CHART') }}
+          className={`flex-1 min-w-[200px] py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+            chartViewMode === 'ANGLE_CHART'
+              ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-md font-black'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Activity size={16} />
+          <span>آنالیز اکلوزال و روابط انگل (Angle Malocclusion)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.tap(); setChartViewMode('SMILE_DESIGN') }}
+          className={`flex-1 min-w-[200px] py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+            chartViewMode === 'SMILE_DESIGN'
+              ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white shadow-md font-black'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Sparkles size={16} />
+          <span>استودیو طراحی لبخند سه‌بعدی و DSD (گزینه ۱)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { h.tap(); setChartViewMode('ORTHOGNATHIC') }}
+          className={`flex-1 min-w-[200px] py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+            chartViewMode === 'ORTHOGNATHIC'
+              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-md font-black'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Scissors size={16} />
+          <span>شبیه‌ساز جراحی ارتوگناتیک فک (گزینه ۲)</span>
+        </button>
+      </div>
+
+      {/* Option 1: 3D Dynamic Smile Design Studio */}
+      {chartViewMode === 'SMILE_DESIGN' && (
+        <SmileDesignStudio
+          patientId={patientId}
+          patientName={patientName}
+          gender={patient?.gender === 'male' ? 'MALE' : 'FEMALE'}
+        />
+      )}
+
+      {/* Option 2: Orthognathic Surgical Planning Studio */}
+      {chartViewMode === 'ORTHOGNATHIC' && (
+        <OrthognathicStudio
+          patientId={patientId}
+          patientName={patientName}
+          patientAge={patient?.birth_date ? calculateAge(patient.birth_date) : 24}
+        />
+      )}
+
+      {/* Angle Malocclusion Clinical Chart */}
+      {chartViewMode === 'ANGLE_CHART' && (
+        <>
+          {/* ── Section 1: Angle's Classification of Malocclusion ── */}
       <Card className="p-5 border border-slate-200 dark:border-slate-700">
         <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-750">
           <Activity className="w-5 h-5 text-indigo-600" />
@@ -1199,6 +1266,8 @@ export function OrthodonticChart({
           </Button>
         </div>
       </div>
+        </>
+      )}
     </div>
   )
 }

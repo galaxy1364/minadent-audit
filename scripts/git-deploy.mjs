@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'feat(clinical-smile-orthognathic-tscan-scap-cairo): integrate Fradeani dynamic smile design, Epker orthognathic planning, T-Scan digital occlusion DTR, AAE regenerative endo SCAP, and Cairo root coverage (v3.5.0)'
+    const commitMsg = 'feat(ui-studios-smile-orthognathic): deliver 3D Dynamic Smile Design Studio (Option 1) and Orthognathic Jaw Surgery Simulator (Option 2) with Fradeani & Epker biomechanics (v3.6.0)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

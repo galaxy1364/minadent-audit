@@ -5169,6 +5169,224 @@ describe('Periodontal Plastic Surgery & Cairo Root Coverage (جراحی پلاس
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 75: 3D Dynamic Smile Design & Duchenne Lip Dynamics (Option 1 - Fradeani & Coachman DSD)
+// ─────────────────────────────────────────────────────────────────────────────
+describe('3D Dynamic Smile Design & Lip Dynamics (گزینه ۱: طراحی سه‌بعدی و پویای لبخند بر پایه Fradeani و DSD)', () => {
+  it('تشخیص لبخند لثه‌ای شدید (Gummy Smile > 3mm) و تریاژ درمانی چندتخصصی (APE، هایپرموبایل، VME)', () => {
+    const report = evaluateSmileDynamics({
+      patientId: 'pt-gummy-01',
+      gender: 'FEMALE',
+      dentalMidlineDeviationMm: 0.5,
+      incisalCantingDegrees: 1.0,
+      incisalDisplayAtRestMm: 3.5,
+      continuousGingivalExposureMm: 4.5, // > 3.0mm = Gummy Smile
+      smileArc: 'CONSONANT',
+      fSoundLipContactQuality: 'PERFECT_WET_DRY_BORDER',
+      sSoundClosestSpeakingSpaceMm: 1.2,
+      isAlteredPassiveEruptionDetected: true,
+      isUpperLipHypermobile: true,
+      hasVerticalMaxillaryExcessVme: true,
+    })
+
+    assert.equal(report.lipLineCategory, 'HIGH_GUMMY_SMILE')
+    assert.ok(report.gummySmileTreatmentPlanFa)
+    assert.equal(report.gummySmileTreatmentPlanFa.length, 3)
+    // 1. Crown Lengthening for APE
+    assert.ok(report.gummySmileTreatmentPlanFa[0].includes('جراحی افزایش طول تاج زیبایی'))
+    // 2. Lip Repositioning / Botox for Hypermobile Lip
+    assert.ok(report.gummySmileTreatmentPlanFa[1].includes('ریپوزیشنینگ لب') || report.gummySmileTreatmentPlanFa[1].includes('بوتاکس'))
+    // 3. LeFort I for VME
+    assert.ok(report.gummySmileTreatmentPlanFa[2].includes('لوفورت ۱ فک بالا'))
+  })
+
+  it('تشخیص شیب کج پلن انسیزال (Incisal Canting > 2°) و انحراف خط وسط دندانی', () => {
+    const report = evaluateSmileDynamics({
+      patientId: 'pt-canting-02',
+      gender: 'MALE',
+      dentalMidlineDeviationMm: 2.8, // > 2.0mm
+      incisalCantingDegrees: 3.5, // > 2.0°
+      incisalDisplayAtRestMm: 1.8,
+      continuousGingivalExposureMm: 1.0,
+      smileArc: 'REVERSE_INVERTED',
+      fSoundLipContactQuality: 'PERFECT_WET_DRY_BORDER',
+      sSoundClosestSpeakingSpaceMm: 1.2,
+      isAlteredPassiveEruptionDetected: false,
+      isUpperLipHypermobile: false,
+      hasVerticalMaxillaryExcessVme: false,
+    })
+
+    assert.ok(report.aestheticInterventionsFa.some((item) => item.includes('انحراف زاویه‌ای خط انسیزال')))
+    assert.ok(report.aestheticInterventionsFa.some((item) => item.includes('انحراف خط وسط دندانی')))
+    assert.ok(report.smileArcGuidanceFa.includes('قوس لبخند معکوس'))
+  })
+
+  it('ارزیابی فونتیک و تکلم در صدای M، F/V و فضای گفتاری صدای S', () => {
+    const report = evaluateSmileDynamics({
+      patientId: 'pt-phonetics-03',
+      gender: 'FEMALE',
+      dentalMidlineDeviationMm: 0,
+      incisalCantingDegrees: 0,
+      incisalDisplayAtRestMm: 1.0, // Insufficient rest display for female (< 2.5mm)
+      continuousGingivalExposureMm: 2.0,
+      smileArc: 'CONSONANT',
+      fSoundLipContactQuality: 'TOO_LABIAL_IMPACT',
+      sSoundClosestSpeakingSpaceMm: 0.6, // Insufficient speaking space (< 1.0mm)
+      isAlteredPassiveEruptionDetected: false,
+      isUpperLipHypermobile: false,
+      hasVerticalMaxillaryExcessVme: false,
+    })
+
+    assert.ok(report.aestheticInterventionsFa.some((item) => item.includes('طول دندان‌های انسیزال در حالت استراحت کمتر از حد ایده‌آل')))
+    assert.ok(report.phoneticEvaluationFa.includes('صدای F/V با لب لبیال‌تر از خط وت-درای لب پایین تداخل دارد'))
+    assert.ok(report.phoneticEvaluationFa.includes('فضای تکلم حروف صفیری'))
+  })
+
+  it('آنالیز نسبت طلایی دندان‌های قدامی (Golden Proportion) و صدور نسخه لابراتوار DSD', () => {
+    const dsd = analyzeDigitalSmileDesign({
+      patientId: 'pt-dsd-04',
+      centralIncisorWidthMm: 8.5,
+      centralIncisorLengthMm: 10.5,
+      lateralIncisorApparentWidthMm: 5.25,
+      canineApparentWidthMm: 3.25,
+      midlineDeviationMm: 0,
+      gingivalDisplayOnFullSmileMm: 1.5,
+      targetShade: 'BL1_BLEACH',
+    })
+
+    assert.equal(dsd.isCentralRatioIdeal, true)
+    assert.ok(dsd.widthToLengthRatioPercent >= 75 && dsd.widthToLengthRatioPercent <= 85)
+    assert.ok(dsd.goldenProportionCompliancePercent >= 80)
+    assert.ok(dsd.labPrescriptionFa.includes('BL1_BLEACH'))
+    assert.ok(dsd.labPrescriptionFa.includes('دستور کار آزمایشگاه طراحی لبخند دیجیتال'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 76: Orthognathic Surgical Planning & Jaw Biomechanics (Option 2 - Epker & Wolford)
+// ─────────────────────────────────────────────────────────────────────────────
+describe('Orthognathic Surgical Planning & Jaw Biomechanics (گزینه ۲: برنامه‌ریزی جراحی ارتوگناتیک فک و نسبت‌های بافت نرم Holdaway/Epker)', () => {
+  it('استئوتومی لوفورت یک ماگزیلا و پیش‌بینی حرکت بافت نرم لب بالا (ضریب ۰.۶) و الزام بخیه Alar Cinch', () => {
+    const plan = evaluateOrthognathicPlan({
+      patientId: 'pt-ortho-surg-01',
+      skeletalClassification: 'CLASS_II_RETROGNATHIC',
+      maxillaryLeFortAdvancementMm: 4.0, // Advancement 4mm
+      maxillaryLeFortImpactionMm: 2.0, // Impaction 2mm
+      mandibularBssoAdvancementMm: 6.0,
+      mandibularAsymmetryCorrectionMm: 0,
+      genioplastyAdvancementMm: 3.0,
+      genioplastyVerticalReductionMm: 0,
+      transverseExpansionRequiredMm: 3.0,
+      patientAgeYears: 22,
+      hasPreExistingIanSensoryDeficit: false,
+    })
+
+    assert.equal(plan.isPlanSurgicallyFeasible, true)
+    // 4mm * 0.6 = 2.4mm
+    assert.ok(plan.softTissueAestheticPredictionsFa.some((p) => p.includes('2.4 میلی‌متر')))
+    assert.ok(plan.softTissueAestheticPredictionsFa.some((p) => p.includes('Alar Cinch Suture')))
+    assert.ok(plan.neurovascularPrecautionsFa.some((n) => n.includes('Descending Palatine Artery')))
+  })
+
+  it('گیت‌کیپر گسترش عرضی ماگزیلا: الزام جراحی SARPE در نیاز به تعریض بیش از ۵ میلی‌متر', () => {
+    const plan = evaluateOrthognathicPlan({
+      patientId: 'pt-ortho-sarpe-02',
+      skeletalClassification: 'CLASS_III_PROGNATHIC',
+      maxillaryLeFortAdvancementMm: 3.0,
+      maxillaryLeFortImpactionMm: 0,
+      mandibularBssoAdvancementMm: -5.0, // Setback 5mm
+      mandibularAsymmetryCorrectionMm: 0,
+      genioplastyAdvancementMm: 0,
+      genioplastyVerticalReductionMm: 0,
+      transverseExpansionRequiredMm: 7.0, // > 5.0mm = SARPE Gatekeeper!
+      patientAgeYears: 26,
+      hasPreExistingIanSensoryDeficit: false,
+    })
+
+    assert.ok(plan.surgicalSafetyWarningsFa.some((w) => w.includes('SARPE')))
+    assert.ok(plan.surgicalSafetyWarningsFa.some((w) => w.includes('نکروز عروقی')))
+  })
+
+  it('استئوتومی BSSO فک پایین با جابجایی شدید (> 8mm): هشدار کشش عصب IAN، ریسک عود اسکلتی بالا و الزام پیچ‌های بای‌کورتیکال', () => {
+    const plan = evaluateOrthognathicPlan({
+      patientId: 'pt-ortho-bsso-03',
+      skeletalClassification: 'CLASS_II_RETROGNATHIC',
+      maxillaryLeFortAdvancementMm: 2.0,
+      maxillaryLeFortImpactionMm: 0,
+      mandibularBssoAdvancementMm: 10.0, // > 8mm
+      mandibularAsymmetryCorrectionMm: 2.0,
+      genioplastyAdvancementMm: 5.0,
+      genioplastyVerticalReductionMm: 0,
+      transverseExpansionRequiredMm: 2.0,
+      patientAgeYears: 28,
+      hasPreExistingIanSensoryDeficit: false,
+    })
+
+    assert.equal(plan.relapseRiskTier, 'HIGH_RELAPSE_RISK')
+    assert.ok(plan.surgicalSafetyWarningsFa.some((w) => w.includes('عود اسکلتی')))
+    // 10mm * 0.75 = 7.5mm lower lip movement
+    assert.ok(plan.fixationGuidanceFa.includes('Bicortical Positional Screws'))
+    assert.ok(plan.neurovascularPrecautionsFa.some((n) => n.includes('عصب آلوئولار تحتانی (IAN)')))
+  })
+
+  it('استئوتومی BSSO عقب‌نشینی (Setback) در پروگناتیسم کلاس ۳ و ژنیوپلاستی چانه با ضریب ۰.۹ بافت نرم', () => {
+    const plan = evaluateOrthognathicPlan({
+      patientId: 'pt-ortho-class3-04',
+      skeletalClassification: 'CLASS_III_PROGNATHIC',
+      maxillaryLeFortAdvancementMm: 4.0,
+      maxillaryLeFortImpactionMm: 0,
+      mandibularBssoAdvancementMm: -6.0, // Setback 6mm
+      mandibularAsymmetryCorrectionMm: 0,
+      genioplastyAdvancementMm: 4.0,
+      genioplastyVerticalReductionMm: 2.0,
+      transverseExpansionRequiredMm: 0,
+      patientAgeYears: 24,
+      hasPreExistingIanSensoryDeficit: false,
+    })
+
+    assert.ok(plan.surgicalProceduresFa.some((p) => p.includes('BSSO Setback')))
+    // 4.0mm * 0.9 = 3.6mm chin projection
+    assert.ok(plan.softTissueAestheticPredictionsFa.some((p) => p.includes('3.6 میلی‌متر')))
+  })
+
+  it('تحلیل سفالومتری اسکلتی کلاس ۲ و ۳ با زوایای SNA، SNB و ANB', () => {
+    const class2 = analyzeCephalometrics({
+      patientId: 'pt-ceph-01',
+      patientAge: 22,
+      isMale: false,
+      snaAngleDeg: 82,
+      snbAngleDeg: 74,
+      anbAngleDeg: 8, // > 7.0° in adult = Surgical candidate
+      fmaAngleDeg: 25,
+      u1ToNaAngleDeg: 28,
+      u1ToNaDistanceMm: 5,
+      l1ToNbAngleDeg: 24,
+      l1ToNbDistanceMm: 4,
+    })
+
+    assert.equal(class2.skeletalClass, 'CLASS_II_DIVISION_1')
+    assert.equal(class2.isSurgicalCaseCandidate, true)
+
+    const class3 = analyzeCephalometrics({
+      patientId: 'pt-ceph-02',
+      patientAge: 25,
+      isMale: true,
+      snaAngleDeg: 80,
+      snbAngleDeg: 85,
+      anbAngleDeg: -5, // < 0° = Class III
+      fmaAngleDeg: 30,
+      u1ToNaAngleDeg: 20,
+      u1ToNaDistanceMm: 3,
+      l1ToNbAngleDeg: 22,
+      l1ToNbDistanceMm: 3,
+    })
+
+    assert.equal(class3.skeletalClass, 'CLASS_III')
+    assert.equal(class3.isSurgicalCaseCandidate, true)
+    assert.ok(class3.recommendedMechanicsFa.some((m) => m.includes('آماده‌سازی دندانی برای جراحی دو فک ارتوگناتیک')))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')

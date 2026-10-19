@@ -43,6 +43,8 @@ export interface ZygomaticCaseInput {
   hasPreExistingChronicSinusitis: boolean
 }
 
+export type ZygomaCaseInput = ZygomaticCaseInput
+
 export interface ZygomaAssessmentReport {
   isSurgicallyFeasible: boolean
   predominantZagaType: ZagaClassification

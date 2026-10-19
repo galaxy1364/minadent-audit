@@ -83,5 +83,5 @@
   "confidence": 0.85,
   "detectedAt": "2026-10-12T06:03:29.021Z",
   "appliedAt": "2026-10-12T06:03:29.021Z",
-  "rationale": "Git analysis: 653 tracked files, 44 branches (44 local, 1 remote), 121 commits (120 last 30d), 3 authors (30d), high activity, ~135 KB git objects, 10d old. Remote git (https://github.com/galaxy1364/minadent-audit.git): 1 remote branch, 3 remote authors (30d), via remote-tracking. Collaborative or multi-branch product — full sync and attribution."
+  "rationale": "Git analysis: 1133 tracked files, 44 branches (44 local, 1 remote), 156 commits (155 last 30d), 3 authors (30d), high activity, ~47 KB git objects. Remote git (https://github.com/galaxy1364/minadent-audit.git): 1 remote branch, 3 remote authors (30d), via remote-tracking. Collaborative or multi-branch product — full sync and attribution."
 }

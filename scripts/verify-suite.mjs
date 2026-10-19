@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
 console.log('===============================================================')
-console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.9.0')
+console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 3.0.0')
 console.log('===============================================================')
 
 let totalTests = 0
@@ -2729,9 +2729,424 @@ describe('Lang & Tonetti Periodontal Risk Assessment (آنالیز ریسک چن
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 45: TMJ Examination & Occlusal TMD Diagnostics
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateTmdOcclusalStatus } from '../artifacts/minadent/src/lib/tmdOcclusionEngine.ts'
+
+describe('TMJ & Occlusal TMD Diagnostics (تشخیص اختلالات مفصل گیجگاهی-فکی و اکلوژن)', () => {
+  it('عملکرد نرمال مفصل فک با باز شدن دهان بالای ۴۰ میلی‌متر و فاقد صدا یا درد', () => {
+    const res = evaluateTmdOcclusalStatus({
+      patientId: 'pt-tmd-normal',
+      maximumMouthOpeningMm: 45,
+      lateralExcursionRightMm: 9,
+      lateralExcursionLeftMm: 9,
+      protrusionMm: 8,
+      jointSoundRight: 'NONE',
+      jointSoundLeft: 'NONE',
+      hasMasseterTenderness: false,
+      hasTemporalisTenderness: false,
+      hasJointCapsuleTenderness: false,
+      toothWearAttritionGrade: 0,
+      hasScallopedTongueOrLineaAlba: false,
+      crToMipSlideMm: 0.5,
+    })
+
+    assert.equal(res.primaryDiagnosis, 'NORMAL_MASTICATORY_FUNCTION')
+    assert.equal(res.isMouthOpeningRestricted, false)
+  })
+
+  it('تشخیص قفل‌شدگی حاد فک (Closed Lock) با تریسموس زیر ۲۵ میلی‌متر و توصیه آرتروسنتز اورژانسی', () => {
+    const res = evaluateTmdOcclusalStatus({
+      patientId: 'pt-tmd-lock',
+      maximumMouthOpeningMm: 21, // < 25mm severe trismus
+      lateralExcursionRightMm: 4,
+      lateralExcursionLeftMm: 3,
+      protrusionMm: 3,
+      jointSoundRight: 'NONE',
+      jointSoundLeft: 'NONE',
+      hasMasseterTenderness: true,
+      hasTemporalisTenderness: false,
+      hasJointCapsuleTenderness: true,
+      toothWearAttritionGrade: 1,
+      hasScallopedTongueOrLineaAlba: false,
+      crToMipSlideMm: 1.0,
+    })
+
+    assert.equal(res.primaryDiagnosis, 'DISC_DISPLACEMENT_WITHOUT_REDUCTION_CLOSED_LOCK')
+    assert.equal(res.isMouthOpeningRestricted, true)
+    assert.ok(res.trismusAlertFa.includes('تریسموس شدید'))
+    assert.ok(res.clinicalRecommendationsFa.some((r) => r.includes('آرتروسنتز')))
+  })
+
+  it('تشخیص کلیک متقابل ناشی از جابجایی قدامی دیسک با جاافتادن (Reduction)', () => {
+    const res = evaluateTmdOcclusalStatus({
+      patientId: 'pt-tmd-click',
+      maximumMouthOpeningMm: 42,
+      lateralExcursionRightMm: 8,
+      lateralExcursionLeftMm: 8,
+      protrusionMm: 7,
+      jointSoundRight: 'RECIPROCAL_CLICK',
+      jointSoundLeft: 'NONE',
+      hasMasseterTenderness: false,
+      hasTemporalisTenderness: false,
+      hasJointCapsuleTenderness: false,
+      toothWearAttritionGrade: 1,
+      hasScallopedTongueOrLineaAlba: false,
+      crToMipSlideMm: 1.5,
+    })
+
+    assert.equal(res.primaryDiagnosis, 'DISC_DISPLACEMENT_WITH_REDUCTION')
+    assert.ok(res.jointPathologyFa.includes('کلیک متقابل'))
+  })
+
+  it('تشخیص استئوآرتریت دژنراتیو با صدای کریپیتاسیون سایش شن‌ریزه در مفصل TMJ', () => {
+    const res = evaluateTmdOcclusalStatus({
+      patientId: 'pt-tmd-osteo',
+      maximumMouthOpeningMm: 32,
+      lateralExcursionRightMm: 5,
+      lateralExcursionLeftMm: 6,
+      protrusionMm: 5,
+      jointSoundRight: 'CREPITUS_GRATING',
+      jointSoundLeft: 'CREPITUS_GRATING',
+      hasMasseterTenderness: true,
+      hasTemporalisTenderness: true,
+      hasJointCapsuleTenderness: true,
+      toothWearAttritionGrade: 2,
+      hasScallopedTongueOrLineaAlba: true,
+      crToMipSlideMm: 2.5,
+    })
+
+    assert.equal(res.primaryDiagnosis, 'TMJ_OSTEOARTHRITIS_DEGENERATIVE')
+    assert.ok(res.clinicalRecommendationsFa.some((r) => r.includes('CBCT')))
+  })
+
+  it('تشخیص براکسیسم شدید و سایش عاجی با تجویز نایت‌گارد سخت میشیگان', () => {
+    const res = evaluateTmdOcclusalStatus({
+      patientId: 'pt-tmd-brux',
+      maximumMouthOpeningMm: 44,
+      lateralExcursionRightMm: 9,
+      lateralExcursionLeftMm: 9,
+      protrusionMm: 8,
+      jointSoundRight: 'NONE',
+      jointSoundLeft: 'NONE',
+      hasMasseterTenderness: true,
+      hasTemporalisTenderness: true,
+      hasJointCapsuleTenderness: false,
+      toothWearAttritionGrade: 3, // Severe
+      hasScallopedTongueOrLineaAlba: true,
+      crToMipSlideMm: 2.5,
+    })
+
+    assert.equal(res.primaryDiagnosis, 'SEVERE_BRUXISM_OCCLUSAL_COLLAPSE')
+    assert.ok(res.recommendedSplintTypeFa.includes('میشیگان'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 46: Vital Pulp Therapy & Regenerative Endodontics
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateVitalPulpTherapy } from '../artifacts/minadent/src/lib/vitalPulpTherapy.ts'
+
+describe('Vital Pulp Therapy & Apexogenesis (درمان پالپ زنده، آپکسوژنز و باززنده‌سازی)', () => {
+  it('دندان دائمی نابالغ با پالپ زنده: تایید آپکسوژنزیس با ام‌تی‌ای/بایودنتین جهت طویل شدن ریشه', () => {
+    const res = evaluateVitalPulpTherapy({
+      toothNumberFdi: 21,
+      coldTestResponse: 'IMMEDIATE_SHARP_RESOLVES_QUICKLY',
+      eptReading: 25, // Vital
+      hasSpontaneousNocturnalPain: false,
+      isPercussionTender: false,
+      hasPeriapicalRadiolucency: false,
+      isApicalForamenOpenImmature: true, // Open apex
+      pulpExposureDiameterMm: 1.0,
+      hemostasisAchievedWithinMinutes: 2,
+    })
+
+    assert.equal(res.isToothVital, true)
+    assert.equal(res.recommendedTherapy, 'APEXOGENESIS_VITAL_PULP')
+    assert.ok(res.recommendedTherapyFa.includes('آپکسوژنزیس'))
+    assert.ok(res.biomaterialOfChoiceFa.includes('MTA') || res.biomaterialOfChoiceFa.includes('Biodentine'))
+  })
+
+  it('دندان دائمی نابالغ با پالپ نکروز: تایید پروتکل باززنده‌سازی اندودانتیکس (Revascularization)', () => {
+    const res = evaluateVitalPulpTherapy({
+      toothNumberFdi: 11,
+      coldTestResponse: 'NO_RESPONSE',
+      eptReading: 80, // Necrotic
+      hasSpontaneousNocturnalPain: false,
+      isPercussionTender: true,
+      hasPeriapicalRadiolucency: true,
+      isApicalForamenOpenImmature: true, // Open apex with necrosis
+    })
+
+    assert.equal(res.isToothVital, false)
+    assert.equal(res.pulpDiagnosis, 'PULP_NECROSIS')
+    assert.equal(res.recommendedTherapy, 'REGENERATIVE_ENDODONTICS_REVASCULARIZATION')
+    assert.ok(res.biomaterialOfChoiceFa.includes('پاست سه‌گانه آنتی‌بیوتیک'))
+  })
+
+  it('پالپیت برگشت‌ناپذیر تاجی در دندان بالغ با هموستاز زیر ۵ دقیقه: پالپوتومی کامل تاجی با بیوسرامیک', () => {
+    const res = evaluateVitalPulpTherapy({
+      toothNumberFdi: 36,
+      coldTestResponse: 'LINGERING_PAIN_OVER_10_SECONDS',
+      eptReading: 35,
+      hasSpontaneousNocturnalPain: true,
+      isPercussionTender: false,
+      hasPeriapicalRadiolucency: false,
+      isApicalForamenOpenImmature: false,
+      pulpExposureDiameterMm: 2.0,
+      hemostasisAchievedWithinMinutes: 4, // <= 5 mins
+    })
+
+    assert.equal(res.isToothVital, true)
+    assert.equal(res.pulpDiagnosis, 'SYMPTOMATIC_IRREVERSIBLE_PULPITIS')
+    assert.equal(res.recommendedTherapy, 'FULL_CORONAL_PULPOTOMY')
+    assert.ok(res.clinicalGuidanceFa.some((g) => g.includes('سدیم هایپوکلریت')))
+  })
+
+  it('پالپ نکروز دندان بالغ: پالپکتومی و روت کانال سنتی با سیلر بیوسرامیک', () => {
+    const res = evaluateVitalPulpTherapy({
+      toothNumberFdi: 46,
+      coldTestResponse: 'NO_RESPONSE',
+      eptReading: 80,
+      hasSpontaneousNocturnalPain: false,
+      isPercussionTender: true,
+      hasPeriapicalRadiolucency: true,
+      isApicalForamenOpenImmature: false,
+    })
+
+    assert.equal(res.isToothVital, false)
+    assert.equal(res.recommendedTherapy, 'PULPECTOMY_AND_ROOT_CANAL_THERAPY')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 47: Dental Unit Waterline (DUWL) Infection Control
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  evaluateDuwlWaterSafety,
+  validateSurgicalIrrigationGate,
+} from '../artifacts/minadent/src/lib/duwlInfectionControl.ts'
+
+describe('DUWL Infection Control (کیفیت میکروبی آب یونیت و گیت شستشوی جراحی)', () => {
+  it('تایید کیفیت میکروبی خطوط آب یونیت با شمارش زیر ۵۰۰ CFU/mL', () => {
+    const res = evaluateDuwlWaterSafety({
+      chairId: 'unit-1',
+      testedDateIso: '2026-10-18T00:00:00.000Z',
+      colonyFormingUnitsPerMl: 85,
+      testingMethod: 'HPC_DIPSLIDE',
+      disinfectantTabletInUse: 'A-dec ICX',
+    })
+
+    assert.equal(res.isWaterlineSafeForRoutineCare, true)
+    assert.equal(res.isChairQuarantined, false)
+    assert.ok(res.complianceStatusFa.includes('تایید است'))
+  })
+
+  it('قرنطینه فوری یونیت و الزام شوک شیمیایی در صورت فراتر رفتن بار میکروبی از ۵۰۰ CFU/mL', () => {
+    const res = evaluateDuwlWaterSafety({
+      chairId: 'unit-2',
+      testedDateIso: '2026-10-18T00:00:00.000Z',
+      colonyFormingUnitsPerMl: 850, // > 500 CFU/mL
+      testingMethod: 'ACCREDITED_LAB_CULTURE',
+      disinfectantTabletInUse: 'None',
+    })
+
+    assert.equal(res.isWaterlineSafeForRoutineCare, false)
+    assert.equal(res.isChairQuarantined, true)
+    assert.ok(res.warningAlertsFa.some((a) => a.includes('توقف فوری')))
+    assert.ok(res.recommendedShockTreatmentFa.includes('شوک ضدعفونی'))
+  })
+
+  it('ممنوعیت مطلق استفاده از آب خطوط یونیت در جراحی ایمپلنت و الزام سرم سالین استریل', () => {
+    const gateRes = validateSurgicalIrrigationGate({
+      procedureType: 'SURGICAL_IMPLANT',
+      irrigationSource: 'UNIT_WATERLINE', // Violation!
+    })
+
+    assert.equal(gateRes.isAllowed, false)
+    assert.ok(gateRes.hardStopReasonFa.includes('ممنوعیت قطعی CDC/ADA'))
+    assert.ok(gateRes.irrigationGuidanceFa.includes('نرمال سالین (۰.۹٪ NaCl)'))
+  })
+
+  it('تایید شستشوی جراحی با سرم نرمال سالین پمپ پریستالتیک', () => {
+    const gateRes = validateSurgicalIrrigationGate({
+      procedureType: 'SURGICAL_IMPLANT',
+      irrigationSource: 'STERILE_SALINE_EXTERNAL_PUMP',
+    })
+
+    assert.equal(gateRes.isAllowed, true)
+    assert.ok(gateRes.irrigationGuidanceFa.includes('تایید شد'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 48: Biocompatible Dental Anaphylaxis & Material Allergy Gatekeeper
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateAllergySafetyGate } from '../artifacts/minadent/src/lib/dentalAllergySafety.ts'
+
+describe('Dental Material Allergy Gatekeeper (گیت‌کیپر ایمنی آلرژی لاتکس، سولفیت و فلزات)', () => {
+  it('ایست قرمز آنافیلاکسی لاتکس در صورت انتخاب دستکش یا رابردم لاتکس طبیعی', () => {
+    const res = evaluateAllergySafetyGate(
+      {
+        patientId: 'pt-latex-allergic',
+        hasLatexAllergy: true,
+        hasSulfitePreservativeAllergy: false,
+        hasPenicillinBetaLactamAllergy: false,
+        hasNickelMetalAllergy: false,
+        hasAspirinNsaidExacerbatedRespiratoryDisease: false,
+      },
+      {
+        plannedAnesthetic: 'MEPIVACAINE_3_PERCENT_PLAIN',
+        plannedGloveType: 'LATEX', // Violation!
+        plannedRubberDam: 'NATURAL_RUBBER_LATEX', // Violation!
+      }
+    )
+
+    assert.equal(res.isSafeToProceed, false)
+    assert.equal(res.hardStopViolationsFa.length, 2)
+    assert.ok(res.mandatorySubstitutionsFa.some((s) => s.includes('نیتریل')))
+    assert.ok(res.mandatorySubstitutionsFa.some((s) => s.includes('بدون لاتکس')))
+  })
+
+  it('ایست قرمز بی‌حسی حاوی اپی‌نفرین در بیمار دارای آلرژی به نگه‌دارنده متابی‌سولفیت', () => {
+    const res = evaluateAllergySafetyGate(
+      {
+        patientId: 'pt-sulfite',
+        hasLatexAllergy: false,
+        hasSulfitePreservativeAllergy: true, // Sulfite / Bisulfite allergy
+        hasPenicillinBetaLactamAllergy: false,
+        hasNickelMetalAllergy: false,
+        hasAspirinNsaidExacerbatedRespiratoryDisease: false,
+      },
+      {
+        plannedAnesthetic: 'LIDOCAINE_2_PERCENT_EPI', // Violation: contains bisulfite!
+        plannedGloveType: 'NITRILE',
+        plannedRubberDam: 'SYNTHETIC_NON_LATEX',
+      }
+    )
+
+    assert.equal(res.isSafeToProceed, false)
+    assert.ok(res.hardStopViolationsFa.some((v) => v.includes('متابی‌سولفیت')))
+    assert.ok(res.mandatorySubstitutionsFa.some((s) => s.includes('مپیواکائین ۳٪ ساده')))
+  })
+
+  it('مسدودسازی سیم نیکل-تیتانیوم (NiTi) در بیمار دارای آلرژی فلزات و جایگزینی با بتا-تیتانیوم', () => {
+    const res = evaluateAllergySafetyGate(
+      {
+        patientId: 'pt-nickel',
+        hasLatexAllergy: false,
+        hasSulfitePreservativeAllergy: false,
+        hasPenicillinBetaLactamAllergy: false,
+        hasNickelMetalAllergy: true,
+        hasAspirinNsaidExacerbatedRespiratoryDisease: false,
+      },
+      {
+        plannedAnesthetic: 'MEPIVACAINE_3_PERCENT_PLAIN',
+        plannedGloveType: 'NITRILE',
+        plannedRubberDam: 'NONE',
+        plannedOrthodonticWire: 'NICKEL_TITANIUM_NITI', // Violation!
+      }
+    )
+
+    assert.equal(res.isSafeToProceed, false)
+    assert.ok(res.mandatorySubstitutionsFa.some((s) => s.includes('بتا-تیتانیوم')))
+  })
+
+  it('جایگزینی ایمن آنتی‌بیوتیک با کلیندامایسین در بیمار دارای آلرژی آنافیلاکسی به پنی‌سیلین', () => {
+    const res = evaluateAllergySafetyGate(
+      {
+        patientId: 'pt-penicillin',
+        hasLatexAllergy: false,
+        hasSulfitePreservativeAllergy: false,
+        hasPenicillinBetaLactamAllergy: true,
+        hasNickelMetalAllergy: false,
+        hasAspirinNsaidExacerbatedRespiratoryDisease: false,
+      },
+      {
+        plannedAnesthetic: 'MEPIVACAINE_3_PERCENT_PLAIN',
+        plannedGloveType: 'NITRILE',
+        plannedRubberDam: 'SYNTHETIC_NON_LATEX',
+        prescribedAntibiotic: 'AMOXICILLIN', // Violation!
+      }
+    )
+
+    assert.equal(res.isSafeToProceed, false)
+    assert.ok(res.mandatorySubstitutionsFa.some((s) => s.includes('کلیندامایسین')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 49: Pediatric Behavior Guidance & Local Anesthetic Safety Limits
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluatePediatricEncounter } from '../artifacts/minadent/src/lib/pediatricBehaviorManagement.ts'
+
+describe('Pediatric Behavior & Anesthetic Limits (هدایت رفتاری اطفال و سقف مجاز کارپول بی‌حسی)', () => {
+  it('کودک با رتبه ۱ فرانکل (امتناع شدید) و پوسیدگی‌های متعدد: کاندید بیهوشی عمومی بیمارستانی', () => {
+    const res = evaluatePediatricEncounter({
+      patientId: 'pt-child-frankl1',
+      childAgeYears: 3,
+      childWeightKg: 13,
+      franklRating: 'RATING_1_DEFINITELY_NEGATIVE',
+      hasHistoryOfDentalTraumaOrPhobia: true,
+      isMultipleQuadInvasiveCarePlanned: true,
+      chosenAnesthetic: 'LIDOCAINE_2_PERCENT_EPI',
+    })
+
+    assert.equal(res.franklRating, 'RATING_1_DEFINITELY_NEGATIVE')
+    assert.equal(res.isSedationOrGaIndicated, true)
+    assert.ok(res.sedationRecommendationFa.includes('بیهوشی عمومی'))
+  })
+
+  it('کودک با رتبه ۲ فرانکل: بکارگیری تکنیک بگو-نشان‌بده-انجام‌بده (Tell-Show-Do) و سدیشن N2O', () => {
+    const res = evaluatePediatricEncounter({
+      patientId: 'pt-child-frankl2',
+      childAgeYears: 6,
+      childWeightKg: 20,
+      franklRating: 'RATING_2_NEGATIVE',
+      hasHistoryOfDentalTraumaOrPhobia: false,
+      isMultipleQuadInvasiveCarePlanned: false,
+      chosenAnesthetic: 'LIDOCAINE_2_PERCENT_EPI',
+    })
+
+    assert.ok(res.recommendedBehaviorTechniquesFa.some((t) => t.includes('Tell-Show-Do')))
+    assert.ok(res.sedationRecommendationFa.includes('اکسید نیترو'))
+  })
+
+  it('محاسبه دقیق سقف مجاز کارپول لیدوکائین برای کودک ۱۵ کیلوگرمی جهت جلوگیری از سمیت (LAST)', () => {
+    const res = evaluatePediatricEncounter({
+      patientId: 'pt-child-weight',
+      childAgeYears: 4,
+      childWeightKg: 15, // 15 kg * 4.4 mg/kg = 66 mg max
+      franklRating: 'RATING_3_POSITIVE',
+      hasHistoryOfDentalTraumaOrPhobia: false,
+      isMultipleQuadInvasiveCarePlanned: false,
+      chosenAnesthetic: 'LIDOCAINE_2_PERCENT_EPI', // 36mg per carpule -> 66/36 = 1.83 carpules max
+    })
+
+    assert.equal(res.maximumAllowableDoseMg, 66)
+    assert.equal(res.maximumSafeCarpulesCount, 1.83)
+  })
+
+  it('منع مصرف آرتیکائین ۴٪ در کودکان زیر ۴ سال طبق استانداردهای FDA و AAPD', () => {
+    const res = evaluatePediatricEncounter({
+      patientId: 'pt-toddler',
+      childAgeYears: 2.5, // < 4 years
+      childWeightKg: 12,
+      franklRating: 'RATING_2_NEGATIVE',
+      hasHistoryOfDentalTraumaOrPhobia: false,
+      isMultipleQuadInvasiveCarePlanned: false,
+      chosenAnesthetic: 'ARTICAINE_4_PERCENT_EPI',
+    })
+
+    assert.ok(res.anestheticSafetyAlertsFa.some((a) => a.includes('کودکان زیر ۴ سال')))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 
 
 

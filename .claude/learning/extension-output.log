@@ -266,3 +266,35 @@
 [2026-10-17T11:19:29.754Z] CLI loop-guard hook updated.
 [2026-10-17T11:19:29.755Z] CLI MCP server: already configured — agents can connect.
 [2026-10-17T11:19:29.791Z] Dir cache guard hook updated.
+[2026-10-19T06:00:49.477Z] 
+=== Scheduled skill set resolver ===
+[2026-10-19T06:00:49.478Z] ## Skill set resolver plan
+
+### Remove
+- skill-creator: not relevant (unused)
+
+### Keep (12 skill(s))
+- cross-platform-scripting: relevant to workspace
+- deployment-practical: relevant to workspace
+- doc-coauthoring: relevant to workspace
+- extension-value-audit: relevant to workspace
+- file-style-conventions: protected
+- github-actions-ci: relevant to workspace
+- self-learning: protected
+- skill-feedback-adaptation: relevant to workspace
+- skill-official-updater: protected
+- skill-usage-insights: protected
+- vitest-extension-testing: relevant to workspace
+- xlsx: relevant to workspace
+[2026-10-19T06:00:49.478Z] Removed: skill-creator
+[2026-10-19T06:00:49.523Z] Attribution v2 hooks updated (claude/cursor/kiro/copilot as enabled).
+[2026-10-19T06:00:49.663Z] Cost control hook scripts refreshed across Claude, Cursor, Kiro, and Copilot paths.
+[2026-10-19T06:00:49.808Z] SKILL lint: [warning] extension-value-audit: Description is 788 chars (recommended max 500)
+[2026-10-19T06:00:49.808Z] SKILL lint: [warning] xlsx: Description is 943 chars (recommended max 500)
+[2026-10-19T06:00:50.589Z] Propagated workspace skills to 33 other agent path(s) (cursor/kiro/copilot).
+[2026-10-19T06:00:50.596Z] SKILL lint: [warning] extension-value-audit (cursor): Description is 788 chars (recommended max 500)
+[2026-10-19T06:00:50.597Z] SKILL lint: [warning] extension-value-audit (kiro): Description is 788 chars (recommended max 500)
+[2026-10-19T06:00:50.598Z] Skill set resolver — removed 1.
+[2026-10-19T06:00:51.771Z] Project profile: Multi-agent team — Git analysis: 1133 tracked files, 44 branches (44 local, 1 remote), 156 commits (155 last 30d), 3 authors (30d), high activity, ~47 KB git objects. Remote git (https://github.com/galaxy1364/minadent-audit.git): 1 remote branch, 3 remote authors (30d), via remote-tracking. Collaborative or multi-branch product — full sync and attribution.
+[2026-10-19T06:00:51.955Z] Task proposals refreshed locally (8 skills).
+[2026-10-19T06:00:52.650Z] Task skill focus: 12 active, 1 ignored for this task.

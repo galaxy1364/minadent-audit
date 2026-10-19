@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
 console.log('===============================================================')
-console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.5.0')
+console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.8.0')
 console.log('===============================================================')
 
 let totalTests = 0
@@ -2065,8 +2065,339 @@ describe('Emergency Dental Triage & Prioritization (تریاژ اورژانس د
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 35: Digital Smile Design (DSD) & Aesthetic Golden Proportion Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import { analyzeDigitalSmileDesign } from '../artifacts/minadent/src/lib/digitalSmileDesign.ts'
+
+describe('Digital Smile Design & Golden Proportion (طراحی دیجیتال لبخند و نسبت طلایی زیبایی)', () => {
+  it('تحلیل نسبت ایده‌آل عرض به طول دندان‌های سانترال (۸۰٪) و انطباق خط وسط', () => {
+    const res = analyzeDigitalSmileDesign({
+      patientId: 'pt-dsd-1',
+      centralIncisorWidthMm: 8.5,
+      centralIncisorLengthMm: 10.5,
+      lateralIncisorApparentWidthMm: 5.25, // ~61.8% of 8.5mm
+      canineApparentWidthMm: 3.25,
+      midlineDeviationMm: 0,
+      gingivalDisplayOnFullSmileMm: 1.5,
+      targetShade: 'BL1_BLEACH',
+    })
+
+    assert.equal(res.isCentralRatioIdeal, true)
+    assert.ok(res.widthToLengthRatioPercent >= 75 && res.widthToLengthRatioPercent <= 85)
+    assert.ok(res.goldenProportionCompliancePercent >= 80)
+    assert.equal(res.smileLineType, 'MEDIUM')
+    assert.ok(res.midlineStatusFa.includes('منطبق بر خط وسط صورت'))
+    assert.ok(res.labPrescriptionFa.includes('BL1_BLEACH'))
+  })
+
+  it('تشخیص دندان‌های کوتاه مربعی با نسبت عرض به طول بالا (>۸۵٪) و پیشنهاد کراون لنکتنینگ', () => {
+    const res = analyzeDigitalSmileDesign({
+      patientId: 'pt-dsd-2',
+      centralIncisorWidthMm: 9.0,
+      centralIncisorLengthMm: 9.0, // 100% ratio
+      lateralIncisorApparentWidthMm: 5.5,
+      canineApparentWidthMm: 3.5,
+      midlineDeviationMm: 0.5,
+      gingivalDisplayOnFullSmileMm: 2.0,
+      targetShade: 'A1',
+    })
+
+    assert.equal(res.isCentralRatioIdeal, false)
+    assert.equal(res.widthToLengthRatioPercent, 100)
+    assert.ok(res.recommendedProceduresFa.some((r) => r.includes('کراون لنکتنینگ') || r.includes('ژنژیوکتومی')))
+  })
+
+  it('تشخیص لبخند لثه‌ای حاد (Gummy Smile > 3mm) و توصیه ژنژیوپلاستی لیزری', () => {
+    const res = analyzeDigitalSmileDesign({
+      patientId: 'pt-dsd-3',
+      centralIncisorWidthMm: 8.5,
+      centralIncisorLengthMm: 10.5,
+      lateralIncisorApparentWidthMm: 5.25,
+      canineApparentWidthMm: 3.25,
+      midlineDeviationMm: 2.5, // Significant deviation
+      gingivalDisplayOnFullSmileMm: 4.5, // > 3mm gummy smile
+      targetShade: 'A2',
+    })
+
+    assert.equal(res.smileLineType, 'HIGH_GUMMY')
+    assert.ok(res.gingivalDisplayStatusFa.includes('Gummy Smile'))
+    assert.ok(res.recommendedProceduresFa.some((r) => r.includes('ژنژیوپلاستی با لیزر')))
+    assert.ok(res.estheticDiagnosesFa.some((d) => d.includes('انحراف خط وسط')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 36: Smart Clinical Dental Inventory, FEFO & Expiry Safety Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  dispatchMaterialFefo,
+  calculateDirectEncounterMaterialCost,
+  getDaysUntilExpiry,
+} from '../artifacts/minadent/src/lib/smartInventoryEngine.ts'
+
+describe('Smart Clinical Dental Inventory & FEFO Safety (انبارداری هوشمند و ایمنی انقضای مواد)', () => {
+  const refDate = '2026-10-19T00:00:00.000Z'
+
+  it('عدم صدور کالا و بازگشت خطای عدم موجودی در صورت صفر بودن انبار', () => {
+    const res = dispatchMaterialFefo([], refDate)
+    assert.equal(res.allowed, false)
+    assert.ok(res.errorFa.includes('موجودی ماده دندانپزشکی در انبار کلینیک صفر است'))
+  })
+
+  it('انتخاب هوشمند بچ با نزدیک‌ترین تاریخ انقضا طبق اصل FEFO جهت کاهش دورریز کلینیک', () => {
+    const batches = [
+      {
+        batchId: 'batch-2027',
+        materialCode: 'BOND-G5',
+        brandName: 'Single Bond Universal',
+        lotNumber: 'LOT-2027-A',
+        quantityOnHand: 10,
+        unitCostRials: 12_000_000,
+        manufactureDate: '2025-01-01',
+        expiryDate: '2027-06-01',
+      },
+      {
+        batchId: 'batch-2026-nov',
+        materialCode: 'BOND-G5',
+        brandName: 'Single Bond Universal',
+        lotNumber: 'LOT-2026-NOV',
+        quantityOnHand: 3,
+        unitCostRials: 11_500_000,
+        manufactureDate: '2024-11-01',
+        expiryDate: '2026-11-15', // Nearest expiry (~27 days)
+      },
+      {
+        batchId: 'batch-2028',
+        materialCode: 'BOND-G5',
+        brandName: 'Single Bond Universal',
+        lotNumber: 'LOT-2028-C',
+        quantityOnHand: 20,
+        unitCostRials: 13_000_000,
+        manufactureDate: '2026-01-01',
+        expiryDate: '2028-01-01',
+      },
+    ]
+
+    const res = dispatchMaterialFefo(batches, refDate)
+    assert.equal(res.allowed, true)
+    assert.equal(res.dispatchedBatchId, 'batch-2026-nov')
+    assert.equal(res.dispatchedLotNumber, 'LOT-2026-NOV')
+    assert.ok(res.warningFa.includes('کمتر از ۳۰ روز دیگر'))
+  })
+
+  it('توقف سخت بالینی (Hard Stop) در صورت انقضای ماده و منع اکید مصرف روی یونیت', () => {
+    const expiredBatches = [
+      {
+        batchId: 'batch-exp',
+        materialCode: 'ANESTH-CART',
+        brandName: 'Lidocaine 2% + Epi 1:80000',
+        lotNumber: 'LOT-EXP-999',
+        quantityOnHand: 5,
+        unitCostRials: 450_000,
+        manufactureDate: '2023-01-01',
+        expiryDate: '2026-09-01', // Expired 48 days ago
+      },
+    ]
+
+    const res = dispatchMaterialFefo(expiredBatches, refDate)
+    assert.equal(res.allowed, false)
+    assert.ok(res.daysUntilExpiry < 0)
+    assert.ok(res.errorFa.includes('خطای ایمنی بالینی'))
+    assert.ok(res.errorFa.includes('مصرف روی یونیت اکیداً ممنوع است'))
+  })
+
+  it('محاسبه دقیق بهای تمام‌شده مواد مصرفی بالینی یک نوبت درمان دندانپزشکی', () => {
+    const materialsUsed = [
+      { materialCode: 'COMP-A2', quantity: 1, unitCostRials: 8_500_000 },
+      { materialCode: 'ANESTH-CARP', quantity: 2, unitCostRials: 500_000 },
+      { materialCode: 'MATRIX-BAND', quantity: 2, unitCostRials: 250_000 },
+    ]
+
+    const costResult = calculateDirectEncounterMaterialCost(materialsUsed)
+    assert.equal(costResult.itemsCount, 3)
+    assert.equal(costResult.totalConsumableCostRials, 10_000_000)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 37: Inter-Specialty Dental Referral & Medical Clearance Gatekeeper
+// ─────────────────────────────────────────────────────────────────────────────
+import { evaluateSurgicalClearanceGate } from '../artifacts/minadent/src/lib/clinicalReferralEngine.ts'
+
+describe('Inter-Specialty Dental Referral & Medical Clearance (ارجاعات تخصصی و استعلام کتبی پزشکی)', () => {
+  it('درمان‌های روتین بدون نیاز به استعلام بدون وقفه تایید می‌شوند', () => {
+    const res = evaluateSurgicalClearanceGate(false)
+    assert.equal(res.canProceedWithSurgery, true)
+    assert.equal(res.clinicalPrecautionsFa.length, 0)
+  })
+
+  it('ایست بالینی در صورت نیاز به استعلام پزشک معالج و عدم دریافت پاسخ', () => {
+    const res = evaluateSurgicalClearanceGate(true, undefined)
+    assert.equal(res.canProceedWithSurgery, false)
+    assert.ok(res.hardStopReasonFa.includes('ایست بالینی'))
+  })
+
+  it('ممنوعیت قطعی جراحی در صورت رد صلاحیت پزشکی توسط پزشک معالج (DENIED_UNFIT_FOR_SURGERY)', () => {
+    const res = evaluateSurgicalClearanceGate(true, {
+      clearanceId: 'clr-cardio-1',
+      status: 'DENIED_UNFIT_FOR_SURGERY',
+      epinephrineAllowed: false,
+      antibioticProphylaxisRequired: true,
+      physicianSignatureOrStamp: 'دکتر علوی - متخصص قلب و عروق نظام ۱۱۴۳۲',
+      signedDate: '2026-10-18',
+    })
+
+    assert.equal(res.canProceedWithSurgery, false)
+    assert.ok(res.hardStopReasonFa.includes('ممنوعیت مطلق جراحی'))
+  })
+
+  it('تایید جراحی با شرایط ویژه: منع اپی‌نفرین و الزام پروفیلاکسی آنتی‌بیوتیک', () => {
+    const res = evaluateSurgicalClearanceGate(true, {
+      clearanceId: 'clr-cardio-2',
+      status: 'APPROVED_WITH_PRECAUTIONS',
+      epinephrineAllowed: false,
+      antibioticProphylaxisRequired: true,
+      anticoagulationInstructionsFa: 'وارفارین قطع نشود؛ در صورت INR کمتر از ۳ جراحی مجاز است.',
+      physicianSignatureOrStamp: 'دکتر بهرامی - فوق تخصص غدد',
+      signedDate: '2026-10-18',
+    })
+
+    assert.equal(res.canProceedWithSurgery, true)
+    assert.equal(res.clinicalPrecautionsFa.length, 3)
+    assert.ok(res.clinicalPrecautionsFa.some((p) => p.includes('منع قطعی تزریق کارپول حاوی اپی‌نفرین')))
+    assert.ok(res.clinicalPrecautionsFa.some((p) => p.includes('پروفیلاکسی')))
+    assert.ok(res.clinicalPrecautionsFa.some((p) => p.includes('وارفارین قطع نشود')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 38: Dynamic Operatory Scheduling & Infection Control Turnaround
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  calculateOperatoryAppointmentSlot,
+  detectOperatoryCollision,
+  PROCEDURE_DURATIONS_MINUTES,
+  MANDATORY_DISINFECTION_BUFFER_MINUTES,
+} from '../artifacts/minadent/src/lib/operatorySchedulingEngine.ts'
+
+describe('Dynamic Operatory Scheduling & Infection Control (زمان‌بندی هوشمند یونیت‌ها و بافر ضدعفونی)', () => {
+  it('محاسبه دقیق زمان جراحی دندان عقل و افزودن بافر الزامی ۱۰ دقیقه‌ای ضدعفونی یونیت', () => {
+    const slot = calculateOperatoryAppointmentSlot({
+      procedureKey: 'SURGICAL_EXTRACTION',
+      doctorId: 'dr-rezaei',
+      chairId: 'unit-1',
+      desiredStartTimeStr: '16:00',
+    })
+
+    assert.equal(slot.procedureDurationMinutes, 45)
+    assert.equal(slot.disinfectionBufferMinutes, 10)
+    assert.equal(slot.totalOccupancyMinutes, 55)
+    assert.equal(slot.startTimeStr, '16:00')
+    assert.equal(slot.procedureEndTimeStr, '16:45')
+    assert.equal(slot.chairReadyForNextPatientTimeStr, '16:55')
+  })
+
+  it('تشخیص هوشمند تداخل زمان یونیت یکسان در بازه مشترک', () => {
+    const res = detectOperatoryCollision(
+      { doctorId: 'dr-a', chairId: 'unit-1', startMin: 960, endMin: 1015 }, // 16:00 - 16:55
+      { doctorId: 'dr-b', chairId: 'unit-1', startMin: 1000, endMin: 1045 } // 16:40 - 17:25 (Overlap)
+    )
+
+    assert.equal(res.hasCollision, true)
+    assert.ok(res.reasonFa.includes('تداخل یونیت دندانپزشکی'))
+  })
+
+  it('تشخیص تداخل پزشک در صورتی که همزمان برای دو یونیت متفاوت رزرو شود', () => {
+    const res = detectOperatoryCollision(
+      { doctorId: 'dr-surgeon', chairId: 'unit-1', startMin: 960, endMin: 1020 },
+      { doctorId: 'dr-surgeon', chairId: 'unit-2', startMin: 980, endMin: 1040 } // Overlap on doctor
+    )
+
+    assert.equal(res.hasCollision, true)
+    assert.ok(res.reasonFa.includes('تداخل زمان پزشک'))
+  })
+
+  it('عدم ثبت تداخل برای نوبت‌های متوالی بدون همپوشانی زمانی', () => {
+    const res = detectOperatoryCollision(
+      { doctorId: 'dr-a', chairId: 'unit-1', startMin: 960, endMin: 1015 },
+      { doctorId: 'dr-b', chairId: 'unit-1', startMin: 1015, endMin: 1060 } // Exactly finishes at 1015
+    )
+
+    assert.equal(res.hasCollision, false)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 39: CAMBRA Caries Risk Assessment & Patient Recall Loyalty Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import { calculateCambraRecallPlan } from '../artifacts/minadent/src/lib/patientRecallLoyalty.ts'
+
+describe('CAMBRA Caries Risk & Patient Recall Loyalty (ارزیابی ریسک کامبرا و وفادارسازی مراجعات دوره‌ای)', () => {
+  const refDate = '2026-10-19T00:00:00.000Z'
+
+  it('بیمار با ریسک فوق‌العاده شدید پوسیدگی (زروستومیا / خشکی دهان) در رده EXTREME با دوره ویزیت ۳ ماهه قرار می‌گیرد', () => {
+    const res = calculateCambraRecallPlan(
+      {
+        patientId: 'pt-cambra-1',
+        activeCariesCount: 4,
+        deepPocketSitesCount: 6,
+        hasHyposalivationOrXerostomia: true,
+        frequentSugarOrSnacking: true,
+        fluorideExposure: false,
+        lastVisitDateIso: '2026-08-01T00:00:00.000Z',
+      },
+      refDate
+    )
+
+    assert.equal(res.riskLevel, 'EXTREME')
+    assert.equal(res.recommendedRecallIntervalMonths, 3)
+    assert.ok(res.preventiveProtocolsFa.some((p) => p.includes('۵۰۰۰ppm')))
+    assert.ok(res.preventiveProtocolsFa.some((p) => p.includes('وارنیش فلوراید')))
+  })
+
+  it('تشخیص بیمار در معرض ریزش (Churn > 9 ماه غیبت) و تخصیص آفر انگیزشی بازگشت', () => {
+    const res = calculateCambraRecallPlan(
+      {
+        patientId: 'pt-cambra-churn',
+        activeCariesCount: 1,
+        deepPocketSitesCount: 0,
+        hasHyposalivationOrXerostomia: false,
+        frequentSugarOrSnacking: false,
+        fluorideExposure: true,
+        lastVisitDateIso: '2025-11-01T00:00:00.000Z', // ~11.5 months ago
+      },
+      refDate
+    )
+
+    assert.equal(res.isAtRiskOfChurn, true)
+    assert.ok(res.monthsSinceLastVisit >= 9.0)
+    assert.ok(res.loyaltyIncentiveOfferFa.includes('بسته بازگشت به سلامت'))
+  })
+
+  it('بیمار روتین با بهداشت مناسب در رده ریسک ملایم یا پایین با چکاپ دوره‌ای', () => {
+    const res = calculateCambraRecallPlan(
+      {
+        patientId: 'pt-cambra-low',
+        activeCariesCount: 0,
+        deepPocketSitesCount: 0,
+        hasHyposalivationOrXerostomia: false,
+        frequentSugarOrSnacking: false,
+        fluorideExposure: true,
+        lastVisitDateIso: '2026-09-01T00:00:00.000Z',
+      },
+      refDate
+    )
+
+    assert.equal(res.riskLevel, 'LOW')
+    assert.equal(res.recommendedRecallIntervalMonths, 12)
+    assert.equal(res.isAtRiskOfChurn, false)
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 
 

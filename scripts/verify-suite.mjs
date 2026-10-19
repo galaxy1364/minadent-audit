@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
 console.log('===============================================================')
-console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.8.0')
+console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 2.9.0')
 console.log('===============================================================')
 
 let totalTests = 0
@@ -2395,9 +2395,344 @@ describe('CAMBRA Caries Risk & Patient Recall Loyalty (ارزیابی ریسک �
   })
 })
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 40: Orthodontic Cephalometric Tracing & Skeletal Diagnosis Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import { analyzeCephalometrics } from '../artifacts/minadent/src/lib/cephalometricAnalysis.ts'
+
+describe('Orthodontic Cephalometric Tracing (سفالومتری ارتودنسی و تشخیص اسکلتی فک)', () => {
+  it('تشخیص اسکلتی کلاس ۱ نرمال با رشد مزوفاسیال و الگوی دندانی ایده‌آل', () => {
+    const res = analyzeCephalometrics({
+      patientId: 'pt-ortho-1',
+      patientAge: 13,
+      isMale: false,
+      snaAngleDeg: 82,
+      snbAngleDeg: 80,
+      anbAngleDeg: 2, // Normal Class I
+      fmaAngleDeg: 25, // Normodivergent
+      u1ToNaAngleDeg: 22,
+      u1ToNaDistanceMm: 4,
+      l1ToNbAngleDeg: 25,
+      l1ToNbDistanceMm: 4,
+    })
+
+    assert.equal(res.skeletalClass, 'CLASS_I_NORMAL')
+    assert.equal(res.verticalPattern, 'NORMODIVERGENT')
+    assert.equal(res.isSurgicalCaseCandidate, false)
+    assert.ok(res.primaryDiagnosesFa.some((d) => d.includes('کلاس ۱ اسکلتی')))
+    assert.ok(res.recommendedMechanicsFa.some((m) => m.includes('الاینمنت و لولینگ')))
+  })
+
+  it('تشخیص کلاس ۲ اسکلتی در نوجوان در حال رشد با تجویز پلاک فانکشنال هدایت رشد', () => {
+    const res = analyzeCephalometrics({
+      patientId: 'pt-ortho-2',
+      patientAge: 12,
+      isMale: true,
+      snaAngleDeg: 83,
+      snbAngleDeg: 77, // Mandibular retrognathism
+      anbAngleDeg: 6, // Skeletal Class II
+      fmaAngleDeg: 24,
+      u1ToNaAngleDeg: 29, // Proclined incisors
+      u1ToNaDistanceMm: 6,
+      l1ToNbAngleDeg: 25,
+      l1ToNbDistanceMm: 4,
+    })
+
+    assert.equal(res.skeletalClass, 'CLASS_II_DIVISION_1')
+    assert.ok(res.mandibularPositionFa.includes('رتروگناتیسم فک پایین'))
+    assert.ok(res.recommendedMechanicsFa.some((m) => m.includes('فانکشنال') || m.includes('Twin Block')))
+  })
+
+  it('تشخیص ناهنجاری شدید اسکلتی کلاس ۳ در بزرگسال با کاندیداتوری جراحی فک (BSSO + LeFort)', () => {
+    const res = analyzeCephalometrics({
+      patientId: 'pt-ortho-adult',
+      patientAge: 23,
+      isMale: true,
+      snaAngleDeg: 79,
+      snbAngleDeg: 84, // Prognathic mandible
+      anbAngleDeg: -5, // Severe Class III
+      fmaAngleDeg: 32, // High angle hyperdivergent
+      u1ToNaAngleDeg: 24,
+      u1ToNaDistanceMm: 4,
+      l1ToNbAngleDeg: 22,
+      l1ToNbDistanceMm: 3,
+    })
+
+    assert.equal(res.skeletalClass, 'CLASS_III')
+    assert.equal(res.verticalPattern, 'HYPERDIVERGENT_HIGH_ANGLE')
+    assert.equal(res.isSurgicalCaseCandidate, true)
+    assert.ok(res.primaryDiagnosesFa.some((d) => d.includes('جراحی فک')))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 41: 3D CBCT Implant Planning & Surgical Safety Margin Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  classifyMischBoneDensity,
+  evaluateImplantCbctSafety,
+} from '../artifacts/minadent/src/lib/implantCbctAnalysis.ts'
+
+describe('3D CBCT Implant Planning & Safety (طرح درمان ایمپلنت ۳بعدی و حاشیه ایمن عصب)', () => {
+  it('طبقه‌بندی صحیح تراکم استخوان D1 تا D4 بر اساس مقادیر هانسفیلد (HU)', () => {
+    assert.equal(classifyMischBoneDensity(1350).type, 'D1_DENSE_CORTICAL')
+    assert.equal(classifyMischBoneDensity(950).type, 'D2_POROUS_CORTICAL')
+    assert.equal(classifyMischBoneDensity(550).type, 'D3_FINE_TRABECULAR')
+    assert.equal(classifyMischBoneDensity(200).type, 'D4_SOFT_BONE')
+  })
+
+  it('ایست قرمز جراحی در صورت نقض حاشیه ایمن ۲ میلی‌متری تا کانال عصب فک پایین (IAN)', () => {
+    const res = evaluateImplantCbctSafety({
+      siteFdiNumber: 36,
+      alveolarRidgeWidthMm: 7.5,
+      availableVerticalBoneHeightMm: 11.0,
+      distanceToNerveCanalMm: 11.2,
+      hounsfieldUnits: 900,
+      plannedFixtureDiameterMm: 4.5,
+      plannedFixtureLengthMm: 10.0, // Remaining buffer is only 1.2mm (< 2.0mm!)
+    })
+
+    assert.equal(res.canProceedWithPlannedFixture, false)
+    assert.equal(res.isNerveBufferViolated, true)
+    assert.equal(res.nerveSafetyMarginMm, 1.2)
+    assert.ok(res.safetyAlertsFa.some((a) => a.includes('کانال عصب فک تحتانی')))
+  })
+
+  it('الزام جراحی سینوس‌لیفت باز (Lateral Window) در صورت ارتفاع باقیمانده زیر ۵ میلی‌متر', () => {
+    const res = evaluateImplantCbctSafety({
+      siteFdiNumber: 16,
+      alveolarRidgeWidthMm: 8.0,
+      availableVerticalBoneHeightMm: 3.5,
+      maxillarySinusRbhMm: 3.5, // < 5mm requires open lateral window
+      hounsfieldUnits: 450, // D3 bone
+      plannedFixtureDiameterMm: 4.5,
+      plannedFixtureLengthMm: 10.0,
+    })
+
+    assert.equal(res.sinusPlan, 'LATERAL_WINDOW_SINUS_LIFT')
+    assert.ok(res.sinusPlanFa.includes('سینوس لیفت باز از پنجره لترال'))
+  })
+
+  it('تایید بارگذاری فوری (Immediate Loading) در صورت گشتاور بستن بالای ۳۵ N.cm و ISQ >= 70', () => {
+    const res = evaluateImplantCbctSafety({
+      siteFdiNumber: 46,
+      alveolarRidgeWidthMm: 8.5,
+      availableVerticalBoneHeightMm: 15.0,
+      distanceToNerveCanalMm: 15.0,
+      hounsfieldUnits: 1050, // D2 bone
+      plannedFixtureDiameterMm: 4.5,
+      plannedFixtureLengthMm: 10.0, // Remaining buffer 5mm
+      measuredInsertionTorqueNcm: 45, // >= 35
+      measuredIsqScore: 78, // >= 70
+    })
+
+    assert.equal(res.canProceedWithPlannedFixture, true)
+    assert.equal(res.isImmediateLoadingSafe, true)
+    assert.ok(res.immediateLoadingCriteriaFa.includes('تایید بارگذاری فوری'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 42: Dental Laboratory CAD/CAM Milling & Work Order Tracking Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import { trackLabWorkOrder } from '../artifacts/minadent/src/lib/labCadCamEngine.ts'
+
+describe('Dental Lab CAD/CAM & SLA Tracking (کدکم لابراتوار، سیکل کوره و کنترل تاخیر تحویل)', () => {
+  const refDate = '2026-10-19T00:00:00.000Z'
+
+  it('مشخصات فنی متریال زیرکونیا و سیکل حرارتی کوره سینترینگ ۱۵۳۰ درجه سانتی‌گراد', () => {
+    const res = trackLabWorkOrder(
+      {
+        orderId: 'lab-zirc-101',
+        patientId: 'pt-101',
+        clinicId: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        toothNumbers: [11, 21],
+        material: 'MONOLITHIC_ZIRCONIA_MULTILAYER',
+        shade: 'BL2_BLEACH',
+        status: 'SINTERING_FURNACE',
+        orderDateIso: '2026-10-17T00:00:00.000Z',
+        patientAppointmentDateIso: '2026-10-25T00:00:00.000Z',
+        isRushOrder: false,
+        standardSlaWorkingDays: 4,
+        labPriceRials: 45_000_000,
+      },
+      refDate
+    )
+
+    assert.ok(res.materialLabelFa.includes('زیرکونیای مولتی‌لیر'))
+    assert.ok(res.furnaceProtocolFa.includes('۱۵۳۰ درجه'))
+    assert.equal(res.isReadyForSeating, false)
+    assert.equal(res.isAtRiskOfDelay, false)
+  })
+
+  it('هشدار فوری ریسک تاخیر لابراتوار در صورتی که نوبت تحویل بیمار کمتر از ۲۴ ساعت دیگر باشد', () => {
+    const res = trackLabWorkOrder(
+      {
+        orderId: 'lab-delayed-102',
+        patientId: 'pt-102',
+        clinicId: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        toothNumbers: [46],
+        material: 'LITHIUM_DISILICATE_EMAX',
+        shade: 'A2',
+        status: 'CAM_MILLING_IN_PROGRESS', // Still milling!
+        orderDateIso: '2026-10-15T00:00:00.000Z',
+        patientAppointmentDateIso: '2026-10-20T00:00:00.000Z', // 1 day remaining
+        isRushOrder: true,
+        standardSlaWorkingDays: 3,
+        labPriceRials: 35_000_000,
+      },
+      refDate
+    )
+
+    assert.equal(res.isAtRiskOfDelay, true)
+    assert.ok(res.advisoryMessageFa.includes('هشدار تاخیر تحویل لابراتوار'))
+  })
+
+  it('ثبت وضعیت تحویل قطعی در کلینیک و آمادگی کامل برای تحویل روی صندلی بیمار', () => {
+    const res = trackLabWorkOrder(
+      {
+        orderId: 'lab-ready-103',
+        patientId: 'pt-103',
+        clinicId: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        toothNumbers: [24, 25],
+        material: 'TITANIUM_CUSTOM_ABUTMENT',
+        shade: 'N/A',
+        status: 'DISPATCHED_TO_CLINIC',
+        orderDateIso: '2026-10-12T00:00:00.000Z',
+        patientAppointmentDateIso: '2026-10-20T00:00:00.000Z',
+        isRushOrder: false,
+        standardSlaWorkingDays: 5,
+        labPriceRials: 60_000_000,
+      },
+      refDate
+    )
+
+    assert.equal(res.isReadyForSeating, true)
+    assert.equal(res.isAtRiskOfDelay, false)
+    assert.ok(res.advisoryMessageFa.includes('آماده ستینگ نهایی'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 43: Patient Legal Guardian & Insurance Identity Verification Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import {
+  validateIranianNationalIdChecksum,
+  verifyPatientLegalIdentity,
+} from '../artifacts/minadent/src/lib/biometricPatientIdentity.ts'
+
+describe('Patient Legal Identity & Minor Guardianship (هویت قانونی بیمار، رضایت ولی قهری و بیمه)', () => {
+  it('اعتبارسنجی دقیق الگوریتم پیمانه ۱۱ کدملی ۱۰ رقمی ثبت احوال', () => {
+    // Valid national ID examples
+    assert.equal(validateIranianNationalIdChecksum('0010350810'), true)
+    assert.equal(validateIranianNationalIdChecksum('1234567890'), false) // Invalid checksum
+    assert.equal(validateIranianNationalIdChecksum('1111111111'), false) // Repetitive digits rejected
+    assert.equal(validateIranianNationalIdChecksum('123'), false) // Short length
+  })
+
+  it('ایست قانونی در جراحی دندانپزشکی کودک/صغیر در غیاب ولی قهری قانونی', () => {
+    const res = verifyPatientLegalIdentity({
+      patientId: 'pt-child-1',
+      patientNationalId: '0010350810',
+      patientAge: 8,
+      isMinor: true,
+      isSurgicalProcedurePlanned: true, // Invasive surgery / anesthesia
+      guardian: undefined, // Missing guardian!
+    })
+
+    assert.equal(res.canProceedWithEncounter, false)
+    assert.equal(res.isMinorConsentAuthorized, false)
+    assert.ok(res.hardStopReasonFa.includes('توقف قانونی'))
+    assert.ok(res.hardStopReasonFa.includes('ولی قهری'))
+  })
+
+  it('تایید قانونی رضایت‌نامه جراحی کودک با احراز هویت ولی قهری (پدر) دارای کدملی معتبر', () => {
+    const res = verifyPatientLegalIdentity({
+      patientId: 'pt-child-2',
+      patientNationalId: '0010350810',
+      patientAge: 9,
+      isMinor: true,
+      isSurgicalProcedurePlanned: true,
+      guardian: {
+        guardianNationalId: '0010350810',
+        guardianFullName: 'احمد محمدی',
+        relationship: 'FATHER',
+        hasCourtCertificate: false,
+      },
+    })
+
+    assert.equal(res.canProceedWithEncounter, true)
+    assert.equal(res.isMinorConsentAuthorized, true)
+    assert.ok(res.legalAdvisoryFa.some((a) => a.includes('احمد محمدی')))
+  })
+
+  it('کشف مغایرت هویت و سوءاستفاده بیمه‌ای (Insurance Fraud Hard Stop)', () => {
+    const res = verifyPatientLegalIdentity({
+      patientId: 'pt-fraud',
+      patientNationalId: '0010350810',
+      patientAge: 32,
+      isMinor: false,
+      isSurgicalProcedurePlanned: false,
+      insuranceClaimedNationalId: '0078901234', // Different national ID on insurance booklet
+    })
+
+    assert.equal(res.canProceedWithEncounter, false)
+    assert.equal(res.isInsuranceIdentityMatch, false)
+    assert.ok(res.hardStopReasonFa.includes('سوءاستفاده بیمه‌ای'))
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUITE 44: Lang & Tonetti Periodontal Risk Assessment (PRA) Engine
+// ─────────────────────────────────────────────────────────────────────────────
+import { calculatePeriodontalRiskAssessment } from '../artifacts/minadent/src/lib/periodontalRiskAssessment.ts'
+
+describe('Lang & Tonetti Periodontal Risk Assessment (آنالیز ریسک چندعاملی پریودنتال برن)', () => {
+  it('تشخیص ریسک شدید عود پریودنتال (High Risk) در بیمار سیگاری دیابتی با خونریزی و پاکت‌های عمیق', () => {
+    const res = calculatePeriodontalRiskAssessment({
+      patientId: 'pt-pra-high',
+      patientAge: 52,
+      bopPercentage: 35, // High (> 25%)
+      pocketsFiveMmOrGreaterCount: 11, // High (>= 9)
+      lostTeethCount: 6, // Moderate
+      worstSiteBoneLossPercent: 60, // BL/Age = 60/52 = 1.15 -> High
+      isDiabetic: true,
+      hbA1cPercent: 8.2, // High (>= 7.0%)
+      isSmoker: true,
+      cigarettesPerDay: 15, // High (> 10)
+    })
+
+    assert.equal(res.overallRisk, 'HIGH_RISK')
+    assert.ok(res.highRiskVectorsCount >= 4)
+    assert.equal(res.recommendedMaintenanceMonths, 3)
+    assert.ok(res.clinicalActionPlanFa.some((a) => a.includes('۳ ماه یک‌بار')))
+    assert.ok(res.clinicalActionPlanFa.some((a) => a.includes('ترک دخانیات')))
+    assert.ok(res.clinicalActionPlanFa.some((a) => a.includes('متخصص غدد')))
+  })
+
+  it('تشخیص ریسک پایین پریودنتال (Low Risk) در بیمار پایبند با فواصل نگهداری سالیانه', () => {
+    const res = calculatePeriodontalRiskAssessment({
+      patientId: 'pt-pra-low',
+      patientAge: 35,
+      bopPercentage: 5, // Low (< 10%)
+      pocketsFiveMmOrGreaterCount: 1, // Low (<= 4)
+      lostTeethCount: 0, // Low
+      worstSiteBoneLossPercent: 10, // BL/Age = 10/35 = 0.28 -> Low
+      isDiabetic: false,
+      isSmoker: false,
+    })
+
+    assert.equal(res.overallRisk, 'LOW_RISK')
+    assert.equal(res.highRiskVectorsCount, 0)
+    assert.equal(res.recommendedMaintenanceMonths, 12)
+    assert.ok(res.overallRiskFa.includes('ریسک پریودنتال پایین'))
+  })
+})
+
 console.log('\n===============================================================')
 console.log(`🎉 ALL ${passedTests}/${totalTests} TESTS PASSED 100% SUCCESSFULLY!`)
 console.log('===============================================================')
+
 
 
 

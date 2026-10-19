@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'feat(dsd-inventory-clearance): integrate DSD smile design, FEFO smart inventory, medical clearance, operatory scheduling, and CAMBRA recall (v2.8.0)'
+    const commitMsg = 'feat(clinical-cephalometrics-cbct-pra): integrate cephalometric tracing, CBCT implant safety, lab CAD/CAM, legal guardianship, and Lang-Tonetti PRA (v2.9.0)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

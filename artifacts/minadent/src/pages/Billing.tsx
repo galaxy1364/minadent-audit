@@ -1853,7 +1853,7 @@ export default function Billing() {
               {toPersianDigits(tab.count)}
             </span>
           </button>
-        }))}
+        ))}
       </div>
 
       {filteredCheques.length === 0 ? (

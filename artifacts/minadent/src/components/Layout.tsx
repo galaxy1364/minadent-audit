@@ -522,7 +522,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
               >
                 {cat.label}
               </button>
-            }))}
+            ))}
           </div>
 
           {/* Modules Grid — always 2-col on mobile to halve scroll length */}

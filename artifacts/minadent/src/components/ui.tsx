@@ -116,7 +116,7 @@ export function Button({ children, onClick, variant = 'primary', size = 'md', cl
       disabled={disabled}
       title={title}
       aria-label={ariaLabel}
-      className={`rounded-button font-bold transition-all duration-150 active:scale-[0.98] btn-tactile-3d disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`rounded-button font-bold transition-all duration-150 active:scale-[0.98] btn-tactile-3d touch-manipulation select-none disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
     </button>
@@ -750,7 +750,7 @@ export function Tabs({
           onClick={() => handleScrollBy(180)}
           title="پیمایش به راست"
           aria-label="پیمایش به راست"
-          className="hidden sm:flex items-center justify-center w-8 h-8 rounded-xl bg-white/80 dark:bg-slate-700/70 hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs border border-slate-200/60 dark:border-slate-600/60 transition-all shrink-0 press-scale"
+          className="hidden sm:flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl bg-white/80 dark:bg-slate-700/70 hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs border border-slate-200/60 dark:border-slate-600/60 transition-all shrink-0 press-scale"
         >
           <ChevronRight size={16} />
         </button>
@@ -784,7 +784,7 @@ export function Tabs({
                   h.select()
                   onChange(tab.key)
                 }}
-                className={`flex-shrink-0 min-h-[42px] flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 press-scale border ${
+                className={`flex-shrink-0 min-h-[44px] touch-manipulation select-none flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 press-scale border ${
                   isCurrent
                     ? `${theme.activeBg} ${theme.activeBorder} shadow-md scale-[1.02]`
                     : `${theme.inactiveBg} ${theme.inactiveBorder} ${theme.inactiveText} ${theme.inactiveHover}`
@@ -822,7 +822,7 @@ export function Tabs({
           onClick={() => handleScrollBy(-180)}
           title="پیمایش به چپ"
           aria-label="پیمایش به چپ"
-          className="hidden sm:flex items-center justify-center w-8 h-8 rounded-xl bg-white/80 dark:bg-slate-700/70 hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs border border-slate-200/60 dark:border-slate-600/60 transition-all shrink-0 press-scale"
+          className="hidden sm:flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl bg-white/80 dark:bg-slate-700/70 hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs border border-slate-200/60 dark:border-slate-600/60 transition-all shrink-0 press-scale"
         >
           <ChevronLeft size={16} />
         </button>
@@ -838,7 +838,7 @@ export function Tabs({
               }}
               title="دسترسی سریع به تمام تب‌ها"
               aria-label="دسترسی سریع به تمام تب‌ها"
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all-smooth press-scale border ${
+              className={`flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] touch-manipulation rounded-xl transition-all-smooth press-scale border ${
                 quickMenuOpen
                   ? 'bg-primary-700 text-white shadow-sm border-primary-500'
                   : 'bg-white/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 border-slate-200/80 dark:border-slate-600/80 shadow-2xs'

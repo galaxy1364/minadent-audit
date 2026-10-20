@@ -391,14 +391,14 @@ export function MobilePatientsDemo({
                     </span>
                   )}
 
-                  {(patientLabOrdersMap.get(patient.id) || 0) > 0 && <button title="سفارش‌های لابراتوار" aria-label="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-cyan-700"><patientConcepts.lab.icon size={16} /></button>}
-                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile icon-blink w-9 h-9 rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={18} /></button>}
+                  {(patientLabOrdersMap.get(patient.id) || 0) > 0 && <button title="سفارش‌های لابراتوار" aria-label="سفارش‌های لابراتوار" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'labOrders' } })} style={conceptStyle('lab')} className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl flex items-center justify-center text-cyan-700"><patientConcepts.lab.icon size={16} /></button>}
+                  {(patientImplantsMap.get(patient.id) || 0) > 0 && <button title="پرونده ایمپلنت" aria-label="پرونده ایمپلنت" onClick={() => navigate(`/patients/${patient.id}`, { state: { initialTab: 'implants' } })} style={conceptStyle('implants')} className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl flex items-center justify-center text-indigo-700"><patientConcepts.implants.icon size={18} /></button>}
                   <button
                     type="button"
                     onClick={() => { h.tap(); onOpenEdit(patient) }}
                     title="ویرایش پرونده بیمار"
                     aria-label="ویرایش پرونده بیمار"
-                    className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center press-scale"
+                    className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center press-scale"
                   >
                     <Edit2 size={14} />
                   </button>
@@ -408,7 +408,7 @@ export function MobilePatientsDemo({
                       onClick={() => { h.tap(); chimes.playPop() }}
                       title="تماس با بیمار"
                       aria-label="تماس با بیمار"
-                      className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
+                      className="patient-tile icon-blink w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center press-scale"
                     >
                       <PhoneCall size={14} />
                     </a>
@@ -416,7 +416,7 @@ export function MobilePatientsDemo({
                   <button
                     onClick={() => { h.tap(); navigate(`/patients/${patient.id}`) }}
                     aria-label="باز کردن پرونده بیمار"
-                    className="file-action breathing-surface w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center press-scale"
+                    className="file-action breathing-surface w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation rounded-xl flex items-center justify-center press-scale"
                   >
                     <FileSearch size={16} />
                     <ChevronLeft size={12} />

@@ -1,4 +1,4 @@
-import type { Patient, Encounter, Payment, Installment, AppointmentWithRelations, Treatment, Cheque, ImplantCase, LabOrder } from '../types'
+import type { Patient, Encounter, Payment, Installment, Appointment, AppointmentWithRelations, Treatment, Cheque, ImplantCase, LabOrder } from '../types'
 import { toPersianDigits, formatCurrency } from './persianDate'
 import { toothLabel } from './toothLabel'
 import { calcAllPatientBalances } from './finance'
@@ -412,17 +412,15 @@ export function findPendingImplantStages(
   for (const im of implants) {
     if (im.is_active === false || im.success_status === 'failed') continue
     if (
-      (im as any).status === 'completed' ||
-      (im as any).stage === 'completed' ||
-      !!(im as any).crown_delivered_at ||
-      !!(im as any).crown_delivery_date
+      im.stage === 'completed' ||
+      !!im.crown_delivery_date
     ) {
       continue
     }
     const p = patientMap.get(im.patient_id)
     if (!p) continue
 
-    const action = nextImplantAction(im as any, todayStr)
+    const action = nextImplantAction(im, todayStr)
     if (!action) continue
 
     // A normal waiting period is not an urgent unblocked clinical alarm
@@ -538,7 +536,7 @@ export function getUrgentClinicAlarms(data: {
   labOrders?: LabOrder[]
   implantCases?: ImplantCase[]
   implants?: ImplantCase[]
-  appointments?: AppointmentWithRelations[]
+  appointments?: Array<Appointment | AppointmentWithRelations>
   treatments?: Treatment[]
   payments?: Payment[]
   encounters?: Encounter[]

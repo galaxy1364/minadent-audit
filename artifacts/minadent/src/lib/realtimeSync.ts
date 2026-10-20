@@ -97,7 +97,7 @@ async function handleIncomingChange(payload: DataChangePayload): Promise<void> {
   const tableName = payload.table as TableName
   if (!TABLE_NAMES.includes(tableName)) return
 
-  const table = (db as any)[tableName]
+  const table = db.table(tableName)
   if (!table) return
 
   try {
@@ -154,7 +154,7 @@ async function handleMeshSyncRequest(req: MeshSyncRequest): Promise<void> {
     let totalFound = 0
 
     for (const tableName of CLINICAL_REALTIME_TABLES) {
-      const table = (db as any)[tableName]
+      const table = db.table(tableName)
       if (!table) continue
       try {
         const all = await table.where('clinic_id').equals(CLINIC_ID).toArray()
@@ -214,7 +214,7 @@ async function handleMeshSyncResponse(resp: MeshSyncResponse): Promise<void> {
     const touchedTables: string[] = []
     for (const [tableName, rows] of Object.entries(resp.payload)) {
       if (!TABLE_NAMES.includes(tableName as TableName)) continue
-      const table = (db as any)[tableName]
+      const table = db.table(tableName)
       if (!table || !Array.isArray(rows) || rows.length === 0) continue
 
       await table.bulkPut(rows)

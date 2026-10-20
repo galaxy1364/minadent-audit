@@ -136,14 +136,14 @@ export function getAllModulePaths(): string[] {
 export type SettingsSection =
   | 'general' | 'doctors' | 'procedures' | 'backup' | 'appearance' | 'haptics'
   | 'app_lock' | 'file_number' | 'packages' | 'categories' | 'errors'
-  | 'audit' | 'rbac' | 'failed_sync' | 'devices'
+  | 'audit' | 'rbac' | 'failed_sync' | 'devices' | 'pos'
 
 /** تنظیمات شخصیِ خودِ کاربر — همه، بدون استثنا. */
 const PERSONAL: SettingsSection[] = ['appearance', 'haptics', 'app_lock']
 
 /** پیکربندی کلینیک — تصمیم کسب‌وکار. */
 const CLINIC_CONFIG: SettingsSection[] = [
-  'general', 'doctors', 'procedures', 'packages', 'categories', 'file_number',
+  'general', 'doctors', 'procedures', 'packages', 'categories', 'file_number', 'pos',
 ]
 
 /** داده و امنیت — فقط مالک. یک پشتیبان یا تغییر نقش، برگشت‌ناپذیر است. */

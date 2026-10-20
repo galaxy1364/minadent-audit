@@ -576,7 +576,7 @@ export default function DentalChart({
   }
 
   const startListening = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
       showToast('info', 'قابلیت تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود (از مرورگر کروم استفاده نمایید)')
       return

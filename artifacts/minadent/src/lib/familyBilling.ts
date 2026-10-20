@@ -73,9 +73,9 @@ export function calculateHouseholdBalance(
   let netRemaining = 0
 
   for (const member of allMembersMap.values()) {
-    const memPayments = payments.filter((p) => p.patient_id === member.id && (p as any).is_active !== false)
+    const memPayments = payments.filter((p) => p.patient_id === member.id && p.status !== 'cancelled')
     const memTreatments = treatments.filter((t) => t.patient_id === member.id && t.status !== 'cancelled')
-    const memImplants = implantCases.filter((c) => c.patient_id === member.id && (c as any).is_active !== false)
+    const memImplants = implantCases.filter((c) => c.patient_id === member.id && c.is_active !== false)
 
     const bal = calcPatientBalance(memPayments, memTreatments, memImplants)
 

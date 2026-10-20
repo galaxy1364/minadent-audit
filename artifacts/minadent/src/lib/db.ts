@@ -7,7 +7,8 @@ import type {
   ToothRecord, InventoryItem, InventoryCategory, PaymentPlan, Installment,
   Cheque, DoctorSchedule, ImplantCase, ImplantComponent, SmsTemplate, PersonalFinanceItem, CashRegisterSession,
   RolePermission, CustomRole,
-  ManualReminder, ImplantCostItem, PerioExam, OrthoExam } from '../types'
+  ManualReminder, ImplantCostItem, PerioExam, OrthoExam,
+  SmileDesignCase, PerioPlasticCase, TScanRecording } from '../types'
 import type { PatientPolicy } from './insurance'
 import { getActiveDatabaseName } from './demoMode'
 
@@ -105,6 +106,9 @@ class MinadentDB extends Dexie {
   patient_policies!: Table<PatientPolicy, string>
   perio_exams!: Table<PerioExam, string>
   ortho_exams!: Table<OrthoExam, string>
+  smile_design_cases!: Table<SmileDesignCase, string>
+  perio_plastic_cases!: Table<PerioPlasticCase, string>
+  tscan_recordings!: Table<TScanRecording, string>
 
   constructor() {
     super(getActiveDatabaseName())
@@ -220,6 +224,12 @@ class MinadentDB extends Dexie {
     this.version(15).stores({
       payments: 'id, clinic_id, patient_id, encounter_id, status, payment_date, payment_method, pos_rrn',
     })
+    // v16: Clinical Studios (Item 1: Smile Design, Item 5: Periodontal Plastic, Item 6: T-Scan Occlusion DTR)
+    this.version(16).stores({
+      smile_design_cases: 'id, clinic_id, patient_id, exam_date, doctor_id',
+      perio_plastic_cases: 'id, clinic_id, patient_id, exam_date, tooth_fdi, doctor_id',
+      tscan_recordings: 'id, clinic_id, patient_id, recording_date, doctor_id',
+    })
   }
 }
 
@@ -253,6 +263,7 @@ export const TABLE_NAMES = [
   'payment_plans', 'installments', 'cheques', 'doctor_schedules',
   'implant_cases', 'implant_components', 'implant_cost_items', 'sms_templates', 'personal_finance_items', 'cash_register_sessions',
   'role_permissions', 'custom_roles', 'manual_reminders', 'patient_policies', 'perio_exams', 'ortho_exams',
+  'smile_design_cases', 'perio_plastic_cases', 'tscan_recordings',
 ] as const
 
 export type TableName = typeof TABLE_NAMES[number]

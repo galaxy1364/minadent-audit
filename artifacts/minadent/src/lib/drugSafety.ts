@@ -239,3 +239,126 @@ export function calculatePediatricDosage(
       : `قطره یا سوسپانسیون غلیظ بر اساس دستور`,
   }
 }
+
+// ── Dental Local Anesthetic Maximum Recommended Dose (MRD) ──
+export type AnestheticAgent =
+  | 'lidocaine_2_epi_100k'
+  | 'articaine_4_epi_100k'
+  | 'mepivacaine_3_plain'
+  | 'prilocaine_4_epi_200k'
+
+export type AsaPatientClass = 'ASA_1' | 'ASA_2' | 'ASA_3' | 'ASA_4'
+
+export interface AnestheticMrdResult {
+  agentNameFa: string
+  patientWeightKg: number
+  maxSafeDoseMg: number
+  mgPerCartridge: number
+  maxCartridgesByWeight: number
+  maxCartridgesByEpinephrine: number
+  absoluteSafeCartridges: number
+  epinephrineLimitMg: number
+  epinephrinePerCartridgeMg: number
+  clinicalWarningsFa: string[]
+  isCardiacRiskRestricted: boolean
+}
+
+/**
+ * Calculates Maximum Recommended Dose (MRD) of dental local anesthetics
+ * based on Malamed Handbook of Local Anesthesia, ADA guidelines, and AHA cardiovascular limits.
+ */
+export function calculateLocalAnestheticMrd(
+  agent: AnestheticAgent,
+  patientWeightKg: number,
+  asaClass: AsaPatientClass = 'ASA_1',
+  hasCardiovascularDisease: boolean = false
+): AnestheticMrdResult {
+  const safeWeight = Math.max(5, Math.min(150, patientWeightKg))
+  const warnings: string[] = []
+
+  // Epinephrine cardiac safety threshold:
+  // Healthy (ASA I/II): 0.20 mg max
+  // Cardiac / Medically Compromised (ASA III/IV): 0.04 mg max (approx 2 cartridges 1:100,000)
+  const isCardiacRisk = hasCardiovascularDisease || asaClass === 'ASA_3' || asaClass === 'ASA_4'
+  const maxEpiMg = isCardiacRisk ? 0.04 : 0.20
+
+  let agentNameFa = ''
+  let mgPerKg = 4.4
+  let absoluteMaxMg = 300
+  let mgPerCartridge = 36 // 2% in 1.8ml
+  let epiPerCartridgeMg = 0.018 // 1:100,000 in 1.8ml
+
+  switch (agent) {
+    case 'lidocaine_2_epi_100k':
+      agentNameFa = 'لیدوکائین ۲٪ با اپی‌نفرین ۱:۱۰۰٬۰۰۰'
+      mgPerKg = 4.4
+      absoluteMaxMg = 300
+      mgPerCartridge = 36
+      epiPerCartridgeMg = 0.018
+      break
+
+    case 'articaine_4_epi_100k':
+      agentNameFa = 'آرتیکائین ۴٪ با اپی‌نفرین ۱:۱۰۰٬۰۰۰'
+      mgPerKg = 7.0
+      absoluteMaxMg = 500
+      mgPerCartridge = 72
+      epiPerCartridgeMg = 0.018
+      break
+
+    case 'mepivacaine_3_plain':
+      agentNameFa = 'مپیواکائین ۳٪ ساده (بدون وازوکنستریکتور)'
+      mgPerKg = 4.4
+      absoluteMaxMg = 300
+      mgPerCartridge = 54
+      epiPerCartridgeMg = 0.0
+      break
+
+    case 'prilocaine_4_epi_200k':
+      agentNameFa = 'پریلوکائین ۴٪ با اپی‌نفرین ۱:۲۰۰٬۰۰۰'
+      mgPerKg = 6.0
+      absoluteMaxMg = 400
+      mgPerCartridge = 72
+      epiPerCartridgeMg = 0.009
+      break
+  }
+
+  // Weight-based ceiling
+  const weightBasedMg = Math.min(absoluteMaxMg, Number((safeWeight * mgPerKg).toFixed(1)))
+  const maxCartridgesWeight = Math.floor(weightBasedMg / mgPerCartridge)
+
+  // Epinephrine-based ceiling
+  let maxCartridgesEpi = 99
+  if (epiPerCartridgeMg > 0) {
+    maxCartridgesEpi = Math.floor(maxEpiMg / epiPerCartridgeMg)
+  }
+
+  // Final absolute safe limit is the lowest of both constraints
+  const absoluteSafe = Math.min(maxCartridgesWeight, maxCartridgesEpi)
+
+  if (isCardiacRisk && epiPerCartridgeMg > 0) {
+    warnings.push(
+      `محدودیت قلبی-عروقی (ASA III/IV): حداکثر دوز اپی‌نفرین ۰.۰۴ میلی‌گرم است؛ تزریق به حداکثر ۲ کارپول محدود می‌شود.`
+    )
+  }
+
+  if (safeWeight < 30) {
+    warnings.push(
+      `بیمار اطفال/وزن کم (${safeWeight}kg): احتیاط شدید در مسمومیت سیستمیک بی‌حسی موضعی (LAST). سقف مجاز: ${absoluteSafe} کارپول.`
+    )
+  }
+
+  return {
+    agentNameFa,
+    patientWeightKg: safeWeight,
+    maxSafeDoseMg: weightBasedMg,
+    mgPerCartridge,
+    maxCartridgesByWeight: maxCartridgesWeight,
+    maxCartridgesByEpinephrine: maxCartridgesEpi,
+    absoluteSafeCartridges: absoluteSafe,
+    epinephrineLimitMg: maxEpiMg,
+    epinephrinePerCartridgeMg: epiPerCartridgeMg,
+    clinicalWarningsFa: warnings,
+    isCardiacRiskRestricted: isCardiacRisk && maxCartridgesEpi < maxCartridgesWeight,
+  }
+}
+

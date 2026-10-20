@@ -24,7 +24,7 @@ import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, to
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder, Cheque, Payment, Treatment } from '../types'
+import { ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder, Cheque, Payment, Treatment, ImplantCaseInput } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
@@ -32,6 +32,7 @@ import { ToothArchSelect } from '../components/ToothArchSelect'
 import { readChartHandoff } from '../lib/chartHandoff'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
+import { AllOnFourBiomechanicsModal } from '../components/AllOnFourBiomechanicsModal'
 
 // ============================================================================
 // Constants
@@ -163,6 +164,7 @@ export default function Implants() {
   // Case modal
   const [caseModalOpen, setCaseModalOpen] = useState(false)
   const [caseWizardStep, setCaseWizardStep] = useState(0)
+  const [allOnFourModalOpen, setAllOnFourModalOpen] = useState(false)
   const [editingCase, setEditingCase] = useState<ImplantCaseWithRelations | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -573,7 +575,7 @@ export default function Implants() {
             date: new Date().toISOString().slice(0, 10),
             payment_method: 'cash',
             description: `دستمزد جراحی ایمپلنت — ${patientName(c)} — دکتر ${doctorName}`,
-          } as any)
+          })
           await updateImplantCase(c.id, { surgery_settled: true })
           chimes.playSuccess()
           showToast('success', 'تسویه ثبت شد و در هزینه‌های کلینیک لحاظ شد')
@@ -608,7 +610,7 @@ export default function Implants() {
             date: new Date().toISOString().slice(0, 10),
             payment_method: 'cash',
             description: `دستمزد پروتز ایمپلنت — ${patientName(c)} — دکتر ${doctorName}`,
-          } as any)
+          })
           await updateImplantCase(c.id, { prosthesis_settled: true })
           chimes.playSuccess()
           showToast('success', 'تسویه ثبت شد و در هزینه‌های کلینیک لحاظ شد')
@@ -624,7 +626,7 @@ export default function Implants() {
   const handleSaveCase = () => {
     if (!caseForm.patient_id) { chimes.playWarning(); showToast('error', 'انتخاب بیمار الزامی است'); return }
     if (!caseForm.tooth_number.trim()) { chimes.playWarning(); showToast('error', 'شماره دندان الزامی است'); return }
-    const payload = {
+    const payload: ImplantCaseInput = {
       patient_id: caseForm.patient_id, doctor_id: caseForm.doctor_id || null,
       tooth_number: caseForm.tooth_number, brand: caseForm.brand === 'other' ? (caseForm.custom_brand.trim() || 'سایر') : (caseForm.brand || null),
       model: caseForm.model || null, diameter: caseForm.diameter || null, length: caseForm.length || null,
@@ -652,7 +654,7 @@ export default function Implants() {
       impression_date: editingCase?.impression_date || null,
       crown_delivery_date: editingCase?.crown_delivery_date || null,
       failure_reason: editingCase?.failure_reason || null,
-    } as any
+    }
 
     // Blocks rather than warns. Negative money and out-of-order dates
     // were both accepted before, and those dates drive the warranty
@@ -738,7 +740,7 @@ export default function Implants() {
             placed_date: componentForm.placed_date || null, notes: componentForm.notes || null,
             include_in_doctor_share: componentForm.component_type === 'fixture' ? false : componentForm.include_in_doctor_share,
             inventory_item_id: componentForm.inventory_item_id || null,
-          } as any)
+          })
           showToast('success', componentForm.inventory_item_id ? 'کامپوننت اضافه شد و از موجودی انبار کسر شد' : 'کامپوننت اضافه شد'); setComponentModalOpen(false); await loadData()
         } catch { showToast('error', 'خطا') }
         finally { setSavingComponent(false) }
@@ -1141,7 +1143,24 @@ export default function Implants() {
         moduleKey="implants"
         title="ایمپلنت‌ها"
         subtitle="مدیریت موارد ایمپلنت دندانی"
-        action={<Button onClick={openCreateCaseModal} variant="primary"><Plus size={16} className="inline ml-1" /> مورد جدید</Button>}
+        action={
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setAllOnFourModalOpen(true)
+              }}
+              variant="secondary"
+              className="flex items-center gap-1.5"
+            >
+              <Layers size={16} /> بیومکانیک All-on-4 / 6
+            </Button>
+            <Button onClick={openCreateCaseModal} variant="primary">
+              <Plus size={16} className="inline ml-1" /> مورد جدید
+            </Button>
+          </div>
+        }
       />
 
       {/* Stats Cards */}
@@ -1712,7 +1731,7 @@ export default function Implants() {
                         confirmLabel: 'تایید آرشیو',
                         onConfirm: async () => {
                           try {
-                            await updateImplantCase(c.id, { is_active: false } as any)
+                            await updateImplantCase(c.id, { is_active: false })
                             chimes.playPop()
                             showToast('success', 'آرشیو شد — سوابق حفظ شد')
                             await loadData()
@@ -2230,6 +2249,11 @@ export default function Implants() {
       )}
 
       {ConfirmActionModal}
+
+      <AllOnFourBiomechanicsModal
+        open={allOnFourModalOpen}
+        onClose={() => setAllOnFourModalOpen(false)}
+      />
     </div>
   )
 }

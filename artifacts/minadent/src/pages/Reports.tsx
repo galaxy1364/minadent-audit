@@ -1022,7 +1022,7 @@ export default function Reports() {
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <Badge color={method.color as any}>{method.label}</Badge>
+                        <Badge color={method.color}>{method.label}</Badge>
                       </td>
                       <td className="py-3 px-3">
                         {p.pos_rrn ? (
@@ -1287,7 +1287,7 @@ export default function Reports() {
                       {toJalaliString(p.created_at)}
                     </td>
                     <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
-                      {p.insurance_info || (p as any).insurance_provider || 'آزاد'}
+                      {p.insurance_info || 'آزاد'}
                     </td>
                     <td className="py-3 px-3">
                       <Badge color={p.is_active ? 'success' : 'slate'}>

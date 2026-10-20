@@ -75,7 +75,7 @@ function parseCommand(
               medical_history: null, allergies: null, medications: null,
               blood_group: null, emergency_contact: null, notes: null,
               primary_doctor_id: null, status: 'active',
-            } as any)
+            })
             showToast('success', `بیمار ${name} ثبت شد`)
           }
         } catch { showToast('error', 'خطا در ثبت بیمار') }
@@ -293,8 +293,8 @@ export default function AICommandBar() {
     h.confirm()
     setExecuting(true)
     try {
-      if (result.action) {
-        await (result.action as any)()
+      if (typeof result.action === 'function') {
+        await result.action()
       }
       if (result.route) {
         navigate(result.route)
@@ -359,7 +359,7 @@ export default function AICommandBar() {
       return
     }
 
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
       chimes.playWarning()
       showToast('error', 'مرورگر شما از ورودی صوتی پشتیبانی نمی‌کند')

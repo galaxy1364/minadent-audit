@@ -293,7 +293,7 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
   // trap this "fixed" overlay inside the page content and leave the app
   // header visible above it / cause horizontal clipping.
   return createPortal(
-    <div className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-sm ${isFull ? '' : 'p-4'}`} onClick={() => { h.cancel(); onClose() }}>
+    <div className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-0 sm:p-4`} onClick={() => { h.cancel(); onClose() }}>
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -301,14 +301,24 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
-        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto focus:outline-none ${isFull ? 'h-[100dvh] rounded-none fullmodal-in' : 'rounded-2xl max-h-[90vh] modal-in'}`}
+        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto focus:outline-none ${
+          isFull
+            ? 'h-[100dvh] rounded-none fullmodal-in'
+            : 'rounded-t-[30px] sm:rounded-2xl max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 transition-transform duration-200'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'rounded-t-3xl'}`}>
+        {/* Mobile Grab Handle Indicator */}
+        {!isFull && (
+          <div className="w-full flex justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
+            <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full opacity-80" />
+          </div>
+        )}
+        <div className={`flex items-center justify-between px-5 py-3 sm:py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'sm:rounded-t-2xl'}`}>
           <h2 id={titleId} className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h2>
           <button onClick={() => { h.cancel(); onClose() }} aria-label="بستن" className="p-1.5 hover:bg-error-50 dark:hover:bg-error-900/30 rounded-lg transition-all-smooth press-scale text-slate-400 dark:text-slate-500 hover:text-error-600 dark:hover:text-error-400"><X size={18} /></button>
         </div>
-        <div className={`${isFull ? 'p-4 sm:p-6 max-w-3xl mx-auto' : 'p-5'} ${isFull && !footer ? 'pb-safe' : ''}`}>
+        <div className={`${isFull ? 'p-4 sm:p-6 max-w-3xl mx-auto' : 'p-4 sm:p-5'} ${isFull && !footer ? 'pb-safe' : ''}`}>
           {children}
         </div>
         {footer && (

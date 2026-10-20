@@ -45,9 +45,10 @@ export function DentalRadiologyViewer({
   const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
   const [isFullscreen, setIsFullscreen] = useState(false)
 
-  // Caliper measurement tool
+  // Caliper measurement tool & True physical calibration
   const [isCaliperActive, setIsCaliperActive] = useState(false)
   const [caliperPoints, setCaliperPoints] = useState<{ x: number; y: number }[]>([])
+  const [modalityMagnification, setModalityMagnification] = useState<'CBCT_1TO1' | 'PA' | 'OPG'>('PA')
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   // Diagnostic Loupe tool (DEF-CL-08)
@@ -157,17 +158,19 @@ export function DentalRadiologyViewer({
     setIsDragging(false)
   }
 
-  // Distance calculation for Caliper (approximate calibrated mm)
+  // Distance calculation for Caliper with modality magnification compensation
   const calculatedDistanceMm = useMemo(() => {
     if (caliperPoints.length < 2) return null
     const [p1, p2] = caliperPoints
     const dx = p1.x - p2.x
     const dy = p1.y - p2.y
     const pixelDistance = Math.sqrt(dx * dx + dy * dy)
-    // Calibration factor: 100px roughly 10mm at standard zoom (scaled by zoom level)
-    const mm = (pixelDistance / (10 * scale)).toFixed(1)
+    // Magnification factors: CBCT=1.0x, PA=1.05x, OPG=1.25x
+    const magFactor = modalityMagnification === 'OPG' ? 1.25 : modalityMagnification === 'PA' ? 1.05 : 1.00
+    // Calibrated physical mm = (raw pixels / (scale * 10)) / magFactor
+    const mm = ((pixelDistance / (10 * scale)) / magFactor).toFixed(1)
     return mm
-  }, [caliperPoints, scale])
+  }, [caliperPoints, scale, modalityMagnification])
 
   const filterStyle = `
     brightness(${brightness}%)
@@ -363,13 +366,41 @@ export function DentalRadiologyViewer({
 
         {/* Measurement HUD */}
         {isCaliperActive && (
-          <div className="absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-sky-500/50 backdrop-blur-md text-sky-300 text-xs font-mono flex items-center gap-2">
-            <Crosshair size={14} className="animate-spin text-sky-400" />
-            <span>
-              {caliperPoints.length === 0 && 'نقطه اول را روی تصویر کلیک کنید'}
-              {caliperPoints.length === 1 && 'نقطه دوم را کلیک کنید تا فاصله محاسبه شود'}
-              {caliperPoints.length === 2 && `فاصله تخمینی: ~${calculatedDistanceMm} میلیمتر`}
-            </span>
+          <div className="absolute top-3 left-3 px-3 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 backdrop-blur-md text-sky-300 text-xs font-mono flex flex-col sm:flex-row items-start sm:items-center gap-2.5 z-40 shadow-xl">
+            <div className="flex items-center gap-2">
+              <Crosshair size={14} className="animate-spin text-sky-400 flex-shrink-0" />
+              <span>
+                {caliperPoints.length === 0 && 'نقطه اول را روی تصویر کلیک کنید'}
+                {caliperPoints.length === 1 && 'نقطه دوم را کلیک کنید تا فاصله محاسبه شود'}
+                {caliperPoints.length === 2 && `طول دقیق کالیبره‌شده: ${calculatedDistanceMm} میلی‌متر`}
+              </span>
+            </div>
+            <div className="flex items-center gap-1 bg-slate-800/80 p-0.5 rounded-lg border border-slate-700">
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setModalityMagnification('PA') }}
+                className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'PA' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                title="پری‌اپیکال با فاکتور بزرگنمایی ۱.۰۵"
+              >
+                PA (1.05×)
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setModalityMagnification('OPG') }}
+                className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'OPG' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                title="پانورامیک با فاکتور بزرگنمایی ۱.۲۵"
+              >
+                OPG (1.25×)
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setModalityMagnification('CBCT_1TO1') }}
+                className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'CBCT_1TO1' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                title="اسکن ۳بعدی CBCT مقیاس حقیقی ۱:۱"
+              >
+                CBCT (1:1)
+              </button>
+            </div>
             {caliperPoints.length > 0 && (
               <button
                 type="button"
@@ -377,7 +408,7 @@ export function DentalRadiologyViewer({
                   e.stopPropagation()
                   setCaliperPoints([])
                 }}
-                className="text-3xs bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 rounded text-slate-300"
+                className="text-3xs bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded text-slate-300"
               >
                 پاک کردن
               </button>

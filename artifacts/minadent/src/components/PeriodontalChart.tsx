@@ -11,10 +11,11 @@ import {
 import { toothLabel } from '../lib/toothLabel'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { Card, Button, Badge, showToast } from './ui'
-import { Activity, AlertTriangle, Droplet, Plus, Save, Printer, CheckCircle } from 'lucide-react'
+import { Activity, AlertTriangle, Droplet, Plus, Save, Printer, CheckCircle, Scissors } from 'lucide-react'
 import { buildPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { PeriodontalPlasticStudio } from './PeriodontalPlasticStudio'
 
 interface PeriodontalChartProps {
   patientId: string
@@ -26,6 +27,7 @@ interface PeriodontalChartProps {
 }
 
 export function PeriodontalChart({ patientId, patientName, doctors, exam, patient, onSave }: PeriodontalChartProps) {
+  const [viewMode, setViewMode] = useState<'CHART' | 'PLASTIC_STUDIO'>('CHART')
   const [selectedTooth, setSelectedTooth] = useState<number>(16)
   const [teethData, setTeethData] = useState<Record<number, PerioToothData>>(() => {
     if (exam?.teeth_data && Object.keys(exam.teeth_data).length > 0) {
@@ -211,8 +213,44 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
 
   return (
     <div className="space-y-4">
-      {/* Header & Stats Banner */}
-      <Card className="p-4">
+      {/* Top Mode Navigation Tabs */}
+      <div className="flex bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl gap-1 border border-slate-200 dark:border-slate-700">
+        <button
+          type="button"
+          onClick={() => { h.tap(); setViewMode('CHART') }}
+          className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            viewMode === 'CHART'
+              ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-primary-400 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+          }`}
+        >
+          <Activity size={15} />
+          چارت پریودنتال تخصصی ۶ نقطه‌ای (Periodontal Chart)
+        </button>
+        <button
+          type="button"
+          onClick={() => { h.tap(); setViewMode('PLASTIC_STUDIO') }}
+          className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            viewMode === 'PLASTIC_STUDIO'
+              ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+          }`}
+        >
+          <Scissors size={15} className="text-emerald-600" />
+          استودیو جراحی پلاستیک لثه و پوشش ریشه کایرو (Cairo RT1-RT3)
+        </button>
+      </div>
+
+      {viewMode === 'PLASTIC_STUDIO' ? (
+        <PeriodontalPlasticStudio
+          patientId={patientId}
+          patientName={patientName}
+          initialToothFdi={selectedTooth}
+        />
+      ) : (
+        <>
+          {/* Header & Stats Banner */}
+          <Card className="p-4">
         <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
           <div>
             <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -501,6 +539,8 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
           </div>
         </div>
       </Card>
+        </>
+      )}
     </div>
   )
 }

@@ -14,7 +14,7 @@ import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import type { SmsTemplate, Patient } from '../types'
+import type { SmsTemplate, Patient, SmsTemplateInput } from '../types'
 
 export interface SmsDeliveryLog {
   id: string
@@ -387,7 +387,7 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
     }
     setSaving(true)
     try {
-      const payload = { name: form.name.trim(), type: form.type, template: form.template.trim(), is_active: form.is_active === 'true' } as any
+      const payload: SmsTemplateInput = { name: form.name.trim(), type: form.type, template: form.template.trim(), is_active: form.is_active === 'true' }
       if (editing) await updateSmsTemplate(editing.id, payload)
       else await createSmsTemplate(payload)
       chimes.playSuccess()
@@ -612,12 +612,12 @@ function DeliveryLogsTab({
 
       {/* Quick Filter Rail */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-        {[
+        {([
           { key: 'all', label: 'همه گزارش‌ها', count: stats.total },
           { key: 'delivered', label: 'تحویل داده شده', count: stats.delivered },
           { key: 'queued', label: 'در صف ارسال', count: stats.queued },
           { key: 'failed', label: 'ناموفق / بلک‌لیست', count: stats.failed },
-        ].map((f) => {
+        ] as const).map((f) => {
           const isActive = statusFilter === f.key
           return (
             <button
@@ -625,7 +625,7 @@ function DeliveryLogsTab({
               type="button"
               onClick={() => {
                 h.tap()
-                setStatusFilter(f.key as any)
+                setStatusFilter(f.key)
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive

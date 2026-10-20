@@ -30,7 +30,10 @@ import {
   ConsentFormInput, DashboardStats, DoctorInput, UnitInput,
   RolePermission, RolePermissionInput, CustomRole, CustomRoleInput,
   ManualReminder, ManualReminderInput, ImplantCostItem, ImplantCostItemInput,
-  PerioExam, PerioExamInput, OrthoExam, OrthoExamInput } from '../types'
+  PerioExam, PerioExamInput, OrthoExam, OrthoExamInput,
+  SmileDesignCase, SmileDesignCaseInput,
+  PerioPlasticCase, PerioPlasticCaseInput,
+  TScanRecording, TScanRecordingInput } from '../types'
 
 function uid(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
@@ -1185,6 +1188,72 @@ export async function updateOrthoExam(id: string, updates: Partial<OrthoExamInpu
   return updated
 }
 
+// ── Smile Design Cases (Item 1) ──────────────────────────────
+export async function fetchSmileDesignCases(patientId?: string): Promise<SmileDesignCase[]> {
+  let items = await db.smile_design_cases.where('clinic_id').equals(CLINIC_ID).toArray()
+  if (patientId) items = items.filter((p) => p.patient_id === patientId)
+  return items.sort((a, b) => (b.exam_date || '').localeCompare(a.exam_date || ''))
+}
+
+export async function createSmileDesignCase(input: SmileDesignCaseInput): Promise<SmileDesignCase> {
+  const { clinic_id, ...rest } = input
+  const id = uid()
+  const record: SmileDesignCase = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
+  await db.smile_design_cases.put(record)
+  await queueOperation('smile_design_cases', 'insert', id, record)
+  return record
+}
+
+// ── Periodontal Plastic Cases (Item 5) ───────────────────────
+export async function fetchPerioPlasticCases(patientId?: string): Promise<PerioPlasticCase[]> {
+  let items = await db.perio_plastic_cases.where('clinic_id').equals(CLINIC_ID).toArray()
+  if (patientId) items = items.filter((p) => p.patient_id === patientId)
+  return items.sort((a, b) => (b.exam_date || '').localeCompare(a.exam_date || ''))
+}
+
+export async function createPerioPlasticCase(input: PerioPlasticCaseInput): Promise<PerioPlasticCase> {
+  const { clinic_id, ...rest } = input
+  const id = uid()
+  const record: PerioPlasticCase = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
+  await db.perio_plastic_cases.put(record)
+  await queueOperation('perio_plastic_cases', 'insert', id, record)
+  return record
+}
+
+// ── T-Scan Occlusion Recordings (Item 6) ─────────────────────
+export async function fetchTScanRecordings(patientId?: string): Promise<TScanRecording[]> {
+  let items = await db.tscan_recordings.where('clinic_id').equals(CLINIC_ID).toArray()
+  if (patientId) items = items.filter((p) => p.patient_id === patientId)
+  return items.sort((a, b) => (b.recording_date || '').localeCompare(a.recording_date || ''))
+}
+
+export async function createTScanRecording(input: TScanRecordingInput): Promise<TScanRecording> {
+  const { clinic_id, ...rest } = input
+  const id = uid()
+  const record: TScanRecording = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
+  await db.tscan_recordings.put(record)
+  await queueOperation('tscan_recordings', 'insert', id, record)
+  return record
+}
+
 // ── Dashboard Stats ──────────────────────────────────────────
 export async function fetchDashboardStats(): Promise<DashboardStats> {
   const today = new Date().toISOString().slice(0, 10)
@@ -1954,4 +2023,64 @@ export async function updatePatientPolicy(id: string, updates: Partial<PatientPo
 /** Soft-deactivate — a lapsed policy stays on file for past treatments. */
 export async function archivePatientPolicy(id: string): Promise<void> {
   await updatePatientPolicy(id, { is_active: false })
+}
+
+// ── Smile Design Cases (Item 1) ──────────────────────────────────────────
+export async function fetchSmileDesignCases(patientId: string): Promise<SmileDesignCase[]> {
+  const items = await db.smile_design_cases.where('patient_id').equals(patientId).toArray()
+  return items.filter((x) => x.clinic_id === CLINIC_ID).sort((a, b) => b.created_at.localeCompare(a.created_at))
+}
+
+export async function createSmileDesignCase(c: SmileDesignCaseInput): Promise<SmileDesignCase> {
+  const id = uid()
+  const row: SmileDesignCase = {
+    ...c,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
+  await db.smile_design_cases.put(row)
+  await queueOperation('smile_design_cases', 'insert', id, row)
+  return row
+}
+
+// ── Periodontal Plastic Cases (Item 5) ───────────────────────────────────
+export async function fetchPerioPlasticCases(patientId: string): Promise<PerioPlasticCase[]> {
+  const items = await db.perio_plastic_cases.where('patient_id').equals(patientId).toArray()
+  return items.filter((x) => x.clinic_id === CLINIC_ID).sort((a, b) => b.created_at.localeCompare(a.created_at))
+}
+
+export async function createPerioPlasticCase(c: PerioPlasticCaseInput): Promise<PerioPlasticCase> {
+  const id = uid()
+  const row: PerioPlasticCase = {
+    ...c,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
+  await db.perio_plastic_cases.put(row)
+  await queueOperation('perio_plastic_cases', 'insert', id, row)
+  return row
+}
+
+// ── T-Scan Occlusion Recordings (Item 6) ─────────────────────────────────
+export async function fetchTScanRecordings(patientId: string): Promise<TScanRecording[]> {
+  const items = await db.tscan_recordings.where('patient_id').equals(patientId).toArray()
+  return items.filter((x) => x.clinic_id === CLINIC_ID).sort((a, b) => b.created_at.localeCompare(a.created_at))
+}
+
+export async function createTScanRecording(r: TScanRecordingInput): Promise<TScanRecording> {
+  const id = uid()
+  const row: TScanRecording = {
+    ...r,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
+  await db.tscan_recordings.put(row)
+  await queueOperation('tscan_recordings', 'insert', id, row)
+  return row
 }

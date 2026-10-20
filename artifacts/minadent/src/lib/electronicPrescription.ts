@@ -66,6 +66,13 @@ export interface ParsedMedicationItem {
   form?: string
 }
 
+export function extractMedicationsText(meds: Prescription['medications']): string {
+  if (!meds) return ''
+  if (typeof meds === 'string') return meds
+  if (typeof meds === 'object' && 'text' in meds && typeof meds.text === 'string') return meds.text
+  return ''
+}
+
 /**
  * Parses raw newline-delimited prescription text into structured items.
  * Lines can be in format: "نام دارو | دوز | تکرار و دستور"
@@ -162,7 +169,7 @@ export function exportElectronicPrescriptionPayload(
   patient: Patient,
   doctor?: Doctor | null,
 ): ElectronicPrescriptionExportPayload {
-  const medsText = (rx.medications as any)?.text || (typeof rx.medications === 'string' ? rx.medications : '')
+  const medsText = extractMedicationsText(rx.medications)
   const parsedMeds = parseMedicationsText(medsText)
   const system = (rx.insurance_system as InsuranceSystemType) || 'tamin'
 
@@ -200,7 +207,7 @@ export function formatPrescriptionForInsurancePortal(
   patient: Patient,
   doctor?: Doctor | null,
 ): string {
-  const medsText = (rx.medications as any)?.text || (typeof rx.medications === 'string' ? rx.medications : '')
+  const medsText = extractMedicationsText(rx.medications)
   const parsedMeds = parseMedicationsText(medsText)
   const patientName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim()
   const systemMeta = INSURANCE_SYSTEMS[(rx.insurance_system as InsuranceSystemType) || 'tamin']

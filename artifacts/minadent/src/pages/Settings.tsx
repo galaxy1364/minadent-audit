@@ -167,7 +167,7 @@ export default function Settings() {
       ])
       setSmsTemplates(templates); setPackages(pkgs); setDoctors(docs); setUnits(uts); setProcedures(procs); setCategories(cats)
       const counts: Record<string, number> = {}
-      for (const t of TABLE_NAMES) { try { counts[t] = await (db as any)[t].count() } catch { counts[t] = 0 } }
+      for (const t of TABLE_NAMES) { try { counts[t] = await db.table(t).count() } catch { counts[t] = 0 } }
       setRecordCounts(counts)
     } catch { showToast('error', 'خطا در بارگذاری تنظیمات') } finally { setLoading(false) }
   }, [])
@@ -283,7 +283,7 @@ export default function Settings() {
     h.confirm()
     try {
       const backup: Record<string, any[]> = {}
-      for (const t of TABLE_NAMES) { try { backup[t] = await (db as any)[t].toArray() } catch { backup[t] = [] } }
+      for (const t of TABLE_NAMES) { try { backup[t] = await db.table(t).toArray() } catch { backup[t] = [] } }
       const blob = new Blob([JSON.stringify({ version: 1, date: new Date().toISOString(), data: backup }, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `minadent-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url)
       showToast('success', 'فایل پشتیبان دانلود شد')
@@ -327,11 +327,11 @@ export default function Settings() {
           const present = TABLE_NAMES.filter((t) => Array.isArray(parsed.data[t]))
           let failedTable = ''
           try {
-            await db.transaction('rw', present.map((t) => (db as any)[t]), async () => {
+            await db.transaction('rw', present.map((t) => db.table(t)), async () => {
               for (const t of present) {
                 failedTable = t
-                await (db as any)[t].clear()
-                await (db as any)[t].bulkPut(parsed.data[t])
+                await db.table(t).clear()
+                await db.table(t).bulkPut(parsed.data[t])
               }
             })
             showToast('success', 'بازیابی انجام شد')
@@ -364,7 +364,7 @@ export default function Settings() {
     try {
       const rawData: Record<string, any[]> = {}
       for (const t of TABLE_NAMES) {
-        try { rawData[t] = await (db as any)[t].toArray() } catch { rawData[t] = [] }
+        try { rawData[t] = await db.table(t).toArray() } catch { rawData[t] = [] }
       }
       const payload = {
         version: 1,
@@ -435,11 +435,11 @@ export default function Settings() {
       const present = TABLE_NAMES.filter((t) => Array.isArray(decryptedPayload.data[t]))
       let failedTable = ''
       try {
-        await db.transaction('rw', present.map((t) => (db as any)[t]), async () => {
+        await db.transaction('rw', present.map((t) => db.table(t)), async () => {
           for (const t of present) {
             failedTable = t
-            await (db as any)[t].clear()
-            await (db as any)[t].bulkPut(decryptedPayload.data[t])
+            await db.table(t).clear()
+            await db.table(t).bulkPut(decryptedPayload.data[t])
           }
         })
       } catch (err) {
@@ -549,11 +549,18 @@ export default function Settings() {
     for (const sc of existing) await deactivateDoctorSchedule(sc.id)
     for (const sc of doctorSchedule) {
       await createDoctorSchedule({
-        clinic_id: '', doctor_id: doctorId, day_of_week: sc.day_of_week,
-        start_time: sc.start_time, end_time: sc.end_time, slot_duration: sc.slot_duration || 30,
-        break_duration: null, break_start: null, break_end: null, max_appointments: null,
-        is_active: true, notes: null,
-      } as any)
+        doctor_id: doctorId,
+        day_of_week: sc.day_of_week,
+        start_time: sc.start_time,
+        end_time: sc.end_time,
+        slot_duration: sc.slot_duration || 30,
+        break_duration: null,
+        break_start: null,
+        break_end: null,
+        max_appointments: null,
+        is_active: true,
+        notes: null,
+      })
     }
   }
   const openEditDoctor = (d: Doctor) => {
@@ -1100,7 +1107,7 @@ export default function Settings() {
       )}
 
       {/* POS Tab */}
-      {subView === 'pos' && canOpenSettingsSection(profile?.role, 'pos' as any) && (
+      {subView === 'pos' && canOpenSettingsSection(profile?.role, 'pos') && (
         <div className="space-y-4">
           <Card className="p-4">
             <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2"><CreditCard size={18} className="text-primary-600" /> پیکربندی اتصال به دستگاه کارتخوان</h2>

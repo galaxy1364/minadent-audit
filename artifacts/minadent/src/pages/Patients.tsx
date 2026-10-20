@@ -3,7 +3,7 @@ import { Phone, AlertCircle, FileText, User, Heart, Shield, MapPin } from 'lucid
 import { fetchPatients, createPatient, updatePatient, fetchDoctors, fetchPayments, fetchTreatments, fetchImplantCases, peekNextFileNumber, fetchCheques, fetchPaymentPlans, fetchLabOrders, fetchAllInstallments } from '../lib/api'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { toPersianDigits } from '../lib/persianDate'
-import { Patient, Doctor, Payment, Treatment, ImplantCase, Cheque, PaymentPlan, LabOrder, Installment } from '../types'
+import { Patient, PatientInput, Doctor, Payment, Treatment, ImplantCase, Cheque, PaymentPlan, LabOrder, Installment } from '../types'
 import { Modal, Button, Input, Select, Textarea, Spinner, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PatientPhotoUpload } from '../components/PatientPhotoUpload'
@@ -255,7 +255,7 @@ export default function Patients() {
       fields,
       confirmLabel: editingPatient ? 'تایید ویرایش' : 'تایید و ثبت',
       onConfirm: async () => {
-        const payload = {
+        const payload: PatientInput = {
           first_name: formData.first_name.trim(), last_name: formData.last_name.trim(),
           national_id: formData.national_id || null, phone: formData.phone || null, phone2: formData.phone2 || null,
           email: formData.email || null, birth_date: formData.birth_date || null, gender: formData.gender || null,
@@ -279,7 +279,7 @@ export default function Patients() {
           endocarditis_prophylaxis: formData.endocarditis_prophylaxis || false,
           pregnancy_trimester: formData.pregnancy_trimester ? Number(formData.pregnancy_trimester) : null,
           family_head_id: formData.family_head_id || null,
-        } as any
+        }
         setSaving(true)
         try {
           if (editingPatient) {

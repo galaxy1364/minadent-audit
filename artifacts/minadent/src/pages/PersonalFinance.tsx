@@ -14,7 +14,7 @@ import { toJalaliStringPretty, formatCurrency, toPersianDigits } from '../lib/pe
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import type { PersonalFinanceItem } from '../types'
+import type { PersonalFinanceItem, PersonalFinanceItemInput } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, Tabs, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
@@ -147,7 +147,7 @@ export default function PersonalFinance() {
   const handleSave = () => {
     if (!form.title.trim()) { showToast('error', 'عنوان الزامی است'); return }
     if (!form.total_amount) { showToast('error', 'مبلغ کل الزامی است'); return }
-    const payload = {
+    const payload: PersonalFinanceItemInput = {
       item_type: tab, title: form.title, counterparty: form.counterparty || null,
       total_amount: Number(form.total_amount), paid_amount: form.paid_amount ? Number(form.paid_amount) : 0,
       due_date: form.due_date || null,
@@ -155,7 +155,7 @@ export default function PersonalFinance() {
       interest_rate: form.interest_rate ? Number(form.interest_rate) : null,
       cheque_number: form.cheque_number || null, bank_name: form.bank_name || null,
       status: form.status, notes: form.notes || null,
-    } as any
+    }
     confirmAction({
       type: editing ? 'edit' : 'create',
       title: editing ? 'ویرایش مورد مالی' : 'افزودن مورد مالی جدید',
@@ -290,13 +290,13 @@ export default function PersonalFinance() {
 
       {/* Quick Filter Status Rail */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-        {[
+        {([
           { key: 'all', label: 'همه موارد', count: tabStatusCounts.all },
           { key: 'active', label: 'فعال', count: tabStatusCounts.active },
           { key: 'overdue', label: 'سررسید گذشته', count: tabStatusCounts.overdue },
           { key: 'completed', label: 'تسویه شده', count: tabStatusCounts.completed },
           { key: 'cancelled', label: 'لغو شده', count: tabStatusCounts.cancelled },
-        ].map((f) => {
+        ] as const).map((f) => {
           const isActive = statusFilter === f.key
           return (
             <button
@@ -304,7 +304,7 @@ export default function PersonalFinance() {
               type="button"
               onClick={() => {
                 h.tap()
-                setStatusFilter(f.key as any)
+                setStatusFilter(f.key)
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive
@@ -640,7 +640,7 @@ export default function PersonalFinance() {
             content: (
               <>
                 <PersianDateInput label="تاریخ سررسید *" value={form.due_date} onChange={(v) => setForm({ ...form, due_date: v })} />
-                <Select label="وضعیت" value={form.status} onChange={(v) => setForm({ ...form, status: v as any })} options={Object.entries(statusMeta).map(([k, v]) => ({ value: k, label: v.label }))} />
+                <Select label="وضعیت" value={form.status} onChange={(v) => setForm({ ...form, status: v as PersonalFinanceItem['status'] })} options={Object.entries(statusMeta).map(([k, v]) => ({ value: k, label: v.label }))} />
                 <Textarea label="یادداشت" value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} rows={2} />
               </>
             ),

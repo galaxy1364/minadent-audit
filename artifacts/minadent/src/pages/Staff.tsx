@@ -15,6 +15,7 @@ import { PersianDateInput } from '../components/PersianDateInput'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { ROLES } from '../lib/permissions'
 import { scoreFields } from '../lib/fuzzySearch'
+import { useViewMode } from '../hooks/useViewMode'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -115,14 +116,11 @@ export default function Staff() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterRole, setFilterRole] = useState('')
   const [quickFilter, setQuickFilter] = useState<string>('all')
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
-    return (localStorage.getItem('minadent-staff-view') as 'grid' | 'table') || 'grid'
-  })
+  const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-staff-view', 'grid')
 
   const handleViewModeChange = (mode: 'grid' | 'table') => {
     h.select()
-    setViewMode(mode)
-    localStorage.setItem('minadent-staff-view', mode)
+    setViewModeState(mode)
   }
   const [modalOpen, setModalOpen] = useState(false)
   const [staffWizardStep, setStaffWizardStep] = useState(0)
@@ -355,7 +353,7 @@ export default function Staff() {
             date: new Date().toISOString().slice(0, 10),
             payment_method: 'cash',
             description: `تسویه سهم ${r.doctorName} — بازه ${toJalaliStringPretty(sharePeriodStart)} تا ${toJalaliStringPretty(sharePeriodEnd)}`,
-          } as any)
+          })
           showToast('success', 'تسویه ثبت شد و در هزینه‌های کلینیک لحاظ شد')
           chimes.playSuccess()
         } catch {

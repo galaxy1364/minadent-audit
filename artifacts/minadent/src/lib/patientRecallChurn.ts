@@ -1,5 +1,5 @@
 // src/lib/patientRecallChurn.ts — Post-Op Checkups, Suture Removals, Hygiene Recalls & Patient Churn Prediction
-import type { Patient, Treatment, AppointmentWithRelations, Encounter, Payment } from '../types'
+import type { Patient, Treatment, Appointment, AppointmentWithRelations, Encounter, Payment } from '../types'
 import { toPersianDigits, formatCurrency } from './persianDate'
 import { toothLabel } from './toothLabel'
 import type { SmartReminder } from './smartReminders'
@@ -66,7 +66,7 @@ export function findPostOpCheckups(
 
       results.push({
         id: `postop-${t.id}`,
-        category: 'post_op_checkup' as any,
+        category: 'post_op_checkup',
         patient,
         patientName: `${patient.first_name} ${patient.last_name}`,
         title: `${patient.first_name} ${patient.last_name}`,
@@ -90,7 +90,7 @@ export function findPostOpCheckups(
 
 function hasFutureAppointment(
   patientId: string,
-  appointments: AppointmentWithRelations[],
+  appointments: Array<Appointment | AppointmentWithRelations>,
   todayStr: string
 ): boolean {
   return appointments.some(
@@ -105,7 +105,7 @@ function hasFutureAppointment(
 export function findSutureRemovalReminders(
   treatments: Treatment[],
   patients: Patient[],
-  appointments: AppointmentWithRelations[] = [],
+  appointments: Array<Appointment | AppointmentWithRelations> = [],
   today: Date | string = new Date()
 ): SmartReminder[] {
   const todayObj = typeof today === 'string' ? new Date(today) : today
@@ -138,7 +138,7 @@ export function findSutureRemovalReminders(
       const toothStr = t.tooth_number ? ` (دندان ${toothLabel(t.tooth_number)})` : ''
       results.push({
         id: `suture-${t.id}`,
-        category: 'suture_removal' as any,
+        category: 'suture_removal',
         patient,
         patientName: `${patient.first_name} ${patient.last_name}`,
         title: `${patient.first_name} ${patient.last_name}`,
@@ -167,7 +167,7 @@ export function findSutureRemovalReminders(
 export function findHygieneRecalls(
   patients: Patient[],
   encounters: Encounter[],
-  appointments: AppointmentWithRelations[] = [],
+  appointments: Array<Appointment | AppointmentWithRelations> = [],
   recallDays = 180,
   today: Date | string = new Date()
 ): SmartReminder[] {
@@ -197,7 +197,7 @@ export function findHygieneRecalls(
     const months = Math.floor(elapsed / 30)
     results.push({
       id: `recall-${patient.id}`,
-      category: 'hygiene_recall' as any,
+      category: 'hygiene_recall',
       patient,
       patientName: `${patient.first_name} ${patient.last_name}`,
       title: `${patient.first_name} ${patient.last_name}`,
@@ -237,7 +237,7 @@ export interface PatientRetentionProfile {
 export function computePatientRetentionProfile(params: {
   patient: Patient
   encounters?: Encounter[]
-  appointments?: AppointmentWithRelations[]
+  appointments?: Array<Appointment | AppointmentWithRelations>
   treatments?: Treatment[]
   payments?: Payment[]
   today?: Date | string
@@ -393,7 +393,7 @@ export interface ClinicRetentionSummary {
 export function calculateClinicRetentionSummary(params: {
   patients: Patient[]
   encounters?: Encounter[]
-  appointments?: AppointmentWithRelations[]
+  appointments?: Array<Appointment | AppointmentWithRelations>
   treatments?: Treatment[]
   payments?: Payment[]
 }): ClinicRetentionSummary {

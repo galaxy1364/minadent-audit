@@ -350,7 +350,7 @@ try {
           allergies: null,
           is_active: true,
           notes: 'ثبت شده توسط دستیار هوشمند صوتی/متنی مینا',
-        } as any)
+        })
       }
 
       const doctors = await fetchDoctors()
@@ -372,7 +372,7 @@ try {
             status: 'scheduled',
             notes: `ثبت هوشمند: ${parsedAction.rawText}`,
             reminder_enabled: true,
-          } as any)
+          })
           break
         }
 
@@ -391,7 +391,7 @@ try {
             implant_case_id: null,
             notes: parsedAction.rawText,
             status: 'completed',
-          } as any)
+          })
           break
         }
 
@@ -412,7 +412,7 @@ try {
               encounter_id: null,
               created_by: null,
               notes: `طرح اقساط هوشمند: ${parsedAction.rawText}`,
-            } as any,
+            },
             schedule.map((s, idx) => ({
               clinic_id: CLINIC_ID,
               installment_number: idx + 1,
@@ -424,7 +424,7 @@ try {
               payment_date: null,
               reminder_sent: false,
               notes: null,
-            })) as any
+            }))
           )
           break
         }
@@ -450,7 +450,7 @@ try {
             phase_number: null,
             color: null,
             created_by: null,
-          } as any)
+          })
           break
         }
 

@@ -23,12 +23,13 @@ import { toJalaliStringPretty, getJalaliMonthYear, formatNumber, toPersianDigits
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { PrescriptionWithRelations, Patient, Doctor } from '../types'
+import { PrescriptionWithRelations, PrescriptionInput, PrescriptionMedicationItem, Patient, Doctor } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { DENTAL_DRUG_PRESETS, DrugPreset } from '../lib/drugPresets'
 import { toothLabel } from '../lib/toothLabel'
+import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
 
 // ============================================================================
 // Constants
@@ -81,6 +82,7 @@ export default function Prescriptions() {
 
   // Quick filter status pills rail
   const [quickFilter, setQuickFilter] = useState<'all' | 'active' | 'completed' | 'electronic' | 'cancelled'>('all')
+  const [anestheticModalOpen, setAnestheticModalOpen] = useState(false)
 
   // Fast O(1) Lookups
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
@@ -107,7 +109,8 @@ export default function Prescriptions() {
   // Pediatric calculator state
   const [showPediaCalc, setShowPediaCalc] = useState(false)
   const [pediaWeight, setPediaWeight] = useState('15')
-  const [pediaDrug, setPediaDrug] = useState<'amoxicillin' | 'ibuprofen' | 'acetaminophen'>('amoxicillin')
+  type PediatricDrug = 'amoxicillin' | 'ibuprofen' | 'acetaminophen'
+  const [pediaDrug, setPediaDrug] = useState<PediatricDrug>('amoxicillin')
 
   const selectedPatient = useMemo(() => {
     return patients.find((p) => p.id === formData.patient_id)
@@ -254,13 +257,19 @@ export default function Prescriptions() {
   }
 
   const medicationsCount = (p: PrescriptionWithRelations) => {
-    const items = (p.medications as any)?.items
-    return Array.isArray(items) ? items.length : 0
+    const meds = p.medications
+    if (!meds) return 0
+    if ('items' in meds && Array.isArray(meds.items)) return meds.items.length
+    if (Array.isArray(meds)) return meds.length
+    return 0
   }
 
-  const medicationsList = (p: PrescriptionWithRelations): { name: string; dose: string; frequency: string }[] => {
-    const items = (p.medications as any)?.items
-    return Array.isArray(items) ? items : []
+  const medicationsList = (p: PrescriptionWithRelations): PrescriptionMedicationItem[] => {
+    const meds = p.medications
+    if (!meds) return []
+    if ('items' in meds && Array.isArray(meds.items)) return meds.items
+    if (Array.isArray(meds)) return meds
+    return []
   }
 
   const medicationsSummary = (p: PrescriptionWithRelations) => {
@@ -301,7 +310,7 @@ export default function Prescriptions() {
           <thead><tr><th>#</th><th>نام دارو و شکل دارویی</th><th>کد رهگیری IRC</th><th>دوز</th><th>بسامد و دستور مصرف</th></tr></thead>
           <tbody>
             ${items.map((m, i) => {
-              const irc = (m as any).irc_code || 'IRC-1228' + (100000000000 + i * 11111111).toString().slice(0, 12)
+              const irc = m.irc_code || 'IRC-1228' + (100000000000 + i * 11111111).toString().slice(0, 12)
               return `<tr>
                 <td>${toPersianDigits(i + 1)}</td>
                 <td><b>${m.name || '-'}</b></td>
@@ -371,10 +380,11 @@ export default function Prescriptions() {
     h.tap()
     setEditingRx(p)
     let medsText = ''
-    if (p.medications && typeof p.medications === 'object' && (p.medications as any).items) {
-      medsText = (p.medications as any).items.map((m: any) => `${m.name || ''} | ${m.dose || ''} | ${m.frequency || ''}`).join('\n')
+    if (p.medications && typeof p.medications === 'object' && 'items' in p.medications) {
+      const items = Array.isArray(p.medications.items) ? p.medications.items : []
+      medsText = items.map((m: { name?: string; dose?: string; frequency?: string }) => `${m.name || ''} | ${m.dose || ''} | ${m.frequency || ''}`).join('\n')
     } else if (Array.isArray(p.medications)) {
-      medsText = p.medications.map((m: any) => `${m.name || m.medication || ''} | ${m.dose || ''} | ${m.frequency || ''}`).join('\n')
+      medsText = p.medications.map((m: { name?: string; medication?: string; dose?: string; frequency?: string }) => `${m.name || m.medication || ''} | ${m.dose || ''} | ${m.frequency || ''}`).join('\n')
     }
     setFormData({
       patient_id: p.patient_id,
@@ -406,7 +416,7 @@ export default function Prescriptions() {
       return { name: parts[0] || '', dose: parts[1] || '', frequency: parts[2] || '' }
     })
     const patient = patients.find((p) => p.id === formData.patient_id)
-    const payload = {
+    const payload: PrescriptionInput = {
       patient_id: formData.patient_id,
       doctor_id: formData.doctor_id || null,
       medications: { items: meds, text: formData.medications },
@@ -430,7 +440,7 @@ export default function Prescriptions() {
         setSaving(true)
         try {
           if (editingRx) {
-            await updatePrescription(editingRx.id, payload as any)
+            await updatePrescription(editingRx.id, payload)
             await recordAuditLog({
               table_name: 'prescriptions',
               operation: 'update',
@@ -440,7 +450,7 @@ export default function Prescriptions() {
             chimes.playSuccess()
             showToast('success', 'نسخه ویرایش شد')
           } else {
-            const newRx = await createPrescription({ ...payload, status: 'active' } as any)
+            const newRx = await createPrescription({ ...payload, status: 'active' })
             await recordAuditLog({
               table_name: 'prescriptions',
               operation: 'insert',
@@ -474,7 +484,7 @@ export default function Prescriptions() {
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
         try {
-          await updatePrescription(p.id, { status: 'cancelled' } as any)
+          await updatePrescription(p.id, { status: 'cancelled' })
           await recordAuditLog({
             table_name: 'prescriptions',
             operation: 'update',
@@ -727,7 +737,23 @@ export default function Prescriptions() {
         moduleKey="prescriptions"
         title="نسخه‌ها"
         subtitle="مدیریت نسخه‌های پزشکی"
-        action={<Button onClick={openCreateModal} variant="primary"><Plus size={16} className="inline ml-1" /> نسخه جدید</Button>}
+        action={
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => {
+                h.tap()
+                setAnestheticModalOpen(true)
+              }}
+              variant="secondary"
+              className="flex items-center gap-1.5 font-bold text-teal-700 dark:text-teal-300 border-teal-300 dark:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/40"
+            >
+              <ShieldAlert size={16} className="text-teal-600" /> دوز ایمن بی‌حسی (MRD)
+            </Button>
+            <Button onClick={openCreateModal} variant="primary">
+              <Plus size={16} className="inline ml-1" /> نسخه جدید
+            </Button>
+          </div>
+        }
       />
 
       {/* Stats Cards */}
@@ -1147,7 +1173,7 @@ export default function Prescriptions() {
                           <label className="block text-2xs text-slate-600 dark:text-slate-400 mb-1">دارو</label>
                           <select
                             value={pediaDrug}
-                            onChange={(e) => setPediaDrug(e.target.value as any)}
+                            onChange={(e) => setPediaDrug(e.target.value as PediatricDrug)}
                             aria-label="داروی کودکان"
                             className="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
                           >
@@ -1279,6 +1305,11 @@ export default function Prescriptions() {
       />
 
       {ConfirmActionModal}
+
+      <LocalAnestheticSafetyModal
+        open={anestheticModalOpen}
+        onClose={() => setAnestheticModalOpen(false)}
+      />
     </div>
   )
 }

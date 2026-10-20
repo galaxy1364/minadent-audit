@@ -9,7 +9,7 @@ try {
   const status = execSync('git status --short', { encoding: 'utf8' }).trim()
   if (status) {
     console.log('2. Committing changes...')
-    const commitMsg = 'feat(ui-studios-smile-orthognathic): deliver 3D Dynamic Smile Design Studio (Option 1) and Orthognathic Jaw Surgery Simulator (Option 2) with Fradeani & Epker biomechanics (v3.6.0)'
+    const commitMsg = 'feat(clinical-safety-v3.8.0): endodontic irrigation safety, All-on-4 biomechanics, Malamed anesthesia MRD, cryptographic signatures, Dexie v16 persistence & mobile ergonomics (v3.8.0)'
     execSync(`git commit -m "${commitMsg}"`, { encoding: 'utf8' })
 
     console.log('3. Pushing to origin main...')

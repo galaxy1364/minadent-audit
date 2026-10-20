@@ -433,10 +433,10 @@ export function createEmptyOrthoExam(patientId: string): OrthoExamInput {
 
 export function generateOrthoReportHtml(
   exam: OrthoExam,
-  patient: Patient,
+  patient?: Patient | null,
   doctor?: Doctor | null
 ): string {
-  const patientName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار بدون نام'
+  const patientName = patient ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار بدون نام' : 'بیمار بدون نام'
   const doctorName = doctor?.name ? `دکتر ${doctor.name}` : 'متخصص ارتودنسی کلینیک'
   const dateStr = toJalaliStringPretty(exam.exam_date || new Date().toISOString())
   const oj = analyzeOverjet(exam.overjet_mm ?? 2)

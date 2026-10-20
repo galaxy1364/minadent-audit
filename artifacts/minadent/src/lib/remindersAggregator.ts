@@ -306,7 +306,7 @@ export function aggregateAppointmentReminders(
 /**
  * Sorts reminders deterministically by urgency priority ascending (1 = highest urgency), then daysLeft ascending
  */
-export function sortAggregatedReminders(items: AggregatedReminder[]): AggregatedReminder[] {
+export function sortAggregatedReminders<T extends AggregatedReminder>(items: T[]): T[] {
   return [...items].sort((a, b) => {
     const pA = a.priority ?? 5
     const pB = b.priority ?? 5
@@ -314,3 +314,4 @@ export function sortAggregatedReminders(items: AggregatedReminder[]): Aggregated
     return a.daysLeft - b.daysLeft
   })
 }
+

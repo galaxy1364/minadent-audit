@@ -11,7 +11,7 @@ import { doctorsForDay, unitAvailability, patientPickerHint } from '../lib/selec
 import { calcAllPatientBalances } from '../lib/finance'
 import { buildPatientAlerts, alertChips } from '../lib/patientAlerts'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { Appointment, AppointmentWithRelations, Patient, Doctor, Unit, DoctorSchedule, LabOrder } from '../types'
+import { Appointment, AppointmentWithRelations, Patient, Doctor, Unit, DoctorSchedule, LabOrder, Treatment, Payment, ImplantCase } from '../types'
 import { Modal, Card, Button, Input, Select, Textarea, EmptyState, showToast, Badge, Spinner } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmAction'
@@ -196,7 +196,7 @@ export default function Appointments() {
   // Read for the patient picker's debt flag. These are local IndexedDB
   // reads, so the cost is small; the alternative was booking a patient
   // with no sign that they owe the clinic money.
-  const [balanceInputs, setBalanceInputs] = useState<{ treatments: any[]; payments: any[]; implants: any[] }>({ treatments: [], payments: [], implants: [] })
+  const [balanceInputs, setBalanceInputs] = useState<{ treatments: Treatment[]; payments: Payment[]; implants: ImplantCase[] }>({ treatments: [], payments: [], implants: [] })
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -208,9 +208,9 @@ export default function Appointments() {
         fetchLabOrders().catch(() => []),
       ])
       setAppointments(a); setPatients(p); setDoctors(d); setUnits(u); setSchedules(sch)
-      setLabOrders(labs as any[])
-      setBalanceInputs({ treatments: tr as any[], payments: pay as any[], implants: imp as any[] })
-      setBookingRequests(br.filter((r: any) => r.status === 'pending'))
+      setLabOrders(labs)
+      setBalanceInputs({ treatments: tr, payments: pay, implants: imp })
+      setBookingRequests(br.filter((r: { status: string }) => r.status === 'pending'))
     } catch { showToast('error', 'خطا در بارگذاری نوبت‌ها') }
     finally { setLoading(false) }
   }, [])
@@ -479,7 +479,7 @@ export default function Appointments() {
       fields,
       confirmLabel: editingAppt ? 'تایید ویرایش' : 'تایید و ثبت',
       onConfirm: async () => {
-        const basePayload = {
+        const basePayload: Omit<AppointmentInput, 'date'> = {
           patient_id: wizardData.patient_id, doctor_id: wizardData.doctor_id || null, unit_id: wizardData.unit_id || null,
           start_time: wizardData.start_time, end_time: wizardData.end_time,
           type: wizardData.type === 'other' ? (wizardData.custom_type.trim() || 'سایر') : wizardData.type, status: wizardData.status,
@@ -488,7 +488,7 @@ export default function Appointments() {
           duration_minutes: null, reminder_sent: false, created_by: null,
           last_reminder_sent: null, reminder_count: 0, reminder_enabled: false,
           booking_source: null, confirmed_at: null, confirmed_by: null,
-        } as any
+        }
 
         if (editingAppt) {
           await updateAppointment(editingAppt.id, {
@@ -619,7 +619,7 @@ export default function Appointments() {
         ...(offerEncounter ? [{ label: 'ثبت ویزیت', value: 'همزمان یک ویزیت جدید برای ثبت درمان باز می‌شود' }] : []),
       ],
       onConfirm: async () => {
-        const patch: Record<string, any> = { status: newStatus }
+        const patch: Partial<AppointmentInput> = { status: newStatus }
         const nowIso = new Date().toISOString()
         if (newStatus === 'arrived' && !appt.check_in_time) {
           patch.check_in_time = nowIso
@@ -629,7 +629,7 @@ export default function Appointments() {
         } else if (newStatus === 'completed') {
           if (!appt.chair_exit_time) patch.chair_exit_time = nowIso
         }
-        await updateAppointment(appt.id, patch as any)
+        await updateAppointment(appt.id, patch)
         chimes.playSuccess()
         if (offerEncounter) {
           const enc = await createEncounter({
@@ -640,7 +640,7 @@ export default function Appointments() {
             status: 'in_progress', total_amount: null, paid_amount: null,
             discount_amount: null, created_by: null,
             notes: null,
-          } as any)
+          })
           showToast('success', 'نوبت تکمیل شد — ویزیت جدید باز شد')
           navigate('/treatments', { state: { openEncounterId: enc.id } })
           return
@@ -694,7 +694,7 @@ export default function Appointments() {
         status: 'completed',
         notes: `تسویه نهایی پس از اتمام کار پزشک${checkoutRrn ? ` — شماره پیگیری POS: ${checkoutRrn}` : ''}`,
         pos_rrn: checkoutRrn || null,
-      } as any)
+      })
       chimes.playSuccess()
       showToast('success', 'پرداخت با موفقیت ثبت شد و حساب بیمار تسویه گردید')
       setCheckoutModalAppt(null)
@@ -770,7 +770,7 @@ export default function Appointments() {
         type: 'treatment',
         status: 'scheduled',
         notes: `تخصیص‌یافته از صف انتظار (علت: ${candidate.entry.reason || '—'})`,
-      } as any)
+      })
 
       await updateWaitingEntry(candidate.entry.id, {
         status: 'scheduled',
@@ -1543,7 +1543,7 @@ export default function Appointments() {
                               if (!quickPatient.phone.trim()) { h.error(); showToast('error', 'شماره تماس الزامی است'); return }
                               try {
                                 const fn = await peekNextFileNumber()
-                                const newP = await createPatient({ first_name: quickPatient.first_name.trim(), last_name: quickPatient.last_name.trim(), phone: quickPatient.phone.trim(), file_number: fn, file_number_manual: false } as any)
+                                const newP = await createPatient({ first_name: quickPatient.first_name.trim(), last_name: quickPatient.last_name.trim(), phone: quickPatient.phone.trim(), file_number: fn, file_number_manual: false })
                                 h.success(); showToast('success', 'بیمار بدون پرونده ثبت شد — بعداً تکمیل کنید')
                                 await loadData()
                                 setWizardData((d) => ({ ...d, patient_id: newP.id }))
@@ -2088,7 +2088,7 @@ export default function Appointments() {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">روش پرداخت</label>
               <select
                 value={checkoutMethod}
-                onChange={(e) => setCheckoutMethod(e.target.value as any)}
+                onChange={(e) => setCheckoutMethod(e.target.value as 'pos' | 'cash' | 'card_to_card' | 'cheque')}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500 font-medium"
               >
                 <option value="pos">کارت‌خوان مطب (POS)</option>

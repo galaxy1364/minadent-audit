@@ -10,7 +10,7 @@ import { fetchInventoryItems, fetchInventoryCategories, createInventoryItem, upd
 import { toJalaliString, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { InventoryItem, InventoryItemWithRelations, InventoryCategory } from '../types'
+import { InventoryItem, InventoryItemInput, InventoryItemWithRelations, InventoryCategory } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast } from '../components/ui'
 import { scoreFields } from '../lib/fuzzySearch'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
@@ -227,7 +227,7 @@ export default function Inventory() {
       chimes.playWarning()
       return
     }
-    const payload = {
+    const payload: InventoryItemInput = {
       name: formData.name.trim(),
       brand: formData.brand || null, category_id: formData.category_id || null,
       unit: formData.unit, quantity: formData.quantity ? Number(formData.quantity) : 0,
@@ -235,7 +235,7 @@ export default function Inventory() {
       unit_cost: formData.unit_cost ? Number(formData.unit_cost) : null,
       supplier: formData.supplier || null, location: formData.location || null,
       notes: formData.notes || null, is_active: true, barcode: formData.barcode || null,
-    } as any
+    }
     confirmAction({
       type: editingItem ? 'edit' : 'create',
       title: editingItem ? 'ویرایش اقلام' : 'افزودن اقلام جدید',
@@ -295,7 +295,7 @@ export default function Inventory() {
         confirmLabel: 'افزودن ۱ عدد به موجودی',
         onConfirm: async () => {
           try {
-            await updateInventoryItem(existing.id, { quantity: (existing.quantity || 0) + 1 } as any)
+            await updateInventoryItem(existing.id, { quantity: (existing.quantity || 0) + 1 })
             showToast('success', 'موجودی افزایش یافت')
             chimes.playSuccess()
             await loadData()
@@ -318,7 +318,7 @@ export default function Inventory() {
     h.tap()
     chimes.playPop()
     try {
-      await updateInventoryItem(item.id, { quantity: (item.quantity || 0) + 1 } as any)
+      await updateInventoryItem(item.id, { quantity: (item.quantity || 0) + 1 })
       showToast('success', `موجودی ${item.name} به ${toPersianDigits((item.quantity || 0) + 1)} افزایش یافت`)
       chimes.playSuccess()
       await loadData()
@@ -338,7 +338,7 @@ export default function Inventory() {
     chimes.playPop()
     try {
       const nextQty = Math.max(0, (item.quantity || 0) - 1)
-      await updateInventoryItem(item.id, { quantity: nextQty } as any)
+      await updateInventoryItem(item.id, { quantity: nextQty })
       showToast('info', `مصرف ۱ عدد — موجودی ${item.name}: ${toPersianDigits(nextQty)}`)
       chimes.playPop()
       await loadData()

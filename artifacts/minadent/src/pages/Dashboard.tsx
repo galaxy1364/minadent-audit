@@ -31,7 +31,7 @@ import {
 } from '../lib/persianDate'
 import type {
   AppointmentWithRelations, Patient, Payment, DashboardStats, Doctor, LabOrder,
-  Encounter, Installment, TreatmentWithRelations, ImplantCase, Cheque,
+  Encounter, Installment, TreatmentWithRelations, ImplantCase, Cheque, TreatmentPhase,
 } from '../types'
 import { Card, Badge, EmptyState, showToast, Modal } from '../components/ui'
 import { buildClinicalFollowUps, applyDismissals, snoozeUntil } from '../lib/followUps'
@@ -794,9 +794,9 @@ function AdminDashboard({ role }: { role: string }) {
       no_show: findNoShows(appointments, patients),
       unresolved_appointment: findUnresolvedPastAppointments(appointments, patients),
       unfinished_treatment: findUnfinishedTreatmentFollowups(treatments, appointments, patients),
-      post_op_checkup: findPostOpCheckups(treatments as any, patients, todayStr),
-      suture_removal: findSutureRemovalReminders(treatments as any, patients, appointments as any, todayStr),
-      hygiene_recall: findHygieneRecalls(patients, encounters, appointments as any, 180, todayStr),
+      post_op_checkup: findPostOpCheckups(treatments, patients, todayStr),
+      suture_removal: findSutureRemovalReminders(treatments, patients, appointments, todayStr),
+      hygiene_recall: findHygieneRecalls(patients, encounters, appointments, 180, todayStr),
     }
   }, [patients, encounters, installments, treatments, appointments, implantCases, chequesState, labOrdersState, todayStr])
 
@@ -805,7 +805,7 @@ function AdminDashboard({ role }: { role: string }) {
   // clinical side: a crown three weeks late at the lab, an implant that
   // has not moved since spring, a phase a month past its estimate. That
   // is work the clinic loses money and trust on, and it appeared nowhere.
-  const [phasesState, setPhasesState] = useState<any[]>([])
+  const [phasesState, setPhasesState] = useState<TreatmentPhase[]>([])
 
   // Snoozes live in localStorage rather than a new table. Adding one to
   // TABLE_NAMES ahead of its migration is what broke the sync loop once
@@ -817,7 +817,7 @@ function AdminDashboard({ role }: { role: string }) {
 
   const clinicalFollowUps = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10)
-    const all = buildClinicalFollowUps(labOrdersState as any, implantCases as any, phasesState, today)
+    const all = buildClinicalFollowUps(labOrdersState, implantCases, phasesState, today)
     return applyDismissals(all, dismissals, today)
   }, [labOrdersState, implantCases, phasesState, dismissals])
 

@@ -461,7 +461,7 @@ export default function Insurance() {
       fields: [{ label: 'بیمار', value: claimPatientName(c), highlight: true }],
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
-        await updateInsuranceClaim(c.id, { status: 'cancelled' } as any)
+        await updateInsuranceClaim(c.id, { status: 'cancelled' })
         showToast('success', 'ادعا لغو شد — در سوابق باقی ماند')
         chimes.playWarning()
         loadData()
@@ -489,14 +489,17 @@ export default function Insurance() {
       onConfirm: async () => {
         try {
           await createPayment({
-            patient_id: c.patient_id, encounter_id: c.encounter_id || null,
-            amount: c.approved_amount || 0, payment_method: 'insurance',
+            patient_id: c.patient_id,
+            encounter_id: c.encounter_id || null,
+            amount: c.approved_amount || 0,
+            payment_method: 'insurance',
             reference: c.claim_number || null,
             notes: `تسویه بیمه — ${c.company?.name || 'شرکت بیمه'}`,
-            status: 'completed', payment_date: new Date().toISOString().slice(0, 10),
+            status: 'completed',
+            payment_date: new Date().toISOString().slice(0, 10),
             created_by: null,
-          } as any)
-          await updateInsuranceClaim(c.id, { payment_recorded_at: new Date().toISOString() } as any)
+          })
+          await updateInsuranceClaim(c.id, { payment_recorded_at: new Date().toISOString() })
           showToast('success', 'ثبت شد و مانده‌حساب بیمار به‌روز شد')
           chimes.playSuccess()
           await loadData()
@@ -551,7 +554,7 @@ export default function Insurance() {
       nationalId: patientObj?.national_id || 'ثبت در پرونده',
       insuranceCompany: companyObj?.name || 'بیمه تکمیلی',
       tierLabel: companyObj?.tier === 'primary' ? 'بیمه پایه درمان' : 'بیمه تکمیلی و درمان مازاد',
-      policyNumber: (c as any).policy_number || patientObj?.phone || '-',
+      policyNumber: patientObj?.insurance_number || patientObj?.phone || '-',
       claimDate: c.created_at || new Date().toISOString(),
       doctorName: 'پزشک معالج کلینیک',
       doctorMedicalCouncilId: 'عضو سازمان نظام پزشکی',

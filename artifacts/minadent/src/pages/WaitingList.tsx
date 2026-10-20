@@ -17,7 +17,7 @@ import { toJalaliDisplay, toJalaliStringPretty, formatTime, formatNumber, toPers
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { WaitingListEntry, WaitingListEntryWithRelations, Patient, Doctor, Unit } from '../types'
+import { WaitingListEntry, WaitingListEntryWithRelations, Patient, Doctor, Unit, WaitingListEntryInput } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
@@ -269,7 +269,7 @@ export default function WaitingList() {
       ],
       confirmLabel: 'تایید و ذخیره',
       onConfirm: async () => {
-        const updates: Partial<WaitingListEntry> = { status: newStatus }
+        const updates: Partial<WaitingListEntryInput> = { status: newStatus }
         if (newStatus === 'notified') {
           updates.notified_at = new Date().toISOString()
           try {
@@ -288,7 +288,7 @@ export default function WaitingList() {
           }
         }
         try {
-          await updateWaitingEntry(e.id, updates as any)
+          await updateWaitingEntry(e.id, updates)
           chimes.playSuccess()
           showToast('success', 'وضعیت به‌روزرسانی شد')
           await loadData()
@@ -374,8 +374,8 @@ export default function WaitingList() {
             type: 'checkup',
             status: 'scheduled',
             notes: e.reason || '',
-          } as any)
-          await updateWaitingEntry(e.id, { status: 'scheduled' } as any)
+          })
+          await updateWaitingEntry(e.id, { status: 'scheduled' })
 
           // Send confirmation SMS
           try {
@@ -446,7 +446,7 @@ export default function WaitingList() {
       return
     }
     const patient = patientMap.get(formData.patient_id) || patients.find((p) => p.id === formData.patient_id)
-    const payload = {
+    const payload: Partial<WaitingListEntryInput> = {
       patient_id: formData.patient_id,
       doctor_id: formData.doctor_id || null,
       preferred_date: formData.preferred_date || null,
@@ -468,11 +468,11 @@ export default function WaitingList() {
         setSaving(true)
         try {
           if (editingEntry) {
-            await updateWaitingEntry(editingEntry.id, payload as any)
+            await updateWaitingEntry(editingEntry.id, payload)
             chimes.playSuccess()
             showToast('success', 'نوبت انتظار ویرایش شد')
           } else {
-            await createWaitingEntry({ ...payload, status: 'waiting' } as any)
+            await createWaitingEntry({ ...payload, patient_id: formData.patient_id, status: 'waiting' })
             chimes.playSuccess()
             showToast('success', 'به لیست انتظار افزوده شد')
           }

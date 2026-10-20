@@ -172,7 +172,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
     announcePatientCall({
       patientName,
       doctorName: `دکتر ${doctorName}`,
-      turnNumber: (entry as any).queue_number ?? entry.priority,
+      turnNumber: entry.priority,
       fileNumber: p?.file_number,
     })
 
@@ -650,7 +650,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                               )}
                             </div>
                             <p className="text-2xs text-slate-500 truncate mt-0.5 flex items-center gap-2">
-                              <span>{a.type || (a as any).custom_type || 'ویزیت عمومی'}</span>
+                              <span>{a.type || 'ویزیت عمومی'}</span>
                               {a.unit?.name && (
                                 <span className="text-slate-400">• یونیت {a.unit.name}</span>
                               )}
@@ -664,9 +664,9 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                         className="flex items-center gap-2 shrink-0"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {(p?.phone || (p as any)?.mobile) && (
+                        {p?.phone && (
                           <a
-                            href={`tel:${p?.phone || (p as any)?.mobile}`}
+                            href={`tel:${p.phone}`}
                             onClick={() => h.tap()}
                             className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-primary-50 hover:text-primary-600 transition-all-smooth press-scale"
                             title="تماس تلفنی با بیمار"
@@ -676,7 +676,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                           </a>
                         )}
 
-                        <Badge color={meta.color as any}>{meta.label}</Badge>
+                        <Badge color={meta.color}>{meta.label}</Badge>
 
                         {a.status === 'in_chair' && (
                           <Button

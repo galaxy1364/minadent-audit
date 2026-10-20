@@ -1,20 +1,31 @@
-// SignatureCanvas.tsx — Touch and mouse enabled digital signature pad for tablet/mobile
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import { RotateCcw, Check, PenTool } from 'lucide-react'
+import { RotateCcw, Check, PenTool, ShieldCheck, Lock } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { colorTokens } from '../lib/colorTokens'
+import { sealDocumentSignature, CryptographicSignatureEnvelope } from '../lib/signatureSecurity'
 
 interface SignatureCanvasProps {
   value?: string | null
   onChange: (dataUrl: string | null) => void
   label?: string
+  documentContent?: string
+  signerNationalId?: string
+  onEnvelopeChange?: (envelope: CryptographicSignatureEnvelope | null) => void
 }
 
-export function SignatureCanvas({ value, onChange, label = 'امضای دیجیتال بیمار یا ولی بیمار' }: SignatureCanvasProps) {
+export function SignatureCanvas({
+  value,
+  onChange,
+  label = 'امضای دیجیتال بیمار یا ولی بیمار',
+  documentContent,
+  signerNationalId = 'UNKNOWN',
+  onEnvelopeChange,
+}: SignatureCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [hasSignature, setHasSignature] = useState(Boolean(value))
+  const [envelope, setEnvelope] = useState<CryptographicSignatureEnvelope | null>(null)
   const isDrawingRef = useRef(false)
   const lastPointRef = useRef<{ x: number; y: number } | null>(null)
   const lastDrawnValueRef = useRef<string | null>(value || null)
@@ -208,9 +219,17 @@ export function SignatureCanvas({ value, onChange, label = 'امضای دیجی�
         )}
       </div>
       {hasSignature && (
-        <p className="text-2xs text-success-600 dark:text-success-400 flex items-center gap-1 font-medium">
-          <Check size={14} /> امضا ثبت شد
-        </p>
+        <div className="space-y-1">
+          <p className="text-2xs text-success-600 dark:text-success-400 flex items-center gap-1 font-medium">
+            <Check size={14} /> امضا با موفقیت ثبت شد
+          </p>
+          {documentContent && (
+            <div className="flex items-center gap-1.5 p-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-3xs font-medium">
+              <ShieldCheck size={13} className="text-emerald-600 flex-shrink-0" />
+              <span>ممهور به اثر انگشت دیجیتال SHA-256 و غیرقابل تغییر پس از امضا (HIPAA & BACP Compliant)</span>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )

@@ -11,13 +11,13 @@ import { buildDoctorLedger } from '../lib/doctorLedger'
 import { phasePlanProgress, phaseSchedule, validatePhase, nextPhaseNumber, comparePhaseCostToTreatments } from '../lib/phases'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowRight, Edit2, Phone, PhoneCall, MessageSquare, MessageCircle, Mail, MapPin, Calendar, CreditCard, Activity, FileText, Image as ImageIcon, Shield, Pill, Smile, Award, AlertCircle, Clock, CheckCircle2, Layers, Plus, Trash2, FileSignature, Printer, Bone, FlaskConical, Stethoscope, Archive as ArchiveIcon, RotateCcw, Sparkles, AlertTriangle, HeartPulse, Users, UserPlus, Link2, Download, CheckSquare, Square, Tags, FileHeart, Camera, ChevronLeft, ChevronRight, User, Search } from 'lucide-react'
+import { ArrowRight, Edit2, Phone, PhoneCall, MessageSquare, MessageCircle, Mail, MapPin, Calendar, CreditCard, Activity, FileText, Image as ImageIcon, Shield, Pill, Smile, Award, AlertCircle, Clock, CheckCircle2, Layers, Plus, Trash2, FileSignature, Printer, Bone, FlaskConical, Stethoscope, Archive as ArchiveIcon, RotateCcw, Sparkles, AlertTriangle, HeartPulse, Users, UserPlus, Link2, Download, CheckSquare, Square, Tags, FileHeart, Camera, ChevronLeft, ChevronRight, User, Search, Scissors, Zap } from 'lucide-react'
 import { tileThemes, getHashColor } from '../lib/colors'
 import { fetchPatient, updatePatient, fetchTimeline, fetchTreatments, fetchAppointments, fetchPayments, createPayment, fetchToothRecords, createToothRecord, updateToothRecord, fetchPrescriptions, fetchRadiologyImages, updateRadiologyImage, fetchEncounters, fetchDoctors, fetchImplantCases, fetchTreatmentPhases, createTreatmentPhase, updateTreatmentPhase, fetchConsentForms, createConsentForm, updateConsentForm, fetchLabOrders, updateTreatment, fetchCheques, createCheque, updateCheque, fetchPaymentPlans, createPaymentPlan, updatePaymentPlan, fetchAllInstallments, updateInstallment, fetchPerioExams, createPerioExam, updatePerioExam, fetchOrthoExams, createOrthoExam, updateOrthoExam, fetchPatients } from '../lib/api'
 import { toJalaliString, toJalaliStringPretty, formatCurrency, toPersianDigits, formatTime, toEnglishDigits } from '../lib/persianDate'
 import { calcPatientBalance, calcFamilyBalance } from '../lib/finance'
 import { buildSchedule } from '../lib/installments'
-import { Patient, Doctor, PatientTimeline, Treatment, Appointment, Payment, ToothRecord, Prescription, RadiologyImage, Encounter, ImplantCase, TreatmentPhase, ConsentForm, LabOrder, Cheque, PerioExam, OrthoExam, OrthoExamInput, PaymentPlan, Installment } from '../types'
+import { Patient, PatientInput, Doctor, PatientTimeline, Treatment, Appointment, Payment, ToothRecord, Prescription, RadiologyImage, RadiologyImageInput, Encounter, ImplantCase, TreatmentPhase, TreatmentPhaseInput, ConsentForm, ConsentFormInput, LabOrder, Cheque, PerioExam, OrthoExam, OrthoExamInput, PaymentPlan, Installment, ToothRecordInput } from '../types'
 import { Modal, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Wizard, MultiSelectChips } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { validateChequeTransfer, validateGuaranteeReturn, formatSayadId, type ChequeTransferDraft, type GuaranteeReturnDraft } from '../lib/chequeValidation'
@@ -40,6 +40,8 @@ import { PeriodontalChart } from '../components/PeriodontalChart'
 import { OrthodonticChart } from '../components/OrthodonticChart'
 import { SmileDesignStudio } from '../components/SmileDesignStudio'
 import { OrthognathicStudio } from '../components/OrthognathicStudio'
+import { PeriodontalPlasticStudio } from '../components/PeriodontalPlasticStudio'
+import { TScanOcclusionStudio } from '../components/TScanOcclusionStudio'
 import { DentalRadiologyViewer } from '../components/DentalRadiologyViewer'
 import { BeforeAfterViewer } from '../components/BeforeAfterViewer'
 import { resolveFamilyHousehold, FAMILY_RELATIONSHIPS, validateFamilyLinkage } from '../lib/familyLinkage'
@@ -52,6 +54,9 @@ import { getClinicSetting } from '../lib/clinicSettings'
 import { buildChartHandoff } from '../lib/chartHandoff'
 import { DocumentScannerModal } from '../components/DocumentScannerModal'
 import { patientConcepts, conceptStyle, type PatientConcept } from '../components/patientConcepts'
+import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
+import { EndodonticSafetyModal } from '../components/EndodonticSafetyModal'
+import { AllOnFourBiomechanicsModal } from '../components/AllOnFourBiomechanicsModal'
 
 // ============================================================================
 // Constants
@@ -220,16 +225,17 @@ export default function PatientDetail() {
   const [loading, setLoading] = useState(true)
 
   // Tab state
+  type MainTabType = 'overview' | 'clinical' | 'appointments' | 'finance_docs'
   const initial = locState.initialTab || 'overview'
-  const getInitialMainTab = (tab: string) => {
+  const getInitialMainTab = (tab: string): MainTabType => {
     if (['overview'].includes(tab)) return 'overview'
     if (['appointments'].includes(tab)) return 'appointments'
-    if (['teeth', 'treatments', 'implants', 'perio', 'ortho', 'smile_design', 'orthognathic', 'phases'].includes(tab)) return 'clinical'
+    if (['teeth', 'treatments', 'implants', 'perio', 'perio_plastic', 'ortho', 'smile_design', 'orthognathic', 'tscan_occlusion', 'phases'].includes(tab)) return 'clinical'
     if (['payments', 'labOrders', 'prescriptions', 'radiology', 'consent', 'insurance', 'documents', 'timeline'].includes(tab)) return 'finance_docs'
     return 'overview'
   }
 
-  const [mainTab, setMainTab] = useState<'overview' | 'clinical' | 'appointments' | 'finance_docs'>(getInitialMainTab(initial) as any)
+  const [mainTab, setMainTab] = useState<MainTabType>(getInitialMainTab(initial))
   const [subView, setSubView] = useState<string | null>(['overview', 'appointments'].includes(initial) ? null : initial)
 
   // iOS edge-swipe-back / Android back gesture returns to the sub-view menu
@@ -237,7 +243,7 @@ export default function PatientDetail() {
   // in-page state, not a separate route, so it needs its own history entry.
   useBackDismiss(subView !== null, () => setSubView(null))
   const switchTab = (tab: string) => {
-    setMainTab(getInitialMainTab(tab) as any)
+    setMainTab(getInitialMainTab(tab))
     setSubView(['overview', 'appointments'].includes(tab) ? null : tab)
   }
 
@@ -280,6 +286,9 @@ export default function PatientDetail() {
   const [scannerModalOpen, setScannerModalOpen] = useState(false)
   const [scannerInitialCategory, setScannerInitialCategory] = useState('paper_record')
   const [docCategoryFilter, setDocCategoryFilter] = useState('all')
+  const [anestheticModalOpen, setAnestheticModalOpen] = useState(false)
+  const [endoSafetyModalOpen, setEndoSafetyModalOpen] = useState(false)
+  const [allOnFourModalOpen, setAllOnFourModalOpen] = useState(false)
 
   // Direct Financial Operations Modals
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
@@ -544,7 +553,7 @@ export default function PatientDetail() {
     }
     setSaving(true)
     try {
-      const payload = {
+      const payload: Partial<PatientInput> = {
         first_name: formData.first_name.trim(),
         last_name: formData.last_name.trim(),
         national_id: formData.national_id || null,
@@ -579,7 +588,7 @@ export default function PatientDetail() {
         pregnancy_trimester: formData.pregnancy_trimester ? Number(formData.pregnancy_trimester) : null,
         family_head_id: formData.family_head_id || null,
         family_relationship: formData.family_relationship || null,
-      } as any
+      }
       const updated = await updatePatient(patient.id, payload)
       setPatient(updated)
       const refreshedAll = await fetchPatients()
@@ -613,7 +622,7 @@ export default function PatientDetail() {
       const updated = await updatePatient(patient.id, {
         family_head_id: newHeadId,
         family_relationship: newRel,
-      } as any)
+      })
 
       setPatient(updated)
       const refreshedAll = await fetchPatients()
@@ -634,7 +643,7 @@ export default function PatientDetail() {
     if (!patient) return
     try {
       const existing = toothRecords.find((r) => r.tooth_number === toothNumber)
-      const payload: Record<string, any> = {
+      const payload: Partial<ToothRecordInput> = {
         is_missing: data.is_missing,
         is_implant: data.is_implant,
         notes: data.notes,
@@ -644,9 +653,9 @@ export default function PatientDetail() {
 
       let savedRecord: ToothRecord
       if (existing) {
-        savedRecord = await updateToothRecord(existing.id, payload as any)
+        savedRecord = await updateToothRecord(existing.id, payload)
       } else {
-        savedRecord = await createToothRecord({ patient_id: patient.id, tooth_number: toothNumber, ...payload } as any)
+        savedRecord = await createToothRecord({ patient_id: patient.id, tooth_number: toothNumber, ...payload })
       }
       setToothRecords((prev) => {
         const idx = prev.findIndex((r) => r.tooth_number === toothNumber)
@@ -700,7 +709,7 @@ export default function PatientDetail() {
     return computePatientRetentionProfile({
       patient,
       encounters,
-      appointments: appointments as any,
+      appointments,
       treatments,
       payments,
     })
@@ -711,7 +720,7 @@ export default function PatientDetail() {
     if (!patient) return
 
     if (locState.initialTab) {
-      setMainTab(getInitialMainTab(locState.initialTab) as any)
+      setMainTab(getInitialMainTab(locState.initialTab))
       setSubView(['overview', 'appointments'].includes(locState.initialTab) ? null : locState.initialTab)
     }
 
@@ -798,7 +807,7 @@ export default function PatientDetail() {
       for (const p of phases) {
         const isThis = (p.plan_option || 'A').toUpperCase() === optionKey.toUpperCase()
         if (p.is_accepted !== isThis) {
-          await updateTreatmentPhase(p.id, { is_accepted: isThis } as any)
+          await updateTreatmentPhase(p.id, { is_accepted: isThis })
         }
       }
       chimes.playSuccess()
@@ -874,7 +883,7 @@ export default function PatientDetail() {
     )
     if (phaseErrors.length) { showToast('error', phaseErrors[0]); return }
 
-    const payload = {
+    const payload: TreatmentPhaseInput = {
       patient_id: id, doctor_id: phaseForm.doctor_id || null,
       phase_number: nextNumber, title: phaseForm.title, description: phaseForm.description || null,
       procedures: phaseForm.procedures || null,
@@ -885,7 +894,7 @@ export default function PatientDetail() {
       plan_option: phaseForm.plan_option || 'A',
       plan_name: phaseForm.plan_name?.trim() || null,
       is_accepted: phaseForm.is_accepted,
-    } as any
+    }
     confirmAction({
       type: editingPhase ? 'edit' : 'create',
       title: editingPhase ? 'ویرایش فاز درمان' : 'افزودن فاز درمان',
@@ -923,7 +932,7 @@ export default function PatientDetail() {
       fields: [{ label: 'فاز', value: `${toPersianDigits(p.phase_number)} — ${p.title}`, highlight: true }],
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
-        await updateTreatmentPhase(p.id, { status: 'cancelled' } as any)
+        await updateTreatmentPhase(p.id, { status: 'cancelled' })
         showToast('success', 'فاز لغو شد — در پرونده باقی ماند')
         if (id) { const updated = await fetchTreatmentPhases(id); setPhases(updated.sort((a, b) => a.phase_number - b.phase_number)) }
       },
@@ -990,7 +999,7 @@ export default function PatientDetail() {
     if (!consentForm.treatment_description.trim()) { showToast('error', 'شرح درمان الزامی است'); return }
     if (!id) return
     const isSigned = consentForm.signed_by_patient || Boolean(consentForm.signature_data)
-    const payload = {
+    const payload: ConsentFormInput = {
       patient_id: id,
       doctor_id: consentForm.doctor_id || null,
       treatment_description: consentForm.treatment_description,
@@ -1000,10 +1009,10 @@ export default function PatientDetail() {
       signature_data: consentForm.signature_data || null,
       template_key: consentForm.template_key || null,
       signed_at: isSigned ? new Date().toISOString() : null,
-    } as any
+    }
 
     if (editingConsent) {
-      const validation = validateConsentModification(editingConsent as any, payload)
+      const validation = validateConsentModification(editingConsent, payload)
       if (!validation.valid) {
         showToast('error', validation.error || 'فرم امضاشده قابل دستکاری نیست')
         return
@@ -1044,7 +1053,7 @@ export default function PatientDetail() {
       fields: [{ label: 'شرح درمان', value: c.treatment_description || '-', highlight: true }],
       confirmLabel: 'تایید آرشیو',
       onConfirm: async () => {
-        await updateConsentForm(c.id, { is_active: false } as any)
+        await updateConsentForm(c.id, { is_active: false })
         showToast('success', 'فرم آرشیو شد')
         if (id) setConsentForms((await fetchConsentForms(id)).filter((cf) => cf.is_active !== false))
       },
@@ -1745,7 +1754,7 @@ export default function PatientDetail() {
                 onClick={async () => {
                   h.tap()
                   try {
-                    const updated = await updatePatient(patient.id, { is_active: true } as any)
+                    const updated = await updatePatient(patient.id, { is_active: true })
                     setPatient(updated)
                     chimes.playSuccess()
                     showToast('success', 'پرونده با موفقیت از بایگانی خارج و فعال شد')
@@ -2161,6 +2170,50 @@ export default function PatientDetail() {
                 className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 press-scale min-h-[48px]"
               >
                 <Edit2 size={14} className="shrink-0" /> <span className="truncate">ویرایش پرونده</span>
+              </button>
+            </div>
+
+            {/* Quick Specialized Clinical Protocols Rail */}
+            <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+              <span className="text-3xs font-bold text-slate-400 shrink-0 ml-1">ابزارهای ایمنی بالینی:</span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setAnestheticModalOpen(true)
+                }}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 hover:bg-amber-100 transition-colors shrink-0 press-scale"
+                title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی و سقف اپی‌نفرین قلبی بر اساس وزن بیمار"
+              >
+                <HeartPulse size={12} className="text-amber-600" />
+                <span>دوز بی‌حسی (MRD)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setEndoSafetyModalOpen(true)
+                }}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 hover:bg-rose-100 transition-colors shrink-0 press-scale"
+                title="پروتکل ایمنی شستشوی روت‌کانال، جلوگیری از تزریق ناخواسته هیپوکلریت و پیشگیری از رسوب سمی PCA"
+              >
+                <Zap size={12} className="text-rose-600" />
+                <span>ایمنی شستشوی روت‌کانال</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setAllOnFourModalOpen(true)
+                }}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 transition-colors shrink-0 press-scale"
+                title="طرح درمان بازسازی کامل فک All-on-4 و All-on-6، محاسبه اسپرد AP، آستانه کانتلیور و بارگذاری فوری"
+              >
+                <Layers size={12} className="text-purple-600" />
+                <span>بیومکانیک All-on-4 / 6</span>
               </button>
             </div>
           </div>
@@ -3613,20 +3666,35 @@ export default function PatientDetail() {
       })
     }
 
-    const handlePrintPrescription = (pres: any) => {
+    const parseMedList = (meds: unknown): { name: string; dose?: string; frequency?: string }[] => {
+      if (!meds) return []
+      if (Array.isArray(meds)) {
+        return meds.map((m) =>
+          typeof m === 'string'
+            ? { name: m }
+            : { name: (m as { name?: string })?.name || '', dose: (m as { dose?: string })?.dose, frequency: (m as { frequency?: string })?.frequency }
+        )
+      }
+      if (typeof meds === 'object') {
+        const raw = meds as Record<string, unknown>
+        const items = Array.isArray(raw.items) ? raw.items : Object.values(raw)
+        return items.map((m) =>
+          typeof m === 'string'
+            ? { name: m }
+            : { name: (m as { name?: string })?.name || '', dose: (m as { dose?: string })?.dose, frequency: (m as { frequency?: string })?.frequency }
+        )
+      }
+      return []
+    }
+
+    const handlePrintPrescription = (pres: Prescription) => {
       const doc = doctors.find((d) => d.id === pres.doctor_id)
       const win = window.open('', '_blank')
       if (!win) {
         showToast('error', 'امکان باز کردن پنجره چاپ وجود ندارد — پاپ‌آپ مرورگر را فعال کنید')
         return
       }
-      const meds = pres.medications
-      let medList: { name: string; dose?: string; frequency?: string }[] = []
-      if (Array.isArray(meds)) {
-        medList = meds.map((m: any) => typeof m === 'string' ? { name: m } : { name: m.name || '', dose: m.dose, frequency: m.frequency })
-      } else if (meds && typeof meds === 'object') {
-        medList = ((meds as any).items || Object.values(meds)).map((m: any) => typeof m === 'string' ? { name: m } : { name: m?.name || '', dose: m?.dose, frequency: m?.frequency })
-      }
+      const medList = parseMedList(pres.medications)
 
       const rxStyles = `
         body { font-family: system-ui, -apple-system, sans-serif; direction: rtl; padding: 24px; color: #1e293b; line-height: 1.6; }
@@ -3681,18 +3749,12 @@ export default function PatientDetail() {
       win.focus()
     }
 
-    const handlePrintPatientGuide = (pres: any) => {
+    const handlePrintPatientGuide = (pres: Prescription) => {
       if (!patient) return
       h.tap()
       chimes.playPop()
       const doc = doctors.find((d) => d.id === pres.doctor_id)
-      const meds = pres.medications
-      let medList: { name: string; dose?: string; frequency?: string }[] = []
-      if (Array.isArray(meds)) {
-        medList = meds.map((m: any) => typeof m === 'string' ? { name: m } : { name: m.name || '', dose: m.dose, frequency: m.frequency })
-      } else if (meds && typeof meds === 'object') {
-        medList = ((meds as any).items || Object.values(meds)).map((m: any) => typeof m === 'string' ? { name: m } : { name: m?.name || '', dose: m?.dose, frequency: m?.frequency })
-      }
+      const medList = parseMedList(pres.medications)
 
       const win = window.open('', '_blank', 'width=750,height=900')
       if (!win) {
@@ -3719,9 +3781,14 @@ export default function PatientDetail() {
             title="نسخه‌ای ثبت نشده"
             description="برای این بیمار هنوز نسخه‌ای ثبت نشده است"
             action={
-              <Button size="sm" variant="primary" onClick={handleNewPrescription} className="flex items-center gap-1.5 mt-2">
-                <Pill size={14} /> ثبت اولین نسخه
-              </Button>
+              <div className="flex items-center justify-center gap-2 mt-2">
+                <Button size="sm" variant="secondary" onClick={() => setAnestheticModalOpen(true)} className="flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-300 border-teal-300 dark:border-teal-700">
+                  <HeartPulse size={14} className="text-teal-600" /> دوز ایمن بی‌حسی (MRD)
+                </Button>
+                <Button size="sm" variant="primary" onClick={handleNewPrescription} className="flex items-center gap-1.5">
+                  <Pill size={14} /> ثبت اولین نسخه
+                </Button>
+              </div>
             }
           />
         </Card>
@@ -3731,26 +3798,40 @@ export default function PatientDetail() {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-bold text-slate-700">نسخه‌های دارویی بیمار ({prescriptions.length})</h3>
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={handleNewPrescription}
-            className="flex items-center gap-1.5 text-xs"
-          >
-            <Pill size={14} /> ثبت نسخه جدید
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                h.tap()
+                setAnestheticModalOpen(true)
+              }}
+              className="flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-300 border-teal-300 dark:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/40"
+            >
+              <HeartPulse size={14} className="text-teal-600" /> دوز ایمن بی‌حسی (MRD)
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={handleNewPrescription}
+              className="flex items-center gap-1.5 text-xs"
+            >
+              <Pill size={14} /> ثبت نسخه جدید
+            </Button>
+          </div>
         </div>
 
         <div className="space-y-2">
-          {prescriptions.map((p) => {
-            const pres = p as any
+          {prescriptions.map((pres) => {
             const doctor = doctors.find((d) => d.id === pres.doctor_id)
             const meds = pres.medications
             let medList: string[] = []
             if (Array.isArray(meds)) {
-              medList = meds.map((m: any) => typeof m === 'string' ? m : m.name || '')
+              medList = meds.map((m: unknown) => typeof m === 'string' ? m : (m as { name?: string })?.name || '')
             } else if (meds && typeof meds === 'object') {
-              medList = Object.values(meds).map((m: any) => typeof m === 'string' ? m : m?.name || '')
+              const raw = meds as Record<string, unknown>
+              const items = Array.isArray(raw.items) ? raw.items : Object.values(raw)
+              medList = items.map((m: unknown) => typeof m === 'string' ? m : (m as { name?: string })?.name || '')
             }
             return (
               <Card key={pres.id} className="p-4 hover:border-primary-200 transition-colors">
@@ -3916,12 +3997,12 @@ export default function PatientDetail() {
       }
       setSavingBatchRad(true)
       try {
-        const promises: Promise<any>[] = []
+        const promises: Promise<RadiologyImage>[] = []
         for (const radId of Array.from(selectedRadIds)) {
-          const patch: Partial<RadiologyImage> = {}
+          const patch: Partial<RadiologyImageInput> = {}
           if (batchToothInput.trim()) patch.tooth_number = batchToothInput.trim()
           if (batchTypeInput.trim()) patch.image_type = batchTypeInput.trim()
-          promises.push(updateRadiologyImage(radId, patch as any))
+          promises.push(updateRadiologyImage(radId, patch))
         }
         await Promise.all(promises)
         chimes.playSuccess()
@@ -4466,7 +4547,7 @@ export default function PatientDetail() {
         confirmLabel: 'تایید آرشیو',
         onConfirm: async () => {
           try {
-            await updateRadiologyImage(img.id, { is_active: false } as any)
+            await updateRadiologyImage(img.id, { is_active: false })
             chimes.playSuccess()
             showToast('success', 'تصویر سند به بایگانی منتقل شد')
             await loadTabData()
@@ -5109,9 +5190,11 @@ export default function PatientDetail() {
             { id: 'treatments', label: 'درمان‌ها و رویه‌های بالینی', icon: Activity, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
             { id: 'implants', label: 'پرونده ایمپلنت و جراحی', icon: patientConcepts.implants.icon, color: patientConcepts.implants.color, bg: 'bg-indigo-100 dark:bg-indigo-900/30' },
             { id: 'perio', label: 'چارت پریودنتال', icon: HeartPulse, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-900/30' },
+            { id: 'perio_plastic', label: 'جراحی پلاستیک لثه و پوشش ریشه (Cairo)', icon: Scissors, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
             { id: 'ortho', label: 'آنالیز ارتودنسی', icon: Sparkles, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-100 dark:bg-pink-900/30' },
             { id: 'smile_design', label: 'طراحی لبخند (DSD و استتیک)', icon: Sparkles, color: 'text-fuchsia-600 dark:text-fuchsia-400', bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/30' },
             { id: 'orthognathic', label: 'جراحی ارتوگناتیک (فک و بایومکانیک)', icon: Activity, color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-100 dark:bg-cyan-900/30' },
+            { id: 'tscan_occlusion', label: 'آنالیز دیجیتال تی-اسکن و اکلوژن (T-Scan DTR)', icon: Zap, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/30' },
             { id: 'phases', label: 'طرح درمان مرحله‌ای و فازبندی', icon: Layers, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/30' },
           ])}
 
@@ -5191,6 +5274,18 @@ export default function PatientDetail() {
               patientId={patient.id}
               patientName={`${patient.first_name} ${patient.last_name}`}
               patientAge={calculateAge(patient.birth_date) || 24}
+            />
+          )}
+          {subView === 'perio_plastic' && (
+            <PeriodontalPlasticStudio
+              patientId={patient.id}
+              patientName={`${patient.first_name} ${patient.last_name}`}
+            />
+          )}
+          {subView === 'tscan_occlusion' && (
+            <TScanOcclusionStudio
+              patientId={patient.id}
+              patientName={`${patient.first_name} ${patient.last_name}`}
             />
           )}
           {subView === 'prescriptions' && renderPrescriptions()}
@@ -5382,6 +5477,8 @@ export default function PatientDetail() {
           <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
             <SignatureCanvas
               value={consentForm.signature_data}
+              documentContent={`${consentForm.treatment_description || ''}\n${consentForm.risks || ''}\n${consentForm.notes || ''}`}
+              signerNationalId={patient?.national_id || ''}
               onChange={(data) => {
                 setConsentForm((prev) => ({
                   ...prev,
@@ -5620,7 +5717,7 @@ export default function PatientDetail() {
             <Select
               label="نوع طرف حساب / دسته‌بندی هزینه *"
               value={transferForm.transferred_to_type}
-              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_type: v as any }))}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_type: v as ChequeTransferDraft['transferred_to_type'] }))}
               options={[
                 { value: 'laboratory', label: 'لابراتوار و پروتز دندانی' },
                 { value: 'doctor', label: 'پزشک / کارانه و حق‌الزحمه' },
@@ -6114,6 +6211,29 @@ export default function PatientDetail() {
           }}
         />
       )}
+
+      {/* Local Anesthetic Safety & Epinephrine Cardiac Ceiling Modal (Malamed MRD) */}
+      <LocalAnestheticSafetyModal
+        open={anestheticModalOpen}
+        onClose={() => setAnestheticModalOpen(false)}
+        patientName={patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'}
+        initialWeightKg={70}
+        hasCardiacRisk={Boolean(patient?.medical_conditions?.includes('قلب'))}
+      />
+
+      {/* Endodontic Ultrasonic Irrigation Safety Modal */}
+      <EndodonticSafetyModal
+        open={endoSafetyModalOpen}
+        onClose={() => setEndoSafetyModalOpen(false)}
+        patientName={patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'}
+      />
+
+      {/* Full-Arch All-on-4 / All-on-6 Biomechanics Modal */}
+      <AllOnFourBiomechanicsModal
+        open={allOnFourModalOpen}
+        onClose={() => setAllOnFourModalOpen(false)}
+        patientName={patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'}
+      />
       </div>
     </div>
   )

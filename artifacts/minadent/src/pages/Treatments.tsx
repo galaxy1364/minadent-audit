@@ -28,7 +28,7 @@ import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
-import { Encounter, EncounterWithRelations, Treatment, Procedure, Patient, Doctor, Laboratory, ToothRecord, LabOrder, InsuranceClaim, Payment, Cheque, Installment, ImplantCaseWithRelations, InventoryItemWithRelations } from '../types'
+import { Encounter, EncounterWithRelations, Treatment, Procedure, Patient, Doctor, Laboratory, ToothRecord, LabOrder, InsuranceClaim, Payment, Cheque, Installment, ImplantCaseWithRelations, InventoryItemWithRelations, EncounterInput, TreatmentInput, ToothRecordInput } from '../types'
 import { Card, Button, Badge, Spinner, EmptyState, Input, Select, Textarea, Modal, Wizard, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
@@ -324,7 +324,7 @@ export default function Treatments() {
   // Smart Clinical Consumables & Inventory Matching
   const suggestedSupplies = useMemo(() => {
     if (!treatForm.procedure_name && !treatForm.procedure_category) return []
-    return matchSuppliesToInventory(treatForm.procedure_name, inventoryItems as any, treatForm.procedure_category)
+    return matchSuppliesToInventory(treatForm.procedure_name, inventoryItems, treatForm.procedure_category)
   }, [treatForm.procedure_name, treatForm.procedure_category, inventoryItems])
 
   const handleAutoPopulateSupplies = () => {
@@ -678,7 +678,7 @@ export default function Treatments() {
         encounter_date: new Date().toISOString().slice(0, 10),
         chief_complaint: null, diagnosis: null, treatment_plan: null, notes: null,
         status: 'in_progress', total_amount: 0, discount_amount: 0,
-      } as any)
+      })
       chimes.playSuccess()
       setQuickTreatModalOpen(false)
       await loadData()
@@ -748,7 +748,7 @@ export default function Treatments() {
     if (!encForm.patient_id) { chimes.playWarning(); h.error(); showToast('error', 'انتخاب بیمار الزامی است'); return }
     if (!encForm.doctor_id) { chimes.playWarning(); h.error(); showToast('error', 'انتخاب پزشک الزامی است'); return }
     const patient = patientMap.get(encForm.patient_id)
-    const payload = {
+    const payload: EncounterInput = {
       patient_id: encForm.patient_id, doctor_id: encForm.doctor_id,
       encounter_date: encForm.encounter_date, chief_complaint: encForm.chief_complaint || null,
       diagnosis: encForm.diagnosis || null, treatment_plan: encForm.treatment_plan || null,
@@ -756,7 +756,7 @@ export default function Treatments() {
       total_amount: encForm.total_amount ? Number(encForm.total_amount) : null,
       discount_amount: encForm.discount_amount ? Number(encForm.discount_amount) : null,
       appointment_id: null, paid_amount: null, created_by: null,
-    } as any
+    }
     confirmAction({
       type: editingEnc ? 'edit' : 'create',
       title: editingEnc ? 'ویرایش ویزیت' : 'ویزیت جدید',
@@ -790,7 +790,7 @@ export default function Treatments() {
           // re-open the visit they'd just created to actually use it.
           // Now it opens straight into that chart automatically.
           if (savedEnc) {
-            setDetailEnc({ ...savedEnc, patient: patient ?? null, doctor: doctors.find((d) => d.id === savedEnc!.doctor_id) ?? null } as any)
+            setDetailEnc({ ...savedEnc, patient: patient ?? null, doctor: doctors.find((d) => d.id === savedEnc!.doctor_id) ?? null })
           }
         } catch {
           chimes.playWarning()
@@ -936,7 +936,7 @@ export default function Treatments() {
     if (!treatEncounterId || !treatPatientId) return
     if (!treatForm.procedure_name.trim()) { chimes.playWarning(); showToast('error', 'نام رویه الزامی است'); return }
     const total = calcTotal()
-    const payload = {
+    const payload: TreatmentInput = {
       encounter_id: treatEncounterId, patient_id: treatPatientId,
       doctor_id: editingTreat?.doctor_id || encounters.find((e) => e.id === treatEncounterId)?.doctor_id || null,
       tooth_number: treatForm.tooth_number || null, tooth_surface: treatForm.tooth_surface || null,
@@ -955,7 +955,7 @@ export default function Treatments() {
       supplementary_insurance_share: insuranceSplit ? insuranceSplit.supplementaryShare : null,
       franchise_amount: insuranceSplit ? insuranceSplit.franchiseAmount : null,
       patient_share: insuranceSplit ? insuranceSplit.patientShare : null,
-    } as any
+    }
     const enc = encounters.find((e) => e.id === treatEncounterId)
     const fields = [
       { label: 'بیمار', value: enc ? encounterPatientName(enc) : '-', highlight: true },
@@ -1011,7 +1011,7 @@ export default function Treatments() {
 
           const sendToLab = async () => {
             await createLabOrder({
-              lab_id: nextLabId, patient_id: treatPatientId,
+              lab_id: nextLabId || '', patient_id: treatPatientId,
               doctor_id: payload.doctor_id, encounter_id: treatEncounterId,
               work_type: treatForm.lab_work_type || treatForm.procedure_name,
               tooth_number: treatForm.tooth_number || null,
@@ -1021,7 +1021,7 @@ export default function Treatments() {
               shade: treatForm.lab_shade || null,
               material: treatForm.lab_material || null, deadline: null,
               received_at: null, notes: treatForm.notes || null,
-            } as any)
+            })
           }
 
           const applyLabAction = async () => {
@@ -1207,8 +1207,8 @@ export default function Treatments() {
    */
   const syncEncounterTotal = async (encounterId: string): Promise<number> => {
     const fresh = await fetchTreatments()
-    const total = calcEncounterTotal(fresh as unknown as Treatment[], encounterId)
-    await updateEncounter(encounterId, { total_amount: total } as any)
+    const total = calcEncounterTotal(fresh, encounterId)
+    await updateEncounter(encounterId, { total_amount: total })
     return total
   }
 
@@ -1271,7 +1271,7 @@ export default function Treatments() {
     if (!detailEnc) return
     try {
       const existing = toothRecords.find((r) => r.tooth_number === toothNumber && r.patient_id === detailEnc.patient_id)
-      const payload: Record<string, any> = {
+      const payload: Partial<ToothRecordInput> = {
         is_missing: data.is_missing,
         is_implant: data.is_implant,
         notes: data.notes,
@@ -1280,9 +1280,9 @@ export default function Treatments() {
       if (data.surfaces !== undefined) payload.surfaces = data.surfaces
 
       if (existing) {
-        await updateToothRecord(existing.id, payload as any)
+        await updateToothRecord(existing.id, payload)
       } else {
-        await createToothRecord({ patient_id: detailEnc.patient_id, tooth_number: toothNumber, ...payload } as any)
+        await createToothRecord({ patient_id: detailEnc.patient_id, tooth_number: toothNumber, ...payload })
       }
       chimes.playSuccess()
       h.success()

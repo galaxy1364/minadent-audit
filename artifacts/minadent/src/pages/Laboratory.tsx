@@ -15,6 +15,7 @@ import { toothLabel, toothLabelWithWord } from '../lib/toothLabel'
 import { FlaskConical, Plus, Search, Clock, CheckCircle2, AlertCircle, Edit2, Phone, Filter, TrendingUp, Package, CalendarClock, ChevronLeft, RotateCcw, Ban, Archive, MessageSquare, Truck, LayoutGrid, List, FileText, User } from 'lucide-react'
 import {
   DISPATCH_TYPE_OPTIONS,
+  LabDispatchType,
   getDispatchTypeLabel,
   formatCourierBadge,
   validateDispatchInfo,
@@ -31,7 +32,7 @@ import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, toPersianDigits 
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import type { LabOrder, Laboratory, Patient, Doctor, Treatment, Payment, ImplantCase, Cheque } from '../types'
+import type { LabOrder, LabOrderInput, Laboratory, LaboratoryInput, Patient, Doctor, Treatment, Payment, ImplantCase, Cheque } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
@@ -541,7 +542,7 @@ export default function Laboratory() {
       work_done: Boolean(order.work_done),
       delivered: Boolean(order.delivered),
       material_returned: Boolean(order.material_returned),
-      dispatch_type: (order.dispatch_type as any) || 'clinic_courier',
+      dispatch_type: order.dispatch_type || 'clinic_courier',
       courier_name: order.courier_name || '',
       courier_phone: order.courier_phone || '',
       tracking_code: order.tracking_code || '',
@@ -591,7 +592,7 @@ export default function Laboratory() {
     const workDoneNow = orderForm.work_done || deliveredNow
     const statusNow = deliveredNow ? 'delivered' : orderForm.status
 
-    const payload = {
+    const payload: LabOrderInput = {
       lab_id: orderForm.lab_id,
       patient_id: orderForm.patient_id,
       doctor_id: orderForm.doctor_id || null,
@@ -620,7 +621,7 @@ export default function Laboratory() {
       tracking_code: orderForm.tracking_code.trim() || null,
       dispatched_at: orderForm.dispatched_at || null,
       expected_return_date: orderForm.expected_return_date || null,
-    } as any
+    }
     const patient = patientMap.get(orderForm.patient_id)
     const lab = labMap.get(orderForm.lab_id)
     confirmAction({
@@ -832,7 +833,7 @@ export default function Laboratory() {
     h.tap()
     setEditingLab(lab)
     setLabWizardStep(0)
-    setLabForm({ name: lab.name, type: lab.type || '', contact_person: lab.contact_person || '', phone: lab.phone || '', email: lab.email || '', address: lab.address || '', notes: lab.notes || '', default_for: (lab as any).default_for || '' })
+    setLabForm({ name: lab.name, type: lab.type || '', contact_person: lab.contact_person || '', phone: lab.phone || '', email: lab.email || '', address: lab.address || '', notes: lab.notes || '', default_for: lab.default_for || '' })
     setLabModalOpen(true)
   }
 
@@ -860,7 +861,7 @@ export default function Laboratory() {
         setSavingLab(true)
         try {
           if (editingLab) {
-            await updateLab(editingLab.id, { name: labForm.name.trim(), type: labForm.type || null, contact_person: labForm.contact_person || null, phone: labForm.phone || null, email: labForm.email || null, address: labForm.address || null, notes: labForm.notes || null, default_for: labForm.default_for || null } as any)
+            await updateLab(editingLab.id, { name: labForm.name.trim(), type: labForm.type || null, contact_person: labForm.contact_person || null, phone: labForm.phone || null, email: labForm.email || null, address: labForm.address || null, notes: labForm.notes || null, default_for: labForm.default_for || null })
             chimes.playSuccess()
             showToast('success', 'لابراتوار ویرایش شد')
           } else {
@@ -868,7 +869,7 @@ export default function Laboratory() {
               name: labForm.name.trim(), type: labForm.type || null, contact_person: labForm.contact_person || null,
               phone: labForm.phone || null, email: labForm.email || null, address: labForm.address || null,
               notes: labForm.notes || null, is_active: true, default_for: labForm.default_for || null,
-            } as any)
+            })
             chimes.playSuccess()
             showToast('success', 'لابراتوار ثبت شد')
           }
@@ -985,7 +986,7 @@ export default function Laboratory() {
                     variant="secondary"
                     onClick={async () => {
                       try {
-                        await updateLabOrder(o.id, deliveryPatch() as any)
+                        await updateLabOrder(o.id, deliveryPatch())
                         chimes.playSuccess()
                         showToast('success', 'تحویل ثبت شد')
                         await loadData()
@@ -1817,7 +1818,7 @@ export default function Laboratory() {
                 <div className="flex gap-1 mt-2 pt-2 border-t border-slate-100">
                   <button onClick={() => openEditLab(lab)} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs text-slate-500 hover:text-primary-600 hover:bg-primary-50 transition-colors"><Edit2 size={12} /> ویرایش</button>
                   <button
-                    onClick={async () => { try { await updateLab(lab.id, { is_active: !lab.is_active } as any); showToast('success', lab.is_active ? 'لابراتوار غیرفعال شد' : 'لابراتوار فعال شد'); await loadData() } catch { showToast('error', 'خطا در تغییر وضعیت') } }}
+                    onClick={async () => { try { await updateLab(lab.id, { is_active: !lab.is_active }); showToast('success', lab.is_active ? 'لابراتوار غیرفعال شد' : 'لابراتوار فعال شد'); await loadData() } catch { showToast('error', 'خطا در تغییر وضعیت') } }}
                     className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs transition-colors ${lab.is_active ? 'text-warning-600 hover:bg-warning-50' : 'text-success-600 hover:bg-success-50'}`}
                   >
                     {lab.is_active ? <><Archive size={12} /> غیرفعال</> : <><RotateCcw size={12} /> فعال‌سازی</>}
@@ -1841,7 +1842,7 @@ export default function Laboratory() {
     // shouldn't receive new work, though its past orders stay visible.
     const labOptions = labs.filter((l) => l.is_active).map((l) => ({
       value: l.id,
-      label: (l as any).default_for === 'fixed' ? `${l.name} — ثابت` : (l as any).default_for === 'removable' ? `${l.name} — متحرک` : l.name,
+      label: l.default_for === 'fixed' ? `${l.name} — ثابت` : l.default_for === 'removable' ? `${l.name} — متحرک` : l.name,
     }))
     const doctorOptions = doctors.map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))
     const selectedPatient = patientMap.get(orderForm.patient_id)
@@ -1940,9 +1941,9 @@ export default function Laboratory() {
                   // is already sent to the wrong place.
                   const wt = workTypes.find((w) => w.value === orderForm.work_type)
                   if (!wt || !selectedLab) return null
-                  const labSpecialty = (selectedLab as any).default_for as 'fixed' | 'removable' | null
+                  const labSpecialty = selectedLab.default_for as 'fixed' | 'removable' | null
                   if (!labSpecialty || labSpecialty === wt.category) return null
-                  const betterLab = labs.find((l) => (l as any).default_for === wt.category)
+                  const betterLab = labs.find((l) => l.default_for === wt.category)
                   return (
                     <div className="p-3 rounded-xl bg-warning-50 border border-warning-200 text-warning-700 text-xs flex items-center justify-between gap-2">
                       <span>«{wt.label}» جزو کارهای {wt.category === 'fixed' ? 'ثابت' : 'متحرک'} است، ولی لابراتوار انتخابی برای {labSpecialty === 'fixed' ? 'ثابت' : 'متحرک'} ثبت شده.</span>
@@ -2048,7 +2049,7 @@ export default function Laboratory() {
                 <Select
                   label="روش ارسال و تحویل"
                   value={orderForm.dispatch_type}
-                  onChange={(v) => setOrderForm((p) => ({ ...p, dispatch_type: v as any }))}
+                  onChange={(v) => setOrderForm((p) => ({ ...p, dispatch_type: v as LabDispatchType }))}
                   options={DISPATCH_TYPE_OPTIONS.map((opt) => ({ value: opt.value, label: `${opt.label} (${opt.description})` }))}
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">

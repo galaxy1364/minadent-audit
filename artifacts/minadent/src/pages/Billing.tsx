@@ -28,7 +28,7 @@ import { toJalaliDisplay, toJalaliStringPretty, formatCurrency, formatNumber, to
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { Payment, Encounter, Cheque, PaymentPlan, PaymentPlanWithRelations, Patient, Expense, Treatment, ImplantCase, Installment } from '../types'
+import { Payment, Encounter, Cheque, PaymentPlan, PaymentPlanWithRelations, Patient, Expense, Treatment, ImplantCase, Installment, LabOrder } from '../types'
 import { calcAllPatientBalances } from '../lib/finance'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { fetchCashRegisterSessions, openCashRegisterSession, closeCashRegisterSession } from '../lib/api'
@@ -102,7 +102,7 @@ export default function Billing() {
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
-  const [labOrders, setLabOrders] = useState<any[]>([])
+  const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [loading, setLoading] = useState(true)
 
   // Tab state
@@ -550,7 +550,7 @@ export default function Billing() {
             pos_bank_name: paymentForm.payment_method === 'card' || paymentForm.payment_method === 'transfer' ? (POS_BANKS[paymentForm.pos_bank_name]?.name || paymentForm.pos_bank_name || null) : null,
             pos_terminal_id: toEnglishDigits(paymentForm.pos_terminal_id || '').trim() || null,
             card_last4: toEnglishDigits(paymentForm.card_last4 || '').trim() || null,
-          } as any)
+          })
           
           await recordAuditLog({
             table_name: 'payments',
@@ -610,7 +610,7 @@ export default function Billing() {
             purpose: chequeForm.isGuarantee ? 'guarantee' : 'payment',
             payment_plan_id: chequeForm.isGuarantee ? (chequeForm.payment_plan_id || null) : null,
             status: chequeForm.status, created_by: null,
-          } as any)
+          })
           chimes.playSuccess()
           showToast('success', 'چک ثبت شد')
           setChequeModalOpen(false)
@@ -679,7 +679,7 @@ export default function Billing() {
             patient_id: planForm.patient_id, encounter_id: planForm.encounter_id || null,
             total_amount: totalAmount, installment_count: count, start_date: planForm.start_date,
             status: 'active', notes: planForm.notes || null, created_by: null,
-          } as any, installments as any, {
+          }, installments, {
             patient_id: planForm.patient_id,
             bank_name: planForm.guarantee_bank_name || null,
             branch: planForm.guarantee_branch || null,
@@ -690,7 +690,7 @@ export default function Billing() {
             due_date: planForm.guarantee_due_date,
             payee_name: planForm.guarantee_payee_name || null,
             status: 'pending', notes: 'چک ضمانت طرح قسطی', created_by: null,
-          } as any)
+          })
           chimes.playSuccess()
           showToast('success', 'طرح قسطی و چک ضمانت ایجاد شد')
           setPlanModalOpen(false)
@@ -722,7 +722,7 @@ export default function Billing() {
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
         try {
-          await updateCheque(cheque.id, { status: 'cancelled' } as any)
+          await updateCheque(cheque.id, { status: 'cancelled' })
           chimes.playPop()
           showToast('success', 'چک لغو شد — در سوابق باقی ماند')
           await loadData()
@@ -750,7 +750,7 @@ export default function Billing() {
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
         try {
-          await updatePaymentPlan(plan.id, { status: 'cancelled' } as any)
+          await updatePaymentPlan(plan.id, { status: 'cancelled' })
           chimes.playPop()
           showToast('success', 'طرح قسطی لغو شد — در سوابق باقی ماند')
           await loadData()
@@ -878,14 +878,14 @@ export default function Billing() {
               notes: `وصول چک شماره ${cheque.cheque_number || '-'}`,
               status: 'completed', payment_date: new Date().toISOString().slice(0, 10),
               created_by: null,
-            } as any)
+            })
             // If this cheque was securing one specific installment (the
             // "monthly post-dated cheque instead of cash" pattern), that
             // installment is now genuinely paid too — without this it
             // would sit forever marked 'pending' even though the money
             // just landed, showing as a false overdue/upcoming reminder.
-            if ((cheque as any).installment_id) {
-              await updateInstallment((cheque as any).installment_id, { status: 'paid', payment_date: new Date().toISOString().slice(0, 10) })
+            if (cheque.installment_id) {
+              await updateInstallment(cheque.installment_id, { status: 'paid', payment_date: new Date().toISOString().slice(0, 10) })
             }
           }
           chimes.playSuccess()
@@ -923,7 +923,7 @@ export default function Billing() {
             notes: `پرداخت قسط ${installment.installment_number} از طرح قسطی`,
             status: 'completed', payment_date: new Date().toISOString().slice(0, 10),
             created_by: null,
-          } as any)
+          })
           // If every installment in this plan is now paid, the plan
           // itself should stop showing as 'active' forever.
           const allPaid = plan.installments.every((i) => i.id === installment.id || i.status === 'paid')
@@ -1625,7 +1625,7 @@ export default function Billing() {
                       confirmLabel: 'تایید لغو',
                       onConfirm: async () => {
                         try {
-                          await updatePayment(p.id, { status: 'cancelled' } as any)
+                          await updatePayment(p.id, { status: 'cancelled' })
                           chimes.playPop()
                           showToast('success', 'پرداخت لغو شد — مانده‌حساب اصلاح شد')
                           loadData()
@@ -1825,20 +1825,20 @@ export default function Billing() {
 
       {/* Quick Filter Pills */}
       <div className="flex items-center gap-1.5 flex-wrap overflow-x-auto pb-1">
-        {[
+        {([
           { key: 'all', label: 'همه چک‌ها', count: cheques.length },
           { key: 'pending', label: 'نزد صندوق (در انتظار)', count: cheques.filter((c) => c.status === 'pending' && c.purpose !== 'guarantee').length },
           { key: 'transferred', label: 'خرج شده (واگذار به غیر)', count: cheques.filter((c) => c.status === 'transferred').length },
           { key: 'guarantee', label: 'چک‌های ضمانت', count: cheques.filter((c) => c.purpose === 'guarantee').length },
           { key: 'bounced', label: 'برگشتی', count: cheques.filter((c) => c.status === 'bounced').length },
           { key: 'cleared', label: 'وصول شده', count: cheques.filter((c) => c.status === 'cleared').length },
-        ].map((tab) => (
+        ] as const).map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => {
               h.tap()
-              setChequeFilterTab(tab.key as any)
+              setChequeFilterTab(tab.key)
             }}
             className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all press-scale flex items-center gap-1.5 cursor-pointer ${
               chequeFilterTab === tab.key
@@ -1853,7 +1853,7 @@ export default function Billing() {
               {toPersianDigits(tab.count)}
             </span>
           </button>
-        ))}
+        }))}
       </div>
 
       {filteredCheques.length === 0 ? (
@@ -1889,7 +1889,7 @@ export default function Billing() {
                               ضمانت طرح قسطی
                             </span>
                           )}
-                          {(c as any).installment_id && (
+                          {c.installment_id && (
                             <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 font-bold">چک قسط</span>
                           )}
                         </div>
@@ -1923,10 +1923,10 @@ export default function Billing() {
                           <span>- سررسید: {toJalaliStringPretty(c.due_date)}</span>
                         </div>
                         {c.bank_name && <p className="text-xs text-slate-400">بانک: {c.bank_name} {c.cheque_number && `- شماره: ${toPersianDigits(c.cheque_number)}`}</p>}
-                        {(c as any).sayad_id && (
+                        {c.sayad_id && (
                           <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                             <span className="text-2xs text-slate-400 font-mono" dir="ltr">
-                              صیاد: {formatSayadId((c as any).sayad_id)}
+                              صیاد: {formatSayadId(c.sayad_id)}
                             </span>
                             {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
                               <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}>
@@ -2089,7 +2089,7 @@ export default function Billing() {
         <div className="space-y-3">
           {paymentPlans.map((plan, idx) => {
             const statusMeta = planStatuses.find((s) => s.value === plan.status) || planStatuses[0]
-            const installments = (plan as any).installments || []
+            const installments = plan.installments || []
             // Progress comes from the tested helper: it excludes
             // cancelled rows, which the inline version counted as money
             // still owed forever.
@@ -2277,7 +2277,7 @@ export default function Billing() {
         await updateExpense(editingExpense.id, payload)
         showToast('success', 'هزینه ویرایش شد')
       } else {
-        await createExpense({ clinic_id: undefined as any, ...payload })
+        await createExpense(payload)
         showToast('success', 'هزینه ثبت شد')
       }
       setExpenseModalOpen(false)
@@ -3285,7 +3285,7 @@ export default function Billing() {
                   status: 'pending', notes: `چک قسط شماره ${chequeInstallment.inst.installment_number}`, created_by: null,
                   purpose: 'payment', payment_plan_id: chequeInstallment.plan.id,
                   installment_id: chequeInstallment.inst.id,
-                } as any)
+                })
                 showToast('success', 'چک قسط ثبت شد — تا وصول، «در انتظار» می‌ماند')
                 setChequeInstallment(null)
                 await loadData()
@@ -3317,7 +3317,7 @@ export default function Billing() {
                 <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
                 <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
                 <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
-                {(chequeToTransfer as any).sayad_id && <span dir="ltr">صیاد: {formatSayadId((chequeToTransfer as any).sayad_id)}</span>}
+                {chequeToTransfer.sayad_id && <span dir="ltr">صیاد: {formatSayadId(chequeToTransfer.sayad_id)}</span>}
               </div>
             </div>
 
@@ -3332,7 +3332,7 @@ export default function Billing() {
             <Select
               label="نوع طرف حساب / دسته‌بندی هزینه *"
               value={transferForm.transferred_to_type}
-              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_type: v as any }))}
+              onChange={(v) => setTransferForm((p) => ({ ...p, transferred_to_type: v as ChequeTransferDraft['transferred_to_type'] }))}
               options={[
                 { value: 'laboratory', label: 'لابراتوار و پروتز دندانی' },
                 { value: 'doctor', label: 'پزشک / کارانه و حق‌الزحمه' },

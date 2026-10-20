@@ -129,3 +129,96 @@ export function evaluatePeriodontalPlasticSurgery(input: GingivalRecessionInput)
     summaryFa,
   }
 }
+
+// ── Palatal Vault & Greater Palatine Artery (GPA) Safety ──
+export type PalatalVaultShape = 'SHALLOW' | 'AVERAGE' | 'HIGH_U_SHAPED'
+
+export interface PalatalDonorSiteReport {
+  vaultShape: PalatalVaultShape
+  gpaDistanceToCejMm: number
+  safeHarvestHeightMm: number
+  recommendedTechniqueFa: string
+  arterySafetyAlertFa: string
+}
+
+/**
+ * Assesses palatal vault depth to prevent severing the Greater Palatine Artery (Reiser et al. 1996).
+ */
+export function evaluatePalatalDonorSite(
+  vaultShape: PalatalVaultShape,
+  desiredGraftLengthMm: number
+): PalatalDonorSiteReport {
+  let gpaDistance = 12.0
+  let safeHeight = 7.0
+  let alert = ''
+
+  if (vaultShape === 'SHALLOW') {
+    gpaDistance = 7.0
+    safeHeight = 4.0
+    alert = 'هشدار شریان پالاتین بزرگ (GPA): کام کم‌عمق و فاصله بسیار کم شریان تا لبه لثه (حدود ۷ میلی‌متر). خطر خونریزی شریانی بالا؛ توصیه به تکنیک تک‌برش یا برداشت از توبروزیته فک بالا.'
+  } else if (vaultShape === 'AVERAGE') {
+    gpaDistance = 12.0
+    safeHeight = 8.0
+    alert = 'آناتومی کام متوسط: فاصله ایمن شریان پالاتین بزرگ حدود ۱۲ میلی‌متر از CEJ است. حاشیه امن ۲ میلی‌متری از ناودان عروقی رعایت شود.'
+  } else {
+    gpaDistance = 17.0
+    safeHeight = 11.0
+    alert = 'کام عمیق U شکل (ایده‌آل): بیشترین فاصله تا شریان پالاتین (حدود ۱۷ میلی‌متر). امکان برداشت گرافت‌های همبند وسیع با ضخامت دلخواه.'
+  }
+
+  return {
+    vaultShape,
+    gpaDistanceToCejMm: gpaDistance,
+    safeHarvestHeightMm: safeHeight,
+    recommendedTechniqueFa: desiredGraftLengthMm > 15
+      ? 'برداشت نواری گسترده ساب‌اپیتلیال از پرمولر اول تا مولر اول با تکنیک تک‌برش هرزیلر (Hürzeler Single Incision)'
+      : 'برداشت بافت همبند با تکنیک پاکت جهت حفظ حداکثری خونرسانی فلپ اولیه کام',
+    arterySafetyAlertFa: alert,
+  }
+}
+
+// ── Root Coverage Esthetic Score (RES) Evaluation ──
+export interface ResScoreInput {
+  isCompleteRootCoverageAchieved: boolean // 6 pts if 100%, 3 pts if partial
+  isMarginalContourHarmonious: boolean // 1 pt
+  isSoftTissueTextureNatural: boolean // 1 pt
+  isMucogingivalJunctionAligned: boolean // 1 pt
+  isGingivalColorMatching: boolean // 1 pt
+}
+
+export interface ResScoreReport {
+  totalScore: number // 0 to 10
+  estheticOutcomeCategoryFa: 'عالی (ایده‌آل)' | 'خوب' | 'متوسط' | 'ضعیف'
+  detailedBreakdownFa: string
+}
+
+/**
+ * Evaluates clinical outcome using the Root Coverage Esthetic Score (RES - Cairo et al. 2009).
+ */
+export function calculateRootCoverageEstheticScore(input: ResScoreInput): ResScoreReport {
+  let marginPts = 0
+  if (input.isCompleteRootCoverageAchieved) {
+    marginPts = 6
+  } else {
+    marginPts = 3
+  }
+
+  const total =
+    marginPts +
+    (input.isMarginalContourHarmonious ? 1 : 0) +
+    (input.isSoftTissueTextureNatural ? 1 : 0) +
+    (input.isMucogingivalJunctionAligned ? 1 : 0) +
+    (input.isGingivalColorMatching ? 1 : 0)
+
+  let outcome: 'عالی (ایده‌آل)' | 'خوب' | 'متوسط' | 'ضعیف' = 'ضعیف'
+  if (total >= 9) outcome = 'عالی (ایده‌آل)'
+  else if (total >= 7) outcome = 'خوب'
+  else if (total >= 5) outcome = 'متوسط'
+
+  return {
+    totalScore: total,
+    estheticOutcomeCategoryFa: outcome,
+    detailedBreakdownFa: `امتیاز زیبایی پوشش ریشه (RES): ${total} از ۱۰ امتیاز (${outcome}). مارجین لثه: ${marginPts}، کانتور: ${input.isMarginalContourHarmonious ? 1 : 0}، بافت: ${input.isSoftTissueTextureNatural ? 1 : 0}، خط موکوژینژیوال: ${input.isMucogingivalJunctionAligned ? 1 : 0}، رنگ لثه: ${input.isGingivalColorMatching ? 1 : 0}.`,
+  }
+}
+

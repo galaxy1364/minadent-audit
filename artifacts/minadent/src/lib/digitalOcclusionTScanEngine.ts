@@ -138,3 +138,47 @@ export function evaluateDigitalOcclusion(input: TScanOcclusalRecordingInput): Di
     summaryFa,
   }
 }
+
+// ── Kerstein A-B-C-D Phase Curve Analysis ──
+export interface KersteinPhaseTimingInput {
+  timeToInitialContactSec: number // Line A (start)
+  occlusionTimeOtSec: number // Line B (time from initial contact to MIP, normal < 0.20s)
+  excursionInitiationSec: number // Line C (start of lateral excursion)
+  disclusionTimeDtSec: number // Line D (time from C to complete posterior disclusion, normal < 0.40s)
+}
+
+export interface KersteinPhaseReport {
+  isOcclusionTimeIdeal: boolean // OT < 0.20s
+  isDisclusionTimeIdeal: boolean // DT < 0.40s
+  occlusionTimeAssessmentFa: string
+  disclusionTimeAssessmentFa: string
+  phaseSummaryFa: string
+}
+
+/**
+ * Analyzes Kerstein Force vs. Time A-B-C-D Phase curves for DTR Therapy (Kerstein & Grundset 2001).
+ */
+export function analyzeKersteinPhases(input: KersteinPhaseTimingInput): KersteinPhaseReport {
+  const isOtIdeal = input.occlusionTimeOtSec < 0.20
+  const isDtIdeal = input.disclusionTimeDtSec < 0.40
+
+  const otAssessment = isOtIdeal
+    ? `زمان اکلوژن ایده‌آل (OT: ${input.occlusionTimeOtSec.toFixed(2)}s < ۰.۲۰s): رسیدن آنی و بدون تداخل از اولین تماس دندانی به حداکثر تماس (MIP).`
+    : `زمان اکلوژن به شدت طولانی (OT: ${input.occlusionTimeOtSec.toFixed(2)}s >= ۰.۲۰s): وجود کنتاکت‌های زودرس (Premature Contacts) که مانع بسته شدن روان فک به موقعیت MIP می‌شوند.`
+
+  const dtAssessment = isDtIdeal
+    ? `زمان دیسکلوژن فیزیولوژیک (DT: ${input.disclusionTimeDtSec.toFixed(2)}s < ۰.۴۰s): قطع سریع فیدبک عضلانی ماستر با هدایت موثر دندان کانین.`
+    : `زمان دیسکلوژن طولانی و مخرب (DT: ${input.disclusionTimeDtSec.toFixed(2)}s >= ۰.۴۰s): اصطکاک و تماس‌های سمت کارگر و غیرکارگر در حین حرکات طرفی.`
+
+  return {
+    isOcclusionTimeIdeal: isOtIdeal,
+    isDisclusionTimeIdeal: isDtIdeal,
+    occlusionTimeAssessmentFa: otAssessment,
+    disclusionTimeAssessmentFa: dtAssessment,
+    phaseSummaryFa:
+      isOtIdeal && isDtIdeal
+        ? 'منحنی زمانی فازهای A-B-C-D کرستاین در تطابق ۱۰۰٪ با معیارهای فیزیولوژیک سلامت TMD قرار دارد.'
+        : `اختلال در فازهای حرکتی اکلوزال: ${!isOtIdeal ? 'افزایش زمان اکلوژن (OT)' : ''} ${!isDtIdeal ? 'افزایش پاتولوژیک زمان دیسکلوژن (DT)' : ''}.`,
+  }
+}
+

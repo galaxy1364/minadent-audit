@@ -107,12 +107,12 @@ export default function Archive() {
         .map((r) => ({ kind, label, id: r.id, name: name(r), restore }))
 
       setConfigRows([
-        ...inactive(docs as any[], 'doctor', 'پزشک', (d: any) => `دکتر ${d.name || ''}`, (id) => updateDoctor(id, { is_active: true } as never)),
-        ...inactive(units as any[], 'unit', 'یونیت', (u: any) => u.name || '', (id) => updateUnit(id, { is_active: true } as never)),
-        ...inactive(procs as any[], 'procedure', 'رویه', (p: any) => `${p.name || ''} (${p.code || ''})`, (id) => updateProcedure(id, { is_active: true } as never)),
-        ...inactive(inv as any[], 'inventory', 'کالا', (i: any) => i.name || '', (id) => updateInventoryItem(id, { is_active: true } as never)),
-        ...inactive(packs as any[], 'package', 'پکیج', (p: any) => p.name || '', (id) => updateTreatmentPackage(id, { is_active: true } as never)),
-        ...inactive(tmpl as any[], 'template', 'قالب پیامک', (t: any) => t.name || '', (id) => updateSmsTemplate(id, { is_active: true } as never)),
+        ...inactive(docs, 'doctor', 'پزشک', (d) => `دکتر ${d.name || ''}`, (id) => updateDoctor(id, { is_active: true })),
+        ...inactive(units, 'unit', 'یونیت', (u) => u.name || '', (id) => updateUnit(id, { is_active: true })),
+        ...inactive(procs, 'procedure', 'رویه', (p) => `${p.name || ''} (${p.code || ''})`, (id) => updateProcedure(id, { is_active: true })),
+        ...inactive(inv, 'inventory', 'کالا', (i) => i.name || '', (id) => updateInventoryItem(id, { is_active: true })),
+        ...inactive(packs, 'package', 'پکیج', (p) => p.name || '', (id) => updateTreatmentPackage(id, { is_active: true })),
+        ...inactive(tmpl, 'template', 'قالب پیامک', (t) => t.name || '', (id) => updateSmsTemplate(id, { is_active: true })),
       ])
     } finally {
       setLoading(false)
@@ -272,7 +272,7 @@ export default function Archive() {
       fields: [{ label: 'بیمار', value: c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : '-', icon: <User size={16} />, highlight: true }],
       confirmLabel: 'بازگردانی به لیست موارد فعال',
       onConfirm: async () => {
-        await updateImplantCase(c.id, { is_active: true } as any)
+        await updateImplantCase(c.id, { is_active: true })
         chimes.playSuccess()
         showToast('success', 'مورد ایمپلنت با موفقیت بازگردانی شد')
         loadData()
@@ -288,7 +288,7 @@ export default function Archive() {
       fields: [{ label: 'نام لابراتوار', value: l.name, icon: <Building2 size={16} />, highlight: true }],
       confirmLabel: 'بازگردانی به لیست همکاران فعال',
       onConfirm: async () => {
-        await updateLab(l.id, { is_active: true } as any)
+        await updateLab(l.id, { is_active: true })
         chimes.playSuccess()
         showToast('success', 'لابراتوار با موفقیت بازگردانی شد')
         loadData()

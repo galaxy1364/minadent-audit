@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-16T20:18:46.704Z",
-  "proposalsGeneratedAt": "2026-10-16T20:18:41.541Z",
-  "source": "session-apply",
+  "generatedAt": "2026-10-19T06:00:51.959Z",
+  "proposalsGeneratedAt": "2026-10-19T06:00:51.936Z",
+  "source": "task-skill-proposals",
   "activeSkills": [
     "self-learning",
     "file-style-conventions",

@@ -114,7 +114,7 @@ export async function purgeAllTestData(options: {
   // 1. Measure row counts before purge
   for (const table of PURGE_TRANSACTIONAL_TABLES) {
     try {
-      const tableRef = (db as any)[table]
+      const tableRef = db.table(table)
       if (tableRef && typeof tableRef.count === 'function') {
         countsBefore[table] = await tableRef.count()
       } else {
@@ -128,15 +128,15 @@ export async function purgeAllTestData(options: {
   // 2. Purge local IndexedDB tables inside a safe transaction
   try {
     const presentTables = PURGE_TRANSACTIONAL_TABLES.filter(
-      (t) => (db as any)[t] != null,
+      (t) => db.table(t) != null,
     )
 
     await db.transaction(
       'rw',
-      presentTables.map((t) => (db as any)[t]),
+      presentTables.map((t) => db.table(t)),
       async () => {
         for (const table of presentTables) {
-          await (db as any)[table].clear()
+          await db.table(table).clear()
           purgedLocalCount++
         }
       },

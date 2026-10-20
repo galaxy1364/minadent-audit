@@ -52,6 +52,7 @@ import {
   MicOff,
   Eye,
   Award,
+  Scissors,
 } from 'lucide-react'
 import { buildPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
@@ -243,7 +244,7 @@ export function OrthodonticChart({
   }, [])
 
   const toggleVoiceDictation = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
       showToast('error', 'مرورگر شما از قابلیت Web Speech API پشتیبانی نمی‌کند')
       return
@@ -354,7 +355,7 @@ export function OrthodonticChart({
       updated_at: new Date().toISOString(),
     }
 
-    const reportHtml = generateOrthoReportHtml(examObj, patient || ({ id: patientId, first_name: patientName, last_name: '' } as any), currentDoctor)
+    const reportHtml = generateOrthoReportHtml(examObj, patient, currentDoctor)
 
     const styles = `
       body { font-family: Tahoma, 'IRANSans', Arial, sans-serif; margin: 0; padding: 0; background: #ffffff; }
@@ -603,7 +604,7 @@ export function OrthodonticChart({
         <OrthognathicStudio
           patientId={patientId}
           patientName={patientName}
-          patientAge={patient?.birth_date ? calculateAge(patient.birth_date) : 24}
+          patientAge={patient?.birth_date ? (calculateAge(patient.birth_date) ?? 24) : 24}
         />
       )}
 
@@ -892,17 +893,17 @@ export function OrthodonticChart({
             کراس‌بایت‌ها (Crossbites):
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
+            {([
               { key: 'crossbite_anterior', label: 'کراس‌بایت قدامی (Anterior Crossbite)' },
               { key: 'crossbite_posterior_right', label: 'کراس‌بایت خلفی راست (Posterior Right)' },
               { key: 'crossbite_posterior_left', label: 'کراس‌بایت خلفی چپ (Posterior Left)' },
-            ].map(({ key, label }) => {
-              const active = formData[key as keyof OrthoExamInput] as boolean
+            ] as const).map(({ key, label }) => {
+              const active = Boolean(formData[key])
               return (
                 <button
                   key={key}
                   type="button"
-                  onClick={() => updateField(key as any, !active)}
+                  onClick={() => updateField(key, !active)}
                   className={`p-3 rounded-xl border text-xs font-medium transition-all min-h-[48px] flex items-center justify-between ${
                     active
                       ? 'bg-rose-50 border-rose-300 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200 font-bold'

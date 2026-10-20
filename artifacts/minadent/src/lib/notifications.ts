@@ -102,7 +102,7 @@ export function isStandalonePWA(): boolean {
   return window.matchMedia?.('(display-mode: standalone)').matches ||
     // iOS Safari's legacy standalone flag (not covered by the media query
     // on older iOS versions).
-    (navigator as any).standalone === true
+    navigator.standalone === true
 }
 
 /** Why isPushSupported() is false on this iOS device, so the UI can explain

@@ -15,6 +15,7 @@ import {
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
+import { createSmileDesignCase } from '../lib/api'
 import {
   Sparkles,
   Smile,
@@ -133,15 +134,34 @@ export function SmileDesignStudio({
   }
 
   const handleSave = async () => {
-    if (!onSavePlan) {
-      showToast('success', 'طرح آنالیز لبخند با موفقیت در پرونده ثبت شد')
-      return
-    }
     try {
       setSaving(true)
-      await onSavePlan(smileReport, dsdReport.labPrescriptionFa)
-      showToast('success', 'طرح درمان زیبایی با موفقیت ذخیره شد')
-    } catch {
+      await createSmileDesignCase({
+        patient_id: patientId,
+        doctor_id: null,
+        exam_date: new Date().toISOString().split('T')[0],
+        gender,
+        central_incisor_width_mm: centralWidthMm,
+        central_incisor_length_mm: centralLengthMm,
+        lateral_incisor_width_mm: lateralApparentWidthMm,
+        canine_width_mm: canineApparentWidthMm,
+        midline_deviation_mm: midlineDeviationMm,
+        incisal_canting_degrees: incisalCantingDeg,
+        incisal_display_at_rest_mm: incisalDisplayRestMm,
+        continuous_gingival_exposure_mm: gingivalExposureDuchenneMm,
+        smile_arc: smileArc,
+        target_shade: targetShade,
+        golden_proportion_compliance: dsdReport.goldenProportionMatchScore,
+        notes: `Esthetic diagnosis: ${smileReport.smileArcDiagnosisFa}. Lab prescription: ${dsdReport.labPrescriptionFa}`,
+      })
+
+      if (onSavePlan) {
+        await onSavePlan(smileReport, dsdReport.labPrescriptionFa)
+      }
+      h.confirm()
+      showToast('success', 'طرح آنالیز لبخند با موفقیت در پایگاه داده محلی و پرونده ثبت شد')
+    } catch (err) {
+      console.error(err)
       showToast('error', 'خطا در ذخیره طرح لبخند')
     } finally {
       setSaving(false)
@@ -209,11 +229,11 @@ export function SmileDesignStudio({
           <Button
             variant="primary"
             onClick={handleSave}
-            loading={saving}
+            disabled={saving}
             className="!bg-amber-400 !text-slate-900 hover:!bg-amber-300 font-bold text-xs flex items-center gap-1.5"
           >
             <CheckCircle2 size={14} />
-            ثبت در پرونده بالینی
+            {saving ? 'در حال ثبت...' : 'ثبت در پرونده بالینی'}
           </Button>
         </div>
       </div>
@@ -493,7 +513,7 @@ export function SmileDesignStudio({
                 <Sliders size={15} className="text-fuchsia-600" />
                 تنظیمات انسیزال و دینامیک لب
               </span>
-              <Badge variant="outline" className="text-3xs font-mono">
+              <Badge color="accent">
                 Fradeani Index
               </Badge>
             </div>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-17T11:19:25.263Z",
+  "generatedAt": "2026-10-19T06:00:51.893Z",
   "workspacePath": "c:\\Users\\mosta\\Desktop\\Minadent-Audit",
   "branch": "main",
   "skills": [
@@ -535,7 +535,7 @@
       ],
       "isRelevant": false,
       "matchedGlobs": [],
-      "installedInWorkspace": true,
+      "installedInWorkspace": false,
       "availableInGlobal": false,
       "inLibrary": true,
       "requiredForProfileInit": true

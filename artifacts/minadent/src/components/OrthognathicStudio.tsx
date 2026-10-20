@@ -161,7 +161,7 @@ export function OrthognathicStudio({
             value={skeletalClass}
             onChange={(e) => {
               h.tap()
-              const val = e.target.value as any
+              const val = e.target.value as 'CLASS_II_RETROGNATHIC' | 'CLASS_III_PROGNATHIC' | 'ASYMMETRY_CROSSBITE'
               setSkeletalClass(val)
               if (val === 'CLASS_II_RETROGNATHIC') {
                 setBssoAdvancementMm(7)
@@ -190,11 +190,11 @@ export function OrthognathicStudio({
           <Button
             variant="primary"
             onClick={handleSave}
-            loading={saving}
+            disabled={saving}
             className="!bg-cyan-400 !text-slate-900 hover:!bg-cyan-300 font-bold text-xs flex items-center gap-1.5"
           >
             <CheckCircle2 size={14} />
-            ثبت پلن جراحی
+            {saving ? 'در حال ثبت...' : 'ثبت پلن جراحی'}
           </Button>
         </div>
       </div>
@@ -462,7 +462,7 @@ export function OrthognathicStudio({
                 <Sliders size={15} className="text-cyan-600" />
                 میزان جابجایی سگمنت‌های فکی (Osteotomy Sliders)
               </span>
-              <Badge variant="outline" className="text-3xs font-mono">
+              <Badge color="primary">
                 Epker Biomechanics
               </Badge>
             </div>

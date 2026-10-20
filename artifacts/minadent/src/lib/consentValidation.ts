@@ -15,7 +15,7 @@ export interface ConsentRecord {
   treatment_description: string
   risks?: string | null
   notes?: string | null
-  signed_by_patient: boolean
+  signed_by_patient?: boolean | null
   signature_data?: string | null
   created_at?: string
   updated_at?: string

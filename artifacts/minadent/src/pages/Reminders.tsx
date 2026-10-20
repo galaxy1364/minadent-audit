@@ -43,6 +43,7 @@ import {
   aggregateInstallmentReminders,
   aggregateAppointmentReminders,
   sortAggregatedReminders,
+  type AggregatedReminder,
 } from '../lib/remindersAggregator'
 import type { Patient, ManualReminder, Treatment } from '../types'
 
@@ -74,24 +75,12 @@ function getInitials(name?: string) {
   return name.slice(0, 2)
 }
 
-interface ReminderItem {
-  id: string
-  category: 'cheque' | 'installment' | 'lab' | 'implant' | 'manual' | 'appointment' | 'personal' | 'post_op' | 'suture' | 'hygiene'
-  title: string
-  patientName: string
-  patientId?: string
-  dueDate: string
-  amount?: number
-  daysLeft: number
+interface ReminderItem extends AggregatedReminder {
   manualSource?: ManualReminder
-  actionPath?: string
-  actionNeeded?: string
-  smsTemplate?: string
-  priority?: number
-  reminderSentAt?: string | null
 }
 
 interface ReminderDeliveryLog {
+
   id: string
   recipient: string
   status: string
@@ -180,13 +169,13 @@ export default function Reminders() {
         const list: ReminderItem[] = []
 
         // 1. CHEQUES (Pending, Bounced, Transferred, Guarantee Release)
-        list.push(...(aggregateChequeReminders(cheques, treatments as Treatment[], payments as any, installments as any, patientName, today) as ReminderItem[]))
+        list.push(...aggregateChequeReminders(cheques, treatments, payments, installments, patientName, today))
 
         // 2. INSTALLMENTS (Pending & Overdue with exact delay calculation)
-        list.push(...(aggregateInstallmentReminders(installments as any, patientName, today) as ReminderItem[]))
+        list.push(...aggregateInstallmentReminders(installments, patientName, today))
 
         // 3. LAB ORDERS
-        for (const l of labOrders as any[]) {
+        for (const l of labOrders) {
           if (!l.deadline || l.status === 'delivered' || l.status === 'cancelled') continue
           list.push({
             id: `lab-${l.id}`,
@@ -204,7 +193,7 @@ export default function Reminders() {
         }
 
         // 4. IMPLANT STAGES
-        for (const im of implantCases as any[]) {
+        for (const im of implantCases) {
           if (im.surgery_date && im.surgery_date >= today) {
             list.push({
               id: `implant-surgery-${im.id}`,
@@ -276,16 +265,16 @@ export default function Reminders() {
             amount: mr.amount || undefined,
             daysLeft: daysLeft(mr.due_date),
             manualSource: mr,
-            reminderSentAt: (mr as any).reminder_sent_at || null,
+            reminderSentAt: mr.reminder_sent_at || null,
             priority: 4,
           })
         }
 
         // 6. APPOINTMENTS (Upcoming and No-Show Follow-up within past 7 days)
-        list.push(...(aggregateAppointmentReminders(appointments as any, patientName, today) as ReminderItem[]))
+        list.push(...aggregateAppointmentReminders(appointments, patientName, today))
 
         // 7. PERSONAL FINANCE
-        for (const pf of personalItems as any[]) {
+        for (const pf of personalItems) {
           if (pf.status !== 'active' || !pf.due_date) continue
           const typeLabel = { loan: 'وام', rent: 'اجاره', cheque: 'چک شخصی', debt: 'بدهی', other: 'مالی شخصی' }[pf.item_type as string] || 'مالی شخصی'
           list.push({
@@ -301,7 +290,7 @@ export default function Reminders() {
         }
 
         // 8. Post-Operative Checkups (24 to 48 hours post surgery)
-        const postOps = findPostOpCheckups(treatments as Treatment[], pats, today)
+        const postOps = findPostOpCheckups(treatments, pats, today)
         for (const po of postOps) {
           list.push({
             id: po.id || `postop-${po.patient.id}`,
@@ -319,7 +308,7 @@ export default function Reminders() {
         }
 
         // 9. Suture Removals (7 to 10 days post-surgery without booked appointment)
-        const sutureRemovals = findSutureRemovalReminders(treatments as Treatment[], pats, appointments as any, today)
+        const sutureRemovals = findSutureRemovalReminders(treatments, pats, appointments, today)
         for (const sr of sutureRemovals) {
           list.push({
             id: sr.id || `suture-${sr.patient.id}`,
@@ -337,7 +326,7 @@ export default function Reminders() {
         }
 
         // 10. Preventive Hygiene & Periodontal Recalls (6-month periodic recall)
-        const hygieneRecalls = findHygieneRecalls(pats, encounters as any, appointments as any, 180, today)
+        const hygieneRecalls = findHygieneRecalls(pats, encounters, appointments, 180, today)
         for (const hr of hygieneRecalls) {
           list.push({
             id: hr.id || `recall-${hr.patient.id}`,
@@ -355,15 +344,15 @@ export default function Reminders() {
         }
 
         // Multi-level sorting: Primary by priority ascending (1 = highest urgency), secondary by daysLeft
-        setItems(sortAggregatedReminders(list as any) as ReminderItem[])
+        setItems(sortAggregatedReminders(list))
 
         // Calculate clinic-wide retention metrics
         const summary = calculateClinicRetentionSummary({
           patients: pats,
-          encounters: encounters as any,
-          appointments: appointments as any,
-          treatments: treatments as any,
-          payments: payments as any,
+          encounters,
+          appointments,
+          treatments,
+          payments,
         })
         setRetentionSummary(summary)
       })

@@ -505,15 +505,15 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
           {/* Categorized Filter Chips */}
           <div className="flex items-center gap-1.5 px-5 pb-3 shrink-0 overflow-x-auto no-scrollbar">
-            {[
+            {([
               { id: 'all', label: 'همه بخش‌ها' },
               { id: 'clinical', label: '🩺 بالینی و درمان' },
               { id: 'operations', label: '🏢 مدیریت مطب' },
               { id: 'intelligence', label: '📊 هوشمندی و مالی' },
-            ].map((cat) => (
+            ] as const).map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => { h.tap(); setActiveCategory(cat.id as any) }}
+                onClick={() => { h.tap(); setActiveCategory(cat.id) }}
                 className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all shrink-0 press-scale touch-manipulation flex items-center ${
                   activeCategory === cat.id
                     ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
@@ -522,7 +522,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
               >
                 {cat.label}
               </button>
-            ))}
+            }))}
           </div>
 
           {/* Modules Grid — always 2-col on mobile to halve scroll length */}
@@ -653,7 +653,7 @@ function BottomTabBar() {
 
   return (
     <>
-      /* MOD-FIX-023 | The dock is centred with auto margins, never with a
+      {/* MOD-FIX-023 | The dock is centred with auto margins, never with a
          translate. It used to carry `sm:left-1/2 sm:-translate-x-1/2`, and
          `transform` is one property, not a list: the moment the pointer
          entered the dock, `.raised-surface:hover` (index.css) declares
@@ -675,7 +675,7 @@ function BottomTabBar() {
          index.css) already overrides it, and `transition: all` on a fixed
          element is a standing invitation to animate left/width on hover.
 
-         Do not reintroduce a positioning transform on this element. */
+         Do not reintroduce a positioning transform on this element. */}
       <nav className="bottom-dock raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0" role="navigation" aria-label="ناوبری اصلی">
         <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
           {visiblePrimary.map((item: ModuleIdentity) => {

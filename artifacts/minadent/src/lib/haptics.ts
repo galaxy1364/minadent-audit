@@ -45,7 +45,7 @@ let audioCtx: AudioContext | null = null
 function getAudioCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null
   if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)() }
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)() }
     catch { return null }
   }
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})

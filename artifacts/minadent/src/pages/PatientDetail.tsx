@@ -2183,10 +2183,11 @@ export default function PatientDetail() {
                   h.tap()
                   setAnestheticModalOpen(true)
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 hover:bg-amber-100 transition-colors shrink-0 press-scale"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 hover:bg-amber-100 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer"
                 title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی و سقف اپی‌نفرین قلبی بر اساس وزن بیمار"
+                aria-label="محاسبه‌گر دوز بی‌حسی موضعی"
               >
-                <HeartPulse size={12} className="text-amber-600" />
+                <HeartPulse size={14} className="text-amber-600" />
                 <span>دوز بی‌حسی (MRD)</span>
               </button>
 
@@ -2196,10 +2197,11 @@ export default function PatientDetail() {
                   h.tap()
                   setEndoSafetyModalOpen(true)
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 hover:bg-rose-100 transition-colors shrink-0 press-scale"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 hover:bg-rose-100 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer"
                 title="پروتکل ایمنی شستشوی روت‌کانال، جلوگیری از تزریق ناخواسته هیپوکلریت و پیشگیری از رسوب سمی PCA"
+                aria-label="پروتکل ایمنی شستشوی روت‌کانال"
               >
-                <Zap size={12} className="text-rose-600" />
+                <Zap size={14} className="text-rose-600" />
                 <span>ایمنی شستشوی روت‌کانال</span>
               </button>
 
@@ -2209,10 +2211,11 @@ export default function PatientDetail() {
                   h.tap()
                   setAllOnFourModalOpen(true)
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-2xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 transition-colors shrink-0 press-scale"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer"
                 title="طرح درمان بازسازی کامل فک All-on-4 و All-on-6، محاسبه اسپرد AP، آستانه کانتلیور و بارگذاری فوری"
+                aria-label="بیومکانیک All-on-4 و All-on-6"
               >
-                <Layers size={12} className="text-purple-600" />
+                <Layers size={14} className="text-purple-600" />
                 <span>بیومکانیک All-on-4 / 6</span>
               </button>
             </div>
@@ -2263,9 +2266,9 @@ export default function PatientDetail() {
                 h.tap()
                 setEditModalOpen(true)
               }}
-              className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 font-bold flex items-center gap-1 px-2.5 py-1 rounded-xl bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50 transition-colors press-scale"
+              className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
             >
-              <Edit2 size={12} />
+              <Edit2 size={14} />
               <span>ویرایش</span>
             </button>
           </div>
@@ -2286,9 +2289,9 @@ export default function PatientDetail() {
               <a
                 href={`tel:${patient.phone}`}
                 onClick={() => { h.tap(); chimes.playPop() }}
-                className="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 font-bold flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/50 transition-colors press-scale"
+                className="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
               >
-                <PhoneCall size={12} />
+                <PhoneCall size={14} />
                 <span>تماس مستقیم</span>
               </a>
             )}
@@ -2313,9 +2316,9 @@ export default function PatientDetail() {
                 h.tap()
                 setEditModalOpen(true)
               }}
-              className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 font-bold flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 transition-colors press-scale"
+              className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
             >
-              <FileHeart size={12} />
+              <FileHeart size={14} />
               <span>ویرایش سوابق</span>
             </button>
           </div>

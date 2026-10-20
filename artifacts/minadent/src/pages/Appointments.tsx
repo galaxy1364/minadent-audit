@@ -1081,8 +1081,14 @@ export default function Appointments() {
                             <Phone size={14} />
                           </a>
                         )}
-                        <button onClick={(e) => { e.stopPropagation(); handleDelete(appt) }} aria-label="لغو نوبت" title="لغو نوبت" className="p-1.5 rounded-lg bg-error-50 text-error-500 press-scale">
-                          <Ban size={14} />
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); handleDelete(appt) }}
+                          aria-label="لغو نوبت"
+                          title="لغو نوبت"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 hover:bg-error-100 dark:hover:bg-error-900/50 border border-error-200/60 dark:border-error-800/40 press-scale touch-manipulation cursor-pointer"
+                        >
+                          <Ban size={15} />
                         </button>
                       </div>
                     </div>
@@ -1325,42 +1331,85 @@ export default function Appointments() {
                       )
                     })()}
                     {(appt.status === 'scheduled' || appt.status === 'confirmed') && (
-                      <button onClick={() => quickStatus(appt, 'arrived')} aria-label="اعلام حضور در مطب" className="p-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 transition-all-smooth press-scale" title="اعلام حضور بیمار در کلینیک (پذیرش سالن انتظار)">
+                      <button
+                        type="button"
+                        onClick={() => quickStatus(appt, 'arrived')}
+                        aria-label="اعلام حضور در مطب"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 border border-teal-200/60 dark:border-teal-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                        title="اعلام حضور بیمار در کلینیک (پذیرش سالن انتظار)"
+                      >
                         <UserCheck size={16} />
                       </button>
                     )}
                     {appt.status === 'scheduled' && (
-                      <button onClick={() => quickStatus(appt, 'confirmed')} aria-label="تایید نوبت" className="p-1.5 rounded-lg bg-primary-50 text-primary-600 hover:bg-primary-100 transition-all-smooth press-scale" title="تایید نوبت">
+                      <button
+                        type="button"
+                        onClick={() => quickStatus(appt, 'confirmed')}
+                        aria-label="تایید نوبت"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50 border border-primary-200/60 dark:border-primary-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                        title="تایید نوبت"
+                      >
                         <CheckCircle2 size={16} />
                       </button>
                     )}
                     {appt.status === 'arrived' && (
                       <>
-                        <button onClick={() => handleCallPatient(appt)} aria-label="فراخوان صوتی بیمار" className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all-smooth press-scale animate-bounce" title="فراخوان صوتی بیمار به یونیت">
+                        <button
+                          type="button"
+                          onClick={() => handleCallPatient(appt)}
+                          aria-label="فراخوان صوتی بیمار"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-indigo-200/60 dark:border-indigo-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer animate-bounce"
+                          title="فراخوان صوتی بیمار به یونیت"
+                        >
                           <Volume2 size={16} />
                         </button>
-                        <button onClick={() => quickStatus(appt, 'in_chair')} aria-label="ورود به یونیت" className="p-1.5 rounded-lg bg-warning-50 text-warning-700 hover:bg-warning-100 transition-all-smooth press-scale" title="نشاندن بیمار روی صندلی یونیت">
+                        <button
+                          type="button"
+                          onClick={() => quickStatus(appt, 'in_chair')}
+                          aria-label="ورود به یونیت"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                          title="نشاندن بیمار روی صندلی یونیت"
+                        >
                           <Armchair size={16} />
                         </button>
                       </>
                     )}
                     {appt.status === 'confirmed' && (
                       <>
-                        <button onClick={() => quickStatus(appt, 'in_chair')} aria-label="نشاندن روی یونیت" className="p-1.5 rounded-lg bg-warning-50 text-warning-600 hover:bg-warning-100 transition-all-smooth press-scale" title="نشاندن روی صندلی یونیت">
+                        <button
+                          type="button"
+                          onClick={() => quickStatus(appt, 'in_chair')}
+                          aria-label="نشاندن روی یونیت"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                          title="نشاندن روی صندلی یونیت"
+                        >
                           <Stethoscope size={16} />
                         </button>
-                        <button onClick={() => quickStatus(appt, 'completed')} aria-label="تکمیل نوبت" className="p-1.5 rounded-lg bg-success-50 text-success-600 hover:bg-success-100 transition-all-smooth press-scale" title="تکمیل">
+                        <button
+                          type="button"
+                          onClick={() => quickStatus(appt, 'completed')}
+                          aria-label="تکمیل نوبت"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/60 dark:border-emerald-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                          title="تکمیل"
+                        >
                           <CheckCircle2 size={16} />
                         </button>
                       </>
                     )}
                     {appt.status === 'in_chair' && (
-                      <button onClick={() => quickStatus(appt, 'completed')} aria-label="تکمیل نوبت" className="p-1.5 rounded-lg bg-success-50 text-success-600 hover:bg-success-100 transition-all-smooth press-scale" title="تکمیل نوبت و شروع درمان">
+                      <button
+                        type="button"
+                        onClick={() => quickStatus(appt, 'completed')}
+                        aria-label="تکمیل نوبت"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/60 dark:border-emerald-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                        title="تکمیل نوبت و شروع درمان"
+                      >
                         <CheckCircle2 size={16} />
                       </button>
                     )}
                     {appt.status === 'completed' && (
                       <button
+                        type="button"
                         onClick={() => {
                           const pBal = appt.patient_id ? (patientBalances.get(appt.patient_id)?.balance || 0) : 0
                           h.confirm()
@@ -1370,13 +1419,19 @@ export default function Appointments() {
                           setCheckoutRrn('')
                         }}
                         aria-label="تسویه و پرداخت"
-                        className="p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-all-smooth press-scale shadow-sm"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all-smooth press-scale shadow-sm touch-manipulation cursor-pointer"
                         title="تسویه حساب و ثبت پرداخت"
                       >
                         <DollarSign size={16} />
                       </button>
                     )}
-                    <button onClick={() => handleDelete(appt)} aria-label="لغو نوبت" className="p-1.5 rounded-lg bg-error-50 text-error-500 hover:bg-error-100 transition-all-smooth press-scale" title="لغو">
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(appt)}
+                      aria-label="لغو نوبت"
+                      className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 hover:bg-error-100 dark:hover:bg-error-900/50 border border-error-200/60 dark:border-error-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                      title="لغو"
+                    >
                       <Ban size={16} />
                     </button>
                   </div>

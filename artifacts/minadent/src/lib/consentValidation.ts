@@ -78,7 +78,7 @@ export function validateConsentModification(
     }
   }
 
-  if (updatedFields.treatment_description !== undefined && !updatedFields.treatment_description.trim()) {
+  if (updatedFields.treatment_description !== undefined && !(updatedFields.treatment_description || '').trim()) {
     return {
       valid: false,
       error: 'شرح درمان برای فرم رضایت‌نامه الزامی است.',

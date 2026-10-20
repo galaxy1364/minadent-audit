@@ -550,7 +550,7 @@ export default function DentalChart({
 }: DentalChartProps) {
   const [selectedTooth, setSelectedTooth] = useState<ToothData | null>(null)
   const [showPrimary, setShowPrimary] = useState(false)
-  const [jawView, setJawView] = useState<'all' | 'upper' | 'lower'>('all')
+  const [jawView, setJawView] = useState<'all' | 'upper' | 'lower' | 'UR' | 'UL' | 'LL' | 'LR'>('all')
   const [chairsideMode, setChairsideMode] = useState(false)
   const [activeStamp, setActiveStamp] = useState<ToothCondition | null>('caries')
 
@@ -863,10 +863,11 @@ export default function DentalChart({
   // (a normal CSS grid, no scrolling needed to reach any tooth) and
   // only becomes a single scrollable row again at the `sm` breakpoint
   // and up, where there is room for it.
-  const glyphSize = jawView === 'all' ? 28 : 38
+  const isQuadrantZoom = ['UR', 'UL', 'LL', 'LR'].includes(jawView)
+  const glyphSize = jawView === 'all' ? 28 : (isQuadrantZoom ? 48 : 38)
 
   const renderQuadrant = (teeth: number[], jaw: 'upper' | 'lower') => (
-    <div className="flex items-center gap-0.5 sm:gap-1 relative shrink-0">
+    <div className={`flex items-center ${isQuadrantZoom ? 'gap-2 sm:gap-3 p-1' : 'gap-0.5 sm:gap-1'} relative shrink-0`}>
       {teeth.map((num) => {
         const data = getToothData(num)
         const palmerText = fdiToPalmer(num)
@@ -881,7 +882,9 @@ export default function DentalChart({
             aria-pressed={selectedTooth?.number === num}
             onClick={() => handleToothClick(data, num)}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToothClick(data, num) } }}
-            className={`flex flex-col items-center justify-center relative rounded-xl p-0.5 sm:p-1 cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
+            className={`flex flex-col items-center justify-center relative rounded-xl ${
+              isQuadrantZoom ? 'p-2 min-w-[50px] min-h-[62px] border border-slate-200/70 dark:border-slate-700/60 shadow-xs bg-white dark:bg-slate-800/80' : 'p-0.5 sm:p-1'
+            } cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
               selectedTooth?.number === num ? 'bg-primary-50 ring-2 ring-primary-400 dark:bg-primary-950/40' : ''
             } ${data.isPlannedOnly ? 'opacity-60' : ''}`}
           >
@@ -957,8 +960,8 @@ export default function DentalChart({
             <Grid3x3 size={14} /> نماد پالمر (Palmer)
           </div>
 
-          {/* Segmented Jaw Switcher */}
-          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-500">
+          {/* Segmented Jaw & Mobile Quadrant Zoom Switcher */}
+          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-500 overflow-x-auto max-w-full">
             <button
               type="button"
               onClick={() => {
@@ -966,7 +969,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('all')
               }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth ${
+              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth shrink-0 ${
                 jawView === 'all'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -982,7 +985,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('upper')
               }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth ${
+              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth shrink-0 ${
                 jawView === 'upper'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -998,13 +1001,82 @@ export default function DentalChart({
                 h.select()
                 setJawView('lower')
               }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth ${
+              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth shrink-0 ${
                 jawView === 'lower'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               فک پایین
+            </button>
+            <span className="w-px h-4 bg-slate-300 dark:bg-slate-600 mx-0.5 shrink-0" />
+            <button
+              type="button"
+              aria-label="زوم کوادرانت ۱ (بالا-راست)"
+              title="زوم ارگونومیک کوادرانت ۱ (دندان‌های ۱۸ تا ۱۱)"
+              onClick={() => {
+                chimes.playPop()
+                h.select()
+                setJawView('UR')
+              }}
+              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+                jawView === 'UR'
+                  ? 'bg-sky-600 text-white font-bold shadow-xs'
+                  : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
+              }`}
+            >
+              زوم Q1
+            </button>
+            <button
+              type="button"
+              aria-label="زوم کوادرانت ۲ (بالا-چپ)"
+              title="زوم ارگونومیک کوادرانت ۲ (دندان‌های ۲۱ تا ۲۸)"
+              onClick={() => {
+                chimes.playPop()
+                h.select()
+                setJawView('UL')
+              }}
+              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+                jawView === 'UL'
+                  ? 'bg-sky-600 text-white font-bold shadow-xs'
+                  : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
+              }`}
+            >
+              زوم Q2
+            </button>
+            <button
+              type="button"
+              aria-label="زوم کوادرانت ۳ (پایین-چپ)"
+              title="زوم ارگونومیک کوادرانت ۳ (دندان‌های ۳۱ تا ۳۸)"
+              onClick={() => {
+                chimes.playPop()
+                h.select()
+                setJawView('LL')
+              }}
+              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+                jawView === 'LL'
+                  ? 'bg-sky-600 text-white font-bold shadow-xs'
+                  : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
+              }`}
+            >
+              زوم Q3
+            </button>
+            <button
+              type="button"
+              aria-label="زوم کوادرانت ۴ (پایین-راست)"
+              title="زوم ارگونومیک کوادرانت ۴ (دندان‌های ۴۸ تا ۴۱)"
+              onClick={() => {
+                chimes.playPop()
+                h.select()
+                setJawView('LR')
+              }}
+              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+                jawView === 'LR'
+                  ? 'bg-sky-600 text-white font-bold shadow-xs'
+                  : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
+              }`}
+            >
+              زوم Q4
             </button>
           </div>
 
@@ -1145,45 +1217,61 @@ export default function DentalChart({
       {/* Permanent Teeth Chart */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-3 sm:p-5 shadow-xs">
         {/* Upper Jaw */}
-        {(jawView === 'all' || jawView === 'upper') && (
+        {(jawView === 'all' || jawView === 'upper' || jawView === 'UR' || jawView === 'UL') && (
           <div className={jawView === 'all' ? 'mb-6' : ''}>
             <div dir="ltr" className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium">
-              <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (UR)</span>
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">فک بالا (ماکسیلاری)</span>
-              <span className="font-bold text-slate-600 dark:text-slate-400">چپ بیمار (UL)</span>
+              {jawView !== 'UL' && <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (UR)</span>}
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                {jawView === 'UR' ? 'کوادرانت ۱ (ماکسیلاری راست) — زوم لمسی' : (jawView === 'UL' ? 'کوادرانت ۲ (ماکسیلاری چپ) — زوم لمسی' : 'فک بالا (ماکسیلاری)')}
+              </span>
+              {jawView !== 'UR' && <span className="font-bold text-slate-600 dark:text-slate-400">چپ بیمار (UL)</span>}
             </div>
             <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
-              <div className="flex items-center gap-0.5 shrink-0">
-                {renderQuadrant(upperRight, 'upper')}
-                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.upperRight}</span>
-              </div>
-              <div className="w-0.5 h-10 sm:h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
-              <div className="flex items-center gap-0.5 shrink-0">
-                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.upperLeft}</span>
-                {renderQuadrant(upperLeft, 'upper')}
-              </div>
+              {jawView !== 'UL' && (
+                <div className="flex items-center gap-0.5 shrink-0">
+                  {renderQuadrant(upperRight, 'upper')}
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.upperRight}</span>
+                </div>
+              )}
+              {(jawView === 'all' || jawView === 'upper') && (
+                <div className="w-0.5 h-10 sm:h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
+              )}
+              {jawView !== 'UR' && (
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.upperLeft}</span>
+                  {renderQuadrant(upperLeft, 'upper')}
+                </div>
+              )}
             </div>
           </div>
         )}
 
         {/* Lower Jaw */}
-        {(jawView === 'all' || jawView === 'lower') && (
+        {(jawView === 'all' || jawView === 'lower' || jawView === 'LL' || jawView === 'LR') && (
           <div>
             <div dir="ltr" className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium">
-              <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (LR)</span>
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">فک پایین (ماندیبول)</span>
-              <span className="font-semibold text-slate-600 dark:text-slate-400">چپ بیمار (LL)</span>
+              {jawView !== 'LL' && <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (LR)</span>}
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                {jawView === 'LR' ? 'کوادرانت ۴ (ماندیبولار راست) — زوم لمسی' : (jawView === 'LL' ? 'کوادرانت ۳ (ماندیبولار چپ) — زوم لمسی' : 'فک پایین (ماندیبول)')}
+              </span>
+              {jawView !== 'LR' && <span className="font-semibold text-slate-600 dark:text-slate-400">چپ بیمار (LL)</span>}
             </div>
             <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
-              <div className="flex items-center gap-0.5 shrink-0">
-                {renderQuadrant(lowerRight, 'lower')}
-                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.lowerRight}</span>
-              </div>
-              <div className="w-0.5 h-10 sm:h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
-              <div className="flex items-center gap-0.5 shrink-0">
-                <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.lowerLeft}</span>
-                {renderQuadrant(lowerLeft, 'lower')}
-              </div>
+              {jawView !== 'LL' && (
+                <div className="flex items-center gap-0.5 shrink-0">
+                  {renderQuadrant(lowerRight, 'lower')}
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.lowerRight}</span>
+                </div>
+              )}
+              {(jawView === 'all' || jawView === 'lower') && (
+                <div className="w-0.5 h-10 sm:h-12 bg-slate-300 dark:bg-slate-600 mx-1 shrink-0 rounded-full" />
+              )}
+              {jawView !== 'LR' && (
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.lowerLeft}</span>
+                  {renderQuadrant(lowerLeft, 'lower')}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1193,33 +1281,45 @@ export default function DentalChart({
       {showPrimary && (
         <div className="bg-amber-50/40 dark:bg-amber-950/20 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 p-3 sm:p-5 space-y-4 shadow-xs">
           <p className="text-xs text-amber-700 dark:text-amber-300 mb-2 text-center font-bold">دندان‌های شیری (Deciduous / Primary Teeth)</p>
-          {(jawView === 'all' || jawView === 'upper') && (
+          {(jawView === 'all' || jawView === 'upper' || jawView === 'UR' || jawView === 'UL') && (
             <div className={jawView === 'all' ? 'mb-4' : ''}>
               <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
-                <div className="flex items-center gap-0.5 shrink-0">
-                  {renderQuadrant(primaryUpperRight, 'upper')}
-                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryUpperRight}</span>
-                </div>
-                <div className="w-0.5 h-8 sm:h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
-                <div className="flex items-center gap-0.5 shrink-0">
-                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryUpperLeft}</span>
-                  {renderQuadrant(primaryUpperLeft, 'upper')}
-                </div>
+                {jawView !== 'UL' && (
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {renderQuadrant(primaryUpperRight, 'upper')}
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryUpperRight}</span>
+                  </div>
+                )}
+                {(jawView === 'all' || jawView === 'upper') && (
+                  <div className="w-0.5 h-8 sm:h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
+                )}
+                {jawView !== 'UR' && (
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryUpperLeft}</span>
+                    {renderQuadrant(primaryUpperLeft, 'upper')}
+                  </div>
+                )}
               </div>
             </div>
           )}
-          {(jawView === 'all' || jawView === 'lower') && (
+          {(jawView === 'all' || jawView === 'lower' || jawView === 'LL' || jawView === 'LR') && (
             <div>
               <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
-                <div className="flex items-center gap-0.5 shrink-0">
-                  {renderQuadrant(primaryLowerRight, 'lower')}
-                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryLowerRight}</span>
-                </div>
-                <div className="w-0.5 h-8 sm:h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
-                <div className="flex items-center gap-0.5 shrink-0">
-                  <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryLowerLeft}</span>
-                  {renderQuadrant(primaryLowerLeft, 'lower')}
-                </div>
+                {jawView !== 'LL' && (
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {renderQuadrant(primaryLowerRight, 'lower')}
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryLowerRight}</span>
+                  </div>
+                )}
+                {(jawView === 'all' || jawView === 'lower') && (
+                  <div className="w-0.5 h-8 sm:h-10 bg-amber-300 dark:bg-amber-700 mx-1 shrink-0 rounded-full" />
+                )}
+                {jawView !== 'LR' && (
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryLowerLeft}</span>
+                    {renderQuadrant(primaryLowerLeft, 'lower')}
+                  </div>
+                )}
               </div>
             </div>
           )}

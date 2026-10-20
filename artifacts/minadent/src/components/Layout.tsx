@@ -394,6 +394,9 @@ const MODULE_METADATA: Record<string, { category: 'clinical' | 'operations' | 'i
   '/sms': { category: 'operations', description: 'سامانه پیامک هوشمند، تبریک و پیگیری' },
   '/reminders': { category: 'operations', description: 'یادآوری خودکار مراقبت پس از درمان' },
 
+  '/billing': { category: 'intelligence', description: 'حسابداری، بدهی مراجعین، پوز و صورت‌حساب‌ها' },
+  '/laboratory': { category: 'clinical', description: 'سفارشات پروتز، روکش، ایمپلنت و لابراتوار' },
+
   '/roadmap': { category: 'intelligence', description: 'هاب هوشمندی و نقشه راه بالینی' },
   '/personal-finance': { category: 'intelligence', description: 'کارانه، تسویه و سهم درمان پزشک' },
   '/reports': { category: 'intelligence', description: 'گزارش‌های آماری، مالی و KPI مطب' },
@@ -412,7 +415,11 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   const effectiveRole = profile?.role || (session ? 'owner' : undefined)
   const isActive = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
-  const visibleModules = secondaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
+  
+  // Include secondary modules plus primary modules tucked into More on mobile (billing, laboratory)
+  const extendedMobilePrimary = primaryModules.slice(4).filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
+  const accessibleSecondary = secondaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
+  const visibleModules = [...extendedMobilePrimary, ...accessibleSecondary]
 
   const filteredModules = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -639,7 +646,7 @@ function BottomTabBar() {
   }, [])
   const visiblePrimary = primaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
   const visibleSecondary = secondaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
-  const isMoreActive = visibleSecondary.some((n) => isActive(n.path))
+  const isMoreActive = visibleSecondary.some((n) => isActive(n.path)) || visiblePrimary.slice(4).some((n) => isActive(n.path))
   const currentMod = getModuleByPath(location.pathname)
 
   // Warm the primary route chunks after first paint rather than forcing the
@@ -678,9 +685,13 @@ function BottomTabBar() {
          Do not reintroduce a positioning transform on this element. */}
       <nav className="bottom-dock raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0" role="navigation" aria-label="ناوبری اصلی">
         <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
-          {visiblePrimary.map((item: ModuleIdentity) => {
+          {visiblePrimary.map((item: ModuleIdentity, index: number) => {
             const Icon = item.icon
             const active = isActive(item.path)
+            // Apple HIG & Google Material Design 3 ergonomics:
+            // Mobile viewports (< 640px / max-sm) limit bottom navigation to maximum 4 primary destinations + 1 More drawer tab (5 tabs total).
+            // Tablet & Desktop viewports (sm:) display all 6 primary destinations + More.
+            const isDesktopOnly = index >= 4
             return (
               <button
                 key={item.path}
@@ -694,7 +705,7 @@ function BottomTabBar() {
                 }}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
-                className="flex-1 flex flex-col items-center justify-center gap-0.5 transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
+                className={`${isDesktopOnly ? 'hidden sm:flex' : 'flex'} flex-1 flex-col items-center justify-center gap-0.5 transition-all-smooth press-scale group min-h-[48px] touch-manipulation`}
                 style={{ color: `color-mix(in srgb, ${item.color} 50%, #183044)` }}
               >
                 <div

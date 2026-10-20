@@ -16,7 +16,7 @@ try {
     Write-Host "`n[2/4] Committing v3.8.1 international standards & ergonomics release..." -ForegroundColor Yellow
     $status = git status --porcelain
     if ($status) {
-        git commit -m "feat(standards-v3.8.1): Apple HIG & Material 3 adaptive bottom dock, dental chart mobile quadrant zoom, WCAG 2.2 touch targets, and automated test suite"
+        git commit -m "feat(standards-v3.8.1): Layout multi-tier wide desktop expansion, ConfirmAction & AI command bar dark mode, mobile bottom-sheet ergonomics, WCAG 40px touch targets, Vazirmatn ligature enhancements, and test suite"
         Write-Host "✓ Commit created successfully." -ForegroundColor Green
     } else {
         Write-Host "ℹ No pending changes to commit." -ForegroundColor Gray

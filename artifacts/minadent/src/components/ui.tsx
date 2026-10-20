@@ -316,7 +316,13 @@ export function Modal({ open, onClose, title, children, size = 'full', footer }:
         )}
         <div className={`flex items-center justify-between px-5 py-3 sm:py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'sm:rounded-t-2xl'}`}>
           <h2 id={titleId} className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h2>
-          <button onClick={() => { h.cancel(); onClose() }} aria-label="بستن" className="p-1.5 hover:bg-error-50 dark:hover:bg-error-900/30 rounded-lg transition-all-smooth press-scale text-slate-400 dark:text-slate-500 hover:text-error-600 dark:hover:text-error-400"><X size={18} /></button>
+          <button
+            onClick={() => { h.cancel(); onClose() }}
+            aria-label="بستن پنجره"
+            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100/80 dark:bg-slate-700/60 hover:bg-error-50 dark:hover:bg-error-900/30 text-slate-500 dark:text-slate-400 hover:text-error-600 dark:hover:text-error-300 transition-all press-scale touch-manipulation"
+          >
+            <X size={18} strokeWidth={2.4} />
+          </button>
         </div>
         <div className={`${isFull ? 'p-4 sm:p-6 max-w-3xl mx-auto' : 'p-4 sm:p-5'} ${isFull && !footer ? 'pb-safe' : ''}`}>
           {children}

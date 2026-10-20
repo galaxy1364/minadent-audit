@@ -70,6 +70,8 @@ body {
   overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
   font-family: 'Vazirmatn', 'Vazir', 'IRANSans', 'IRANYekan', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  font-feature-settings: 'ss01', 'cv01';
+  text-rendering: optimizeLegibility;
   background: color-mix(in srgb, var(--module-color-light, #f0fdfa) 95%, #ffffff);
 }
 

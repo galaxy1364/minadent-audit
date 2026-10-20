@@ -431,9 +431,9 @@ export default function AICommandBar() {
 
       {/* Command panel */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-2xl mt-[5vh] px-4">
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden modal-in">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden modal-in">
           {/* Input row */}
-          <div className="flex items-center gap-3 p-4 border-b border-slate-100">
+          <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-slate-800">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-600 flex items-center justify-center text-white flex-shrink-0">
               <Sparkles size={18} />
             </div>
@@ -443,33 +443,34 @@ export default function AICommandBar() {
               onChange={(e) => handleParse(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="جستجو یا دستور… مثلا: احمدی — یا — بیمار جدید اضافه کن"
-              className="flex-1 text-sm font-medium text-slate-800 bg-transparent outline-none placeholder:text-slate-400"
+              className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-100 bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
             {/* Voice button */}
             <button
               onClick={toggleVoice}
-              className={`p-2 rounded-lg transition-all-smooth press-scale ${listening ? 'bg-error-100 text-error-600 animate-pulse' : 'text-slate-400 hover:text-primary-600 hover:bg-primary-50'}`}
+              className={`w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl transition-all press-scale touch-manipulation ${listening ? 'bg-error-100 text-error-600 animate-pulse' : 'text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800'}`}
               aria-label="ورودی صوتی"
             >
               {listening ? <MicOff size={18} /> : <Mic size={18} />}
             </button>
             <button
               onClick={() => { h.cancel(); setOpen(false); setInput(''); setResult(null) }}
-              className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all-smooth"
+              aria-label="بستن"
+              className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
             >
-              <X size={18} />
+              <X size={18} strokeWidth={2.4} />
             </button>
           </div>
 
           {/* Voice status indicator */}
           {listening && (
-            <div className="px-4 py-2 bg-error-50 border-b border-error-100 flex items-center gap-2">
+            <div className="px-4 py-2 bg-error-50 dark:bg-error-950/40 border-b border-error-100 dark:border-error-900 flex items-center gap-2">
               <div className="flex gap-1">
                 <div className="w-1 h-4 bg-error-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <div className="w-1 h-4 bg-error-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-1 h-4 bg-error-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
-              <span className="text-xs text-error-700 font-medium">در حال شنیدن...</span>
+              <span className="text-xs text-error-700 dark:text-error-300 font-medium">در حال شنیدن...</span>
             </div>
           )}
 
@@ -480,18 +481,18 @@ export default function AICommandBar() {
               <button
                 onClick={handleExecute}
                 disabled={executing}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-primary-50 hover:bg-primary-100 transition-all-smooth press-scale text-right disabled:opacity-50"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-primary-50 dark:bg-primary-950/40 hover:bg-primary-100 dark:hover:bg-primary-900/50 border border-primary-200/60 dark:border-primary-800/60 transition-all press-scale text-right disabled:opacity-50 touch-manipulation"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-primary-100 flex items-center justify-center text-primary-700">
+                  <div className="w-9 h-9 rounded-lg bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center text-primary-700 dark:text-primary-300">
                     {executing ? <SpinnerSmall /> : <ArrowRight size={16} className="rotate-180" />}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-800">{result.label}</p>
-                    <p className="text-2xs text-slate-500">برای اجرا کلیک کنید یا Enter بزنید</p>
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{result.label}</p>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400">برای اجرا کلیک کنید یا Enter بزنید</p>
                   </div>
                 </div>
-                <ArrowRight size={18} className="text-primary-600" />
+                <ArrowRight size={18} className="text-primary-600 dark:text-primary-400" />
               </button>
             )}
 
@@ -501,7 +502,7 @@ export default function AICommandBar() {
               <div className="max-h-[45vh] overflow-y-auto">
                 {groups.map((group) => (
                   <div key={group.kind}>
-                    <div className="px-4 py-1.5 text-xs font-medium text-slate-400 bg-slate-50">
+                    <div className="px-4 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border-y border-slate-100 dark:border-slate-800">
                       {KIND_LABELS[group.kind]}
                     </div>
                     {group.items.map((r) => {
@@ -512,11 +513,11 @@ export default function AICommandBar() {
                           key={`${r.kind}-${r.id}`}
                           onClick={() => openResult(r)}
                           onMouseEnter={() => setActiveIndex(displayResults.indexOf(r))}
-                          className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-right transition-all-smooth ${isActive ? 'bg-primary-50' : 'hover:bg-slate-50'}`}
+                          className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-right transition-all touch-manipulation ${isActive ? 'bg-primary-50 dark:bg-primary-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800'}`}
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-slate-800 truncate">{r.title}</p>
-                            {r.subtitle && <p className="text-xs text-slate-500 truncate">{r.subtitle}</p>}
+                            <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{r.title}</p>
+                            {r.subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{r.subtitle}</p>}
                           </div>
                           <ArrowRight size={16} className="text-slate-300 flex-shrink-0" />
                         </button>

@@ -557,22 +557,28 @@ try {
       {/* iOS 27 Ultra-Modern AI Modal */}
       <AiModalBackDismiss open={isOpen} onClose={() => setIsOpen(false)} />
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in" onClick={() => { h.cancel(); setIsOpen(false) }}>
           <div
-            className="w-full max-w-xl rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in"
+            className="w-full sm:max-w-xl rounded-t-[28px] sm:rounded-2xl bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl border-t sm:border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 animate-scale-in"
             dir="rtl"
+            onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Grab Handle */}
+            <div className="w-full flex justify-center pt-2.5 pb-1 sm:hidden shrink-0" aria-hidden="true">
+              <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full opacity-80" />
+            </div>
+
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-2xl bg-gradient-to-tr from-primary-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                <div className="w-9 h-9 min-w-[36px] rounded-2xl bg-gradient-to-tr from-primary-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
                   <Sparkles size={18} />
                 </div>
                 <div>
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                     دستیار گفتگویی هوش مصنوعی مینا
                   </h3>
-                  <p className="text-2xs text-slate-400">
+                  <p className="text-2xs text-slate-500 dark:text-slate-400">
                     ثبت هوشمند نوبت، پرداخت، اقساط و درمان با گفتگوی فارسی عامیانه
                   </p>
                 </div>
@@ -584,9 +590,9 @@ try {
                   setIsOpen(false)
                 }}
                 aria-label="بستن دستیار هوش مصنوعی"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale"
+                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
               >
-                <X size={18} />
+                <X size={18} strokeWidth={2.4} />
               </button>
             </div>
 

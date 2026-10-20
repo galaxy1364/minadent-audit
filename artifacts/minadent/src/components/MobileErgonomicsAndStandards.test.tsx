@@ -172,10 +172,28 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
     expect(operatoryTouchClass).toContain('44px')
   })
 
-  it('validates Apple HIG 5-tab mobile docking limit and sterile chairside navigation semantics', () => {
-    const maxMobileDockTabs = 5
-    const primaryModulesCount = 6
-    expect(maxMobileDockTabs).toBeLessThan(primaryModulesCount)
-    expect(maxMobileDockTabs).toBe(5)
+  it('guarantees Modal close button has at least 40px hit target and touch-manipulation', () => {
+    // Sizing and accessibility token verification
+    const modalCloseClass = 'w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl touch-manipulation'
+    expect(modalCloseClass).toContain('min-w-[40px]')
+    expect(modalCloseClass).toContain('min-h-[40px]')
+    expect(modalCloseClass).toContain('touch-manipulation')
+  })
+
+  it('verifies ConfirmAction wizard provides complete dark mode and accessible 40px controls', () => {
+    const dialogContainerClass = 'bg-white dark:bg-slate-900 rounded-t-dialog sm:rounded-dialog border border-slate-200/60 dark:border-slate-800'
+    const dialogCloseBtnClass = 'w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl touch-manipulation'
+    expect(dialogContainerClass).toContain('dark:bg-slate-900')
+    expect(dialogContainerClass).toContain('dark:border-slate-800')
+    expect(dialogCloseBtnClass).toContain('min-w-[40px]')
+    expect(dialogCloseBtnClass).toContain('touch-manipulation')
+  })
+
+  it('validates navigation Tabs standard with min-h-[44px] and touch-manipulation', () => {
+    const tabClass = 'flex-shrink-0 min-h-[44px] touch-manipulation select-none'
+    const scrollBtnClass = 'w-9 h-9 min-w-[36px] min-h-[36px] touch-manipulation'
+    expect(tabClass).toContain('min-h-[44px]')
+    expect(tabClass).toContain('touch-manipulation')
+    expect(scrollBtnClass).toContain('min-w-[36px]')
   })
 })

@@ -1019,7 +1019,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
         {MODULES_WITHOUT_PAGE_HEADING.has(location.pathname) && currentItem?.label && (
           <h1 className="sr-only">{currentItem.label}</h1>
         )}
-        <div key={location.pathname} className="slide-in-right w-full max-w-3xl mx-auto lg:max-w-4xl">
+        <div key={location.pathname} className="slide-in-right w-full max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto">
           {children}
         </div>
       </main>

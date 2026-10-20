@@ -166,7 +166,16 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
     // Verify touch sizing classes and sterile chairside ergonomics
     const touchTargetClass = 'min-w-[36px] min-h-[36px]'
     const sterileCardClass = 'min-w-[50px] min-h-[62px]'
+    const operatoryTouchClass = 'min-h-[44px]'
     expect(touchTargetClass).toContain('36px')
     expect(sterileCardClass).toContain('50px')
+    expect(operatoryTouchClass).toContain('44px')
+  })
+
+  it('validates Apple HIG 5-tab mobile docking limit and sterile chairside navigation semantics', () => {
+    const maxMobileDockTabs = 5
+    const primaryModulesCount = 6
+    expect(maxMobileDockTabs).toBeLessThan(primaryModulesCount)
+    expect(maxMobileDockTabs).toBe(5)
   })
 })

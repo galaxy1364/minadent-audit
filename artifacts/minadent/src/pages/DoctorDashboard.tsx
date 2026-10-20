@@ -489,7 +489,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                           h.tap()
                           navigate(`/patients/${p.id}`)
                         }}
-                        className="text-2xs py-1.5 px-2.5 h-auto"
+                        className="text-2xs py-1.5 px-3 min-h-[36px] touch-manipulation cursor-pointer"
                       >
                         پرونده بیمار
                       </Button>
@@ -497,9 +497,9 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                     <Button
                       size="sm"
                       onClick={() => handleCallPatient(entry)}
-                      className="text-2xs py-1.5 px-3 h-auto bg-amber-500 hover:bg-amber-600 text-white font-bold flex items-center gap-1 shadow-sm"
+                      className="text-2xs py-1.5 px-3.5 min-h-[36px] bg-amber-500 hover:bg-amber-600 text-white font-bold flex items-center gap-1.5 shadow-sm touch-manipulation cursor-pointer"
                     >
-                      <Bell size={13} />
+                      <Bell size={14} />
                       فراخوان به یونیت
                     </Button>
                   </div>
@@ -668,11 +668,11 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                           <a
                             href={`tel:${p.phone}`}
                             onClick={() => h.tap()}
-                            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-primary-50 hover:text-primary-600 transition-all-smooth press-scale"
+                            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-primary-50 dark:hover:bg-primary-950/40 hover:text-primary-600 transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer"
                             title="تماس تلفنی با بیمار"
                             aria-label="تماس تلفنی"
                           >
-                            <Phone size={13} />
+                            <Phone size={15} />
                           </a>
                         )}
 
@@ -682,9 +682,9 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                           <Button
                             size="sm"
                             onClick={() => handleCompleteAppointment(a.id)}
-                            className="text-2xs py-1 px-2.5 h-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1 shadow-sm"
+                            className="text-2xs py-1.5 px-3 min-h-[36px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5 shadow-sm touch-manipulation cursor-pointer"
                           >
-                            <CheckCircle2 size={12} />
+                            <CheckCircle2 size={14} />
                             اتمام درمان
                           </Button>
                         )}

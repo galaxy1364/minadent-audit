@@ -71,10 +71,10 @@ function parseCommand(
               first_name: name.split(' ')[0] || name,
               last_name: name.split(' ').slice(1).join(' ') || '',
               phone: phone || null,
-              date_of_birth: null, gender: null, address: null, email: null,
+              birth_date: null, gender: null, address: null, email: null,
               medical_history: null, allergies: null, medications: null,
-              blood_group: null, emergency_contact: null, notes: null,
-              primary_doctor_id: null, status: 'active',
+              blood_type: null, notes: null,
+              primary_doctor_id: null, is_active: true,
             })
             showToast('success', `بیمار ${name} ثبت شد`)
           }

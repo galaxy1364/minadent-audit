@@ -4,7 +4,7 @@ import {
   LocalAnestheticAgent,
   LocalAnestheticMrdReport,
 } from '../lib/drugSafety'
-import { Modal, Button, Badge, showToast } from './ui'
+import { Modal, Button, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import {
@@ -86,9 +86,9 @@ ${report.clinicalWarningsFa.length > 0 ? `\nهشدارها:\n• ${report.clinic
               </p>
             </div>
           </div>
-          <Badge color="neutral" className="!bg-white/20 !text-white text-2xs font-mono">
+          <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-2xs font-mono">
             FDA / ADA CDT
-          </Badge>
+          </span>
         </div>
 
         {/* Inputs Grid */}
@@ -228,7 +228,7 @@ ${report.clinicalWarningsFa.length > 0 ? `\nهشدارها:\n• ${report.clinic
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               <span>هشدارهای ایمنی و ملاحظات مسمومیت سیستمیک:</span>
             </div>
-            {report.clinicalWarningsFa.map((w, idx) => (
+            {report.clinicalWarningsFa.map((w: string, idx: number) => (
               <p key={idx} className="text-2xs text-amber-900 dark:text-amber-300 pr-5 leading-relaxed">
                 • {w}
               </p>

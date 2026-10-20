@@ -1149,7 +1149,7 @@ export default function Treatments() {
               setChainedContext({
                 patientId: treatPatientId,
                 encounterId: treatEncounterId,
-                toothNumber: payload.tooth_number,
+                toothNumber: payload.tooth_number ?? null,
                 completedProcName: payload.procedure_name || 'درمان',
               })
               setChainedRecommendations(chainSteps)

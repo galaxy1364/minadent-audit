@@ -112,7 +112,7 @@ export async function createPatient(p: PatientInput): Promise<Patient> {
     created_at: nowISO(),
     updated_at: nowISO(),
     sync_version: 1,
-  }
+  } as Patient
   await db.patients.put(patient)
   await queueOperation('patients', 'insert', id, patient)
   await addTimelineEntry(id, 'patient_created', 'ثبت بیمار جدید', `بیمار ${patient.first_name} ${patient.last_name} ثبت شد`)
@@ -164,7 +164,7 @@ export async function createAppointment(a: AppointmentInput): Promise<Appointmen
     ...rest, id, clinic_id: CLINIC_ID,
     created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
     reminder_sent: false, reminder_count: 0, reminder_enabled: a.reminder_enabled ?? true,
-  }
+  } as Appointment
   await db.appointments.put(appt)
   await queueOperation('appointments', 'insert', id, appt)
   await logToTimeline(appt.patient_id, 'appointment_created', 'نوبت جدید',
@@ -261,7 +261,7 @@ export async function fetchEncounters(patientId?: string): Promise<EncounterWith
 export async function createEncounter(e: EncounterInput): Promise<Encounter> {
   const { clinic_id, ...rest } = e
   const id = uid()
-  const enc: Encounter = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const enc: Encounter = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Encounter
   await db.encounters.put(enc)
   await queueOperation('encounters', 'insert', id, enc)
   await logToTimeline(enc.patient_id, 'encounter_created', 'ویزیت',
@@ -293,7 +293,7 @@ export async function fetchTreatments(encounterId?: string, patientId?: string):
 export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
   const { clinic_id, ...rest } = t
   const id = uid()
-  const treatment: Treatment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const treatment: Treatment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Treatment
 
   // Auto-deplete inventory if treatment is completed and has materials
   if (treatment.status === 'completed' && treatment.materials_used && treatment.materials_used.length > 0) {
@@ -343,7 +343,7 @@ export async function fetchPayments(patientId?: string): Promise<Payment[]> {
 export async function createPayment(p: PaymentInput): Promise<Payment> {
   const { clinic_id, ...rest } = p
   const id = uid()
-  const payment: Payment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const payment: Payment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Payment
 
   // MOD-MONEY-001 | The write and its queue entry become one atomic operation,
   // and the denormalised totals are recomputed from the ledger instead of
@@ -436,7 +436,7 @@ export async function fetchLabs(): Promise<Laboratory[]> {
 export async function createLab(l: LaboratoryInput): Promise<Laboratory> {
   const { clinic_id, ...rest } = l
   const id = uid()
-  const lab: Laboratory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const lab: Laboratory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Laboratory
   await db.laboratories.put(lab)
   await queueOperation('laboratories', 'insert', id, lab)
   return lab
@@ -457,7 +457,7 @@ export async function fetchLabOrders(): Promise<LabOrderWithRelations[]> {
 export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
   const { clinic_id, ...rest } = l
   const id = uid()
-  const order: LabOrder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const order: LabOrder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as LabOrder
   await db.lab_orders.put(order)
   await queueOperation('lab_orders', 'insert', id, order)
   await logToTimeline(order.patient_id, 'lab_order_created', 'سفارش لابراتوار',
@@ -504,7 +504,7 @@ export async function fetchPrescriptions(patientId?: string): Promise<Prescripti
 export async function createPrescription(p: PrescriptionInput): Promise<Prescription> {
   const { clinic_id, ...rest } = p
   const id = uid()
-  const rx: Prescription = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const rx: Prescription = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as Prescription
   await db.prescriptions.put(rx)
   await queueOperation('prescriptions', 'insert', id, rx)
   return rx
@@ -599,7 +599,7 @@ export async function fetchWaitingList(): Promise<WaitingListEntryWithRelations[
 export async function createWaitingEntry(w: WaitingListEntryInput): Promise<WaitingListEntry> {
   const { clinic_id, ...rest } = w
   const id = uid()
-  const entry: WaitingListEntry = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const entry: WaitingListEntry = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as WaitingListEntry
   await db.waiting_list.put(entry)
   await queueOperation('waiting_list', 'insert', id, entry)
   return entry
@@ -680,7 +680,7 @@ export async function fetchExpenses(): Promise<Expense[]> {
 export async function createExpense(e: ExpenseInput): Promise<Expense> {
   const { clinic_id, ...rest } = e
   const id = uid()
-  const expense: Expense = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const expense: Expense = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as Expense
   await db.expenses.put(expense)
   await queueOperation('expenses', 'insert', id, expense)
   return expense
@@ -695,7 +695,7 @@ export async function fetchToothRecords(patientId: string): Promise<ToothRecord[
 export async function createToothRecord(t: ToothRecordInput): Promise<ToothRecord> {
   const { clinic_id, ...rest } = t
   const id = uid()
-  const record: ToothRecord = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const record: ToothRecord = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as ToothRecord
   await db.tooth_records.put(record)
   await queueOperation('tooth_records', 'insert', id, record)
   return record
@@ -728,7 +728,7 @@ export async function fetchInventoryCategories(): Promise<InventoryCategory[]> {
 export async function createInventoryItem(i: InventoryItemInput): Promise<InventoryItem> {
   const { clinic_id, ...rest } = i
   const id = uid()
-  const item: InventoryItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const item: InventoryItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as InventoryItem
   await db.inventory_items.put(item)
   await queueOperation('inventory_items', 'insert', id, item)
   return item
@@ -768,7 +768,7 @@ export async function createPaymentPlan(
 ): Promise<PaymentPlan> {
   const { clinic_id, ...rest } = p
   const planId = uid()
-  const plan: PaymentPlan = { ...rest, id: planId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const plan: PaymentPlan = { ...rest, id: planId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as PaymentPlan
   await db.payment_plans.put(plan)
   await queueOperation('payment_plans', 'insert', planId, plan)
   for (let idx = 0; idx < installments.length; idx++) {
@@ -778,7 +778,7 @@ export async function createPaymentPlan(
       ...instRest, id: instId, clinic_id: CLINIC_ID, payment_plan_id: planId,
       installment_number: instRest.installment_number ?? idx + 1,
       created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
-    }
+    } as Installment
     await db.installments.put(inst)
     await queueOperation('installments', 'insert', instId, inst)
   }
@@ -792,7 +792,7 @@ export async function createPaymentPlan(
     const cheque: Cheque = {
       ...chequeRest, amount: plan.total_amount, purpose: 'guarantee', payment_plan_id: planId,
       id: chequeId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
-    }
+    } as Cheque
     await db.cheques.put(cheque)
     await queueOperation('cheques', 'insert', chequeId, cheque)
   }
@@ -819,7 +819,7 @@ export async function fetchCheques(patientId?: string): Promise<Cheque[]> {
 export async function createCheque(c: ChequeInput): Promise<Cheque> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const cheque: Cheque = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const cheque: Cheque = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Cheque
   await db.cheques.put(cheque)
   await queueOperation('cheques', 'insert', id, cheque)
   return cheque
@@ -901,7 +901,7 @@ export async function deactivateImplantCostItem(id: string): Promise<void> {
 export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCase> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const ic: ImplantCase = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const ic: ImplantCase = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as ImplantCase
   await db.implant_cases.put(ic)
   await queueOperation('implant_cases', 'insert', id, ic)
   await logToTimeline(ic.patient_id, 'implant_case_created', 'مورد ایمپلنت',
@@ -922,7 +922,7 @@ export async function updateImplantCase(id: string, updates: Partial<ImplantCase
 export async function createImplantComponent(c: ImplantComponentInput): Promise<ImplantComponent> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const comp: ImplantComponent = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const comp: ImplantComponent = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as ImplantComponent
   await db.implant_components.put(comp)
   await queueOperation('implant_components', 'insert', id, comp)
   // Placing a component drawn from tracked inventory decrements that
@@ -1204,7 +1204,7 @@ export async function createSmileDesignCase(input: SmileDesignCaseInput): Promis
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
-  }
+  } as SmileDesignCase
   await db.smile_design_cases.put(record)
   await queueOperation('smile_design_cases', 'insert', id, record)
   return record
@@ -1226,7 +1226,7 @@ export async function createPerioPlasticCase(input: PerioPlasticCaseInput): Prom
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
-  }
+  } as PerioPlasticCase
   await db.perio_plastic_cases.put(record)
   await queueOperation('perio_plastic_cases', 'insert', id, record)
   return record
@@ -1248,7 +1248,7 @@ export async function createTScanRecording(input: TScanRecordingInput): Promise<
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
-  }
+  } as TScanRecording
   await db.tscan_recordings.put(record)
   await queueOperation('tscan_recordings', 'insert', id, record)
   return record
@@ -1294,7 +1294,7 @@ export async function fetchDoctorsForFilter(): Promise<Doctor[]> {
 export async function createDoctor(d: DoctorInput): Promise<Doctor> {
   const { clinic_id, ...rest } = d
   const id = uid()
-  const doctor: Doctor = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const doctor: Doctor = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Doctor
   await db.doctors.put(doctor)
   await queueOperation('doctors', 'insert', id, doctor)
   return doctor
@@ -1325,7 +1325,7 @@ export async function deactivateDoctor(id: string): Promise<void> {
 export async function createUnit(u: UnitInput): Promise<Unit> {
   const { clinic_id, ...rest } = u
   const id = uid()
-  const unit: Unit = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const unit: Unit = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Unit
   await db.units.put(unit)
   await queueOperation('units', 'insert', id, unit)
   return unit
@@ -1494,7 +1494,7 @@ export async function deactivateExpense(id: string): Promise<void> {
 export async function createInsuranceCompany(c: InsuranceCompanyInput): Promise<InsuranceCompany> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const company: InsuranceCompany = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const company: InsuranceCompany = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as InsuranceCompany
   await db.insurance_companies.put(company)
   await queueOperation('insurance_companies', 'insert', id, company)
   return company
@@ -1525,7 +1525,7 @@ export async function deactivateInsuranceCompany(id: string): Promise<void> {
 export async function createInsuranceClaim(c: InsuranceClaimInput): Promise<InsuranceClaim> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const claim: InsuranceClaim = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const claim: InsuranceClaim = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as InsuranceClaim
   await db.insurance_claims.put(claim)
   await queueOperation('insurance_claims', 'insert', id, claim)
   return claim
@@ -1552,7 +1552,7 @@ export async function cancelInsuranceClaim(id: string): Promise<void> {
 export async function createRadiologyImage(r: RadiologyImageInput): Promise<RadiologyImage> {
   const { clinic_id, ...rest } = r
   const id = uid()
-  const img: RadiologyImage = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const img: RadiologyImage = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as RadiologyImage
   await db.radiology_images.put(img)
   await queueOperation('radiology_images', 'insert', id, img)
   return img
@@ -1579,7 +1579,7 @@ export async function cancelRadiologyImage(id: string): Promise<void> {
 export async function createTreatmentPhase(t: TreatmentPhaseInput): Promise<TreatmentPhase> {
   const { clinic_id, ...rest } = t
   const id = uid()
-  const phase: TreatmentPhase = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const phase: TreatmentPhase = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as TreatmentPhase
   await db.treatment_phases.put(phase)
   await queueOperation('treatment_phases', 'insert', id, phase)
   return phase
@@ -1668,7 +1668,7 @@ export async function deactivateTreatmentPackage(id: string): Promise<void> {
 export async function createInventoryCategory(c: InventoryCategoryInput): Promise<InventoryCategory> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const cat: InventoryCategory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const cat: InventoryCategory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as InventoryCategory
   await db.inventory_categories.put(cat)
   await queueOperation('inventory_categories', 'insert', id, cat)
   return cat
@@ -1699,7 +1699,7 @@ export async function deactivateInventoryCategory(id: string): Promise<void> {
 export async function createConsentForm(c: ConsentFormInput): Promise<ConsentForm> {
   const { clinic_id, ...rest } = c
   const id = uid()
-  const form: ConsentForm = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO() }
+  const form: ConsentForm = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO() } as ConsentForm
   await db.consent_forms.put(form)
   await queueOperation('consent_forms', 'insert', id, form)
   return form
@@ -1726,7 +1726,7 @@ export async function cancelConsentForm(id: string): Promise<void> {
 export async function createDoctorSchedule(s: DoctorScheduleInput): Promise<DoctorSchedule> {
   const { clinic_id, ...rest } = s
   const id = uid()
-  const sched: DoctorSchedule = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const sched: DoctorSchedule = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as DoctorSchedule
   await db.doctor_schedules.put(sched)
   await queueOperation('doctor_schedules', 'insert', id, sched)
   return sched
@@ -2023,64 +2023,4 @@ export async function updatePatientPolicy(id: string, updates: Partial<PatientPo
 /** Soft-deactivate — a lapsed policy stays on file for past treatments. */
 export async function archivePatientPolicy(id: string): Promise<void> {
   await updatePatientPolicy(id, { is_active: false })
-}
-
-// ── Smile Design Cases (Item 1) ──────────────────────────────────────────
-export async function fetchSmileDesignCases(patientId: string): Promise<SmileDesignCase[]> {
-  const items = await db.smile_design_cases.where('patient_id').equals(patientId).toArray()
-  return items.filter((x) => x.clinic_id === CLINIC_ID).sort((a, b) => b.created_at.localeCompare(a.created_at))
-}
-
-export async function createSmileDesignCase(c: SmileDesignCaseInput): Promise<SmileDesignCase> {
-  const id = uid()
-  const row: SmileDesignCase = {
-    ...c,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-  }
-  await db.smile_design_cases.put(row)
-  await queueOperation('smile_design_cases', 'insert', id, row)
-  return row
-}
-
-// ── Periodontal Plastic Cases (Item 5) ───────────────────────────────────
-export async function fetchPerioPlasticCases(patientId: string): Promise<PerioPlasticCase[]> {
-  const items = await db.perio_plastic_cases.where('patient_id').equals(patientId).toArray()
-  return items.filter((x) => x.clinic_id === CLINIC_ID).sort((a, b) => b.created_at.localeCompare(a.created_at))
-}
-
-export async function createPerioPlasticCase(c: PerioPlasticCaseInput): Promise<PerioPlasticCase> {
-  const id = uid()
-  const row: PerioPlasticCase = {
-    ...c,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-  }
-  await db.perio_plastic_cases.put(row)
-  await queueOperation('perio_plastic_cases', 'insert', id, row)
-  return row
-}
-
-// ── T-Scan Occlusion Recordings (Item 6) ─────────────────────────────────
-export async function fetchTScanRecordings(patientId: string): Promise<TScanRecording[]> {
-  const items = await db.tscan_recordings.where('patient_id').equals(patientId).toArray()
-  return items.filter((x) => x.clinic_id === CLINIC_ID).sort((a, b) => b.created_at.localeCompare(a.created_at))
-}
-
-export async function createTScanRecording(r: TScanRecordingInput): Promise<TScanRecording> {
-  const id = uid()
-  const row: TScanRecording = {
-    ...r,
-    id,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-  }
-  await db.tscan_recordings.put(row)
-  await queueOperation('tscan_recordings', 'insert', id, row)
-  return row
 }

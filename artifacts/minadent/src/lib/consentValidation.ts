@@ -12,7 +12,7 @@ export interface ConsentRecord {
   clinic_id: string
   patient_id: string
   doctor_id?: string | null
-  treatment_description: string
+  treatment_description?: string | null
   risks?: string | null
   notes?: string | null
   signed_by_patient?: boolean | null
@@ -59,7 +59,7 @@ export function validateConsentModification(
     // Check if critical legal/clinical fields are being modified
     const isDescriptionChanged =
       updatedFields.treatment_description !== undefined &&
-      updatedFields.treatment_description.trim() !== existingConsent.treatment_description.trim()
+      (updatedFields.treatment_description || '').trim() !== (existingConsent.treatment_description || '').trim()
 
     const isRisksChanged =
       updatedFields.risks !== undefined &&

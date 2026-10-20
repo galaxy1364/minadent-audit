@@ -242,7 +242,7 @@ export default function Inventory() {
       fields: [
         { label: 'نام', value: payload.name, highlight: true },
         { label: 'برند', value: payload.brand || '-' },
-        { label: 'تعداد', value: toPersianDigits(payload.quantity) },
+        { label: 'تعداد', value: toPersianDigits(payload.quantity ?? 0) },
         { label: 'قیمت واحد', value: payload.unit_cost ? `${formatCurrency(payload.unit_cost)} ت` : '-' },
       ],
       confirmLabel: editingItem ? 'ذخیره' : 'ایجاد',

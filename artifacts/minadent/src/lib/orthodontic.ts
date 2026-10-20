@@ -460,7 +460,7 @@ export function generateOrthoReportHtml(
       <!-- Patient & Doctor Meta -->
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 12px;">
         <div>نام بیمار: <b>${patientName}</b></div>
-        <div>شماره پرونده: <b>${patient.file_number ? toPersianDigits(patient.file_number) : '—'}</b></div>
+        <div>شماره پرونده: <b>${patient && patient.file_number ? toPersianDigits(patient.file_number) : '—'}</b></div>
         <div>پزشک معالج: <b>${doctorName}</b></div>
         <div>مرحله درمان: <b>${TREATMENT_STAGE_LABELS[exam.treatment_stage] || '—'}</b></div>
       </div>

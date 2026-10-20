@@ -195,7 +195,7 @@ export const REMINDER_CATEGORY_META: Record<ReminderCategory, { label: string; i
  * free or attended in any statistics.
  */
 export function findUnresolvedPastAppointments(
-  appointments: AppointmentWithRelations[],
+  appointments: Array<Appointment | AppointmentWithRelations>,
   patients: Patient[],
   today = new Date(),
 ): SmartReminder[] {
@@ -208,7 +208,7 @@ export function findUnresolvedPastAppointments(
     const isPast = a.date < todayStr || (a.date === todayStr && a.end_time < nowTime)
     if (!isPast) continue
     if (a.status !== 'scheduled' && a.status !== 'confirmed') continue
-    const p = patientMap.get(a.patient_id) || a.patient
+    const p = patientMap.get(a.patient_id) || ('patient' in a ? (a as AppointmentWithRelations).patient : null)
     if (!p || !p.is_active) continue
     result.push({
       category: 'unresolved_appointment',
@@ -231,7 +231,7 @@ export function findUnresolvedPastAppointments(
  */
 export function findUnfinishedTreatmentFollowups(
   treatments: Treatment[],
-  appointments: AppointmentWithRelations[],
+  appointments: Array<Appointment | AppointmentWithRelations>,
   patients: Patient[],
   today = new Date(),
 ): SmartReminder[] {
@@ -275,7 +275,7 @@ export function findUnfinishedTreatmentFollowups(
  * patient.
  */
 export function findNoShows(
-  appointments: AppointmentWithRelations[],
+  appointments: Array<Appointment | AppointmentWithRelations>,
   patients: Patient[],
   lookbackDays = 30,
 ): SmartReminder[] {
@@ -286,7 +286,7 @@ export function findNoShows(
 
   // Only the most recent no_show per patient, and only if they have no
   // appointment booked after it (i.e. genuinely un-rebooked).
-  const latestNoShowByPatient = new Map<string, AppointmentWithRelations>()
+  const latestNoShowByPatient = new Map<string, Appointment | AppointmentWithRelations>()
   const latestApptByPatient = new Map<string, string>()
   for (const a of appointments) {
     const prevLatest = latestApptByPatient.get(a.patient_id)

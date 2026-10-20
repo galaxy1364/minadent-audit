@@ -263,23 +263,52 @@ export interface AnestheticMrdResult {
   isCardiacRiskRestricted: boolean
 }
 
+export type LocalAnestheticAgent = AnestheticAgent
+export type LocalAnestheticMrdReport = AnestheticMrdResult
+
+export interface LocalAnestheticMrdOptions {
+  agent: AnestheticAgent
+  patientWeightKg: number
+  isCardiacRiskAsa3Or4?: boolean
+  asaClass?: AsaPatientClass
+  hasCardiovascularDisease?: boolean
+}
+
 /**
  * Calculates Maximum Recommended Dose (MRD) of dental local anesthetics
  * based on Malamed Handbook of Local Anesthesia, ADA guidelines, and AHA cardiovascular limits.
  */
 export function calculateLocalAnestheticMrd(
-  agent: AnestheticAgent,
-  patientWeightKg: number,
+  optionsOrAgent: AnestheticAgent | LocalAnestheticMrdOptions,
+  patientWeightKg?: number,
   asaClass: AsaPatientClass = 'ASA_1',
   hasCardiovascularDisease: boolean = false
 ): AnestheticMrdResult {
-  const safeWeight = Math.max(5, Math.min(150, patientWeightKg))
+  let agent: AnestheticAgent
+  let rawWeight: number
+  let isCardiacRisk: boolean
+
+  if (typeof optionsOrAgent === 'object' && optionsOrAgent !== null) {
+    agent = optionsOrAgent.agent
+    rawWeight = optionsOrAgent.patientWeightKg
+    isCardiacRisk = Boolean(
+      optionsOrAgent.isCardiacRiskAsa3Or4 ||
+      optionsOrAgent.hasCardiovascularDisease ||
+      optionsOrAgent.asaClass === 'ASA_3' ||
+      optionsOrAgent.asaClass === 'ASA_4'
+    )
+  } else {
+    agent = optionsOrAgent
+    rawWeight = patientWeightKg ?? 70
+    isCardiacRisk = Boolean(hasCardiovascularDisease || asaClass === 'ASA_3' || asaClass === 'ASA_4')
+  }
+
+  const safeWeight = Math.max(5, Math.min(150, rawWeight))
   const warnings: string[] = []
 
   // Epinephrine cardiac safety threshold:
   // Healthy (ASA I/II): 0.20 mg max
   // Cardiac / Medically Compromised (ASA III/IV): 0.04 mg max (approx 2 cartridges 1:100,000)
-  const isCardiacRisk = hasCardiovascularDisease || asaClass === 'ASA_3' || asaClass === 'ASA_4'
   const maxEpiMg = isCardiacRisk ? 0.04 : 0.20
 
   let agentNameFa = ''

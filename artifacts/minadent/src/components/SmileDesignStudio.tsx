@@ -151,8 +151,8 @@ export function SmileDesignStudio({
         continuous_gingival_exposure_mm: gingivalExposureDuchenneMm,
         smile_arc: smileArc,
         target_shade: targetShade,
-        golden_proportion_compliance: dsdReport.goldenProportionMatchScore,
-        notes: `Esthetic diagnosis: ${smileReport.smileArcDiagnosisFa}. Lab prescription: ${dsdReport.labPrescriptionFa}`,
+        golden_proportion_compliance: dsdReport.goldenProportionCompliancePercent,
+        notes: `Esthetic diagnosis: ${smileReport.smileArcGuidanceFa}. Lab prescription: ${dsdReport.labPrescriptionFa}`,
       })
 
       if (onSavePlan) {

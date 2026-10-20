@@ -1,5 +1,5 @@
 // src/lib/clinicalChains.ts — ADA CDT Procedure Chains & Smart Clinical Next-Step Advisor
-import type { Treatment, Procedure } from '../types'
+import type { Treatment, TreatmentInput, Procedure } from '../types'
 import { toothLabel } from './toothLabel'
 
 export interface ClinicalNextStepRecommendation {
@@ -50,7 +50,7 @@ function findMatchingClinicProcedure(
  * and returns recommended next procedures for the tooth/patient.
  */
 export function getChainedNextSteps(
-  completedTreatment: Treatment,
+  completedTreatment: Treatment | TreatmentInput,
   toothHistory: Treatment[] = [],
   clinicProcedures: Procedure[] = [],
 ): ClinicalNextStepRecommendation[] {

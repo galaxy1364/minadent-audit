@@ -1261,6 +1261,7 @@ export interface SmileDesignCase {
   patient_id: string
   doctor_id: string | null
   exam_date: string
+  gender?: 'FEMALE' | 'MALE' | string | null
   central_incisor_width_mm: number
   central_incisor_length_mm: number
   lateral_incisor_width_mm: number

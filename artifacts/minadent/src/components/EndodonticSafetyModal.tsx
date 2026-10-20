@@ -6,7 +6,7 @@ import {
   type EndodonticIrrigationInput,
   type IrrigationSafetyReport,
 } from '../lib/endodonticIrrigationSafetyEngine'
-import { Modal, Button, Input, Select, Badge, showToast } from './ui'
+import { Modal, Button, Badge, showToast } from './ui'
 import {
   ShieldAlert,
   ShieldCheck,
@@ -150,11 +150,11 @@ export function EndodonticSafetyModal({
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               شماره دندان (FDI)
             </label>
-            <Input
+            <input
               type="number"
               value={toothFdi}
               onChange={(e) => setToothFdi(Number(e.target.value))}
-              className="font-bold"
+              className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold"
               min={11}
               max={48}
             />
@@ -164,12 +164,12 @@ export function EndodonticSafetyModal({
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               طول کارکرد ریشه (Working Length - mm)
             </label>
-            <Input
+            <input
               type="number"
               step="0.5"
               value={workingLengthMm}
               onChange={(e) => setWorkingLengthMm(Number(e.target.value))}
-              className="font-bold"
+              className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold"
             />
           </div>
 
@@ -177,12 +177,12 @@ export function EndodonticSafetyModal({
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               عمق ورود سرسوزن شستشو (Needle Depth - mm)
             </label>
-            <Input
+            <input
               type="number"
               step="0.5"
               value={needleInsertionDepthMm}
               onChange={(e) => setNeedleInsertionDepthMm(Number(e.target.value))}
-              className="font-bold"
+              className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold"
             />
             <span className="text-3xs text-slate-500 mt-1 block">
               فاصله تا آپکس: {report.apicalSafetyBufferMm}mm (حداقل مجاز: ۱.۵ تا ۲.۰ میلی‌متر)
@@ -193,7 +193,8 @@ export function EndodonticSafetyModal({
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               طراحی تیپ سرسوزن شستشو
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={needleTipDesign}
               onChange={(e) => setNeedleTipDesign(e.target.value as NeedleTipDesign)}
             >
@@ -201,14 +202,15 @@ export function EndodonticSafetyModal({
               <option value="DOUBLE_SIDE_VENTED_SAFETY">سوزن ایمن روزنه جانبی دوطرفه (Double Side-Vented)</option>
               <option value="OPEN_ENDED_FLAT">سوزن انتهای باز تخت (Open-Ended Flat - پرخطر)</option>
               <option value="OPEN_ENDED_BEVELED">سوزن انتهای باز زاویه‌دار (Beveled - پرخطر)</option>
-            </Select>
+            </select>
           </div>
 
           <div>
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               محلول شستشوی اولیه
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={primaryIrrigant}
               onChange={(e) => setPrimaryIrrigant(e.target.value as IrrigantType)}
             >
@@ -217,14 +219,15 @@ export function EndodonticSafetyModal({
               <option value="CHLORHEXIDINE_2_PERCENT">کلرهگزیدین ۲٪ (CHX)</option>
               <option value="EDTA_17_PERCENT">اسید ادتا ۱۷٪ (EDTA)</option>
               <option value="STERILE_SALINE">سرم نمکی استریل (Saline)</option>
-            </Select>
+            </select>
           </div>
 
           <div>
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               محلول شستشوی ثانویه / نهایی
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={secondaryIrrigant}
               onChange={(e) => setSecondaryIrrigant(e.target.value as IrrigantType)}
             >
@@ -232,7 +235,7 @@ export function EndodonticSafetyModal({
               <option value="SODIUM_HYPOCHLORITE_5_PERCENT">هیپوکلریت سدیم ۵.۲۵٪ (NaOCl)</option>
               <option value="CHLORHEXIDINE_2_PERCENT">کلرهگزیدین ۲٪ (CHX)</option>
               <option value="STERILE_SALINE">سرم نمکی استریل (Saline)</option>
-            </Select>
+            </select>
           </div>
         </div>
 

@@ -9,7 +9,7 @@ import {
   type AllOnFourCasePlan,
   type AllOnFourBiomechanicalAssessment,
 } from '../lib/allOnFourBiomechanics'
-import { Modal, Button, Input, Select, Badge, showToast } from './ui'
+import { Modal, Button, Badge, showToast } from './ui'
 import {
   Layers,
   ShieldCheck,
@@ -156,7 +156,8 @@ export function AllOnFourBiomechanicsModal({
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               فک تحت درمان
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2.5 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={arch}
               onChange={(e) => {
                 const nextArch = e.target.value as ArchType
@@ -182,27 +183,29 @@ export function AllOnFourBiomechanicsModal({
             >
               <option value="MANDIBLE">فک پایین (Mandible)</option>
               <option value="MAXILLA">فک بالا (Maxilla)</option>
-            </Select>
+            </select>
           </div>
 
           <div>
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               پروتکل بازسازی
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2.5 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={protocol}
               onChange={(e) => setProtocol(e.target.value as ImplantProtocol)}
             >
               <option value="ALL_ON_FOUR">پروتکل All-on-4 (۴ فیکسچر)</option>
               <option value="ALL_ON_SIX">پروتکل All-on-6 (۶ فیکسچر)</option>
-            </Select>
+            </select>
           </div>
 
           <div>
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               تراکم استخوان (Misch)
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2.5 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={boneDensity}
               onChange={(e) => setBoneDensity(e.target.value as BoneDensityType)}
             >
@@ -210,21 +213,22 @@ export function AllOnFourBiomechanicsModal({
               <option value="D2">تراکم D2 (کورتیکال ضخیم با ترابکولار)</option>
               <option value="D3">تراکم D3 (کورتیکال نازک با ترابکولار متخلخل)</option>
               <option value="D4">تراکم D4 (استخوان بسیار نرم اسفنجی)</option>
-            </Select>
+            </select>
           </div>
 
           <div>
             <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
               دندان‌های قوس مقابل
             </label>
-            <Select
+            <select
+              className="w-full px-3 py-2.5 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={opposingDentition}
               onChange={(e) => setOpposingDentition(e.target.value as OpposingDentitionType)}
             >
               <option value="COMPLETE_DENTURE">پروتز کامل متحرک (دست دندان)</option>
               <option value="NATURAL_DENTITION">دندان‌های طبیعی (نیروی جونده بالا)</option>
               <option value="IMPLANT_PROSTHESIS">پروتز متکی بر ایمپلنت</option>
-            </Select>
+            </select>
           </div>
         </div>
 

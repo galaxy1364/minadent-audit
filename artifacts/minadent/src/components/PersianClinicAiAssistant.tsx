@@ -70,12 +70,6 @@ interface SpeechRecognitionInstance {
   onend: () => void
 }
 
-declare global {
-  interface Window {
-    SpeechRecognition?: new () => SpeechRecognitionInstance
-    webkitSpeechRecognition?: new () => SpeechRecognitionInstance
-  }
-}
 
 export function PersianClinicAiAssistant() {
   const navigate = useNavigate()
@@ -240,7 +234,11 @@ try {
 
   // Initialize Web Speech API if supported
   useEffect(() => {
-    const SpeechClass = window.SpeechRecognition || window.webkitSpeechRecognition
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance
+    }
+    const SpeechClass = win.SpeechRecognition || win.webkitSpeechRecognition
     if (SpeechClass) {
       const recognizer = new SpeechClass()
       recognizer.lang = 'fa-IR'
@@ -436,20 +434,15 @@ try {
             doctor_id: defaultDoctorId,
             tooth_number: parsedAction.toothNumber ? String(parsedAction.toothNumber) : null,
             procedure_name: parsedAction.service || 'درمان دندانپزشکی',
-            cost: parsedAction.amount ?? null,
+            unit_price: parsedAction.amount ?? null,
+            total_price: parsedAction.amount ?? null,
             status: 'planned',
             notes: `ثبت هوشمند: ${parsedAction.rawText}`,
             encounter_id: '',
             insurance_share: 0,
             patient_share: parsedAction.amount || 0,
-            procedure_id: null,
             discount: 0,
-            discount_type: 'percent',
             tooth_surface: null,
-            phase_id: null,
-            phase_number: null,
-            color: null,
-            created_by: null,
           })
           break
         }

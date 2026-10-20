@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "computedAt": "2026-10-17T11:19:32.064Z",
+  "computedAt": "2026-10-20T10:22:50.987Z",
   "fingerprint": {
-    "gitHead": "c7781d01122ec2c88b063d19b7a7882d0f393ba1",
-    "skillsHash": "e79a8811f6dac10592fb9ac931cd64ce7279476f3ffb1baf4c73bf7d2e51b125",
-    "attributionHash": "1792235959370.8245:180|missing"
+    "gitHead": "5c6d03857adfa9a978d6c64a2b57f12ac61d0dcf",
+    "skillsHash": "1b6bf293368f401daec16ab13c81bd86ec113643e1fe8b0073235503f836c1ca",
+    "attributionHash": "1792491730740.161:180|missing"
   },
   "skillAuthors": [],
   "teamEconomics": {

@@ -11,7 +11,7 @@ import { doctorsForDay, unitAvailability, patientPickerHint } from '../lib/selec
 import { calcAllPatientBalances } from '../lib/finance'
 import { buildPatientAlerts, alertChips } from '../lib/patientAlerts'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { Appointment, AppointmentWithRelations, Patient, Doctor, Unit, DoctorSchedule, LabOrder, Treatment, Payment, ImplantCase } from '../types'
+import { Appointment, AppointmentInput, AppointmentWithRelations, Patient, Doctor, Unit, DoctorSchedule, LabOrder, Treatment, Payment, ImplantCase } from '../types'
 import { Modal, Card, Button, Input, Select, Textarea, EmptyState, showToast, Badge, Spinner } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmAction'

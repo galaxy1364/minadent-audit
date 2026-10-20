@@ -131,7 +131,7 @@ export function evaluatePeriodontalPlasticSurgery(input: GingivalRecessionInput)
 }
 
 // ── Palatal Vault & Greater Palatine Artery (GPA) Safety ──
-export type PalatalVaultShape = 'SHALLOW' | 'AVERAGE' | 'HIGH_U_SHAPED'
+export type PalatalVaultShape = 'SHALLOW' | 'AVERAGE' | 'HIGH_U_SHAPED' | 'HIGH'
 
 export interface PalatalDonorSiteReport {
   vaultShape: PalatalVaultShape

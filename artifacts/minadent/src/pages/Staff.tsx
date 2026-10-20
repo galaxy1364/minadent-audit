@@ -1225,7 +1225,7 @@ export default function Staff() {
                           )}
                         </td>
                         <td className="py-3 px-3">
-                          <div className="flex items-center justify-center gap-1">
+                          <div className="flex items-center justify-center gap-1.5">
                             {isDoctor && (
                               <button
                                 type="button"
@@ -1233,31 +1233,31 @@ export default function Staff() {
                                   h.tap()
                                   navigate('/treatments', { state: { doctorFilter: s.full_name } })
                                 }}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                                 title="پرونده‌های درمانی پزشک"
                                 aria-label="پرونده‌ها"
                               >
-                                <Stethoscope size={13} />
+                                <Stethoscope size={15} />
                               </button>
                             )}
                             <button
                               type="button"
                               onClick={() => openEditModal(s)}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                              className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                               title="ویرایش پرسنل"
                               aria-label="ویرایش"
                             >
-                              <Edit2 size={13} />
+                              <Edit2 size={15} />
                             </button>
                             {s.is_active ? (
                               <button
                                 type="button"
                                 onClick={() => handleDelete(s)}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                                 title="غیرفعال کردن"
                                 aria-label="غیرفعال کردن"
                               >
-                                <Archive size={13} />
+                                <Archive size={15} />
                               </button>
                             ) : (
                               <button
@@ -1267,11 +1267,11 @@ export default function Staff() {
                                   showToast('success', 'پرسنل مجدداً فعال شد')
                                   loadData()
                                 }}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                                 title="فعال‌سازی مجدد"
                                 aria-label="فعال‌سازی"
                               >
-                                <RotateCcw size={13} />
+                                <RotateCcw size={15} />
                               </button>
                             )}
                           </div>

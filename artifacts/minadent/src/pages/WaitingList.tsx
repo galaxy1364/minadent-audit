@@ -598,16 +598,16 @@ export default function WaitingList() {
 
                 {/* Actions */}
                 <td className="py-3 px-3 text-center">
-                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
                     {/* Call */}
                     {phone && (
                       <a
                         href={`tel:${phone}`}
                         onClick={() => { h.tap(); chimes.playPop() }}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="تماس تلفنی با بیمار"
                       >
-                        <Phone size={13} />
+                        <Phone size={15} />
                       </a>
                     )}
 
@@ -617,10 +617,10 @@ export default function WaitingList() {
                         href={`https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="پیام به واتساپ بیمار"
                       >
-                        <MessageSquare size={13} />
+                        <MessageSquare size={15} />
                       </a>
                     )}
 
@@ -629,10 +629,10 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => handleConvertToAppointment(e)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="تبدیل به نوبت تقویم"
                       >
-                        <Calendar size={13} />
+                        <Calendar size={15} />
                       </button>
                     )}
 
@@ -641,10 +641,10 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => handleStatusChange(e, 'notified')}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="علامت‌گذاری به عنوان اطلاع داده شد"
                       >
-                        <Bell size={13} />
+                        <Bell size={15} />
                       </button>
                     )}
 
@@ -652,10 +652,10 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => openEditModal(e)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60"
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="ویرایش"
                     >
-                      <Edit2 size={13} />
+                      <Edit2 size={15} />
                     </button>
 
                     {/* Cancel */}
@@ -663,10 +663,10 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => handleDelete(e)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="لغو از لیست انتظار"
                       >
-                        <Ban size={13} />
+                        <Ban size={15} />
                       </button>
                     )}
                   </div>

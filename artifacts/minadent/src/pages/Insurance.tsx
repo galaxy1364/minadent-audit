@@ -705,38 +705,38 @@ export default function Insurance() {
 
                 {/* Actions */}
                 <td className="py-3 px-3 text-center">
-                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
                     {/* WhatsApp */}
                     <button
                       type="button"
                       onClick={() => handleSendWhatsAppClaim(c)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="ارسال وضعیت به واتساپ بیمار"
                       aria-label="واتساپ"
                     >
-                      <MessageSquare size={13} />
+                      <MessageSquare size={15} />
                     </button>
 
                     {/* Print Certificate */}
                     <button
                       type="button"
                       onClick={() => handlePrintClaimCertificate(c)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="چاپ گواهی ادعای بیمه"
                       aria-label="چاپ گواهی"
                     >
-                      <Printer size={13} />
+                      <Printer size={15} />
                     </button>
 
                     {/* Edit */}
                     <button
                       type="button"
                       onClick={() => openEditClaim(c)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="ویرایش ادعا"
                       aria-label="ویرایش"
                     >
-                      <Edit2 size={13} />
+                      <Edit2 size={15} />
                     </button>
 
                     {/* Cancel */}
@@ -744,11 +744,11 @@ export default function Insurance() {
                       <button
                         type="button"
                         onClick={() => handleDeleteClaim(c)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="لغو ادعا"
                         aria-label="لغو ادعا"
                       >
-                        <Ban size={13} />
+                        <Ban size={15} />
                       </button>
                     )}
 
@@ -756,11 +756,11 @@ export default function Insurance() {
                     <button
                       type="button"
                       onClick={() => navigate(`/patients/${c.patient_id}`)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="مشاهده پرونده بیمار"
                       aria-label="مشاهده پرونده"
                     >
-                      <Eye size={13} />
+                      <Eye size={15} />
                     </button>
                   </div>
                 </td>
@@ -1047,8 +1047,24 @@ export default function Insurance() {
                 {c.tier === 'primary' ? 'پایه' : 'تکمیلی'}
               </Badge>
               <Badge color={c.is_active ? 'success' : 'slate'}>{c.is_active ? 'فعال' : 'غیرفعال'}</Badge>
-              <button onClick={() => openEditCompany(c)} className="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition-colors cursor-pointer"><Edit2 size={14} /></button>
-              <button onClick={() => handleDeleteCompany(c)} aria-label="غیرفعال کردن شرکت بیمه" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"><Archive size={14} /></button>
+              <button
+                type="button"
+                onClick={() => openEditCompany(c)}
+                aria-label="ویرایش شرکت بیمه"
+                title="ویرایش"
+                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer press-scale"
+              >
+                <Edit2 size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteCompany(c)}
+                aria-label="غیرفعال کردن شرکت بیمه"
+                title="غیرفعال کردن"
+                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer press-scale"
+              >
+                <Archive size={15} />
+              </button>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 mt-4">

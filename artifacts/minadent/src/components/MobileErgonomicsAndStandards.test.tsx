@@ -129,4 +129,36 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
 
     expect(handleToothSelect).toHaveBeenCalledWith('11')
   })
+
+  it('cycles through Q2 (Upper Left), Q4 (Lower Right), and resets back to full dual-arch view', () => {
+    render(
+      <DentalChart
+        toothRecords={mockToothRecords}
+        treatments={mockTreatments}
+        onUpdateTooth={vi.fn()}
+      />
+    )
+
+    // Test Q2 (Maxillary Left)
+    const q2Btn = screen.getByRole('button', { name: /زوم کوادرانت ۲/i })
+    fireEvent.click(q2Btn)
+    expect(screen.getByText(/کوادرانت ۲ \(ماکسیلاری چپ\) — زوم لمسی/i)).toBeDefined()
+    const tooth21 = screen.getByRole('button', { name: /دندان ۲۱/i })
+    expect(tooth21).toBeDefined()
+    expect(tooth21.className).toContain('min-w-[50px]')
+
+    // Test Q4 (Mandibular Right)
+    const q4Btn = screen.getByRole('button', { name: /زوم کوادرانت ۴/i })
+    fireEvent.click(q4Btn)
+    expect(screen.getByText(/کوادرانت ۴ \(ماندیبولار راست\) — زوم لمسی/i)).toBeDefined()
+    const tooth46 = screen.getByRole('button', { name: /دندان ۴۶/i })
+    expect(tooth46).toBeDefined()
+    expect(tooth46.className).toContain('min-w-[50px]')
+
+    // Reset to full arch
+    const allBtn = screen.getByRole('button', { name: /هر دو فک/i })
+    fireEvent.click(allBtn)
+    expect(screen.getByText(/فک بالا \(ماگزیلا\)/i)).toBeDefined()
+    expect(screen.getByText(/فک پایین \(ماندیبل\)/i)).toBeDefined()
+  })
 })

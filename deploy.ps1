@@ -32,7 +32,7 @@ try {
     Write-Host "✓ Vercel production deploy finished." -ForegroundColor Green
 
     Write-Host "`n==========================================================" -ForegroundColor Green
-    Write-Host "🎉 SUCCESS! Minadent v3.8.0 is now live on:" -ForegroundColor Green
+    Write-Host "🎉 SUCCESS! Minadent v3.8.1 is now live on:" -ForegroundColor Green
     Write-Host "   https://minadent-audit.vercel.app" -ForegroundColor Green
     Write-Host "==========================================================" -ForegroundColor Green
 

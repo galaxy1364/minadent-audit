@@ -58,6 +58,7 @@ import { patientConcepts, conceptStyle, type PatientConcept } from '../component
 import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
 import { EndodonticSafetyModal } from '../components/EndodonticSafetyModal'
 import { AllOnFourBiomechanicsModal } from '../components/AllOnFourBiomechanicsModal'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 
 // ============================================================================
 // Constants
@@ -5072,8 +5073,10 @@ export default function PatientDetail() {
         return { label: 'تایم‌لاین بالینی بیمار', icon: <Clock size={20} />, badge: timeline.length, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60' }
       case 'appointments':
         return { label: 'نوبت‌های درمانی بیمار', icon: <Calendar size={20} />, badge: appointments.length, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60' }
-      default:
-        return { label: tabs.find(t => t.key === key)?.label || 'بخش بالینی', icon: <Activity size={20} />, badge: undefined, color: 'text-primary-600 dark:text-primary-400', bg: 'bg-primary-50 dark:bg-primary-950/40 border border-primary-200/80 dark:border-primary-800/60' }
+      default: {
+        const found = typeof tabs !== 'undefined' && Array.isArray(tabs) ? tabs.find((t) => t.key === key)?.label : undefined
+        return { label: found || 'بخش بالینی', icon: <Activity size={20} />, badge: undefined, color: 'text-primary-600 dark:text-primary-400', bg: 'bg-primary-50 dark:bg-primary-950/40 border border-primary-200/80 dark:border-primary-800/60' }
+      }
     }
   }
 
@@ -5118,7 +5121,12 @@ export default function PatientDetail() {
       <div className="grid grid-cols-2 gap-2.5" dir="rtl">
         {items.map((item) => {
           const concept: PatientConcept = item.id === 'teeth' ? 'directory' : item.id === 'implants' ? 'implants' : item.id === 'labOrders' ? 'lab' : item.id === 'payments' ? 'plans' : item.id === 'perio' ? 'perio' : 'clinical'
-          const Icon = ['teeth', 'implants', 'labOrders', 'payments', 'perio'].includes(item.id) ? patientConcepts[concept].icon : item.icon
+          const rawIcon = ['teeth', 'implants', 'labOrders', 'payments', 'perio'].includes(item.id) ? patientConcepts[concept].icon : item.icon
+          const renderedIcon = React.isValidElement(rawIcon)
+            ? rawIcon
+            : typeof rawIcon === 'function' || (typeof rawIcon === 'object' && rawIcon !== null && ('render' in rawIcon || '$$typeof' in rawIcon))
+            ? React.createElement(rawIcon as React.ComponentType<{ size?: number; strokeWidth?: number }>, { size: 20, strokeWidth: 2 })
+            : null
           return (
           <button
             key={item.id}
@@ -5131,7 +5139,7 @@ export default function PatientDetail() {
             className="patient-tile w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-3 min-h-[84px] rounded-2xl group"
           >
             <div className={`concept-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${patientConcepts[concept].color} transition-transform group-active:scale-90`}>
-              <Icon size={20} strokeWidth={2} />
+              {renderedIcon}
             </div>
             <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">
               {item.label}
@@ -5264,7 +5272,8 @@ export default function PatientDetail() {
 
         <div className="overflow-hidden rounded-b-2xl">
         <div className="p-3 sm:p-6">
-          {!subView && mainTab === 'overview' && renderOverview()}
+          <ErrorBoundary>
+            {!subView && mainTab === 'overview' && renderOverview()}
           {!subView && mainTab === 'appointments' && renderAppointments()}
           
           {!subView && mainTab === 'clinical' && renderNestedMenu([
@@ -5374,6 +5383,7 @@ export default function PatientDetail() {
           {subView === 'radiology' && renderRadiology()}
           {subView === 'insurance' && renderInsurance()}
           {subView === 'documents' && renderDocuments()}
+          </ErrorBoundary>
         </div>
         </div>
       </div>

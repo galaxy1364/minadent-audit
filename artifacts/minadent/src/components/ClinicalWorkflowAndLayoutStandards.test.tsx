@@ -6,7 +6,8 @@ import {
   ClinicalWorkflowNavigator,
   CLINICAL_WORKFLOW_STEPS,
 } from './ClinicalWorkflowNavigator'
-import { SubViewHeader, FilterChip, SectionCard } from './ui'
+import { SubViewHeader, FilterChip, SectionCard, ModuleIconBadge } from './ui'
+import { Smile, CreditCard } from 'lucide-react'
 
 // Mock dependencies
 vi.mock('../lib/haptics', () => ({
@@ -254,5 +255,47 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
     expect(screen.getByText('فازهای بالینی تأیید شده')).toBeDefined()
     expect(screen.getByText('۳')).toBeDefined()
     expect(screen.getByTestId('card-content')).toBeDefined()
+  })
+
+  it('safely renders ModuleIconBadge when passed a Lucide forwardRef icon component (preventing React invariant #31)', () => {
+    // Passing CreditCard directly as a component (object with $$typeof, render, displayName)
+    const { container } = render(
+      <ModuleIconBadge
+        icon={CreditCard}
+        color="text-rose-700"
+        size="md"
+      />
+    )
+    const badge = container.querySelector('[data-module-icon-badge="true"]')
+    expect(badge).toBeDefined()
+    expect(container.querySelector('svg')).toBeDefined()
+  })
+
+  it('safely renders SubViewHeader when passed an uninstantiated Lucide component or instantiated element', () => {
+    const handleBack = vi.fn()
+    // Test with component
+    const { rerender, container } = render(
+      <SubViewHeader
+        title="فهرست پرونده‌های بیماران"
+        subtitle="مرکز پرونده‌های فعال و جامع کلینیک"
+        badge={15}
+        icon={Smile}
+        onBack={handleBack}
+      />
+    )
+    expect(screen.getByText('فهرست پرونده‌های بیماران')).toBeDefined()
+    expect(container.querySelector('svg')).toBeDefined()
+
+    // Test with pre-instantiated element
+    rerender(
+      <SubViewHeader
+        title="فهرست پرونده‌های بیماران"
+        subtitle="مرکز پرونده‌های فعال و جامع کلینیک"
+        badge={15}
+        icon={<Smile size={20} />}
+        onBack={handleBack}
+      />
+    )
+    expect(screen.getByText('فهرست پرونده‌های بیماران')).toBeDefined()
   })
 })

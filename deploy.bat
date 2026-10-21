@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo ==========================================================
-echo   Minadent v3.8.5 - Unified SubViews, Chips & Visual Consistency
+echo   Minadent v3.8.6 - Patient Records Audit & Error Resolution
 echo   Target: https://minadent-audit.vercel.app
 echo ==========================================================
 
@@ -9,8 +9,8 @@ echo Starting deployment at %date% %time% > deploy-log.txt
 echo [1/4] Staging files...
 git add -A >> deploy-log.txt 2>&1
 
-echo [2/4] Committing v3.8.5 changes...
-git commit -m "feat(standards-v3.8.5): Fix test types in MobileErgonomicsAndStandards.test.tsx and universal visual consistency" >> deploy-log.txt 2>&1
+echo [2/4] Committing v3.8.6 changes...
+git commit -m "feat(patient-detail-v3.8.6): Fix React invariant #31 in patient records fullscreen headers and harden subviews with ErrorBoundary" >> deploy-log.txt 2>&1
 
 echo [3/4] Pushing to GitHub origin main...
 git pull origin main --rebase >> deploy-log.txt 2>&1

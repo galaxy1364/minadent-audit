@@ -49,6 +49,16 @@ const FULLSCREEN_META: Record<Exclude<FullScreenView, 'none'>, { title: string; 
   recall: { title: 'پیگیری‌های پس از درمان', subtitle: 'یادآوری مراجعات دوره‌ای و فالوآپ', iconKey: PhoneCall, color: 'emerald' },
 }
 
+const FULLSCREEN_COLORS: Record<'teal' | 'indigo' | 'emerald' | 'amber' | 'rose' | 'cyan' | 'purple', { color: string; bg: string }> = {
+  teal: { color: 'text-teal-700 dark:text-teal-300', bg: 'bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60' },
+  indigo: { color: 'text-indigo-700 dark:text-indigo-300', bg: 'bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60' },
+  emerald: { color: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60' },
+  amber: { color: 'text-amber-800 dark:text-amber-300', bg: 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60' },
+  rose: { color: 'text-rose-700 dark:text-rose-300', bg: 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60' },
+  cyan: { color: 'text-cyan-700 dark:text-cyan-300', bg: 'bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/60' },
+  purple: { color: 'text-purple-700 dark:text-purple-300', bg: 'bg-purple-50 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60' },
+}
+
 export function MobilePatientsDemo({
   patients,
   patientFinances,
@@ -449,6 +459,7 @@ export function MobilePatientsDemo({
           {(() => {
             const fsMeta = FULLSCREEN_META[activeFullScreen]
             const IconComponent = fsMeta.iconKey
+            const styleMeta = FULLSCREEN_COLORS[fsMeta.color]
             return (
               <SubViewHeader
                 title={fsMeta.title}
@@ -457,7 +468,9 @@ export function MobilePatientsDemo({
                 badgeColor={fsMeta.color}
                 onBack={() => { h.cancel(); chimes.playPop(); setActiveFullScreen('none') }}
                 backLabel="بازگشت به مرکز"
-                icon={<ModuleIconBadge icon={IconComponent} color={fsMeta.color} size="sm" />}
+                icon={<IconComponent size={20} />}
+                iconColor={styleMeta.color}
+                iconBg={styleMeta.bg}
                 className="pt-safe"
               />
             )

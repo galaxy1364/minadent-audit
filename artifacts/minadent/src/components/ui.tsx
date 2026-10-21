@@ -1146,12 +1146,13 @@ export function MultiSelectChips({
 // ===========================================================================
 
 export interface ModuleIconBadgeProps {
-  icon: React.ReactNode
+  icon?: React.ReactNode | React.ComponentType<any>
   size?: 'sm' | 'md' | 'lg' | 'xl'
   color?: string
   bg?: string
   className?: string
   glow?: boolean
+  children?: React.ReactNode
 }
 
 export function ModuleIconBadge({
@@ -1161,6 +1162,7 @@ export function ModuleIconBadge({
   bg = 'bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50',
   className = '',
   glow = false,
+  children,
 }: ModuleIconBadgeProps) {
   const sizeMap = {
     sm: 'w-8 h-8 min-w-[32px] min-h-[32px] rounded-xl',
@@ -1168,15 +1170,32 @@ export function ModuleIconBadge({
     lg: 'w-12 h-12 min-w-[48px] min-h-[48px] rounded-2xl',
     xl: 'w-14 h-14 min-w-[56px] min-h-[56px] rounded-3xl',
   }
+  const pixelSize = size === 'sm' ? 16 : size === 'md' ? 20 : size === 'lg' ? 24 : 28
+
+  const renderIconContent = () => {
+    if (children) return children
+    if (!icon) return null
+    if (React.isValidElement(icon)) return icon
+    if (
+      typeof icon === 'function' ||
+      (typeof icon === 'object' && icon !== null && ('render' in icon || '$$typeof' in icon))
+    ) {
+      const Comp = icon as React.ComponentType<{ size?: number; className?: string }>
+      return <Comp size={pixelSize} />
+    }
+    return null
+  }
+
   return (
     <div
+      data-module-icon-badge="true"
       className={`relative flex items-center justify-center shrink-0 chip-tactile-3d shadow-xs ${sizeMap[size]} ${bg} ${color} ${className}`}
       aria-hidden="true"
     >
       {glow && (
         <span className="absolute inset-0 rounded-[inherit] bg-current opacity-15 blur-sm -z-10" />
       )}
-      {icon}
+      {renderIconContent()}
     </div>
   )
 }
@@ -1263,7 +1282,7 @@ export function FilterChip({
 export interface SubViewHeaderProps {
   title: string
   subtitle?: string
-  icon?: React.ReactNode
+  icon?: React.ReactNode | React.ComponentType<any>
   badge?: string | number
   badgeColor?: string
   badgeVariant?: string
@@ -1326,12 +1345,17 @@ export function SubViewHeader({
         </button>
 
         {icon && (
-          <ModuleIconBadge
-            size="md"
-            icon={icon}
-            color={iconColor}
-            bg={iconBg}
-          />
+          React.isValidElement(icon) &&
+          (icon.type === ModuleIconBadge || (icon.props as any)?.['data-module-icon-badge']) ? (
+            icon
+          ) : (
+            <ModuleIconBadge
+              size="md"
+              icon={icon}
+              color={iconColor}
+              bg={iconBg}
+            />
+          )
         )}
 
         <div className="min-w-0">

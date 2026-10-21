@@ -1188,7 +1188,7 @@ export interface FilterChipProps {
   onClick: () => void
   icon?: React.ReactNode
   count?: number | string
-  color?: 'default' | 'teal' | 'emerald' | 'rose' | 'amber' | 'indigo' | 'cyan' | 'purple'
+  color?: 'default' | 'primary' | 'teal' | 'emerald' | 'rose' | 'amber' | 'indigo' | 'cyan' | 'purple'
   size?: 'sm' | 'md'
   className?: string
   disabled?: boolean
@@ -1218,6 +1218,7 @@ export function FilterChip({
 
   const activeStyles: Record<string, string> = {
     default: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm border-slate-900 dark:border-white',
+    primary: 'bg-primary-700 dark:bg-primary-600 text-white shadow-sm border-primary-600 dark:border-primary-500',
     teal: 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 shadow-sm border-teal-600 dark:border-teal-400',
     emerald: 'bg-emerald-700 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-sm border-emerald-600 dark:border-emerald-400',
     rose: 'bg-rose-700 dark:bg-rose-500 text-white dark:text-slate-950 shadow-sm border-rose-600 dark:border-rose-400',
@@ -1265,6 +1266,7 @@ export interface SubViewHeaderProps {
   icon?: React.ReactNode
   badge?: string | number
   badgeColor?: string
+  badgeVariant?: string
   onBack: () => void
   backLabel?: string
   actions?: React.ReactNode
@@ -1280,6 +1282,7 @@ export function SubViewHeader({
   icon,
   badge,
   badgeColor = 'primary',
+  badgeVariant,
   onBack,
   backLabel = 'بازگشت به منوی بخش‌ها',
   actions,

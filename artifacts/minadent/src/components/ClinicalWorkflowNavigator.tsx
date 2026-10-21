@@ -11,6 +11,7 @@ import {
   ChevronRight,
   CheckCircle2,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { toPersianDigits } from '../lib/persianDate'
@@ -21,7 +22,7 @@ export interface WorkflowStep {
   title: string
   shortTitle: string
   subtitle: string
-  icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
+  icon: LucideIcon
   color: string
 }
 

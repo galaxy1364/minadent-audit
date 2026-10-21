@@ -447,17 +447,17 @@ export function MobilePatientsDemo({
           <div className="app-modal-overlay fixed inset-0 z-[45] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-250">
           {/* Fullscreen Sticky Header — Standardized Ultra Enterprise SubViewHeader */}
           {(() => {
-            const fsMeta = activeFullScreen !== 'none' ? FULLSCREEN_META[activeFullScreen] : null
-            const IconComponent = fsMeta?.iconKey
+            const fsMeta = FULLSCREEN_META[activeFullScreen]
+            const IconComponent = fsMeta.iconKey
             return (
               <SubViewHeader
-                title={fsMeta?.title || 'پرونده'}
-                subtitle={fsMeta?.subtitle}
+                title={fsMeta.title}
+                subtitle={fsMeta.subtitle}
                 badge={toPersianDigits(activeList.length)}
-                badgeVariant={fsMeta?.color || 'teal'}
+                badgeColor={fsMeta.color}
                 onBack={() => { h.cancel(); chimes.playPop(); setActiveFullScreen('none') }}
                 backLabel="بازگشت به مرکز"
-                icon={IconComponent ? <ModuleIconBadge icon={IconComponent} color={fsMeta.color} size="sm" /> : undefined}
+                icon={<ModuleIconBadge icon={IconComponent} color={fsMeta.color} size="sm" />}
                 className="pt-safe"
               />
             )

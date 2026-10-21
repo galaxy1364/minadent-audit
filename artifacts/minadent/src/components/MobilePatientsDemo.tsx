@@ -16,6 +16,7 @@ import { summariseCheques } from '../lib/chequeSummary'
 import { planProgress } from '../lib/installments'
 import { summariseLab } from '../lib/labShelf'
 import { toothLabel } from '../lib/toothLabel'
+import { SubViewHeader, ModuleIconBadge } from './ui'
 import { patientConcepts, conceptStyle, patientRecordStyle, type PatientConcept } from './patientConcepts'
 
 interface MobilePatientsDemoProps {
@@ -37,6 +38,16 @@ interface MobilePatientsDemoProps {
 }
 
 type FullScreenView = 'none' | 'directory' | 'debtors' | 'plans' | 'implants' | 'lab' | 'vip' | 'recall'
+
+const FULLSCREEN_META: Record<Exclude<FullScreenView, 'none'>, { title: string; subtitle: string; iconKey: any; color: 'teal' | 'indigo' | 'emerald' | 'amber' | 'rose' | 'cyan' | 'purple' }> = {
+  directory: { title: 'فهرست پرونده‌های بیماران', subtitle: 'مرکز پرونده‌های فعال و جامع کلینیک', iconKey: FileSearch, color: 'teal' },
+  debtors: { title: 'لیست بدهکاران کلینیک', subtitle: 'بیماران دارای مانده بدهی تسویه نشده', iconKey: CreditCard, color: 'rose' },
+  plans: { title: 'چک‌ها و تعهدات اقساطی', subtitle: 'مدیریت اسناد دریافتنی و پلن‌های تقسیط', iconKey: Calendar, color: 'amber' },
+  implants: { title: 'شناسنامه و پرونده‌های ایمپلنت', subtitle: 'موارد جراحی، قطعات و پیگیری کاشت', iconKey: Award, color: 'cyan' },
+  vip: { title: 'بیماران ویژه VIP', subtitle: 'مراجعین طلایی و با اولویت اختصاصی', iconKey: Award, color: 'purple' },
+  lab: { title: 'سفارش‌های پروتز و لابراتوار', subtitle: 'کارهای در حال ساخت و آماده تحویل', iconKey: Award, color: 'indigo' },
+  recall: { title: 'پیگیری‌های پس از درمان', subtitle: 'یادآوری مراجعات دوره‌ای و فالوآپ', iconKey: PhoneCall, color: 'emerald' },
+}
 
 export function MobilePatientsDemo({
   patients,

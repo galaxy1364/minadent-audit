@@ -2,7 +2,7 @@
 # Run this in PowerShell to push to GitHub and deploy to Vercel (minadent-audit)
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  Minadent v3.8.6 — Patient Records Audit & Error Resolution" -ForegroundColor Cyan
+Write-Host "  Minadent v3.8.7 — Patient Records Audit & TS Module Fix" -ForegroundColor Cyan
 Write-Host "  Target: https://minadent-audit.vercel.app              " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
@@ -13,10 +13,10 @@ try {
     git add -A
     Write-Host "✓ Files staged successfully." -ForegroundColor Green
 
-    Write-Host "`n[2/4] Committing v3.8.6 patient records audit and error fix release..." -ForegroundColor Yellow
+    Write-Host "`n[2/4] Committing v3.8.7 patient records audit and TS module fix release..." -ForegroundColor Yellow
     $status = git status --porcelain
     if ($status) {
-        git commit -m "feat(patient-detail-v3.8.6): Fix React invariant #31 in patient records fullscreen headers and harden subviews with ErrorBoundary"
+        git commit -m "feat(patient-detail-v3.8.7): Add explicit React import in PatientDetail.tsx for TS2686 compliance and complete 0-100 audit"
         Write-Host "✓ Commit created successfully." -ForegroundColor Green
     } else {
         Write-Host "ℹ No pending changes to commit." -ForegroundColor Gray

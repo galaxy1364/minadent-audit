@@ -12,7 +12,7 @@ import { calcAllPatientBalances } from '../lib/finance'
 import { buildPatientAlerts, alertChips } from '../lib/patientAlerts'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { Appointment, AppointmentInput, AppointmentWithRelations, Patient, Doctor, Unit, DoctorSchedule, LabOrder, Treatment, Payment, ImplantCase } from '../types'
-import { Modal, Card, Button, Input, Select, Textarea, EmptyState, showToast, Badge, Spinner } from '../components/ui'
+import { Modal, Card, Button, Input, Select, Textarea, EmptyState, showToast, Badge, Spinner, FilterChip } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
@@ -280,6 +280,23 @@ export default function Appointments() {
       return a.start_time.localeCompare(b.start_time)
     })
   }, [appointments, activeFilter, searchQuery, todayStr, tomorrowStr, patientBalances])
+
+  const filterCounts = useMemo(() => {
+    const todayCount = appointments.filter((a) => a.date === todayStr).length
+    const tomorrowCount = appointments.filter((a) => a.date === tomorrowStr).length
+    const now = new Date()
+    const ws = new Date(now); ws.setDate(now.getDate() - now.getDay())
+    const we = new Date(ws); we.setDate(ws.getDate() + 6)
+    const wsStr = ws.toISOString().slice(0, 10)
+    const weStr = we.toISOString().slice(0, 10)
+    const weekCount = appointments.filter((a) => a.date >= wsStr && a.date <= weStr).length
+    return {
+      today: todayCount,
+      tomorrow: tomorrowCount,
+      week: weekCount,
+      all: appointments.length,
+    }
+  }, [appointments, todayStr, tomorrowStr])
 
   /**
    * Lab Due-Date Collision Guard:

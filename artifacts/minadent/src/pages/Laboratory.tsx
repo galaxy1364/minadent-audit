@@ -33,7 +33,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
 import type { LabOrder, LabOrderInput, Laboratory, LaboratoryInput, Patient, Doctor, Treatment, Payment, ImplantCase, Cheque } from '../types'
-import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, showToast } from '../components/ui'
+import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, showToast, FilterChip } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { PatientDebtBar } from '../components/PatientDebtBar'
@@ -1551,85 +1551,60 @@ export default function Laboratory() {
 
   const renderOrdersView = () => (
     <div className="space-y-3.5">
-      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx) */}
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Global Standard) */}
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'all'}
           onClick={() => { h.select(); setQuickFilter('all') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'all'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <span>همه سفارش‌ها</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(stats.total)}</span>
-        </button>
+          label="همه سفارش‌ها"
+          count={stats.total}
+          color="teal"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'in_progress'}
           onClick={() => { h.select(); setQuickFilter('in_progress') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'in_progress'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
-          }`}
-        >
-          <Clock size={14} />
-          <span>در حال ساخت ({toPersianDigits(stats.inProgress)})</span>
-        </button>
+          icon={<Clock size={14} />}
+          label="در حال ساخت"
+          count={stats.inProgress}
+          color="amber"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'ready'}
           onClick={() => { h.select(); setQuickFilter('ready') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'ready'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-          }`}
-        >
-          <Package size={14} />
-          <span>آماده تحویل ({toPersianDigits(stats.readyCount)})</span>
-        </button>
+          icon={<Package size={14} />}
+          label="آماده تحویل"
+          count={stats.readyCount}
+          color="emerald"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'overdue'}
           onClick={() => { h.select(); setQuickFilter('overdue') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'overdue'
-              ? 'bg-rose-600 text-white shadow-xs'
-              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-          }`}
-        >
-          <AlertCircle size={14} />
-          <span>با تاخیر ({toPersianDigits(stats.overdue)})</span>
-        </button>
+          icon={<AlertCircle size={14} />}
+          label="با تاخیر"
+          count={stats.overdue}
+          color="rose"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'transit'}
           onClick={() => { h.select(); setQuickFilter('transit') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'transit'
-              ? 'bg-cyan-600 text-white shadow-xs'
-              : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
-          }`}
-        >
-          <Truck size={14} />
-          <span>در مسیر پیک ({toPersianDigits(stats.transitCount)})</span>
-        </button>
+          icon={<Truck size={14} />}
+          label="در مسیر پیک"
+          count={stats.transitCount}
+          color="cyan"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'delivered'}
           onClick={() => { h.select(); setQuickFilter('delivered') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'delivered'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-          }`}
-        >
-          <CheckCircle2 size={14} />
-          <span>تحویل شده ({toPersianDigits(stats.deliveredCount)})</span>
-        </button>
+          icon={<CheckCircle2 size={14} />}
+          label="تحویل شده"
+          count={stats.deliveredCount}
+          color="purple"
+        />
       </div>
 
       {/* Main Toolbar: Search + ViewMode (Grid/Table) + Filter + New Order */}

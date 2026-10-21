@@ -445,30 +445,23 @@ export function MobilePatientsDemo({
           and ConfirmAction (z-[80]). */}
       {activeFullScreen !== 'none' && createPortal(
           <div className="app-modal-overlay fixed inset-0 z-[45] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-250">
-          {/* Fullscreen Sticky Header */}
-          <div className="px-3.5 pt-safe pb-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-            <button
-              onClick={() => { h.cancel(); chimes.playPop(); setActiveFullScreen('none') }}
-              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-black text-xs press-scale"
-            >
-              <ChevronRight size={18} />
-              <span>بازگشت به مرکز</span>
-            </button>
-
-            <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">
-              {activeFullScreen === 'directory' && 'فهرست پرونده‌های بیماران'}
-              {activeFullScreen === 'debtors' && 'لیست بدهکاران کلینیک'}
-              {activeFullScreen === 'plans' && 'چک‌ها و تعهدات اقساطی'}
-              {activeFullScreen === 'implants' && 'شناسنامه و پرونده‌های ایمپلنت'}
-              {activeFullScreen === 'vip' && 'بیماران ویژه VIP'}
-              {activeFullScreen === 'lab' && 'سفارش‌های پروتز و لابراتوار'}
-              {activeFullScreen === 'recall' && 'پیگیری‌های پس از درمان'}
-            </h3>
-
-            <span className="text-xs font-bold text-teal-600 bg-teal-50 dark:bg-teal-950/50 px-2.5 py-1 rounded-full border border-teal-200 dark:border-teal-800">
-              {toPersianDigits(activeList.length)}
-            </span>
-          </div>
+          {/* Fullscreen Sticky Header — Standardized Ultra Enterprise SubViewHeader */}
+          {(() => {
+            const fsMeta = activeFullScreen !== 'none' ? FULLSCREEN_META[activeFullScreen] : null
+            const IconComponent = fsMeta?.iconKey
+            return (
+              <SubViewHeader
+                title={fsMeta?.title || 'پرونده'}
+                subtitle={fsMeta?.subtitle}
+                badge={toPersianDigits(activeList.length)}
+                badgeVariant={fsMeta?.color || 'teal'}
+                onBack={() => { h.cancel(); chimes.playPop(); setActiveFullScreen('none') }}
+                backLabel="بازگشت به مرکز"
+                icon={IconComponent ? <ModuleIconBadge icon={IconComponent} color={fsMeta.color} size="sm" /> : undefined}
+                className="pt-safe"
+              />
+            )
+          })()}
 
           {/* Fullscreen Live Search Box */}
           <div className="p-3 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">

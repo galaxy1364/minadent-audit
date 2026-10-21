@@ -25,7 +25,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { ImplantCaseWithRelations, ImplantComponent, Patient, Doctor, ImplantCostItem, LabOrder, Cheque, Payment, Treatment, ImplantCaseInput } from '../types'
-import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
+import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast, FilterChip } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
 import { ToothArchSelect } from '../components/ToothArchSelect'
@@ -1176,99 +1176,70 @@ export default function Implants() {
         ]}
       />
 
-      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx, Laboratory.tsx & Billing.tsx) */}
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Global Standard) */}
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'all'}
           onClick={() => { h.select(); setQuickFilter('all') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'all'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <span>همه موارد</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(quickCounts.all)}</span>
-        </button>
+          label="همه موارد"
+          count={quickCounts.all}
+          color="indigo"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'surgery'}
           onClick={() => { h.select(); setQuickFilter('surgery') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'surgery'
-              ? 'bg-primary-600 text-white shadow-xs'
-              : 'bg-primary-50 dark:bg-primary-950/40 text-primary-800 dark:text-primary-300 border border-primary-200/80 hover:bg-primary-100'
-          }`}
-        >
-          <Activity size={14} />
-          <span>جراحی و کاشت ({toPersianDigits(quickCounts.surgery)})</span>
-        </button>
+          icon={<Activity size={14} />}
+          label="جراحی و کاشت"
+          count={quickCounts.surgery}
+          color="primary"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'healing'}
           onClick={() => { h.select(); setQuickFilter('healing') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'healing'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
-          }`}
-        >
-          <Clock size={14} />
-          <span>در حال بهبود ({toPersianDigits(quickCounts.healing)})</span>
-        </button>
+          icon={<Clock size={14} />}
+          label="در حال بهبود"
+          count={quickCounts.healing}
+          color="amber"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'lab'}
           onClick={() => { h.select(); setQuickFilter('lab') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'lab'
-              ? 'bg-cyan-600 text-white shadow-xs'
-              : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
-          }`}
-        >
-          <Package size={14} />
-          <span>لابراتوار ({toPersianDigits(quickCounts.lab)})</span>
-        </button>
+          icon={<Package size={14} />}
+          label="لابراتوار"
+          count={quickCounts.lab}
+          color="cyan"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'crown'}
           onClick={() => { h.select(); setQuickFilter('crown') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'crown'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-          }`}
-        >
-          <Award size={14} />
-          <span>قالب‌گیری و روکش ({toPersianDigits(quickCounts.crown)})</span>
-        </button>
+          icon={<Award size={14} />}
+          label="قالب‌گیری و روکش"
+          count={quickCounts.crown}
+          color="purple"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'completed'}
           onClick={() => { h.select(); setQuickFilter('completed') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'completed'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-          }`}
-        >
-          <CheckCircle2 size={14} />
-          <span>تکمیل شده ({toPersianDigits(quickCounts.completed)})</span>
-        </button>
+          icon={<CheckCircle2 size={14} />}
+          label="تکمیل شده"
+          count={quickCounts.completed}
+          color="emerald"
+        />
 
         {quickCounts.failed > 0 && (
-          <button
-            type="button"
+          <FilterChip
+            active={quickFilter === 'failed'}
             onClick={() => { h.select(); setQuickFilter('failed') }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              quickFilter === 'failed'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-            }`}
-          >
-            <AlertTriangle size={14} />
-            <span>ناموفق ({toPersianDigits(quickCounts.failed)})</span>
-          </button>
+            icon={<AlertTriangle size={14} />}
+            label="ناموفق"
+            count={quickCounts.failed}
+            color="rose"
+          />
         )}
       </div>
 

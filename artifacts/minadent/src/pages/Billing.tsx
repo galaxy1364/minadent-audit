@@ -33,7 +33,7 @@ import { calcAllPatientBalances } from '../lib/finance'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { fetchCashRegisterSessions, openCashRegisterSession, closeCashRegisterSession } from '../lib/api'
 import type { CashRegisterSession } from '../types'
-import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Modal } from '../components/ui'
+import { Wizard, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Modal, FilterChip } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
@@ -1258,95 +1258,69 @@ export default function Billing() {
 
   const renderPaymentsTab = () => (
     <div className="space-y-3.5">
-      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx standard) */}
+      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Global Standard) */}
       <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'all'}
           onClick={() => { h.select(); setQuickFilter('all') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'all'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <span>همه پرداخت‌ها</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">{toPersianDigits(payments.length)}</span>
-        </button>
+          label="همه پرداخت‌ها"
+          count={payments.length}
+          color="teal"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'card'}
           onClick={() => { h.select(); setQuickFilter('card') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'card'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 hover:bg-indigo-100'
-          }`}
-        >
-          <CreditCard size={14} />
-          <span>کارتخوان POS ({toPersianDigits(payments.filter(p => p.payment_method === 'card').length)})</span>
-        </button>
+          icon={<CreditCard size={14} />}
+          label="کارتخوان POS"
+          count={payments.filter(p => p.payment_method === 'card').length}
+          color="indigo"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'cash'}
           onClick={() => { h.select(); setQuickFilter('cash') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'cash'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-          }`}
-        >
-          <Banknote size={14} />
-          <span>نقدی ({toPersianDigits(payments.filter(p => p.payment_method === 'cash').length)})</span>
-        </button>
+          icon={<Banknote size={14} />}
+          label="نقدی"
+          count={payments.filter(p => p.payment_method === 'cash').length}
+          color="emerald"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'transfer'}
           onClick={() => { h.select(); setQuickFilter('transfer') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'transfer'
-              ? 'bg-sky-600 text-white shadow-xs'
-              : 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200/80 hover:bg-sky-100'
-          }`}
-        >
-          <span>انتقال بانکی ({toPersianDigits(payments.filter(p => p.payment_method === 'transfer').length)})</span>
-        </button>
+          icon={<ArrowUpRight size={14} />}
+          label="انتقال بانکی"
+          count={payments.filter(p => p.payment_method === 'transfer').length}
+          color="cyan"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'installment'}
           onClick={() => { h.select(); setQuickFilter('installment') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'installment'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
-          }`}
-        >
-          <span>اقساط ({toPersianDigits(payments.filter(p => p.payment_method === 'installment').length)})</span>
-        </button>
+          icon={<Clock size={14} />}
+          label="اقساط"
+          count={payments.filter(p => p.payment_method === 'installment').length}
+          color="amber"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'cheque'}
           onClick={() => { h.select(); setQuickFilter('cheque') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'cheque'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-          }`}
-        >
-          <span>چک صیاد ({toPersianDigits(payments.filter(p => p.payment_method === 'cheque').length)})</span>
-        </button>
+          icon={<FileText size={14} />}
+          label="چک صیاد"
+          count={payments.filter(p => p.payment_method === 'cheque').length}
+          color="purple"
+        />
 
-        <button
-          type="button"
+        <FilterChip
+          active={quickFilter === 'debtors'}
           onClick={() => { h.select(); setQuickFilter('debtors') }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all ${
-            quickFilter === 'debtors'
-              ? 'bg-rose-600 text-white shadow-xs'
-              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-          }`}
-        >
-          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-          <span>بدهکاران ({toPersianDigits(patientBalanceList.length)})</span>
-        </button>
+          icon={<span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />}
+          label="بدهکاران"
+          count={patientBalanceList.length}
+          color="rose"
+        />
       </div>
 
       {/* Main Toolbar: Search + ViewMode (Grid/Table) + Filter + New Payment */}
@@ -1833,26 +1807,17 @@ export default function Billing() {
           { key: 'bounced', label: 'برگشتی', count: cheques.filter((c) => c.status === 'bounced').length },
           { key: 'cleared', label: 'وصول شده', count: cheques.filter((c) => c.status === 'cleared').length },
         ] as const).map((tab) => (
-          <button
+          <FilterChip
             key={tab.key}
-            type="button"
+            active={chequeFilterTab === tab.key}
             onClick={() => {
               h.tap()
               setChequeFilterTab(tab.key)
             }}
-            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all press-scale flex items-center gap-1.5 cursor-pointer ${
-              chequeFilterTab === tab.key
-                ? 'bg-primary-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            <span>{tab.label}</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
-              chequeFilterTab === tab.key ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-            }`}>
-              {toPersianDigits(tab.count)}
-            </span>
-          </button>
+            label={tab.label}
+            count={tab.count}
+            color="primary"
+          />
         ))}
       </div>
 

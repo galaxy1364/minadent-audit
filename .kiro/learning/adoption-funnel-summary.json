@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "computedAt": "2026-10-17T11:19:24.199Z",
+  "computedAt": "2026-10-20T10:22:43.600Z",
   "daysBack": 90,
   "funnel": {
     "daysBack": 90,
-    "proposed": 73,
+    "proposed": 89,
     "accepted": 6,
     "rejected": 0,
     "ignored": 0,
     "invoked": 0,
     "successful": 0,
     "reused": 0,
-    "acceptanceRatePct": 8,
+    "acceptanceRatePct": 7,
     "invocationRatePct": 0,
     "successRatePct": 0,
     "reuseRatePct": 0,
@@ -21,7 +21,7 @@
     "hasData": true
   },
   "quality": {
-    "proposed": 73,
+    "proposed": 89,
     "accepted": 6,
     "successful": 0,
     "precisionPct": 0,

@@ -1140,3 +1140,291 @@ export function MultiSelectChips({
     </div>
   )
 }
+
+// ===========================================================================
+// Enterprise Module & Sub-view Unified Visual System
+// ===========================================================================
+
+export interface ModuleIconBadgeProps {
+  icon: React.ReactNode
+  size?: 'sm' | 'md' | 'lg' | 'xl'
+  color?: string
+  bg?: string
+  className?: string
+  glow?: boolean
+}
+
+export function ModuleIconBadge({
+  icon,
+  size = 'md',
+  color = 'text-primary-600 dark:text-primary-400',
+  bg = 'bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50',
+  className = '',
+  glow = false,
+}: ModuleIconBadgeProps) {
+  const sizeMap = {
+    sm: 'w-8 h-8 min-w-[32px] min-h-[32px] rounded-xl',
+    md: 'w-10 h-10 min-w-[40px] min-h-[40px] rounded-2xl',
+    lg: 'w-12 h-12 min-w-[48px] min-h-[48px] rounded-2xl',
+    xl: 'w-14 h-14 min-w-[56px] min-h-[56px] rounded-3xl',
+  }
+  return (
+    <div
+      className={`relative flex items-center justify-center shrink-0 chip-tactile-3d shadow-xs ${sizeMap[size]} ${bg} ${color} ${className}`}
+      aria-hidden="true"
+    >
+      {glow && (
+        <span className="absolute inset-0 rounded-[inherit] bg-current opacity-15 blur-sm -z-10" />
+      )}
+      {icon}
+    </div>
+  )
+}
+
+export interface FilterChipProps {
+  id?: string
+  label: string
+  active?: boolean
+  onClick: () => void
+  icon?: React.ReactNode
+  count?: number | string
+  color?: 'default' | 'teal' | 'emerald' | 'rose' | 'amber' | 'indigo' | 'cyan' | 'purple'
+  size?: 'sm' | 'md'
+  className?: string
+  disabled?: boolean
+  'aria-label'?: string
+}
+
+export function FilterChip({
+  id,
+  label,
+  active = false,
+  onClick,
+  icon,
+  count,
+  color = 'default',
+  size = 'md',
+  className = '',
+  disabled = false,
+  'aria-label': ariaLabel,
+}: FilterChipProps) {
+  const handleClick = () => {
+    if (disabled) return
+    h.tap()
+    onClick()
+  }
+
+  const heightClass = size === 'sm' ? 'min-h-[36px] py-1 px-3 text-2xs' : 'min-h-[42px] py-2 px-3.5 text-xs'
+
+  const activeStyles: Record<string, string> = {
+    default: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm border-slate-900 dark:border-white',
+    teal: 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 shadow-sm border-teal-600 dark:border-teal-400',
+    emerald: 'bg-emerald-700 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-sm border-emerald-600 dark:border-emerald-400',
+    rose: 'bg-rose-700 dark:bg-rose-500 text-white dark:text-slate-950 shadow-sm border-rose-600 dark:border-rose-400',
+    amber: 'bg-amber-600 dark:bg-amber-500 text-white dark:text-slate-950 shadow-sm border-amber-600 dark:border-amber-400',
+    indigo: 'bg-indigo-700 dark:bg-indigo-500 text-white dark:text-slate-950 shadow-sm border-indigo-600 dark:border-indigo-400',
+    cyan: 'bg-cyan-700 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-sm border-cyan-600 dark:border-cyan-400',
+    purple: 'bg-purple-700 dark:bg-purple-500 text-white dark:text-slate-950 shadow-sm border-purple-600 dark:border-purple-400',
+  }
+
+  const inactiveStyle = 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/70 dark:border-slate-700/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80'
+
+  return (
+    <button
+      id={id}
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-label={ariaLabel || label}
+      disabled={disabled}
+      onClick={handleClick}
+      className={`chip-tactile-3d rounded-xl font-bold transition-all shrink-0 flex items-center gap-1.5 border touch-manipulation cursor-pointer ${heightClass} ${
+        active ? activeStyles[color] || activeStyles.default : inactiveStyle
+      } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+    >
+      {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
+      <span className="truncate">{label}</span>
+      {count !== undefined && count !== null && (
+        <span
+          className={`px-1.5 py-0.5 rounded-full text-3xs font-black ${
+            active
+              ? 'bg-white/20 dark:bg-black/20 text-current'
+              : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-400'
+          }`}
+        >
+          {toPersianDigits(count)}
+        </span>
+      )}
+    </button>
+  )
+}
+
+export interface SubViewHeaderProps {
+  title: string
+  subtitle?: string
+  icon?: React.ReactNode
+  badge?: string | number
+  badgeColor?: string
+  onBack: () => void
+  backLabel?: string
+  actions?: React.ReactNode
+  className?: string
+  sticky?: boolean
+  iconColor?: string
+  iconBg?: string
+}
+
+export function SubViewHeader({
+  title,
+  subtitle,
+  icon,
+  badge,
+  badgeColor = 'primary',
+  onBack,
+  backLabel = 'بازگشت به منوی بخش‌ها',
+  actions,
+  className = '',
+  sticky = true,
+  iconColor = 'text-primary-600 dark:text-primary-400',
+  iconBg = 'bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50',
+}: SubViewHeaderProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        h.tap()
+        onBack()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onBack])
+
+  return (
+    <header
+      role="region"
+      aria-label={title}
+      className={`flex items-center justify-between gap-3 px-3.5 sm:px-5 py-3 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/98 dark:bg-slate-900/98 backdrop-blur-xl shadow-xs rounded-t-2xl transition-all ${
+        sticky ? 'sticky-below-header z-30' : ''
+      } ${className}`}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            onBack()
+          }}
+          aria-label={backLabel}
+          title={backLabel}
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80 active:scale-95 transition-all chip-tactile-3d shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+        >
+          <ChevronRight size={22} strokeWidth={2.5} className="rtl:rotate-0 ltr:rotate-180" />
+        </button>
+
+        {icon && (
+          <ModuleIconBadge
+            size="md"
+            icon={icon}
+            color={iconColor}
+            bg={iconBg}
+          />
+        )}
+
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 truncate tracking-tight">
+              {title}
+            </h2>
+            {badge !== undefined && badge !== null && badge !== '' && (
+              <span className="shrink-0 px-2 py-0.5 rounded-full text-2xs font-extrabold bg-primary-100 dark:bg-primary-950/60 text-primary-800 dark:text-primary-300 border border-primary-200/60 dark:border-primary-800/50">
+                {typeof badge === 'number' ? toPersianDigits(badge) : toPersianDigits(badge)}
+              </span>
+            )}
+          </div>
+          {subtitle && (
+            <p className="text-2xs font-bold text-slate-400 dark:text-slate-500 truncate mt-0.5">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {actions && (
+        <div className="flex items-center gap-2 shrink-0">
+          {actions}
+        </div>
+      )}
+    </header>
+  )
+}
+
+export interface SectionCardProps {
+  children: React.ReactNode
+  title?: string
+  subtitle?: string
+  icon?: React.ReactNode
+  iconColor?: string
+  iconBg?: string
+  actions?: React.ReactNode
+  badge?: string | number
+  className?: string
+  contentClassName?: string
+}
+
+export function SectionCard({
+  children,
+  title,
+  subtitle,
+  icon,
+  iconColor,
+  iconBg,
+  actions,
+  badge,
+  className = '',
+  contentClassName = '',
+}: SectionCardProps) {
+  return (
+    <Card className={`overflow-hidden ${className}`}>
+      {(title || icon || actions) && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {icon && (
+              <ModuleIconBadge
+                size="sm"
+                icon={icon}
+                color={iconColor}
+                bg={iconBg}
+              />
+            )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+                  {title}
+                </h3>
+                {badge !== undefined && (
+                  <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300">
+                    {toPersianDigits(badge)}
+                  </span>
+                )}
+              </div>
+              {subtitle && (
+                <p className="text-2xs font-medium text-slate-400 dark:text-slate-500 truncate mt-0.5">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+          {actions && (
+            <div className="flex items-center gap-2 shrink-0">
+              {actions}
+            </div>
+          )}
+        </div>
+      )}
+      <div className={`p-4 ${contentClassName}`}>
+        {children}
+      </div>
+    </Card>
+  )
+}

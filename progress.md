@@ -97,7 +97,72 @@
       - `electronicPrescription.ts`: defensive `extractMedicationsText` utility for string or JSON medications.
       - `haptics.ts`: typed Web Audio API context initialization.
       - `notifications.ts`: global `Navigator` interface augmentation for iOS `standalone`.
-      - `smartReminders.ts`: typed implant milestone completion and stage evaluation.
       - `purgeTestData.ts` & `realtimeSync.ts`: type-safe `db.table(tableName)` Dexie operations.
+
+## Session: 2026-10-21 (Minadent v3.8.2 — Layout Ergonomics & Clinical Workflow Ultra-Standardization)
+
+### Actions Completed:
+1. **Executive Desktop Quick Navigation Rail (`Layout.tsx`)**:
+   - Implemented sleek desktop module switcher on `lg:` viewports and above directly in the application header.
+   - Eliminates ergonomic eyestrain and scroll overhead for operatory monitors (1080p, 2K, 4K).
+   - Fast direct switching between primary modules (`پیشخوان`, `نوبت‌دهی`, `بیماران`, `درمان‌ها`, `صندوق`, `لابراتوار`).
+
+2. **Reception Privacy Shield & Counter Protection (`Layout.tsx`)**:
+   - Mounted `PrivacyModeToggle` into the header action controls alongside AI Assistant, Alarm Bell, Sync, and Dark Mode.
+   - Provides 1-tap masking of National IDs (کد ملی) and phone numbers (ISO-27001 / HIPAA Counter Protection) against prying eyes of waiting visitors at the reception desk.
+
+3. **Clinical Workflow Navigator (`ClinicalWorkflowNavigator.tsx`)**:
+   - Designed and built the 7-stage international patient journey workflow ribbon:
+     1. `پذیرش و مشخصات` (Intake & Demographics)
+     2. `تریاژ و هشدارها` (Medical Triage & Systemic Alerts)
+     3. `چارت و معاینه دندان` (Dental & Perio FDI Charting)
+     4. `ایمنی بالینی و بیحسی` (Malamed MRD & Endo NaOCl Safety)
+     5. `طرح درمان و فازها` (Treatment Planning & Phases)
+     6. `رضایت دیجیتال` (Digital Informed Consent & 21 CFR Part 11)
+     7. `صندوق و تسویه` (Financial Settlement & Recall)
+   - Integrated directly into `PatientDetail.tsx` with live data badges (pulsing red alert for systemic conditions, tooth record counts, treatment counts, consent status, and debtor balances).
+   - Smooth horizontal scrolling with tactile arrows and haptic/audio feedback.
+
+4. **Automated Verification Suite (`ClinicalWorkflowAndLayoutStandards.test.tsx`)**:
+   - Created test suite verifying:
+     - 7 clinical workflow steps sequence and rendering.
+     - Active tab selection and step index resolution.
+     - Persian digits formatting in badge counters.
+     - Tactile scrolling with touch controls.
+     - WCAG 2.2 AA touch target compliance (>= 44x44px interactive bounds).
+     - Executive desktop quick nav rail presence and styling tokens.
+
+5. **Design Standards Documentation (`DESIGN_STANDARDS.md`)**:
+   - Added Section 16 covering Clinical Workflow Navigation, Executive Desktop Nav Rail, and Reception Counter Privacy Shield.
+
+## Session: 2026-10-21 (Minadent v3.8.3 — Unified SubViews, Chips & Visual System Standardization)
+
+### Actions Completed:
+1. **Universal Sub-View Header Component (`SubViewHeader` in `src/components/ui.tsx`)**:
+   - Built canonical header for all opened sections and detailed sub-views (teeth chart, treatments, implants, perio, ortho, plastic surgery, DSD smile design, t-scan, radiology, billing, prescriptions, etc.).
+   - Standard 44x44px (`min-w-[44px] min-h-[44px]`) tactile back button with Persian arrow affordance (`ChevronRight`) and `aria-label`.
+   - Dedicated colored module icon badge (`ModuleIconBadge`), prominent title typography, patient identity breadcrumbs (name, file number), and live badge count with Persian digits.
+   - Built-in `Escape` key event listener for instantaneous keyboard-accessible return to the parent view.
+   - Replaced ad-hoc sticky headers in `PatientDetail.tsx` with `<SubViewHeader>` and complete mapping across 19 sub-views.
+
+2. **Enterprise Filter Chip System (`FilterChip` in `src/components/ui.tsx`)**:
+   - Built canonical tactile filter chip (`FilterChip`) with `.chip-tactile-3d`, rounded-xl geometry, and WCAG 2.2 AA touch target compliance (`min-h-[40px]`/`min-h-[42px]`).
+   - Active state with curated color gradients (default, emerald, amber, indigo, teal, rose, cyan, purple).
+   - Real-time count badges formatted with `toPersianDigits`.
+   - Replaced ad-hoc filter buttons in `Layout.tsx` (quick modules drawer) and `PatientFinanceOverview.tsx` (financial transactions strip).
+
+3. **Section Cards & Visual Consistency Tokens (`SectionCard` & `ModuleIconBadge`)**:
+   - Standardized container cards with header, subtitle, icon badge, count badge, and action slots for 100% visual harmony.
+   - Standardized squircle icon badges with ambient glow and tactile 3D relief.
+
+4. **Automated Verification Suite Expansion (`ClinicalWorkflowAndLayoutStandards.test.tsx`)**:
+   - Added automated tests verifying:
+     - `SubViewHeader` rendering, back button touch target (>= 44x44px), Persian badge, and `Escape` key shortcut handling.
+     - `FilterChip` selection, `role="tab"` / `aria-selected` attributes, click handlers, and disabled state prevention.
+     - `SectionCard` structure, title, subtitle, badge count, and child rendering.
+
+5. **Version Bump to 3.8.3 & Deploy Pipeline Preparation**:
+   - Synchronized `APP_VERSION = '3.8.3'` in `package.json`, `appVersion.ts`, `public/version.json`, and service worker offline cache `minadent-v3.8.3` in `public/sw.js`.
+   - Updated `deploy.ps1`, `deploy.bat`, and `DESIGN_STANDARDS.md` (Section 17).
 
 

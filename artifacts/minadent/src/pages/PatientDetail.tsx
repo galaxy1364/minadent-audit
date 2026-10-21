@@ -18,7 +18,7 @@ import { toJalaliString, toJalaliStringPretty, formatCurrency, toPersianDigits, 
 import { calcPatientBalance, calcFamilyBalance } from '../lib/finance'
 import { buildSchedule } from '../lib/installments'
 import { Patient, PatientInput, Doctor, PatientTimeline, Treatment, Appointment, Payment, ToothRecord, Prescription, RadiologyImage, RadiologyImageInput, Encounter, ImplantCase, TreatmentPhase, TreatmentPhaseInput, ConsentForm, ConsentFormInput, LabOrder, Cheque, PerioExam, OrthoExam, OrthoExamInput, PaymentPlan, Installment, ToothRecordInput } from '../types'
-import { Modal, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Wizard, MultiSelectChips } from '../components/ui'
+import { Modal, Card, Button, Input, Select, Textarea, Badge, Spinner, EmptyState, Tabs, showToast, Wizard, MultiSelectChips, SubViewHeader, ModuleIconBadge, FilterChip, SectionCard } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { validateChequeTransfer, validateGuaranteeReturn, formatSayadId, type ChequeTransferDraft, type GuaranteeReturnDraft } from '../lib/chequeValidation'
 import { calcPlanProgress, groupByTooth, nextStatus } from '../lib/treatmentPlan'
@@ -53,6 +53,7 @@ import { usePrivacyMode } from '../lib/privacyMask'
 import { getClinicSetting } from '../lib/clinicSettings'
 import { buildChartHandoff } from '../lib/chartHandoff'
 import { DocumentScannerModal } from '../components/DocumentScannerModal'
+import { ClinicalWorkflowNavigator } from '../components/ClinicalWorkflowNavigator'
 import { patientConcepts, conceptStyle, type PatientConcept } from '../components/patientConcepts'
 import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
 import { EndodonticSafetyModal } from '../components/EndodonticSafetyModal'
@@ -5028,6 +5029,55 @@ export default function PatientDetail() {
 
 
   // ===========================================================================
+  // Sub-View Metadata & Unified Icon Mapping
+  // ===========================================================================
+
+  const getSubViewMeta = (key: string) => {
+    switch (key) {
+      case 'teeth':
+        return { label: 'چارت دندان‌پزشکی', icon: <Smile size={20} />, badge: toothRecords.length, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60' }
+      case 'treatments':
+        return { label: 'درمان‌ها و رویه‌های بالینی', icon: <Activity size={20} />, badge: treatments.length, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60' }
+      case 'implants':
+        return { label: 'پرونده ایمپلنت و جراحی', icon: <Bone size={20} />, badge: implantCases.length, color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60' }
+      case 'perio':
+        return { label: 'چارت پریودنتال', icon: <HeartPulse size={20} />, badge: perioExams.length, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60' }
+      case 'perio_plastic':
+        return { label: 'جراحی پلاستیک لثه و پوشش ریشه (Cairo)', icon: <Scissors size={20} />, badge: undefined, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60' }
+      case 'ortho':
+        return { label: 'آنالیز ارتودنسی', icon: <Sparkles size={20} />, badge: orthoExams.length, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-50 dark:bg-pink-950/40 border border-pink-200/80 dark:border-pink-800/60' }
+      case 'smile_design':
+        return { label: 'طراحی لبخند (DSD و استتیک)', icon: <Sparkles size={20} />, badge: undefined, color: 'text-fuchsia-600 dark:text-fuchsia-400', bg: 'bg-fuchsia-50 dark:bg-fuchsia-950/40 border border-fuchsia-200/80 dark:border-fuchsia-800/60' }
+      case 'orthognathic':
+        return { label: 'جراحی ارتوگناتیک (فک و بایومکانیک)', icon: <Activity size={20} />, badge: undefined, color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/60' }
+      case 'tscan_occlusion':
+        return { label: 'آنالیز دیجیتال تی-اسکن و اکلوژن (T-Scan DTR)', icon: <Zap size={20} />, badge: undefined, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60' }
+      case 'phases':
+        return { label: 'طرح درمان مرحله‌ای و فازبندی', icon: <Layers size={20} />, badge: phases.length, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/60' }
+      case 'payments':
+        return { label: 'خلاصه مالی و پرداخت‌ها', icon: <CreditCard size={20} />, badge: payments.length, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60' }
+      case 'documents':
+        return { label: 'اسناد و مدارک پرونده', icon: <ArchiveIcon size={20} />, badge: undefined, color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50 dark:bg-violet-950/40 border border-violet-200/80 dark:border-violet-800/60' }
+      case 'radiology':
+        return { label: 'رادیولوژی و تصاویر بالینی', icon: <ImageIcon size={20} />, badge: radiologyImages.length, color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/60' }
+      case 'prescriptions':
+        return { label: 'نسخه‌های دارویی صادرشده', icon: <Pill size={20} />, badge: prescriptions.length, color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60' }
+      case 'labOrders':
+        return { label: 'سفارشات لابراتوار', icon: <FlaskConical size={20} />, badge: labOrders.length, color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/60' }
+      case 'consent':
+        return { label: 'فرم‌های رضایت‌نامه آگاهانه', icon: <FileSignature size={20} />, badge: consentForms.length, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60' }
+      case 'insurance':
+        return { label: 'بیمه درمانی', icon: <Shield size={20} />, badge: undefined, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60' }
+      case 'timeline':
+        return { label: 'تایم‌لاین بالینی بیمار', icon: <Clock size={20} />, badge: timeline.length, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60' }
+      case 'appointments':
+        return { label: 'نوبت‌های درمانی بیمار', icon: <Calendar size={20} />, badge: appointments.length, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60' }
+      default:
+        return { label: tabs.find(t => t.key === key)?.label || 'بخش بالینی', icon: <Activity size={20} />, badge: undefined, color: 'text-primary-600 dark:text-primary-400', bg: 'bg-primary-50 dark:bg-primary-950/40 border border-primary-200/80 dark:border-primary-800/60' }
+    }
+  }
+
+  // ===========================================================================
   // Render: Mobile-First Architecture Helpers
   // ===========================================================================
 
@@ -5156,29 +5206,58 @@ export default function PatientDetail() {
       {/* Header */}
       {renderHeader()}
 
+      {/* Clinical Workflow Navigator — Standardized Patient Journey */}
+      <ClinicalWorkflowNavigator
+        activeTabKey={subView || mainTab}
+        onSelectStep={(tabKey, stepId) => {
+          switchTab(tabKey)
+          if (stepId === 'triage') {
+            const el = document.getElementById('medical-alerts')
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }
+        }}
+        badges={{
+          intake: { completed: true },
+          triage: {
+            alert: Boolean(
+              patient.allergies ||
+              patient.medical_conditions ||
+              patient.anticoagulant_use ||
+              patient.bisphosphonate_use
+            ),
+            count:
+              (patient.allergies ? 1 : 0) +
+              (patient.medical_conditions ? 1 : 0) +
+              (patient.anticoagulant_use ? 1 : 0),
+          },
+          chart: { count: toothRecords.length, completed: toothRecords.length > 0 },
+          safety: { label: 'MRD' },
+          plan: { count: treatments.length, completed: treatments.length > 0 },
+          consent: { count: consentForms.length, completed: consentForms.length > 0 },
+          checkout: { alert: patientBalance.balance > 0, count: payments.length },
+        }}
+      />
+
       <div className="module-surface sm:backdrop-blur-xl rounded-2xl min-h-[500px]">
         {subView ? (
-           <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 sticky-below-header z-30 shadow-md backdrop-blur-xl rounded-t-2xl">
-             <button
-               onClick={() => {
-                 h.tap()
-                 setSubView(null)
-                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-               }}
-               aria-label="بازگشت به منو"
-               className="w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80 active:scale-90 transition-all btn-tactile-3d shrink-0"
-             >
-               <ChevronRight size={24} strokeWidth={2.5} />
-             </button>
-             <div className="flex-1 min-w-0">
-               <span className="font-black text-base text-slate-900 dark:text-slate-100 block truncate">
-                 {tabs.find(t => t.key === subView)?.label || 'بازگشت'}
-               </span>
-               <span className="text-2xs font-bold text-slate-400 dark:text-slate-500">
-                 {patient?.first_name} {patient?.last_name}
-               </span>
-             </div>
-           </div>
+          (() => {
+            const meta = getSubViewMeta(subView)
+            return (
+              <SubViewHeader
+                title={meta.label}
+                subtitle={`${patient?.first_name || ''} ${patient?.last_name || ''}${patient?.file_number ? ` — پرونده: ${toPersianDigits(patient.file_number)}` : ''}`}
+                icon={meta.icon}
+                badge={meta.badge}
+                iconColor={meta.color}
+                iconBg={meta.bg}
+                onBack={() => {
+                  h.tap()
+                  setSubView(null)
+                  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+                }}
+              />
+            )
+          })()
         ) : (
           renderMainMenu()
         )}

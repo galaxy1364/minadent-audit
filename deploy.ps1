@@ -2,7 +2,7 @@
 # Run this in PowerShell to push to GitHub and deploy to Vercel (minadent-audit)
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  Minadent v3.8.1 — International Standards & Ergonomics  " -ForegroundColor Cyan
+Write-Host "  Minadent v3.8.3 — Unified SubViews, Chips & Visual System " -ForegroundColor Cyan
 Write-Host "  Target: https://minadent-audit.vercel.app              " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
@@ -13,10 +13,10 @@ try {
     git add -A
     Write-Host "✓ Files staged successfully." -ForegroundColor Green
 
-    Write-Host "`n[2/4] Committing v3.8.1 international standards & ergonomics release..." -ForegroundColor Yellow
+    Write-Host "`n[2/4] Committing v3.8.3 international visual standardization & subviews release..." -ForegroundColor Yellow
     $status = git status --porcelain
     if ($status) {
-        git commit -m "feat(standards-v3.8.1): Layout multi-tier wide desktop expansion, ConfirmAction & AI command bar dark mode, mobile bottom-sheet ergonomics, WCAG 40px touch targets, Vazirmatn ligature enhancements, and test suite"
+        git commit -m "feat(standards-v3.8.3): Unified SubViewHeader, FilterChip system, SectionCard tokens, and universal visual consistency across all pages and platforms"
         Write-Host "✓ Commit created successfully." -ForegroundColor Green
     } else {
         Write-Host "ℹ No pending changes to commit." -ForegroundColor Gray

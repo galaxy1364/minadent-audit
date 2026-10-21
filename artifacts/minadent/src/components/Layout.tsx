@@ -4,7 +4,7 @@ import {
   MoreHorizontal, X, Wifi, WifiOff, RefreshCw, Moon, Sun, LogOut, AlertTriangle, Sparkles, Bell, Compass, Eye, EyeOff,
   Search, ChevronLeft, ChevronRight,
 } from 'lucide-react'
-import { Spinner, ToastContainer, Button, Modal, showToast } from './ui'
+import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
 import { colorTokens } from '../lib/colorTokens'
 import AICommandBar from './AICommandBar'
@@ -511,24 +511,20 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
 
           {/* Categorized Filter Chips */}
-          <div className="flex items-center gap-1.5 px-5 pb-3 shrink-0 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 px-5 pb-3 shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="فیلتر دسته‌بندی خدمات">
             {([
               { id: 'all', label: 'همه بخش‌ها' },
               { id: 'clinical', label: '🩺 بالینی و درمان' },
               { id: 'operations', label: '🏢 مدیریت مطب' },
               { id: 'intelligence', label: '📊 هوشمندی و مالی' },
             ] as const).map((cat) => (
-              <button
+              <FilterChip
                 key={cat.id}
-                onClick={() => { h.tap(); setActiveCategory(cat.id) }}
-                className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all shrink-0 press-scale touch-manipulation flex items-center ${
-                  activeCategory === cat.id
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200/80 dark:hover:bg-slate-700/80'
-                }`}
-              >
-                {cat.label}
-              </button>
+                id={`cat-${cat.id}`}
+                label={cat.label}
+                active={activeCategory === cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+              />
             ))}
           </div>
 
@@ -984,6 +980,36 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               </div>
             </button>
           )}
+
+          {/* Executive Desktop Quick Nav Bar (LG screens and above) */}
+          <nav className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-slate-100/90 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-700/80 backdrop-blur-md shadow-inner mx-3" role="navigation" aria-label="دسترسی سریع دسکتاپ">
+            {primaryModules.slice(0, 6).map((item: ModuleIdentity) => {
+              const active = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path)
+              const Icon = item.icon
+              return (
+                <button
+                  key={item.path}
+                  onClick={() => {
+                    h.select()
+                    navigate(item.path)
+                  }}
+                  aria-label={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-bold transition-all press-scale touch-manipulation ${
+                    active
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-300 dark:ring-slate-600'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  <span style={{ color: item.color }}>
+                    <Icon size={16} strokeWidth={active ? 2.5 : 2} />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+
           <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-300 dark:border-slate-600 shadow-md shrink-0">
             {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
             <button
@@ -1000,6 +1026,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
             <SyncIndicator />
+            <PrivacyModeToggle />
             <DarkModeToggle />
             <LogoutButton />
           </div>

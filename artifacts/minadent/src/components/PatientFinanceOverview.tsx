@@ -23,7 +23,7 @@ import { toothLabelWithWord } from '../lib/toothLabel'
 import { summariseCheques, type ChequeLike } from '../lib/chequeSummary'
 import { PatientDebtBar } from './PatientDebtBar'
 import { calculateHouseholdBalance, generateHouseholdStatementHtml } from '../lib/familyBilling'
-import { showToast } from './ui'
+import { showToast, FilterChip } from './ui'
 import { h } from '../lib/haptics'
 import { patientConcepts, conceptStyle } from './patientConcepts'
 import { chimes } from '../lib/chimes'
@@ -283,57 +283,46 @@ export function PatientFinanceOverview({
       </div>
 
       {/* ── Chip Navigation ─────────────────────────────────────── */}
-      <div className="flex items-center gap-2 overflow-x-auto py-1 -mx-4 px-4 sm:mx-0 sm:px-0 hide-scrollbar scroll-smooth">
-        <button
+      <div className="flex items-center gap-2 overflow-x-auto py-1.5 -mx-4 px-4 sm:mx-0 sm:px-0 hide-scrollbar scroll-smooth" role="tablist" aria-label="فیلتر تراکنش‌های مالی">
+        <FilterChip
+          id="chip-fin-all"
+          label="همه تراکنش‌ها"
+          active={activeChip === 'all'}
           onClick={() => setActiveChip('all')}
-          className={`shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all ${
-            activeChip === 'all'
-              ? 'bg-slate-800 text-white shadow-md dark:bg-slate-100 dark:text-slate-900'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-          }`}
-        >
-          همه تراکنش‌ها
-        </button>
-        <button
+          count={payments.length + (cheques?.length || 0) + (paymentPlans?.length || 0) + treatments.length}
+        />
+        <FilterChip
+          id="chip-fin-payments"
+          label="پرداخت‌ها"
+          active={activeChip === 'payments'}
           onClick={() => setActiveChip('payments')}
-          className={`shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all ${
-            activeChip === 'payments'
-              ? 'bg-slate-800 text-white shadow-md dark:bg-slate-100 dark:text-slate-900'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-          }`}
-        >
-          پرداخت‌ها
-        </button>
-        <button
+          count={payments.length}
+          color="emerald"
+        />
+        <FilterChip
+          id="chip-fin-cheques"
+          label="چک‌ها"
+          active={activeChip === 'cheques'}
           onClick={() => setActiveChip('cheques')}
-          className={`shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all ${
-            activeChip === 'cheques'
-              ? 'bg-slate-800 text-white shadow-md dark:bg-slate-100 dark:text-slate-900'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-          }`}
-        >
-          چک‌ها
-        </button>
-        <button
+          count={cheques?.length || 0}
+          color="amber"
+        />
+        <FilterChip
+          id="chip-fin-installments"
+          label="اقساط"
+          active={activeChip === 'installments'}
           onClick={() => setActiveChip('installments')}
-          className={`shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all ${
-            activeChip === 'installments'
-              ? 'bg-slate-800 text-white shadow-md dark:bg-slate-100 dark:text-slate-900'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-          }`}
-        >
-          اقساط
-        </button>
-        <button
+          count={paymentPlans?.length || 0}
+          color="indigo"
+        />
+        <FilterChip
+          id="chip-fin-treatments"
+          label="درمان‌ها"
+          active={activeChip === 'treatments'}
           onClick={() => setActiveChip('treatments')}
-          className={`shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all ${
-            activeChip === 'treatments'
-              ? 'bg-slate-800 text-white shadow-md dark:bg-slate-100 dark:text-slate-900'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-          }`}
-        >
-          درمان‌ها
-        </button>
+          count={treatments.length}
+          color="teal"
+        />
       </div>
 
       <div className="space-y-4">

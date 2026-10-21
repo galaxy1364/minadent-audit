@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-10-20T10:22:43.525Z",
+  "updatedAt": "2026-10-21T05:00:08.958Z",
   "profileInit": "idle",
   "attribution": {
     "status": "broken",
@@ -10,7 +10,7 @@
   "hooks": {
     "installed": true,
     "allConfigured": false,
-    "lastSync": "2026-10-20T10:22:43.525Z"
+    "lastSync": "2026-10-21T05:00:08.958Z"
   },
   "capabilities": {
     "claude": {
@@ -43,20 +43,20 @@
     }
   },
   "lastCycle": {
-    "collectedAt": "2026-10-20T10:22:10.751Z",
-    "attributionMtime": 1792491730740.161,
+    "collectedAt": "2026-10-21T04:59:58.769Z",
+    "attributionMtime": 1792558798762.358,
     "circuitOpen": false,
     "runsLastMinute": 1,
-    "indexedAt": "2026-10-20T10:22:43.470Z",
+    "indexedAt": "2026-10-21T05:00:08.897Z",
     "runsFileMtime": 0,
     "runsFileSize": 0,
-    "analyzedAt": "2026-10-20T10:22:43.525Z",
+    "analyzedAt": "2026-10-21T05:00:08.958Z",
     "trace": {
       "errors": [],
       "indexMs": 2,
-      "analyzeMs": 81,
-      "totalMs": 83,
-      "lastCompletedAt": "2026-10-17T11:19:24.140Z"
+      "analyzeMs": 71,
+      "totalMs": 73,
+      "lastCompletedAt": "2026-10-20T10:22:43.542Z"
     }
   },
   "systemMode": "safe"

@@ -4,6 +4,8 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import React from 'react'
 import DentalChart from './DentalChart'
 
+import type { ToothRecord, Treatment } from '../types'
+
 // Mock dependencies
 vi.mock('../lib/haptics', () => ({
   h: {
@@ -33,7 +35,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
     { tooth_number: '21', condition: 'healthy', is_missing: false, is_implant: false, notes: '' },
     { tooth_number: '36', condition: 'restored', is_missing: false, is_implant: false, notes: '' },
     { tooth_number: '46', condition: 'rct', is_missing: false, is_implant: false, notes: '' },
-  ]
+  ] as unknown as ToothRecord[]
 
   const mockTreatments = [
     {
@@ -45,7 +47,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
       cost: 1500000,
       created_at: '2026-10-20',
     },
-  ]
+  ] as unknown as Treatment[]
 
   it('renders dental chart with all international quadrant zoom controls (Q1, Q2, Q3, Q4)', () => {
     render(

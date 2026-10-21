@@ -193,4 +193,15 @@
    - Bumped version to `3.8.4` across `package.json`, `appVersion.ts`, `public/version.json`, `public/sw.js` (`minadent-v3.8.4`), `deploy.bat`, and `deploy.ps1`.
    - Verified 100% targeting to `minadent-audit` (`https://minadent-audit.vercel.app`).
 
+## Session: 2026-10-21 (Minadent v3.8.5 — Test Suite TypeScript Strict Type Alignment)
+
+### Actions Completed:
+1. **Resolved `tsconfig.test.json` TypeScript Verification Errors**:
+   - In `MobileErgonomicsAndStandards.test.tsx`, typed partial mock arrays (`mockToothRecords` and `mockTreatments`) using `as unknown as ToothRecord[]` and `as unknown as Treatment[]` with clean imports from `../types`.
+   - Passed both `tsc -p tsconfig.json` and `tsc -p tsconfig.test.json` cleanly.
+
+2. **Full Pipeline Synchronization**:
+   - Version synchronized to `3.8.5` in `package.json`, `appVersion.ts`, `public/version.json`, `public/sw.js` (`minadent-v3.8.5`), `deploy.bat`, and `deploy.ps1`.
+   - Guaranteed target: `minadent-audit` (`https://minadent-audit.vercel.app`).
+
 

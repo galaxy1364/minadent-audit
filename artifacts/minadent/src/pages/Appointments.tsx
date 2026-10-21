@@ -884,13 +884,14 @@ export default function Appointments() {
       <div className="card-tactile-3d flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200/60 dark:border-slate-700/60 shadow-xs">
         <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll scroll-rail-affordance py-0.5">
           {filterTabs.map((t) => (
-            <button
+            <FilterChip
               key={t.key}
+              active={activeFilter === t.key}
               onClick={() => { h.select(); setActiveFilter(t.key) }}
-              className={`filter-tab ${t.color} min-h-[44px] px-3.5 rounded-xl text-xs font-extrabold transition-all press-scale ${activeFilter === t.key ? 'active shadow-xs' : ''}`}
-            >
-              {t.label}
-            </button>
+              label={t.label}
+              count={filterCounts[t.key as keyof typeof filterCounts]}
+              color={t.key === 'today' ? 'primary' : t.key === 'tomorrow' ? 'cyan' : t.key === 'week' ? 'indigo' : 'teal'}
+            />
           ))}
         </div>
 

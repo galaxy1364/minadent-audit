@@ -165,4 +165,32 @@
    - Synchronized `APP_VERSION = '3.8.3'` in `package.json`, `appVersion.ts`, `public/version.json`, and service worker offline cache `minadent-v3.8.3` in `public/sw.js`.
    - Updated `deploy.ps1`, `deploy.bat`, and `DESIGN_STANDARDS.md` (Section 17).
 
+## Session: 2026-10-21 (Minadent v3.8.4 — Comprehensive Visual Audit & Universal Page Unification)
+
+### Actions Completed:
+1. **Full-Spectrum Visual & Layout Forensic Audit**:
+   - Audited sub-view transitions, modal drilldowns, chip filter affordances, icon sizing tokens, typography scale, and layout shift across all pages (`PatientDetail.tsx`, `MobilePatientsDemo.tsx`, `Billing.tsx`, `Implants.tsx`, `Laboratory.tsx`, `Appointments.tsx`, `Treatments.tsx`).
+   - Identified and itemized all remaining legacy ad-hoc button groups and custom headers.
+
+2. **Mobile Patient Hub Fullscreen Sub-Views (`MobilePatientsDemo.tsx`)**:
+   - Replaced bespoke full-screen back bar with canonical `<SubViewHeader>` and `<ModuleIconBadge>`.
+   - Mapped all 7 drilldown subviews (`directory`, `debtors`, `plans`, `implants`, `vip`, `lab`, `recall`) to enterprise color badges, Persian record counters, and safe-area ergonomic back buttons with `Escape` keyboard handling.
+
+3. **Financial Billing & Cheques Filters (`Billing.tsx`)**:
+   - Replaced custom buttons in `quickFilter` (`all`, `card`, `cash`, `transfer`, `installment`, `cheque`, `debtors`) with canonical `<FilterChip>` with real-time counters and SVG iconography.
+   - Replaced custom buttons in `chequeFilterTab` (`all`, `pending`, `cleared`, `bounced`, `near_due`) with `<FilterChip>`.
+
+4. **Implant Case Filters (`Implants.tsx`)**:
+   - Upgraded all implant pipeline filters (`all`, `surgery`, `healing`, `lab`, `crown`, `completed`, `failed`) from ad-hoc buttons to `<FilterChip>`.
+
+5. **Laboratory Prosthetics Orders Filters (`Laboratory.tsx`)**:
+   - Upgraded all lab order status filters (`all`, `in_progress`, `ready`, `overdue`, `transit`, `delivered`) to `<FilterChip>`.
+
+6. **Appointment Period & Date Filters (`Appointments.tsx`)**:
+   - Replaced bespoke `.filter-tab` classes with interactive `<FilterChip>` components equipped with dynamic real-time count badges (`today`, `tomorrow`, `week`, `all`).
+
+7. **Version Synchronization & Deploy Pipeline**:
+   - Bumped version to `3.8.4` across `package.json`, `appVersion.ts`, `public/version.json`, `public/sw.js` (`minadent-v3.8.4`), `deploy.bat`, and `deploy.ps1`.
+   - Verified 100% targeting to `minadent-audit` (`https://minadent-audit.vercel.app`).
+
 

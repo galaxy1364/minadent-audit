@@ -2,7 +2,7 @@
 # Run this in PowerShell to push to GitHub and deploy to Vercel (minadent-audit)
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  Minadent v3.8.3 — Unified SubViews, Chips & Visual System " -ForegroundColor Cyan
+Write-Host "  Minadent v3.8.4 — Unified SubViews, Chips & Visual System " -ForegroundColor Cyan
 Write-Host "  Target: https://minadent-audit.vercel.app              " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
@@ -13,10 +13,10 @@ try {
     git add -A
     Write-Host "✓ Files staged successfully." -ForegroundColor Green
 
-    Write-Host "`n[2/4] Committing v3.8.3 international visual standardization & subviews release..." -ForegroundColor Yellow
+    Write-Host "`n[2/4] Committing v3.8.4 visual audit and universal subview/chip standards release..." -ForegroundColor Yellow
     $status = git status --porcelain
     if ($status) {
-        git commit -m "feat(standards-v3.8.3): Unified SubViewHeader, FilterChip system, SectionCard tokens, and universal visual consistency across all pages and platforms"
+        git commit -m "feat(standards-v3.8.4): Standardized SubViewHeader, FilterChip across MobilePatientsDemo, Billing, Implants, Laboratory, and Appointments"
         Write-Host "✓ Commit created successfully." -ForegroundColor Green
     } else {
         Write-Host "ℹ No pending changes to commit." -ForegroundColor Gray
@@ -32,7 +32,7 @@ try {
     Write-Host "✓ Vercel production deploy finished." -ForegroundColor Green
 
     Write-Host "`n==========================================================" -ForegroundColor Green
-    Write-Host "🎉 SUCCESS! Minadent v3.8.1 is now live on:" -ForegroundColor Green
+    Write-Host "🎉 SUCCESS! Minadent v3.8.4 is now live on:" -ForegroundColor Green
     Write-Host "   https://minadent-audit.vercel.app" -ForegroundColor Green
     Write-Host "==========================================================" -ForegroundColor Green
 

@@ -29,6 +29,11 @@ describe('realtimeSync — Bulletproof Dual Mesh & Cloud Sync', () => {
     expect(CLINICAL_REALTIME_TABLES).toContain('encounters')
     expect(CLINICAL_REALTIME_TABLES).toContain('doctor_schedules')
     expect(CLINICAL_REALTIME_TABLES).toContain('tooth_records')
+    expect(CLINICAL_REALTIME_TABLES).toContain('consent_forms')
+    expect(CLINICAL_REALTIME_TABLES).toContain('smile_design_cases')
+    expect(CLINICAL_REALTIME_TABLES).toContain('perio_plastic_cases')
+    expect(CLINICAL_REALTIME_TABLES).toContain('tscan_recordings')
+    expect(CLINICAL_REALTIME_TABLES).toContain('radiology_images')
   })
 
   it('dispatches local minadent:data_changed CustomEvent immediately upon broadcastDataChange', () => {

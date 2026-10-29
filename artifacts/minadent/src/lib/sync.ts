@@ -5,6 +5,7 @@ import { isMissingTableError, isMissingColumnError } from './syncErrors'
 import { db, TABLE_NAMES, TableName, SyncQueueEntry } from './db'
 import { logAudit } from './auditLog'
 import { reconnectGate } from './auth'
+import { resolveOfflineConflict } from './offlineConflictResolver'
 
 export type SyncStatus = 'idle' | 'syncing' | 'online' | 'offline' | 'error'
 
@@ -350,8 +351,54 @@ async function pushQueue(): Promise<number> {
           if (error) throw error
 
           if (!data || data.length === 0) {
-            // Someone else wrote after our base version. Keep our edit, mark
-            // the conflict, and let the user reconcile in Settings.
+            // Check if server row exists and can be cleanly auto-merged via non-destructive 3-way merge
+            let autoMerged = false
+            try {
+              const { data: serverRows } = await supabase
+                .from(entry.table_name)
+                .select('*')
+                .eq('id', entry.record_id)
+                .limit(1)
+
+              const serverRow = serverRows?.[0]
+              if (serverRow && typeof serverRow === 'object') {
+                const resolution = resolveOfflineConflict(
+                  serverRow,
+                  { ...serverRow, ...payload, updated_by_role: 'doctor' },
+                  { ...serverRow, updated_by_role: 'secretary' }
+                )
+
+                if (!resolution.hasConflict) {
+                  const resolvedVersion = (Number(serverRow.sync_version) || base) + 1
+                  const resolvedBody = {
+                    ...resolution.mergedRecord,
+                    sync_version: resolvedVersion,
+                    updated_at: nowISO(),
+                  }
+                  const { error: resolveErr } = await supabase
+                    .from(entry.table_name)
+                    .update(resolvedBody)
+                    .eq('id', entry.record_id)
+                    .eq('sync_version', serverRow.sync_version)
+                    .select('id')
+
+                  if (!resolveErr) {
+                    const localTable = (db as any)[entry.table_name]
+                    await localTable?.put?.(resolvedBody)
+                    if (entry.id) await db.sync_queue.delete(entry.id)
+                    pushedCount++
+                    autoMerged = true
+                  }
+                }
+              }
+            } catch (mergeErr) {
+              console.warn('[sync] auto-merge check skipped:', mergeErr)
+            }
+
+            if (autoMerged) continue
+
+            // Someone else wrote after our base version with conflicting field updates.
+            // Keep our edit, mark the conflict, and let the user reconcile in Settings.
             if (entry.id) {
               await db.sync_queue.update(entry.id, {
                 failed: true,

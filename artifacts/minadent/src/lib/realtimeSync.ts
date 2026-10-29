@@ -55,13 +55,17 @@ export const DEVICE_SESSION_ID = typeof crypto !== 'undefined' && crypto.randomU
   ? crypto.randomUUID()
   : `dev-${Math.random().toString(36).slice(2, 10)}-${Date.now()}`
 
-// Clinical tables where real-time synchronization is paramount
+// Clinical tables where real-time synchronization is paramount across all clinic devices
 export const CLINICAL_REALTIME_TABLES: TableName[] = [
   'patients', 'appointments', 'treatments', 'payments', 'encounters',
   'doctors', 'units', 'lab_orders', 'prescriptions', 'staff',
-  'implant_cases', 'waiting_list', 'tooth_records', 'doctor_schedules',
+  'implant_cases', 'implant_components', 'implant_cost_items',
+  'waiting_list', 'tooth_records', 'doctor_schedules',
   'cash_register_sessions', 'payment_plans', 'installments', 'cheques',
   'perio_exams', 'ortho_exams', 'manual_reminders', 'patient_policies',
+  'consent_forms', 'treatment_phases', 'radiology_images',
+  'smile_design_cases', 'perio_plastic_cases', 'tscan_recordings',
+  'inventory_items', 'expenses', 'personal_finance_items',
 ]
 
 // Tables that MUST trigger a full cloud pull when a change arrives,
@@ -69,6 +73,7 @@ export const CLINICAL_REALTIME_TABLES: TableName[] = [
 // receiving device was briefly offline and missed the full record).
 const PULL_ON_CHANGE_TABLES: readonly string[] = [
   'patients', 'appointments', 'payments', 'treatments', 'encounters',
+  'cheques', 'installments', 'payment_plans', 'waiting_list',
 ]
 
 let channel: ReturnType<typeof supabase.channel> | null = null
@@ -116,7 +121,8 @@ async function handleIncomingChange(payload: DataChangePayload): Promise<void> {
         }
       }
     } else if (payload.data && typeof payload.data === 'object') {
-      const row = payload.data
+      const row = { ...payload.data }
+      if (!row.id && payload.recordId) row.id = payload.recordId
       if (row?.clinic_id && row.clinic_id !== CLINIC_ID) return
       if (row?.id) {
         await table.put(row)

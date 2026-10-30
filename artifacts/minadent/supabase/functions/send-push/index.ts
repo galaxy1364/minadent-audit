@@ -11,8 +11,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { sendPushToClinic } from '../_shared/webPush.ts';
 
-const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -67,9 +65,25 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: 'forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
+    const { data: profile, error: profileError } = await userClient.from('users')
+      .select('clinic_id, is_active').eq('id', userData.user.id).maybeSingle();
+    if (profileError || !profile?.clinic_id || profile.is_active !== true) {
+      return new Response(JSON.stringify({ error: 'active clinic profile required' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     const body: PushRequest = await req.json();
-    if (!body?.title || !body?.body) {
+    if (typeof body?.title !== 'string' || !body.title.trim() || body.title.length > 200 ||
+      typeof body?.body !== 'string' || !body.body.trim() || body.body.length > 4000) {
       return new Response(JSON.stringify({ error: 'title and body are required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    if (body.url !== undefined) {
+      let internal = false;
+      try { internal = typeof body.url === 'string' && body.url.startsWith('/') && new URL(body.url, 'https://internal.invalid').origin === 'https://internal.invalid'; } catch { /* invalid URL */ }
+      if (!internal || body.url.length > 2048) return new Response(JSON.stringify({ error: 'push URL must stay inside the clinic app' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    // Leave room for the shared notification metadata and encryption overhead.
+    if (new TextEncoder().encode(JSON.stringify({ title: body.title, body: body.body, url: body.url, tag: body.tag })).length > 3000) {
+      return new Response(JSON.stringify({ error: 'push payload is too large' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
     const admin = createClient(
@@ -85,7 +99,7 @@ Deno.serve(async (req: Request) => {
       }
       return sendPushToClinic(
         admin,
-        CLINIC_ID,
+        profile.clinic_id,
         {
           title: body.title,
           body: body.body,
@@ -109,7 +123,7 @@ Deno.serve(async (req: Request) => {
       const { data: precheckSubs } = await admin
         .from('push_subscriptions')
         .select('id')
-        .eq('clinic_id', CLINIC_ID)
+        .eq('clinic_id', profile.clinic_id)
         .eq('user_id', body.onlySelf ? userData.user.id : '')
         .limit(1);
       if (body.onlySelf && (!precheckSubs || precheckSubs.length === 0)) {

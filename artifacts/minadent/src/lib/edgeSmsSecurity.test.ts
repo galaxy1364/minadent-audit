@@ -23,16 +23,20 @@ async function invoke(
     rateAllowed?: boolean
     method?: string
     foreignAppointment?: boolean
+    clinicId?: string
     body?: any
   } = {}
 ) {
   let handler: (req: Request) => Promise<Response>
   let providerCalls = 0
   let internalCalls = 0
+  const pushes: Array<{ clinic: string; payload: any }> = []
   const inserts: Array<{ table: string; row: any }> = []
   const filters: Array<[string, unknown]> = []
   const rows: Record<string, any[]> = {
-    users: [{ id: 'user-A', clinic_id: 'clinic-A', role: 'receptionist', is_active: !options.inactive }],
+    users: [
+      { id: 'user-A', clinic_id: options.clinicId || 'clinic-A', role: 'receptionist', is_active: !options.inactive },
+    ],
     patients: [{ id: 'patient-A', clinic_id: 'clinic-A', phone: '09121234567' }],
     appointments: [
       {
@@ -76,6 +80,7 @@ async function invoke(
   }
   const admin = { from: query, rpc: async () => ({ data: options.rateAllowed !== false, error: null }) }
   const userClient = {
+    from: query,
     auth: {
       getUser: async () => ({ data: { user: options.token === 'valid-user' ? { id: 'user-A' } : null }, error: null }),
     },
@@ -85,6 +90,8 @@ async function invoke(
     Request,
     Response,
     URLSearchParams,
+    URL,
+    TextEncoder,
     crypto: webcrypto,
     console,
     btoa,
@@ -105,6 +112,10 @@ async function invoke(
       },
     },
     createClient: (_url: string, key: string) => (key === 'service-secret' ? admin : userClient),
+    sendPushToClinic: async (_client: unknown, clinic: string, payload: any) => {
+      pushes.push({ clinic, payload })
+      return { sent: 1, failed: 0 }
+    },
     fetch: async (url: string) => {
       if (url.includes('/functions/v1/send-sms')) {
         internalCalls++
@@ -131,7 +142,15 @@ async function invoke(
       : {}),
   })
   const response = await handler!(req)
-  return { status: response.status, body: await response.json(), providerCalls, internalCalls, filters, inserts }
+  return {
+    status: response.status,
+    body: await response.json(),
+    providerCalls,
+    internalCalls,
+    filters,
+    inserts,
+    pushes,
+  }
 }
 
 describe('SMS server authorization and abuse boundaries', () => {
@@ -194,4 +213,35 @@ describe('SMS server authorization and abuse boundaries', () => {
   it('rejects non-POST dispatch methods', async () => {
     expect((await invoke('send-sms', { method: 'GET' })).status).toBe(405)
   })
+  it('targets on-demand push to the active callers clinic', async () => {
+    const result = await invoke('send-push', {
+      token: 'valid-user',
+      clinicId: 'clinic-B',
+      body: { title: 'Audit', body: 'Fixture', url: '/#/reminders' },
+    })
+    expect(result.status).toBe(200)
+    expect(result.pushes[0]?.clinic).toBe('clinic-B')
+  })
+  it('rejects inactive push callers before sending', async () => {
+    const result = await invoke('send-push', {
+      token: 'valid-user',
+      inactive: true,
+      body: { title: 'Audit', body: 'Fixture' },
+    })
+    expect(result.status).toBe(403)
+    expect(result.pushes).toHaveLength(0)
+  })
+  it('bounds multilingual push payloads by UTF-8 bytes before sending', async () => {
+    const result = await invoke('send-push', { token: 'valid-user', body: { title: 'Audit', body: 'ب'.repeat(1600) } })
+    expect(result.status).toBe(400)
+    expect(result.pushes).toHaveLength(0)
+  })
+  it.each(['https://audit.invalid', '//audit.invalid', '/\\audit.invalid'])(
+    'rejects an external push navigation target %s',
+    async (url) => {
+      const result = await invoke('send-push', { token: 'valid-user', body: { title: 'Audit', body: 'Fixture', url } })
+      expect(result.status).toBe(400)
+      expect(result.pushes).toHaveLength(0)
+    }
+  )
 })

@@ -59,8 +59,15 @@ export async function confirmHold(page: Page) {
   const box = (await commit.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
-  await page.waitForTimeout(900)
-  await page.mouse.up()
+  try {
+    // Under CPU load 25 timer ticks can take longer than 900ms. Keep holding
+    // until the operation actually finishes, rather than navigating away from
+    // an unsaved preview that happens to contain the patient's name.
+    await expect(page.getByText('با موفقیت انجام شد', { exact: true })).toBeVisible({ timeout: 15000 })
+  } finally {
+    await page.mouse.up()
+  }
+  await expect(page.getByText('با موفقیت انجام شد', { exact: true })).toBeHidden({ timeout: 5000 })
 }
 
 /** Select, in a given <select> locator, the option whose text contains `sub`. */

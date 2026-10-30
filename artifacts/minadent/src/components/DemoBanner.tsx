@@ -43,6 +43,7 @@ export function DemoBanner() {
       aria-live="polite"
       style={{
         position: 'relative',
+        zIndex: 40,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

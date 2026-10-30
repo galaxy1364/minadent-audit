@@ -655,7 +655,12 @@ export function Wizard({
 
         {/* Navigation — sticky bottom bar */}
         <div className="sticky bottom-0 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3 pb-safe">
-          <Button variant="secondary" onClick={goPrev} disabled={step === 0}>
+          <Button
+            variant="secondary"
+            onClick={goPrev}
+            disabled={step === 0}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
+          >
             <ChevronRight size={16} /> قبلی
           </Button>
           <div className="flex items-center gap-1.5">
@@ -667,11 +672,20 @@ export function Wizard({
             ))}
           </div>
           {step < last ? (
-            <Button variant="primary" onClick={goNext}>
+            <Button
+              variant="primary"
+              onClick={goNext}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
+            >
               بعدی <ChevronLeft size={16} />
             </Button>
           ) : (
-            <Button variant="primary" onClick={onFinish} disabled={saving}>
+            <Button
+              variant="primary"
+              onClick={onFinish}
+              disabled={saving}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
+            >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} {finishLabel}
             </Button>
           )}

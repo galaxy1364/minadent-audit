@@ -88,6 +88,9 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   const holdDone = useRef(false)
 
   useEffect(() => {
+    if (holdTimer.current) clearInterval(holdTimer.current)
+    holdTimer.current = null
+    stopContinuousHaptic()
     if (config) {
       setStep('preview')
       setExecuting(false)
@@ -168,7 +171,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
   // ── Hold-to-commit gesture (iOS 27 "prepared" haptic) ──
   const startHold = useCallback(() => {
-    if (!config || holdDone.current) return
+    if (!config || holdDone.current || holdTimer.current) return
     holdDone.current = false
     setHoldProgress(0)
     startContinuousHaptic('soft', 60)
@@ -178,6 +181,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       setHoldProgress(p)
       if (p >= 100) {
         if (holdTimer.current) clearInterval(holdTimer.current)
+        holdTimer.current = null
         stopContinuousHaptic()
         h.confirm()
         handleExecute()
@@ -200,6 +204,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   useEffect(() => {
     return () => {
       if (holdTimer.current) clearInterval(holdTimer.current)
+      stopContinuousHaptic()
     }
   }, [])
 
@@ -381,10 +386,22 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             {/* Hold-to-commit button */}
             <div className="relative">
               <button
+                type="button"
                 onPointerDown={startHold}
                 onPointerUp={cancelHold}
                 onPointerLeave={cancelHold}
                 onPointerCancel={cancelHold}
+                onBlur={cancelHold}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  if (!event.repeat) startHold()
+                }}
+                onKeyUp={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  cancelHold()
+                }}
                 className={`relative w-full py-4 rounded-2xl font-bold text-sm text-white overflow-hidden transition-all-smooth bg-gradient-to-br ${meta.color} shadow-lg select-none touch-none ${holdProgress > 0 ? 'scale-[0.98]' : 'press-scale'}`}
               >
                 {/* Fill overlay */}

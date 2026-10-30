@@ -18,6 +18,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { sendPushToClinic } from '../_shared/webPush.ts';
+import { claimSmsDispatch, normalizeDispatchPhone } from '../_shared/authorize.ts';
 
 const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 
@@ -180,6 +181,7 @@ Deno.serve(async (req: Request) => {
       results[opts.bucket].failed++;
       await supabase.from('sms_logs').insert({
         id: crypto.randomUUID(),
+        clinic_id: CLINIC_ID,
         recipient: '',
         message: opts.message,
         type: 'reminder',
@@ -189,9 +191,17 @@ Deno.serve(async (req: Request) => {
       });
       return;
     }
-    const result = await provider.send(opts.phone, opts.message);
+    let result: { success: boolean; id?: string; error?: string };
+    try {
+      const phone = normalizeDispatchPhone(opts.phone);
+      await claimSmsDispatch(supabase, CLINIC_ID, phone, 'clinical-reminders');
+      result = await provider.send(phone, opts.message);
+    } catch (error) {
+      result = { success: false, error: error instanceof Error ? error.message : 'SMS dispatch denied' };
+    }
     await supabase.from('sms_logs').insert({
       id: crypto.randomUUID(),
+      clinic_id: CLINIC_ID,
       recipient: opts.phone,
       message: opts.message,
       type: 'reminder',

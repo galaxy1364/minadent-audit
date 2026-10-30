@@ -19,8 +19,8 @@ export default function App() {
   return (
     <AuthProvider>
       <SyncOnMount />
-      <Layout />
       <DemoBanner />
+      <Layout />
     </AuthProvider>
   )
 }

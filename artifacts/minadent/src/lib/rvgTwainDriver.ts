@@ -1,7 +1,9 @@
 /**
  * rvgTwainDriver.ts — Dental Intraoral Digital Radiography (RVG) & TWAIN Sensor Driver
  *
- * Implements hardware integration for dental digital sensors (Vatech, Carestream, Dürr Dental):
+ * Declares the integration contract for dental digital sensors; no native bridge is installed.
+ * Hardware operations remain unavailable until a verified device adapter is provided.
+ * Intended adapter responsibilities:
  * 1. Sensor device discovery & handshake status (DISCONNECTED, READY, ARMED, CAPTURED).
  * 2. Arming sensor for X-ray exposure trigger.
  * 3. Digital image enhancement (gamma contrast, sharpening filter, noise suppression).
@@ -40,77 +42,22 @@ export interface CapturedRvgImage {
   dataUrl: string
 }
 
+/** A native manufacturer bridge is required; the web app has none configured. */
 export class RvgSensorController {
-  private config: RvgDeviceConfig
-  private state: SensorState = 'DISCONNECTED'
-
-  constructor(config: RvgDeviceConfig) {
-    this.config = config
-  }
-
-  /**
-   * Connects to the USB/TWAIN hardware sensor.
-   */
+  constructor(_config: RvgDeviceConfig) {}
   connect(): boolean {
-    if (this.config.serialNumber && this.config.serialNumber.trim().length > 3) {
-      this.state = 'READY'
-      return true
-    }
-    this.state = 'DISCONNECTED'
     return false
   }
-
   getState(): SensorState {
-    return this.state
+    return 'DISCONNECTED'
   }
-
-  /**
-   * Arms the sensor, putting it in trigger-ready mode waiting for the X-ray tube button press.
-   */
   armSensor(): boolean {
-    if (this.state !== 'READY') return false
-    this.state = 'ARMED_FOR_EXPOSURE'
-    return true
+    return false
   }
-
-  /**
-   * Captures the radiographic shot and enhances image data.
-   */
-  captureShot(meta: RadiographyShotMetadata): CapturedRvgImage | null {
-    if (this.state !== 'ARMED_FOR_EXPOSURE' && this.state !== 'READY') {
-      return null
-    }
-
-    this.state = 'ACQUIRING'
-
-    const imageId = `RVG-${meta.toothNumber}-${Date.now()}`
-    const captured: CapturedRvgImage = {
-      imageId,
-      sensorModel: this.config.sensorModel,
-      toothNumber: meta.toothNumber,
-      patientId: meta.patientId,
-      resolution: {
-        width: 1600,
-        height: 1200,
-        dpi: this.config.resolutionDpi || 600,
-      },
-      exposureTimeMs: meta.exposureTimeMs || 120, // 0.12s
-      radiationDoseMicroGy: meta.radiationDoseMicroGy || 45, // 45 microGy
-      capturedAt: new Date().toISOString(),
-      filterApplied: `Dental_${meta.contrastPreset}_Adaptive_Enhancement`,
-      dataUrl: `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==`,
-    }
-
-    this.state = 'ACQUIRED_READY'
-    return captured
+  captureShot(_meta: RadiographyShotMetadata): CapturedRvgImage | null {
+    return null
   }
-
-  /**
-   * Resets sensor back to ready state for the next tooth.
-   */
   resetToReady(): void {
-    if (this.state !== 'DISCONNECTED') {
-      this.state = 'READY'
-    }
+    /* No hardware connection to reset. */
   }
 }

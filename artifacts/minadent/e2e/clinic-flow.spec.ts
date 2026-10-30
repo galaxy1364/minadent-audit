@@ -89,7 +89,7 @@ test.describe('روند مطب', () => {
   })
 
   test('🔴 هیچ صفحه‌ای از عرض گوشی بیرون نمی‌زند', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'iphone', 'فقط روی عرض گوشی معنی دارد')
+    test.skip(!testInfo.project.name.startsWith('iphone'), 'فقط روی عرض گوشی معنی دارد')
     test.setTimeout(180_000)
     await signInWithDemoData(page)
 
@@ -166,7 +166,7 @@ test.describe('روند مطب', () => {
     // MOD-FIX-031: پیل «جستجو و دستیار» روی گوشه‌ی پایین-چپ شناور است،
     // دقیقاً همان‌جا که وضعیت یک نوبت نوشته می‌شود. حالا با اسکرول به
     // پایین کنار می‌رود و با اسکرول به بالا برمی‌گردد.
-    test.skip(testInfo.project.name !== 'iphone', 'فقط روی گوشی پنهان می‌شود')
+    test.skip(!testInfo.project.name.startsWith('iphone'), 'فقط روی گوشی پنهان می‌شود')
     await signInWithDemoData(page)
     await page.goto('/#/treatments')
     await page.waitForTimeout(1200)

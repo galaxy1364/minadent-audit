@@ -60,6 +60,25 @@ const OWNER_ROW = {
  * IndexedDB, not a fixture the server could silently overwrite.
  */
 export async function stubSupabase(page: Page) {
+  // Fixture identities must never open a connection to the production worker.
+  // Live authorization is checked separately against the real server.
+  await page.routeWebSocket(/wss?:\/\/[^/]+\.supabase\.co\//, (socket) => {
+    socket.onMessage((message) => {
+      // Realtime v2 broadcasts can be binary; this UI fixture does not relay them.
+      if (typeof message !== 'string') return
+      const frame = JSON.parse(String(message))
+      const event = Array.isArray(frame) ? frame[3] : frame.event
+      if (event !== 'phx_join' && event !== 'heartbeat') return
+      const payload = { status: 'ok', response: {} }
+      socket.send(
+        JSON.stringify(
+          Array.isArray(frame)
+            ? [frame[0], frame[1], frame[2], 'phx_reply', payload]
+            : { topic: frame.topic, ref: frame.ref, join_ref: frame.join_ref, event: 'phx_reply', payload }
+        )
+      )
+    })
+  })
   await page.route('**://*.supabase.co/**', async (route: Route) => {
     const url = route.request().url()
     const method = route.request().method()
@@ -451,12 +470,18 @@ export async function waitForAppReady(page: Page) {
   await page.locator('#root > *').first().waitFor({ state: 'attached', timeout: 30_000 })
 }
 
+/** UI mocks run with service workers blocked; PWA behavior is tested separately. */
+export async function reloadAppAfterSeeding(page: Page) {
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await waitForAppReady(page)
+}
+
 /** Signs in, seeds the demo clinic, and reloads so pages read it. */
 export async function signInWithDemoData(page: Page) {
   await signIn(page)
   const demo = demoData()
   await seed(page, demo.rows)
-  await page.reload()
-  await waitForAppReady(page)
+  await reloadAppAfterSeeding(page)
+  await page.locator('main').waitFor({ state: 'visible', timeout: 30000 })
   return demo
 }

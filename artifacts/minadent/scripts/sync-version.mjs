@@ -93,7 +93,9 @@ if (existsSync(androidGradlePath)) {
   try {
     let gradleSrc = readFileSync(androidGradlePath, 'utf8')
     const vParts = newVersion.split('.').map((n) => parseInt(n, 10) || 0)
-    const vCode = vParts[0] * 100000 + vParts[1] * 100 + vParts[2]
+    // Stay above the legacy 3.8.0 code (308000), and preserve ordering across
+    // minor releases. Repeating the same build must not consume a new code.
+    const vCode = vParts[0] * 1000000 + vParts[1] * 1000 + vParts[2]
     gradleSrc = gradleSrc.replace(/versionCode \d+/, `versionCode ${vCode}`)
     gradleSrc = gradleSrc.replace(/versionName "[^"]+"/, `versionName "${newVersion}"`)
     writeFileSync(androidGradlePath, gradleSrc)

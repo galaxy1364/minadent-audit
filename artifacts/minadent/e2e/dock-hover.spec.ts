@@ -76,7 +76,7 @@ async function settleHover(page: Page, want: boolean) {
 
 test.describe('داک پایین', () => {
   test('🔴 hover روی داک هیچ جابه‌جایی افقی و سرریزی نمی‌سازد', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'این باگ پشت اسکرین‌کوچک‌تر از ۶۴۰ پیکسل رخ نمی‌دهد')
+    test.skip(testInfo.project.name.startsWith('iphone'), 'این باگ پشت اسکرین‌کوچک‌تر از ۶۴۰ پیکسل رخ نمی‌دهد')
     test.setTimeout(120_000)
 
     await signInWithDemoData(page)

@@ -101,16 +101,20 @@ describe('exportElectronicPrescriptionPayload & formatters', () => {
     updated_at: '2026-08-01T10:00:00.000Z',
   }
 
-  it('exports FHIR MedicationRequest payload accurately', () => {
+  it('exports a FHIR collection with local patient and prescriber references', () => {
     const payload = exportElectronicPrescriptionPayload(mockPrescription, mockPatient, mockDoctor)
-    expect(payload.resourceType).toBe('MedicationRequest')
-    expect(payload.trackingCode).toBe('TMN-98214')
-    expect(payload.insuranceSystem).toBe('tamin')
-    expect(payload.subject.fullName).toBe('رضا حسینی')
-    expect(payload.subject.nationalId).toBe('0012345678')
-    expect(payload.requester.name).toBe('دکتر سارا رضایی')
-    expect(payload.medications).toHaveLength(1)
-    expect(payload.medications[0].drugName).toBe('آموکسی‌سیلین')
+    expect(payload.resourceType).toBe('Bundle')
+    expect(payload.entry).toHaveLength(1)
+    const resource = payload.entry[0].resource
+    expect(resource.identifier).toEqual([{ value: 'TMN-98214' }])
+    expect(resource.contained).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ resourceType: 'Patient', name: [{ text: 'رضا حسینی' }] }),
+        expect.objectContaining({ resourceType: 'Practitioner', name: [{ text: 'سارا رضایی' }] }),
+      ])
+    )
+    expect(resource.requester).toEqual({ reference: '#prescriber' })
+    expect(resource.medicationCodeableConcept.text).toBe('آموکسی‌سیلین')
   })
 
   it('formats portal clipboard summary', () => {

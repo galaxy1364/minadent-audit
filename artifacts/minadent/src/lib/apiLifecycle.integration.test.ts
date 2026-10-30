@@ -6,6 +6,50 @@ import { queueOperation } from './sync'
 
 vi.mock('./sync', () => ({ queueOperation: vi.fn(), enqueueSync: vi.fn() }))
 
+describe('server invariant parity before offline persistence', () => {
+  it.each([-1, 0, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects invalid payment amount %s without saving',
+    async (amount) => {
+      await expect(
+        api.createPayment({
+          clinic_id: 'clinic-A',
+          patient_id: 'patient-A',
+          amount,
+          payment_date: '2026-10-30',
+          payment_method: 'cash',
+          status: 'completed',
+        } as any)
+      ).rejects.toThrow()
+      expect(await db.payments.count()).toBe(0)
+      expect(queueOperation).not.toHaveBeenCalled()
+    }
+  )
+  it('rejects a reversed appointment before adding it to the offline queue', async () => {
+    await expect(
+      api.createAppointment({
+        clinic_id: 'clinic-A',
+        patient_id: 'patient-A',
+        date: '2026-10-30',
+        start_time: '10:00',
+        end_time: '09:00',
+      } as any)
+    ).rejects.toThrow()
+    expect(await db.appointments.count()).toBe(0)
+  })
+  it('validates merged partial updates without overwriting the existing valid payment', async () => {
+    const payment = await api.createPayment({
+      clinic_id: 'clinic-A',
+      patient_id: 'patient-A',
+      amount: 100,
+      payment_date: '2026-10-30',
+      payment_method: 'cash',
+      status: 'completed',
+    } as any)
+    await expect(api.updatePayment(payment.id, { amount: -10 })).rejects.toThrow()
+    expect((await db.payments.get(payment.id))?.amount).toBe(100)
+  })
+})
+
 beforeEach(async () => {
   vi.mocked(queueOperation).mockReset()
   await db.transaction('rw', db.tables, () => Promise.all(db.tables.map((table) => table.clear())))
@@ -157,6 +201,41 @@ describe.each(contracts)(
 )
 
 describe('patient care and financial workflows', () => {
+  it('rolls back an edited payment and its parent totals when queue persistence fails', async () => {
+    const encounter = await api.createEncounter({ patient_id: 'patient-A', paid_amount: 0 } as any)
+    const payment = await api.createPayment({
+      patient_id: 'patient-A',
+      encounter_id: encounter.id,
+      amount: 100,
+      status: 'completed',
+      payment_method: 'cash',
+      payment_date: '2026-10-30',
+    } as any)
+    vi.mocked(queueOperation).mockImplementation(async (table) => {
+      if (table === 'payments') throw new Error('queue unavailable')
+    })
+    await expect(api.updatePayment(payment.id, { amount: 200 })).rejects.toThrow('queue unavailable')
+    expect((await db.payments.get(payment.id))?.amount).toBe(100)
+    expect((await db.encounters.get(encounter.id))?.paid_amount).toBe(100)
+  })
+  it('rolls back the whole installment plan when any child cannot be queued', async () => {
+    vi.mocked(queueOperation).mockImplementation(async (table) => {
+      if (table === 'installments') throw new Error('queue unavailable')
+    })
+    await expect(
+      api.createPaymentPlan(
+        { patient_id: 'patient-A', total_amount: 300, installment_count: 2, start_date: '2026-10-30' } as any,
+        [
+          { amount: 100, due_date: '2026-11-30' },
+          { amount: 200, due_date: '2026-12-30' },
+        ] as any,
+        { patient_id: 'patient-A', due_date: '2026-12-30' } as any
+      )
+    ).rejects.toThrow('queue unavailable')
+    expect(await db.payment_plans.count()).toBe(0)
+    expect(await db.installments.count()).toBe(0)
+    expect(await db.cheques.count()).toBe(0)
+  })
   it('queues each payment and rolls back its ledger effects when queue persistence fails', async () => {
     const encounter = await api.createEncounter({ patient_id: 'patient-A', paid_amount: 0 } as any)
     const payment = await api.createPayment({

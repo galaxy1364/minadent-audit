@@ -294,8 +294,24 @@ export async function fetchAppointments(startDate?: string, endDate?: string): P
   }))
 }
 
+function assertPositivePayment(amount: number) {
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('مبلغ پرداخت باید عدد مثبت و معتبر باشد')
+}
+
+function assertAppointmentTimeOrder(start: string, end: string) {
+  const seconds = (value: string) => {
+    const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(value || '')
+    if (!match) return Number.NaN
+    const [, h, m, s = '0'] = match
+    if (+h > 24 || +m > 59 || +s > 59 || (+h === 24 && (+m !== 0 || +s !== 0))) return Number.NaN
+    return +h * 3600 + +m * 60 + +s
+  }
+  if (!(seconds(end) > seconds(start))) throw new Error('ساعت پایان نوبت باید پس از ساعت شروع باشد')
+}
+
 export async function createAppointment(a: AppointmentInput): Promise<Appointment> {
   requireClinicId()
+  assertAppointmentTimeOrder(a.start_time, a.end_time)
   await assertTenantReferences(a)
   const { clinic_id, ...rest } = a
   const id = uid()
@@ -329,6 +345,7 @@ export async function updateAppointment(id: string, updates: Partial<Appointment
   if (!existing) throw new Error('نوبت یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Appointment = { ...existing, ...rest, updated_at: nowISO() }
+  assertAppointmentTimeOrder(updated.start_time, updated.end_time)
   await db.appointments.put(updated)
   await queueOperation('appointments', 'update', id, updated)
   return updated
@@ -542,6 +559,7 @@ export async function fetchPayments(patientId?: string): Promise<Payment[]> {
 
 export async function createPayment(p: PaymentInput): Promise<Payment> {
   requireClinicId()
+  assertPositivePayment(p.amount)
   await assertTenantReferences(p)
   const { clinic_id, ...rest } = p
   const id = uid()
@@ -1103,56 +1121,58 @@ export async function createPaymentPlan(
   await assertTenantReferences(p)
   await assertTenantReferences(installments)
   await assertTenantReferences(guaranteeCheque)
-  const { clinic_id, ...rest } = p
-  const planId = uid()
-  const plan: PaymentPlan = {
-    ...rest,
-    id: planId,
-    clinic_id: CLINIC_ID,
-    created_at: nowISO(),
-    updated_at: nowISO(),
-    sync_version: 1,
-  } as PaymentPlan
-  await db.payment_plans.put(plan)
-  await queueOperation('payment_plans', 'insert', planId, plan)
-  for (let idx = 0; idx < installments.length; idx++) {
-    const { clinic_id: _ci, ...instRest } = installments[idx]
-    const instId = uid()
-    const inst: Installment = {
-      ...instRest,
-      id: instId,
-      clinic_id: CLINIC_ID,
-      payment_plan_id: planId,
-      installment_number: instRest.installment_number ?? idx + 1,
-      created_at: nowISO(),
-      updated_at: nowISO(),
-      sync_version: 1,
-    } as Installment
-    await db.installments.put(inst)
-    await queueOperation('installments', 'insert', instId, inst)
-  }
-  // A payment plan always requires a guarantee cheque covering the full
-  // plan amount — collateral held separately from the (cash-only) monthly
-  // installments, not a scheduled deposit itself. Created atomically with
-  // the plan so a plan can never exist without one.
-  if (guaranteeCheque) {
-    const { clinic_id: _ci2, ...chequeRest } = guaranteeCheque
-    const chequeId = uid()
-    const cheque: Cheque = {
-      ...chequeRest,
-      amount: plan.total_amount,
-      purpose: 'guarantee',
-      payment_plan_id: planId,
-      id: chequeId,
+  return db.transaction('rw', db.payment_plans, db.installments, db.cheques, db.sync_queue, async () => {
+    const { clinic_id, ...rest } = p
+    const planId = uid()
+    const plan: PaymentPlan = {
+      ...rest,
+      id: planId,
       clinic_id: CLINIC_ID,
       created_at: nowISO(),
       updated_at: nowISO(),
       sync_version: 1,
-    } as Cheque
-    await db.cheques.put(cheque)
-    await queueOperation('cheques', 'insert', chequeId, cheque)
-  }
-  return plan
+    } as PaymentPlan
+    await db.payment_plans.put(plan)
+    await queueOperation('payment_plans', 'insert', planId, plan)
+    for (let idx = 0; idx < installments.length; idx++) {
+      const { clinic_id: _ci, ...instRest } = installments[idx]
+      const instId = uid()
+      const inst: Installment = {
+        ...instRest,
+        id: instId,
+        clinic_id: CLINIC_ID,
+        payment_plan_id: planId,
+        installment_number: instRest.installment_number ?? idx + 1,
+        created_at: nowISO(),
+        updated_at: nowISO(),
+        sync_version: 1,
+      } as Installment
+      await db.installments.put(inst)
+      await queueOperation('installments', 'insert', instId, inst)
+    }
+    // A payment plan always requires a guarantee cheque covering the full
+    // plan amount — collateral held separately from the (cash-only) monthly
+    // installments, not a scheduled deposit itself. Created atomically with
+    // the plan so a plan can never exist without one.
+    if (guaranteeCheque) {
+      const { clinic_id: _ci2, ...chequeRest } = guaranteeCheque
+      const chequeId = uid()
+      const cheque: Cheque = {
+        ...chequeRest,
+        amount: plan.total_amount,
+        purpose: 'guarantee',
+        payment_plan_id: planId,
+        id: chequeId,
+        clinic_id: CLINIC_ID,
+        created_at: nowISO(),
+        updated_at: nowISO(),
+        sync_version: 1,
+      } as Cheque
+      await db.cheques.put(cheque)
+      await queueOperation('cheques', 'insert', chequeId, cheque)
+    }
+    return plan
+  })
 }
 
 export async function updateInstallment(id: string, updates: Partial<InstallmentInput>): Promise<Installment> {
@@ -1900,70 +1920,73 @@ export async function deactivateProcedure(id: string): Promise<void> {
 export async function updatePayment(id: string, updates: Partial<PaymentInput>): Promise<Payment> {
   requireClinicId()
   await assertTenantReferences(updates, id)
-  const existing = await tenantGet(db.payments, id)
-  if (!existing) throw new Error('پرداخت یافت نشد')
-  const { clinic_id, ...rest } = updates
-  const updated: Payment = { ...existing, ...rest, updated_at: nowISO() }
-  await db.payments.put(updated)
-  await queueOperation('payments', 'update', id, rest)
+  return db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
+    const existing = await tenantGet(db.payments, id)
+    if (!existing) throw new Error('پرداخت یافت نشد')
+    const { clinic_id, ...rest } = updates
+    const updated: Payment = { ...existing, ...rest, updated_at: nowISO() }
+    assertPositivePayment(updated.amount)
+    await db.payments.put(updated)
+    await queueOperation('payments', 'update', id, rest)
 
-  // MOD-MONEY-004 | Recompute every parent whose total could have moved, not
-  // just the one the payment points at now.
-  //
-  // The old guard read `updated.encounter_id` / `updated.implant_case_id` —
-  // the NEW values. Re-assigning a payment from encounter A to encounter B
-  // therefore recomputed B and never A, leaving A's paid_amount inflated by
-  // the full amount for good, with no way to notice except by manually
-  // totalling the ledger. Same bug for implant_case_id.
-  //
-  // So the affected parents are collected from BOTH the old and the new row,
-  // and the trigger is "something that affects a total changed", which
-  // includes the re-assignment itself and not only amount/status.
-  const parents = new Set<string>()
-  const implantParents = new Set<string>()
+    // MOD-MONEY-004 | Recompute every parent whose total could have moved, not
+    // just the one the payment points at now.
+    //
+    // The old guard read `updated.encounter_id` / `updated.implant_case_id` —
+    // the NEW values. Re-assigning a payment from encounter A to encounter B
+    // therefore recomputed B and never A, leaving A's paid_amount inflated by
+    // the full amount for good, with no way to notice except by manually
+    // totalling the ledger. Same bug for implant_case_id.
+    //
+    // So the affected parents are collected from BOTH the old and the new row,
+    // and the trigger is "something that affects a total changed", which
+    // includes the re-assignment itself and not only amount/status.
+    const parents = new Set<string>()
+    const implantParents = new Set<string>()
 
-  if (existing.encounter_id) parents.add(existing.encounter_id)
-  if (updated.encounter_id) parents.add(updated.encounter_id)
-  if (existing.implant_case_id) implantParents.add(existing.implant_case_id)
-  if (updated.implant_case_id) implantParents.add(updated.implant_case_id)
+    if (existing.encounter_id) parents.add(existing.encounter_id)
+    if (updated.encounter_id) parents.add(updated.encounter_id)
+    if (existing.implant_case_id) implantParents.add(existing.implant_case_id)
+    if (updated.implant_case_id) implantParents.add(updated.implant_case_id)
 
-  const totalChanged =
-    rest.amount !== undefined ||
-    rest.status !== undefined ||
-    rest.encounter_id !== undefined ||
-    rest.implant_case_id !== undefined
+    const totalChanged =
+      rest.amount !== undefined ||
+      rest.status !== undefined ||
+      rest.encounter_id !== undefined ||
+      rest.implant_case_id !== undefined
 
-  if (totalChanged) {
-    for (const encounterId of parents) {
-      const ledger = await db.payments.where('encounter_id').equals(encounterId).toArray()
-      const totalPaid = ledger
-        .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
-        .reduce((sum, p) => sum + (p.amount ?? 0), 0)
-      const enc = await tenantGet(db.encounters, encounterId)
-      if (enc) {
-        const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
-        await db.encounters.put(updatedEnc)
-        await queueOperation('encounters', 'update', enc.id, { paid_amount: totalPaid })
+    if (totalChanged) {
+      for (const encounterId of parents) {
+        const ledger = await db.payments.where('encounter_id').equals(encounterId).toArray()
+        const totalPaid = ledger
+          .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
+          .reduce((sum, p) => sum + (p.amount ?? 0), 0)
+        const enc = await tenantGet(db.encounters, encounterId)
+        if (enc) {
+          const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
+          await db.encounters.put(updatedEnc)
+          await queueOperation('encounters', 'update', enc.id, { paid_amount: totalPaid })
+        }
+      }
+
+      for (const caseId of implantParents) {
+        const ledger = await db.payments
+          .where('implant_case_id')
+          .equals(caseId)
+          .and((row) => row.clinic_id === CLINIC_ID)
+          .toArray()
+        const totalPaid = ledger.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount ?? 0), 0)
+        const implantCase = await tenantGet(db.implant_cases, caseId)
+        if (implantCase) {
+          const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
+          await db.implant_cases.put(updatedCase)
+          await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: totalPaid })
+        }
       }
     }
 
-    for (const caseId of implantParents) {
-      const ledger = await db.payments
-        .where('implant_case_id')
-        .equals(caseId)
-        .and((row) => row.clinic_id === CLINIC_ID)
-        .toArray()
-      const totalPaid = ledger.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount ?? 0), 0)
-      const implantCase = await tenantGet(db.implant_cases, caseId)
-      if (implantCase) {
-        const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
-        await db.implant_cases.put(updatedCase)
-        await queueOperation('implant_cases', 'update', implantCase.id, { paid_amount: totalPaid })
-      }
-    }
-  }
-
-  return updated
+    return updated
+  })
 }
 
 // ── Lab Update ───────────────────────────────────────────────

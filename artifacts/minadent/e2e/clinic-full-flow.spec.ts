@@ -1,3 +1,4 @@
+import { reloadAppAfterSeeding } from './support/harness'
 import { test, expect } from '@playwright/test'
 import { signIn, seed, waitForAppReady, CLINIC_ID } from './support/harness'
 import {
@@ -107,7 +108,7 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
 
     await signIn(page)
     await seed(page, scaffold())
-    await page.reload()
+    await reloadAppAfterSeeding(page)
     await waitForAppReady(page)
 
     // ۱. بیمار جدید ─ اعتبارسنجی فیلدهای اجباری، هشدار حساسیت

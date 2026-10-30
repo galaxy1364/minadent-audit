@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test'
 import AxeBuilder from './support/axeBuilder'
-  import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
+import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
 
 /**
  * MOD-TEST-A11Y | چک خودکار برچسب‌های صفحه‌خوان
@@ -38,7 +38,9 @@ const A11Y_RULES = [
 async function expectNoMissingLabels(page: Page, screenName: string) {
   const results = await new AxeBuilder({ page }).withRules(A11Y_RULES).analyze()
   const details = results.violations
-    .map((v) => `- ${v.id}: ${v.help}\n${v.nodes.map((n) => `  ${n.target.join(' ')} :: ${n.failureSummary}`).join('\n')}`)
+    .map(
+      (v) => `- ${v.id}: ${v.help}\n${v.nodes.map((n) => `  ${n.target.join(' ')} :: ${n.failureSummary}`).join('\n')}`
+    )
     .join('\n')
   expect(results.violations, `${screenName} عنصر تعاملی بدون نام قابل‌دسترس دارد:\n${details}`).toEqual([])
 }
@@ -83,7 +85,9 @@ test.describe('دسترس‌پذیری — نام قابل‌دسترس روی �
 
   test('سالن انتظار (نمایشگر عمومی)', async ({ page }) => {
     test.setTimeout(60_000)
+    await signInWithDemoData(page)
     await page.goto('/#/waiting-room')
+    await page.reload()
 
     // MOD-E2E-006 | Do not wait for `networkidle` on a screen that polls.
     //

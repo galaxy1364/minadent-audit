@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  evaluateDigitalOcclusion,
-  TScanOcclusalRecordingInput,
-} from './digitalOcclusionTScanEngine'
+import { evaluateDigitalOcclusion, TScanOcclusalRecordingInput } from './digitalOcclusionTScanEngine'
 
 describe('Item 6: Digital Occlusion T-Scan & DTR Studio', () => {
   it('confirms balanced occlusion with ideal 50/50 distribution and rapid disclusion time (< 0.40s)', () => {
@@ -14,7 +11,7 @@ describe('Item 6: Digital Occlusion T-Scan & DTR Studio', () => {
       posteriorForcePercentage: 90.0,
       rightLateralDisclusionTimeSeconds: 0.32,
       leftLateralDisclusionTimeSeconds: 0.28,
-      protrusiveDisclusionTimeSeconds: 0.30,
+      protrusiveDisclusionTimeSeconds: 0.3,
       individualToothForces: [
         { toothFdi: 16, percentageOfTotalForce: 12.0, hasPorcelainRestorationOrImplant: false },
         { toothFdi: 26, percentageOfTotalForce: 11.5, hasPorcelainRestorationOrImplant: false },
@@ -56,8 +53,8 @@ describe('Item 6: Digital Occlusion T-Scan & DTR Studio', () => {
     expect(report.isForceSpikeDetected).toBe(true)
     expect(report.highestForceToothFdi).toBe(26)
     expect(report.highestForcePercent).toBe(28.5)
-    expect(report.occlusalTraumaRiskAlertsFa.some(a => a.includes('Force Spike') && a.includes('26'))).toBe(true)
-    expect(report.clinicalCoronoplastyGuidanceFa.some(g => g.includes('تعدیل انتخابی اکلوژن'))).toBe(true)
+    expect(report.occlusalTraumaRiskAlertsFa.some((a) => a.includes('Force Spike') && a.includes('26'))).toBe(true)
+    expect(report.clinicalCoronoplastyGuidanceFa.some((g) => g.includes('تعدیل انتخابی اکلوژن'))).toBe(true)
   })
 
   it('diagnoses prolonged disclusion time (>= 0.50s) and indicates Kerstein DTR Therapy', () => {
@@ -81,7 +78,7 @@ describe('Item 6: Digital Occlusion T-Scan & DTR Studio', () => {
 
     expect(report.isDtrTherapyIndicated).toBe(true)
     expect(report.disclusionTimeDiagnosisFa).toContain('زمان دیسکلوژن به شدت طولانی')
-    expect(report.clinicalCoronoplastyGuidanceFa.some(c => c.includes('DTR Therapy'))).toBe(true)
+    expect(report.clinicalCoronoplastyGuidanceFa.some((c) => c.includes('DTR Therapy'))).toBe(true)
   })
 
   it('flags anterior hyper-loading (> 18%) risk of abfraction and porcelain fracture', () => {
@@ -104,6 +101,8 @@ describe('Item 6: Digital Occlusion T-Scan & DTR Studio', () => {
     const report = evaluateDigitalOcclusion(input)
 
     expect(report.isOcclusalBalanceHarmonious).toBe(false)
-    expect(report.occlusalTraumaRiskAlertsFa.some(a => a.includes('بارگذاری شدید و غیرطبیعی دندان‌های قدامی'))).toBe(true)
+    expect(report.occlusalTraumaRiskAlertsFa.some((a) => a.includes('بارگذاری شدید و غیرطبیعی دندان‌های قدامی'))).toBe(
+      true
+    )
   })
 })

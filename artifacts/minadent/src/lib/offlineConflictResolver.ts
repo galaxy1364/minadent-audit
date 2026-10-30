@@ -45,18 +45,14 @@ const CLINICAL_FIELDS = new Set([
 export function resolveOfflineConflict<T extends SyncRecord>(
   baseRecord: T,
   versionA: T, // e.g., Secretary edit
-  versionB: T  // e.g., Doctor edit
+  versionB: T // e.g., Doctor edit
 ): ConflictResolutionResult<T> {
   const merged: Record<string, any> = { ...baseRecord }
   const resolvedFields: string[] = []
   let hasConflict = false
   const conflictDetails: string[] = []
 
-  const allKeys = new Set([
-    ...Object.keys(baseRecord),
-    ...Object.keys(versionA),
-    ...Object.keys(versionB),
-  ])
+  const allKeys = new Set([...Object.keys(baseRecord), ...Object.keys(versionA), ...Object.keys(versionB)])
 
   for (const key of allKeys) {
     if (key === 'id' || key === 'clinic_id' || key === 'updated_at' || key === 'updated_by_role') {

@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { authorizeDispatch, normalizeDispatchPhone, claimSmsDispatch, DispatchError } from '../_shared/authorize.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,6 +8,7 @@ const corsHeaders = {
 };
 
 interface SMSRequest {
+  clinic_id?: string;
   to: string;
   /** ارسال پیام خام */
   message?: string;
@@ -149,16 +150,21 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
+  if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'POST required' }), { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
     const reqBody: SMSRequest = await req.json();
-    const { to, type } = reqBody;
+    const context = await authorizeDispatch(req, '/sms', reqBody.clinic_id);
+    const supabaseClient = context.admin;
+    const to = normalizeDispatchPhone(reqBody.to);
+    const { type } = reqBody;
     const message = buildMessage(reqBody);
+    if (message.length > 2000) throw new DispatchError(400, 'متن پیام بیش از حد طولانی است');
+    const variants = [to, '+98' + to.slice(1), '0098' + to.slice(1)];
+    const { data: recipients, error: recipientError } = await supabaseClient.from('patients')
+      .select('id').eq('clinic_id', context.clinicId).in('phone', variants).limit(1);
+    if (recipientError || !recipients?.length) throw new DispatchError(403, 'گیرنده باید بیمار کلینیک فعال باشد');
+    await claimSmsDispatch(supabaseClient, context.clinicId, to, context.actorId);
 
     if (!to || !message) {
       return new Response(
@@ -176,6 +182,7 @@ Deno.serve(async (req: Request) => {
       .from('sms_logs')
       .insert({
         id: crypto.randomUUID(),
+        clinic_id: context.clinicId,
         recipient: to,
         message: message,
         type: type || 'general',
@@ -201,7 +208,7 @@ Deno.serve(async (req: Request) => {
     console.error('Error processing request:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: error instanceof DispatchError ? error.status : 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

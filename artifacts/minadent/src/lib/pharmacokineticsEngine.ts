@@ -77,16 +77,20 @@ export function evaluatePharmacokinetics(
 
   // A. CYP3A4: Macrolides (Clarithromycin, Erythromycin) + Statins
   const isMacrolide = rxName.includes('clarithromycin') || rxName.includes('erythromycin')
-  const hasStatin = activeMeds.some((m) => m.includes('simvastatin') || m.includes('atorvastatin') || m.includes('lovastatin'))
+  const hasStatin = activeMeds.some(
+    (m) => m.includes('simvastatin') || m.includes('atorvastatin') || m.includes('lovastatin')
+  )
   if (isMacrolide && hasStatin) {
     alerts.push({
       severity: 'CRITICAL_HARD_STOP',
       dentalMedication: plannedRx.medicationName,
-      interactingMedication: patient.activeMaintenanceMedications.find((m) => m.toLowerCase().includes('statin')) || 'Statin',
+      interactingMedication:
+        patient.activeMaintenanceMedications.find((m) => m.toLowerCase().includes('statin')) || 'Statin',
       enzymePathway: 'CYP3A4 Inhibition',
       mechanismFa: 'مهار شدید آنزیم سیتوکروم P450 3A4 کبدی توسط ماکرولید و افزایش بیش از ۱۰ برابری غلظت سرمی استاتین',
       clinicalRiskFa: 'ایست قرمز مطلق: خطر تخریب حاد عضلانی (رابدومیولیز)، میوگلوبینوری و نارسایی حاد توبولار کلیه!',
-      mandatoryAlternativeFa: 'تجویز آزیترومایسین (Azithromycin 500mg) یا آموکسی‌سیلین، یا قطع موقت مصرف استاتین با نظر پزشک معالج.',
+      mandatoryAlternativeFa:
+        'تجویز آزیترومایسین (Azithromycin 500mg) یا آموکسی‌سیلین، یا قطع موقت مصرف استاتین با نظر پزشک معالج.',
     })
   }
 
@@ -101,12 +105,17 @@ export function evaluatePharmacokinetics(
       enzymePathway: 'CYP2C9 Inhibition',
       mechanismFa: 'مهار ایزوآنزیم CYP2C9 کبدی که مسئول متابولیسم ایزومر فعال S-وارفارین است',
       clinicalRiskFa: 'ایست قرمز مطلق: جهش ناگهانی و انفجاری شاخص INR به بالای ۷.۰ الی ۱۰.۰ و خونریزی داخلی کشنده!',
-      mandatoryAlternativeFa: 'استفاده از سوسپانسیون غیرقابل جذب نیتروستاتین (Nystatin Oral Drops) برای کاندیدیازیس دهانی.',
+      mandatoryAlternativeFa:
+        'استفاده از سوسپانسیون غیرقابل جذب نیتروستاتین (Nystatin Oral Drops) برای کاندیدیازیس دهانی.',
     })
   }
 
   // C. NSAIDs + Lithium
-  const isNsaid = rxName.includes('ibuprofen') || rxName.includes('gelofen') || rxName.includes('naproxen') || rxName.includes('indomethacin')
+  const isNsaid =
+    rxName.includes('ibuprofen') ||
+    rxName.includes('gelofen') ||
+    rxName.includes('naproxen') ||
+    rxName.includes('indomethacin')
   const hasLithium = activeMeds.some((m) => m.includes('lithium') || m.includes('لیتیم'))
   if (isNsaid && hasLithium) {
     alerts.push({
@@ -121,8 +130,12 @@ export function evaluatePharmacokinetics(
   }
 
   // D. NSAIDs + ACE Inhibitors + Diuretics ("Triple Whammy")
-  const hasAcei = activeMeds.some((m) => m.includes('enalapril') || m.includes('captopril') || m.includes('lisinopril') || m.includes('losartan'))
-  const hasDiuretic = activeMeds.some((m) => m.includes('furosemide') || m.includes('hydrochlorothiazide') || m.includes('spironolactone'))
+  const hasAcei = activeMeds.some(
+    (m) => m.includes('enalapril') || m.includes('captopril') || m.includes('lisinopril') || m.includes('losartan')
+  )
+  const hasDiuretic = activeMeds.some(
+    (m) => m.includes('furosemide') || m.includes('hydrochlorothiazide') || m.includes('spironolactone')
+  )
   if (isNsaid && hasAcei && hasDiuretic) {
     alerts.push({
       severity: 'MAJOR_WARNING',
@@ -149,10 +162,13 @@ export function evaluatePharmacokinetics(
     isAdjustmentRequired = true
     if (rxName.includes('amoxicillin')) {
       adjustedPrescriptionFa = 'آموکسی‌سیلین ۵۰۰ میلی‌گرم هر ۲۴ ساعت، تجویز دقیقا بلافاصله پس از اتمام جلسه دیالیز'
-      hemodialysisTimingFa = 'به دلیل فیلتر شدن ۳۰ الی ۵۰ درصد دارو حین همودیالیز، دوز تکمیلی بلافاصله پس از جلسه دیالیز مصرف شود.'
+      hemodialysisTimingFa =
+        'به دلیل فیلتر شدن ۳۰ الی ۵۰ درصد دارو حین همودیالیز، دوز تکمیلی بلافاصله پس از جلسه دیالیز مصرف شود.'
     }
     if (isNsaid) {
-      renalWarnings.push('مصرف مسکن‌های NSAID در بیماران دیالیزی به دلیل احتباس شدید مایعات و مسمومیت کلیوی اکیداً ممنوع است.')
+      renalWarnings.push(
+        'مصرف مسکن‌های NSAID در بیماران دیالیزی به دلیل احتباس شدید مایعات و مسمومیت کلیوی اکیداً ممنوع است.'
+      )
     }
   } else if (egfr < 15) {
     ckdStageFa = 'نارسایی کلیوی مرحله ۵ (eGFR < 15 mL/min - نارسایی پیشرفته)'

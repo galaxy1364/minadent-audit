@@ -87,10 +87,12 @@ export function evaluatePediatricSpacePlan(input: MixedDentitionCaseInput): Spac
       predictedSuccessorWidthMm: Number(predictedSuccessorWidth.toFixed(2)),
       spaceDiscrepancyMm: Number(spaceDiscrepancy.toFixed(2)),
       leewaySpaceSignificanceFa: 'رویش دندان پرمولر جانشین در کمتر از ۶ ماه آینده مورد انتظار است.',
-      applianceDesignGuidanceFa: 'به دلیل تشکیل بیش از دو‌سوم ریشه دندان دائمی جانشین یا ضخامت استخوان رویی کمتر از ۱ میلی‌متر، رویش طبیعی به زودی رخ می‌دهد و نیازی به قرار دادن پلاک فضا‌نگه‌دار نیست.',
+      applianceDesignGuidanceFa:
+        'به دلیل تشکیل بیش از دو‌سوم ریشه دندان دائمی جانشین یا ضخامت استخوان رویی کمتر از ۱ میلی‌متر، رویش طبیعی به زودی رخ می‌دهد و نیازی به قرار دادن پلاک فضا‌نگه‌دار نیست.',
       contraindicationAlertsFa: [],
       followUpChecklistFa: ['ویزیت و رادیوگرافی کنترلی ۳ ماه بعد جهت ارزیابی مسیر رویش.'],
-      summaryFa: 'فضا‌نگه‌دار اندیکاسیون ندارد؛ ریشه پرمولر جانشین به حد کافی رشد کرده و رویش خودبه‌خودی قریب‌الوقوع است.',
+      summaryFa:
+        'فضا‌نگه‌دار اندیکاسیون ندارد؛ ریشه پرمولر جانشین به حد کافی رشد کرده و رویش خودبه‌خودی قریب‌الوقوع است.',
     }
   }
 
@@ -104,17 +106,20 @@ export function evaluatePediatricSpacePlan(input: MixedDentitionCaseInput): Spac
       if (input.hasPermanentLowerIncisorsErupted) {
         appliance = 'LINGUAL_HOLDING_ARCH_LHA'
         applianceName = 'قوس نگهدارنده زبانی فک پایین (Lingual Holding Arch - LHA)'
-        designGuidance = 'بند روی دندان‌های آسیای اول دائمی (۳۶ و ۴۶) به همراه سیم زبانی ۰.۰۳۶ اینچ مماس بر سطح لینگوال ثنایا با امگا لوپ‌های تنظیمی.'
+        designGuidance =
+          'بند روی دندان‌های آسیای اول دائمی (۳۶ و ۴۶) به همراه سیم زبانی ۰.۰۳۶ اینچ مماس بر سطح لینگوال ثنایا با امگا لوپ‌های تنظیمی.'
       } else {
         appliance = 'BAND_AND_LOOP'
         applianceName = 'دو عدد فضا‌نگه‌دار بند و لوپ مجزا در دو طرف'
-        designGuidance = 'به دلیل عدم رویش ثنایای دائمی پایین، قرار دادن LHA می‌تواند جوانه دندان‌ها را به سمت لبیال شیفت دهد؛ لذا دو دستگاه بند و لوپ یکطرفه مستقل توصیه می‌شود.'
+        designGuidance =
+          'به دلیل عدم رویش ثنایای دائمی پایین، قرار دادن LHA می‌تواند جوانه دندان‌ها را به سمت لبیال شیفت دهد؛ لذا دو دستگاه بند و لوپ یکطرفه مستقل توصیه می‌شود.'
       }
     } else {
       // Maxillary Bilateral
       appliance = 'NANCE_PALATAL_ARCH'
       applianceName = 'پلاک کام نانس (Nance Palatal Holding Arch) یا TPA'
-      designGuidance = 'بند روی مولرهای اول دائمی بالا با دکمه آکریلی روی برجستگی قدام کام جهت مقاومت حداکثری در برابر مزیال دریفت.'
+      designGuidance =
+        'بند روی مولرهای اول دائمی بالا با دکمه آکریلی روی برجستگی قدام کام جهت مقاومت حداکثری در برابر مزیال دریفت.'
     }
   } else {
     // Unilateral
@@ -125,15 +130,19 @@ export function evaluatePediatricSpacePlan(input: MixedDentitionCaseInput): Spac
       // Distal Shoe Indication
       appliance = 'DISTAL_SHOE'
       applianceName = 'فضا‌نگه‌دار دیستال شو (Distal Shoe Space Maintainer)'
-      designGuidance = 'بند روی آسیای اول شیری (D) با تیغه فلزی داخل آلوئول مماس بر سطح مزیال جوانه مولر اول دائمی رویش نیافته جهت هدایت مسیر رویش.'
+      designGuidance =
+        'بند روی آسیای اول شیری (D) با تیغه فلزی داخل آلوئول مماس بر سطح مزیال جوانه مولر اول دائمی رویش نیافته جهت هدایت مسیر رویش.'
 
       if (input.hasCardiacEndocarditisOrImmunodeficiencyRisk) {
-        alerts.push('ایست سخت پزشکی: بیمار دارای ریسک اندوکاردیت عفونی یا نقص ایمنی است. کاربرد دیستال شو به دلیل امتداد داخل آلوئول و ایجاد فیستول مزمن عفونی مطلقاً ممنوع است. جایگزینی با پروتز متحرک یا نظارت منظم الزامی است.')
+        alerts.push(
+          'ایست سخت پزشکی: بیمار دارای ریسک اندوکاردیت عفونی یا نقص ایمنی است. کاربرد دیستال شو به دلیل امتداد داخل آلوئول و ایجاد فیستول مزمن عفونی مطلقاً ممنوع است. جایگزینی با پروتز متحرک یا نظارت منظم الزامی است.'
+        )
       }
     } else {
       appliance = 'BAND_AND_LOOP'
       applianceName = 'فضا‌نگه‌دار بند و لوپ ثابت (Band and Loop Space Maintainer)'
-      designGuidance = 'بند محکم روی دندان پایه شیری یا دائمی با لوپ سیم استنلس استیل مماس بر سطح دیستال دندان قدامی بدون تداخل با رویش پرمولر.'
+      designGuidance =
+        'بند محکم روی دندان پایه شیری یا دائمی با لوپ سیم استنلس استیل مماس بر سطح دیستال دندان قدامی بدون تداخل با رویش پرمولر.'
     }
   }
 
@@ -144,7 +153,7 @@ export function evaluatePediatricSpacePlan(input: MixedDentitionCaseInput): Spac
   followUp.push('بررسی پایداری سمان و عدم لقی بند در هر ویزیت ۶ ماهه.')
   followUp.push('پایش رادیوگرافیک سالانه جهت خارج کردن دستگاه به محض لمس دندان جانشین در زیر مخاط دهان.')
 
-  let summaryFa = `طرح فضا‌نگه‌دار کودکان: تجویز دستگاه ${applianceName}. کسری فضا: ${spaceDiscrepancy < 0 ? Math.abs(spaceDiscrepancy).toFixed(1) + 'mm کمبود فضا' : 'فضای کافی'}.`
+  const summaryFa = `طرح فضا‌نگه‌دار کودکان: تجویز دستگاه ${applianceName}. کسری فضا: ${spaceDiscrepancy < 0 ? Math.abs(spaceDiscrepancy).toFixed(1) + 'mm کمبود فضا' : 'فضای کافی'}.`
 
   return {
     isSpaceMaintainerIndicated: true,

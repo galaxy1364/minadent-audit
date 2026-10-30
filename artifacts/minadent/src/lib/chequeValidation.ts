@@ -141,10 +141,7 @@ function amountOf(value: string | number): number {
  * banking details on the next. Validating everything on step one would
  * reject a cheque for a missing field the person has not been shown yet.
  */
-export function validateCheque(
-  draft: ChequeDraft,
-  stage: 'basics' | 'banking' | 'all' = 'all',
-): ChequeValidation {
+export function validateCheque(draft: ChequeDraft, stage: 'basics' | 'banking' | 'all' = 'all'): ChequeValidation {
   const purpose: 'payment' | 'guarantee' = draft.isGuarantee ? 'guarantee' : 'payment'
 
   if (!draft.patient_id) return { error: 'انتخاب بیمار الزامی است', purpose }
@@ -213,7 +210,11 @@ export function validateChequeTransfer(
     return { isValid: false, valid: false, error: 'نام و مشخصات دریافت‌کننده (طرف حساب) الزامی است' }
   }
   if (!draft.transferred_to_type || !String(draft.transferred_to_type).trim()) {
-    return { isValid: false, valid: false, error: 'نوع طرف حساب (لابراتوار، پزشک، تامین‌کننده، هزینه یا سایر) الزامی است' }
+    return {
+      isValid: false,
+      valid: false,
+      error: 'نوع طرف حساب (لابراتوار، پزشک، تامین‌کننده، هزینه یا سایر) الزامی است',
+    }
   }
   if (!draft.transferred_date || !String(draft.transferred_date).trim()) {
     return { isValid: false, valid: false, error: 'تاریخ واگذاری / خرج کردن چک الزامی است' }
@@ -248,5 +249,3 @@ export function validateGuaranteeReturn(
   }
   return { isValid: true, valid: true, error: undefined }
 }
-
-

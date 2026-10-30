@@ -6,17 +6,47 @@ import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { toothLabel } from '../lib/toothLabel'
 import { useNavigate } from 'react-router-dom'
 import {
-  Archive as ArchiveIcon, Search, Users, IdCard, RotateCcw, User, Building2,
-  Syringe, FlaskConical, Settings2, Download, Calendar, LayoutGrid, List,
-  Eye, Phone, PhoneCall, X
+  Archive as ArchiveIcon,
+  Search,
+  Users,
+  IdCard,
+  RotateCcw,
+  User,
+  Building2,
+  Syringe,
+  FlaskConical,
+  Settings2,
+  Download,
+  Calendar,
+  LayoutGrid,
+  List,
+  Eye,
+  Phone,
+  X,
 } from 'lucide-react'
 import {
-  fetchPatients, fetchStaff, updatePatient, updateStaff,
-  fetchInsuranceCompanies, updateInsuranceCompany, fetchImplantCases,
-  updateImplantCase, fetchLabs, updateLab, fetchDoctors, updateDoctor,
-  fetchUnits, updateUnit, fetchProcedures, updateProcedure,
-  fetchInventoryItems, updateInventoryItem, fetchTreatmentPackages,
-  updateTreatmentPackage, fetchSmsTemplates, updateSmsTemplate
+  fetchPatients,
+  fetchStaff,
+  updatePatient,
+  updateStaff,
+  fetchInsuranceCompanies,
+  updateInsuranceCompany,
+  fetchImplantCases,
+  updateImplantCase,
+  fetchLabs,
+  updateLab,
+  fetchDoctors,
+  updateDoctor,
+  fetchUnits,
+  updateUnit,
+  fetchProcedures,
+  updateProcedure,
+  fetchInventoryItems,
+  updateInventoryItem,
+  fetchTreatmentPackages,
+  updateTreatmentPackage,
+  fetchSmsTemplates,
+  updateSmsTemplate,
 } from '../lib/api'
 import { toJalaliStringPretty, toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import type { Patient, Staff as StaffType, InsuranceCompany, ImplantCaseWithRelations, Laboratory } from '../types'
@@ -72,7 +102,9 @@ export default function Archive() {
     setViewModeState(mode)
   }
 
-  const [configRows, setConfigRows] = useState<{ kind: string; label: string; id: string; name: string; restore: (id: string) => Promise<unknown> }[]>([])
+  const [configRows, setConfigRows] = useState<
+    { kind: string; label: string; id: string; name: string; restore: (id: string) => Promise<unknown> }[]
+  >([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
 
@@ -101,26 +133,68 @@ export default function Archive() {
         fetchSmsTemplates().catch(() => []),
       ])
       const inactive = <T extends { id: string; is_active?: boolean | null }>(
-        rows: T[], kind: string, label: string,
-        name: (r: T) => string, restore: (id: string) => Promise<unknown>,
-      ) => rows.filter((r) => r.is_active === false)
-        .map((r) => ({ kind, label, id: r.id, name: name(r), restore }))
+        rows: T[],
+        kind: string,
+        label: string,
+        name: (r: T) => string,
+        restore: (id: string) => Promise<unknown>
+      ) => rows.filter((r) => r.is_active === false).map((r) => ({ kind, label, id: r.id, name: name(r), restore }))
 
       setConfigRows([
-        ...inactive(docs, 'doctor', 'پزشک', (d) => `دکتر ${d.name || ''}`, (id) => updateDoctor(id, { is_active: true })),
-        ...inactive(units, 'unit', 'یونیت', (u) => u.name || '', (id) => updateUnit(id, { is_active: true })),
-        ...inactive(procs, 'procedure', 'رویه', (p) => `${p.name || ''} (${p.code || ''})`, (id) => updateProcedure(id, { is_active: true })),
-        ...inactive(inv, 'inventory', 'کالا', (i) => i.name || '', (id) => updateInventoryItem(id, { is_active: true })),
-        ...inactive(packs, 'package', 'پکیج', (p) => p.name || '', (id) => updateTreatmentPackage(id, { is_active: true })),
-        ...inactive(tmpl, 'template', 'قالب پیامک', (t) => t.name || '', (id) => updateSmsTemplate(id, { is_active: true })),
+        ...inactive(
+          docs,
+          'doctor',
+          'پزشک',
+          (d) => `دکتر ${d.name || ''}`,
+          (id) => updateDoctor(id, { is_active: true })
+        ),
+        ...inactive(
+          units,
+          'unit',
+          'یونیت',
+          (u) => u.name || '',
+          (id) => updateUnit(id, { is_active: true })
+        ),
+        ...inactive(
+          procs,
+          'procedure',
+          'رویه',
+          (p) => `${p.name || ''} (${p.code || ''})`,
+          (id) => updateProcedure(id, { is_active: true })
+        ),
+        ...inactive(
+          inv,
+          'inventory',
+          'کالا',
+          (i) => i.name || '',
+          (id) => updateInventoryItem(id, { is_active: true })
+        ),
+        ...inactive(
+          packs,
+          'package',
+          'پکیج',
+          (p) => p.name || '',
+          (id) => updateTreatmentPackage(id, { is_active: true })
+        ),
+        ...inactive(
+          tmpl,
+          'template',
+          'قالب پیامک',
+          (t) => t.name || '',
+          (id) => updateSmsTemplate(id, { is_active: true })
+        ),
       ])
     } finally {
       setLoading(false)
     }
   }
 
-  useEffect(() => { loadData() }, [])
-  const ptr = usePullToRefresh(async () => { await loadData() })
+  useEffect(() => {
+    loadData()
+  }, [])
+  const ptr = usePullToRefresh(async () => {
+    await loadData()
+  })
 
   const availableYears = useMemo(() => {
     const years = new Set<string>()
@@ -165,10 +239,12 @@ export default function Archive() {
     h.confirm()
     chimes.playSuccess()
     const header = 'نام,نام خانوادگی,شماره پرونده,شماره تماس,کد ملی,تاریخ پذیرش / ثبت\n'
-    const rows = filteredPatients.map((p) => {
-      const dateStr = p.created_at ? toJalaliString(p.created_at) : '-'
-      return `"${p.first_name}","${p.last_name}","${p.file_number || ''}","${p.phone || ''}","${p.national_id || ''}","${dateStr}"`
-    }).join('\n')
+    const rows = filteredPatients
+      .map((p) => {
+        const dateStr = p.created_at ? toJalaliString(p.created_at) : '-'
+        return `"${p.first_name}","${p.last_name}","${p.file_number || ''}","${p.phone || ''}","${p.national_id || ''}","${dateStr}"`
+      })
+      .join('\n')
 
     const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
@@ -201,7 +277,13 @@ export default function Archive() {
   const filteredImplantCases = useMemo(() => {
     if (!search.trim()) return implantCases
     return implantCases
-      .map((c) => ({ c, score: scoreFields(search, [{ value: c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : '', weight: 1.2 }, { value: c.brand || '' }]) }))
+      .map((c) => ({
+        c,
+        score: scoreFields(search, [
+          { value: c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : '', weight: 1.2 },
+          { value: c.brand || '' },
+        ]),
+      }))
       .filter((r) => r.score !== null)
       .sort((a, b) => (b.score as number) - (a.score as number))
       .map((r) => r.c)
@@ -221,7 +303,9 @@ export default function Archive() {
     confirmAction({
       type: 'status',
       title: 'بازگردانی پرونده بیمار',
-      fields: [{ label: 'نام بیمار', value: `${p.first_name} ${p.last_name}`, icon: <User size={16} />, highlight: true }],
+      fields: [
+        { label: 'نام بیمار', value: `${p.first_name} ${p.last_name}`, icon: <User size={16} />, highlight: true },
+      ],
       confirmLabel: 'بازگردانی به لیست بیماران فعال',
       onConfirm: async () => {
         await updatePatient(p.id, { is_active: true })
@@ -269,7 +353,14 @@ export default function Archive() {
     confirmAction({
       type: 'status',
       title: 'بازگردانی پرونده ایمپلنت',
-      fields: [{ label: 'بیمار', value: c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : '-', icon: <User size={16} />, highlight: true }],
+      fields: [
+        {
+          label: 'بیمار',
+          value: c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : '-',
+          icon: <User size={16} />,
+          highlight: true,
+        },
+      ],
       confirmLabel: 'بازگردانی به لیست موارد فعال',
       onConfirm: async () => {
         await updateImplantCase(c.id, { is_active: true })
@@ -302,7 +393,9 @@ export default function Archive() {
         <div className="skeleton h-20 rounded-2xl" />
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton h-16 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
@@ -317,8 +410,13 @@ export default function Archive() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -402,15 +500,22 @@ export default function Archive() {
       </Card>
 
       {/* Tab: Config */}
-      {tab === 'config' && (
-        configRows.length === 0 ? (
+      {tab === 'config' &&
+        (configRows.length === 0 ? (
           <Card className="p-8">
-            <EmptyState icon={<Settings2 size={56} />} title="مورد غیرفعالی در تنظیمات نیست" description="پزشک، یونیت، رویه، کالا، پکیج و قالب پیامک غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+            <EmptyState
+              icon={<Settings2 size={56} />}
+              title="مورد غیرفعالی در تنظیمات نیست"
+              description="پزشک، یونیت، رویه، کالا، پکیج و قالب پیامک غیرفعال‌شده اینجا نمایش داده می‌شوند"
+            />
           </Card>
         ) : (
           <div className="space-y-2">
             {configRows.map((r) => (
-              <Card key={`${r.kind}:${r.id}`} className="p-3.5 flex items-center justify-between gap-3 border border-slate-200/80 dark:border-slate-800">
+              <Card
+                key={`${r.kind}:${r.id}`}
+                className="p-3.5 flex items-center justify-between gap-3 border border-slate-200/80 dark:border-slate-800"
+              >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.name}</p>
                   <p className="text-3xs text-slate-400">{r.label}</p>
@@ -440,8 +545,7 @@ export default function Archive() {
               </Card>
             ))}
           </div>
-        )
-      )}
+        ))}
 
       {/* Tab: Patients */}
       {tab === 'patients' && (
@@ -455,10 +559,13 @@ export default function Archive() {
               </span>
               <button
                 type="button"
-                onClick={() => { h.tap(); setSelectedYear('all') }}
+                onClick={() => {
+                  h.tap()
+                  setSelectedYear('all')
+                }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   selectedYear === 'all'
-                    ? 'bg-teal-600 text-white shadow-xs'
+                    ? 'bg-teal-700 text-white shadow-xs'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
                 }`}
               >
@@ -468,10 +575,13 @@ export default function Archive() {
                 <button
                   key={yr}
                   type="button"
-                  onClick={() => { h.tap(); setSelectedYear(yr) }}
+                  onClick={() => {
+                    h.tap()
+                    setSelectedYear(yr)
+                  }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     selectedYear === yr
-                      ? 'bg-teal-600 text-white shadow-xs'
+                      ? 'bg-teal-700 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
@@ -494,7 +604,11 @@ export default function Archive() {
 
           {filteredPatients.length === 0 ? (
             <Card className="p-8">
-              <EmptyState icon={<ArchiveIcon size={56} />} title="بیماری در این فیلتر بایگانی یافت نشد" description="فیلتر سال یا عبارت جستجو را تغییر دهید" />
+              <EmptyState
+                icon={<ArchiveIcon size={56} />}
+                title="بیماری در این فیلتر بایگانی یافت نشد"
+                description="فیلتر سال یا عبارت جستجو را تغییر دهید"
+              />
             </Card>
           ) : viewMode === 'table' ? (
             <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
@@ -590,7 +704,10 @@ export default function Archive() {
                 const colorClass = getAvatarColor(p.id || fullName)
 
                 return (
-                  <Card key={p.id} className="p-4 border border-slate-200/80 dark:border-slate-800 hover:card-shadow-lg transition-all flex flex-col justify-between">
+                  <Card
+                    key={p.id}
+                    className="p-4 border border-slate-200/80 dark:border-slate-800 hover:card-shadow-lg transition-all flex flex-col justify-between"
+                  >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -624,13 +741,22 @@ export default function Archive() {
                       </div>
 
                       <div className="text-3xs text-slate-400 space-y-1 mt-2">
-                        {p.phone && <p className="flex items-center gap-1 font-mono"><Phone size={11} /> {toPersianDigits(p.phone)}</p>}
+                        {p.phone && (
+                          <p className="flex items-center gap-1 font-mono">
+                            <Phone size={11} /> {toPersianDigits(p.phone)}
+                          </p>
+                        )}
                         <p>تاریخ بایگانی: {p.updated_at ? toJalaliStringPretty(p.updated_at) : '-'}</p>
                       </div>
                     </div>
 
                     <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => handleRestorePatient(p)} className="flex items-center gap-1 text-xs press-scale">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleRestorePatient(p)}
+                        className="flex items-center gap-1 text-xs press-scale"
+                      >
                         <RotateCcw size={13} /> بازگردانی
                       </Button>
                       <button
@@ -651,15 +777,22 @@ export default function Archive() {
       )}
 
       {/* Tab: Staff */}
-      {tab === 'staff' && (
-        filteredStaff.length === 0 ? (
+      {tab === 'staff' &&
+        (filteredStaff.length === 0 ? (
           <Card className="p-8">
-            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی پرسنل خالی است" description="پرسنل غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+            <EmptyState
+              icon={<ArchiveIcon size={56} />}
+              title="بایگانی پرسنل خالی است"
+              description="پرسنل غیرفعال‌شده اینجا نمایش داده می‌شوند"
+            />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredStaff.map((s) => (
-              <Card key={s.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+              <Card
+                key={s.id}
+                className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3"
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-sm shrink-0">
                     {s.full_name[0]}
@@ -677,19 +810,25 @@ export default function Archive() {
               </Card>
             ))}
           </div>
-        )
-      )}
+        ))}
 
       {/* Tab: Insurance */}
-      {tab === 'insurance' && (
-        filteredCompanies.length === 0 ? (
+      {tab === 'insurance' &&
+        (filteredCompanies.length === 0 ? (
           <Card className="p-8">
-            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی بیمه خالی است" description="شرکت‌های بیمه‌ی غیرفعال‌شده در اینجا نگهداری می‌شوند" />
+            <EmptyState
+              icon={<ArchiveIcon size={56} />}
+              title="بایگانی بیمه خالی است"
+              description="شرکت‌های بیمه‌ی غیرفعال‌شده در اینجا نگهداری می‌شوند"
+            />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredCompanies.map((c) => (
-              <Card key={c.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+              <Card
+                key={c.id}
+                className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3"
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/60 flex items-center justify-center text-teal-700 dark:text-teal-300 shrink-0">
                     <Building2 size={18} />
@@ -707,51 +846,72 @@ export default function Archive() {
               </Card>
             ))}
           </div>
-        )
-      )}
+        ))}
 
       {/* Tab: Implants */}
-      {tab === 'implants' && (
-        filteredImplantCases.length === 0 ? (
+      {tab === 'implants' &&
+        (filteredImplantCases.length === 0 ? (
           <Card className="p-8">
-            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی ایمپلنت خالی است" description="موارد ایمپلنت آرشیوشده اینجا نمایش داده می‌شوند" />
+            <EmptyState
+              icon={<ArchiveIcon size={56} />}
+              title="بایگانی ایمپلنت خالی است"
+              description="موارد ایمپلنت آرشیوشده اینجا نمایش داده می‌شوند"
+            />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredImplantCases.map((c) => (
-              <Card key={c.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+              <Card
+                key={c.id}
+                className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3"
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
                     <Syringe size={18} />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                      <HighlightText text={c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'} query={search} />
+                      <HighlightText
+                        text={c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'بیمار حذف‌شده'}
+                        query={search}
+                      />
                     </p>
                     <p className="text-3xs text-slate-400">
-                      {c.brand || 'بدون برند'} — دندان {toothLabel(c.tooth_number) || '-'} — {formatCurrency(c.total_cost || 0)} ت
+                      {c.brand || 'بدون برند'} — دندان {toothLabel(c.tooth_number) || '-'} —{' '}
+                      {formatCurrency(c.total_cost || 0)} ت
                     </p>
                   </div>
                 </div>
-                <Button size="sm" variant="secondary" onClick={() => handleRestoreImplantCase(c)} className="press-scale">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => handleRestoreImplantCase(c)}
+                  className="press-scale"
+                >
                   <RotateCcw size={13} className="inline ml-1" /> بازگردانی
                 </Button>
               </Card>
             ))}
           </div>
-        )
-      )}
+        ))}
 
       {/* Tab: Labs */}
-      {tab === 'labs' && (
-        filteredLabs.length === 0 ? (
+      {tab === 'labs' &&
+        (filteredLabs.length === 0 ? (
           <Card className="p-8">
-            <EmptyState icon={<ArchiveIcon size={56} />} title="بایگانی لابراتوار خالی است" description="لابراتوارهای غیرفعال‌شده اینجا نمایش داده می‌شوند" />
+            <EmptyState
+              icon={<ArchiveIcon size={56} />}
+              title="بایگانی لابراتوار خالی است"
+              description="لابراتوارهای غیرفعال‌شده اینجا نمایش داده می‌شوند"
+            />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredLabs.map((l) => (
-              <Card key={l.id} className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+              <Card
+                key={l.id}
+                className="p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3"
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
                     <FlaskConical size={18} />
@@ -769,8 +929,7 @@ export default function Archive() {
               </Card>
             ))}
           </div>
-        )
-      )}
+        ))}
 
       {ConfirmActionModal}
     </div>

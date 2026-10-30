@@ -83,7 +83,9 @@ export function evaluateBiomimeticRestorativePlan(input: CavityDimensionInput): 
   let stressLevel: 'EXTREME_STRESS' | 'HIGH_STRESS' | 'MODERATE_STRESS' | 'LOW_STRESS' = 'MODERATE_STRESS'
   if (cFactor >= 4.0) {
     stressLevel = 'EXTREME_STRESS'
-    warnings.push(`ضریب هندسی حفره (C-Factor = ${cFactor}) بسیار بالا است! خطر شدید ایجاد تنش‌های انقباض پلیمریزاسیون، گپ در کف حفره و حساسیت پس از درمان (Post-op Sensitivity).`)
+    warnings.push(
+      `ضریب هندسی حفره (C-Factor = ${cFactor}) بسیار بالا است! خطر شدید ایجاد تنش‌های انقباض پلیمریزاسیون، گپ در کف حفره و حساسیت پس از درمان (Post-op Sensitivity).`
+    )
   } else if (cFactor >= 2.0) {
     stressLevel = 'HIGH_STRESS'
   } else if (cFactor >= 1.0) {
@@ -101,36 +103,51 @@ export function evaluateBiomimeticRestorativePlan(input: CavityDimensionInput): 
     warnings.push(
       `فاصله مارژین جینجیوال تا کرست استخوان (${input.gingivalMarginRelationToBoneCrestMm}mm) کمتر از ۲ میلی‌متر است. نقض پهنای بیولوژیک (Biological Width Violation). الزام قطعی جراحی افزایش طول تاج (Crown Lengthening) پیش از ترمیم.`
     )
-  } else if (input.gingivalMarginRelationToBoneCrestMm <= 3.0 && (input.cavityClass.includes('CLASS_II'))) {
+  } else if (input.gingivalMarginRelationToBoneCrestMm <= 3.0 && input.cavityClass.includes('CLASS_II')) {
     isDmeIndicated = true
-    steps.push('اجرای پروتکل بالابردن مارژین عمیق (Deep Margin Elevation - DME) با ماتریس مقطعی، وج منحنی و کامپوزیت میکروهیبرید گرم‌شده یا فلو قابل اتکا.')
+    steps.push(
+      'اجرای پروتکل بالابردن مارژین عمیق (Deep Margin Elevation - DME) با ماتریس مقطعی، وج منحنی و کامپوزیت میکروهیبرید گرم‌شده یا فلو قابل اتکا.'
+    )
   }
 
   // 3. Cuspal Coverage Rules
   let requiresCuspalCoverage = false
   if (input.minimumRemainingWallThicknessMm < 1.0) {
     requiresCuspalCoverage = true
-    warnings.push(`ضخامت دیواره باقیمانده دندان کمتر از ۱ میلی‌متر (${input.minimumRemainingWallThicknessMm}mm) است. خطر قطعی شکست فاجعه‌بار عاج و ریشه زیر لودینگ جونده!`)
+    warnings.push(
+      `ضخامت دیواره باقیمانده دندان کمتر از ۱ میلی‌متر (${input.minimumRemainingWallThicknessMm}mm) است. خطر قطعی شکست فاجعه‌بار عاج و ریشه زیر لودینگ جونده!`
+    )
   } else if (input.minimumRemainingWallThicknessMm < 2.0) {
     requiresCuspalCoverage = true
-    warnings.push(`ضخامت دیواره (${input.minimumRemainingWallThicknessMm}mm) کمتر از ۲ میلی‌متر است: تراش کوسپ به میزان ۲ میلی‌متر و پوشش کامل با اونلی/اورلی بیومیمتیک الزامی است.`)
+    warnings.push(
+      `ضخامت دیواره (${input.minimumRemainingWallThicknessMm}mm) کمتر از ۲ میلی‌متر است: تراش کوسپ به میزان ۲ میلی‌متر و پوشش کامل با اونلی/اورلی بیومیمتیک الزامی است.`
+    )
   }
 
   // 4. Biomimetic Steps
   if (input.isVitalTooth) {
-    steps.push('مهر و موم فوری عاج (Immediate Dentin Sealing - IDS): اپلای فوری باندینگ عاجی طلایی نسل ۴ (OptiBond FL) بلافاصله پس از تراش عاج تازه.')
+    steps.push(
+      'مهر و موم فوری عاج (Immediate Dentin Sealing - IDS): اپلای فوری باندینگ عاجی طلایی نسل ۴ (OptiBond FL) بلافاصله پس از تراش عاج تازه.'
+    )
   }
-  steps.push('پوشش رزینی و زمان‌دهی جداسازی (Resin Coating & Decoupling with Time): انتظار به مدت ۵ دقیقه جهت بلوغ لایه هیبرید بدون اعمال استرس انقباضی.')
+  steps.push(
+    'پوشش رزینی و زمان‌دهی جداسازی (Resin Coating & Decoupling with Time): انتظار به مدت ۵ دقیقه جهت بلوغ لایه هیبرید بدون اعمال استرس انقباضی.'
+  )
 
   if (input.cavityDepthMm >= 4.0 || input.hasHeavyOcclusalFacetWear) {
-    steps.push('قرار دادن لایه الیاف پلی‌اتیلن متراکم (Ribbond / EverX Flow) در کف حفره پالپال جهت مهار تنش‌های کششی و تقلید از اتصال مینا-عاج (DEJ).')
+    steps.push(
+      'قرار دادن لایه الیاف پلی‌اتیلن متراکم (Ribbond / EverX Flow) در کف حفره پالپال جهت مهار تنش‌های کششی و تقلید از اتصال مینا-عاج (DEJ).'
+    )
   }
 
-  steps.push('لایه‌گذاری قطری تدریجی (Incremental Oblique Layering) با گوه‌های کامپوزیتی کمتر از ۱.۵ میلی‌متر جهت به حداقل رساندن C-Factor موثر.')
+  steps.push(
+    'لایه‌گذاری قطری تدریجی (Incremental Oblique Layering) با گوه‌های کامپوزیتی کمتر از ۱.۵ میلی‌متر جهت به حداقل رساندن C-Factor موثر.'
+  )
 
   let recommendedRestorationTypeFa = 'ترمیم مستقیم کامپوزیت بیومیمتیک با لایه‌گذاری چندمرحله‌ای'
   if (requiresCuspalCoverage) {
-    recommendedRestorationTypeFa = 'اونلی/اورلی بیومیمتیک سرامیکی فلدسپاتیک یا لیتیم دی‌سیلیکات (CAD/CAM Overlay) با حفظ حداکثری بافت بیولوژیک'
+    recommendedRestorationTypeFa =
+      'اونلی/اورلی بیومیمتیک سرامیکی فلدسپاتیک یا لیتیم دی‌سیلیکات (CAD/CAM Overlay) با حفظ حداکثری بافت بیولوژیک'
   }
 
   let summaryFa = `طرح درمان بیومیمتیک دندان ${input.toothFdi}: `

@@ -25,23 +25,12 @@ export type OralLesionSite =
   | 'RETROMOLAR_TRIGONE'
   | 'LIP'
 
-export type DysplasiaGrade =
-  | 'NONE'
-  | 'MILD_DYSPLASIA'
-  | 'MODERATE_DYSPLASIA'
-  | 'SEVERE_DYSPLASIA'
-  | 'CARCINOMA_IN_SITU'
+export type DysplasiaGrade = 'NONE' | 'MILD_DYSPLASIA' | 'MODERATE_DYSPLASIA' | 'SEVERE_DYSPLASIA' | 'CARCINOMA_IN_SITU'
 
 export type MarginStatus = 'CLEAR' | 'CLOSE' | 'INVOLVED_POSITIVE' | 'NOT_APPLICABLE'
 
 export type ClinicalStageGroup =
-  | 'STAGE_0_IN_SITU'
-  | 'STAGE_I'
-  | 'STAGE_II'
-  | 'STAGE_III'
-  | 'STAGE_IVA'
-  | 'STAGE_IVB'
-  | 'STAGE_IVC'
+  'STAGE_0_IN_SITU' | 'STAGE_I' | 'STAGE_II' | 'STAGE_III' | 'STAGE_IVA' | 'STAGE_IVB' | 'STAGE_IVC'
 
 export interface OralLesionClinicalInput {
   patientId: string
@@ -118,7 +107,11 @@ export function evaluateOralPathologyStaging(input: OralLesionClinicalInput): Or
     nCat = 'N2c'
   } else if (input.ipsilateralLymphNodesCount > 1 && input.largestLymphNodeDiameterCm <= 6.0) {
     nCat = 'N2b'
-  } else if (input.ipsilateralLymphNodesCount === 1 && input.largestLymphNodeDiameterCm > 3.0 && input.largestLymphNodeDiameterCm <= 6.0) {
+  } else if (
+    input.ipsilateralLymphNodesCount === 1 &&
+    input.largestLymphNodeDiameterCm > 3.0 &&
+    input.largestLymphNodeDiameterCm <= 6.0
+  ) {
     nCat = 'N2a'
   } else if (input.ipsilateralLymphNodesCount === 1 && input.largestLymphNodeDiameterCm <= 3.0) {
     nCat = 'N1'
@@ -164,7 +157,9 @@ export function evaluateOralPathologyStaging(input: OralLesionClinicalInput): Or
     } else if (input.surgicalMarginClearanceMm >= 1.0) {
       marginStatus = 'CLOSE'
       marginStatusFa = `حاشیه جراحی نزدیک و در معرض خطر عود (Close Margin: ${input.surgicalMarginClearanceMm}mm بین ۱ تا ۵ میلیمتر)`
-      actions.push('حاشیه جراحی نزدیک است. بررسی مجدد در توموربورد جهت تصمیم‌گیری در خصوص رادیوتراپی کمکی یا رزکسیون مجدد.')
+      actions.push(
+        'حاشیه جراحی نزدیک است. بررسی مجدد در توموربورد جهت تصمیم‌گیری در خصوص رادیوتراپی کمکی یا رزکسیون مجدد.'
+      )
     } else {
       marginStatus = 'INVOLVED_POSITIVE'
       marginStatusFa = `حاشیه جراحی درگیر و مثبت (Positive Margin: کمتر از ۱ میلیمتر یا تماس سلول‌های تومور با مارژین)`
@@ -203,12 +198,18 @@ export function evaluateOralPathologyStaging(input: OralLesionClinicalInput): Or
 
   // Biopsy Guidance
   if (input.diameterMaxCm > 1.0) {
-    biopsyGuidance.push('ضایعه بزرگتر از ۱ سانتیمتر است: انجام بیوپسی اینسیژنال (Incisional Biopsy) از مرز بافت سالم و بیمار.')
+    biopsyGuidance.push(
+      'ضایعه بزرگتر از ۱ سانتیمتر است: انجام بیوپسی اینسیژنال (Incisional Biopsy) از مرز بافت سالم و بیمار.'
+    )
     biopsyGuidance.push('پرهیز اکید از بیوپسی در مرکز ضایعه به دلیل احتمال وجود بافت نکروتیک غیرتشخیصی.')
   } else {
-    biopsyGuidance.push('ضایعه کوچکتر از ۱ سانتیمتر: امکان انجام بیوپسی اکسینسیونال (Excisional Biopsy) با مارژین ۲ میلی‌متر بافت سالم.')
+    biopsyGuidance.push(
+      'ضایعه کوچکتر از ۱ سانتیمتر: امکان انجام بیوپسی اکسینسیونال (Excisional Biopsy) با مارژین ۲ میلی‌متر بافت سالم.'
+    )
   }
-  biopsyGuidance.push('نمونه فوراً در فرمالین ۱۰ درصد بافر خنثی (Neutral Buffered Formalin) با حجم ۱۰ برابر نمونه قرار گیرد.')
+  biopsyGuidance.push(
+    'نمونه فوراً در فرمالین ۱۰ درصد بافر خنثی (Neutral Buffered Formalin) با حجم ۱۰ برابر نمونه قرار گیرد.'
+  )
 
   if (urgentOncologyReferralRequired) {
     actions.push('ارجاع اورژانسی در کمتر از ۴۸ ساعت به جراح فک و صورت / انکولوژیست سر و گردن.')

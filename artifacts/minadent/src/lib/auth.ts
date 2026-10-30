@@ -4,6 +4,10 @@ import { supabase } from './supabase'
 import { currentActor } from './auditLog'
 import { logError } from './errorLog'
 import { enqueueSync } from './sync'
+import { setActivePrincipal, isPrincipal } from './tenantSession'
+import { preparePrincipalCache, canResumeCachedPrincipal } from './cacheBoundary'
+import { setPermissionOverrides } from './permissions'
+import { isDemoMode } from './demoMode'
 
 export interface StaffProfile {
   id: string
@@ -51,8 +55,8 @@ interface AuthState {
 
 export const AuthContext = createContext<AuthState | null>(null)
 
-export const CACHED_PROFILE_KEY = 'minadent_cached_profile'
-export const OFFLINE_AUTH_KEY = 'minadent_offline_auth_active'
+export const CACHED_PROFILE_KEY = isDemoMode() ? 'minadent_demo_cached_profile' : 'minadent_cached_profile'
+export const OFFLINE_AUTH_KEY = isDemoMode() ? 'minadent_demo_offline_auth_active' : 'minadent_offline_auth_active'
 /**
  * MOD-SEC-013: the last real (non-synthetic) refresh token Supabase issued
  * for this device, kept so that when connectivity returns we can try a
@@ -89,7 +93,9 @@ function isTransientRefreshError(err: unknown): boolean {
   const errObj = err as Record<string, unknown>
   const message = typeof errObj.message === 'string' ? errObj.message : String(err)
   const status = errObj.status as number | undefined
-  if (/invalid refresh token|refresh_token_not_found|already used|revoked|invalid grant|user not found/i.test(message)) {
+  if (
+    /invalid refresh token|refresh_token_not_found|already used|revoked|invalid grant|user not found/i.test(message)
+  ) {
     return false
   }
   if (status === 400 || status === 401 || status === 403) return false
@@ -144,7 +150,16 @@ function storeRealRefreshToken(session: Session | null | undefined) {
 export function getCachedProfile(): StaffProfile | null {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CACHED_PROFILE_KEY) : null
-    if (raw) return JSON.parse(raw) as StaffProfile
+    if (raw) {
+      const profile: unknown = JSON.parse(raw)
+      if (
+        isPrincipal(profile) &&
+        !profile.id.startsWith('offline-') &&
+        profile.id !== 'owner-mostafa-001' &&
+        canResumeCachedPrincipal(profile)
+      )
+        return profile as StaffProfile
+    }
   } catch {
     // ignore parse error
   }
@@ -178,12 +193,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(() => {
     const cached = getCachedProfile()
     const offlineActive = typeof localStorage !== 'undefined' && localStorage.getItem(OFFLINE_AUTH_KEY) === 'true'
-    if (cached && (offlineActive || (typeof navigator !== 'undefined' && !navigator.onLine))) {
+    if (cached && offlineActive && typeof navigator !== 'undefined' && !navigator.onLine) {
+      setActivePrincipal(cached)
       return createSyntheticOfflineSession(cached)
     }
     return null
   })
-  const [profile, setProfile] = useState<StaffProfile | null>(() => getCachedProfile())
+  const [profile, setProfile] = useState<StaffProfile | null>(() => (!navigator.onLine ? getCachedProfile() : null))
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
   const [isOffline, setIsOffline] = useState<boolean>(typeof navigator !== 'undefined' ? !navigator.onLine : false)
@@ -191,19 +207,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // current session type immediately, without waiting on React's state
   // update batching (a functional setSession updater can be deferred,
   // which let the reconnect check silently no-op — see MOD-SEC-013).
+  const authEpoch = useRef(0)
   const sessionRef = useRef<Session | null>(session)
-  useEffect(() => { sessionRef.current = session }, [session])
+  useEffect(() => {
+    sessionRef.current = session
+  }, [session])
 
   async function loadProfile(userId: string) {
+    const epoch = authEpoch.current
     try {
-      const { data, error } = await supabase.from('users').select('id, clinic_id, full_name, role, doctor_id, is_active').eq('id', userId).maybeSingle()
+      const { data, error } = await supabase
+        .from('users')
+        .select('id, clinic_id, full_name, role, doctor_id, is_active')
+        .eq('id', userId)
+        .maybeSingle()
+      if (epoch !== authEpoch.current) return
       if (error) {
         // Network failure, offline, timeout, or DB transient error:
         // Do NOT clear the profile! Retain whatever valid profile is already cached.
-        console.warn('[auth] loadProfile network error, keeping cached profile:', error.message)
+        if (getCachedProfile()?.id !== userId) {
+          setActivePrincipal(null)
+          setProfile(null)
+        }
+        console.warn('[auth] loadProfile network error, keeping matching cached profile:', error.message)
         return
       }
-      if (data && data.is_active === false) {
+      if (data && (data.is_active === false || !isPrincipal(data) || data.id !== userId)) {
         // Login access was suspended — clear session and storage immediately
         // A failed local sign-out means the session may survive on this device even
         // though the account is suspended. Worth a trace: this one is a
@@ -220,6 +249,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (e) {
           noteSwallow('clear caches after suspension', e)
         }
+        setActivePrincipal(null)
+        setPermissionOverrides(null)
         setSession(null)
         setProfile(null)
         setNotice('دسترسی این حساب غیرفعال شده است — با مدیر کلینیک تماس بگیرید')
@@ -229,6 +260,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (data) {
         const staffProf = data as StaffProfile
+        const previous = getCachedProfile()
+        setActivePrincipal(null)
+        setProfile(null)
+        try {
+          await preparePrincipalCache(staffProf, previous)
+          if (epoch !== authEpoch.current) return
+        } catch (cacheError) {
+          setSession(null)
+          setNotice(cacheError instanceof Error ? cacheError.message : 'تعویض حساب روی این دستگاه ممکن نیست')
+          return
+        }
+        setPermissionOverrides(null)
+        setActivePrincipal(staffProf)
         setProfile(staffProf)
         try {
           localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(staffProf))
@@ -244,16 +288,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         // Query succeeded (200 OK) but no user row exists in `users`
         const cached = getCachedProfile()
-        if (cached && cached.id === userId) {
-          // If we had a matching cached profile for this user ID, retain it
-          return
-        }
+        void cached
+        setActivePrincipal(null)
+        setSession(null)
         setProfile(null)
         try {
-            localStorage.removeItem(CACHED_PROFILE_KEY)
-          } catch (e) {
-            noteSwallow('clear profile cache on sign out', e)
-          }
+          localStorage.removeItem(CACHED_PROFILE_KEY)
+        } catch (e) {
+          noteSwallow('clear profile cache on sign out', e)
+        }
         setNotice('حساب شما به هیچ کلینیکی وصل نیست — با مدیر کلینیک تماس بگیرید')
         currentActor.name = null
         currentActor.role = null
@@ -281,7 +324,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // back, end the synthetic session and require the user's own
       // credentials for a real, RBAC-enforced sign-in.
       if (online) {
-        (async () => {
+        ;(async () => {
           // Only act if we're currently in a synthetic offline session.
           // Read from the ref (kept in sync synchronously with `session`
           // via committed renders), not a setSession updater — an updater
@@ -338,20 +381,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   }
                   return
                 }
-                if (error && !isTransientRefreshError(error) ) {
+                if (error && !isTransientRefreshError(error)) {
                   // Genuinely invalid/expired/revoked token — retrying
                   // will not help, stop immediately and fall through to
                   // the password prompt below.
                   console.warn('[auth] refreshSession rejected (non-transient):', error.message)
                   break
                 }
-                console.warn(`[auth] refreshSession transient failure (attempt ${attempt}/${MAX_ATTEMPTS}):`, error?.message)
+                console.warn(
+                  `[auth] refreshSession transient failure (attempt ${attempt}/${MAX_ATTEMPTS}):`,
+                  error?.message
+                )
               } catch (err) {
                 if (!isTransientRefreshError(err)) {
                   console.warn('[auth] silent refreshSession on reconnect failed (non-transient):', err)
                   break
                 }
-                console.warn(`[auth] silent refreshSession exception, transient (attempt ${attempt}/${MAX_ATTEMPTS}):`, err)
+                console.warn(
+                  `[auth] silent refreshSession exception, transient (attempt ${attempt}/${MAX_ATTEMPTS}):`,
+                  err
+                )
               }
 
               if (attempt < MAX_ATTEMPTS) {
@@ -375,6 +424,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           reconnectGate.active = false
           setSession((prev) => {
             if (prev?.access_token !== 'offline-token') return prev
+            setActivePrincipal(null)
+            setPermissionOverrides(null)
             setProfile(null)
             currentActor.name = null
             currentActor.role = null
@@ -395,35 +446,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const STARTUP_BUDGET_MS = 4000
     let settled = false
-    const clearGate = () => { if (!settled) { settled = true; setLoading(false) } }
+    const clearGate = () => {
+      if (!settled) {
+        settled = true
+        setLoading(false)
+      }
+    }
     const budget = setTimeout(clearGate, STARTUP_BUDGET_MS)
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session) {
-        setSession(data.session)
-        storeRealRefreshToken(data.session)
-        if (data.session.user) await loadProfile(data.session.user.id)
-      } else {
-        // If Supabase session is empty or offline, check if we have an active cached profile
+    const startupEpoch = authEpoch.current
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (startupEpoch !== authEpoch.current) return
+        if (data.session) {
+          setSession(data.session)
+          storeRealRefreshToken(data.session)
+          if (data.session.user) await loadProfile(data.session.user.id)
+        } else {
+          // If Supabase session is empty or offline, check if we have an active cached profile
+          const cached = getCachedProfile()
+          if (cached && localStorage.getItem(OFFLINE_AUTH_KEY) === 'true' && !navigator.onLine) {
+            setActivePrincipal(cached)
+            setSession(createSyntheticOfflineSession(cached))
+            setProfile(cached)
+            currentActor.name = cached.full_name
+            currentActor.role = cached.role
+          }
+        }
+      })
+      .catch(() => {
+        // Offline / unreachable — restore local profile
         const cached = getCachedProfile()
-        if (cached && (localStorage.getItem(OFFLINE_AUTH_KEY) === 'true' || !navigator.onLine)) {
+        if (cached && !navigator.onLine && localStorage.getItem(OFFLINE_AUTH_KEY) === 'true') {
+          setActivePrincipal(cached)
           setSession(createSyntheticOfflineSession(cached))
           setProfile(cached)
           currentActor.name = cached.full_name
           currentActor.role = cached.role
         }
-      }
-    }).catch(() => {
-      // Offline / unreachable — restore local profile
-      const cached = getCachedProfile()
-      if (cached) {
-        setSession(createSyntheticOfflineSession(cached))
-        setProfile(cached)
-        currentActor.name = cached.full_name
-        currentActor.role = cached.role
-      }
-    })
-      .finally(() => { clearTimeout(budget); clearGate() })
+      })
+      .finally(() => {
+        clearTimeout(budget)
+        clearGate()
+      })
 
     const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       if (newSession) {
@@ -435,14 +501,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (!navigator.onLine && getCachedProfile()) {
         // Ignore auth clear when network drops
       } else {
-        // Genuine explicit sign out
-        if (localStorage.getItem(OFFLINE_AUTH_KEY) !== 'true') {
-          setProfile(null)
-try {
+        setActivePrincipal(null)
+        setPermissionOverrides(null)
+        setSession(null)
+        setProfile(null)
+        currentActor.name = null
+        currentActor.role = null
+        try {
           localStorage.removeItem(CACHED_PROFILE_KEY)
+          localStorage.removeItem(OFFLINE_AUTH_KEY)
         } catch (e) {
           noteSwallow('drop stale profile cache', e)
-        }
         }
       }
     })
@@ -450,7 +519,9 @@ try {
     const revalidateSession = () => {
       if (navigator.onLine) supabase.auth.getSession()
     }
-    const onVisible = () => { if (document.visibilityState === 'visible') revalidateSession() }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') revalidateSession()
+    }
     window.addEventListener('focus', revalidateSession)
     document.addEventListener('visibilitychange', onVisible)
 
@@ -463,84 +534,15 @@ try {
     }
   }, [])
 
-  function signInOffline(role: string = 'owner', name?: string, email?: string): boolean {
-    let cached = getCachedProfile()
-    const isOwner = role === 'owner' || email?.toLowerCase() === 'mostafa.hasanvand@gmail.com'
-    const defaultName = isOwner
-      ? 'مصطفی حسن‌وند'
-      : role === 'doctor'
-        ? 'پزشک کلینیک'
-        : role === 'receptionist'
-          ? 'پذیرش و منشی'
-          : role === 'assistant'
-            ? 'دستیار دندانپزشک'
-            : 'مدیر کلینیک'
-
-    const assignedEmail = email || (isOwner ? 'mostafa.hasanvand@gmail.com' : `${role || 'staff'}@clinic.local`)
-
-    if (!cached) {
-      cached = {
-        id: isOwner ? 'owner-mostafa-001' : `offline-${role}-001`,
-        clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-        full_name: name || defaultName,
-        role: role || 'owner',
-        doctor_id: null,
-        email: assignedEmail,
-      } as StaffProfile
-      try {
-        localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(cached))
-      } catch (e) {
-        noteSwallow('cache assigned email', e)
-      }
-    } else {
-      cached = {
-        ...cached,
-        role: role || cached.role,
-        full_name: name || (isOwner ? 'مصطفی حسن‌وند' : cached.full_name),
-        email: assignedEmail,
-      } as StaffProfile
-      try {
-        localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(cached))
-      } catch (e) {
-        noteSwallow('cache assigned email', e)
-      }
-    }
-
-    const synthSession = createSyntheticOfflineSession(cached)
-    setSession(synthSession)
-    setProfile(cached)
-    currentActor.name = cached.full_name
-    currentActor.role = cached.role
-    try {
-      localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
-    } catch (e) {
-      noteSwallow('mark offline auth (staff login)', e)
-    }
-    setNotice(null)
-    return true
+  // Offline access only continues an already authenticated device session.
+  // This legacy method cannot create an identity or accept a caller's role.
+  function signInOffline(): boolean {
+    return false
   }
 
-  /**
-   * MOD-SEC-010: the previous fallback here read
-   * `signInOffline(isOwner ? 'owner' : 'owner', ...)` — both branches
-   * resolved to 'owner' no matter who was signing in, so any staff
-   * member's network hiccup during login handed them a full owner
-   * session. This restores an actual non-owner identifier to the role of
-   * their own last-cached login (if any); it never invents a role, and
-   * never grants owner to anyone but the real owner identifier.
-   */
-  function offlineFallbackSignIn(normalizedIdentifier: string, isOwner: boolean): { error: string | null } {
-    if (isOwner) {
-      signInOffline('owner', 'مصطفی حسن‌وند', normalizedIdentifier)
-      return { error: null }
-    }
-    const cached = getCachedProfile()
-    if (cached && (cached.email || '').toLowerCase() === normalizedIdentifier) {
-      signInOffline(cached.role || 'receptionist', cached.full_name || undefined, normalizedIdentifier)
-      return { error: null }
-    }
+  function offlineFallbackSignIn(): { error: string | null } {
     return {
-      error: 'اتصال به سرور برقرار نشد — برای ورود بدون اینترنت باید حداقل یک‌بار قبلاً با همین حساب و اینترنت متصل وارد شده باشید',
+      error: 'برای ورود جدید به اتصال اینترنت و تأیید رمز عبور نیاز است؛ نشست معتبر قبلی در حالت آفلاین قابل ادامه است',
     }
   }
 
@@ -549,12 +551,11 @@ try {
     const identifier = rawIdentifier.trim()
     const isPhone = identifier.startsWith('+')
     const normalizedIdentifier = isPhone ? identifier : identifier.toLowerCase()
-    const isOwner = normalizedIdentifier === 'mostafa.hasanvand@gmail.com'
 
     // If offline, enter offline mode immediately — but only into a role we
     // actually have evidence for (see offlineFallbackSignIn above).
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      return offlineFallbackSignIn(normalizedIdentifier, isOwner)
+      return offlineFallbackSignIn()
     }
 
     try {
@@ -564,12 +565,21 @@ try {
 
       if (error) {
         // If network error occurred, timeout, or server unreachable in Iran, fallback to offline sign-in
-        const isNetworkErr = /failed to fetch|network|load failed|timeout|connection|aborterror|reach|500|502|503|504/i.test(error.message) ||
-          error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504
+        const isNetworkErr =
+          /failed to fetch|network|load failed|timeout|connection|aborterror|reach|500|502|503|504/i.test(
+            error.message
+          ) ||
+          error.status === 0 ||
+          error.status === 502 ||
+          error.status === 503 ||
+          error.status === 504
 
         if (isNetworkErr) {
-          console.warn('[auth] Supabase network disruption detected, activating resilient offline session:', error.message)
-          return offlineFallbackSignIn(normalizedIdentifier, isOwner)
+          console.warn(
+            '[auth] Supabase network disruption detected, activating resilient offline session:',
+            error.message
+          )
+          return offlineFallbackSignIn()
         }
         console.error('[auth] signIn failed:', error.status, error.message)
         logError(error, 'react', `signIn status=${error.status ?? 'none'}`)
@@ -588,11 +598,14 @@ try {
       // Network exception fallback: never lock staff out, but never
       // invent a role either.
       console.warn('[auth] signIn exception fallback to offline:', err)
-      return offlineFallbackSignIn(normalizedIdentifier, isOwner)
+      return offlineFallbackSignIn()
     }
   }
 
   async function signOut(): Promise<void> {
+    authEpoch.current++
+    setActivePrincipal(null)
+    setPermissionOverrides(null)
     // 1. Attempt graceful Supabase sign out with local scope and a fast timeout
     // so network failure can NEVER hang or prevent logout.
     try {
@@ -633,9 +646,24 @@ try {
     }
   }
 
-  return createElement(AuthContext.Provider, {
-    value: { session, user: session?.user ?? null, profile, loading, signIn, signOut, notice, clearNotice: () => setNotice(null), isOffline, signInOffline },
-  }, children)
+  return createElement(
+    AuthContext.Provider,
+    {
+      value: {
+        session,
+        user: session?.user ?? null,
+        profile,
+        loading,
+        signIn,
+        signOut,
+        notice,
+        clearNotice: () => setNotice(null),
+        isOffline,
+        signInOffline,
+      },
+    },
+    children
+  )
 }
 
 export function mapAuthError(message: string, status?: number): string {

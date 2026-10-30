@@ -69,14 +69,7 @@ export function PalmerMark({ fdi, size = 20, color = 'currentColor' }: PalmerMar
       <line x1={0} y1={lineY} x2={W} y2={lineY} stroke={color} strokeWidth={stroke} strokeLinecap="square" />
       {/* Midline */}
       <line x1={lineX} y1={0} x2={lineX} y2={H} stroke={color} strokeWidth={stroke} strokeLinecap="square" />
-      <text
-        x={textX}
-        y={textY}
-        textAnchor="middle"
-        fontSize={size * 0.62}
-        fontWeight="700"
-        fill={color}
-      >
+      <text x={textX} y={textY} textAnchor="middle" fontSize={size * 0.62} fontWeight="700" fill={color}>
         {symbol}
       </text>
     </svg>

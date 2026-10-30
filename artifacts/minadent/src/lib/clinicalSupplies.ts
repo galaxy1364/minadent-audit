@@ -28,31 +28,67 @@ export const CLINICAL_SUPPLY_TEMPLATES: ProcedureSupplyTemplate[] = [
       { name: 'کامپوزیت دندانپزشکی', keywords: ['کامپوزیت', 'composite'], defaultQuantity: 0.2, unit: 'سرنگ' },
       { name: 'ژل اسید اچ ۳۷٪', keywords: ['اسید اچ', 'اچینگ', 'etch'], defaultQuantity: 0.1, unit: 'سرنگ' },
       { name: 'باندینگ عاج و مینا', keywords: ['باندینگ', 'bond'], defaultQuantity: 1, unit: 'قطره' },
-      { name: 'نوار ماتریکس یا وج دندانی', keywords: ['ماتریکس', 'وج', 'wedge', 'matrix'], defaultQuantity: 1, unit: 'عدد' },
+      {
+        name: 'نوار ماتریکس یا وج دندانی',
+        keywords: ['ماتریکس', 'وج', 'wedge', 'matrix'],
+        defaultQuantity: 1,
+        unit: 'عدد',
+      },
     ],
   },
   {
     procedureCategory: 'endo',
     procedureKeywords: ['عصب‌کشی', 'اندو', 'درمان ریشه', 'rct', 'root canal', 'پالپوتومی'],
     supplies: [
-      { name: 'کارپول بی‌حسی لیدوکائین', keywords: ['بی‌حسی', 'کارپول', 'لیدوکائین'], defaultQuantity: 2, unit: 'کارپول' },
+      {
+        name: 'کارپول بی‌حسی لیدوکائین',
+        keywords: ['بی‌حسی', 'کارپول', 'لیدوکائین'],
+        defaultQuantity: 2,
+        unit: 'کارپول',
+      },
       { name: 'سرسوزن تزریق استریل', keywords: ['سرسوزن', 'سوزن'], defaultQuantity: 2, unit: 'عدد' },
       { name: 'فایل روتاری یا دستی اندو', keywords: ['فایل', 'روتاری', 'file'], defaultQuantity: 1, unit: 'عدد' },
-      { name: 'سرم شستشو / هیپوکلریت', keywords: ['هیپوکلریت', 'سرم', 'شستشو', 'irrigation'], defaultQuantity: 1, unit: 'واحد' },
-      { name: 'گوتاپرکا و کن کاغذی', keywords: ['گوتا', 'گوتاپرکا', 'gutta', 'paper point'], defaultQuantity: 1, unit: 'پک' },
+      {
+        name: 'سرم شستشو / هیپوکلریت',
+        keywords: ['هیپوکلریت', 'سرم', 'شستشو', 'irrigation'],
+        defaultQuantity: 1,
+        unit: 'واحد',
+      },
+      {
+        name: 'گوتاپرکا و کن کاغذی',
+        keywords: ['گوتا', 'گوتاپرکا', 'gutta', 'paper point'],
+        defaultQuantity: 1,
+        unit: 'پک',
+      },
       { name: 'سیلر دندانپزشکی', keywords: ['سیلر', 'sealer'], defaultQuantity: 1, unit: 'واحد' },
-      { name: 'پانسمان موقت (کلتوزول/زونالین)', keywords: ['پانسمان', 'کلتوزول', 'زونالین', 'cavity'], defaultQuantity: 1, unit: 'واحد' },
+      {
+        name: 'پانسمان موقت (کلتوزول/زونالین)',
+        keywords: ['پانسمان', 'کلتوزول', 'زونالین', 'cavity'],
+        defaultQuantity: 1,
+        unit: 'واحد',
+      },
     ],
   },
   {
     procedureCategory: 'surgery',
     procedureKeywords: ['جراحی', 'کشیدن', 'عقل', 'بیوپسی', 'نهفته', 'surgery', 'extraction'],
     supplies: [
-      { name: 'کارپول بی‌حسی دندانپزشکی', keywords: ['بی‌حسی', 'کارپول', 'لیدوکائین', 'آرتیکائین'], defaultQuantity: 2, unit: 'کارپول' },
+      {
+        name: 'کارپول بی‌حسی دندانپزشکی',
+        keywords: ['بی‌حسی', 'کارپول', 'لیدوکائین', 'آرتیکائین'],
+        defaultQuantity: 2,
+        unit: 'کارپول',
+      },
       { name: 'سرسوزن تزریق استریل', keywords: ['سرسوزن', 'سوزن'], defaultQuantity: 2, unit: 'عدد' },
       { name: 'تیغ بیستوری جراحی', keywords: ['بیستوری', 'تیغ', 'blade'], defaultQuantity: 1, unit: 'عدد' },
       { name: 'نخ بخیه جراحی', keywords: ['بخیه', 'نخ بخیه', 'suture'], defaultQuantity: 1, unit: 'عدد' },
-      { name: 'اسفنج ژلاتینی ژلفوم', keywords: ['ژلفوم', 'gelfoam', 'اسفنج'], defaultQuantity: 1, unit: 'عدد', optional: true },
+      {
+        name: 'اسفنج ژلاتینی ژلفوم',
+        keywords: ['ژلفوم', 'gelfoam', 'اسفنج'],
+        defaultQuantity: 1,
+        unit: 'عدد',
+        optional: true,
+      },
       { name: 'گاز استریل جراحی', keywords: ['گاز', 'گاز استریل', 'gauze'], defaultQuantity: 3, unit: 'پد' },
     ],
   },
@@ -61,8 +97,18 @@ export const CLINICAL_SUPPLY_TEMPLATES: ProcedureSupplyTemplate[] = [
     procedureKeywords: ['ایمپلنت', 'فیکسچر', 'کاشت دندان', 'implant', 'fixture', 'سینوس'],
     supplies: [
       { name: 'شان و گان استریل جراحی', keywords: ['شان', 'گان', 'پک جراحی', 'gown'], defaultQuantity: 2, unit: 'دست' },
-      { name: 'کارپول بی‌حسی آرتیکائین/لیدوکائین', keywords: ['آرتیکائین', 'لیدوکائین', 'بی‌حسی', 'کارپول'], defaultQuantity: 2, unit: 'کارپول' },
-      { name: 'سرم فیزیولوژی شستشوی جراحی', keywords: ['سرم', 'نرمال سالین', 'saline'], defaultQuantity: 1, unit: 'باتل' },
+      {
+        name: 'کارپول بی‌حسی آرتیکائین/لیدوکائین',
+        keywords: ['آرتیکائین', 'لیدوکائین', 'بی‌حسی', 'کارپول'],
+        defaultQuantity: 2,
+        unit: 'کارپول',
+      },
+      {
+        name: 'سرم فیزیولوژی شستشوی جراحی',
+        keywords: ['سرم', 'نرمال سالین', 'saline'],
+        defaultQuantity: 1,
+        unit: 'باتل',
+      },
       { name: 'تیغ بیستوری جراحی شماره ۱۵', keywords: ['بیستوری', 'تیغ'], defaultQuantity: 1, unit: 'عدد' },
       { name: 'نخ بخیه مونوکریل یا سیلک', keywords: ['بخیه', 'سوتور', 'suture'], defaultQuantity: 1, unit: 'عدد' },
       { name: 'گاز استریل جراحی', keywords: ['گاز', 'استریل'], defaultQuantity: 4, unit: 'پد' },
@@ -72,17 +118,39 @@ export const CLINICAL_SUPPLY_TEMPLATES: ProcedureSupplyTemplate[] = [
     procedureCategory: 'periodontics',
     procedureKeywords: ['جرم‌گیری', 'بروساژ', 'پریو', 'فلپ', 'scaling', 'perio', 'کورتاژ'],
     supplies: [
-      { name: 'خمیر پروفیلاکسی و بروساژ', keywords: ['خمیر بروساژ', 'پروفیلاکسی', 'paste'], defaultQuantity: 1, unit: 'واحد' },
+      {
+        name: 'خمیر پروفیلاکسی و بروساژ',
+        keywords: ['خمیر بروساژ', 'پروفیلاکسی', 'paste'],
+        defaultQuantity: 1,
+        unit: 'واحد',
+      },
       { name: 'برس یا کاپ بروساژ', keywords: ['برس بروساژ', 'کاپ', 'brush'], defaultQuantity: 1, unit: 'عدد' },
-      { name: 'دهان‌شویه کلرهگزیدین', keywords: ['کلرهگزیدین', 'دهان‌شویه'], defaultQuantity: 1, unit: 'واحد', optional: true },
+      {
+        name: 'دهان‌شویه کلرهگزیدین',
+        keywords: ['کلرهگزیدین', 'دهان‌شویه'],
+        defaultQuantity: 1,
+        unit: 'واحد',
+        optional: true,
+      },
     ],
   },
   {
     procedureCategory: 'prosthodontics',
     procedureKeywords: ['روکش', 'پروتز', 'قالب‌گیری', 'لمینیت', 'crown', 'bridge', 'ونیر'],
     supplies: [
-      { name: 'ماده قالب‌گیری سیلیکونی (پوتی/واش)', keywords: ['قالب‌گیری', 'پوتی', 'واش', 'putty', 'alginate'], defaultQuantity: 1, unit: 'ست' },
-      { name: 'نخ زیرلثه‌ای رترکشن', keywords: ['رترکشن', 'retraction'], defaultQuantity: 1, unit: 'عدد', optional: true },
+      {
+        name: 'ماده قالب‌گیری سیلیکونی (پوتی/واش)',
+        keywords: ['قالب‌گیری', 'پوتی', 'واش', 'putty', 'alginate'],
+        defaultQuantity: 1,
+        unit: 'ست',
+      },
+      {
+        name: 'نخ زیرلثه‌ای رترکشن',
+        keywords: ['رترکشن', 'retraction'],
+        defaultQuantity: 1,
+        unit: 'عدد',
+        optional: true,
+      },
       { name: 'سمان موقت یا دائم', keywords: ['سمان', 'cement', 'تمپ‌باند'], defaultQuantity: 1, unit: 'واحد' },
     ],
   },
@@ -112,7 +180,10 @@ function normalizeText(text: string): string {
 /**
  * Detects appropriate template for a given procedure name or category.
  */
-export function getTemplateForProcedure(procedureName: string, procedureCategory?: string): ProcedureSupplyTemplate | null {
+export function getTemplateForProcedure(
+  procedureName: string,
+  procedureCategory?: string
+): ProcedureSupplyTemplate | null {
   const normName = normalizeText(procedureName || '')
   const normCat = normalizeText(procedureCategory || '')
 

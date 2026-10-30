@@ -71,12 +71,16 @@ export function evaluateDigitalOcclusion(input: TScanOcclusalRecordingInput): Di
     const dominantSide = left > right ? 'سمت چپ' : 'سمت راست'
     const diff = Math.abs(left - right).toFixed(1)
     balanceStatus = `عدم تقارن و عدم تعادل نیروی اکلوزال: اعمال بار غالب بر روی ${dominantSide} با اختلاف ${diff}٪ بین طرفین.`
-    alerts.push(`اضافه‌بار اکلوزال یک‌طرفه در ${dominantSide}: افزایش انقباض عضله ماستر و تمپورالیس همان‌طرف و انحراف فک.`)
+    alerts.push(
+      `اضافه‌بار اکلوزال یک‌طرفه در ${dominantSide}: افزایش انقباض عضله ماستر و تمپورالیس همان‌طرف و انحراف فک.`
+    )
   }
 
   // 2. Anterior vs Posterior Loading
   if (input.anteriorForcePercentage > 18.0) {
-    alerts.push(`بارگذاری شدید و غیرطبیعی دندان‌های قدامی در اکلوژن سانتریک (${input.anteriorForcePercentage.toFixed(1)}٪ در برابر حد نرمال ۸-۱۲٪): خطر ایجاد فرِکشن و شکست ترمیم‌های ونیر/کامپوزیت، ایجاد فرسایش ابفرکشن (Abfraction) و لقی دندانی (Fremitus).`)
+    alerts.push(
+      `بارگذاری شدید و غیرطبیعی دندان‌های قدامی در اکلوژن سانتریک (${input.anteriorForcePercentage.toFixed(1)}٪ در برابر حد نرمال ۸-۱۲٪): خطر ایجاد فرِکشن و شکست ترمیم‌های ونیر/کامپوزیت، ایجاد فرسایش ابفرکشن (Abfraction) و لقی دندانی (Fremitus).`
+    )
   }
 
   // 3. Force Spike / Single Tooth Concentration
@@ -92,8 +96,12 @@ export function evaluateDigitalOcclusion(input: TScanOcclusalRecordingInput): Di
   if (highestTooth && highestTooth.percentageOfTotalForce > 20.0) {
     hasSpike = true
     const type = highestTooth.hasPorcelainRestorationOrImplant ? 'روکش/ایمپلنت' : 'دندان طبیعی'
-    alerts.push(`تمرکز بحرانی نیرو (Force Spike) روی دندان شماره ${highestTooth.toothFdi} (${type}): تحمل ${highestTooth.percentageOfTotalForce.toFixed(1)}٪ از کل نیروی فک تنها توسط یک دندان! ریسک شکست پرسلن، شل شدن پیچ اباتمنت ایمپلنت یا نکروز پالپ.`)
-    coronoplastySteps.push(`تعدیل انتخابی اکلوژن (Selective Equilibration) روی کوسپ‌های دندان شماره ${highestTooth.toothFdi} جهت پخش یکنواخت نیرو.`)
+    alerts.push(
+      `تمرکز بحرانی نیرو (Force Spike) روی دندان شماره ${highestTooth.toothFdi} (${type}): تحمل ${highestTooth.percentageOfTotalForce.toFixed(1)}٪ از کل نیروی فک تنها توسط یک دندان! ریسک شکست پرسلن، شل شدن پیچ اباتمنت ایمپلنت یا نکروز پالپ.`
+    )
+    coronoplastySteps.push(
+      `تعدیل انتخابی اکلوژن (Selective Equilibration) روی کوسپ‌های دندان شماره ${highestTooth.toothFdi} جهت پخش یکنواخت نیرو.`
+    )
   }
 
   // 4. Disclusion Time (DT) & DTR Indication (Kerstein Protocol)
@@ -103,24 +111,31 @@ export function evaluateDigitalOcclusion(input: TScanOcclusalRecordingInput): Di
     input.protrusiveDisclusionTimeSeconds
   )
 
-  const isDtrIndicated = maxDt >= 0.50 || (maxDt >= 0.40 && input.hasMyofascialTmdHeadaches)
+  const isDtrIndicated = maxDt >= 0.5 || (maxDt >= 0.4 && input.hasMyofascialTmdHeadaches)
 
   let dtDiagnosis = ''
-  if (maxDt < 0.40) {
+  if (maxDt < 0.4) {
     dtDiagnosis = `زمان دیسکلوژن ایده‌آل و فیزیولوژیک (${maxDt.toFixed(2)} ثانیه < ۰.۴۰ ثانیه): خروج سریع دندان‌های خلفی از تماس در حرکات لترال با هدایت کانین موثر.`
   } else {
     dtDiagnosis = `زمان دیسکلوژن به شدت طولانی و پاتولوژیک (${maxDt.toFixed(2)} ثانیه >= ۰.۵۰ ثانیه): وجود سایش و اینترفرانس مخرب دندان‌های خلفی در حرکات طرفی فک.`
-    alerts.push(`اینترفرانس حرکات طرفی فک و زمان طولانی دیسکلوژن (${maxDt.toFixed(2)}s): تحریک مداوم عضلات جونده، انقباض اسپاسمی ماستر و سردردهای مایوفاشیال گیجگاهی.`)
+    alerts.push(
+      `اینترفرانس حرکات طرفی فک و زمان طولانی دیسکلوژن (${maxDt.toFixed(2)}s): تحریک مداوم عضلات جونده، انقباض اسپاسمی ماستر و سردردهای مایوفاشیال گیجگاهی.`
+    )
 
-    coronoplastySteps.push('اجرای پروتکل کاهش زمان دیسکلوژن (DTR Therapy): تراش میکرومتری با فرزهای الماسی زرد و قرمز روی شیب‌های تداخلی دندان‌های مولر و پرمولر سمت کارگر و غیرکارگر جهت کاهش زمان دیسکلوژن به زیر ۰.۴ ثانیه.')
-    coronoplastySteps.push('تقویت راهنمای کانین (Canine Rise) با کامپوزیت هیبرید در صورت سایش نوک کانین جهت جداسازی آنی دندان‌های خلفی.')
+    coronoplastySteps.push(
+      'اجرای پروتکل کاهش زمان دیسکلوژن (DTR Therapy): تراش میکرومتری با فرزهای الماسی زرد و قرمز روی شیب‌های تداخلی دندان‌های مولر و پرمولر سمت کارگر و غیرکارگر جهت کاهش زمان دیسکلوژن به زیر ۰.۴ ثانیه.'
+    )
+    coronoplastySteps.push(
+      'تقویت راهنمای کانین (Canine Rise) با کامپوزیت هیبرید در صورت سایش نوک کانین جهت جداسازی آنی دندان‌های خلفی.'
+    )
   }
 
-  const isHarmonious = isBilateralBalanced && !hasSpike && maxDt < 0.40 && input.anteriorForcePercentage <= 18.0
+  const isHarmonious = isBilateralBalanced && !hasSpike && maxDt < 0.4 && input.anteriorForcePercentage <= 18.0
 
   let summaryFa = ''
   if (isHarmonious) {
-    summaryFa = 'آنالیز دیجیتال تی-اسکن نشان‌دهنده تعادل کامل اکلوزال، توزیع متقارن نیرو و زمان دیسکلوژن استاندارد زیر ۰.۴ ثانیه است.'
+    summaryFa =
+      'آنالیز دیجیتال تی-اسکن نشان‌دهنده تعادل کامل اکلوزال، توزیع متقارن نیرو و زمان دیسکلوژن استاندارد زیر ۰.۴ ثانیه است.'
   } else {
     summaryFa = `اختلال در بیومکانیک اکلوژن: ${alerts.length} فاکتور آسیب‌رسان کشف شد. ${isDtrIndicated ? 'اندیکاسیون قطعی درمان DTR کرونوپلاستی دقیق.' : 'تعدیل اکلوزال موضعی توصیه می‌شود.'}`
   }
@@ -159,8 +174,8 @@ export interface KersteinPhaseReport {
  * Analyzes Kerstein Force vs. Time A-B-C-D Phase curves for DTR Therapy (Kerstein & Grundset 2001).
  */
 export function analyzeKersteinPhases(input: KersteinPhaseTimingInput): KersteinPhaseReport {
-  const isOtIdeal = input.occlusionTimeOtSec < 0.20
-  const isDtIdeal = input.disclusionTimeDtSec < 0.40
+  const isOtIdeal = input.occlusionTimeOtSec < 0.2
+  const isDtIdeal = input.disclusionTimeDtSec < 0.4
 
   const otAssessment = isOtIdeal
     ? `زمان اکلوژن ایده‌آل (OT: ${input.occlusionTimeOtSec.toFixed(2)}s < ۰.۲۰s): رسیدن آنی و بدون تداخل از اولین تماس دندانی به حداکثر تماس (MIP).`
@@ -181,4 +196,3 @@ export function analyzeKersteinPhases(input: KersteinPhaseTimingInput): Kerstein
         : `اختلال در فازهای حرکتی اکلوزال: ${!isOtIdeal ? 'افزایش زمان اکلوژن (OT)' : ''} ${!isDtIdeal ? 'افزایش پاتولوژیک زمان دیسکلوژن (DT)' : ''}.`,
   }
 }
-

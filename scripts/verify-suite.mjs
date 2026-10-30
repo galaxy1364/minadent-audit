@@ -11,6 +11,10 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { setActivePrincipal } from '../artifacts/minadent/src/lib/tenantSession.ts'
+
+// Explicit synthetic tenant for this isolated, in-memory validation suite.
+setActivePrincipal({ id: 'root-suite-user', clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', role: 'owner' })
 
 console.log('===============================================================')
 console.log('🚀 MINADENT ENTERPRISE TEST SUITE — VERSION 3.0.0')
@@ -480,8 +484,8 @@ describe('Clinic RBAC Permissions (مدل دسترسی کاربردی کلینی
     assert.equal(canAccess('receptionist', '/billing'), true)
   })
 
-  it('حسابدار به پرونده‌های بیماران جهت مدیریت مانده‌حساب‌ها و یادآوری‌ها دسترسی دارد', () => {
-    assert.equal(canAccess('accountant', '/patients'), true)
+  it('حسابدار به مالی و یادآوری دسترسی دارد؛ پرونده درمانی مجوز جداگانه می‌خواهد', () => {
+    assert.equal(canAccess('accountant', '/patients'), false)
     assert.equal(canAccess('accountant', '/billing'), true)
     assert.equal(canAccess('accountant', '/reminders'), true)
     // ولی نباید به اطلاعات محرمانه مالک مثل هزینه‌های خصوصی دسترسی داشته باشد

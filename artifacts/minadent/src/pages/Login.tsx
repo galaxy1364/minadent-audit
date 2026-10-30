@@ -48,14 +48,26 @@ export default function Login() {
     let identifier = ''
     if (mode === 'email') {
       const emailClean = normalizeEmail(email)
-      if (!emailClean) { setError('ایمیل را وارد کنید'); chimes.playWarning(); return }
+      if (!emailClean) {
+        setError('ایمیل را وارد کنید')
+        chimes.playWarning()
+        return
+      }
       identifier = emailClean
     } else {
       const normalized = normalizeIranPhone(phone)
-      if (!normalized) { setError('شماره موبایل معتبر نیست (مثال: 0912xxxxxxx)'); chimes.playWarning(); return }
+      if (!normalized) {
+        setError('شماره موبایل معتبر نیست (مثال: 0912xxxxxxx)')
+        chimes.playWarning()
+        return
+      }
       identifier = normalized
     }
-    if (!password) { setError('رمز عبور را وارد کنید'); chimes.playWarning(); return }
+    if (!password) {
+      setError('رمز عبور را وارد کنید')
+      chimes.playWarning()
+      return
+    }
 
     setLoading(true)
     const { error: signInError } = await signIn(identifier, password)
@@ -78,7 +90,11 @@ export default function Login() {
       return
     }
     const emailClean = normalizeEmail(email)
-    if (!emailClean) { setError('ابتدا ایمیل خود را وارد کنید'); chimes.playWarning(); return }
+    if (!emailClean) {
+      setError('ابتدا ایمیل خود را وارد کنید')
+      chimes.playWarning()
+      return
+    }
     setResetLoading(true)
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(emailClean)
     setResetLoading(false)
@@ -116,23 +132,38 @@ export default function Login() {
 
         <div className="rounded-2xl p-[1.5px] bg-gradient-to-br from-violet-400/60 via-fuchsia-400/40 to-sky-400/60 shadow-2xl">
           <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl rounded-ios-lg p-4 sm:p-5">
-
             {/* Mode toggle */}
             <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3.5">
               <button
                 type="button"
-                onClick={() => { h.tap(); chimes.playPop(); setMode('email'); setError(''); setResetSent(false) }}
+                onClick={() => {
+                  h.tap()
+                  chimes.playPop()
+                  setMode('email')
+                  setError('')
+                  setResetSent(false)
+                }}
                 className={`flex-1 flex items-center justify-center gap-1.5 min-h-[40px] py-1.5 rounded-xl text-xs font-bold transition-all press-scale ${
-                  mode === 'email' ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm' : 'text-slate-500 dark:text-slate-400'
+                  mode === 'email'
+                    ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <Mail size={14} /> ورود با ایمیل
               </button>
               <button
                 type="button"
-                onClick={() => { h.tap(); chimes.playPop(); setMode('phone'); setError(''); setResetSent(false) }}
+                onClick={() => {
+                  h.tap()
+                  chimes.playPop()
+                  setMode('phone')
+                  setError('')
+                  setResetSent(false)
+                }}
                 className={`flex-1 flex items-center justify-center gap-1.5 min-h-[40px] py-1.5 rounded-xl text-xs font-bold transition-all press-scale ${
-                  mode === 'phone' ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm' : 'text-slate-500 dark:text-slate-400'
+                  mode === 'phone'
+                    ? 'bg-white dark:bg-slate-700 text-violet-600 dark:text-violet-300 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <Phone size={14} /> موبایل ایران
@@ -167,7 +198,9 @@ export default function Login() {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">شماره موبایل</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    شماره موبایل
+                  </label>
                   <input
                     type="tel"
                     value={phone}
@@ -200,7 +233,9 @@ export default function Login() {
               )}
 
               {notice && !error && (
-                <p className="text-xs text-warning-700 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400 rounded-xl px-3 py-2 leading-relaxed">{notice}</p>
+                <p className="text-xs text-warning-700 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400 rounded-xl px-3 py-2 leading-relaxed">
+                  {notice}
+                </p>
               )}
               {resetSent && (
                 <p className="text-xs text-success-700 bg-success-50 dark:bg-success-900/20 dark:text-success-400 rounded-xl px-3 py-2 flex items-center gap-1.5">
@@ -219,8 +254,19 @@ export default function Login() {
                 </button>
               </div>
 
-              <Button type="submit" variant="primary" disabled={loading} className="w-full min-h-[44px] justify-center !bg-gradient-to-l !from-violet-600 !via-fuchsia-500 !to-sky-500 border-0 font-bold text-sm shadow-md shadow-violet-500/20">
-                {loading ? <Loader2 size={16} className="animate-spin" /> : <>ورود به کلینیک <ArrowRight size={16} /></>}
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={loading}
+                className="w-full min-h-[44px] justify-center !bg-gradient-to-l !from-violet-600 !via-fuchsia-500 !to-sky-500 border-0 font-bold text-sm shadow-md shadow-violet-500/20"
+              >
+                {loading ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <>
+                    ورود به کلینیک <ArrowRight size={16} />
+                  </>
+                )}
               </Button>
 
               {/* MOD-SEC-011/012: no one-tap role buttons here anymore — a

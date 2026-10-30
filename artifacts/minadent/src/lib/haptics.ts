@@ -5,37 +5,64 @@
 // ─────────────────────────────────────────────────────────────────
 
 type HapticPattern =
-  | 'light' | 'medium' | 'heavy' | 'soft' | 'rigid'
-  | 'success' | 'warning' | 'error' | 'selection'
-  | 'impact' | 'notify' | 'prepare' | 'release' | 'peek' | 'pop'
-  | 'transition' | 'morph' | 'absorb'
+  | 'light'
+  | 'medium'
+  | 'heavy'
+  | 'soft'
+  | 'rigid'
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'selection'
+  | 'impact'
+  | 'notify'
+  | 'prepare'
+  | 'release'
+  | 'peek'
+  | 'pop'
+  | 'transition'
+  | 'morph'
+  | 'absorb'
 
 type SoundType =
-  | 'tap' | 'select' | 'confirm' | 'success' | 'error' | 'delete'
-  | 'swipe' | 'pop' | 'toggle' | 'cancel' | 'tick' | 'morph'
-  | 'transition' | 'notify' | 'release' | 'prepare'
+  | 'tap'
+  | 'select'
+  | 'confirm'
+  | 'success'
+  | 'error'
+  | 'delete'
+  | 'swipe'
+  | 'pop'
+  | 'toggle'
+  | 'cancel'
+  | 'tick'
+  | 'morph'
+  | 'transition'
+  | 'notify'
+  | 'release'
+  | 'prepare'
 
 // ── Vibration patterns (ms) ──────────────────────────────────────
 
 const vibratePatterns: Record<HapticPattern, number | number[]> = {
-  light:       10,
-  medium:      22,
-  heavy:       45,
-  soft:        8,
-  rigid:       18,
-  selection:   5,
-  success:     [10, 50, 10, 50, 10],
-  warning:     [25, 50, 25],
-  error:       [45, 35, 45, 35, 45],
-  impact:      [12, 8, 30],
-  notify:      [15, 40, 15],
-  prepare:     [8],
-  release:     [6],
-  peek:        [4],
-  pop:         [14, 4],
-  transition:  [10, 20, 10],
-  morph:       [8, 12, 8],
-  absorb:      [20, 30],
+  light: 10,
+  medium: 22,
+  heavy: 45,
+  soft: 8,
+  rigid: 18,
+  selection: 5,
+  success: [10, 50, 10, 50, 10],
+  warning: [25, 50, 25],
+  error: [45, 35, 45, 35, 45],
+  impact: [12, 8, 30],
+  notify: [15, 40, 15],
+  prepare: [8],
+  release: [6],
+  peek: [4],
+  pop: [14, 4],
+  transition: [10, 20, 10],
+  morph: [8, 12, 8],
+  absorb: [20, 30],
 }
 
 // ── Web Audio synthesis ──────────────────────────────────────────
@@ -45,8 +72,11 @@ let audioCtx: AudioContext | null = null
 function getAudioCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null
   if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)() }
-    catch { return null }
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+    } catch {
+      return null
+    }
   }
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
   return audioCtx
@@ -68,7 +98,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(580, now + 0.025)
       master.gain.setValueAtTime(0.07, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.035)
-      o.connect(master); o.start(now); o.stop(now + 0.04)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.04)
     },
     select: () => {
       const o = ctx.createOscillator()
@@ -77,7 +109,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(880, now + 0.018)
       master.gain.setValueAtTime(0.05, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.025)
-      o.connect(master); o.start(now); o.stop(now + 0.03)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.03)
     },
     confirm: () => {
       const o = ctx.createOscillator()
@@ -86,19 +120,24 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(950, now + 0.08)
       master.gain.setValueAtTime(0.09, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.1)
-      o.connect(master); o.start(now); o.stop(now + 0.12)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.12)
     },
     success: () => {
       const freqs = [523.25, 659.25, 783.99]
       freqs.forEach((f, i) => {
         const o = ctx.createOscillator()
         const g = ctx.createGain()
-        o.type = 'sine'; o.frequency.value = f
+        o.type = 'sine'
+        o.frequency.value = f
         g.gain.setValueAtTime(0, now + i * 0.05)
         g.gain.linearRampToValueAtTime(0.07, now + i * 0.05 + 0.008)
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.14)
-        o.connect(g); g.connect(ctx.destination)
-        o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.15)
+        o.connect(g)
+        g.connect(ctx.destination)
+        o.start(now + i * 0.05)
+        o.stop(now + i * 0.05 + 0.15)
       })
     },
     error: () => {
@@ -108,7 +147,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(140, now + 0.15)
       master.gain.setValueAtTime(0.09, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.2)
-      o.connect(master); o.start(now); o.stop(now + 0.22)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.22)
     },
     delete: () => {
       const o = ctx.createOscillator()
@@ -117,7 +158,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(90, now + 0.14)
       master.gain.setValueAtTime(0.07, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.17)
-      o.connect(master); o.start(now); o.stop(now + 0.19)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.19)
     },
     swipe: () => {
       const o = ctx.createOscillator()
@@ -126,7 +169,9 @@ function playSound(type: SoundType) {
       o.frequency.linearRampToValueAtTime(520, now + 0.09)
       master.gain.setValueAtTime(0.035, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.11)
-      o.connect(master); o.start(now); o.stop(now + 0.13)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.13)
     },
     pop: () => {
       const o = ctx.createOscillator()
@@ -135,7 +180,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(200, now + 0.04)
       master.gain.setValueAtTime(0.09, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.05)
-      o.connect(master); o.start(now); o.stop(now + 0.06)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.06)
     },
     toggle: () => {
       const o = ctx.createOscillator()
@@ -143,7 +190,9 @@ function playSound(type: SoundType) {
       o.frequency.setValueAtTime(1000, now)
       master.gain.setValueAtTime(0.04, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.025)
-      o.connect(master); o.start(now); o.stop(now + 0.03)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.03)
     },
     cancel: () => {
       const o = ctx.createOscillator()
@@ -152,7 +201,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(280, now + 0.05)
       master.gain.setValueAtTime(0.05, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.07)
-      o.connect(master); o.start(now); o.stop(now + 0.09)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.09)
     },
     tick: () => {
       const o = ctx.createOscillator()
@@ -160,7 +211,9 @@ function playSound(type: SoundType) {
       o.frequency.setValueAtTime(2200, now)
       master.gain.setValueAtTime(0.02, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.015)
-      o.connect(master); o.start(now); o.stop(now + 0.02)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.02)
     },
     morph: () => {
       const o = ctx.createOscillator()
@@ -170,7 +223,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(800, now + 0.1)
       master.gain.setValueAtTime(0.06, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.12)
-      o.connect(master); o.start(now); o.stop(now + 0.14)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.14)
     },
     transition: () => {
       const o = ctx.createOscillator()
@@ -179,19 +234,24 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(600, now + 0.08)
       master.gain.setValueAtTime(0.06, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.1)
-      o.connect(master); o.start(now); o.stop(now + 0.12)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.12)
     },
     notify: () => {
       const freqs = [659.25, 880]
       freqs.forEach((f, i) => {
         const o = ctx.createOscillator()
         const g = ctx.createGain()
-        o.type = 'sine'; o.frequency.value = f
+        o.type = 'sine'
+        o.frequency.value = f
         g.gain.setValueAtTime(0, now + i * 0.08)
         g.gain.linearRampToValueAtTime(0.06, now + i * 0.08 + 0.01)
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.12)
-        o.connect(g); g.connect(ctx.destination)
-        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.13)
+        o.connect(g)
+        g.connect(ctx.destination)
+        o.start(now + i * 0.08)
+        o.stop(now + i * 0.08 + 0.13)
       })
     },
     release: () => {
@@ -201,7 +261,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(400, now + 0.03)
       master.gain.setValueAtTime(0.03, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.04)
-      o.connect(master); o.start(now); o.stop(now + 0.05)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.05)
     },
     prepare: () => {
       const o = ctx.createOscillator()
@@ -210,7 +272,9 @@ function playSound(type: SoundType) {
       o.frequency.exponentialRampToValueAtTime(600, now + 0.03)
       master.gain.setValueAtTime(0.03, now)
       master.gain.exponentialRampToValueAtTime(0.001, now + 0.04)
-      o.connect(master); o.start(now); o.stop(now + 0.05)
+      o.connect(master)
+      o.start(now)
+      o.stop(now + 0.05)
     },
   }
 
@@ -228,10 +292,18 @@ function playSound(type: SoundType) {
 let hapticsEnabled = true
 let soundEnabled = true
 
-export function setHapticsEnabled(v: boolean) { hapticsEnabled = v }
-export function setSoundEnabled(v: boolean) { soundEnabled = v }
-export function getHapticsEnabled() { return hapticsEnabled }
-export function getSoundEnabled() { return soundEnabled }
+export function setHapticsEnabled(v: boolean) {
+  hapticsEnabled = v
+}
+export function setSoundEnabled(v: boolean) {
+  soundEnabled = v
+}
+export function getHapticsEnabled() {
+  return hapticsEnabled
+}
+export function getSoundEnabled() {
+  return soundEnabled
+}
 
 if (typeof window !== 'undefined') {
   try {
@@ -300,27 +372,27 @@ export function stopContinuousHaptic() {
 // ── iOS 27 convenience presets ───────────────────────────────────
 
 export const h = {
-  tap:        () => feedback('light', 'tap'),
-  select:     () => feedback('selection', 'select'),
-  confirm:    () => feedback('medium', 'confirm'),
-  success:    () => feedback('success', 'success'),
-  error:      () => feedback('error', 'error'),
-  warning:    () => feedback('warning', 'error'),
-  delete:     () => feedback('heavy', 'delete'),
-  swipe:      () => feedback('soft', 'swipe'),
-  pop:        () => feedback('medium', 'pop'),
-  toggle:     () => feedback('light', 'toggle'),
-  cancel:     () => feedback('light', 'cancel'),
-  heavy:      () => feedback('heavy'),
-  medium:     () => feedback('medium'),
-  light:      () => feedback('light'),
+  tap: () => feedback('light', 'tap'),
+  select: () => feedback('selection', 'select'),
+  confirm: () => feedback('medium', 'confirm'),
+  success: () => feedback('success', 'success'),
+  error: () => feedback('error', 'error'),
+  warning: () => feedback('warning', 'error'),
+  delete: () => feedback('heavy', 'delete'),
+  swipe: () => feedback('soft', 'swipe'),
+  pop: () => feedback('medium', 'pop'),
+  toggle: () => feedback('light', 'toggle'),
+  cancel: () => feedback('light', 'cancel'),
+  heavy: () => feedback('heavy'),
+  medium: () => feedback('medium'),
+  light: () => feedback('light'),
   // New iOS 27 patterns
-  impact:     () => feedback('impact', 'pop'),
-  notify:     () => feedback('notify', 'notify'),
-  prepare:    () => feedback('prepare', 'prepare'),
-  release:    () => feedback('release', 'release'),
-  peek:       () => feedback('peek', 'tick'),
-  morph:      () => feedback('morph', 'morph'),
+  impact: () => feedback('impact', 'pop'),
+  notify: () => feedback('notify', 'notify'),
+  prepare: () => feedback('prepare', 'prepare'),
+  release: () => feedback('release', 'release'),
+  peek: () => feedback('peek', 'tick'),
+  morph: () => feedback('morph', 'morph'),
   transition: () => feedback('transition', 'transition'),
-  absorb:     () => feedback('absorb', 'pop'),
+  absorb: () => feedback('absorb', 'pop'),
 }

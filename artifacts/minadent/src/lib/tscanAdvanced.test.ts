@@ -1,15 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import {
-  analyzeKersteinPhases,
-  KersteinPhaseTimingInput,
-} from './digitalOcclusionTScanEngine'
+import { analyzeKersteinPhases, KersteinPhaseTimingInput } from './digitalOcclusionTScanEngine'
 
 describe('Kerstein Force vs. Time A-B-C-D Phase Curve & DTR Analysis', () => {
   it('confirms ideal physiologic timing with Occlusion Time < 0.20s and Disclusion Time < 0.40s', () => {
     const input: KersteinPhaseTimingInput = {
-      timeToInitialContactSec: 0.10,
+      timeToInitialContactSec: 0.1,
       occlusionTimeOtSec: 0.14, // < 0.20s: Ideal
-      excursionInitiationSec: 1.50,
+      excursionInitiationSec: 1.5,
       disclusionTimeDtSec: 0.28, // < 0.40s: Ideal
     }
 
@@ -24,9 +21,9 @@ describe('Kerstein Force vs. Time A-B-C-D Phase Curve & DTR Analysis', () => {
 
   it('diagnoses prolonged Occlusion Time (OT >= 0.20s) caused by premature contacts', () => {
     const input: KersteinPhaseTimingInput = {
-      timeToInitialContactSec: 0.10,
+      timeToInitialContactSec: 0.1,
       occlusionTimeOtSec: 0.38, // >= 0.20s: Premature contacts
-      excursionInitiationSec: 1.50,
+      excursionInitiationSec: 1.5,
       disclusionTimeDtSec: 0.32,
     }
 
@@ -40,9 +37,9 @@ describe('Kerstein Force vs. Time A-B-C-D Phase Curve & DTR Analysis', () => {
 
   it('diagnoses prolonged Disclusion Time (DT >= 0.40s) indicating friction and sustained masseter contraction', () => {
     const input: KersteinPhaseTimingInput = {
-      timeToInitialContactSec: 0.10,
+      timeToInitialContactSec: 0.1,
       occlusionTimeOtSec: 0.15,
-      excursionInitiationSec: 1.50,
+      excursionInitiationSec: 1.5,
       disclusionTimeDtSec: 1.25, // >= 0.40s: High working/non-working friction
     }
 
@@ -56,9 +53,9 @@ describe('Kerstein Force vs. Time A-B-C-D Phase Curve & DTR Analysis', () => {
 
   it('diagnoses dual OT and DT pathology requiring comprehensive DTR Coronoplasty', () => {
     const input: KersteinPhaseTimingInput = {
-      timeToInitialContactSec: 0.10,
+      timeToInitialContactSec: 0.1,
       occlusionTimeOtSec: 0.45,
-      excursionInitiationSec: 1.50,
+      excursionInitiationSec: 1.5,
       disclusionTimeDtSec: 0.95,
     }
 

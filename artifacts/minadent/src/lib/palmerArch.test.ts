@@ -10,10 +10,7 @@
  * «مرز راست/چپ». این تست دقیقاً همان تصمیم را قفل می‌کند.
  */
 import { describe, it, expect } from 'vitest'
-import {
-  allArchRows, isMidlineStart,
-  upperRow, lowerRow, upperRowPrimary, lowerRowPrimary,
-} from './palmerArch'
+import { allArchRows, isMidlineStart, upperRow, lowerRow, upperRowPrimary, lowerRowPrimary } from './palmerArch'
 
 /** شماره‌ی خانه‌هایی که خط وسط قبلشان کشیده می‌شود. */
 function midlineIndexes(row: typeof upperRow): number[] {
@@ -89,8 +86,10 @@ describe('داده‌ی ردیف‌ها سالم است', () => {
 
   it('هر ردیف فقط دندان‌های یک فک را دارد', () => {
     for (const [row, jaw] of [
-      [upperRow, 'بالا'], [lowerRow, 'پایین'],
-      [upperRowPrimary, 'بالا'], [lowerRowPrimary, 'پایین'],
+      [upperRow, 'بالا'],
+      [lowerRow, 'پایین'],
+      [upperRowPrimary, 'بالا'],
+      [lowerRowPrimary, 'پایین'],
     ] as const) {
       expect(row.every((t) => t.jaw === jaw)).toBe(true)
     }

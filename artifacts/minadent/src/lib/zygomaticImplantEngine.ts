@@ -67,7 +67,9 @@ export function evaluateZygomaticCase(input: ZygomaCaseInput): ZygomaAssessmentR
   // 1. Quad-Zygoma Indication
   const isQuadZygomaIndicated = input.anteriorMaxillaBoneHeightMm < 4.0 && input.posteriorMaxillaBoneHeightMm < 3.0
   if (isQuadZygomaIndicated && input.modality !== 'QUAD_ZYGOMA') {
-    guidelines.push('به دلیل تحلیل شدید استخوان آلوئول قدام و خلف ماگزیلا (ارتفاع زیر ۴mm در زون ۱ و زیر ۳mm در زون ۲ و ۳)، پروتکل ۴ ایمپلنت زایگوما (Quad-Zygoma) ارجح است.')
+    guidelines.push(
+      'به دلیل تحلیل شدید استخوان آلوئول قدام و خلف ماگزیلا (ارتفاع زیر ۴mm در زون ۱ و زیر ۳mm در زون ۲ و ۳)، پروتکل ۴ ایمپلنت زایگوما (Quad-Zygoma) ارجح است.'
+    )
   }
 
   // 2. Fixture Validations
@@ -91,11 +93,15 @@ export function evaluateZygomaticCase(input: ZygomaCaseInput): ZygomaAssessmentR
     }
 
     if (f.apicalZygomaticBoneEngagementMm < 4.0) {
-      violations.push(`ایمپلنت ${f.position} سمت ${f.side}: درگیری کورتیکال در استخوان گونه (${f.apicalZygomaticBoneEngagementMm}mm) کمتر از کف مجاز ۴.۰ میلی‌متر است. خطر ناپایداری و شکست اسئواینتگریشن.`)
+      violations.push(
+        `ایمپلنت ${f.position} سمت ${f.side}: درگیری کورتیکال در استخوان گونه (${f.apicalZygomaticBoneEngagementMm}mm) کمتر از کف مجاز ۴.۰ میلی‌متر است. خطر ناپایداری و شکست اسئواینتگریشن.`
+      )
     }
 
     if (f.distanceToLowerOrbitalRimMm < 3.0) {
-      violations.push(`ایمپلنت ${f.position} سمت ${f.side}: فاصله تا لبه تحتانی کاسه چشم (${f.distanceToLowerOrbitalRimMm}mm) کمتر از حاشیه ایمنی ۳ میلی‌متر است. خطر پرفوراسیون اربیت و عوارض چشمی/دوبینی!`)
+      violations.push(
+        `ایمپلنت ${f.position} سمت ${f.side}: فاصله تا لبه تحتانی کاسه چشم (${f.distanceToLowerOrbitalRimMm}mm) کمتر از حاشیه ایمنی ۳ میلی‌متر است. خطر پرفوراسیون اربیت و عوارض چشمی/دوبینی!`
+      )
     }
   }
 
@@ -106,7 +112,8 @@ export function evaluateZygomaticCase(input: ZygomaCaseInput): ZygomaAssessmentR
 
   if (maxConcavity >= 5.0) {
     zaga = 'ZAGA_4'
-    zagaDescFa = 'مسیر کاملاً خارج سینوسی بدون سوراخ کردن مخاط سینوس؛ ایمپلنت از روی تقعر ماگزیلا مستقیماً به بدنه زایگوما می‌رسد (ZAGA 4).'
+    zagaDescFa =
+      'مسیر کاملاً خارج سینوسی بدون سوراخ کردن مخاط سینوس؛ ایمپلنت از روی تقعر ماگزیلا مستقیماً به بدنه زایگوما می‌رسد (ZAGA 4).'
     sinusitisRisk = 'LOW'
   } else if (maxConcavity >= 3.5) {
     zaga = 'ZAGA_3'
@@ -124,15 +131,21 @@ export function evaluateZygomaticCase(input: ZygomaCaseInput): ZygomaAssessmentR
 
   if (input.hasPreExistingChronicSinusitis) {
     sinusitisRisk = 'HIGH'
-    violations.push('بیمار دارای سابقه سینوزیت مزمن چرکی فعال است. پاکسازی آندوسکوپیک سینوس توسط متخصص گوش، حلق و بینی پیش از جراحی زایگوما الزامی است.')
+    violations.push(
+      'بیمار دارای سابقه سینوزیت مزمن چرکی فعال است. پاکسازی آندوسکوپیک سینوس توسط متخصص گوش، حلق و بینی پیش از جراحی زایگوما الزامی است.'
+    )
   }
 
   // 4. Immediate Loading Feasibility
-  let immediateLoading = allTorqueAbove45 && violations.length === 0
+  const immediateLoading = allTorqueAbove45 && violations.length === 0
   if (!allTorqueAbove45) {
-    guidelines.push('حداقل یکی از ایمپلنت‌های زایگوما تورک کمتر از ۴۵ N.cm دارد. بارگذاری فوری کراس‌آرچ منع شده و بارگذاری سنتی تاخیری الزامی است.')
+    guidelines.push(
+      'حداقل یکی از ایمپلنت‌های زایگوما تورک کمتر از ۴۵ N.cm دارد. بارگذاری فوری کراس‌آرچ منع شده و بارگذاری سنتی تاخیری الزامی است.'
+    )
   } else if (immediateLoading) {
-    guidelines.push('ثبات اولیه عالی (تورک >= ۴۵ N.cm در تمام فیکسچرها): امکان تحویل پروتز پیچ‌شونده موقت ریجید در عرض ۴۸ ساعت.')
+    guidelines.push(
+      'ثبات اولیه عالی (تورک >= ۴۵ N.cm در تمام فیکسچرها): امکان تحویل پروتز پیچ‌شونده موقت ریجید در عرض ۴۸ ساعت.'
+    )
   }
 
   const isSurgicallyFeasible = violations.length === 0

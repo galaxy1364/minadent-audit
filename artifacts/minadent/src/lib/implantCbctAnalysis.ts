@@ -78,9 +78,11 @@ export function evaluateImplantCbctSafety(site: CbctSiteMeasurement): ImplantSur
   // 2. Drilling Protocol based on density
   let drillingProtocol = 'دریلینگ استاندارد طبق پروتکل کیت جراحی ایمپلنت'
   if (density.type === 'D1_DENSE_CORTICAL') {
-    drillingProtocol = 'استفاده از بوردریل فاینال کامل و بن‌تپ (Bone Tap) یا کانتور دریل جهت جلوگیری از نکروز حرارتی استخوان'
+    drillingProtocol =
+      'استفاده از بوردریل فاینال کامل و بن‌تپ (Bone Tap) یا کانتور دریل جهت جلوگیری از نکروز حرارتی استخوان'
   } else if (density.type === 'D4_SOFT_BONE') {
-    drillingProtocol = 'آندر دریلینگ (Undersized Drilling) یا متراکم‌سازی استخوان با استئوتوم جهت افزایش گیر اولیه (Primary Stability)'
+    drillingProtocol =
+      'آندر دریلینگ (Undersized Drilling) یا متراکم‌سازی استخوان با استئوتوم جهت افزایش گیر اولیه (Primary Stability)'
   }
 
   // 3. Mandibular Nerve Canal Safety
@@ -107,7 +109,9 @@ export function evaluateImplantCbctSafety(site: CbctSiteMeasurement): ImplantSur
       sinusPlan = 'LATERAL_WINDOW_SINUS_LIFT'
       sinusFa = `ارتفاع استخوان زیر سینوس کمتر از ۵mm است (${site.maxillarySinusRbhMm}mm): الزام جراحی سینوس لیفت باز از پنجره لترال با پودر استخوان و ممبرین کلاژن (کاشت تاخیری ایمپلنت)`
       if (site.plannedFixtureLengthMm > site.maxillarySinusRbhMm) {
-        alerts.push('طول فیکسچر انتخابی فراتر از استخوان زیر سینوس است؛ پرفوراسیون غشای اشنایدر در غیاب سینوس‌لیفت حتمی است.')
+        alerts.push(
+          'طول فیکسچر انتخابی فراتر از استخوان زیر سینوس است؛ پرفوراسیون غشای اشنایدر در غیاب سینوس‌لیفت حتمی است.'
+        )
       }
     } else if (site.maxillarySinusRbhMm < 8.0) {
       sinusPlan = 'INTERNAL_CRESTAL_SINUS_LIFT'
@@ -118,12 +122,15 @@ export function evaluateImplantCbctSafety(site: CbctSiteMeasurement): ImplantSur
   // 5. Ridge Width Check
   const minRequiredRidge = site.plannedFixtureDiameterMm + 2.0 // at least 1mm buccal and 1mm lingual bone
   if (site.alveolarRidgeWidthMm < minRequiredRidge) {
-    alerts.push(`عرض ریج آلوئولار (${site.alveolarRidgeWidthMm}mm) برای فیکسچر قطر ${site.plannedFixtureDiameterMm}mm ناکافی است. نیاز به پیوند استخوان عرضی (GBR) یا اسپلیت ریج.`)
+    alerts.push(
+      `عرض ریج آلوئولار (${site.alveolarRidgeWidthMm}mm) برای فیکسچر قطر ${site.plannedFixtureDiameterMm}mm ناکافی است. نیاز به پیوند استخوان عرضی (GBR) یا اسپلیت ریج.`
+    )
   }
 
   // 6. Immediate Loading
   let isImmediateLoadingSafe = false
-  let immediateLoadingCriteriaFa = 'شرایط بارگذاری فوری مهیا نیست؛ درمان به صورت پروتکل تاخیری (Conventional 2-Stage) توصیه می‌شود.'
+  let immediateLoadingCriteriaFa =
+    'شرایط بارگذاری فوری مهیا نیست؛ درمان به صورت پروتکل تاخیری (Conventional 2-Stage) توصیه می‌شود.'
 
   if (
     site.measuredInsertionTorqueNcm !== undefined &&

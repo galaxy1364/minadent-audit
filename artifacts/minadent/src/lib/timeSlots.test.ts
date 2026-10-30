@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
-  addMinutes, rangesOverlap, generateSlots, slotAvailability,
-  defaultEndTime, firstBookableSlot,
+  addMinutes,
+  rangesOverlap,
+  generateSlots,
+  slotAvailability,
+  defaultEndTime,
+  firstBookableSlot,
 } from './timeSlots'
 import type { SlotShift, BookedRange } from './timeSlots'
 
@@ -62,7 +66,8 @@ describe('generateSlots', () => {
   it('does not offer a slot that runs into the break', () => {
     const slots = generateSlots(
       [shift({ start_time: '12:00', end_time: '15:00', break_start: '13:00', break_end: '14:00' })],
-      60, 30,
+      60,
+      30
     )
     expect(slots).toEqual(['12:00', '14:00'])
   })
@@ -70,7 +75,8 @@ describe('generateSlots', () => {
   it('merges two doctors working the same day without duplicates', () => {
     const slots = generateSlots(
       [shift({ start_time: '09:00', end_time: '10:00' }), shift({ start_time: '09:00', end_time: '10:00' })],
-      30, 30,
+      30,
+      30
     )
     expect(slots).toEqual(['09:00', '09:30'])
   })

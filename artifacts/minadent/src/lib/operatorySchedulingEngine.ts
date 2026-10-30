@@ -54,9 +54,7 @@ function minutesToTimeStr(totalMinutes: number): string {
 /**
  * Calculates accurate appointment duration and infection control chair turnaround time.
  */
-export function calculateOperatoryAppointmentSlot(
-  request: AppointmentSlotRequest
-): CalculatedAppointmentSlot {
+export function calculateOperatoryAppointmentSlot(request: AppointmentSlotRequest): CalculatedAppointmentSlot {
   const duration = PROCEDURE_DURATIONS_MINUTES[request.procedureKey] || 30
   const buffer = MANDATORY_DISINFECTION_BUFFER_MINUTES
   const totalOccupancy = duration + buffer

@@ -57,8 +57,7 @@ async function readDock(page: Page): Promise<DockGeometry> {
   })
 }
 
-const hovered = (page: Page) =>
-  page.evaluate(() => !!document.querySelector('nav.bottom-dock')?.matches(':hover'))
+const hovered = (page: Page) => page.evaluate(() => !!document.querySelector('nav.bottom-dock')?.matches(':hover'))
 
 /**
  * صبر تا hover واقعاً روشن شود، نه یک `waitForTimeout` که گاهی زودتر از
@@ -69,7 +68,7 @@ async function settleHover(page: Page, want: boolean) {
   await page.waitForFunction(
     (expected) => !!document.querySelector('nav.bottom-dock')?.matches(':hover') === expected,
     want,
-    { timeout: 10_000 },
+    { timeout: 10_000 }
   )
   // بلندتر از ۲۲۰ میلی‌ثانیه‌ی `transition: transform` در `.raised-surface`.
   await page.waitForTimeout(400)
@@ -110,7 +109,10 @@ test.describe('داک پایین', () => {
       expect(await hovered(page), `دوره ${cycle}: hover باید روشن باشد`).toBe(true)
 
       // محور افقی و ابعاد، در هر سه حالت، باید یکی باشند.
-      for (const [label, g] of [['استراحت', before], ['وسط hover', during]] as const) {
+      for (const [label, g] of [
+        ['استراحت', before],
+        ['وسط hover', during],
+      ] as const) {
         observed.push(g)
         expect(g.scrollWidth, `دوره ${cycle} (${label}): اسناد از عرض قاب بیرون زده`).toBeLessThanOrEqual(g.clientWidth)
         expect(g.x, `دوره ${cycle} (${label}): لبه‌ی چپ داک جابه‌جا شده`).toBe(rest.x)
@@ -122,7 +124,10 @@ test.describe('داک پایین', () => {
         // عمودی: زبانِ مشترکِ hover در این پروژه یک بالا‌رفتن ۲ پیکسلی است
         // (`.raised-surface:hover` → translateY(-2px)). این فقط ترنسم است و
         // reflow نیست؛ بیشتر از آن یعنی چیزی دیگر دارد layout را می‌لرزاند.
-        expect(Math.abs(g.y - rest.y), `دوره ${cycle} (${label}): داک بیش از ۲ پیکسل بالا/پایین رفت`).toBeLessThanOrEqual(2)
+        expect(
+          Math.abs(g.y - rest.y),
+          `دوره ${cycle} (${label}): داک بیش از ۲ پیکسل بالا/پایین رفت`
+        ).toBeLessThanOrEqual(2)
       }
 
       await page.mouse.move(offX, offY)

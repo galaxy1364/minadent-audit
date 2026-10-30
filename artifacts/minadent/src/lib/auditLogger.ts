@@ -21,15 +21,11 @@ export function getClientInfo(): { ip: string; userAgent: string } {
     // Try to get IP from various sources — these properties may be injected
     // by an external script, so declare them on a typed extension.
     const w = window as Window & { ipAddress?: string; publicIp?: string }
-    const ip =
-      w.ipAddress ||
-      w.publicIp ||
-      localStorage.getItem('client_ip') ||
-      'unknown'
-    
+    const ip = w.ipAddress || w.publicIp || localStorage.getItem('client_ip') || 'unknown'
+
     return {
       ip,
-      userAgent: navigator.userAgent || 'unknown'
+      userAgent: navigator.userAgent || 'unknown',
     }
   }
   return { ip: 'unknown', userAgent: 'unknown' }
@@ -92,20 +88,22 @@ export async function recordAuditLog(entry: RecordAuditParams): Promise<void> {
 
     // Server-side immutable copy (fire-and-forget, non-blocking).
     if (hasSupabaseCredentials) {
-      supabase.rpc('write_audit_log', {
-        p_table_name: log.table_name,
-        p_operation: log.operation,
-        p_record_id: log.record_id,
-        p_summary: log.summary,
-        p_actor_name: log.actor_name,
-        p_actor_role: log.actor_role,
-        p_ip_address: log.ip_address,
-        p_user_agent: log.user_agent,
-      }).then(({ error }) => {
-        if (error) {
-          console.warn('[auditLogger] server-side write failed (non-fatal, local copy retained):', error.message)
-        }
-      })
+      supabase
+        .rpc('write_audit_log', {
+          p_table_name: log.table_name,
+          p_operation: log.operation,
+          p_record_id: log.record_id,
+          p_summary: log.summary,
+          p_actor_name: log.actor_name,
+          p_actor_role: log.actor_role,
+          p_ip_address: log.ip_address,
+          p_user_agent: log.user_agent,
+        })
+        .then(({ error }) => {
+          if (error) {
+            console.warn('[auditLogger] server-side write failed (non-fatal, local copy retained):', error.message)
+          }
+        })
     }
   } catch (err) {
     console.warn('Failed to write audit log:', err)

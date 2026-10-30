@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
-  livePhases, phasePlanProgress, phaseSchedule, daysBetween,
-  validatePhase, nextPhaseNumber, comparePhaseCostToTreatments,
+  livePhases,
+  phasePlanProgress,
+  phaseSchedule,
+  daysBetween,
+  validatePhase,
+  nextPhaseNumber,
+  comparePhaseCostToTreatments,
 } from './phases'
 import type { PhaseLike } from './phases'
 
@@ -86,7 +91,7 @@ describe('phaseSchedule', () => {
     // Someone typed it deliberately.
     const s = phaseSchedule(
       ph({ status: 'in_progress', start_date: '2026-08-01', end_date: '2026-08-31', estimated_duration_days: 2 }),
-      TODAY,
+      TODAY
     )
     expect(s.expectedEnd).toBe('2026-08-31')
     expect(s.timing).toBe('on_track')
@@ -166,7 +171,7 @@ describe('comparePhaseCostToTreatments', () => {
   it('agrees when the charges match the projection', () => {
     const r = comparePhaseCostToTreatments(
       [ph({ estimated_cost: 1_000_000 })],
-      [{ total_price: 1_000_000, status: 'completed' }],
+      [{ total_price: 1_000_000, status: 'completed' }]
     )
     expect(r.ok).toBe(true)
     expect(r.difference).toBe(0)
@@ -175,7 +180,7 @@ describe('comparePhaseCostToTreatments', () => {
   it('reports charges running ahead of the estimate', () => {
     const r = comparePhaseCostToTreatments(
       [ph({ estimated_cost: 1_000_000 })],
-      [{ total_price: 1_400_000, status: 'completed' }],
+      [{ total_price: 1_400_000, status: 'completed' }]
     )
     expect(r.difference).toBe(400_000)
     expect(r.message).toContain('بیشتر')
@@ -184,7 +189,7 @@ describe('comparePhaseCostToTreatments', () => {
   it('reports a plan only part executed without calling it an error', () => {
     const r = comparePhaseCostToTreatments(
       [ph({ estimated_cost: 1_000_000 }), ph({ phase_number: 2, estimated_cost: 1_000_000 })],
-      [{ total_price: 1_000_000, status: 'completed' }],
+      [{ total_price: 1_000_000, status: 'completed' }]
     )
     expect(r.difference).toBe(-1_000_000)
     expect(r.message).toContain('نرسیده')
@@ -193,7 +198,10 @@ describe('comparePhaseCostToTreatments', () => {
   it('ignores cancelled treatments', () => {
     const r = comparePhaseCostToTreatments(
       [ph({ estimated_cost: 500_000 })],
-      [{ total_price: 500_000, status: 'completed' }, { total_price: 9_000_000, status: 'cancelled' }],
+      [
+        { total_price: 500_000, status: 'completed' },
+        { total_price: 9_000_000, status: 'cancelled' },
+      ]
     )
     expect(r.ok).toBe(true)
   })

@@ -36,12 +36,7 @@ export type TraumaInjuryType =
   | 'AVULSION'
 
 export type AvulsionStorageMedium =
-  | 'HBSS_OR_VIASPAN'
-  | 'COLD_MILK'
-  | 'SALIVA_BUCCAL_VESTIBULE'
-  | 'NORMAL_SALINE'
-  | 'TAP_WATER'
-  | 'DRY'
+  'HBSS_OR_VIASPAN' | 'COLD_MILK' | 'SALIVA_BUCCAL_VESTIBULE' | 'NORMAL_SALINE' | 'TAP_WATER' | 'DRY'
 
 export type SplintType = 'FLEXIBLE_PHYSIOLOGICAL' | 'SEMIRIGID' | 'RIGID_LABIAL_ARCH' | 'NONE'
 
@@ -85,7 +80,7 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
   let splintGuidanceFa = 'بدون نیاز به اسپلینت دندانی.'
   let endoProtocolFa = 'مانیتورینگ و تست دوره‌ای حیات پالپ (تست سرما و EPT).'
   let antibioticFa: string | undefined
-  let recallWeeks: number[] = [2, 4, 8, 12, 24, 52]
+  const recallWeeks: number[] = [2, 4, 8, 12, 24, 52]
 
   // Primary Dentition Rule: Do NOT replant primary teeth
   if (input.isPrimaryDentition) {
@@ -94,7 +89,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
         injuryDiagnosisFa: `اوولسیون دندان شیری شماره ${input.toothFdi}: عدم جاگذاری مجدد`,
         recommendedSplintType: 'NONE',
         splintDurationWeeks: 0,
-        splintGuidanceFa: 'دندان‌های شیری اوولس‌شده نباید به هیچ وجه ریپلنت شوند تا به جوانه دندان دائمی زیرین صدمه نزند.',
+        splintGuidanceFa:
+          'دندان‌های شیری اوولس‌شده نباید به هیچ وجه ریپلنت شوند تا به جوانه دندان دائمی زیرین صدمه نزند.',
         endodonticProtocolFa: 'درمان ریشه منتفی است. بررسی رادیوگرافی جوانه دندان دائمی جانشین الزامی است.',
         tetanusBoosterRequired: !input.hasTetanusImmunizationWithin5Years,
         recallFollowUpScheduleWeeks: [1, 8, 52],
@@ -121,7 +117,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       diagnosisFa = 'شکستگی غیرپیچیده تاج شامل مینا و عاج بدون اکسپوز پالپ (Uncomplicated Crown Fracture)'
       splintType = 'NONE'
       splintDurationWeeks = 0
-      endoProtocolFa = 'پوشش فوری عاج اکسپوز شده با گلاس‌آینومر یا باندینگ عاجی و سپس ترمیم با کامپوزیت یا چسباندن قطعه شکسته.'
+      endoProtocolFa =
+        'پوشش فوری عاج اکسپوز شده با گلاس‌آینومر یا باندینگ عاجی و سپس ترمیم با کامپوزیت یا چسباندن قطعه شکسته.'
       break
 
     case 'COMPLICATED_CROWN_FRACTURE':
@@ -129,7 +126,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       splintType = 'NONE'
       splintDurationWeeks = 0
       if (input.isApexOpen) {
-        endoProtocolFa = 'پالپوتومی پارسیل (تکنیک Cvek) با بایوسرامیک MTA یا کلسیم هیدروکسید جهت حفظ حیات پالپ و ادامه ریشه‌زایی (Apexogenesis).'
+        endoProtocolFa =
+          'پالپوتومی پارسیل (تکنیک Cvek) با بایوسرامیک MTA یا کلسیم هیدروکسید جهت حفظ حیات پالپ و ادامه ریشه‌زایی (Apexogenesis).'
       } else {
         endoProtocolFa =
           (input.pulpExposureDiameterMm || 1) < 1.5
@@ -143,7 +141,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       splintType = 'FLEXIBLE_PHYSIOLOGICAL'
       splintDurationWeeks = 4
       splintGuidanceFa = 'اسپلینت انعطاف‌پذیر فیزیولوژیک به مدت ۴ هفته در صورت وجود لقی.'
-      endoProtocolFa = 'مانیتورینگ حیات پالپ. در اکثر موارد قطعه راسی زنده باقی می‌ماند. اندو فقط در صورت بروز نکروز در قطعه تاجی.'
+      endoProtocolFa =
+        'مانیتورینگ حیات پالپ. در اکثر موارد قطعه راسی زنده باقی می‌ماند. اندو فقط در صورت بروز نکروز در قطعه تاجی.'
       break
 
     case 'ROOT_FRACTURE_MIDDLE_THIRD':
@@ -151,7 +150,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       splintType = 'FLEXIBLE_PHYSIOLOGICAL'
       splintDurationWeeks = 4
       splintGuidanceFa = 'ریپوزیشن دقیق قطعه تاجی و اسپلینت فیزیولوژیک به مدت ۴ هفته.'
-      endoProtocolFa = 'کنترل رادیوگرافی و حیات پالپ. در صورت نکروز، درمان ریشه تا خط شکستگی قطعه تاجی با پلاگ بایوسرامیک MTA.'
+      endoProtocolFa =
+        'کنترل رادیوگرافی و حیات پالپ. در صورت نکروز، درمان ریشه تا خط شکستگی قطعه تاجی با پلاگ بایوسرامیک MTA.'
       complicationRisks.push('خطر تحلیل استخوان بین قطعات و عدم اتصال کلسیفیه (تشکیل بافت گرانولاسیون بین‌قطعه‌ای)')
       break
 
@@ -159,7 +159,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       diagnosisFa = 'شکستگی ریشه در یک‌سوم تاجی نزدیک سالکوس لثه‌ای (Coronal Third Root Fracture)'
       splintType = 'FLEXIBLE_PHYSIOLOGICAL'
       splintDurationWeeks = 16 // Up to 4 months
-      splintGuidanceFa = 'اسپلینت طولانی‌مدت تا ۴ ماه یا اکستروژن ارتودنسی/جراحی قطعه ریشه باقیمانده جهت افزایش طول تاج.'
+      splintGuidanceFa =
+        'اسپلینت طولانی‌مدت تا ۴ ماه یا اکستروژن ارتودنسی/جراحی قطعه ریشه باقیمانده جهت افزایش طول تاج.'
       endoProtocolFa = 'درمان ریشه قطعه ریشه باقیمانده و بازسازی با فایبرپست و روکش.'
       break
 
@@ -193,7 +194,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       diagnosisFa = 'دررفتگی لترال با گیر کردن نوک ریشه در استخوان کورتیکال و صدای متالیک (Lateral Luxation)'
       splintType = 'FLEXIBLE_PHYSIOLOGICAL'
       splintDurationWeeks = 4 // 4 weeks due to bone fracture
-      splintGuidanceFa = 'آزادسازی تاج از حالت قفل در استخوان با فورسپس و فشار آپیکال، اسپلینت فیزیولوژیک به مدت ۴ هفته.'
+      splintGuidanceFa =
+        'آزادسازی تاج از حالت قفل در استخوان با فورسپس و فشار آپیکال، اسپلینت فیزیولوژیک به مدت ۴ هفته.'
       endoProtocolFa = input.isApexOpen
         ? 'پیگیری دقیق بالینی جهت بررسی بازعروق‌زایی پالپ.'
         : 'آغاز درمان ریشه در هفته دوم با پانسمان هیدروکسید کلسیم جهت جلوگیری از تحلیل التهابی.'
@@ -216,7 +218,7 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
       complicationRisks.push('خطر بسیار بالای آنکیلوزیس، تحلیل جایگزینی (Replacement Resorption) و انسداد کانال')
       break
 
-    case 'AVULSION':
+    case 'AVULSION': {
       const dryMin = input.extraOralDryTimeMinutes || 0
       const isDryOver60 = dryMin > 60
 
@@ -251,6 +253,7 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
         antibioticFa = 'شربت آموکسی‌سیلین ۵۰ میلی‌گرم بر کیلوگرم روزانه منقسم در ۳ دوز به مدت ۷ روز.'
       }
       break
+    }
   }
 
   // Tetanus Check
@@ -262,7 +265,8 @@ export function evaluateDentalTraumaProtocol(input: DentalTraumaEncounterInput):
   homeCare.push('مسواک زدن ملایم با مسواک فوق نرم (Ultra Soft) در ناحیه دندان‌های آسیب‌دیده.')
 
   let summaryFa = `پروتکل IADT 2020 دندان شماره ${input.toothFdi}: ${diagnosisFa}. `
-  summaryFa += splintType !== 'NONE' ? `اسپلینت نوع ${splintType} به مدت ${splintDurationWeeks} هفته.` : 'بدون نیاز به اسپلینت.'
+  summaryFa +=
+    splintType !== 'NONE' ? `اسپلینت نوع ${splintType} به مدت ${splintDurationWeeks} هفته.` : 'بدون نیاز به اسپلینت.'
 
   return {
     injuryDiagnosisFa: diagnosisFa,

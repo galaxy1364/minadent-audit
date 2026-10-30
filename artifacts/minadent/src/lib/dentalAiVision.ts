@@ -59,7 +59,8 @@ export function analyzeDentalRadiograph(input: RadiographyAiInput): RadiographyA
   let periapicalLesionsCount = 0
   let maxBoneLoss = 0
 
-  const teeth = input.targetTeeth.length > 0 ? input.targetTeeth : [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
+  const teeth =
+    input.targetTeeth.length > 0 ? input.targetTeeth : [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
 
   for (const tooth of teeth) {
     // 1. Caries Detection
@@ -81,8 +82,8 @@ export function analyzeDentalRadiograph(input: RadiographyAiInput): RadiographyA
         clinicalDescriptionFa: isSevere
           ? `پوسیدگی عمیق تا لایه عاج مجاور پالپ (D3) با خطر درگیری عصب.`
           : isModerate
-          ? `پوسیدگی عاجی متوسط (D2) با لزوم ترمیم همرنگ دندان.`
-          : `پوسیدگی اولیه در حد مینا (D1) با قابلیت رمینرالیزاسیون.`,
+            ? `پوسیدگی عاجی متوسط (D2) با لزوم ترمیم همرنگ دندان.`
+            : `پوسیدگی اولیه در حد مینا (D1) با قابلیت رمینرالیزاسیون.`,
         recommendedTreatmentFa: isSevere
           ? 'عصب‌کشی (درمان ریشه) و بازسازی تاج یا روکش'
           : 'ترمیم کامپوزیت خلفی یا آمالگام',

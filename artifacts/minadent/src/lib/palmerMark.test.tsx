@@ -46,8 +46,7 @@ describe('🔴 خط افقی، صفحه‌ی اکلوزال است', () => {
   it('خط افقی تمام عرض را می‌گیرد، نه یک تیک کوتاه', () => {
     // بازوی کوتاه مثل علامت نگارشی خوانده می‌شود، نه براکت.
     const { container } = render(<PalmerMark fdi={11} size={20} />)
-    const h = [...container.querySelectorAll('line')]
-      .find((l) => l.getAttribute('y1') === l.getAttribute('y2'))!
+    const h = [...container.querySelectorAll('line')].find((l) => l.getAttribute('y1') === l.getAttribute('y2'))!
     expect(Number(h.getAttribute('x1'))).toBe(0)
     expect(Number(h.getAttribute('x2'))).toBe(Number(container.querySelector('svg')!.getAttribute('width')))
   })
@@ -128,9 +127,7 @@ import { ToothGlyph } from '../components/ToothGlyph'
 describe('🔴 برچسب داخل گلیف، نوار اختصاصی دارد', () => {
   const glyphLines = (fdi: number) => {
     cleanup()
-    const { container } = render(
-      <ToothGlyph number={fdi} condition="healthy" surfaces={[]} size={40} />,
-    )
+    const { container } = render(<ToothGlyph number={fdi} condition="healthy" surfaces={[]} size={40} />)
     const all = [...container.querySelectorAll('line')].slice(-2)
     return {
       hy: Number(all[0].getAttribute('y1')),
@@ -163,9 +160,7 @@ describe('🔴 برچسب داخل گلیف، نوار اختصاصی دارد',
 
   it('رقم داخل گلیف دیده می‌شود', () => {
     cleanup()
-    const { container } = render(
-      <ToothGlyph number={38} condition="healthy" surfaces={[]} size={40} />,
-    )
+    const { container } = render(<ToothGlyph number={38} condition="healthy" surfaces={[]} size={40} />)
     expect(container.querySelector('text')!.textContent).toBe('۸')
   })
 })

@@ -7,11 +7,16 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  TREATMENT_STEP_ORDER, startingStepIndex, toothStepMode,
-  surfaceAlreadyKnown, seededSummary, findProcedureChain, DENTAL_PROCEDURE_CHAINS,
+  TREATMENT_STEP_ORDER,
+  startingStepIndex,
+  toothStepMode,
+  surfaceAlreadyKnown,
+  seededSummary,
+  findProcedureChain,
+  DENTAL_PROCEDURE_CHAINS,
 } from './treatmentWizardFlow'
 
-const label = (v: string) => ({ occlusal: 'اکلوزال', distal: 'دیستال' }[v] || v)
+const label = (v: string) => ({ occlusal: 'اکلوزال', distal: 'دیستال' })[v] || v
 
 describe('🔴 دندان قبل از رویه پرسیده می‌شود', () => {
   it('اولین گام، دندان است', () => {
@@ -55,8 +60,7 @@ describe('🔴 دندانی که از چارت آمده دوباره پرسید�
   })
 
   it('سطح هم اگر آمده باشد در خلاصه دیده می‌شود', () => {
-    expect(seededSummary({ toothNumber: '6', toothSurface: 'distal' }, label))
-      .toBe('دندان 6 — دیستال')
+    expect(seededSummary({ toothNumber: '6', toothSurface: 'distal' }, label)).toBe('دندان 6 — دیستال')
   })
 
   it('بدون دندان خلاصه‌ای ساخته نمی‌شود', () => {

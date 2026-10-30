@@ -12,9 +12,7 @@ describe('Appointment Booking & Operatory Lifecycle Flow (0 to 100)', () => {
     expect(slots).toContain('09:30')
     expect(slots).toContain('12:30')
 
-    const booked = [
-      { start_time: '10:00', end_time: '10:30', status: 'scheduled' as const }
-    ]
+    const booked = [{ start_time: '10:00', end_time: '10:30', status: 'scheduled' as const }]
 
     const states = slotAvailability(slots, booked, 30)
     const state1000 = states.find((s) => s.time === '10:00')
@@ -50,7 +48,7 @@ describe('Appointment Booking & Operatory Lifecycle Flow (0 to 100)', () => {
         preferred_date: '1405-06-20',
         priority: 4,
         status: 'waiting' as const,
-        patient: { first_name: 'سارا', last_name: 'احمدی', phone: '09121111111' }
+        patient: { first_name: 'سارا', last_name: 'احمدی', phone: '09121111111' },
       },
       {
         id: 'wait-2',
@@ -59,8 +57,8 @@ describe('Appointment Booking & Operatory Lifecycle Flow (0 to 100)', () => {
         preferred_date: '1405-06-25',
         priority: 2,
         status: 'waiting' as const,
-        patient: { first_name: 'رضا', last_name: 'کریمی', phone: '09122222222' }
-      }
+        patient: { first_name: 'رضا', last_name: 'کریمی', phone: '09122222222' },
+      },
     ]
 
     const matches = matchWaitingListForCancelledSlot(freedSlot, waitingList as any)

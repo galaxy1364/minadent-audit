@@ -84,7 +84,8 @@ export function evaluateSayadCreditRisk(
     colorGrade = 'red'
     gradeTitleFa = 'وضعیت قرمز (بسیار پرخطر و مسدود)'
     riskDescriptionFa = `صادرکننده دارای ${returnedChequesCount} فقره چک برگشتی و تعهد رفع‌نشده به مبلغ ${totalDishonoredAmountRials.toLocaleString('fa-IR')} ریال است.`
-    recommendationFa = 'ایست سخت‌گیرانه: پذیرش چک با وضعیت قرمز در مطب دندانپزشکی ممنوع است. تسویه به صورت نقد یا کارتخوان الزامی است.'
+    recommendationFa =
+      'ایست سخت‌گیرانه: پذیرش چک با وضعیت قرمز در مطب دندانپزشکی ممنوع است. تسویه به صورت نقد یا کارتخوان الزامی است.'
     clinicAcceptanceAllowed = false
   } else if (returnedChequesCount >= 3 || totalDishonoredAmountRials > 200_000_000) {
     colorGrade = 'brown'

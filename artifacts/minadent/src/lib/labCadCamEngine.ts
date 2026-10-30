@@ -57,7 +57,10 @@ export interface LabOrderStatusResult {
   advisoryMessageFa: string
 }
 
-export const MATERIAL_LAB_INFO: Record<RestorationMaterial, { labelFa: string; furnaceFa: string; defaultSlaDays: number }> = {
+export const MATERIAL_LAB_INFO: Record<
+  RestorationMaterial,
+  { labelFa: string; furnaceFa: string; defaultSlaDays: number }
+> = {
   MONOLITHIC_ZIRCONIA_MULTILAYER: {
     labelFa: 'زیرکونیای مولتی‌لیر تمام‌سرامیک (Monolithic Multi-layer)',
     furnaceFa: 'سینترینگ کوره با دمای ۱۵۳۰ درجه سانتی‌گراد (سیکل ۸ ساعته استاندارد)',

@@ -5,19 +5,38 @@ import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
-  Clock, Search, Plus, Phone, Bell, CheckCircle2, Calendar, AlertCircle,
-  Edit2, Ban, MessageSquare, LayoutGrid, List, X
+  Clock,
+  Search,
+  Plus,
+  Phone,
+  Bell,
+  CheckCircle2,
+  Calendar,
+  AlertCircle,
+  Edit2,
+  Ban,
+  MessageSquare,
+  LayoutGrid,
+  List,
+  X,
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
 import {
-  fetchWaitingList, createWaitingEntry, updateWaitingEntry, cancelWaitingEntry,
-  fetchPatients, fetchDoctors, createAppointment, fetchUnits, checkConflict
+  fetchWaitingList,
+  createWaitingEntry,
+  updateWaitingEntry,
+  cancelWaitingEntry,
+  fetchPatients,
+  fetchDoctors,
+  createAppointment,
+  fetchUnits,
+  checkConflict,
 } from '../lib/api'
 import { toJalaliDisplay, toJalaliStringPretty, formatTime, formatNumber, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
-import { WaitingListEntry, WaitingListEntryWithRelations, Patient, Doctor, Unit, WaitingListEntryInput } from '../types'
+import { WaitingListEntryWithRelations, Patient, Doctor, Unit, WaitingListEntryInput } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
@@ -249,7 +268,7 @@ export default function WaitingList() {
   const doctorName = (e: WaitingListEntryWithRelations) => {
     const doc = e.doctor || (e.doctor_id ? doctorMap.get(e.doctor_id) : null)
     if (!doc) return '-'
-    return doc.name ? `دکتر ${doc.name}` : (doc.specialty || 'پزشک')
+    return doc.name ? `دکتر ${doc.name}` : doc.specialty || 'پزشک'
   }
 
   // ===========================================================================
@@ -419,7 +438,15 @@ export default function WaitingList() {
     h.tap()
     setEditingEntry(null)
     setWlWizardStep(0)
-    setFormData({ patient_id: '', doctor_id: '', preferred_date: '', preferred_time: '', reason: '', priority: '2', notes: '' })
+    setFormData({
+      patient_id: '',
+      doctor_id: '',
+      preferred_date: '',
+      preferred_time: '',
+      reason: '',
+      priority: '2',
+      notes: '',
+    })
     setModalOpen(true)
   }
 
@@ -518,10 +545,7 @@ export default function WaitingList() {
             const phone = patientPhone(e)
 
             return (
-              <tr
-                key={e.id}
-                className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group"
-              >
+              <tr key={e.id} className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group">
                 {/* Priority */}
                 <td className="py-3 px-3 text-center">
                   <Badge color={pColor}>{pLabel}</Badge>
@@ -563,9 +587,7 @@ export default function WaitingList() {
                 </td>
 
                 {/* Doctor */}
-                <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
-                  {doctorName(e)}
-                </td>
+                <td className="py-3 px-3 text-slate-600 dark:text-slate-300">{doctorName(e)}</td>
 
                 {/* Preferred Date & Time */}
                 <td className="py-3 px-3 text-center whitespace-nowrap">
@@ -575,9 +597,7 @@ export default function WaitingList() {
                         {toJalaliDisplay(e.preferred_date)}
                       </span>
                       {e.preferred_time && (
-                        <span className="text-3xs text-slate-400 font-mono">
-                          ساعت {formatTime(e.preferred_time)}
-                        </span>
+                        <span className="text-3xs text-slate-400 font-mono">ساعت {formatTime(e.preferred_time)}</span>
                       )}
                     </div>
                   ) : (
@@ -603,7 +623,10 @@ export default function WaitingList() {
                     {phone && (
                       <a
                         href={`tel:${phone}`}
-                        onClick={() => { h.tap(); chimes.playPop() }}
+                        onClick={() => {
+                          h.tap()
+                          chimes.playPop()
+                        }}
                         className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="تماس تلفنی با بیمار"
                       >
@@ -702,8 +725,12 @@ export default function WaitingList() {
             key={e.id}
             className="relative group/row rounded-2xl overflow-hidden card-shadow dark:card-shadow bg-white dark:bg-slate-800 transition-all duration-300 border border-slate-200/80 dark:border-slate-700"
           >
-            <div className={`absolute inset-0 bg-gradient-to-br ${theme.bg} opacity-100 transition-opacity duration-500`} />
-            <div className={`absolute -right-20 -top-20 w-64 h-64 bg-gradient-to-br ${theme.blob} rounded-full blur-3xl breathe-slow mix-blend-multiply dark:mix-blend-screen pointer-events-none opacity-40 group-hover/row:opacity-70 transition-opacity duration-700`} />
+            <div
+              className={`absolute inset-0 bg-gradient-to-br ${theme.bg} opacity-100 transition-opacity duration-500`}
+            />
+            <div
+              className={`absolute -right-20 -top-20 w-64 h-64 bg-gradient-to-br ${theme.blob} rounded-full blur-3xl breathe-slow mix-blend-multiply dark:mix-blend-screen pointer-events-none opacity-40 group-hover/row:opacity-70 transition-opacity duration-700`}
+            />
 
             <div className="relative z-10 p-4">
               <div className="flex items-start justify-between gap-3">
@@ -749,9 +776,7 @@ export default function WaitingList() {
                     </p>
 
                     {e.reason && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">
-                        {e.reason}
-                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">{e.reason}</p>
                     )}
                   </div>
                 </div>
@@ -775,7 +800,10 @@ export default function WaitingList() {
                     <>
                       <a
                         href={`tel:${phone}`}
-                        onClick={() => { h.tap(); chimes.playPop() }}
+                        onClick={() => {
+                          h.tap()
+                          chimes.playPop()
+                        }}
                         className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
                         title="تماس تلفنی با بیمار"
                       >
@@ -797,7 +825,7 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => handleConvertToAppointment(e)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-xl bg-teal-600 text-white hover:bg-teal-700 transition-colors text-3xs font-bold press-scale cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-xl bg-teal-700 text-white hover:bg-teal-700 transition-colors text-3xs font-bold press-scale cursor-pointer"
                       title="ایجاد نوبت رسمی در تقویم"
                     >
                       <Calendar size={13} />
@@ -853,7 +881,9 @@ export default function WaitingList() {
       <div className="space-y-4" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 rounded-xl" />
         <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-20 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
@@ -868,8 +898,13 @@ export default function WaitingList() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -889,10 +924,50 @@ export default function WaitingList() {
       <ReorderableStatGrid
         storageKey="waitingList"
         items={[
-          { key: 'total', node: <ModuleStatCard moduleKey="waitingList" icon={<Clock size={20} />} label="کل لیست" value={formatNumber(stats.total)} /> },
-          { key: 'waiting', node: <ModuleStatCard moduleKey="waitingList" icon={<AlertCircle size={20} />} label="در انتظار" value={formatNumber(stats.waiting)} /> },
-          { key: 'notified', node: <ModuleStatCard moduleKey="waitingList" icon={<Bell size={20} />} label="اطلاع داده شده" value={formatNumber(stats.notified)} /> },
-          { key: 'scheduled', node: <ModuleStatCard moduleKey="waitingList" icon={<CheckCircle2 size={20} />} label="زمان‌بندی شد" value={formatNumber(stats.scheduled)} /> },
+          {
+            key: 'total',
+            node: (
+              <ModuleStatCard
+                moduleKey="waitingList"
+                icon={<Clock size={20} />}
+                label="کل لیست"
+                value={formatNumber(stats.total)}
+              />
+            ),
+          },
+          {
+            key: 'waiting',
+            node: (
+              <ModuleStatCard
+                moduleKey="waitingList"
+                icon={<AlertCircle size={20} />}
+                label="در انتظار"
+                value={formatNumber(stats.waiting)}
+              />
+            ),
+          },
+          {
+            key: 'notified',
+            node: (
+              <ModuleStatCard
+                moduleKey="waitingList"
+                icon={<Bell size={20} />}
+                label="اطلاع داده شده"
+                value={formatNumber(stats.notified)}
+              />
+            ),
+          },
+          {
+            key: 'scheduled',
+            node: (
+              <ModuleStatCard
+                moduleKey="waitingList"
+                icon={<CheckCircle2 size={20} />}
+                label="زمان‌بندی شد"
+                value={formatNumber(stats.scheduled)}
+              />
+            ),
+          },
         ]}
       />
 
@@ -900,10 +975,13 @@ export default function WaitingList() {
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
         <button
           type="button"
-          onClick={() => { h.select(); setFilterStatus('all') }}
+          onClick={() => {
+            h.select()
+            setFilterStatus('all')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'all'
-              ? 'bg-teal-600 text-white shadow-xs'
+              ? 'bg-teal-700 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
           }`}
         >
@@ -912,7 +990,10 @@ export default function WaitingList() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setFilterStatus('waiting') }}
+          onClick={() => {
+            h.select()
+            setFilterStatus('waiting')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'waiting'
               ? 'bg-amber-600 text-white shadow-xs'
@@ -925,7 +1006,10 @@ export default function WaitingList() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setFilterStatus('notified') }}
+          onClick={() => {
+            h.select()
+            setFilterStatus('notified')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'notified'
               ? 'bg-blue-600 text-white shadow-xs'
@@ -938,7 +1022,10 @@ export default function WaitingList() {
 
         <button
           type="button"
-          onClick={() => { h.select(); setFilterStatus('scheduled') }}
+          onClick={() => {
+            h.select()
+            setFilterStatus('scheduled')
+          }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'scheduled'
               ? 'bg-emerald-600 text-white shadow-xs'
@@ -952,7 +1039,10 @@ export default function WaitingList() {
         {statusCounts.cancelled > 0 && (
           <button
             type="button"
-            onClick={() => { h.select(); setFilterStatus('cancelled') }}
+            onClick={() => {
+              h.select()
+              setFilterStatus('cancelled')
+            }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               filterStatus === 'cancelled'
                 ? 'bg-rose-600 text-white shadow-xs'
@@ -1027,7 +1117,11 @@ export default function WaitingList() {
               <EmptyState
                 icon={<Clock size={56} />}
                 title="موردی در لیست انتظار نیست"
-                description={searchQuery ? 'هیچ بیماری با این مشخصات در لیست انتظار یافت نشد' : 'برای افزودن اولین بیمار به لیست انتظار کلیک کنید'}
+                description={
+                  searchQuery
+                    ? 'هیچ بیماری با این مشخصات در لیست انتظار یافت نشد'
+                    : 'برای افزودن اولین بیمار به لیست انتظار کلیک کنید'
+                }
                 action={
                   <Button onClick={openCreateModal} variant="primary" size="sm" className="press-scale">
                     <Plus size={14} className="inline ml-1" /> افزودن
@@ -1045,10 +1139,10 @@ export default function WaitingList() {
         {/* Priority Chart Side Card */}
         <div>
           <Card className="p-5 border border-slate-200/80 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
               <Clock size={16} className="text-teal-600" />
               <span>توزیع اولویت‌های انتظار</span>
-            </h3>
+            </h2>
 
             {entries.length === 0 ? (
               <EmptyState icon={<Clock size={40} />} title="داده‌ای موجود نیست" />
@@ -1078,9 +1172,15 @@ export default function WaitingList() {
 
             <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-3xs">
               {priorityChartData.map((p, idx) => (
-                <div key={p.name} className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                <div
+                  key={p.name}
+                  className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"
+                >
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }} />
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
+                    />
                     <span className="text-slate-600 dark:text-slate-300 font-medium">اولویت {p.name}</span>
                   </div>
                   <span className="font-bold text-slate-800 dark:text-slate-100 font-mono">
@@ -1121,10 +1221,12 @@ export default function WaitingList() {
                   onChange={(v) => setFormData((p) => ({ ...p, doctor_id: v }))}
                   options={[
                     { value: '', label: 'بدون اولویت پزشک (اولین وقت خالی)' },
-                    ...doctors.filter((d) => d.is_active).map((d) => ({
-                      value: d.id,
-                      label: d.name ? `دکتر ${d.name}` : (d.specialty || 'پزشک'),
-                    })),
+                    ...doctors
+                      .filter((d) => d.is_active)
+                      .map((d) => ({
+                        value: d.id,
+                        label: d.name ? `دکتر ${d.name}` : d.specialty || 'پزشک',
+                      })),
                   ]}
                 />
                 <Select

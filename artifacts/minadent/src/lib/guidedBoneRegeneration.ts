@@ -59,28 +59,40 @@ export function evaluateGuidedBoneRegeneration(input: GbrSurgicalPlanInput): Gbr
 
   // 1. PASS Principles Compliance Check
   if (!input.isTensionFreePeriostealReleasePlanned) {
-    warnings.push('نقض اصل P در PASS: بدون برش آزادسازی پریوست (Periosteal Releasing Incision)، لبه‌های فلپ تحت کشش قرار گرفته و خطر بازشدن بخیه‌ها (Wound Dehiscence) و اکسپوز غشا بالای ۸۰ درصد است.')
+    warnings.push(
+      'نقض اصل P در PASS: بدون برش آزادسازی پریوست (Periosteal Releasing Incision)، لبه‌های فلپ تحت کشش قرار گرفته و خطر بازشدن بخیه‌ها (Wound Dehiscence) و اکسپوز غشا بالای ۸۰ درصد است.'
+    )
   }
 
   if (!input.isCorticalDecorticationPlanned) {
-    warnings.push('نقض اصل A در PASS: سوراخ کردن کورتکس استخوان (Decortication) جهت رهایش سلول‌های بنیادی مزانشیمی و خونریزی رگ‌زایی الزامی است.')
+    warnings.push(
+      'نقض اصل A در PASS: سوراخ کردن کورتکس استخوان (Decortication) جهت رهایش سلول‌های بنیادی مزانشیمی و خونریزی رگ‌زایی الزامی است.'
+    )
   }
 
   if (!input.isSpaceMaintenanceSecured) {
-    warnings.push('نقض اصل اول S در PASS: عدم تعبیه پیچ چادر ساز (Tenting Screw) یا غشای تقویت‌شده با فریم تیتانیومی موجب خوابیدن غشا و شکست بازسازی حجم استخوان می‌شود.')
+    warnings.push(
+      'نقض اصل اول S در PASS: عدم تعبیه پیچ چادر ساز (Tenting Screw) یا غشای تقویت‌شده با فریم تیتانیومی موجب خوابیدن غشا و شکست بازسازی حجم استخوان می‌شود.'
+    )
   }
 
   if (!input.isMembraneTackFixationPlanned) {
-    warnings.push('نقض اصل دوم S در PASS: عدم فیکس کردن غشا با پین‌های تیتانیومی (Tacks/Pins) باعث لغزش و ناپایداری لخته خون اولیه می‌شود.')
+    warnings.push(
+      'نقض اصل دوم S در PASS: عدم فیکس کردن غشا با پین‌های تیتانیومی (Tacks/Pins) باعث لغزش و ناپایداری لخته خون اولیه می‌شود.'
+    )
   }
 
   // 2. Suture Material Selection
   if (input.plannedSutureMaterial === 'SILK_BRAIDED' || input.plannedSutureMaterial === 'VICRYL_BRAIDED') {
-    warnings.push('نخ‌های بخیه بافته‌شده (Silk/Vicryl) به دلیل پدیده فتیله‌ای (Wicking Effect) باکتری‌ها را از محیط آلوده دهان به زیر غشا هدایت می‌کنند. استفاده انحصاری از مونوفیلامنت غیرقابل جذب (PTFE 4-0 یا 5-0) الزامی است.')
+    warnings.push(
+      'نخ‌های بخیه بافته‌شده (Silk/Vicryl) به دلیل پدیده فتیله‌ای (Wicking Effect) باکتری‌ها را از محیط آلوده دهان به زیر غشا هدایت می‌کنند. استفاده انحصاری از مونوفیلامنت غیرقابل جذب (PTFE 4-0 یا 5-0) الزامی است.'
+    )
   }
 
   if (input.patientIsHeavySmoker) {
-    warnings.push('بیمار مصرف‌کننده سنگین دخانیات است: نیکوتین عروق ریز فلپ را منقبض کرده و خطر اکسپوز زودرس غشا و عفونت گرافت را به شدت بالا می‌برد.')
+    warnings.push(
+      'بیمار مصرف‌کننده سنگین دخانیات است: نیکوتین عروق ریز فلپ را منقبض کرده و خطر اکسپوز زودرس غشا و عفونت گرافت را به شدت بالا می‌برد.'
+    )
   }
 
   // 3. Defect-Specific Biomaterial Matching
@@ -91,7 +103,8 @@ export function evaluateGuidedBoneRegeneration(input: GbrSurgicalPlanInput): Gbr
 
   switch (input.defectMorphology) {
     case 'INTRABONY_3_WALL':
-      graftMatrixFa = 'ترکیب ۵۰:۵۰ اتوگرافت کورتیکوکنسلوس خردشده (استخوان اتولوگ طلا) با زنوگرافت آهسته‌جذب گاو (Bio-Oss) با گرانول ۰.۲۵ تا ۱ میلی‌متر.'
+      graftMatrixFa =
+        'ترکیب ۵۰:۵۰ اتوگرافت کورتیکوکنسلوس خردشده (استخوان اتولوگ طلا) با زنوگرافت آهسته‌جذب گاو (Bio-Oss) با گرانول ۰.۲۵ تا ۱ میلی‌متر.'
       membraneTypeFa = 'غشای کلاژن طبیعی جذبی خوک/گاو (Native Collagen Membrane - Bio-Gide) با زمان جذب ۴ تا ۸ هفته.'
       stabilizationFa = 'غشا با دو عدد پین تیتانیومی در دیواره باکال و لینگوال فیکس شود.'
       healingMonths = 4
@@ -100,20 +113,23 @@ export function evaluateGuidedBoneRegeneration(input: GbrSurgicalPlanInput): Gbr
     case 'INTRABONY_2_WALL':
     case 'INTRABONY_1_WALL':
       graftMatrixFa = 'اتوگرافت متراکم به همراه زنوگرافت ماتریکس استخوانی و پلاسمای غنی از فیبرین (PRF/Sticky Bone).'
-      membraneTypeFa = 'غشای کلاژن متقاطع مقاوم (Cross-Linked Collagen - Ossix Plus) با مقاومت در برابر کلاژناز بزاق تا ۱۶ هفته.'
+      membraneTypeFa =
+        'غشای کلاژن متقاطع مقاوم (Cross-Linked Collagen - Ossix Plus) با مقاومت در برابر کلاژناز بزاق تا ۱۶ هفته.'
       stabilizationFa = 'فیکساسیون محکم با ۳ عدد پین تیتانیومی مینی و پیچ تنتینگ ۱.۵ میلی‌متری.'
       healingMonths = 6
       break
 
     case 'FURCATION_CLASS_II':
-      graftMatrixFa = 'پروتئین ماتریکس مینا (Emdogain - EMD) بر روی ریشه عاری از سموم اسمیر و باکتری با آماده‌سازی اسید اتیلن دی‌آمین تترااستیک (EDTA 24%).'
+      graftMatrixFa =
+        'پروتئین ماتریکس مینا (Emdogain - EMD) بر روی ریشه عاری از سموم اسمیر و باکتری با آماده‌سازی اسید اتیلن دی‌آمین تترااستیک (EDTA 24%).'
       membraneTypeFa = 'غشای کلاژنی مقطعی یا انحصاراً EMD طبق پروتکل اسکولین جهت بازسازی سمان و الیاف پریودنتال شارپی.'
       stabilizationFa = 'بخیه فیگور-۸ معکوس جهت نگهداری پاپیلا روی فورکیشن.'
       healingMonths = 6
       break
 
     case 'HORIZONTAL_RIDGE_AUGMENTATION':
-      graftMatrixFa = 'مخلوط ۶۰:۴۰ اتوگرافت موضعی استخوان با زنوگرافت هیدروکسی‌آپاتیت گاو (Bio-Oss) جهت حفظ کانتور طولانی‌مدت.'
+      graftMatrixFa =
+        'مخلوط ۶۰:۴۰ اتوگرافت موضعی استخوان با زنوگرافت هیدروکسی‌آپاتیت گاو (Bio-Oss) جهت حفظ کانتور طولانی‌مدت.'
       membraneTypeFa = 'غشای کلاژن جذبی دولایه با پوشش کامل حداقل ۳ میلی‌متر فراتر از لبه‌های نقص استخوانی.'
       stabilizationFa = 'حداقل ۴ عدد تک تیتانیومی در لبه‌های فوقانی و تحتانی.'
       healingMonths = 6
@@ -121,7 +137,8 @@ export function evaluateGuidedBoneRegeneration(input: GbrSurgicalPlanInput): Gbr
 
     case 'VERTICAL_RIDGE_AUGMENTATION':
       graftMatrixFa = 'اتوگرافت بلوک یا براده استخوانی (حداقل ۵۰٪) با ذرات زنوگرافت استخوانی متراکم و فاکتورهای رشد.'
-      membraneTypeFa = 'غشای غیرقابل جذب فشرده dPTFE تقویت‌شده با فریم تیتانیومی (Titanium-Reinforced Cytoplast) یا مش تیتانیومی سه بعدی.'
+      membraneTypeFa =
+        'غشای غیرقابل جذب فشرده dPTFE تقویت‌شده با فریم تیتانیومی (Titanium-Reinforced Cytoplast) یا مش تیتانیومی سه بعدی.'
       stabilizationFa = 'پیچ‌های تنتینگ عمودی (۳ تا ۵ میلی‌متر) و پین‌های کورتیکال دوطرفه.'
       healingMonths = 9
       break
@@ -145,7 +162,8 @@ export function evaluateGuidedBoneRegeneration(input: GbrSurgicalPlanInput): Gbr
     recommendedGraftMatrixFa: graftMatrixFa,
     recommendedMembraneTypeFa: membraneTypeFa,
     membraneStabilizationFa: stabilizationFa,
-    softTissueClosureGuidanceFa: 'برش پریوست در عمق فلپ باکال، بخیه افقی ماتریکس با نخ مونوفیلامنت PTFE و عدم وجود کشش حین گره زدن.',
+    softTissueClosureGuidanceFa:
+      'برش پریوست در عمق فلپ باکال، بخیه افقی ماتریکس با نخ مونوفیلامنت PTFE و عدم وجود کشش حین گره زدن.',
     healingPeriodMonths: healingMonths,
     gbrWarningsFa: warnings,
     surgicalChecklistFa: checklist,

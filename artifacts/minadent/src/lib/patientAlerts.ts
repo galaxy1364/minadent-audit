@@ -35,10 +35,40 @@ const SEPARATORS = /[,،;؛\n\r/|]+/
  * it says «پنی‌سیلین» it gets dismissed with the rest.
  */
 const NEGATIVE_VALUES = new Set([
-  '-', '_', '.', '،', 'ندارد', 'نداره', 'نداری', 'نداریم', 'هیچ', 'هیچی', 'خیر', 'نه',
-  'بدون', 'موردی ندارد', 'مورد ندارد', 'فاقد', 'منفی', 'سالم', 'عادی', 'طبیعی',
-  'مشکلی ندارد', 'چیزی ندارد', 'بدون مورد', 'بدون سابقه', 'سابقه ای ندارد',
-  'none', 'no', 'nil', 'n/a', 'na', 'nothing', 'negative', 'normal', 'healthy',
+  '-',
+  '_',
+  '.',
+  '،',
+  'ندارد',
+  'نداره',
+  'نداری',
+  'نداریم',
+  'هیچ',
+  'هیچی',
+  'خیر',
+  'نه',
+  'بدون',
+  'موردی ندارد',
+  'مورد ندارد',
+  'فاقد',
+  'منفی',
+  'سالم',
+  'عادی',
+  'طبیعی',
+  'مشکلی ندارد',
+  'چیزی ندارد',
+  'بدون مورد',
+  'بدون سابقه',
+  'سابقه ای ندارد',
+  'none',
+  'no',
+  'nil',
+  'n/a',
+  'na',
+  'nothing',
+  'negative',
+  'normal',
+  'healthy',
 ])
 
 /** Arabic/Persian character variants and digits, so "نداره " and "نداري"
@@ -143,10 +173,7 @@ export function debtItems(balance: number, creditLimit: number | null | undefine
  * others under medical_history. Reading only the tidy field would mean
  * missing the alert on half the files.
  */
-export function buildPatientAlerts(
-  patient: AlertPatientFields,
-  balance: AlertBalance | null,
-): PatientAlert[] {
+export function buildPatientAlerts(patient: AlertPatientFields, balance: AlertBalance | null): PatientAlert[] {
   const alerts: PatientAlert[] = []
 
   const push = (kind: PatientAlertKind, items: string[]) => {
@@ -206,10 +233,7 @@ export function buildPatientAlerts(
   })
   push('condition', uniqueConditions)
 
-  const medications = [
-    ...structuredMedications,
-    ...splitClinicalField(patient.medications),
-  ]
+  const medications = [...structuredMedications, ...splitClinicalField(patient.medications)]
   const seenMeds = new Set<string>()
   const uniqueMedications = medications.filter((m) => {
     const key = normalizeClinicalText(m)
@@ -232,7 +256,5 @@ export function buildPatientAlerts(
  * Debt is excluded: the header chip row describes the person, and the
  * money warning has its own card. */
 export function alertChips(alerts: PatientAlert[], maxPerKind = 3): string[] {
-  return alerts
-    .filter((a) => a.kind !== 'debt')
-    .flatMap((a) => a.items.slice(0, maxPerKind))
+  return alerts.filter((a) => a.kind !== 'debt').flatMap((a) => a.items.slice(0, maxPerKind))
 }

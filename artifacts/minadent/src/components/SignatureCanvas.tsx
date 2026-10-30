@@ -1,9 +1,13 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import { RotateCcw, Check, PenTool, ShieldCheck, Lock } from 'lucide-react'
+import { RotateCcw, Check, PenTool, ShieldCheck } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { colorTokens } from '../lib/colorTokens'
-import { sealDocumentSignature, CryptographicSignatureEnvelope } from '../lib/signatureSecurity'
+import {
+  sealDocumentSignature,
+  verifyDocumentSignature,
+  CryptographicSignatureEnvelope,
+} from '../lib/signatureSecurity'
 
 interface SignatureCanvasProps {
   value?: string | null
@@ -12,6 +16,7 @@ interface SignatureCanvasProps {
   documentContent?: string
   signerNationalId?: string
   onEnvelopeChange?: (envelope: CryptographicSignatureEnvelope | null) => void
+  envelope?: CryptographicSignatureEnvelope | null
 }
 
 export function SignatureCanvas({
@@ -21,11 +26,17 @@ export function SignatureCanvas({
   documentContent,
   signerNationalId = 'UNKNOWN',
   onEnvelopeChange,
+  envelope: storedEnvelope,
 }: SignatureCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [hasSignature, setHasSignature] = useState(Boolean(value))
-  const [envelope, setEnvelope] = useState<CryptographicSignatureEnvelope | null>(null)
+  const [drawnEnvelope, setDrawnEnvelope] = useState<CryptographicSignatureEnvelope | null>(null)
+  const envelope = storedEnvelope ?? drawnEnvelope
+  const verification =
+    envelope && documentContent !== undefined
+      ? verifyDocumentSignature({ ...envelope, signatureDataUrl: value || envelope.signatureDataUrl }, documentContent)
+      : null
   const isDrawingRef = useRef(false)
   const lastPointRef = useRef<{ x: number; y: number } | null>(null)
   const lastDrawnValueRef = useRef<string | null>(value || null)
@@ -140,6 +151,10 @@ export function SignatureCanvas({
       lastDrawnValueRef.current = dataUrl
       h.light()
       onChange(dataUrl)
+      const nextEnvelope =
+        documentContent !== undefined ? sealDocumentSignature(dataUrl, documentContent, signerNationalId) : null
+      setDrawnEnvelope(nextEnvelope)
+      onEnvelopeChange?.(nextEnvelope)
     }
 
     // Touch events (passive: false is essential for e.preventDefault on iOS/Android)
@@ -162,7 +177,7 @@ export function SignatureCanvas({
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onEnd)
     }
-  }, [onChange])
+  }, [onChange, onEnvelopeChange, documentContent, signerNationalId])
 
   const handleClear = () => {
     h.delete()
@@ -181,7 +196,9 @@ export function SignatureCanvas({
     ctx.lineWidth = 2.5
     lastDrawnValueRef.current = null
     setHasSignature(false)
+    setDrawnEnvelope(null)
     onChange(null)
+    onEnvelopeChange?.(null)
   }
 
   return (
@@ -207,14 +224,11 @@ export function SignatureCanvas({
         ref={containerRef}
         className="relative w-full h-36 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/60 overflow-hidden touch-none select-none"
       >
-        <canvas
-          ref={canvasRef}
-          className="w-full h-full cursor-crosshair block touch-none"
-        />
+        <canvas ref={canvasRef} className="w-full h-full cursor-crosshair block touch-none" />
         {!hasSignature && (
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-slate-400 text-xs">
             <span className="font-medium">با قلم یا انگشت در این کادر امضا کنید</span>
-            <span className="text-3xs mt-0.5 opacity-70">امضای دیجیتال جهت ثبت قانونی در پرونده</span>
+            <span className="text-3xs mt-0.5 opacity-70">تصویر امضا برای ثبت در پرونده</span>
           </div>
         )}
       </div>
@@ -223,10 +237,14 @@ export function SignatureCanvas({
           <p className="text-2xs text-success-600 dark:text-success-400 flex items-center gap-1 font-medium">
             <Check size={14} /> امضا با موفقیت ثبت شد
           </p>
-          {documentContent && (
+          {documentContent !== undefined && (
             <div className="flex items-center gap-1.5 p-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-3xs font-medium">
               <ShieldCheck size={13} className="text-emerald-600 flex-shrink-0" />
-              <span>ممهور به اثر انگشت دیجیتال SHA-256 و غیرقابل تغییر پس از امضا (HIPAA & BACP Compliant)</span>
+              <span>
+                {verification
+                  ? verification.statusMessageFa
+                  : 'این تصویر امضا اثر انگشت ثبت‌شده ندارد؛ برای بررسی مطابقت متن، امضای جدید بگیرید.'}
+              </span>
             </div>
           )}
         </div>

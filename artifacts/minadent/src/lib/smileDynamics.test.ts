@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import {
-  evaluateSmileDynamics,
-  PatientSmileInput,
-} from './smileDynamicsEngine'
-import {
-  analyzeDigitalSmileDesign,
-  DsdPatientMeasurements,
-} from './digitalSmileDesign'
+import { evaluateSmileDynamics, PatientSmileInput } from './smileDynamicsEngine'
+import { analyzeDigitalSmileDesign, DsdPatientMeasurements } from './digitalSmileDesign'
 
 describe('Item 1: 3D Dynamic Smile Design & Duchenne Lip Dynamics Studio', () => {
   describe('evaluateSmileDynamics (Fradeani Esthetic Analysis)', () => {
@@ -55,7 +49,7 @@ describe('Item 1: 3D Dynamic Smile Design & Duchenne Lip Dynamics Studio', () =>
       expect(report.isSmileAestheticallyHarmonious).toBe(false)
       expect(report.lipLineCategory).toBe('HIGH_GUMMY_SMILE')
       expect(report.gummySmileTreatmentPlanFa).toBeDefined()
-      expect(report.gummySmileTreatmentPlanFa?.some(t => t.includes('افزایش طول تاج زیبایی'))).toBe(true)
+      expect(report.gummySmileTreatmentPlanFa?.some((t) => t.includes('افزایش طول تاج زیبایی'))).toBe(true)
     })
 
     it('detects hypermobile upper lip and vertical maxillary excess (VME)', () => {
@@ -77,8 +71,10 @@ describe('Item 1: 3D Dynamic Smile Design & Duchenne Lip Dynamics Studio', () =>
       const report = evaluateSmileDynamics(input)
 
       expect(report.lipLineCategory).toBe('HIGH_GUMMY_SMILE')
-      expect(report.gummySmileTreatmentPlanFa?.some(t => t.includes('ریپوزیشنینگ لب') || t.includes('بوتاکس'))).toBe(true)
-      expect(report.gummySmileTreatmentPlanFa?.some(t => t.includes('لوفورت ۱'))).toBe(true)
+      expect(report.gummySmileTreatmentPlanFa?.some((t) => t.includes('ریپوزیشنینگ لب') || t.includes('بوتاکس'))).toBe(
+        true
+      )
+      expect(report.gummySmileTreatmentPlanFa?.some((t) => t.includes('لوفورت ۱'))).toBe(true)
     })
 
     it('detects incisal plane canting > 2.0 degrees and midline deviation > 2.0 mm', () => {
@@ -100,10 +96,10 @@ describe('Item 1: 3D Dynamic Smile Design & Duchenne Lip Dynamics Studio', () =>
       const report = evaluateSmileDynamics(input)
 
       expect(report.isSmileAestheticallyHarmonious).toBe(false)
-      expect(report.aestheticInterventionsFa.some(i => i.includes('Incisal Canting'))).toBe(true)
-      expect(report.aestheticInterventionsFa.some(i => i.includes('انحراف خط وسط دندانی'))).toBe(true)
-      expect(report.aestheticInterventionsFa.some(i => i.includes('قوس صاف'))).toBe(true)
-      expect(report.aestheticInterventionsFa.some(i => i.includes('فضای تکلم سوت‌زنی'))).toBe(true)
+      expect(report.aestheticInterventionsFa.some((i) => i.includes('Incisal Canting'))).toBe(true)
+      expect(report.aestheticInterventionsFa.some((i) => i.includes('انحراف خط وسط دندانی'))).toBe(true)
+      expect(report.aestheticInterventionsFa.some((i) => i.includes('قوس صاف'))).toBe(true)
+      expect(report.aestheticInterventionsFa.some((i) => i.includes('فضای تکلم سوت‌زنی'))).toBe(true)
     })
   })
 
@@ -146,9 +142,9 @@ describe('Item 1: 3D Dynamic Smile Design & Duchenne Lip Dynamics Studio', () =>
 
       expect(result.isCentralRatioIdeal).toBe(false)
       expect(result.smileLineType).toBe('HIGH_GUMMY')
-      expect(result.estheticDiagnosesFa.some(d => d.includes('مربعی و کوتاه'))).toBe(true)
-      expect(result.recommendedProceduresFa.some(r => r.includes('کراون لنکتنینگ'))).toBe(true)
-      expect(result.recommendedProceduresFa.some(r => r.includes('شیفت خط وسط'))).toBe(true)
+      expect(result.estheticDiagnosesFa.some((d) => d.includes('مربعی و کوتاه'))).toBe(true)
+      expect(result.recommendedProceduresFa.some((r) => r.includes('کراون لنکتنینگ'))).toBe(true)
+      expect(result.recommendedProceduresFa.some((r) => r.includes('شیفت خط وسط'))).toBe(true)
     })
   })
 })

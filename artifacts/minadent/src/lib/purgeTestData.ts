@@ -55,18 +55,18 @@ export const PURGE_TRANSACTIONAL_TABLES = [
  * and system settings needed for real operations.
  */
 export const PRESERVED_MASTER_TABLES = [
-  'procedures',           // Standard CDT/ADA dental codes & prices
-  'role_permissions',     // RBAC permission matrix
-  'custom_roles',         // Defined user roles
-  'units',                // Clinic dental chairs/units
-  'sms_templates',        // Standard SMS message templates
-  'insurance_companies',  // List of recognized insurance companies
+  'procedures', // Standard CDT/ADA dental codes & prices
+  'role_permissions', // RBAC permission matrix
+  'custom_roles', // Defined user roles
+  'units', // Clinic dental chairs/units
+  'sms_templates', // Standard SMS message templates
+  'insurance_companies', // List of recognized insurance companies
   'inventory_categories', // Base categories for supplies
-  'inventory_items',      // Inventory catalog items
-  'treatment_packages',   // Pre-packaged treatment offerings
-  'doctors',              // Doctor identities & credentials
-  'doctor_schedules',     // Doctor work schedules
-  'staff',                // Clinic personnel records
+  'inventory_items', // Inventory catalog items
+  'treatment_packages', // Pre-packaged treatment offerings
+  'doctors', // Doctor identities & credentials
+  'doctor_schedules', // Doctor work schedules
+  'staff', // Clinic personnel records
 ] as const
 
 export interface PurgeResult {
@@ -97,12 +97,9 @@ export async function purgeAllTestData(options: {
 }): Promise<PurgeResult> {
   const { confirmPhrase, purgeRemote = true } = options
 
-  if (
-    confirmPhrase !== REQUIRED_CONFIRM_PHRASE &&
-    confirmPhrase !== REQUIRED_CONFIRM_PHRASE_EN
-  ) {
+  if (confirmPhrase !== REQUIRED_CONFIRM_PHRASE && confirmPhrase !== REQUIRED_CONFIRM_PHRASE_EN) {
     throw new Error(
-      `عبارت تایید نادرست است. برای ادامه باید دقیقا «${REQUIRED_CONFIRM_PHRASE}» یا «${REQUIRED_CONFIRM_PHRASE_EN}» را وارد کنید.`,
+      `عبارت تایید نادرست است. برای ادامه باید دقیقا «${REQUIRED_CONFIRM_PHRASE}» یا «${REQUIRED_CONFIRM_PHRASE_EN}» را وارد کنید.`
     )
   }
 
@@ -127,9 +124,7 @@ export async function purgeAllTestData(options: {
 
   // 2. Purge local IndexedDB tables inside a safe transaction
   try {
-    const presentTables = PURGE_TRANSACTIONAL_TABLES.filter(
-      (t) => db.table(t) != null,
-    )
+    const presentTables = PURGE_TRANSACTIONAL_TABLES.filter((t) => db.tables.some((table) => table.name === t))
 
     await db.transaction(
       'rw',
@@ -139,7 +134,7 @@ export async function purgeAllTestData(options: {
           await db.table(table).clear()
           purgedLocalCount++
         }
-      },
+      }
     )
 
     // Clear auxiliary local-only tables
@@ -162,10 +157,7 @@ export async function purgeAllTestData(options: {
   if (purgeRemote && hasSupabaseCredentials) {
     for (const table of PURGE_TRANSACTIONAL_TABLES) {
       try {
-        const { error } = await supabase
-          .from(table)
-          .delete()
-          .eq('clinic_id', CLINIC_ID)
+        const { error } = await supabase.from(table).delete().eq('clinic_id', CLINIC_ID)
 
         if (error) {
           // If table does not exist or has RLS policy that prevents delete, record error

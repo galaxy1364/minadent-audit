@@ -34,27 +34,27 @@ interface Props {
 }
 
 export function PatientAlerts({ patient, balance }: Props) {
-  const alerts = useMemo(
-    () => (patient ? buildPatientAlerts(patient, balance) : []),
-    [patient, balance],
-  )
+  const alerts = useMemo(() => (patient ? buildPatientAlerts(patient, balance) : []), [patient, balance])
 
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
 
   // Dismissal is per patient and per visit to the file, never persisted.
   // An allergy that was acknowledged last month must interrupt again the
   // next time the file is opened — that is the entire point of the card.
-  useEffect(() => { setDismissed(new Set()) }, [patient?.id])
+  useEffect(() => {
+    setDismissed(new Set())
+  }, [patient?.id])
 
   const visible = alerts.filter((a) => !dismissed.has(a.id))
+  const highRisk = visible.some((a) => a.kind === 'allergy' || a.kind === 'condition')
 
   // Alert dentist with clinical chime when high-risk medical alerts appear
   useEffect(() => {
-    if (visible.some((a) => a.kind === 'allergy' || a.kind === 'condition')) {
+    if (highRisk) {
       chimes.playWarning()
       h.warning()
     }
-  }, [patient?.id])
+  }, [patient?.id, highRisk])
 
   if (visible.length === 0) return null
 

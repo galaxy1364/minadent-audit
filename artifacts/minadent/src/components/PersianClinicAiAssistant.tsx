@@ -22,17 +22,9 @@ import {
   CreditCard,
   Layers,
   Activity,
-  ArrowLeft,
   ChevronRight,
-  User,
-  Clock,
-  Coins,
 } from 'lucide-react'
-import {
-  parseClinicCommand,
-  ParsedAiAction,
-  ClinicAiIntentType,
-} from '../lib/persianClinicNlp'
+import { parseClinicCommand, ParsedAiAction, ClinicAiIntentType } from '../lib/persianClinicNlp'
 import {
   fetchPatients,
   createPatient,
@@ -43,7 +35,6 @@ import {
   fetchDoctors,
 } from '../lib/api'
 import { buildSchedule } from '../lib/installments'
-import { toPersianDigits, formatCurrency, toJalaliStringPretty } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { showToast } from './ui'
@@ -70,7 +61,6 @@ interface SpeechRecognitionInstance {
   onend: () => void
 }
 
-
 export function PersianClinicAiAssistant() {
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
@@ -89,7 +79,7 @@ export function PersianClinicAiAssistant() {
   const triggerRef = useRef<HTMLDivElement>(null)
 
   // Default floating orb to false so it does not obstruct cards and buttons
-  const [showFloatingOrb, setShowFloatingOrb] = useState<boolean>(() => {
+  const [showFloatingOrb] = useState<boolean>(() => {
     try {
       return localStorage.getItem('minadent_show_floating_orb') === 'true'
     } catch {
@@ -206,11 +196,11 @@ export function PersianClinicAiAssistant() {
   const handlePointerUp = (e: React.PointerEvent) => {
     if (!dragRef.current) return
     const el = e.currentTarget as HTMLElement
-try {
-        el.releasePointerCapture(e.pointerId)
-      } catch {
-        // Same as the capture above: already-released pointers throw by spec.
-      }
+    try {
+      el.releasePointerCapture(e.pointerId)
+    } catch {
+      // Same as the capture above: already-released pointers throw by spec.
+    }
 
     if (dragRef.current.hasMoved) {
       setIsDragging(false)
@@ -318,9 +308,7 @@ try {
       // 1. Find or create matching patient
       const allPatients = await fetchPatients()
       const targetName = (parsedAction.patientName || '').trim().toLowerCase()
-      let patient = allPatients.find(
-        (p) => `${p.first_name} ${p.last_name}`.toLowerCase() === targetName
-      )
+      let patient = allPatients.find((p) => `${p.first_name} ${p.last_name}`.toLowerCase() === targetName)
 
       if (!patient) {
         // Find by partial match
@@ -526,7 +514,8 @@ try {
               className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center shadow-2xl ring-1 ring-white/40 dark:ring-white/20"
               style={{
                 background: 'radial-gradient(circle at 35% 30%, #38bdf8 0%, #6366f1 45%, #8b5cf6 75%, #0f172a 100%)',
-                boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -3px 6px rgba(0,0,0,0.5), 0 8px 20px -2px rgba(99,102,241,0.5)',
+                boxShadow:
+                  'inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -3px 6px rgba(0,0,0,0.5), 0 8px 20px -2px rgba(99,102,241,0.5)',
               }}
             >
               {/* 4. Top 3D Specular Glass Reflection */}
@@ -557,7 +546,13 @@ try {
       {/* iOS 27 Ultra-Modern AI Modal */}
       <AiModalBackDismiss open={isOpen} onClose={() => setIsOpen(false)} />
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in" onClick={() => { h.cancel(); setIsOpen(false) }}>
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in"
+          onClick={() => {
+            h.cancel()
+            setIsOpen(false)
+          }}
+        >
           <div
             className="w-full sm:max-w-xl rounded-t-[28px] sm:rounded-2xl bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl border-t sm:border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 animate-scale-in"
             dir="rtl"
@@ -653,9 +648,7 @@ try {
 
               {/* Suggested Quick Prompt Chips */}
               <div className="space-y-1.5">
-                <span className="text-2xs font-bold text-slate-400">
-                  نمونه دستورات پرکاربرد کلینیک:
-                </span>
+                <span className="text-2xs font-bold text-slate-400">نمونه دستورات پرکاربرد کلینیک:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {[
                     'برای رضا احمدی فردا ساعت ۱۷ نوبت عصب‌کشی بگذار',
@@ -683,12 +676,8 @@ try {
                         {getIntentIcon(parsedAction.intent)}
                       </div>
                       <div>
-                        <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">
-                          {parsedAction.title}
-                        </h4>
-                        <p className="text-2xs text-slate-500 dark:text-slate-400">
-                          {parsedAction.description}
-                        </p>
+                        <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">{parsedAction.title}</h4>
+                        <p className="text-2xs text-slate-500 dark:text-slate-400">{parsedAction.description}</p>
                       </div>
                     </div>
                     <span className="text-3xs font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/60 text-primary-700 dark:text-primary-300">
@@ -701,9 +690,7 @@ try {
                     {parsedAction.details.map((d, i) => (
                       <div key={i} className="flex flex-col">
                         <span className="text-3xs text-slate-400">{d.label}</span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">
-                          {d.value}
-                        </span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200">{d.value}</span>
                       </div>
                     ))}
                   </div>
@@ -712,8 +699,8 @@ try {
                   <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 text-xs">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-500" />
                     <span>
-                      جهت رعایت استانداردهای ایمنی بالینی، لطفاً پارامترهای استخراج‌شده فوق را
-                      بررسی کرده و در صورت تأیید، دکمه ثبت نهایی را بفشارید.
+                      جهت رعایت استانداردهای ایمنی بالینی، لطفاً پارامترهای استخراج‌شده فوق را بررسی کرده و در صورت
+                      تأیید، دکمه ثبت نهایی را بفشارید.
                     </span>
                   </div>
 
@@ -728,7 +715,10 @@ try {
                       {isExecuting ? 'در حال ثبت در پرونده...' : 'تأیید و اعمال نهایی'}
                     </button>
                     <button
-                      onClick={() => { chimes.playPop(); setParsedAction(null) }}
+                      onClick={() => {
+                        chimes.playPop()
+                        setParsedAction(null)
+                      }}
                       className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs transition press-scale"
                     >
                       ویرایش / انصراف

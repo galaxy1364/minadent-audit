@@ -56,10 +56,10 @@ export interface MilestoneState {
  * counting from the left.
  */
 export const MILESTONE_COLORS: Record<ClinicMilestone, string> = {
-  sent: '#0284c7',      // sky-600     — فرستادیم
-  due: '#7c3aed',       // violet-600  — موعد
-  arrived: '#059669',   // emerald-600 — رسید
-  booked: '#d97706',    // amber-600   — نوبت
+  sent: '#0284c7', // sky-600     — فرستادیم
+  due: '#7c3aed', // violet-600  — موعد
+  arrived: '#059669', // emerald-600 — رسید
+  booked: '#d97706', // amber-600   — نوبت
   delivered: '#16a34a', // green-600   — تحویل
 }
 
@@ -157,10 +157,7 @@ export interface DeadlineState {
  * فرصت باقی‌مانده: هیچ‌کدام درست نیست و آن روز تنها روزی است که کسی
  * واقعاً باید پیگیری کند.
  */
-export function deadlineState(
-  order: LabOrderLike,
-  today: string,
-): DeadlineState {
+export function deadlineState(order: LabOrderLike, today: string): DeadlineState {
   if (!order.deadline) return { kind: 'none', days: 0 }
   const due = Date.parse(`${String(order.deadline).slice(0, 10)}T00:00:00Z`)
   const now = Date.parse(`${String(today).slice(0, 10)}T00:00:00Z`)

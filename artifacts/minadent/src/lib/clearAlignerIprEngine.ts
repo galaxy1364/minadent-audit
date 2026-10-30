@@ -17,12 +17,7 @@
  */
 
 export type ToothMovementType =
-  | 'TRANSLATION_MESIODISTAL'
-  | 'TRANSLATION_BUCCOLINGUAL'
-  | 'EXTRUSION'
-  | 'INTRUSION'
-  | 'ROTATION'
-  | 'ANGULATION_TORQUE'
+  'TRANSLATION_MESIODISTAL' | 'TRANSLATION_BUCCOLINGUAL' | 'EXTRUSION' | 'INTRUSION' | 'ROTATION' | 'ANGULATION_TORQUE'
 
 export type AttachmentType =
   | 'OPTIMIZED_ROTATION'
@@ -154,7 +149,8 @@ export function evaluateClearAlignerPlan(input: AlignerPlanInput): AlignerStagin
     attachments.push({
       toothFdi: 11,
       attachment: 'ANTERIOR_BITE_RAMP',
-      rationaleFa: 'اصلاح دیپ‌بایت با ریمپ اکلوزالی پالاتال سنترال (Bite Ramp) جهت باز کردن بایت خلفی و تسهیل اکستروژن پرمولرها.',
+      rationaleFa:
+        'اصلاح دیپ‌بایت با ریمپ اکلوزالی پالاتال سنترال (Bite Ramp) جهت باز کردن بایت خلفی و تسهیل اکستروژن پرمولرها.',
     })
     attachments.push({
       toothFdi: 21,
@@ -169,17 +165,23 @@ export function evaluateClearAlignerPlan(input: AlignerPlanInput): AlignerStagin
     totalArchIprMm += ipr.reductionAmountMm
 
     if (ipr.reductionAmountMm > 0.5) {
-      iprWarnings.push(`سایش بین‌دندانی در ناحیه ${ipr.contactSite} به میزان ${ipr.reductionAmountMm}mm از سقف ایمن ۰.۵mm فراتر رفته است! خطر نمایان شدن عاج و پوسیدگی ثانویه.`)
+      iprWarnings.push(
+        `سایش بین‌دندانی در ناحیه ${ipr.contactSite} به میزان ${ipr.reductionAmountMm}mm از سقف ایمن ۰.۵mm فراتر رفته است! خطر نمایان شدن عاج و پوسیدگی ثانویه.`
+      )
     }
 
     if (ipr.enamelThicknessRemainingEstimateMm - ipr.reductionAmountMm < 0.5) {
-      iprWarnings.push(`ضخامت مینای باقیمانده در ناحیه ${ipr.contactSite} به کمتر از ۰.۵ میلی‌متر می‌رسد. خطر افزایش حساسیت دندان به سرما و گرما.`)
+      iprWarnings.push(
+        `ضخامت مینای باقیمانده در ناحیه ${ipr.contactSite} به کمتر از ۰.۵ میلی‌متر می‌رسد. خطر افزایش حساسیت دندان به سرما و گرما.`
+      )
     }
   }
 
   totalArchIprMm = Number(totalArchIprMm.toFixed(2))
   if (totalArchIprMm > 4.0) {
-    iprWarnings.push(`مجموع IPR کل قوس فکی (${totalArchIprMm}mm) بیش از سقف مجاز ۴.۰ میلی‌متر است. خطر تغییر شکل غیرطبیعی کانتور دندان‌ها.`)
+    iprWarnings.push(
+      `مجموع IPR کل قوس فکی (${totalArchIprMm}mm) بیش از سقف مجاز ۴.۰ میلی‌متر است. خطر تغییر شکل غیرطبیعی کانتور دندان‌ها.`
+    )
   }
 
   const isIprSafe = iprWarnings.length === 0
@@ -190,10 +192,14 @@ export function evaluateClearAlignerPlan(input: AlignerPlanInput): AlignerStagin
   let recommendedDays = 14
   if (input.dailyWearHours < 20) {
     recommendedDays = 21
-    guidelines.push(`مدت زمان استفاده روزانه (${input.dailyWearHours} ساعت) کمتر از حد نصاب ۲۲ ساعت است. بازه تعویض پلاک به ۳ هفته افزایش یافت تا از انحراف ترکینگ جلوگیری شود.`)
+    guidelines.push(
+      `مدت زمان استفاده روزانه (${input.dailyWearHours} ساعت) کمتر از حد نصاب ۲۲ ساعت است. بازه تعویض پلاک به ۳ هفته افزایش یافت تا از انحراف ترکینگ جلوگیری شود.`
+    )
   } else if (!violations.length && !input.patientHasPeriodontalBoneLoss) {
     recommendedDays = 10
-    guidelines.push('به دلیل سرعت بهینه استیجینگ و سلامت پریودنتال، پروتکل تعویض تسریع‌شده هر ۱۰ روز یکبار قابل اجرا است.')
+    guidelines.push(
+      'به دلیل سرعت بهینه استیجینگ و سلامت پریودنتال، پروتکل تعویض تسریع‌شده هر ۱۰ روز یکبار قابل اجرا است.'
+    )
   } else {
     guidelines.push('پروتکل استاندارد تعویض هر ۲ هفته یکبار (۱۴ روز) با استفاده ۲۲ ساعت در شبانه‌روز.')
   }
@@ -201,7 +207,9 @@ export function evaluateClearAlignerPlan(input: AlignerPlanInput): AlignerStagin
   const treatmentDurationMonths = Number(((input.totalTrays * recommendedDays) / 30).toFixed(1))
 
   guidelines.push(`طول کل دوره درمان تقریبی: ${treatmentDurationMonths} ماه با ${input.totalTrays} ست پلاک شفاف.`)
-  guidelines.push('استفاده از چوی (Chewies) به مدت ۱۰ دقیقه پس از هر بار قرار دادن پلاک جهت نشست کامل الاینر روی اتچمنت‌ها الزامی است.')
+  guidelines.push(
+    'استفاده از چوی (Chewies) به مدت ۱۰ دقیقه پس از هر بار قرار دادن پلاک جهت نشست کامل الاینر روی اتچمنت‌ها الزامی است.'
+  )
   guidelines.push('پلاک‌ها هنگام مصرف نوشیدنی‌های گرم یا غذاهای رنگی خارج شوند.')
 
   let clinicalSummaryFa = `طرح درمان الاینر شفاف فک ${input.arch === 'MAXILLA' ? 'بالا' : 'پایین'}: `

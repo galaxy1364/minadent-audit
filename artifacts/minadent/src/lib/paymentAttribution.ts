@@ -1,24 +1,5 @@
 import { isPaymentCounted } from './finance'
 
-/**
- * MOD-FEAT-020 | پرداخت بابت چه چیزی بود
- *
- * گزارش مهدی: «در پرداخت بابت کدام دندان و کدام پزشک چقدر داده.»
- *
- * `payments` could say who paid, how much and when — never what for. In a
- * clinic with two doctors and a patient with six teeth under treatment,
- * that leaves the two questions that actually matter unanswerable: which
- * tooth did this settle, and whose work was it? The second one decides
- * the doctor's share of income, so getting it from memory is not an
- * option.
- *
- * Tooth and doctor are RESOLVED from the linked treatment rather than
- * stored on the payment. Storing them would mean a payment still claiming
- * "tooth 11, Dr A" after the treatment was corrected to tooth 21 — the
- * same class of drift that made encounter totals wrong (MOD-FIX-008).
- */
-
-import { toPersianDigits } from './persianDate'
 import { toothLabel } from './toothLabel'
 
 export interface TreatmentRef {
@@ -63,31 +44,25 @@ export interface PaymentAttribution {
 export function attributableTreatments(
   treatments: TreatmentRef[],
   patientTreatmentIds: string[],
-  currentTreatmentId?: string | null,
+  currentTreatmentId?: string | null
 ): TreatmentRef[] {
   const allowed = new Set(patientTreatmentIds)
-  return treatments.filter(
-    (t) =>
-      allowed.has(t.id) &&
-      (t.status !== 'cancelled' || t.id === currentTreatmentId),
-  )
+  return treatments.filter((t) => allowed.has(t.id) && (t.status !== 'cancelled' || t.id === currentTreatmentId))
 }
 
 /** «بیلدآپ — دندان ۳۸ — دکتر مینا مازندارنی» */
 export function resolveAttribution(
   payment: PaymentRef,
   treatments: TreatmentRef[],
-  doctors: DoctorRef[],
+  doctors: DoctorRef[]
 ): PaymentAttribution {
-  const treatment = payment.treatment_id
-    ? treatments.find((t) => t.id === payment.treatment_id)
-    : undefined
+  const treatment = payment.treatment_id ? treatments.find((t) => t.id === payment.treatment_id) : undefined
 
   // The treatment's doctor wins when there is one: it is the record of who
   // actually did the work, while payment.doctor_id is only a fallback for
   // money that belongs to no single treatment.
   const doctorId = treatment?.doctor_id || payment.doctor_id || null
-  const doctorName = doctorId ? doctors.find((d) => d.id === doctorId)?.name ?? null : null
+  const doctorName = doctorId ? (doctors.find((d) => d.id === doctorId)?.name ?? null) : null
 
   const procedureName = treatment?.procedure_name || null
   const toothNumber = treatment?.tooth_number || null
@@ -124,7 +99,7 @@ export function resolveAttribution(
  */
 export function treatmentRemaining(
   treatment: TreatmentRef,
-  payments: { treatment_id?: string | null; amount: number | null; status: string }[],
+  payments: { treatment_id?: string | null; amount: number | null; status: string }[]
 ): number {
   const paid = payments
     .filter((p) => p.treatment_id === treatment.id && isPaymentCounted(p))

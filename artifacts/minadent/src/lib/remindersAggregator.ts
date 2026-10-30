@@ -5,7 +5,7 @@
  * Separates reminder generation, priority calculation, and status tracking
  * from UI rendering.
  */
-import type { Cheque, Treatment, AppointmentWithRelations, Patient } from '../types'
+import type { Cheque, Treatment } from '../types'
 
 /**
  * Converts Latin digits to Persian digits natively
@@ -42,10 +42,19 @@ export function toJalaliString(dateStr?: string | null): string {
   }
 }
 
-
 export interface AggregatedReminder {
   id: string
-  category: 'cheque' | 'installment' | 'lab' | 'implant' | 'manual' | 'appointment' | 'personal' | 'post_op' | 'suture' | 'hygiene'
+  category:
+    | 'cheque'
+    | 'installment'
+    | 'lab'
+    | 'implant'
+    | 'manual'
+    | 'appointment'
+    | 'personal'
+    | 'post_op'
+    | 'suture'
+    | 'hygiene'
   title: string
   patientName: string
   patientId?: string
@@ -106,13 +115,14 @@ export function aggregateChequeReminders(
 
     // 2. Transferred / Spent Cheque (Priority 2 or 5)
     if (c.status === 'transferred') {
-      const recipientTypeLabel = {
-        laboratory: 'لابراتوار',
-        doctor: 'پزشک',
-        supplier: 'تامین‌کننده',
-        expense: 'هزینه کلینیک',
-        other: 'طرف حساب',
-      }[c.transferred_to_type || 'other'] || 'طرف حساب'
+      const recipientTypeLabel =
+        {
+          laboratory: 'لابراتوار',
+          doctor: 'پزشک',
+          supplier: 'تامین‌کننده',
+          expense: 'هزینه کلینیک',
+          other: 'طرف حساب',
+        }[c.transferred_to_type || 'other'] || 'طرف حساب'
 
       list.push({
         id: `cheque-transferred-${c.id}`,
@@ -136,9 +146,16 @@ export function aggregateChequeReminders(
       if (c.guarantee_status === 'returned') continue
 
       const patientTreatments = treatments.filter((t) => t.patient_id === c.patient_id && t.status !== 'cancelled')
-      const totalTreatmentCost = patientTreatments.reduce((sum, t: any) => sum + (t.patient_share ?? (t.total_price ?? (t.cost || 0))), 0)
-      const totalPaid = payments.filter((p) => p.patient_id === c.patient_id).reduce((sum, p) => sum + (p.amount || 0), 0)
-      const activeInsts = installments.filter((i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue'))
+      const totalTreatmentCost = patientTreatments.reduce(
+        (sum, t: any) => sum + (t.patient_share ?? t.total_price ?? (t.cost || 0)),
+        0
+      )
+      const totalPaid = payments
+        .filter((p) => p.patient_id === c.patient_id)
+        .reduce((sum, p) => sum + (p.amount || 0), 0)
+      const activeInsts = installments.filter(
+        (i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue')
+      )
       const isSettled = totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost && activeInsts.length === 0
 
       if (isSettled) {
@@ -201,7 +218,14 @@ export function aggregateChequeReminders(
  * Generates installment reminders with exact delay calculation for overdue installments
  */
 export function aggregateInstallmentReminders(
-  installments: Array<{ id: string; installment_number: number; patient_id?: string; due_date: string; amount: number; status?: string }>,
+  installments: Array<{
+    id: string
+    installment_number: number
+    patient_id?: string
+    due_date: string
+    amount: number
+    status?: string
+  }>,
   patientNameFn: (id: string | null | undefined) => string,
   today: string
 ): AggregatedReminder[] {
@@ -217,23 +241,23 @@ export function aggregateInstallmentReminders(
       id: `inst-${inst.id}`,
       category: 'installment',
       title: isOverdue
-        ? `قسط شماره ${inst.installment_number} — ${toPersianDigits(Math.abs(dl))} روز تاخیر در پرداخت`
+        ? `قسط شماره ${toPersianDigits(inst.installment_number)} — ${toPersianDigits(Math.abs(dl))} روز تاخیر در پرداخت`
         : dl === 0
-        ? `سررسید قسط درمانی شماره ${inst.installment_number} (سررسید امروز)`
-        : `سررسید قسط درمانی شماره ${inst.installment_number} (${toPersianDigits(dl)} روز دیگر)`,
+          ? `سررسید قسط درمانی شماره ${toPersianDigits(inst.installment_number)} (سررسید امروز)`
+          : `سررسید قسط درمانی شماره ${toPersianDigits(inst.installment_number)} (${toPersianDigits(dl)} روز دیگر)`,
       patientName: pName,
       patientId: inst.patient_id || undefined,
       dueDate: inst.due_date,
       amount: inst.amount,
       daysLeft: dl,
-      priority: (isOverdue || dl === 0) ? 2 : dl <= 3 ? 3 : 5,
+      priority: isOverdue || dl === 0 ? 2 : dl <= 3 ? 3 : 5,
       actionPath: inst.patient_id ? `/patients/${inst.patient_id}` : '/billing',
       actionNeeded: 'ثبت و دریافت قسط بیمار',
       smsTemplate: isOverdue
-        ? `${pName} گرامی، سررسید قسط درمانی شماره ${inst.installment_number} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)} بوده است (${toPersianDigits(Math.abs(dl))} روز تاخیر). خواهشمند است جهت تسویه اقدام فرمایید. کلینیک مینادنت`
+        ? `${pName} گرامی، سررسید قسط درمانی شماره ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)} بوده است (${toPersianDigits(Math.abs(dl))} روز تاخیر). خواهشمند است جهت تسویه اقدام فرمایید. کلینیک مینادنت`
         : dl === 0
-        ? `${pName} گرامی، امروز موعد پرداخت قسط درمانی شماره ${inst.installment_number} شما به مبلغ ${formatCurrency(inst.amount)} تومان می‌باشد. لطفاً جهت پرداخت اقدام فرمایید. کلینیک مینادنت`
-        : `${pName} گرامی، یادآوری سررسید قسط درمانی شماره ${inst.installment_number} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)}. کلینیک مینادنت`,
+          ? `${pName} گرامی، امروز موعد پرداخت قسط درمانی شماره ${toPersianDigits(inst.installment_number)} شما به مبلغ ${formatCurrency(inst.amount)} تومان می‌باشد. لطفاً جهت پرداخت اقدام فرمایید. کلینیک مینادنت`
+          : `${pName} گرامی، یادآوری سررسید قسط درمانی شماره ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)}. کلینیک مینادنت`,
     })
   }
 
@@ -278,11 +302,12 @@ export function aggregateAppointmentReminders(
     // Upcoming appointments
     if (a.date >= today && a.status !== 'completed') {
       if (dl > 14) continue
-      const apptTitle = dl === 0
-        ? `نوبت امروز ساعت ${a.start_time || ''}`
-        : dl === 1
-        ? `نوبت فردا ساعت ${a.start_time || ''}`
-        : `نوبت ویزیت (${toPersianDigits(dl)} روز دیگر) ساعت ${a.start_time || ''}`
+      const apptTitle =
+        dl === 0
+          ? `نوبت امروز ساعت ${toPersianDigits(a.start_time || '')}`
+          : dl === 1
+            ? `نوبت فردا ساعت ${a.start_time || ''}`
+            : `نوبت ویزیت (${toPersianDigits(dl)} روز دیگر) ساعت ${a.start_time || ''}`
 
       list.push({
         id: `appt-${a.id}`,
@@ -314,4 +339,3 @@ export function sortAggregatedReminders<T extends AggregatedReminder>(items: T[]
     return a.daysLeft - b.daysLeft
   })
 }
-

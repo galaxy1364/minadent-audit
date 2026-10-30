@@ -42,15 +42,10 @@ describe('پروفایل کاربری و پایداری دسترسی به ماژ
     expect(localStorage.getItem('minadent-auth')).toBeNull()
   })
 
-  it('در صورت وجود سشن فعال ولی عدم بارگذاری موقت نقش، دسترسی مالک به عنوان پیش‌فرض عمل می‌کند', () => {
-    // وقتی session فعال است ولی role هنوز null است:
-    const tempRole: string | undefined = undefined
-    const effectiveRole = tempRole || 'owner'
-    expect(canAccess(effectiveRole, '/patients')).toBe(true)
-    expect(canAccess(effectiveRole, '/appointments')).toBe(true)
-    expect(canAccess(effectiveRole, '/treatments')).toBe(true)
-    expect(canAccess(effectiveRole, '/billing')).toBe(true)
-    expect(canAccess(effectiveRole, '/laboratory')).toBe(true)
+  it('نقش نامعلوم بدون مجوز مالک باقی می‌ماند', () => {
+    for (const route of ['/patients', '/appointments', '/treatments', '/billing', '/laboratory']) {
+      expect(canAccess(undefined, route)).toBe(false)
+    }
   })
 
   it('حساب مدیریت مصطفی حسن‌وند با ایمیل جیمیل به درستی با نقش owner و دسترسی کامل کش می‌شود', () => {

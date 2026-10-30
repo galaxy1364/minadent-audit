@@ -156,7 +156,8 @@ export function ClinicalWorkflowNavigator({
             روند استاندارد بالینی بیمار
           </h2>
           <span className="hidden sm:inline-block text-3xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-            مرحله {toPersianDigits(activeIndex + 1)} از {toPersianDigits(CLINICAL_WORKFLOW_STEPS.length)}: {activeStep.title}
+            مرحله {toPersianDigits(activeIndex + 1)} از {toPersianDigits(CLINICAL_WORKFLOW_STEPS.length)}:{' '}
+            {activeStep.title}
           </span>
         </div>
 
@@ -216,8 +217,8 @@ export function ClinicalWorkflowNavigator({
                 isActive
                   ? 'bg-white dark:bg-slate-800 border-primary-500/70 shadow-md ring-2 ring-primary-500/20'
                   : isPast
-                  ? 'bg-slate-50/90 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
-                  : 'bg-slate-50/50 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-slate-50/90 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+                    : 'bg-slate-50/50 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               {/* Step Number or Completed Checkmark */}
@@ -226,8 +227,8 @@ export function ClinicalWorkflowNavigator({
                   isActive
                     ? 'text-white shadow-xs'
                     : isPast
-                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
                 style={isActive ? { backgroundColor: step.color } : undefined}
               >

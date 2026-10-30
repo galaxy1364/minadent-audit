@@ -1,9 +1,33 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Phone, AlertCircle, FileText, User, Heart, Shield, MapPin } from 'lucide-react'
-import { fetchPatients, createPatient, updatePatient, fetchDoctors, fetchPayments, fetchTreatments, fetchImplantCases, peekNextFileNumber, fetchCheques, fetchPaymentPlans, fetchLabOrders, fetchAllInstallments } from '../lib/api'
+import {
+  fetchPatients,
+  createPatient,
+  updatePatient,
+  fetchDoctors,
+  fetchPayments,
+  fetchTreatments,
+  fetchImplantCases,
+  peekNextFileNumber,
+  fetchCheques,
+  fetchPaymentPlans,
+  fetchLabOrders,
+  fetchAllInstallments,
+} from '../lib/api'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { toPersianDigits } from '../lib/persianDate'
-import { Patient, PatientInput, Doctor, Payment, Treatment, ImplantCase, Cheque, PaymentPlan, LabOrder, Installment } from '../types'
+import {
+  Patient,
+  PatientInput,
+  Doctor,
+  Payment,
+  Treatment,
+  ImplantCase,
+  Cheque,
+  PaymentPlan,
+  LabOrder,
+  Installment,
+} from '../types'
 import { Modal, Button, Input, Select, Textarea, Spinner, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PatientPhotoUpload } from '../components/PatientPhotoUpload'
@@ -26,24 +50,57 @@ const vipLevels: { value: number; label: string; color: string; icon: string }[]
 ]
 
 const bloodTypes = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
-const genderOptions = [{ value: 'male', label: 'آقا' }, { value: 'female', label: 'خانم' }]
+const genderOptions = [
+  { value: 'male', label: 'آقا' },
+  { value: 'female', label: 'خانم' },
+]
 
-function getVipMeta(level: number | null) { return vipLevels.find((v) => v.value === (level ?? 0)) || vipLevels[0] }
+function getVipMeta(level: number | null) {
+  return vipLevels.find((v) => v.value === (level ?? 0)) || vipLevels[0]
+}
 
 // Shared with Dashboard/Billing (src/lib/finance.ts) so this number can
 // never silently diverge between pages again.
 const calcBalance = calcPatientBalance
 
 const emptyForm = {
-  first_name: '', last_name: '', national_id: '', phone: '', phone2: '', email: '',
-  birth_date: '', gender: '', blood_type: '', address: '', city: '', province: '',
-  postal_code: '', medical_history: '', allergies: '', medications: '', medical_conditions: '',
-  insurance_info: '', insurance_number: '', notes: '', vip_level: '0',
-  file_number: '', file_number_manual: false, is_active: 'true', primary_doctor_id: '', tags: '',
-  avatar_url: '', referral_source: '',
-  anticoagulant_use: false, inr_value: '', bisphosphonate_use: false,
-  bp_systolic: '', bp_diastolic: '', diabetes_hba1c: '', endocarditis_prophylaxis: false,
-  pregnancy_trimester: '', family_head_id: '',
+  first_name: '',
+  last_name: '',
+  national_id: '',
+  phone: '',
+  phone2: '',
+  email: '',
+  birth_date: '',
+  gender: '',
+  blood_type: '',
+  address: '',
+  city: '',
+  province: '',
+  postal_code: '',
+  medical_history: '',
+  allergies: '',
+  medications: '',
+  medical_conditions: '',
+  insurance_info: '',
+  insurance_number: '',
+  notes: '',
+  vip_level: '0',
+  file_number: '',
+  file_number_manual: false,
+  is_active: 'true',
+  primary_doctor_id: '',
+  tags: '',
+  avatar_url: '',
+  referral_source: '',
+  anticoagulant_use: false,
+  inr_value: '',
+  bisphosphonate_use: false,
+  bp_systolic: '',
+  bp_diastolic: '',
+  diabetes_hba1c: '',
+  endocarditis_prophylaxis: false,
+  pregnancy_trimester: '',
+  family_head_id: '',
 }
 
 export default function Patients() {
@@ -88,13 +145,21 @@ export default function Patients() {
       setPaymentPlans(plans)
       setLabOrders(labs)
       setInstallments(insts)
-    } catch { showToast('error', 'خطا در بارگذاری بیماران') }
-    finally { setLoading(false) }
+    } catch {
+      showToast('error', 'خطا در بارگذاری بیماران')
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  useEffect(() => { loadData() }, [loadData])
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
-  useDataRefresh(['patients', 'payments', 'treatments', 'implant_cases', 'cheques', 'payment_plans', 'installments', 'lab_orders'], loadData)
+  useDataRefresh(
+    ['patients', 'payments', 'treatments', 'implant_cases', 'cheques', 'payment_plans', 'installments', 'lab_orders'],
+    loadData
+  )
 
   const patientFinances = useMemo(() => {
     const map = new Map<string, { balance: number; paid: number; totalCost: number }>()
@@ -167,18 +232,34 @@ export default function Patients() {
   const openEditModal = (patient: Patient) => {
     setEditingPatient(patient)
     setFormData({
-      first_name: patient.first_name || '', last_name: patient.last_name || '', national_id: patient.national_id || '',
-      phone: patient.phone || '', phone2: patient.phone2 || '', email: patient.email || '',
-      birth_date: patient.birth_date || '', gender: patient.gender || '', blood_type: patient.blood_type || '',
-      address: patient.address || '', city: patient.city || '', province: patient.province || '',
-      postal_code: patient.postal_code || '', medical_history: patient.medical_history || '',
-      allergies: patient.allergies || '', medications: patient.medications || '',
-      medical_conditions: patient.medical_conditions || '', insurance_info: patient.insurance_info || '',
-      insurance_number: patient.insurance_number || '', notes: patient.notes || '',
-      vip_level: String(patient.vip_level ?? 0), file_number: patient.file_number || '',
-      file_number_manual: patient.file_number_manual ?? false, is_active: String(patient.is_active),
-      primary_doctor_id: patient.primary_doctor_id || '', tags: (patient.tags || []).join(', '),
-      avatar_url: patient.avatar_url || '', referral_source: patient.referral_source || '',
+      first_name: patient.first_name || '',
+      last_name: patient.last_name || '',
+      national_id: patient.national_id || '',
+      phone: patient.phone || '',
+      phone2: patient.phone2 || '',
+      email: patient.email || '',
+      birth_date: patient.birth_date || '',
+      gender: patient.gender || '',
+      blood_type: patient.blood_type || '',
+      address: patient.address || '',
+      city: patient.city || '',
+      province: patient.province || '',
+      postal_code: patient.postal_code || '',
+      medical_history: patient.medical_history || '',
+      allergies: patient.allergies || '',
+      medications: patient.medications || '',
+      medical_conditions: patient.medical_conditions || '',
+      insurance_info: patient.insurance_info || '',
+      insurance_number: patient.insurance_number || '',
+      notes: patient.notes || '',
+      vip_level: String(patient.vip_level ?? 0),
+      file_number: patient.file_number || '',
+      file_number_manual: patient.file_number_manual ?? false,
+      is_active: String(patient.is_active),
+      primary_doctor_id: patient.primary_doctor_id || '',
+      tags: (patient.tags || []).join(', '),
+      avatar_url: patient.avatar_url || '',
+      referral_source: patient.referral_source || '',
       anticoagulant_use: Boolean(patient.anticoagulant_use),
       inr_value: patient.inr_value != null ? String(patient.inr_value) : '',
       bisphosphonate_use: Boolean(patient.bisphosphonate_use),
@@ -195,14 +276,29 @@ export default function Patients() {
 
   // ── Preview + Confirm for create/edit ──
   const handleSave = () => {
-    if (!formData.first_name.trim() || !formData.last_name.trim()) { chimes.playWarning(); h.error(); showToast('error', 'نام و نام خانوادگی الزامی است'); return }
+    if (!formData.first_name.trim() || !formData.last_name.trim()) {
+      chimes.playWarning()
+      h.error()
+      showToast('error', 'نام و نام خانوادگی الزامی است')
+      return
+    }
     // Phone is used everywhere downstream — SMS reminders, appointment
     // confirmations, the whole notification system assumes every
     // patient has one. Letting it be skipped meant some patients could
     // silently never receive any reminder/alarm the rest of the app
     // promises, with no visible sign anything was missing.
-    if (!formData.phone.trim()) { chimes.playWarning(); h.error(); showToast('error', 'شماره تلفن الزامی است — پایه‌ی یادآوری‌ها و پیامک‌هاست'); return }
-    if (!formData.national_id.trim()) { chimes.playWarning(); h.error(); showToast('error', 'کد ملی الزامی است'); return }
+    if (!formData.phone.trim()) {
+      chimes.playWarning()
+      h.error()
+      showToast('error', 'شماره تلفن الزامی است — پایه‌ی یادآوری‌ها و پیامک‌هاست')
+      return
+    }
+    if (!formData.national_id.trim()) {
+      chimes.playWarning()
+      h.error()
+      showToast('error', 'کد ملی الزامی است')
+      return
+    }
 
     const vipMeta = getVipMeta(Number(formData.vip_level) || 0)
     const genderLabel = formData.gender ? (formData.gender === 'male' ? 'آقا' : 'خانم') : '—'
@@ -226,27 +322,46 @@ export default function Patients() {
     if (dupNationalId) {
       chimes.playWarning()
       h.error()
-      showToast('error', `این کد ملی قبلاً برای «${dupNationalId.first_name} ${dupNationalId.last_name}» ثبت شده — کد ملی نمی‌تواند تکراری باشد`)
+      showToast(
+        'error',
+        `این کد ملی قبلاً برای «${dupNationalId.first_name} ${dupNationalId.last_name}» ثبت شده — کد ملی نمی‌تواند تکراری باشد`
+      )
       return
     }
 
     const fields: ConfirmActionConfig['fields'] = [
-      { label: 'نام کامل', value: `${formData.first_name} ${formData.last_name}`, icon: <User size={16} />, highlight: true },
+      {
+        label: 'نام کامل',
+        value: `${formData.first_name} ${formData.last_name}`,
+        icon: <User size={16} />,
+        highlight: true,
+      },
       { label: 'سطح VIP', value: `${vipMeta.icon} ${vipMeta.label}` },
       { label: 'جنسیت', value: genderLabel },
     ]
     if (age !== null) fields.push({ label: 'سن', value: `${toPersianDigits(age)} سال` })
-    if (formData.phone) fields.push({ label: 'تلفن', value: toPersianDigits(formData.phone), icon: <Phone size={16} /> })
+    if (formData.phone)
+      fields.push({ label: 'تلفن', value: toPersianDigits(formData.phone), icon: <Phone size={16} /> })
     if (formData.national_id) fields.push({ label: 'کد ملی', value: toPersianDigits(formData.national_id) })
     if (formData.blood_type) fields.push({ label: 'گروه خونی', value: formData.blood_type, icon: <Heart size={16} /> })
-    if (formData.insurance_info) fields.push({ label: 'بیمه', value: formData.insurance_info, icon: <Shield size={16} /> })
-    if (formData.allergies) fields.push({ label: 'حساسیت‌ها', value: formData.allergies, icon: <AlertCircle size={16} /> })
-    if (formData.address) fields.push({ label: 'آدرس', value: `${formData.city || ''} ${formData.address}`.trim(), icon: <MapPin size={16} /> })
+    if (formData.insurance_info)
+      fields.push({ label: 'بیمه', value: formData.insurance_info, icon: <Shield size={16} /> })
+    if (formData.allergies)
+      fields.push({ label: 'حساسیت‌ها', value: formData.allergies, icon: <AlertCircle size={16} /> })
+    if (formData.address)
+      fields.push({
+        label: 'آدرس',
+        value: `${formData.city || ''} ${formData.address}`.trim(),
+        icon: <MapPin size={16} />,
+      })
     if (formData.notes) fields.push({ label: 'یادداشت', value: formData.notes })
     // National ID duplicates are already blocked above (return, never
     // reach here) — only phone can still legitimately reach this point.
     if (dupPhone) {
-      fields.push({ label: 'شماره تلفن مشترک', value: `این شماره برای بیمار «${dupPhone.first_name} ${dupPhone.last_name}» هم ثبت شده — اگر عضو خانواده‌ی دیگری‌ست، مشکلی نیست` })
+      fields.push({
+        label: 'شماره تلفن مشترک',
+        value: `این شماره برای بیمار «${dupPhone.first_name} ${dupPhone.last_name}» هم ثبت شده — اگر عضو خانواده‌ی دیگری‌ست، مشکلی نیست`,
+      })
     }
 
     confirmAction({
@@ -256,20 +371,40 @@ export default function Patients() {
       confirmLabel: editingPatient ? 'تایید ویرایش' : 'تایید و ثبت',
       onConfirm: async () => {
         const payload: PatientInput = {
-          first_name: formData.first_name.trim(), last_name: formData.last_name.trim(),
-          national_id: formData.national_id || null, phone: formData.phone || null, phone2: formData.phone2 || null,
-          email: formData.email || null, birth_date: formData.birth_date || null, gender: formData.gender || null,
-          blood_type: formData.blood_type || null, address: formData.address || null, city: formData.city || null,
-          province: formData.province || null, postal_code: formData.postal_code || null,
-          medical_history: formData.medical_history || null, allergies: formData.allergies || null,
-          medications: formData.medications || null, medical_conditions: formData.medical_conditions || null,
-          insurance_info: formData.insurance_info || null, insurance_number: formData.insurance_number || null,
-          notes: formData.notes || null, vip_level: Number(formData.vip_level) || 0,
+          first_name: formData.first_name.trim(),
+          last_name: formData.last_name.trim(),
+          national_id: formData.national_id || null,
+          phone: formData.phone || null,
+          phone2: formData.phone2 || null,
+          email: formData.email || null,
+          birth_date: formData.birth_date || null,
+          gender: formData.gender || null,
+          blood_type: formData.blood_type || null,
+          address: formData.address || null,
+          city: formData.city || null,
+          province: formData.province || null,
+          postal_code: formData.postal_code || null,
+          medical_history: formData.medical_history || null,
+          allergies: formData.allergies || null,
+          medications: formData.medications || null,
+          medical_conditions: formData.medical_conditions || null,
+          insurance_info: formData.insurance_info || null,
+          insurance_number: formData.insurance_number || null,
+          notes: formData.notes || null,
+          vip_level: Number(formData.vip_level) || 0,
           file_number: formData.file_number || undefined,
-          file_number_manual: formData.file_number_manual, is_active: formData.is_active === 'true',
+          file_number_manual: formData.file_number_manual,
+          is_active: formData.is_active === 'true',
           primary_doctor_id: formData.primary_doctor_id || null,
-          tags: formData.tags ? formData.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
-          avatar_url: formData.avatar_url || null, credit_limit: null, referral_source: formData.referral_source || null,
+          tags: formData.tags
+            ? formData.tags
+                .split(',')
+                .map((t) => t.trim())
+                .filter(Boolean)
+            : [],
+          avatar_url: formData.avatar_url || null,
+          credit_limit: null,
+          referral_source: formData.referral_source || null,
           anticoagulant_use: formData.anticoagulant_use || false,
           inr_value: formData.inr_value ? Number(formData.inr_value) : null,
           bisphosphonate_use: formData.bisphosphonate_use || false,
@@ -328,7 +463,12 @@ export default function Patients() {
       title: 'غیرفعال کردن بیمار',
       warning: 'بیمار از لیست‌های فعال مخفی می‌شود، ولی هیچ داده‌ای پاک نمی‌شود — از بخش «بایگانی» قابل بازگردانی است.',
       fields: [
-        { label: 'نام', value: `${patient.first_name} ${patient.last_name}`, icon: <User size={16} />, highlight: true },
+        {
+          label: 'نام',
+          value: `${patient.first_name} ${patient.last_name}`,
+          icon: <User size={16} />,
+          highlight: true,
+        },
         { label: 'شماره پرونده', value: patient.file_number || '—', icon: <FileText size={16} /> },
       ],
       confirmLabel: 'غیرفعال کردن',
@@ -352,18 +492,24 @@ export default function Patients() {
     })
   }
 
-  const ptr = usePullToRefresh(async () => { await loadData() })
+  const ptr = usePullToRefresh(async () => {
+    await loadData()
+  })
 
   if (loading) {
     return (
       <div className="space-y-5 w-full px-1 py-2" aria-busy="true" aria-live="polite">
         <div className="skeleton h-12 w-full rounded-2xl" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-20 rounded-2xl" />
+          ))}
         </div>
         <div className="skeleton h-12 rounded-xl" />
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-48 rounded-2xl" />)}
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="skeleton h-48 rounded-2xl" />
+          ))}
         </div>
       </div>
     )
@@ -374,8 +520,13 @@ export default function Patients() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -400,7 +551,12 @@ export default function Patients() {
 
       {/* Modal */}
       {modalOpen && (
-        <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editingPatient ? 'ویرایش بیمار' : 'بیمار جدید'} size="full">
+        <Modal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title={editingPatient ? 'ویرایش بیمار' : 'بیمار جدید'}
+          size="full"
+        >
           <div className="space-y-4">
             {/* ── File number at top, always editable ── */}
             <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-sky-50 border border-teal-100">
@@ -408,10 +564,15 @@ export default function Patients() {
                 <FileText size={20} />
               </div>
               <div className="flex-1">
-                <label className="block text-3xs font-bold text-teal-700 mb-1 uppercase tracking-wider">شماره پرونده</label>
+                <label className="block text-3xs font-bold text-teal-700 mb-1 uppercase tracking-wider">
+                  شماره پرونده
+                </label>
                 <input
                   value={formData.file_number}
-                  onChange={(e) => { h.tap(); setFormData((p) => ({ ...p, file_number: e.target.value, file_number_manual: true })) }}
+                  onChange={(e) => {
+                    h.tap()
+                    setFormData((p) => ({ ...p, file_number: e.target.value, file_number_manual: true }))
+                  }}
                   placeholder="شماره پرونده"
                   dir="ltr"
                   className="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white text-lg font-extrabold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-400"
@@ -423,35 +584,135 @@ export default function Patients() {
             </div>
             <div>
               <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات شخصی</h3>
-              <PatientPhotoUpload value={formData.avatar_url} onChange={(url) => setFormData((p) => ({ ...p, avatar_url: url }))} />
+              <PatientPhotoUpload
+                value={formData.avatar_url}
+                onChange={(url) => setFormData((p) => ({ ...p, avatar_url: url }))}
+              />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-                <Input label="نام *" value={formData.first_name} onChange={(v) => setFormData((p) => ({ ...p, first_name: v }))} placeholder="نام" />
-                <Input label="نام خانوادگی *" value={formData.last_name} onChange={(v) => setFormData((p) => ({ ...p, last_name: v }))} placeholder="نام خانوادگی" />
-                <Input label="کد ملی *" value={formData.national_id} onChange={(v) => setFormData((p) => ({ ...p, national_id: v }))} placeholder="کد ملی" dir="ltr" />
-                <Input label="تلفن *" value={formData.phone} onChange={(v) => setFormData((p) => ({ ...p, phone: v }))} placeholder="09xxxxxxxxx" dir="ltr" />
-                <Input label="شماره منزل" value={formData.phone2} onChange={(v) => setFormData((p) => ({ ...p, phone2: v }))} placeholder="تلفن ثابت منزل" dir="ltr" />
-                <Input label="ایمیل" type="email" value={formData.email} onChange={(v) => setFormData((p) => ({ ...p, email: v }))} placeholder="email@example.com" dir="ltr" />
-                <PersianDateInput label="تاریخ تولد" value={formData.birth_date} onChange={(v) => setFormData((p) => ({ ...p, birth_date: v }))} />
-                <Select label="جنسیت" value={formData.gender} onChange={(v) => setFormData((p) => ({ ...p, gender: v }))} options={genderOptions} placeholder="انتخاب" />
-                <Select label="گروه خونی" value={formData.blood_type} onChange={(v) => setFormData((p) => ({ ...p, blood_type: v }))} options={bloodTypes.map((bt) => ({ value: bt, label: bt }))} placeholder="انتخاب" />
+                <Input
+                  label="نام *"
+                  value={formData.first_name}
+                  onChange={(v) => setFormData((p) => ({ ...p, first_name: v }))}
+                  placeholder="نام"
+                />
+                <Input
+                  label="نام خانوادگی *"
+                  value={formData.last_name}
+                  onChange={(v) => setFormData((p) => ({ ...p, last_name: v }))}
+                  placeholder="نام خانوادگی"
+                />
+                <Input
+                  label="کد ملی *"
+                  value={formData.national_id}
+                  onChange={(v) => setFormData((p) => ({ ...p, national_id: v }))}
+                  placeholder="کد ملی"
+                  dir="ltr"
+                />
+                <Input
+                  label="تلفن *"
+                  value={formData.phone}
+                  onChange={(v) => setFormData((p) => ({ ...p, phone: v }))}
+                  placeholder="09xxxxxxxxx"
+                  dir="ltr"
+                />
+                <Input
+                  label="شماره منزل"
+                  value={formData.phone2}
+                  onChange={(v) => setFormData((p) => ({ ...p, phone2: v }))}
+                  placeholder="تلفن ثابت منزل"
+                  dir="ltr"
+                />
+                <Input
+                  label="ایمیل"
+                  type="email"
+                  value={formData.email}
+                  onChange={(v) => setFormData((p) => ({ ...p, email: v }))}
+                  placeholder="email@example.com"
+                  dir="ltr"
+                />
+                <PersianDateInput
+                  label="تاریخ تولد"
+                  value={formData.birth_date}
+                  onChange={(v) => setFormData((p) => ({ ...p, birth_date: v }))}
+                />
+                <Select
+                  label="جنسیت"
+                  value={formData.gender}
+                  onChange={(v) => setFormData((p) => ({ ...p, gender: v }))}
+                  options={genderOptions}
+                  placeholder="انتخاب"
+                />
+                <Select
+                  label="گروه خونی"
+                  value={formData.blood_type}
+                  onChange={(v) => setFormData((p) => ({ ...p, blood_type: v }))}
+                  options={bloodTypes.map((bt) => ({ value: bt, label: bt }))}
+                  placeholder="انتخاب"
+                />
               </div>
             </div>
             <div>
               <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">آدرس</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Input label="استان" value={formData.province} onChange={(v) => setFormData((p) => ({ ...p, province: v }))} placeholder="استان" />
-                <Input label="شهر" value={formData.city} onChange={(v) => setFormData((p) => ({ ...p, city: v }))} placeholder="شهر" />
-                <Input label="کد پستی" value={formData.postal_code} onChange={(v) => setFormData((p) => ({ ...p, postal_code: v }))} placeholder="کد پستی" dir="ltr" />
-                <Input label="آدرس کامل" value={formData.address} onChange={(v) => setFormData((p) => ({ ...p, address: v }))} placeholder="آدرس" className="md:col-span-3" />
+                <Input
+                  label="استان"
+                  value={formData.province}
+                  onChange={(v) => setFormData((p) => ({ ...p, province: v }))}
+                  placeholder="استان"
+                />
+                <Input
+                  label="شهر"
+                  value={formData.city}
+                  onChange={(v) => setFormData((p) => ({ ...p, city: v }))}
+                  placeholder="شهر"
+                />
+                <Input
+                  label="کد پستی"
+                  value={formData.postal_code}
+                  onChange={(v) => setFormData((p) => ({ ...p, postal_code: v }))}
+                  placeholder="کد پستی"
+                  dir="ltr"
+                />
+                <Input
+                  label="آدرس کامل"
+                  value={formData.address}
+                  onChange={(v) => setFormData((p) => ({ ...p, address: v }))}
+                  placeholder="آدرس"
+                  className="md:col-span-3"
+                />
               </div>
             </div>
             <div>
               <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات پزشکی</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Textarea label="تاریخچه پزشکی" value={formData.medical_history} onChange={(v) => setFormData((p) => ({ ...p, medical_history: v }))} placeholder="بیماری‌های قبلی..." rows={2} />
-                <Textarea label="حساسیت‌ها" value={formData.allergies} onChange={(v) => setFormData((p) => ({ ...p, allergies: v }))} placeholder="حساسیت به دارو، غذا و..." rows={2} />
-                <Textarea label="داروهای مصرفی" value={formData.medications} onChange={(v) => setFormData((p) => ({ ...p, medications: v }))} placeholder="داروهای فعلی..." rows={2} />
-                <Textarea label="بیماری‌های زمینه‌ای" value={formData.medical_conditions} onChange={(v) => setFormData((p) => ({ ...p, medical_conditions: v }))} placeholder="بیماری‌های زمینه‌ای..." rows={2} />
+                <Textarea
+                  label="تاریخچه پزشکی"
+                  value={formData.medical_history}
+                  onChange={(v) => setFormData((p) => ({ ...p, medical_history: v }))}
+                  placeholder="بیماری‌های قبلی..."
+                  rows={2}
+                />
+                <Textarea
+                  label="حساسیت‌ها"
+                  value={formData.allergies}
+                  onChange={(v) => setFormData((p) => ({ ...p, allergies: v }))}
+                  placeholder="حساسیت به دارو، غذا و..."
+                  rows={2}
+                />
+                <Textarea
+                  label="داروهای مصرفی"
+                  value={formData.medications}
+                  onChange={(v) => setFormData((p) => ({ ...p, medications: v }))}
+                  placeholder="داروهای فعلی..."
+                  rows={2}
+                />
+                <Textarea
+                  label="بیماری‌های زمینه‌ای"
+                  value={formData.medical_conditions}
+                  onChange={(v) => setFormData((p) => ({ ...p, medical_conditions: v }))}
+                  placeholder="بیماری‌های زمینه‌ای..."
+                  rows={2}
+                />
               </div>
             </div>
             <div className="p-3.5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50 space-y-3">
@@ -552,20 +813,58 @@ export default function Patients() {
             <div>
               <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">بیمه و دسته‌بندی</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Input label="اطلاعات بیمه" value={formData.insurance_info} onChange={(v) => setFormData((p) => ({ ...p, insurance_info: v }))} placeholder="نام بیمه" />
-                <Input label="شماره بیمه" value={formData.insurance_number} onChange={(v) => setFormData((p) => ({ ...p, insurance_number: v }))} placeholder="شماره بیمه" dir="ltr" />
-                <Select label="سطح VIP" value={formData.vip_level} onChange={(v) => setFormData((p) => ({ ...p, vip_level: v }))} options={vipLevels.map((v) => ({ value: String(v.value), label: v.label }))} />
-                <Select label="پزشک اصلی" value={formData.primary_doctor_id} onChange={(v) => setFormData((p) => ({ ...p, primary_doctor_id: v }))} options={doctors.map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))} placeholder="بدون پزشک اصلی" />
-                <Input label="برچسب‌ها" value={formData.tags} onChange={(v) => setFormData((p) => ({ ...p, tags: v }))} placeholder="برچسب۱, برچسب۲" />
-                <Select label="وضعیت" value={formData.is_active} onChange={(v) => setFormData((p) => ({ ...p, is_active: v }))} options={[{ value: 'true', label: 'فعال' }, { value: 'false', label: 'غیرفعال' }]} />
+                <Input
+                  label="اطلاعات بیمه"
+                  value={formData.insurance_info}
+                  onChange={(v) => setFormData((p) => ({ ...p, insurance_info: v }))}
+                  placeholder="نام بیمه"
+                />
+                <Input
+                  label="شماره بیمه"
+                  value={formData.insurance_number}
+                  onChange={(v) => setFormData((p) => ({ ...p, insurance_number: v }))}
+                  placeholder="شماره بیمه"
+                  dir="ltr"
+                />
+                <Select
+                  label="سطح VIP"
+                  value={formData.vip_level}
+                  onChange={(v) => setFormData((p) => ({ ...p, vip_level: v }))}
+                  options={vipLevels.map((v) => ({ value: String(v.value), label: v.label }))}
+                />
+                <Select
+                  label="پزشک اصلی"
+                  value={formData.primary_doctor_id}
+                  onChange={(v) => setFormData((p) => ({ ...p, primary_doctor_id: v }))}
+                  options={doctors.map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))}
+                  placeholder="بدون پزشک اصلی"
+                />
+                <Input
+                  label="برچسب‌ها"
+                  value={formData.tags}
+                  onChange={(v) => setFormData((p) => ({ ...p, tags: v }))}
+                  placeholder="برچسب۱, برچسب۲"
+                />
+                <Select
+                  label="وضعیت"
+                  value={formData.is_active}
+                  onChange={(v) => setFormData((p) => ({ ...p, is_active: v }))}
+                  options={[
+                    { value: 'true', label: 'فعال' },
+                    { value: 'false', label: 'غیرفعال' },
+                  ]}
+                />
                 <Select
                   label="چطور با ما آشنا شدید؟"
                   value={formData.referral_source}
                   onChange={(v) => setFormData((p) => ({ ...p, referral_source: v }))}
                   options={[
-                    { value: 'instagram', label: 'اینستاگرام' }, { value: 'google', label: 'جستجوی گوگل' },
-                    { value: 'referral', label: 'معرفی توسط بیمار دیگر' }, { value: 'walk_in', label: 'مراجعه‌ی حضوری' },
-                    { value: 'website', label: 'وب‌سایت' }, { value: 'other', label: 'سایر' },
+                    { value: 'instagram', label: 'اینستاگرام' },
+                    { value: 'google', label: 'جستجوی گوگل' },
+                    { value: 'referral', label: 'معرفی توسط بیمار دیگر' },
+                    { value: 'walk_in', label: 'مراجعه‌ی حضوری' },
+                    { value: 'website', label: 'وب‌سایت' },
+                    { value: 'other', label: 'سایر' },
                   ]}
                   placeholder="انتخاب..."
                 />
@@ -575,15 +874,30 @@ export default function Patients() {
                   label="سرپرست خانواده (جهت تجمیع حساب)"
                   value={formData.family_head_id || ''}
                   onChange={(v) => setFormData((p) => ({ ...p, family_head_id: v }))}
-                  patients={patients.filter(p => p.id !== editingPatient?.id)} // Cannot be their own head
+                  patients={patients.filter((p) => p.id !== editingPatient?.id)} // Cannot be their own head
                   placeholder="بدون سرپرست (حساب مستقل)"
                 />
-                <p className="text-2xs text-slate-500 mt-1">با انتخاب سرپرست خانواده، مانده حساب این بیمار با سرپرست او تجمیع می‌شود.</p>
+                <p className="text-2xs text-slate-500 mt-1">
+                  با انتخاب سرپرست خانواده، مانده حساب این بیمار با سرپرست او تجمیع می‌شود.
+                </p>
               </div>
             </div>
-            <Textarea label="یادداشت" value={formData.notes} onChange={(v) => setFormData((p) => ({ ...p, notes: v }))} placeholder="یادداشت‌های بیمار..." />
+            <Textarea
+              label="یادداشت"
+              value={formData.notes}
+              onChange={(v) => setFormData((p) => ({ ...p, notes: v }))}
+              placeholder="یادداشت‌های بیمار..."
+            />
             <div className="flex gap-2 justify-end pt-2 border-t border-slate-100">
-              <Button variant="secondary" onClick={() => { h.cancel(); setModalOpen(false) }}>انصراف</Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  h.cancel()
+                  setModalOpen(false)
+                }}
+              >
+                انصراف
+              </Button>
               <Button variant="primary" onClick={handleSave} disabled={saving}>
                 {saving ? <Spinner size={16} /> : 'پیش‌نمایش و تایید'}
               </Button>

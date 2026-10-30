@@ -1,6 +1,6 @@
 // VitaShadePicker.tsx — Touch-Ergonomic VITA Classical & Bleach Dental Shade Picker
 import { useState, useMemo } from 'react'
-import { VITA_SHADES, VITA_GROUPS, getVitaShade, VitaShade } from '../lib/vitaShade'
+import { VITA_SHADES, VITA_GROUPS, getVitaShade } from '../lib/vitaShade'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { Check, Sparkles } from 'lucide-react'
@@ -61,7 +61,11 @@ export function VitaShadePicker({
       <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none text-xs">
         <button
           type="button"
-          onClick={() => { h.toggle(); setActiveGroup('all'); setCustomMode(false) }}
+          onClick={() => {
+            h.toggle()
+            setActiveGroup('all')
+            setCustomMode(false)
+          }}
           className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all-smooth ${
             activeGroup === 'all' && !customMode
               ? 'bg-primary-700 text-white shadow-sm'
@@ -74,7 +78,11 @@ export function VitaShadePicker({
           <button
             key={g.id}
             type="button"
-            onClick={() => { h.toggle(); setActiveGroup(g.id); setCustomMode(false) }}
+            onClick={() => {
+              h.toggle()
+              setActiveGroup(g.id)
+              setCustomMode(false)
+            }}
             className={`px-2.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1 ${
               activeGroup === g.id && !customMode
                 ? 'bg-primary-700 text-white shadow-sm'
@@ -88,7 +96,10 @@ export function VitaShadePicker({
         {allowCustom && (
           <button
             type="button"
-            onClick={() => { h.toggle(); setCustomMode(true) }}
+            onClick={() => {
+              h.toggle()
+              setCustomMode(true)
+            }}
             className={`px-2.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all-smooth ${
               customMode || isCustomValue
                 ? 'bg-primary-700 text-white shadow-sm'
@@ -118,7 +129,10 @@ export function VitaShadePicker({
             {value && (
               <button
                 type="button"
-                onClick={() => { h.cancel(); onChange('') }}
+                onClick={() => {
+                  h.cancel()
+                  onChange('')
+                }}
                 className="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200"
               >
                 پاک کردن

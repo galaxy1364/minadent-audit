@@ -6,12 +6,6 @@ import type { SmartReminder } from './smartReminders'
 
 const MS_PER_DAY = 86400000
 
-function daysDifference(dateStr1: string, dateStr2: string): number {
-  const d1 = new Date(dateStr1).getTime()
-  const d2 = new Date(dateStr2).getTime()
-  return Math.floor((d1 - d2) / MS_PER_DAY)
-}
-
 function daysSince(dateStr: string, baseDate = new Date()): number {
   return Math.floor((baseDate.getTime() - new Date(dateStr).getTime()) / MS_PER_DAY)
 }
@@ -93,9 +87,7 @@ function hasFutureAppointment(
   appointments: Array<Appointment | AppointmentWithRelations>,
   todayStr: string
 ): boolean {
-  return appointments.some(
-    (a) => a.patient_id === patientId && a.date >= todayStr && a.status !== 'cancelled'
-  )
+  return appointments.some((a) => a.patient_id === patientId && a.date >= todayStr && a.status !== 'cancelled')
 }
 
 /**
@@ -243,7 +235,7 @@ export function computePatientRetentionProfile(params: {
   today?: Date | string
 }): PatientRetentionProfile {
   const { patient, encounters = [], appointments = [], treatments = [], payments = [] } = params
-  const todayObj = typeof params.today === 'string' ? new Date(params.today) : (params.today || new Date())
+  const todayObj = typeof params.today === 'string' ? new Date(params.today) : params.today || new Date()
 
   const patientEncounters = encounters.filter((e) => e.patient_id === patient.id)
   const patientAppointments = appointments.filter((a) => a.patient_id === patient.id)
@@ -279,13 +271,9 @@ export function computePatientRetentionProfile(params: {
 
   // 2. Attendance reliability
   let attended = 0
-  let noShows = 0
-  let cancelled = 0
 
   for (const a of patientAppointments) {
     if (a.status === 'completed') attended++
-    else if (a.status === 'no_show') noShows++
-    else if (a.status === 'cancelled') cancelled++
   }
 
   const totalAppts = patientAppointments.length

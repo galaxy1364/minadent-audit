@@ -31,6 +31,10 @@ const state = vi.hoisted(() => ({
   upsertImpl: null as null | ((payload: any, table: string) => any),
   updateImpl: null as null | ((payload: any, table: string) => any),
   updateCalls: [] as any[],
+  pullRequests: [] as any[],
+  syncMeta: {} as Record<string, any>,
+  session: { user: { id: 'user-1' }, access_token: 'real-token' } as any,
+  principal: { id: 'user-1', clinic_id: 'clinic-1', role: 'doctor' } as any,
 }))
 
 /** The schema every test starts from; see the `serverTables` reset in `beforeEach`. */
@@ -50,12 +54,31 @@ vi.mock('./supabase', () => {
     // A mock whose `update()` resolves immediately cannot be chained onto.
     let pending: 'pull' | 'upsert' | 'update' | 'delete' = 'pull'
     let payload: any = null
+    let pageLimit = 500
+    let lowerBound = ''
+    let after = ''
+    let orderColumn = 'updated_at'
 
     const q: any = {
       select: () => q,
       eq: () => q,
       gt: () => q,
-      limit: () => q,
+      gte: (_column: string, value: string) => {
+        lowerBound = value
+        return q
+      },
+      order: (column: string) => {
+        if (column !== 'id') orderColumn = column
+        return q
+      },
+      or: (value: string) => {
+        after = value
+        return q
+      },
+      limit: (value: number) => {
+        pageLimit = value
+        return q
+      },
       upsert: (p: any) => {
         state.upserted.push({ table, payload: p })
         pending = 'upsert'
@@ -78,19 +101,27 @@ vi.mock('./supabase', () => {
           // has to be able to reject one table and accept another in the same
           // tick — which is exactly the situation a missing-table guard has to
           // survive: three tables absent, one perfectly healthy.
-          return resolve(
-            state.upsertImpl ? state.upsertImpl(payload, table) : { data: payload, error: null },
-          )
+          return resolve(state.upsertImpl ? state.upsertImpl(payload, table) : { data: payload, error: null })
         }
         if (pending === 'update') {
           // Default: the version guard matched one row, i.e. the write landed.
-          return resolve(
-            state.updateImpl ? state.updateImpl(payload, table) : { data: [{ id: 'ok' }], error: null },
-          )
+          return resolve(state.updateImpl ? state.updateImpl(payload, table) : { data: [{ id: 'ok' }], error: null })
         }
         if (pending === 'delete') return resolve({ data: null, error: null })
+        let rows = [...(state.pullData[table] ?? [])].sort(
+          (a, b) => (a[orderColumn] || '').localeCompare(b[orderColumn] || '') || a.id.localeCompare(b.id)
+        )
+        if (lowerBound) rows = rows.filter((row) => (row[orderColumn] || '') >= lowerBound)
+        if (after) {
+          const match = after.match(/^[^.]+\.gt\.([^,]+),and\([^.]+\.eq\.[^,]+,id\.gt\.([^)]+)\)$/)
+          if (match)
+            rows = rows.filter(
+              (row) => row[orderColumn] > match[1] || (row[orderColumn] === match[1] && row.id > match[2])
+            )
+        }
+        state.pullRequests.push({ table, lowerBound, after, pageLimit })
         return resolve({
-          data: state.pullData[table] ?? [],
+          data: rows.slice(0, pageLimit),
           error: state.pullError[table] ?? null,
         })
       },
@@ -100,7 +131,11 @@ vi.mock('./supabase', () => {
 
   return {
     CLINIC_ID: state.CLINIC_ID,
-    supabase: { from: (table: string) => makeQuery(table) },
+    getActivePrincipal: () => ({ id: 'user-1', clinic_id: state.CLINIC_ID, role: 'doctor' }),
+    supabase: {
+      from: (table: string) => makeQuery(table),
+      auth: { getSession: async () => ({ data: { session: state.session } }) },
+    },
   }
 })
 
@@ -126,8 +161,7 @@ vi.mock('./db', () => {
       //   db.sync_queue.where(col).equals(val).toArray()          (pull)
       where: (col: string) => ({
         equals: (val: unknown) => ({
-          toArray: () =>
-            Promise.resolve(state.queue.filter((e: any) => e[col] === val && !e.failed)),
+          toArray: () => Promise.resolve(state.queue.filter((e: any) => e[col] === val)),
         }),
         toArray: () => Promise.resolve(state.queue.filter((e: any) => !e.failed)),
       }),
@@ -153,7 +187,13 @@ vi.mock('./db', () => {
       update: () => Promise.resolve(1),
       count: () => Promise.resolve(state.queue.length),
     },
-    sync_meta: { get: () => Promise.resolve(undefined), put: () => Promise.resolve() },
+    sync_meta: {
+      get: (key: string) => Promise.resolve(state.syncMeta[key]),
+      put: (row: any) => {
+        state.syncMeta[row.table_name] = row
+        return Promise.resolve()
+      },
+    },
     // Per-table Dexie handles used to write server rows back into IndexedDB.
     // `bulkPut` is how a pulled row lands locally; `update` is how an
     // established `sync_version` is written back after a guarded push.
@@ -170,6 +210,7 @@ vi.mock('./db', () => {
 })
 
 vi.mock('./auditLog', () => ({ logAudit: vi.fn(() => Promise.resolve()) }))
+vi.mock('./tenantSession', () => ({ getActivePrincipal: () => state.principal }))
 vi.mock('./auth', () => ({ reconnectGate: vi.fn(() => Promise.resolve(true)) }))
 // `pullTable` calls `notifyDataChanged` after writing pulled rows, and the real
 // one opens a Supabase Realtime channel — which the `./supabase` mock has no
@@ -197,6 +238,7 @@ interface FakeEntry {
 const { queue, deleted, upserted, pullData, pullError, updateCalls, bulkPutCalls } = state
 
 beforeEach(() => {
+  localStorage.removeItem('minadent_cache_owner')
   // `fullSync` bails out early when `!navigator.onLine`. Node ≥21 defines a
   // global `navigator` but not `onLine`, so `typeof navigator !== 'undefined'`
   // is true while `onLine` is `undefined` — every tick took the offline branch
@@ -220,6 +262,10 @@ beforeEach(() => {
   for (const k of Object.keys(pullError)) delete pullError[k]
   state.upsertImpl = null
   state.updateImpl = null
+  state.pullRequests.length = 0
+  state.syncMeta = {}
+  state.session = { user: { id: 'user-1' }, access_token: 'real-token' }
+  state.principal = { id: 'user-1', clinic_id: state.CLINIC_ID, role: 'doctor' }
   vi.clearAllMocks()
 })
 
@@ -229,8 +275,8 @@ afterEach(() => {
 
 const entry = (over: Partial<FakeEntry> & { table_name: string }): FakeEntry => ({
   operation: 'insert',
-  data: {},
   ...over,
+  data: { clinic_id: CLINIC_ID, ...over.data },
 })
 
 /**
@@ -271,7 +317,10 @@ describe('🔴 پرونده‌ای که سرور ندارد، هرگز نبای�
     const result = await (await isolatedSyncNow())()
 
     expect(deleted, 'رکورد نباید از صف حذف شود').toEqual([])
-    expect(queue.some((e) => e.record_id === 'rec-1'), 'رکورد باید در صف بماند').toBe(true)
+    expect(
+      queue.some((e) => e.record_id === 'rec-1'),
+      'رکورد باید در صف بماند'
+    ).toBe(true)
     // Parked, not silently dropped: a table the server lacks is a known state
     // and must not turn the tick into an error.
     expect(result.success).toBe(true)
@@ -290,7 +339,7 @@ describe('🔴 پرونده‌ای که سرور ندارد، هرگز نبای�
       entry({ id: 1, table_name: 'perio_exams', record_id: 'p1' }),
       entry({ id: 2, table_name: 'ortho_exams', record_id: 'o1' }),
       entry({ id: 3, table_name: 'manual_reminders', record_id: 'm1' }),
-      entry({ id: 4, table_name: 'treatments', record_id: 't1' }),
+      entry({ id: 4, table_name: 'treatments', record_id: 't1' })
     )
 
     const result = await (await isolatedSyncNow())()
@@ -302,7 +351,7 @@ describe('🔴 پرونده‌ای که سرور ندارد، هرگز نبای�
     expect([...new Set(deleted)], 'فقط رکورد جدول سالم باید از صف خارج شود').toEqual([4])
     expect(
       ['p1', 'o1', 'm1'].map((id) => queue.some((e) => e.record_id === id)),
-      'هر سه رکوردِ جدول‌های ناموجود باید در صف بمانند',
+      'هر سه رکوردِ جدول‌های ناموجود باید در صف بمانند'
     ).toEqual([true, true, true])
   })
 
@@ -336,7 +385,10 @@ describe('✅ جدولی که سرور دارد، باید واقعاً سینک
 
       const result = await syncNow()
 
-      expect(upserted.some((u) => u.table === table), 'نوشتن باید واقعاً به سرور برود').toBe(true)
+      expect(
+        upserted.some((u) => u.table === table),
+        'نوشتن باید واقعاً به سرور برود'
+      ).toBe(true)
       expect(deleted, 'ورودیِ push موفق از صف خارج می‌شود').toContain(1)
       expect(result.heldLocallyOnly, 'سرور جدول را دارد، پس چیزی نگه داشته نشده').toBe(0)
       expect(result.errors).toEqual([])
@@ -412,7 +464,7 @@ describe('خوش‌بینی در نوشتن: تعارض هم‌زمان', () => 
         operation: 'update',
         base_sync_version: 3,
         data: { total_price: 999 },
-      }),
+      })
     )
 
     const result = await syncNow()
@@ -438,5 +490,186 @@ describe('تابع پایه، متغیرهای ماژول را نشت نمی‌�
     expect(first.heldLocallyOnly).toBe(1)
     // A second tick must not double-count the same parked entry.
     expect(second.heldLocallyOnly).toBe(1)
+  })
+})
+
+describe('audit regressions: complete pulls and preserved edits', () => {
+  it('does not touch the server when no authenticated tenant is active', async () => {
+    state.principal = null
+    queue.push(entry({ id: 1, table_name: 'patients', record_id: 'p1' }))
+    const result = await (await isolatedSyncNow())()
+    expect(result.success).toBe(false)
+    expect(upserted).toEqual([])
+    expect(state.pullRequests).toEqual([])
+  })
+
+  it('does not send a cached identity using another users server session', async () => {
+    state.session = { user: { id: 'other-user' }, access_token: 'real-token' }
+    queue.push(entry({ id: 1, table_name: 'patients', record_id: 'p1' }))
+    await (
+      await isolatedSyncNow()
+    )()
+    expect(upserted).toEqual([])
+    expect(state.pullRequests).toEqual([])
+  })
+
+  it('holds another tenants queued writes on this device', async () => {
+    queue.push(entry({ id: 1, table_name: 'patients', record_id: 'p1', data: { clinic_id: 'other-clinic' } }))
+    await (
+      await isolatedSyncNow()
+    )()
+    expect(upserted).toEqual([])
+    expect(deleted).toEqual([])
+  })
+
+  it('never updates without a known comparison version', async () => {
+    queue.push(entry({ id: 1, table_name: 'patients', record_id: 'p1', operation: 'update' }))
+    const result = await (await isolatedSyncNow())()
+    expect(updateCalls).toEqual([])
+    expect(deleted).toEqual([])
+    expect(result.conflicts).toBe(1)
+  })
+
+  it('pulls all 1201 rows even when 600 share the cursor timestamp', async () => {
+    pullData.patients = Array.from({ length: 1201 }, (_, i) => ({
+      id: String(1201 - i).padStart(5, '0'),
+      clinic_id: CLINIC_ID,
+      updated_at: i < 600 ? '2026-10-29T10:00:00Z' : '2026-10-29T11:00:00Z',
+    }))
+    await (
+      await isolatedSyncNow()
+    )()
+    const ids = new Set(bulkPutCalls.filter((x) => x.table === 'patients').flatMap((x) => x.rows.map((r) => r.id)))
+    expect(ids.size).toBe(1201)
+  })
+
+  it('does not acknowledge or auto-merge a stale edit when the server row exists', async () => {
+    pullData.patients = [
+      { id: 'p1', clinic_id: CLINIC_ID, allergies: 'penicillin', sync_version: 2, updated_at: '2026-10-29T11:00:00Z' },
+    ]
+    state.updateImpl = () => ({ data: [], error: null })
+    queue.push(
+      entry({
+        id: 1,
+        table_name: 'patients',
+        record_id: 'p1',
+        operation: 'update',
+        base_sync_version: 1,
+        data: { clinic_id: CLINIC_ID, allergies: 'none' },
+      })
+    )
+    const result = await (await isolatedSyncNow())()
+    expect(deleted).toEqual([])
+    expect(result.conflicts).toBe(1)
+    expect(bulkPutCalls.flatMap((x) => x.rows)).toEqual([])
+  })
+
+  it('does not overwrite locally parked failed writes on a server pull', async () => {
+    pullData.patients = [
+      { id: 'p1', clinic_id: CLINIC_ID, allergies: 'server-stale', updated_at: '2026-10-29T11:00:00Z' },
+    ]
+    queue.push(
+      entry({
+        id: 1,
+        table_name: 'patients',
+        record_id: 'p1',
+        operation: 'update',
+        failed: true,
+        data: { clinic_id: CLINIC_ID, allergies: 'local-unsent' },
+      })
+    )
+    await (
+      await isolatedSyncNow()
+    )()
+    expect(bulkPutCalls.flatMap((x) => x.rows)).toEqual([])
+  })
+
+  it('rechecks the boundary timestamp so late rows with the same timestamp arrive', async () => {
+    pullData.patients = [{ id: 'a', clinic_id: CLINIC_ID, updated_at: '2026-10-29T11:00:00Z' }]
+    const tick = await isolatedSyncNow()
+    await tick()
+    pullData.patients.push({ id: 'b', clinic_id: CLINIC_ID, updated_at: '2026-10-29T11:00:00Z' })
+    await tick()
+    expect(bulkPutCalls.flatMap((x) => x.rows).some((r) => r.id === 'b')).toBe(true)
+  })
+
+  it('blocks new sync runs throughout serialized backup maintenance', async () => {
+    vi.resetModules()
+    const { withSyncPaused, syncNow: tick } = await import('./sync')
+    let release!: () => void
+    const barrier = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const events: string[] = []
+    const first = withSyncPaused(async () => {
+      events.push('first')
+      await barrier
+      events.push('first-done')
+    })
+    const second = withSyncPaused(async () => {
+      events.push('second')
+    })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect((await tick()).success).toBe(false)
+    expect(state.pullRequests).toEqual([])
+    expect(events).toEqual(['first'])
+    release()
+    await Promise.all([first, second])
+    expect(events).toEqual(['first', 'first-done', 'second'])
+    expect((await tick()).success).toBe(true)
+  })
+
+  it('does not expose or discard another tenants failed queue entry', async () => {
+    vi.resetModules()
+    const { getFailedSyncEntries, discardFailedEntry } = await import('./sync')
+    queue.push(entry({ id: 1, table_name: 'patients', failed: true, data: { clinic_id: 'other-clinic' } }))
+    expect(await getFailedSyncEntries()).toEqual([])
+    await expect(discardFailedEntry(1)).rejects.toThrow()
+    expect(deleted).toEqual([])
+  })
+  it('lets only the original cache identity review unknown legacy entries, never retry or send them', async () => {
+    vi.resetModules()
+    const { getFailedSyncEntries, retryFailedEntry, retryAllFailedEntries, discardFailedEntry } = await import('./sync')
+    const unknown = {
+      id: 1,
+      table_name: 'patients',
+      record_id: 'missing',
+      operation: 'delete',
+      data: {},
+      failed: true,
+      created_at: 1,
+      retry_count: 0,
+    }
+    queue.push(unknown)
+    expect(await getFailedSyncEntries()).toEqual([])
+    await expect(discardFailedEntry(1)).rejects.toThrow()
+    localStorage.setItem('minadent_cache_owner', JSON.stringify(state.principal))
+    expect(await getFailedSyncEntries()).toEqual([unknown])
+    await expect(retryFailedEntry(1)).rejects.toThrow()
+    await retryAllFailedEntries()
+    expect(upserted).toEqual([])
+    expect(updateCalls).toEqual([])
+    expect(deleted).toEqual([])
+    expect(unknown.failed).toBe(true)
+    await discardFailedEntry(1)
+    expect(deleted).toEqual([1])
+  })
+  it('re-reads a server row skipped behind a failed edit after that edit is discarded', async () => {
+    vi.resetModules()
+    const { syncNow: tick, discardFailedEntry } = await import('./sync')
+    pullData.patients = [
+      { id: 'p1', clinic_id: CLINIC_ID, updated_at: '2026-10-29T10:00:00Z', allergies: 'server-truth' },
+      { id: 'p2', clinic_id: CLINIC_ID, updated_at: '2026-10-29T12:00:00Z' },
+    ]
+    queue.push(entry({ id: 1, table_name: 'patients', record_id: 'p1', failed: true }))
+    await tick()
+    expect(bulkPutCalls.flatMap((x) => x.rows).some((row) => row.id === 'p1')).toBe(false)
+    await discardFailedEntry(1)
+    expect(state.syncMeta[`${CLINIC_ID}:patients`].last_sync_at).toBe('')
+    // This queue double records deletion without removing entries itself.
+    queue.length = 0
+    await tick()
+    expect(bulkPutCalls.flatMap((x) => x.rows).some((row) => row.allergies === 'server-truth')).toBe(true)
   })
 })

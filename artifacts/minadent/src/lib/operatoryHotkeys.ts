@@ -43,13 +43,12 @@ export function resolveOperatoryAction(event: KeyboardEvent): OperatoryAction | 
   // Ignore inside text input elements unless it's Escape or F-keys
   const target = event.target as HTMLElement | null
   const isTextInput =
-    target &&
-    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+    target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
 
   for (const def of OPERATORY_HOTKEYS) {
     if (def.key.toLowerCase() === event.key.toLowerCase()) {
       const matchAlt = def.altKey ? event.altKey : !event.altKey
-      const matchCtrl = def.ctrlKey ? (event.ctrlKey || event.metaKey) : !event.ctrlKey && !event.metaKey
+      const matchCtrl = def.ctrlKey ? event.ctrlKey || event.metaKey : !event.ctrlKey && !event.metaKey
 
       if (matchAlt && matchCtrl) {
         // If typing in input, only F-keys or Escape trigger hotkeys

@@ -1,0 +1,252 @@
+[
+  {
+    "id": "A01",
+    "priority": "P0",
+    "title": "ورود مدیر بدون اعتبارسنجی رمز در حالت آفلاین",
+    "file": "artifacts/minadent/src/lib/auth.ts",
+    "line": 533,
+    "issue": "تشخیص مالک صرفاً با ایمیل ثابت انجام می‌شود. offlineFallbackSignIn بدون نیاز به سابقه ورود، signInOffline را با نقش owner اجرا می‌کند. signInOffline نیز در نبود کش هویت جدید می‌سازد. قطع شبکه یا خطای شبکه هنگام ورود، این مسیر را فعال می‌کند.",
+    "evidence": "مرورگر Chromium با پروفایل کاملاً خالی: navigator.onLine=false، ایمیل مالک و یک رمز عمداً غلط؛ فرم ورود بسته شد و نقش owner در کش ثبت شد. browser-reproductions.json و offline-owner.png. این آزمون دسترسی محلی را اثبات می‌کند؛ توکن واقعی سرور ایجاد نشده است.",
+    "fix": "حذف استثنای ایمیل مالک؛ ورود آفلاین فقط برای هویت قبلاً احرازشده و با کنترل محلی معتبر، انقضا و محدودیت نقش."
+  },
+  {
+    "id": "A02",
+    "priority": "P0 مشروط به پذیرش کانال عمومی در سرور",
+    "title": "انتشار و پذیرش اطلاعات بالینی در کانال عمومی مشترک",
+    "file": "artifacts/minadent/src/lib/realtimeSync.ts",
+    "line": 389,
+    "issue": "کانال private:true ندارد و نام آن برای همه یکسان است. درخواست mesh صرفاً clinicId ارسالی را بررسی می‌کند و رکوردهای کامل بیمار، درمان، پرداخت و اطلاعات دیگر را برای درخواست‌کننده پخش می‌کند. دریافت‌کننده نیز داده پیام را مستقیماً در IndexedDB می‌نویسد. بررسی نقش و عضویت سمت کد وجود ندارد. شناسه هدف در محتوای پیام مانع شنود دیگر مشترکان نیست.",
+    "evidence": "اجرای handler واقعی با وابستگی‌های ساختگی: درخواست peer ناشناس با sinceTimestamp=0 داده پزشکی ساختگی را برگرداند؛ پاسخ با envelope کلینیک A حتی رکورد clinic-B را وارد کرد. reproductions.json. طبق مستندات رسمی، کنترل دسترسی Broadcast به private:true و RLS روی realtime.messages نیاز دارد. وضعیت Allow public access سرور بررسی نشده؛ اگر بسته باشد این اتصال عمومی باید شکست بخورد.",
+    "fix": "کانال خصوصی جدا برای هر کلینیک، مجوزهای عضویت و نقش در سرور، حذف ارسال داده حساس در Broadcast و دریافت داده از API مجاز؛ اعتبارسنجی ردیف‌ها و فرستنده."
+  },
+  {
+    "id": "A03",
+    "priority": "P1",
+    "title": "ساخت حساب مالک برای کلینیک دیگر از مسیر دعوت کارکنان",
+    "file": "artifacts/minadent/supabase/functions/invite-staff/index.ts",
+    "line": 145,
+    "issue": "تابع فقط owner بودن درخواست‌کننده را چک می‌کند، سپس clinic_id دلخواه بدنه را با service role ثبت می‌کند. مالک کلینیک A می‌تواند برای کلینیک B حساب با نقش owner بسازد. staff_id و doctor_id هم به کلینیک درخواست‌کننده مقید نشده‌اند.",
+    "evidence": "تابع واقعی در محیط محلی با Auth و DB ساختگی اجرا شد: callerClinic=A، body.clinic_id=B، access_role=owner؛ پاسخ 200 و درج نقش owner در B. reproductions.json. نسخه مستقر تابع بررسی نشده است.",
+    "fix": "clinic_id را از پروفایل احرازشده سرور بگیرید؛ هر شناسه کارکنان و پزشک را نیز به همان کلینیک مقید کنید؛ is_active مالک را بررسی کنید."
+  },
+  {
+    "id": "A04",
+    "priority": "P1",
+    "title": "نمایش اطلاعات بیمار پس از حذف احراز هویت و با وجود قفل برنامه",
+    "file": "artifacts/minadent/src/components/Layout.tsx",
+    "line": 1207,
+    "issue": "صفحه سالن انتظار پیش از کنترل نشست و قفل برنامه برگردانده می‌شود. signOut فقط داده‌های احراز هویت را پاک می‌کند و جداول بالینی مشترک IndexedDB باقی می‌مانند. WaitingRoomDisplay اطلاعات کامل بیماران و نوبت‌ها را می‌خواند و در حالت پیش‌فرض، نام کامل را نمایش می‌دهد.",
+    "evidence": "مرورگر: یک بیمار و نوبت ساختگی در IndexedDB ثبت شد؛ کلیدهای احراز هویت مطابق پاکسازی signOut حذف و قفل فعال شد؛ پس از reload مسیر waiting-room نام کامل بیمار دیده شد. browser-reproductions.json و waiting-room-unauthenticated.png. برای این آزمون پاکسازی ذخیره‌سازی خروج بازسازی شد؛ کلیک واقعی خروج در این probe انجام نشد.",
+    "fix": "نمایشگر با توکن محدود مستقل و داده حداقلی؛ مرز داده کاربر و دستگاه؛ سیاست خروج و نگهداری صف آفلاین بدون حذف کور داده همگام‌نشده."
+  },
+  {
+    "id": "A05",
+    "priority": "P1",
+    "title": "ادغام تعارض با مبنای اشتباه، داده جدید سرور را از بین می‌برد",
+    "file": "artifacts/minadent/src/lib/sync.ts",
+    "line": 365,
+    "issue": "در تعارض نسخه، serverRow هم مبنا و هم نسخه دیگر فرض می‌شود؛ payload قدیمی روی آن ریخته و همیشه doctor نام‌گذاری می‌شود. بنابراین تغییر قدیمی فقط یک تغییر یک‌طرفه به نظر می‌رسد و hasConflict=false می‌شود. هیچ snapshot واقعی از مبنای مشترک نگهداری نشده است.",
+    "evidence": "بازاجرای دقیق آرگومان‌ها: allergies سرور=penicillin و payload قدیمی=none؛ خروجی none و hasConflict=false. reproductions.json.",
+    "fix": "نگهداری snapshot مبنا و patch فیلدی واقعی؛ نقش ثبت‌شده معتبر؛ تعارض‌های واقعی را تا انتخاب صریح کاربر نگه دارید."
+  },
+  {
+    "id": "A06",
+    "priority": "P1",
+    "title": "حذف عملیات صف بدون اثبات به‌روزرسانی سرور",
+    "file": "artifacts/minadent/src/lib/sync.ts",
+    "line": 385,
+    "issue": "به‌روزرسانی دوم ادغام، شرط sync_version دارد ولی فقط error را بررسی می‌کند. PostgREST برای تطبیق صفر ردیف خطا نمی‌دهد. با ویرایش سوم همزمان، صف حذف و pushedCount زیاد می‌شود، در حالی که نوشتن انجام نشده است.",
+    "evidence": "اجرای pushQueue واقعی در شبیه‌ساز: هر دو update مقدار data=[] و error=null دادند؛ sync_queue.delete برای همان عملیات اجرا شد. reproductions.json / SYNC-FALSE-ACK.",
+    "fix": "بررسی تعداد و شناسه ردیف‌های برگشتی؛ در صفر ردیف، retry یا تعارض حفظ شود؛ پاکسازی صف فقط بعد از تأیید نوشتن."
+  },
+  {
+    "id": "A07",
+    "priority": "P1",
+    "title": "مسیر Realtime و Mesh محافظت صف آفلاین را دور می‌زند",
+    "file": "artifacts/minadent/src/lib/realtimeSync.ts",
+    "line": 226,
+    "issue": "handleIncomingChange داده ورودی را روی ردیف موجود می‌نویسد و handleMeshSyncResponse بدون مقایسه نسخه یا صف bulkPut می‌کند. بنابراین حتی داده دارای ویرایش همگام‌نشده می‌تواند با نسخه کهنه peer جایگزین شود. محافظ pendingRecordIdsFor در pullTable این مسیر را پوشش نمی‌دهد.",
+    "evidence": "اجرای handler واقعی: local-unsynced به remote-stale تغییر کرد. هیچ خواندنی از sync_queue در این ماژول وجود ندارد. reproductions.json.",
+    "fix": "همه مسیرهای دریافت باید از یک سیاست نسخه و حفاظت صف مشترک عبور کنند؛ پیام صرفاً اعلان تغییر باشد."
+  },
+  {
+    "id": "A08",
+    "priority": "P1",
+    "title": "جاافتادن دائمی رکوردها در دریافت بیش از ۵۰۰ ردیف",
+    "file": "artifacts/minadent/src/lib/sync.ts",
+    "line": 187,
+    "issue": "دریافت فقط limit(500) دارد؛ نه صفحه‌بندی، نه ترتیب قطعی. نشانگر به بزرگ‌ترین زمان همین مجموعه محدود می‌رود و درخواست بعدی فقط زمان بزرگ‌تر را می‌گیرد. ردیف‌های دریافت‌نشده با زمان کوچک‌تر یا مساوی دیگر دیده نمی‌شوند.",
+    "evidence": "pullTable واقعی با ۶۰۰ ردیف و ترتیب مجاز نزولی شبیه‌سازی شد: پس از دو دریافت فقط ۵۰۰ ردیف محلی و ۱۰۰ ردیف جاافتاده باقی ماند. reproductions.json.",
+    "fix": "صفحه‌بندی کامل با ترتیب updated_at و id؛ نشانگر ترکیبی برای زمان‌های برابر؛ پایان همه صفحات پیش از ثبت نشانگر پایدار."
+  },
+  {
+    "id": "A09",
+    "priority": "P1",
+    "title": "بازیابی پشتیبان خودکار تراکنشی نیست و می‌تواند داده را نیمه‌کاره پاک کند",
+    "file": "artifacts/minadent/src/lib/autoBackup.ts",
+    "line": 71,
+    "issue": "هر جدول جدا clear و bulkPut می‌شود. خطای میانه، جدول قبلی را به نسخه قدیمی برده و جدول جاری را خالی باقی می‌گذارد. هماهنگی با sync_queue و sync_meta نیز وجود ندارد؛ reload می‌تواند تغییرات قدیمی صف را روی بازیابی اعمال کند.",
+    "evidence": "تابع واقعی با دو جدول ساختگی: خطای نوشتن payments پس از clear باعث شد patients=old-patient و payments=[] شود. reproductions.json. مسیر AutoBackupCard در Settings همین تابع را فراخوانی می‌کند.",
+    "fix": "اعتبارسنجی کامل و تراکنش واحد، توقف موتور همگام‌سازی، و سیاست روشن هماهنگی نسخه پشتیبان با صف و نشانگرها."
+  },
+  {
+    "id": "A10",
+    "priority": "P1",
+    "title": "نمایش نشان ضدجعل بدون تولید یا ذخیره مهر دیجیتال",
+    "file": "artifacts/minadent/src/components/SignatureCanvas.tsx",
+    "line": 142,
+    "issue": "onEnd فقط تصویر امضا را برمی‌گرداند؛ sealDocumentSignature و onEnvelopeChange وارد شده‌اند ولی فراخوانی نمی‌شوند. با وجود این، به محض وجود امضا و documentContent پیام SHA-256 و غیرقابل‌تغییر نمایش داده می‌شود. PatientDetail فقط signature_data را ثبت می‌کند.",
+    "evidence": "جست‌وجوی همه مصرف‌کنندگان و خواندن onEnd و فرم رضایت‌نامه؛ تولید/ذخیره/تأیید envelope به جریان واقعی وصل نیست.",
+    "fix": "وصل‌کردن تولید و ذخیره مهر معتبر به سند، کنترل تغییرات بعد از امضا، و حذف ادعای ضدجعل تا زمانی که واقعاً بررسی شود."
+  },
+  {
+    "id": "A11",
+    "priority": "P1",
+    "title": "تابع SHA-256 متن فارسی را هش نمی‌کند",
+    "file": "artifacts/minadent/src/lib/signatureSecurity.ts",
+    "line": 69,
+    "issue": "برای هر نویسه خارج از یک بایت، رشته خالی برمی‌گرداند. هر دو متن فارسی متفاوت هش خالی دارند و مقایسه آن‌ها موفق می‌شود. این ماژول در رابط فعلی به جریان ذخیره مهر وصل نیست، ولی API آن و تست موجود خراب‌اند.",
+    "evidence": "رضایت بیمار و عدم رضایت بیمار هر دو digest خالی دارند؛ verifyDocumentSignature متن تغییرکرده را معتبر دانست. ۲ تست signatureSecurity موجود نیز ناموفق‌اند.",
+    "fix": "Web Crypto digest روی TextEncoder UTF-8؛ آزمون متن فارسی و Unicode و نمونه‌های مرجع."
+  },
+  {
+    "id": "A12",
+    "priority": "P1",
+    "title": "توکن امضا به محتوای تصویر وابسته نیست و HMAC واقعی ندارد",
+    "file": "artifacts/minadent/src/lib/signatureSecurity.ts",
+    "line": 128,
+    "issue": "توکن از هش سند، کدملی، زمان و فقط طول تصویر ساخته می‌شود. جایگزینی تصویر با تصویر هم‌طول کشف نمی‌شود. هیچ کلید محرمانه‌ای در الگوریتمی با نام HMAC-VERIFIED وجود ندارد؛ داشتن همه فیلدها برای بازتولید آن کافی است.",
+    "evidence": "تغییر data:image/png;base64,AAAA به همان پیشوند با BBBB بدون تغییر توکن، isValid=true داد. reproductions.json.",
+    "fix": "هش بایت‌های واقعی تصویر و سند؛ امضای کلیددار معتبر سمت سرور و نگهداری رویداد تأیید؛ نام‌گذاری مطابق قابلیت واقعی."
+  },
+  {
+    "id": "A13",
+    "priority": "P1",
+    "title": "نبود پروفایل کاربر به دسترسی مالک تبدیل می‌شود",
+    "file": "artifacts/minadent/src/components/Layout.tsx",
+    "line": 416,
+    "issue": "در چند محل Layout، نشست بدون profile به owner تبدیل می‌شود. loadProfile در خطای شبکه یا نبود ردیف کاربر می‌تواند profile را خالی نگه دارد ولی نشست باقی می‌ماند. در دستگاه دارای کش بالینی، این تصمیم مجوزهای محلی گسترده می‌دهد؛ RLS سرور به‌تنهایی از خواندن کش محلی محافظت نمی‌کند.",
+    "evidence": "ردیابی loadProfile و سه محاسبه effectiveRole در Layout؛ این مورد تحلیل مسیر کد است و probe مستقل مرورگر برای آن اجرا نشده است.",
+    "fix": "پیش‌فرض بدون دسترسی؛ بازنشدن داده تا داشتن profile معتبر و منطبق با user.id و clinic_id."
+  },
+  {
+    "id": "A14",
+    "priority": "P1",
+    "title": "دستور تست ریشه پس از موفقیت، commit و انتشار اجرا می‌کند",
+    "file": "package.json",
+    "line": 6,
+    "issue": "npm test/pnpm test صرفاً تست نیست: بعد از verify-suite، git-deploy فایل‌ها را stage و commit می‌کند، به main push و انتشار Vercel را اجرا می‌کند. همچنین این دستور Vitest کامل را اجرا نمی‌کند.",
+    "evidence": "package.json و scripts/git-deploy.mjs خوانده شد. فقط verify-suite مستقیماً اجرا شد: 303/303 موفق، در مقابل ۳۱ شکست Vitest. دستور انتشار عمداً اجرا نشد.",
+    "fix": "جداسازی صریح test از deploy؛ test به مجموعه کامل و بدون تغییر Git یا انتشار متصل شود."
+  },
+  {
+    "id": "A15",
+    "priority": "P1",
+    "title": "فرایند CI اسکریپت ناموجود test:unit را فراخوانی می‌کند",
+    "file": ".github/workflows/verify.yml",
+    "line": 28,
+    "issue": "package.json برنامه فقط test، test:watch و test:coverage دارد. گام Run Unit Tests با script ناموجود متوقف می‌شود و گام E2E بعدی اجرا نخواهد شد. این فرایند lint را نیز اجرا نمی‌کند.",
+    "evidence": "تطبیق مستقیم فایل workflow با package.json؛ فهرست اسکریپت‌ها و ساختار موجود بررسی شد. GitHub Actions واقعی از این نشست اجرا نشده است.",
+    "fix": "اصلاح نام دستور؛ اضافه‌کردن گیت lint و کنترل گزارش شکست‌ها پیش از انتشار."
+  },
+  {
+    "id": "A16",
+    "priority": "P2",
+    "title": "دکمه‌های چاپ، بازگشت و اشتراک با CSP انتشار اجرا نمی‌شوند",
+    "file": "artifacts/minadent/src/lib/printDocument.ts",
+    "line": 131,
+    "issue": "اسناد چاپی پنجره جدید، اسکریپت inline و onclick دارند؛ سیاست script-src ریشه فقط self و یک hash مجاز دارد. hash اسکریپت چاپ و unsafe-hashes برای رویدادها وجود ندارد. پنجره about:blank سیاست را از صفحه سازنده به ارث می‌برد.",
+    "evidence": "Chromium با CSP دقیق vercel.json ریشه و window.open/document.write: هم اسکریپت و هم onclick اجرا نشدند. browser-reproductions.json / PRINT-CSP. این یک بازتولید محلی سیاست انتشار است، نه بررسی HTTP سایت زنده.",
+    "fix": "صفحه چاپ با فایل JS مجاز و addEventListener؛ حذف نیاز به inline handlers بدون ضعیف‌کردن CSP."
+  },
+  {
+    "id": "A17",
+    "priority": "P2",
+    "title": "هش اسکریپت آغازین در پیکربندی انتشار داخلی قدیمی است",
+    "file": "artifacts/minadent/vercel.json",
+    "line": 10,
+    "issue": "آزمون cspInlineScript نشان می‌دهد hash اسکریپت واقعی index.html در vercel.json داخل برنامه مجاز نیست. پیکربندی ریشه در همین آزمون پاس شده؛ اثر این ایراد وابسته به ریشه انتخابی استقرار است.",
+    "evidence": "cspInlineScript.test.ts: انتظار sha256-EduV6QCGCcI5ZwWaqY5z3dVDe+YadvnHdYbEtLW2jb0=؛ یک تست ناموفق. این را با مشکل جداگانه صفحه چاپ یکی نگیرید.",
+    "fix": "یک منبع واحد CSP و تولید خودکار hash از نسخه واقعی index.html برای همه روش‌های استقرار."
+  },
+  {
+    "id": "A18",
+    "priority": "P2",
+    "title": "روز سالن انتظار UTC و در زمان بازشدن ثابت می‌شود",
+    "file": "artifacts/minadent/src/pages/WaitingRoomDisplay.tsx",
+    "line": 75,
+    "issue": "todayStr با toISOString و dependency خالی محاسبه می‌شود؛ قبل از نیمه‌شب UTC با روز محلی تهران تفاوت دارد و حتی بعد از عبور از نیمه‌شب تا reload عوض نمی‌شود. ساعت صفحه هر ثانیه به‌روز می‌شود ولی فیلتر نوبت‌ها نه.",
+    "evidence": "کد loadData و فیلتر date===todayStr بررسی شد. مثال: 2026-10-29T21:00:00Z در تهران ۳۰ اکتبر است ولی todayStr هنوز ۲۹ اکتبر می‌شود.",
+    "fix": "تاریخ محلی منطقه زمانی کلینیک، بازحساب با تغییر روز و آزمون عبور از نیمه‌شب."
+  },
+  {
+    "id": "A19",
+    "priority": "P2",
+    "title": "چندکلینیکی بودن با شناسه ثابت کلینیک سازگار نیست",
+    "file": "artifacts/minadent/src/lib/supabase.ts",
+    "line": 4,
+    "issue": "API و همگام‌سازی شناسه ثابت کلینیک را مصرف می‌کنند و از profile.clinic_id استفاده نمی‌کنند. کاربر کلینیک دیگر روی دستگاه با کش قدیمی به همان داده محلی کلینیک ثابت وصل می‌شود یا درخواست‌هایش با RLS رد می‌شوند. توابع tenantSecurity این مسیرها را کنترل نمی‌کنند.",
+    "evidence": "api.ts و sync.ts با CLINIC_ID ثابت فیلتر/ثبت می‌کنند؛ fetchPatient حتی فقط id را از IndexedDB می‌خواند. رفتار چندکلینیکی واقعی روی سرور آزمایش نشده است.",
+    "fix": "tenant فعال معتبر از نشست؛ فضای ذخیره و صف جدا یا فیلتر اجباری tenant و پاکسازی کنترل‌شده هنگام تعویض حساب."
+  },
+  {
+    "id": "A20",
+    "priority": "P2",
+    "title": "کنترل دسترسی حسابدار با قرارداد تست‌ها ناسازگار است",
+    "file": "artifacts/minadent/src/lib/permissions.ts",
+    "line": 68,
+    "issue": "نقش accountant شامل /patients است و canAccess همان مجوز را به /patients/:id هم می‌دهد. دو تست صریح که انتظار عدم دسترسی به پرونده درمانی دارند شکست خوردند. این یک ناسازگاری قطعی بین سیاست کد و تست است؛ سیاست کسب‌وکار باید مشخص کند کدام درست است.",
+    "evidence": "permissions.test.ts:58 و :84؛ expected false ولی true. داده پزشکی از همان صفحه PatientDetail در دسترس محلی است.",
+    "fix": "نمای مالی محدود جدا از پرونده کامل؛ یکسان‌سازی سیاست رابط، RLS و تست پذیرش نقش‌ها."
+  },
+  {
+    "id": "A21",
+    "priority": "P2",
+    "title": "نقض دسترس‌پذیری در صفحه‌ها و مودال‌ها",
+    "file": "artifacts/minadent/src/pages/Inventory.tsx",
+    "line": 432,
+    "issue": "آزمون واقعی axe روی مرورگر، تضاد رنگ ناکافی متن سفید روی #0d9488 را در بیمه، انبار، نسخه، انتظار، آرشیو و یادآوری گزارش کرد. در فهرست انتظار ترتیب heading نیز نامعتبر است. هر دو تم روشن/تاریک و مودال انبار متاثرند.",
+    "evidence": "گزارش‌های E2E: contrast=3.74 در برابر حداقل 4.5 مورد انتظار ابزار؛ error-context.md و traceهای پوشه e2e-artifacts. این نتایج ادعای قبولی کامل دسترس‌پذیری را پشتیبانی نمی‌کنند.",
+    "fix": "اصلاح رنگ‌های نقش‌دار دکمه‌ها با نسبت کافی و سلسله‌مراتب عنوان‌ها؛ بازاجرای اسکن صفحه و مودال در هر دو تم."
+  },
+  {
+    "id": "A22",
+    "priority": "P2",
+    "title": "حالت نمایشی می‌تواند با فهرست بیماران خالی آغاز شود",
+    "file": "artifacts/minadent/src/lib/demoMode.ts",
+    "line": 195,
+    "issue": "seedDemoData با indexedDB.open مستقیم و پیش از تضمین آماده‌شدن schema اجرا می‌شود؛ اگر objectStoreها هنوز ساخته نشده باشند بی‌صدا موفق برمی‌گردد. main.tsx نیز seededKey را قبل از موفقیت ثبت می‌کند. در نتیجه شکست یا رقابت آغازین می‌تواند seed را برای همان تب غیرقابل تکرار کند.",
+    "evidence": "E2E حالت نمایشی در هر دو پروژه موبایل و دسکتاپ: banner و پوسته باز شد، اما بیمار محمدی پیدا نشد و صفحه بیماران عدد ۰ نشان داد. علت race با مسیر کد سازگار است؛ اثبات زمان‌بندی دقیق مسابقه نیاز به instrumentation بیشتر دارد.",
+    "fix": "انتظار صریح db.open و آماده‌بودن جدول‌ها؛ ثبت seededKey بعد از موفقیت؛ retry قابل مشاهده در خطا."
+  },
+  {
+    "id": "A23",
+    "priority": "P2",
+    "title": "زیرساخت تست و قراردادهای آزمون نیاز به اصلاح دارند",
+    "file": "artifacts/minadent/src/test/setup.ts",
+    "line": 2,
+    "issue": "۳۱ تست شکست دارند و همه شکست‌ها باگ محصول نیستند: نبود scrollIntoView در jsdom، نبود IndexedDB در purgeTestData، باقی‌ماندن renderهای قبلی در تست مودال‌ها، selectorهای دندان نامنطبق، انتظارهای رشته فارسی قدیمی و fixture زمانی ثابت دیده شد. worker مربوط به realtimeSync.test.ts هم هنگام خاتمه timeout گزارش کرد.",
+    "evidence": "vitest.json و vitest.log؛ فایل unit-failures.md فهرست کامل هر assertion شکست‌خورده را حفظ می‌کند. در E2E نیز روند کامل مطب در هر دو viewport از محدودیت ۲۴۰ ثانیه گذشت: دسکتاپ هنگام جست‌وجوی خلاصه مالی، موبایل در مسیر یادآوری. موفقیت کامل روند سرتاسری اثبات نشده؛ timeout را به‌تنهایی باگ محصول نمی‌نامیم.",
+    "fix": "تفکیک خطای محصول از harness؛ cleanup صریح، شبیه‌ساز IndexedDB، mockهای API مرورگر، ساعت کنترل‌شده و selector پایدار؛ حفظ تست‌های واقعی داده و امنیت."
+  },
+  {
+    "id": "A24",
+    "priority": "P2",
+    "title": "گیت تحلیل کد قرمز و قالب‌بندی ناسازگار است",
+    "file": "artifacts/minadent/src/lib/dentalTraumaIadtEngine.ts",
+    "line": 88,
+    "issue": "ESLint ده خطا و ۳۶۴ هشدار در مجموعه ۴۵۰ فایل گزارش کرد. خطاها در موتورهای trauma، orthognathic، POS، pediatric، periodontal، phiProtection و zygomatic هستند. Prettier در ۳۴۶ فایل عدم تطابق گزارش کرد.",
+    "evidence": "eslint.json شامل محل دقیق تمام موارد؛ format.log فهرست همه فایل‌ها. هیچ lint --fix یا format --write اجرا نشد.",
+    "fix": "اصلاح ده خطای مانع گیت؛ اولویت‌بندی هشدارهای Hook و سپس قالب‌بندی جدا از تغییرات رفتاری."
+  },
+  {
+    "id": "A25",
+    "priority": "P2؛ اولویت هر وابستگی بر اساس مسیر مصرف",
+    "title": "۳۴ هشدار امنیتی در وابستگی‌های قفل‌شده",
+    "file": "pnpm-lock.yaml",
+    "line": 1,
+    "issue": "pnpm audit برای ۶۹۸ وابستگی، ۱ بحرانی، ۱۲ بالا، ۱۷ متوسط و ۴ پایین گزارش کرد. مورد بحرانی proxy-addr در API-server است؛ این backend در استقرار frontend فعلی ریشه قرار ندارد و exploit واقعی آن اثبات نشده است. موارد دیگر شامل Vite/Vitest، body-parser، Zod و ابزارهای تولید کد هستند.",
+    "evidence": "dependency-audit.json؛ هشدار بحرانی GHSA-jqcg-44mw-7w3h، وصله proxy-addr>=2.0.8. بررسی نسخه‌ها گزارش registry است و مساوی ۳۴ مسیر قابل سوءاستفاده در برنامه نیست.",
+    "fix": "تفکیک runtime و ابزار توسعه؛ به‌روزرسانی کنترل‌شده بسته‌ها و lockfile، سپس تکرار تست و audit. از audit --fix خودکار استفاده نشد."
+  }
+]

@@ -14,7 +14,7 @@ import { test, expect } from '@playwright/test'
  * it would look safe.
  */
 
-const REAL_PROJECT = 'gkxkihdibkmpryopbkkz'
+const isBackendRequest = (url: string) => /^https:\/\/[^/]+\.supabase\.co\//.test(url)
 
 test.describe('demo mode (?demo=1)', () => {
   test('shows the invented clinic without any credential prompt', async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe('demo mode (?demo=1)', () => {
     // keeps it off the network.
     const escaped: string[] = []
     page.on('request', (req) => {
-      if (req.url().includes(REAL_PROJECT)) escaped.push(req.url())
+      if (isBackendRequest(req.url())) escaped.push(req.url())
     })
 
     await page.goto('/?demo=1')
@@ -51,7 +51,7 @@ test.describe('demo mode (?demo=1)', () => {
   test('never contacts the real project while browsing several modules', async ({ page }) => {
     const escaped: string[] = []
     page.on('request', (req) => {
-      if (req.url().includes(REAL_PROJECT)) escaped.push(req.url())
+      if (isBackendRequest(req.url())) escaped.push(req.url())
     })
 
     await page.goto('/?demo=1')
@@ -69,7 +69,7 @@ test.describe('demo mode (?demo=1)', () => {
   test('is off by default, so a normal visit is unaffected', async ({ page }) => {
     const escaped: string[] = []
     page.on('request', (req) => {
-      if (req.url().includes(REAL_PROJECT)) escaped.push(req.url())
+      if (isBackendRequest(req.url())) escaped.push(req.url())
     })
 
     await page.goto('/')
@@ -77,7 +77,10 @@ test.describe('demo mode (?demo=1)', () => {
     await page.waitForTimeout(1200)
 
     // Without ?demo=1 the app is a normal app and talks to the real backend.
-    expect(escaped.length).toBeGreaterThan(0)
+    // A signed-out app makes no clinical requests. Normal mode is proven by
+    // requiring real credentials rather than inventing a demo session.
+    await expect(page.locator('input[type="password"]')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('minadent-demo-auth'))).toBeNull()
     await expect(page.getByRole('status').filter({ hasText: 'حالت نمایشی' })).toHaveCount(0)
   })
 })

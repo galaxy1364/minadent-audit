@@ -45,9 +45,27 @@ export const REQUIRE_LOGIN = true
 export type Role = keyof typeof ROLES
 
 const ALL_PATHS = [
-  '/', '/patients', '/appointments', '/treatments', '/billing', '/laboratory',
-  '/implants', '/insurance', '/inventory', '/prescriptions', '/radiology',
-  '/staff', '/reports', '/waiting-list', '/settings', '/archive', '/calendar', '/personal-finance', '/sms', '/reminders', '/roadmap',
+  '/',
+  '/patients',
+  '/appointments',
+  '/treatments',
+  '/billing',
+  '/laboratory',
+  '/implants',
+  '/insurance',
+  '/inventory',
+  '/prescriptions',
+  '/radiology',
+  '/staff',
+  '/reports',
+  '/waiting-list',
+  '/settings',
+  '/archive',
+  '/calendar',
+  '/personal-finance',
+  '/sms',
+  '/reminders',
+  '/roadmap',
 ]
 
 /** Route path prefixes each role is allowed to open. '/' always included. */
@@ -58,14 +76,63 @@ const ROLE_ACCESS: Record<Role, string[]> = {
   manager: ALL_PATHS.filter((p) => p !== '/personal-finance'),
   // Doctors need treatments, implants, lab, prescriptions, radiology, and REMINDERS
   // for post-op follow-ups, suture removals, and implant stages.
-  doctor: ['/', '/patients', '/appointments', '/treatments', '/prescriptions', '/radiology', '/implants', '/laboratory', '/waiting-list', '/reports', '/settings', '/calendar', '/reminders', '/roadmap'],
+  doctor: [
+    '/',
+    '/patients',
+    '/appointments',
+    '/treatments',
+    '/prescriptions',
+    '/radiology',
+    '/implants',
+    '/laboratory',
+    '/waiting-list',
+    '/reports',
+    '/settings',
+    '/calendar',
+    '/reminders',
+    '/roadmap',
+  ],
   // Receptionists need patients, appointments, billing, waiting-list, treatments (for chair readiness),
   // insurance, reminders, calendar, and SMS.
-  receptionist: ['/', '/patients', '/appointments', '/treatments', '/billing', '/waiting-list', '/insurance', '/archive', '/settings', '/calendar', '/sms', '/reminders', '/roadmap'],
-  assistant: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/reminders', '/settings', '/calendar', '/roadmap'],
-  hygienist: ['/', '/patients', '/appointments', '/treatments', '/waiting-list', '/reminders', '/settings', '/calendar', '/roadmap'],
+  receptionist: [
+    '/',
+    '/patients',
+    '/appointments',
+    '/treatments',
+    '/billing',
+    '/waiting-list',
+    '/insurance',
+    '/archive',
+    '/settings',
+    '/calendar',
+    '/sms',
+    '/reminders',
+    '/roadmap',
+  ],
+  assistant: [
+    '/',
+    '/patients',
+    '/appointments',
+    '/treatments',
+    '/waiting-list',
+    '/reminders',
+    '/settings',
+    '/calendar',
+    '/roadmap',
+  ],
+  hygienist: [
+    '/',
+    '/patients',
+    '/appointments',
+    '/treatments',
+    '/waiting-list',
+    '/reminders',
+    '/settings',
+    '/calendar',
+    '/roadmap',
+  ],
   lab_technician: ['/', '/laboratory', '/implants', '/reminders', '/settings', '/calendar'],
-  accountant: ['/', '/patients', '/billing', '/insurance', '/reports', '/archive', '/settings', '/personal-finance', '/reminders'],
+  accountant: ['/', '/billing', '/insurance', '/reports', '/archive', '/settings', '/personal-finance', '/reminders'],
   // Present on the payroll, not users of the clinical system. Listed so
   // the absence is a decision rather than a gap.
   cleaner: ['/'],
@@ -113,7 +180,6 @@ export function getAllModulePaths(): string[] {
   return ALL_PATHS
 }
 
-
 /**
  * MOD-FIX-019 | مجوز داخل صفحه‌ی تنظیمات
  *
@@ -134,16 +200,35 @@ export function getAllModulePaths(): string[] {
  * «may they open Settings» but «which parts».
  */
 export type SettingsSection =
-  | 'general' | 'doctors' | 'procedures' | 'backup' | 'appearance' | 'haptics'
-  | 'app_lock' | 'file_number' | 'packages' | 'categories' | 'errors'
-  | 'audit' | 'rbac' | 'failed_sync' | 'devices' | 'pos'
+  | 'general'
+  | 'doctors'
+  | 'procedures'
+  | 'backup'
+  | 'appearance'
+  | 'haptics'
+  | 'app_lock'
+  | 'file_number'
+  | 'packages'
+  | 'categories'
+  | 'errors'
+  | 'audit'
+  | 'rbac'
+  | 'failed_sync'
+  | 'devices'
+  | 'pos'
 
 /** تنظیمات شخصیِ خودِ کاربر — همه، بدون استثنا. */
 const PERSONAL: SettingsSection[] = ['appearance', 'haptics', 'app_lock']
 
 /** پیکربندی کلینیک — تصمیم کسب‌وکار. */
 const CLINIC_CONFIG: SettingsSection[] = [
-  'general', 'doctors', 'procedures', 'packages', 'categories', 'file_number', 'pos',
+  'general',
+  'doctors',
+  'procedures',
+  'packages',
+  'categories',
+  'file_number',
+  'pos',
 ]
 
 /** داده و امنیت — فقط مالک. یک پشتیبان یا تغییر نقش، برگشت‌ناپذیر است. */
@@ -178,10 +263,7 @@ const SETTINGS_ACCESS: Record<Role, SettingsSection[]> = {
   other: PERSONAL,
 }
 
-export function canOpenSettingsSection(
-  role: string | null | undefined,
-  section: SettingsSection,
-): boolean {
+export function canOpenSettingsSection(role: string | null | undefined, section: SettingsSection): boolean {
   if (!REQUIRE_LOGIN) return true
   // No role yet means no clinic configuration — personal preferences only,
   // which is the same answer as for a non-clinical staff member.

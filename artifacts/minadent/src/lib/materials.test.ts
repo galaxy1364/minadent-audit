@@ -7,9 +7,14 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
-  MATERIAL_VALUES, DEFAULT_LEVEL, isValidLevel,
-  getMaterialLevel, setMaterialLevel, applyMaterialLevel,
-  prefersReducedTransparency, initMaterialSystem,
+  MATERIAL_VALUES,
+  DEFAULT_LEVEL,
+  isValidLevel,
+  getMaterialLevel,
+  setMaterialLevel,
+  applyMaterialLevel,
+  prefersReducedTransparency,
+  initMaterialSystem,
   type MaterialLevel,
 } from './materials'
 
@@ -20,12 +25,16 @@ beforeEach(() => {
   const styleProps: Record<string, string> = {}
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => store[k] ?? null,
-    setItem: (k: string, v: string) => { store[k] = v },
+    setItem: (k: string, v: string) => {
+      store[k] = v
+    },
   })
   vi.stubGlobal('document', {
     documentElement: {
       style: {
-        setProperty: (k: string, v: string) => { styleProps[k] = v },
+        setProperty: (k: string, v: string) => {
+          styleProps[k] = v
+        },
         _props: styleProps,
       },
       dataset: {} as Record<string, string>,
@@ -60,10 +69,8 @@ describe('خوانایی — تضمین ریاضی ترتیب سطوح', () => {
   it('هرچه از solid به vivid می‌رویم، شفافیت باید یکنواخت بیشتر شود', () => {
     const order: MaterialLevel[] = ['solid', 'subtle', 'standard', 'vivid']
     for (let i = 1; i < order.length; i++) {
-      expect(MATERIAL_VALUES[order[i]].opacity)
-        .toBeLessThan(MATERIAL_VALUES[order[i - 1]].opacity)
-      expect(MATERIAL_VALUES[order[i]].blur)
-        .toBeGreaterThan(MATERIAL_VALUES[order[i - 1]].blur)
+      expect(MATERIAL_VALUES[order[i]].opacity).toBeLessThan(MATERIAL_VALUES[order[i - 1]].opacity)
+      expect(MATERIAL_VALUES[order[i]].blur).toBeGreaterThan(MATERIAL_VALUES[order[i - 1]].blur)
     }
   })
 

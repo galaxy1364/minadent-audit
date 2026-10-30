@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  evaluatePalatalDonorSite,
-  calculateRootCoverageEstheticScore,
-} from './periodontalPlasticSurgeryEngine'
+import { evaluatePalatalDonorSite, calculateRootCoverageEstheticScore } from './periodontalPlasticSurgeryEngine'
 
 describe('Periodontal Plastic Surgery — Palatal Donor Site & Root Coverage Esthetic Score (RES)', () => {
   describe('evaluatePalatalDonorSite', () => {

@@ -41,10 +41,7 @@ export interface RlsPolicyDecision {
 /**
  * Evaluates Supabase RLS policies for a given database request.
  */
-export function evaluateRlsPolicy(
-  ctx: RlsUserContext,
-  req: RlsAccessRequest
-): RlsPolicyDecision {
+export function evaluateRlsPolicy(ctx: RlsUserContext, req: RlsAccessRequest): RlsPolicyDecision {
   // 1. Anonymous access is strictly rejected
   if (ctx.role === 'anonymous' || !ctx.userId) {
     return {

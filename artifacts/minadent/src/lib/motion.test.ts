@@ -6,9 +6,15 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  DURATIONS, EASINGS, EXIT_RATIO, exitDuration,
-  durationForTravel, staggerDelay, isGpuSafe,
-  TRAVEL_MIN_FACTOR, TRAVEL_MAX_FACTOR,
+  DURATIONS,
+  EASINGS,
+  EXIT_RATIO,
+  exitDuration,
+  durationForTravel,
+  staggerDelay,
+  isGpuSafe,
+  TRAVEL_MIN_FACTOR,
+  TRAVEL_MAX_FACTOR,
   type Duration,
 } from './motion'
 

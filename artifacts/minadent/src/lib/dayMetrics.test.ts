@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import {
-  toMinutes, appointmentMinutes, dayOccupancy, averageWaitMinutes,
-  patientsPresent, nextAppointmentMinutes, formatMinutes, summariseDay,
+  toMinutes,
+  appointmentMinutes,
+  dayOccupancy,
+  averageWaitMinutes,
+  patientsPresent,
+  nextAppointmentMinutes,
+  formatMinutes,
+  summariseDay,
   shiftsCapacityMinutes,
 } from './dayMetrics'
 import type { DayAppointment } from './dayMetrics'
@@ -50,10 +56,7 @@ describe('appointmentMinutes', () => {
 
 describe('dayOccupancy', () => {
   it('measures minutes booked against minutes available', () => {
-    const day = [
-      appt({ duration_minutes: 60 }),
-      appt({ duration_minutes: 60, status: 'completed' }),
-    ]
+    const day = [appt({ duration_minutes: 60 }), appt({ duration_minutes: 60, status: 'completed' })]
     const occ = dayOccupancy(day, SHIFT)
     expect(occ.bookedMinutes).toBe(120)
     expect(occ.capacityMinutes).toBe(SHIFT)
@@ -92,9 +95,9 @@ describe('dayOccupancy', () => {
 describe('averageWaitMinutes', () => {
   it('averages only the patients who are actually overdue', () => {
     const day = [
-      appt({ start_time: '09:00' }),               // 60 late at 10:00
-      appt({ start_time: '09:30' }),               // 30 late
-      appt({ start_time: '15:00' }),               // still the future
+      appt({ start_time: '09:00' }), // 60 late at 10:00
+      appt({ start_time: '09:30' }), // 30 late
+      appt({ start_time: '15:00' }), // still the future
     ]
     expect(averageWaitMinutes(day, TEN)).toBe(45)
   })
@@ -188,33 +191,37 @@ describe('summariseDay', () => {
 
 describe('shiftsCapacityMinutes', () => {
   it('sums every doctor working the day', () => {
-    expect(shiftsCapacityMinutes([
-      { start_time: '09:00', end_time: '17:00' },
-      { start_time: '09:00', end_time: '13:00' },
-    ])).toBe(8 * 60 + 4 * 60)
+    expect(
+      shiftsCapacityMinutes([
+        { start_time: '09:00', end_time: '17:00' },
+        { start_time: '09:00', end_time: '13:00' },
+      ])
+    ).toBe(8 * 60 + 4 * 60)
   })
 
   it('subtracts the lunch break', () => {
     // Counting the break as bookable makes every clinic look
     // permanently under-booked, and nobody acts on a metric that
     // always reads low.
-    expect(shiftsCapacityMinutes([
-      { start_time: '09:00', end_time: '17:00', break_start: '13:00', break_end: '14:00' },
-    ])).toBe(7 * 60)
+    expect(
+      shiftsCapacityMinutes([{ start_time: '09:00', end_time: '17:00', break_start: '13:00', break_end: '14:00' }])
+    ).toBe(7 * 60)
   })
 
   it('only subtracts the part of the break inside the shift', () => {
-    expect(shiftsCapacityMinutes([
-      { start_time: '09:00', end_time: '13:30', break_start: '13:00', break_end: '14:00' },
-    ])).toBe(4 * 60)
+    expect(
+      shiftsCapacityMinutes([{ start_time: '09:00', end_time: '13:30', break_start: '13:00', break_end: '14:00' }])
+    ).toBe(4 * 60)
   })
 
   it('ignores inactive and malformed shifts rather than guessing', () => {
-    expect(shiftsCapacityMinutes([
-      { start_time: '09:00', end_time: '17:00', is_active: false },
-      { start_time: '17:00', end_time: '09:00' },
-      { start_time: 'x', end_time: 'y' },
-    ])).toBe(0)
+    expect(
+      shiftsCapacityMinutes([
+        { start_time: '09:00', end_time: '17:00', is_active: false },
+        { start_time: '17:00', end_time: '09:00' },
+        { start_time: 'x', end_time: 'y' },
+      ])
+    ).toBe(0)
   })
 
   it('returns zero for a day nobody works', () => {

@@ -134,7 +134,9 @@ export function verifyProvenanceChain(chain: ProvenanceBlock[]): VerificationRes
     }
 
     // Verify block hash integrity
-    const expectedHash = computeSha256(`${current.index}:${current.timestamp}:${current.payloadHash}:${current.previousBlockHash}`)
+    const expectedHash = computeSha256(
+      `${current.index}:${current.timestamp}:${current.payloadHash}:${current.previousBlockHash}`
+    )
     if (current.blockHash !== expectedHash) {
       return {
         isChainValid: false,

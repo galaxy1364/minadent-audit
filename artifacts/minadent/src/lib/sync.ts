@@ -1,11 +1,12 @@
+import Dexie from 'dexie'
 import { supabase, CLINIC_ID } from './supabase'
+import { getActivePrincipal } from './tenantSession'
 import { isDemoMode } from './demoMode'
 import { sanitiseDates } from './dateSanitise'
 import { isMissingTableError, isMissingColumnError } from './syncErrors'
 import { db, TABLE_NAMES, TableName, SyncQueueEntry } from './db'
 import { logAudit } from './auditLog'
 import { reconnectGate } from './auth'
-import { resolveOfflineConflict } from './offlineConflictResolver'
 
 export type SyncStatus = 'idle' | 'syncing' | 'online' | 'offline' | 'error'
 
@@ -17,6 +18,32 @@ let pendingCount = 0
 let failedCount = 0
 let lastSyncAt: string | null = null
 let syncTimer: ReturnType<typeof setTimeout> | null = null
+let activeRun: Promise<SyncResult> | null = null
+let maintenanceCount = 0
+let maintenanceTail: Promise<unknown> = Promise.resolve()
+let syncClinicId = ''
+
+export function getLastSuccessfulSync(): string | null {
+  return getActivePrincipal() && CLINIC_ID === syncClinicId ? lastSyncAt : null
+}
+
+/** Serialize destructive local maintenance after an in-flight sync has finished. */
+export async function withSyncPaused<T>(task: () => Promise<T>): Promise<T> {
+  maintenanceCount++
+  const previous = maintenanceTail
+  let release!: () => void
+  maintenanceTail = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  try {
+    await previous.catch(() => {})
+    if (activeRun) await activeRun
+    return await task()
+  } finally {
+    maintenanceCount--
+    release()
+  }
+}
 
 export function subscribeSync(listener: SyncListener): () => void {
   listeners.add(listener)
@@ -28,8 +55,35 @@ function notify() {
   listeners.forEach((l) => l(currentStatus, pendingCount, lastSyncAt, failedCount))
 }
 
+function belongsToActiveClinic(entry: SyncQueueEntry): boolean {
+  return Boolean(
+    CLINIC_ID &&
+    getActivePrincipal()?.clinic_id === CLINIC_ID &&
+    (entry.clinic_id || entry.data?.clinic_id) === CLINIC_ID
+  )
+}
+
+function requireOwnedEntry(entry: SyncQueueEntry | undefined): asserts entry is SyncQueueEntry {
+  if (!entry || !belongsToActiveClinic(entry)) throw new Error('دسترسی به این عملیات همگام‌سازی مجاز نیست')
+}
+
+/** Only the established cache identity may review unattributable legacy work. */
+function canReviewUnattributedEntry(entry: SyncQueueEntry): boolean {
+  if (entry.clinic_id || entry.data?.clinic_id) return false
+  const principal = getActivePrincipal()
+  if (!principal || principal.clinic_id !== CLINIC_ID) return false
+  try {
+    const owner = JSON.parse(localStorage.getItem('minadent_cache_owner') || 'null')
+    return owner?.id === principal.id && owner?.clinic_id === principal.clinic_id && owner?.role === principal.role
+  } catch {
+    return false
+  }
+}
+
 async function refreshPendingCount() {
-  const all = await db.sync_queue.toArray()
+  const all = (await db.sync_queue.toArray()).filter(
+    (entry) => belongsToActiveClinic(entry) || canReviewUnattributedEntry(entry)
+  )
   pendingCount = all.filter((e) => !e.failed).length
   failedCount = all.filter((e) => e.failed).length
   notify()
@@ -106,7 +160,8 @@ const missingTableUntil = new Map<string, number>()
 async function countHeldForMissingTables(): Promise<number> {
   const now = Date.now()
   const all = await db.sync_queue.toArray()
-  return all.filter((e) => !e.failed && (missingTableUntil.get(e.table_name) ?? 0) > now).length
+  return all.filter((e) => belongsToActiveClinic(e) && !e.failed && (missingTableUntil.get(e.table_name) ?? 0) > now)
+    .length
 }
 
 /**
@@ -177,76 +232,68 @@ async function pullTable(tableName: TableName): Promise<number> {
   const skipUntil = missingTableUntil.get(tableName)
   if (skipUntil && Date.now() < skipUntil) return 0
 
-  const meta = await db.sync_meta.get(tableName)
+  // Cursors belong to a tenant. Ignore legacy unscoped cursors for the first safe pull.
+  const clinicId = CLINIC_ID
+  const metaKey = `${clinicId}:${tableName}`
+  const meta = await db.sync_meta.get(metaKey)
   const lastSync = meta?.last_sync_at
   const cursorColumn = INCREMENTAL_COLUMN[tableName] || 'updated_at'
-  let query = supabase.from(tableName).select('*').eq('clinic_id', CLINIC_ID)
-  if (lastSync) {
-    query = query.gt(cursorColumn, lastSync)
-  }
-  const { data, error } = await query.limit(BATCH_SIZE)
-  if (error) {
-    if (isMissingTableError(error)) {
-      // A cooldown, not an error: a table that genuinely does not exist yet is
-      // a known state, and reporting it every tick would train everyone to
-      // ignore the error list. This is the ONLY thing that skips a table's
-      // pull, and it fires on the server's own answer rather than on a guess
-      // made from the table's name.
-      missingTableUntil.set(tableName, Date.now() + MISSING_TABLE_RECHECK_MS)
-      console.warn(`[sync] skipping ${tableName}: not present server-side yet`)
-      return 0
-    }
-    // MOD-SYNC-004 | A real failure — timeout, 5xx, RLS rejection, malformed
-    // response — used to be logged to the console and turned into a silent
-    // `return 0`, so fullSync's `result.errors` stayed empty and the status
-    // line reported success. Throwing hands it to the per-table catch in
-    // fullSync, which is what makes the new 'error' status reachable at all.
-    throw new Error(`pull ${tableName} failed: ${error.message || String(error)}`)
-  }
-  if (!data || data.length === 0) return 0
-
-  // MOD-SYNC-005 | Do not clobber a local edit that has not been pushed yet.
-  //
-  // `table.bulkPut(data)` overwrote local rows unconditionally, so a record
-  // edited on this device but still sitting in the sync queue was replaced by
-  // the server's older copy, and the edit was then lost for good — the queue
-  // entry still held the new value, but nothing would push it again because
-  // the row it targeted had been rolled back. Two doctors on two devices
-  // could therefore lose an edit with no error anywhere.
-  //
-  // Conflict resolution proper needs a version vector, which is what
-  // sync_version was supposed to be (see api.ts / MOD-SYNC-006). Until that
-  // exists, the honest rule is: never silently discard a local row that has a
-  // pending write, and count the skip so it is visible.
   const table = (db as any)[tableName]
-  const pendingIds = await pendingRecordIdsFor(tableName)
-  const conflicting = data.filter((row: any) => row?.id && pendingIds.has(row.id))
-  const safe = conflicting.length === 0 ? data : data.filter((row: any) => !pendingIds.has(row.id))
+  let pageCursor: { timestamp: string; id: string } | null = null
+  let maxCursor = lastSync || ''
+  let received = 0
+  let completed = false
 
-  if (safe.length > 0) {
-    await table.bulkPut(safe)
+  while (!completed) {
+    if (CLINIC_ID !== clinicId) throw new Error('نشست کلینیک هنگام همگام‌سازی تغییر کرد')
+    let query = supabase
+      .from(tableName)
+      .select('*')
+      .eq('clinic_id', clinicId)
+      .order(cursorColumn, { ascending: true })
+      .order('id', { ascending: true })
+    // Re-read the boundary timestamp on each tick, including equal-time late arrivals.
+    if (lastSync) query = query.gte(cursorColumn, lastSync)
+    if (pageCursor) {
+      const { timestamp, id } = pageCursor
+      // Cursor values are server data; still reject query syntax rather than interpolate it.
+      if (!/^[0-9T:.+Z-]+$/.test(timestamp) || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+        throw new Error(`pull ${tableName}: invalid pagination cursor`)
+      }
+      query = query.or(`${cursorColumn}.gt.${timestamp},and(${cursorColumn}.eq.${timestamp},id.gt.${id})`)
+    }
+    const { data, error } = await query.limit(BATCH_SIZE)
+    if (error) {
+      if (isMissingTableError(error)) {
+        missingTableUntil.set(tableName, Date.now() + MISSING_TABLE_RECHECK_MS)
+        console.warn(`[sync] skipping ${tableName}: not present server-side yet`)
+        return received
+      }
+      throw new Error(`pull ${tableName} failed: ${error.message || String(error)}`)
+    }
+    if (CLINIC_ID !== clinicId) throw new Error('نشست کلینیک هنگام همگام‌سازی تغییر کرد')
+    if (!data?.length) break
+    const pendingIds = await pendingRecordIdsFor(tableName)
+    const safe = data.filter((row: any) => !pendingIds.has(String(row.id)))
+    if (safe.length) {
+      await table.bulkPut(safe)
+      received += safe.length
+    }
+    const last = data[data.length - 1]
+    const timestamp = last[cursorColumn] || last.created_at || ''
+    if (timestamp > maxCursor) maxCursor = timestamp
+    completed = data.length < BATCH_SIZE
+    if (!completed) {
+      if (!timestamp || !last.id || (pageCursor?.timestamp === timestamp && pageCursor?.id === last.id)) {
+        throw new Error(`pull ${tableName}: pagination did not advance`)
+      }
+      pageCursor = { timestamp, id: String(last.id) }
+    }
   }
-
-  if (conflicting.length > 0) {
-    const ids = conflicting.map((r: any) => r.id).slice(0, 5).join(', ')
-    console.warn(
-      `[sync] ${tableName}: kept ${conflicting.length} local row(s) with unsynced edits over the ` +
-        `server copy (${ids}${conflicting.length > 5 ? ', …' : ''}) — local version will be pushed`,
-    )
-  }
-
-  // The cursor advances to the newest row we actually saw, including the ones
-  // we deliberately skipped, so a permanently-conflicting row does not get
-  // re-fetched every 30s.
-  const maxCursor = data.reduce((max: string, row: any) => {
-    const value = row[cursorColumn] || row.created_at || ''
-    return value > max ? value : max
-  }, lastSync || '')
-  await db.sync_meta.put({ table_name: tableName, last_sync_at: maxCursor || new Date().toISOString() })
-
-  // Trigger immediate UI refresh on this machine
-  if (safe.length > 0) notifyDataChanged(tableName, 'update')
-  return safe.length
+  // Commit only after all pages succeed. A partial failure is safely re-read next tick.
+  if (maxCursor) await db.sync_meta.put({ table_name: metaKey, last_sync_at: maxCursor })
+  if (received > 0) notifyDataChanged(tableName, 'update')
+  return received
 }
 
 /** Record ids in `table` that still have a queued, unpushed write. */
@@ -254,7 +301,6 @@ async function pendingRecordIdsFor(tableName: string): Promise<Set<string>> {
   const entries = await db.sync_queue.where('table_name').equals(tableName).toArray()
   const ids = new Set<string>()
   for (const e of entries) {
-    if (e.failed) continue
     const id = e.record_id ?? e.data?.id
     if (id) ids.add(String(id))
   }
@@ -280,6 +326,8 @@ async function pushQueue(): Promise<number> {
   // parked table can no longer consume the whole window.
   const candidates = allEntries.filter((e) => {
     if (e.failed) return false
+    // Legacy entries without a tenant are held for review, never guessed into a new account.
+    if ((e.clinic_id || e.data?.clinic_id) !== CLINIC_ID) return false
     const skipUntil = missingTableUntil.get(e.table_name)
     if (skipUntil && Date.now() < skipUntil) return false
     return true
@@ -290,6 +338,7 @@ async function pushQueue(): Promise<number> {
 
   let pushedCount = 0
   for (const entry of entries) {
+    if ((entry.clinic_id || entry.data?.clinic_id) !== CLINIC_ID) continue
     try {
       let payload = entry.data
       if (payload && typeof payload === 'object') {
@@ -309,9 +358,7 @@ async function pushQueue(): Promise<number> {
         // device". The entry still goes through the park-and-report path the
         // first time, so the missing protection is stated out loud rather than
         // assumed.
-        const body = tablesWithoutSyncVersion.has(entry.table_name)
-          ? withoutSyncVersion(payload)
-          : payload
+        const body = tablesWithoutSyncVersion.has(entry.table_name) ? withoutSyncVersion(payload) : payload
         const { error } = await supabase.from(entry.table_name).upsert(body, { onConflict: 'id' })
         if (error) throw error
       } else if (entry.operation === 'update') {
@@ -345,58 +392,15 @@ async function pushQueue(): Promise<number> {
             .from(entry.table_name)
             .update(body)
             .eq('id', entry.record_id)
+            .eq('clinic_id', CLINIC_ID)
             .eq('sync_version', base)
             .select('id')
 
           if (error) throw error
 
           if (!data || data.length === 0) {
-            // Check if server row exists and can be cleanly auto-merged via non-destructive 3-way merge
-            let autoMerged = false
-            try {
-              const { data: serverRows } = await supabase
-                .from(entry.table_name)
-                .select('*')
-                .eq('id', entry.record_id)
-                .limit(1)
-
-              const serverRow = serverRows?.[0]
-              if (serverRow && typeof serverRow === 'object') {
-                const resolution = resolveOfflineConflict(
-                  serverRow,
-                  { ...serverRow, ...payload, updated_by_role: 'doctor' },
-                  { ...serverRow, updated_by_role: 'secretary' }
-                )
-
-                if (!resolution.hasConflict) {
-                  const resolvedVersion = (Number(serverRow.sync_version) || base) + 1
-                  const resolvedBody = {
-                    ...resolution.mergedRecord,
-                    sync_version: resolvedVersion,
-                    updated_at: nowISO(),
-                  }
-                  const { error: resolveErr } = await supabase
-                    .from(entry.table_name)
-                    .update(resolvedBody)
-                    .eq('id', entry.record_id)
-                    .eq('sync_version', serverRow.sync_version)
-                    .select('id')
-
-                  if (!resolveErr) {
-                    const localTable = (db as any)[entry.table_name]
-                    await localTable?.put?.(resolvedBody)
-                    if (entry.id) await db.sync_queue.delete(entry.id)
-                    pushedCount++
-                    autoMerged = true
-                  }
-                }
-              }
-            } catch (mergeErr) {
-              console.warn('[sync] auto-merge check skipped:', mergeErr)
-            }
-
-            if (autoMerged) continue
-
+            // There is no genuine common-base snapshot for this edit.
+            // Preserve the queued payload for explicit reconciliation.
             // Someone else wrote after our base version with conflicting field updates.
             // Keep our edit, mark the conflict, and let the user reconcile in Settings.
             if (entry.id) {
@@ -418,24 +422,19 @@ async function pushQueue(): Promise<number> {
           const localTable = (db as any)[entry.table_name]
           await localTable?.update?.(entry.record_id, { sync_version: nextVersion })
         } else {
-          // No base version recorded — either the row could not be read when
-          // the edit was made, or (MOD-SYNC-010) the server table has no
-          // version column to assert against. Write unguarded, but say so,
-          // because this is the one case that can still overwrite someone.
-          const { error } = await supabase
-            .from(entry.table_name)
-            .update({ ...withoutSyncVersion(payload), updated_at: nowISO() })
-            .eq('id', entry.record_id)
-          if (error) throw error
+          // Updating without a comparison version can erase another device's
+          // change. Keep this write until its baseline/schema can be reconciled.
           if (entry.id) {
             await db.sync_queue.update(entry.id, {
+              failed: true,
               last_error: tablesWithoutSyncVersion.has(entry.table_name)
-                ? 'بدون نسخه‌ی مبنا نوشته شد — جدول «' + entry.table_name +
-                  '» روی سرور هنوز ستون sync_version را ندارد (migration 20260930_053). ' +
-                  'داده رسید، اما تشخیص تعارض روی این جدول فعال نیست.'
-                : 'بدون نسخه‌ی مبنا نوشته شد — تشخیص تعارض ممکن نبود.',
+                ? 'جدول «' + entry.table_name + '» ستون نسخه ندارد؛ ویرایش برای بررسی نگه داشته شد.'
+                : 'نسخه‌ی مبنای ویرایش مشخص نیست؛ ویرایش برای بررسی نگه داشته شد.',
             })
           }
+          currentStatus = 'error'
+          noteConflict(entry)
+          continue
         }
       } else if (entry.operation === 'delete') {
         const { error } = await supabase.from(entry.table_name).delete().eq('id', entry.record_id)
@@ -497,7 +496,7 @@ async function pushQueue(): Promise<number> {
         tablesWithoutSyncVersion.add(entry.table_name)
         console.warn(
           `[sync] ${entry.table_name}: server copy has no sync_version column — ` +
-            'falling back to unguarded writes until migration 20260930_053 is applied',
+            'falling back to unguarded writes until migration 20260930_053 is applied'
         )
         if (entry.id) {
           await db.sync_queue.update(entry.id, {
@@ -559,6 +558,20 @@ async function pushQueue(): Promise<number> {
 }
 
 async function fullSync(): Promise<SyncResult> {
+  if (maintenanceCount > 0) {
+    return { success: false, pushed: 0, pulled: 0, errors: ['بازیابی یا نگهداری داده در حال انجام است'] }
+  }
+  if (activeRun) return activeRun
+  const run = performFullSync()
+  activeRun = run
+  try {
+    return await run
+  } finally {
+    if (activeRun === run) activeRun = null
+  }
+}
+
+async function performFullSync(): Promise<SyncResult> {
   if (currentStatus === 'syncing') {
     return { success: true, pushed: 0, pulled: 0, errors: [] }
   }
@@ -572,6 +585,34 @@ async function fullSync(): Promise<SyncResult> {
       currentStatus = 'online'
       notify()
       return { success: true, pushed: 0, pulled: 0, errors: [] }
+    }
+
+    const principal = getActivePrincipal()
+    if (!principal || !CLINIC_ID || principal.clinic_id !== CLINIC_ID) {
+      currentStatus = 'idle'
+      notify()
+      return { success: false, pushed: 0, pulled: 0, errors: ['نشست معتبر کلینیک برای همگام‌سازی لازم است'] }
+    }
+    const { data: authData, error: authError } = await supabase.auth.getSession()
+    if (
+      authError ||
+      !authData.session ||
+      authData.session.user.id !== principal.id ||
+      authData.session.access_token === 'offline-token'
+    ) {
+      currentStatus = 'idle'
+      notify()
+      return { success: false, pushed: 0, pulled: 0, errors: ['ورود معتبر سرور برای همگام‌سازی لازم است'] }
+    }
+    if (getActivePrincipal()?.id !== principal.id || CLINIC_ID !== principal.clinic_id) {
+      currentStatus = 'idle'
+      return { success: false, pushed: 0, pulled: 0, errors: ['نشست هنگام همگام‌سازی تغییر کرد'] }
+    }
+    if (syncClinicId !== CLINIC_ID) {
+      missingTableUntil.clear()
+      tablesWithoutSyncVersion.clear()
+      lastSyncAt = null
+      syncClinicId = CLINIC_ID
     }
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -614,7 +655,6 @@ async function fullSync(): Promise<SyncResult> {
 
     // Push again after pull in case pull created new conflicts
     result.pushed += await pushQueue()
-    lastSyncAt = new Date().toISOString()
 
     // MOD-SYNC-003 | The status this line used to compute was
     //   result.errors.length > 0 ? 'online' : 'online'
@@ -647,15 +687,19 @@ async function fullSync(): Promise<SyncResult> {
       currentStatus = 'error'
       result.success = false
       result.errors.push(
-        `${conflicts} ویرایش با نسخه‌ی جدیدتری روی سرور تعارض داشت و برای بررسی نگه داشته شد — هیچ ویرایشی حذف نشد.`,
+        `${conflicts} ویرایش با نسخه‌ی جدیدتری روی سرور تعارض داشت و برای بررسی نگه داشته شد — هیچ ویرایشی حذف نشد.`
       )
     }
     if (blockedByRls > 0) {
       currentStatus = 'error'
       result.success = false
       result.errors.push(
-        `${blockedByRls} رکورد به‌دلیل نداشتن دسترسی نوشتن روی سرور ارسال نشد و فقط روی این دستگاه نگه داشته شد.`,
+        `${blockedByRls} رکورد به‌دلیل نداشتن دسترسی نوشتن روی سرور ارسال نشد و فقط روی این دستگاه نگه داشته شد.`
       )
+    }
+    const remaining = (await db.sync_queue.toArray()).filter(belongsToActiveClinic)
+    if (result.success && remaining.length === 0 && !result.heldLocallyOnly) {
+      lastSyncAt = new Date().toISOString()
     }
   } catch (err: any) {
     currentStatus = 'error'
@@ -672,6 +716,7 @@ export async function autoRepairPoisonedSyncQueue(): Promise<number> {
     const all = await db.sync_queue.toArray()
     let repaired = 0
     for (const entry of all) {
+      if (!belongsToActiveClinic(entry)) continue
       const err = entry.last_error || ''
       const dataStr = JSON.stringify(entry.data || {})
       const isPoisoned = err.includes('2-00-02') || err.includes('out of range') || dataStr.includes('2-00-02')
@@ -686,8 +731,10 @@ export async function autoRepairPoisonedSyncQueue(): Promise<number> {
           })
           repaired++
         } else {
-          await db.sync_queue.delete(entry.id)
-          repaired++
+          await db.sync_queue.update(entry.id, {
+            failed: true,
+            last_error: 'داده‌ی صف قابل ترمیم خودکار نیست؛ برای بررسی نگه داشته شد.',
+          })
         }
       }
     }
@@ -728,8 +775,12 @@ export async function queueOperation(
   tableName: TableName,
   operation: 'insert' | 'update' | 'delete',
   recordId: string,
-  data?: any,
+  data?: any
 ): Promise<void> {
+  if (!CLINIC_ID || !getActivePrincipal() || getActivePrincipal()?.clinic_id !== CLINIC_ID) {
+    throw new Error('برای ثبت عملیات، نشست معتبر کلینیک لازم است')
+  }
+  if (data?.clinic_id && data.clinic_id !== CLINIC_ID) throw new Error('رکورد متعلق به کلینیک فعال نیست')
   // MOD-SYNC-008 | Record which version of the row this edit was based on.
   //
   // Without this there is no way to tell "the server moved on and I overwrote
@@ -755,6 +806,7 @@ export async function queueOperation(
   }
 
   const entry: SyncQueueEntry = {
+    clinic_id: CLINIC_ID,
     table_name: tableName,
     operation,
     record_id: recordId,
@@ -764,14 +816,23 @@ export async function queueOperation(
     ...(baseSyncVersion !== null ? { base_sync_version: baseSyncVersion } : {}),
   }
   await db.sync_queue.add(entry)
-  await refreshPendingCount()
-  logAudit(tableName, operation, recordId)
-
-  // Broadcast change immediately across all connected devices (<50ms) and local tabs
-  notifyDataChanged(tableName, operation, recordId, data)
-
-  if (typeof navigator !== 'undefined' && navigator.onLine) {
-    enqueueSync(1000)
+  const publishCommittedWrite = () =>
+    Dexie.ignoreTransaction(async () => {
+      await refreshPendingCount()
+      void logAudit(tableName, operation, recordId)
+      notifyDataChanged(tableName, operation, recordId, data)
+      if (typeof navigator !== 'undefined' && navigator.onLine) enqueueSync(1000)
+    })
+  // A caller may be composing a larger atomic ledger write. Observers and
+  // audit logging must neither see a rollback nor inherit its limited stores.
+  let transaction = Dexie.currentTransaction
+  while (transaction?.parent) transaction = transaction.parent
+  if (transaction) {
+    transaction.on('complete', () => {
+      void publishCommittedWrite().catch((error) => console.warn('[sync] committed-write notification failed:', error))
+    })
+  } else {
+    await publishCommittedWrite()
   }
 }
 
@@ -824,12 +885,15 @@ export function initSyncEngine(): () => void {
 
 export async function getFailedSyncEntries(): Promise<SyncQueueEntry[]> {
   const all = await db.sync_queue.toArray()
-  return all.filter((e) => e.failed).sort((a, b) => b.created_at - a.created_at)
+  return all
+    .filter((e) => (belongsToActiveClinic(e) || canReviewUnattributedEntry(e)) && e.failed)
+    .sort((a, b) => b.created_at - a.created_at)
 }
 
 /** Resets the entry, sanitizes dates, and immediately pushes to cloud. */
 export async function retryFailedEntry(id: number): Promise<SyncResult> {
   const entry = await db.sync_queue.get(id)
+  requireOwnedEntry(entry)
   if (entry && entry.data && typeof entry.data === 'object') {
     const { cleaned } = sanitiseDates(entry.data)
     await db.sync_queue.update(id, { data: cleaned, failed: false, retry_count: 0, last_error: undefined })
@@ -846,7 +910,7 @@ export async function retryFailedEntry(id: number): Promise<SyncResult> {
  */
 export async function repairAndRetryEntry(id: number): Promise<{ clearedFields: string[]; syncResult: SyncResult }> {
   const entry = await db.sync_queue.get(id)
-  if (!entry) return { clearedFields: [], syncResult: { success: false, pushed: 0, pulled: 0, errors: ['مورد یافت نشد'] } }
+  requireOwnedEntry(entry)
 
   const payload = entry.data as Record<string, unknown> | null
   let clearedFields: string[] = []
@@ -870,6 +934,7 @@ export async function repairAndRetryEntry(id: number): Promise<{ clearedFields: 
 export async function retryAllFailedEntries(): Promise<SyncResult> {
   const failed = await getFailedSyncEntries()
   for (const e of failed) {
+    if (!belongsToActiveClinic(e)) continue // Review does not authorize tenant attribution or sending.
     if (e.id) {
       const data = e.data && typeof e.data === 'object' ? sanitiseDates(e.data).cleaned : e.data
       await db.sync_queue.update(e.id, { data, failed: false, retry_count: 0, last_error: undefined })
@@ -882,6 +947,13 @@ export async function retryAllFailedEntries(): Promise<SyncResult> {
 /** Explicit, deliberate discard — only ever called by a human clicking a
  * confirm button in Settings, never automatically. */
 export async function discardFailedEntry(id: number): Promise<void> {
+  const entry = await db.sync_queue.get(id)
+  if (!entry || !canReviewUnattributedEntry(entry)) requireOwnedEntry(entry)
+  // Pull may have skipped this pending row while advancing beyond its server
+  // timestamp. Rewind before discarding so the next sync restores server truth.
+  if (belongsToActiveClinic(entry)) {
+    await db.sync_meta.put({ table_name: `${CLINIC_ID}:${entry.table_name}`, last_sync_at: '' })
+  }
   await db.sync_queue.delete(id)
   await refreshPendingCount()
 }

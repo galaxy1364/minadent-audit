@@ -1,8 +1,17 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Check, X, AlertTriangle, Loader2, Edit2, Plus, Eye,
-  ChevronLeft, ShieldCheck, Sparkles, Zap,
+  Check,
+  X,
+  AlertTriangle,
+  Loader2,
+  Edit2,
+  Plus,
+  Eye,
+  ChevronLeft,
+  ShieldCheck,
+  Sparkles,
+  Zap,
 } from 'lucide-react'
 import { h, startContinuousHaptic, stopContinuousHaptic } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -38,9 +47,30 @@ export interface ConfirmActionConfig {
 }
 
 const typeMeta = {
-  create: { icon: <Plus size={28} />, color: 'from-teal-500 to-teal-700', bg: 'bg-teal-50 dark:bg-teal-950/40', text: 'text-teal-700 dark:text-teal-300', ring: 'ring-teal-200 dark:ring-teal-800', label: 'ثبت جدید' },
-  edit:   { icon: <Edit2 size={28} />, color: 'from-sky-500 to-sky-700', bg: 'bg-sky-50 dark:bg-sky-950/40', text: 'text-sky-700 dark:text-sky-300', ring: 'ring-sky-200 dark:ring-sky-800', label: 'ویرایش' },
-  status: { icon: <Check size={28} />, color: 'from-emerald-500 to-emerald-700', bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-700 dark:text-emerald-300', ring: 'ring-emerald-200 dark:ring-emerald-800', label: 'تغییر وضعیت' },
+  create: {
+    icon: <Plus size={28} />,
+    color: 'from-teal-500 to-teal-700',
+    bg: 'bg-teal-50 dark:bg-teal-950/40',
+    text: 'text-teal-700 dark:text-teal-300',
+    ring: 'ring-teal-200 dark:ring-teal-800',
+    label: 'ثبت جدید',
+  },
+  edit: {
+    icon: <Edit2 size={28} />,
+    color: 'from-sky-500 to-sky-700',
+    bg: 'bg-sky-50 dark:bg-sky-950/40',
+    text: 'text-sky-700 dark:text-sky-300',
+    ring: 'ring-sky-200 dark:ring-sky-800',
+    label: 'ویرایش',
+  },
+  status: {
+    icon: <Check size={28} />,
+    color: 'from-emerald-500 to-emerald-700',
+    bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+    text: 'text-emerald-700 dark:text-emerald-300',
+    ring: 'ring-emerald-200 dark:ring-emerald-800',
+    label: 'تغییر وضعیت',
+  },
 }
 
 type WizardStep = 'preview' | 'confirm' | 'executing' | 'done'
@@ -59,7 +89,12 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
   useEffect(() => {
     if (config) {
-      setStep('preview'); setExecuting(false); setProgress(0); setHoldProgress(0); setError(null); holdDone.current = false
+      setStep('preview')
+      setExecuting(false)
+      setProgress(0)
+      setHoldProgress(0)
+      setError(null)
+      holdDone.current = false
     }
   }, [config])
 
@@ -68,7 +103,10 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   useEffect(() => {
     if (!config) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && step !== 'executing') { h.cancel(); onClose() }
+      if (e.key === 'Escape' && step !== 'executing') {
+        h.cancel()
+        onClose()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -76,7 +114,9 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
   // iOS edge-swipe-back / Android back gesture closes the dialog instead of
   // navigating the page underneath it away, unless a save is mid-flight.
-  useBackDismiss(!!config, () => { if (step !== 'executing') onClose() })
+  useBackDismiss(!!config, () => {
+    if (step !== 'executing') onClose()
+  })
 
   // ── Progress bar animation during execution ──
   useEffect(() => {
@@ -112,7 +152,10 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       h.success()
       chimes.playSuccess()
       setStep('done')
-      setTimeout(() => { h.release(); onClose() }, 1100)
+      setTimeout(() => {
+        h.release()
+        onClose()
+      }, 1100)
     } catch (err: any) {
       h.error()
       chimes.playWarning()
@@ -143,7 +186,10 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   }, [config, handleExecute])
 
   const cancelHold = useCallback(() => {
-    if (holdTimer.current) { clearInterval(holdTimer.current); holdTimer.current = null }
+    if (holdTimer.current) {
+      clearInterval(holdTimer.current)
+      holdTimer.current = null
+    }
     if (!holdDone.current) {
       stopContinuousHaptic()
       h.cancel()
@@ -152,7 +198,9 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   }, [])
 
   useEffect(() => {
-    return () => { if (holdTimer.current) clearInterval(holdTimer.current) }
+    return () => {
+      if (holdTimer.current) clearInterval(holdTimer.current)
+    }
   }, [])
 
   if (!config) return null
@@ -160,7 +208,10 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   const currentStepIdx = stepOrder.indexOf(step)
 
   return createPortal(
-      <div className="app-modal-overlay fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={executing ? undefined : onClose}>
+    <div
+      className="app-modal-overlay fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      onClick={executing ? undefined : onClose}
+    >
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-md" onClick={executing ? undefined : onClose} />
 
       <div
@@ -174,16 +225,30 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
           <div className="absolute -bottom-4 -left-4 w-24 h-24 rounded-full bg-white/20 dark:bg-white/5 blur-xl" />
 
           <div className="relative flex items-center gap-3">
-            <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-white shadow-lg press-scale-lg ring-4 ring-white/50 dark:ring-white/20`}>
-              {step === 'done' ? <Check size={28} /> : step === 'executing' ? <Loader2 size={28} className="animate-spin" /> : meta.icon}
+            <div
+              className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-white shadow-lg press-scale-lg ring-4 ring-white/50 dark:ring-white/20`}
+            >
+              {step === 'done' ? (
+                <Check size={28} />
+              ) : step === 'executing' ? (
+                <Loader2 size={28} className="animate-spin" />
+              ) : (
+                meta.icon
+              )}
             </div>
             <div className="flex-1">
               <p className={`text-3xs font-bold uppercase tracking-wider ${meta.text}`}>{meta.label}</p>
-              <h3 className="text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-tight">{config.title}</h3>
+              <h3 className="text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+                {config.title}
+              </h3>
             </div>
             {!executing && step !== 'done' && (
               <button
-                onClick={() => { h.cancel(); chimes.playPop(); onClose() }}
+                onClick={() => {
+                  h.cancel()
+                  chimes.playPop()
+                  onClose()
+                }}
                 aria-label="بستن"
                 className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-white/70 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-all press-scale touch-manipulation"
               >
@@ -201,11 +266,15 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
                 const isDone = idx < currentStepIdx
                 return (
                   <React.Fragment key={s}>
-                    <div className={`h-1.5 rounded-full transition-all-spring ${isCurrent ? 'w-8 bg-slate-700 dark:bg-slate-300' : isDone ? 'w-4 bg-slate-400 dark:bg-slate-500' : 'w-4 bg-slate-300/60 dark:bg-slate-700'}`} />
+                    <div
+                      className={`h-1.5 rounded-full transition-all-spring ${isCurrent ? 'w-8 bg-slate-700 dark:bg-slate-300' : isDone ? 'w-4 bg-slate-400 dark:bg-slate-500' : 'w-4 bg-slate-300/60 dark:bg-slate-700'}`}
+                    />
                   </React.Fragment>
                 )
               })}
-              <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mr-auto">{stepLabels[currentStepIdx]}</span>
+              <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mr-auto">
+                {stepLabels[currentStepIdx]}
+              </span>
             </div>
           )}
         </div>
@@ -223,7 +292,9 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
           <div className="px-6 py-5 max-h-[45vh] overflow-y-auto wizard-slide-up">
             <div className="flex items-center gap-2 mb-3">
               <Eye size={14} className="text-slate-400" />
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">پیش‌نمایش اطلاعات</p>
+              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                پیش‌نمایش اطلاعات
+              </p>
             </div>
             <div className="space-y-2">
               {config.fields.map((f, i) => (
@@ -232,27 +303,48 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
                   className={`flex items-center gap-3 p-3.5 rounded-2xl field-stagger ${f.highlight ? `${meta.bg} border ${meta.ring} ring-1` : 'bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800'}`}
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
-                  {f.icon && <div className={`flex-shrink-0 ${f.highlight ? meta.text : 'text-slate-400 dark:text-slate-500'}`}>{f.icon}</div>}
+                  {f.icon && (
+                    <div className={`flex-shrink-0 ${f.highlight ? meta.text : 'text-slate-400 dark:text-slate-500'}`}>
+                      {f.icon}
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <p className="text-3xs text-slate-500 dark:text-slate-400 font-medium">{f.label}</p>
-                    <p className={`text-sm font-bold ${f.highlight ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-200'} truncate`}>{f.value}</p>
+                    <p
+                      className={`text-sm font-bold ${f.highlight ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-200'} truncate`}
+                    >
+                      {f.value}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
 
             {config.warning && (
-              <div className="flex items-start gap-2 mt-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 wizard-slide-up" style={{ animationDelay: `${config.fields.length * 60}ms` }}>
+              <div
+                className="flex items-start gap-2 mt-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 wizard-slide-up"
+                style={{ animationDelay: `${config.fields.length * 60}ms` }}
+              >
                 <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">{config.warning}</p>
               </div>
             )}
 
             <div className="flex gap-2 mt-5">
-              <button onClick={() => { h.cancel(); chimes.playPop(); onClose() }} className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth press-scale touch-manipulation">
+              <button
+                onClick={() => {
+                  h.cancel()
+                  chimes.playPop()
+                  onClose()
+                }}
+                className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth press-scale touch-manipulation"
+              >
                 انصراف
               </button>
-              <button onClick={goToConfirm} className={`flex-1 py-3.5 rounded-2xl font-bold text-sm text-white transition-all-smooth press-scale bg-gradient-to-br ${meta.color} shadow-lg touch-manipulation`}>
+              <button
+                onClick={goToConfirm}
+                className={`flex-1 py-3.5 rounded-2xl font-bold text-sm text-white transition-all-smooth press-scale bg-gradient-to-br ${meta.color} shadow-lg touch-manipulation`}
+              >
                 ادامه و تایید
               </button>
             </div>
@@ -263,7 +355,9 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
         {step === 'confirm' && (
           <div className="px-6 py-6 wizard-slide-up">
             <div className="flex flex-col items-center text-center mb-5">
-              <div className={`w-16 h-16 rounded-full ${meta.bg} flex items-center justify-center mb-3 ring-4 ring-white dark:ring-slate-800 shadow-lg`}>
+              <div
+                className={`w-16 h-16 rounded-full ${meta.bg} flex items-center justify-center mb-3 ring-4 ring-white dark:ring-slate-800 shadow-lg`}
+              >
                 <ShieldCheck size={28} className={meta.text} />
               </div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">تایید نهایی</p>
@@ -275,7 +369,10 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             {/* Mini summary */}
             <div className="flex flex-wrap gap-1.5 mb-5 justify-center">
               {config.fields.slice(0, 3).map((f, i) => (
-                <span key={i} className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-3xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+                <span
+                  key={i}
+                  className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-3xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60"
+                >
                   {f.label}: {typeof f.value === 'string' ? f.value : '...'}
                 </span>
               ))}
@@ -314,13 +411,30 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
               {holdProgress > 0 && holdProgress < 100 && (
                 <div className="absolute -inset-1 rounded-dialog pointer-events-none">
                   <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <rect x="2" y="2" width="96" height="96" rx="18" ry="18" fill="none" stroke="currentColor" strokeWidth="1" className={meta.text} strokeDasharray={`${holdProgress * 3.84} 384`} strokeLinecap="round" opacity="0.3" />
+                    <rect
+                      x="2"
+                      y="2"
+                      width="96"
+                      height="96"
+                      rx="18"
+                      ry="18"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      className={meta.text}
+                      strokeDasharray={`${holdProgress * 3.84} 384`}
+                      strokeLinecap="round"
+                      opacity="0.3"
+                    />
                   </svg>
                 </div>
               )}
             </div>
 
-            <button onClick={goBackToPreview} className="w-full mt-3 py-2.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center gap-1 press-scale touch-manipulation">
+            <button
+              onClick={goBackToPreview}
+              className="w-full mt-3 py-2.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center gap-1 press-scale touch-manipulation"
+            >
               <ChevronLeft size={14} />
               بازگشت به پیش‌نمایش
             </button>
@@ -333,9 +447,22 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             {/* Circular progress */}
             <div className="relative w-24 h-24 mb-4">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="6" className="text-slate-100 dark:text-slate-800" />
                 <circle
-                  cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="6"
+                  cx="50"
+                  cy="50"
+                  r="44"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  className="text-slate-100 dark:text-slate-800"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="44"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="6"
                   className={meta.text}
                   strokeDasharray={`${progress * 2.76} 276`}
                   strokeLinecap="round"
@@ -354,7 +481,9 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
         {/* ── Step: Done ── */}
         {step === 'done' && (
           <div className="px-6 py-12 flex flex-col items-center wizard-done-pop">
-            <div className={`w-20 h-20 rounded-full bg-gradient-to-br ${meta.color} flex items-center justify-center mb-4 shadow-xl ring-4 ring-white dark:ring-slate-800`}>
+            <div
+              className={`w-20 h-20 rounded-full bg-gradient-to-br ${meta.color} flex items-center justify-center mb-4 shadow-xl ring-4 ring-white dark:ring-slate-800`}
+            >
               <Check size={32} className="text-white" />
             </div>
             <div className="flex items-center gap-1.5 mb-1">
@@ -380,7 +509,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
         )}
       </div>
     </div>,
-    document.body,
+    document.body
   )
 }
 

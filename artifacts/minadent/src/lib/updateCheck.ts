@@ -25,7 +25,6 @@ export function markAutoApplyAttempted(): void {
   sessionStorage.setItem(AUTO_APPLY_ATTEMPTED_KEY, '1')
 }
 
-
 export interface UpdateCheckResult {
   updateAvailable: boolean
   remoteVersion: string | null
@@ -136,4 +135,3 @@ export async function applyUpdate(): Promise<void> {
     }
   }
 }
-

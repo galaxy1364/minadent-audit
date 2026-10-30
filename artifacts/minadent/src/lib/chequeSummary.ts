@@ -87,7 +87,10 @@ export interface ChequeSummary {
 }
 
 function group(list: ChequeLike[]): ChequeGroup {
-  const dues = list.map((c) => c.due_date).filter(Boolean).sort()
+  const dues = list
+    .map((c) => c.due_date)
+    .filter(Boolean)
+    .sort()
   return {
     count: list.length,
     total: list.reduce((sum, c) => sum + (c.amount || 0), 0),
@@ -100,10 +103,14 @@ export function summariseCheques(cheques: ChequeLike[], patientId?: string): Che
 
   const pendingList = mine.filter((c) => c.status === 'pending' && c.purpose !== 'guarantee')
   const depositedList = mine.filter((c) => c.status === 'deposited')
-  const inFlight = mine.filter((c) => (c.purpose === 'payment' || (c as any).purpose === 'treatment') && IN_FLIGHT.includes(c.status))
+  const inFlight = mine.filter(
+    (c) => (c.purpose === 'payment' || (c as any).purpose === 'treatment') && IN_FLIGHT.includes(c.status)
+  )
   const transferred = mine.filter((c) => c.status === 'transferred')
   // Active guarantee held by the clinic (not returned or cancelled)
-  const guarantee = mine.filter((c) => c.purpose === 'guarantee' && c.status !== 'cancelled' && c.guarantee_status !== 'returned')
+  const guarantee = mine.filter(
+    (c) => c.purpose === 'guarantee' && c.status !== 'cancelled' && c.guarantee_status !== 'returned'
+  )
   const guaranteeReturned = mine.filter((c) => c.purpose === 'guarantee' && c.guarantee_status === 'returned')
   const bounced = mine.filter((c) => c.status === 'bounced')
 
@@ -155,7 +162,8 @@ export function chequeHeadline(summary: ChequeSummary, options?: { detailed?: bo
   if (isDetailed) {
     const parts: string[] = []
     if (summary.bounced.count > 0) parts.push('چک برگشتی دارد')
-    if (summary.inFlight.count > 0 || (summary.pendingCount ?? 0) > 0) parts.push(`${summary.inFlight.count || summary.pendingCount} فقره نزد صندوق`)
+    if (summary.inFlight.count > 0 || (summary.pendingCount ?? 0) > 0)
+      parts.push(`${summary.inFlight.count || summary.pendingCount} فقره نزد صندوق`)
     if (summary.transferred.count > 0) parts.push(`${summary.transferred.count} فقره واگذار به غیر`)
     if (summary.guarantee.count > 0) parts.push(`${summary.guarantee.count} فقره امانی ضمانت`)
     if (summary.guaranteeReturned.count > 0) parts.push('چک ضمانت مسترد شده')

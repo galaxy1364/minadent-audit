@@ -7,8 +7,14 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  SCALE_RATIO, TYPE_TOKENS, scaleStep, lineHeightFor, fluidClamp,
-  BASE_MIN_PX, BASE_MAX_PX, type TypeToken,
+  SCALE_RATIO,
+  TYPE_TOKENS,
+  scaleStep,
+  lineHeightFor,
+  fluidClamp,
+  BASE_MIN_PX,
+  BASE_MAX_PX,
+  type TypeToken,
 } from './typography'
 
 describe('مقیاس مدولار', () => {

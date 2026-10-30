@@ -1,13 +1,7 @@
 // PeriodontalPlasticStudio.tsx — Periodontal Plastic Surgery & Cairo Root Coverage Studio
 // Implements Cairo (2011) Classification (RT1, RT2, RT3), MCAT Tunnel Technique & Connective Tissue Grafting (SCTG/CAF)
 import React, { useState, useMemo } from 'react'
-import {
-  evaluatePeriodontalPlasticSurgery,
-  GingivalRecessionInput,
-  PeriodontalPlasticReport,
-  CairoRecessionType,
-  PeriodontalSurgicalApproach,
-} from '../lib/periodontalPlasticSurgeryEngine'
+import { evaluatePeriodontalPlasticSurgery, PeriodontalPlasticReport } from '../lib/periodontalPlasticSurgeryEngine'
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -15,17 +9,13 @@ import { createPerioPlasticCase } from '../lib/api'
 import {
   Scissors,
   Sparkles,
-  Activity,
   AlertTriangle,
   CheckCircle2,
   Shield,
-  HeartPulse,
   Sliders,
   Droplet,
   Copy,
   Printer,
-  FileText,
-  Info,
   AlertOctagon,
   Cigarette,
   Save,
@@ -161,12 +151,16 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
             <p><strong>تغییر فنوتیپ بافتی:</strong> ${report.phenotypeModificationGuidanceFa}</p>
           </div>
 
-          ${report.surgicalPrecautionsFa.length > 0 ? `
+          ${
+            report.surgicalPrecautionsFa.length > 0
+              ? `
             <div class="warn">
               <strong>هشدارها و الزامات جراحی:</strong><br/>
-              ${report.surgicalPrecautionsFa.map(p => `• ${p}`).join('<br/>')}
+              ${report.surgicalPrecautionsFa.map((p) => `• ${p}`).join('<br/>')}
             </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           <div class="footer">
             کلینیک تخصصی دندانپزشکی مینادنت • گزارش خودکار موتور محاسباتی جراحی پریودنتال
@@ -238,7 +232,15 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                 <h2 className="text-lg font-black text-slate-800 dark:text-slate-100">
                   استودیو جراحی پلاستیک پریودنتال و پوشش ریشه (Cairo RT1-RT3)
                 </h2>
-                <Badge color={report.cairoClassification === 'CAIRO_RT1' ? 'success' : report.cairoClassification === 'CAIRO_RT2' ? 'warning' : 'danger'}>
+                <Badge
+                  color={
+                    report.cairoClassification === 'CAIRO_RT1'
+                      ? 'success'
+                      : report.cairoClassification === 'CAIRO_RT2'
+                        ? 'warning'
+                        : 'danger'
+                  }
+                >
                   {report.cairoClassification}
                 </Badge>
               </div>
@@ -381,10 +383,19 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                   strokeWidth="2.5"
                   strokeDasharray="4 2"
                 />
-                <text x="252" y="173" fill="#38bdf8" fontSize="10" fontWeight="bold">CEJ اصلی</text>
+                <text x="252" y="173" fill="#38bdf8" fontSize="10" fontWeight="bold">
+                  CEJ اصلی
+                </text>
 
                 {/* 4. Alveolar Mucosa Layer (Below MGJ) */}
-                <rect x="50" y={mgjY} width="300" height={Math.max(10, 350 - mgjY)} fill="url(#alveolarGrad)" opacity="0.85" />
+                <rect
+                  x="50"
+                  y={mgjY}
+                  width="300"
+                  height={Math.max(10, 350 - mgjY)}
+                  fill="url(#alveolarGrad)"
+                  opacity="0.85"
+                />
 
                 {/* 5. Keratinized Gingival Band (Between gingivalMarginY and mgjY) */}
                 <path
@@ -415,20 +426,53 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                 {/* Interdental Papillae Peak (Mesial & Distal) */}
                 <circle cx="120" cy={papillaY} r="3.5" fill="#f43f5e" />
                 <circle cx="280" cy={papillaY} r="3.5" fill="#f43f5e" />
-                <text x="75" y={papillaY - 6} fill="#fda4af" fontSize="9">پاپیلا اینترپروگزیمال</text>
+                <text x="75" y={papillaY - 6} fill="#fda4af" fontSize="9">
+                  پاپیلا اینترپروگزیمال
+                </text>
 
                 {/* Mucogingival Junction (MGJ) Line */}
                 <line x1="50" y1={mgjY} x2="350" y2={mgjY} stroke="#fde047" strokeWidth="1.5" strokeDasharray="3 3" />
-                <text x="260" y={mgjY - 4} fill="#fde047" fontSize="9">خط موکوژینژیوال (MGJ)</text>
+                <text x="260" y={mgjY - 4} fill="#fde047" fontSize="9">
+                  خط موکوژینژیوال (MGJ)
+                </text>
 
                 {/* Buccal Recession Depth Dimension Arrow */}
                 {buccalRecessionDepthMm > 0 && (
                   <g>
-                    <line x1="200" y1={cejY} x2="200" y2={gingivalMarginY} stroke="#ef4444" strokeWidth="2" markerEnd="url(#arrow)" />
+                    <line
+                      x1="200"
+                      y1={cejY}
+                      x2="200"
+                      y2={gingivalMarginY}
+                      stroke="#ef4444"
+                      strokeWidth="2"
+                      markerEnd="url(#arrow)"
+                    />
                     <line x1="188" y1={cejY} x2="212" y2={cejY} stroke="#ef4444" strokeWidth="1.5" />
-                    <line x1="188" y1={gingivalMarginY} x2="212" y2={gingivalMarginY} stroke="#ef4444" strokeWidth="1.5" />
-                    <rect x="206" y={cejY + (gingivalMarginY - cejY) / 2 - 9} width="58" height="18" rx="4" fill="#7f1d1d" opacity="0.9" />
-                    <text x="210" y={cejY + (gingivalMarginY - cejY) / 2 + 4} fill="#fca5a5" fontSize="10" fontWeight="bold">
+                    <line
+                      x1="188"
+                      y1={gingivalMarginY}
+                      x2="212"
+                      y2={gingivalMarginY}
+                      stroke="#ef4444"
+                      strokeWidth="1.5"
+                    />
+                    <rect
+                      x="206"
+                      y={cejY + (gingivalMarginY - cejY) / 2 - 9}
+                      width="58"
+                      height="18"
+                      rx="4"
+                      fill="#7f1d1d"
+                      opacity="0.9"
+                    />
+                    <text
+                      x="210"
+                      y={cejY + (gingivalMarginY - cejY) / 2 + 4}
+                      fill="#fca5a5"
+                      fontSize="10"
+                      fontWeight="bold"
+                    >
                       {buccalRecessionDepthMm.toFixed(1)} mm
                     </text>
                   </g>
@@ -448,7 +492,9 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                       strokeWidth="1.5"
                       strokeDasharray="2 2"
                     />
-                    <text x="175" y={cejY + 20} fill="#ffffff" fontSize="9" fontWeight="bold">پیوند SCTG</text>
+                    <text x="175" y={cejY + 20} fill="#ffffff" fontSize="9" fontWeight="bold">
+                      پیوند SCTG
+                    </text>
                   </g>
                 )}
               </svg>
@@ -458,13 +504,17 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
             <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800 text-center">
               <div className="bg-slate-800/60 p-2 rounded-lg">
                 <span className="text-3xs text-slate-400 block">کلاس تشخیصی کایرو</span>
-                <span className={`text-xs font-bold ${report.cairoClassification === 'CAIRO_RT1' ? 'text-emerald-400' : report.cairoClassification === 'CAIRO_RT2' ? 'text-amber-400' : 'text-rose-400'}`}>
+                <span
+                  className={`text-xs font-bold ${report.cairoClassification === 'CAIRO_RT1' ? 'text-emerald-400' : report.cairoClassification === 'CAIRO_RT2' ? 'text-amber-400' : 'text-rose-400'}`}
+                >
                   {report.cairoClassification}
                 </span>
               </div>
               <div className="bg-slate-800/60 p-2 rounded-lg">
                 <span className="text-3xs text-slate-400 block">عرض لثه کراتینیزه (KTW)</span>
-                <span className={`text-xs font-bold font-mono ${keratinizedTissueWidthMm < 2.0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                <span
+                  className={`text-xs font-bold font-mono ${keratinizedTissueWidthMm < 2.0 ? 'text-rose-400' : 'text-emerald-400'}`}
+                >
                   {keratinizedTissueWidthMm.toFixed(1)} mm
                 </span>
               </div>
@@ -567,7 +617,9 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   تخریب اتصال بین‌دندانی (Interproximal Loss):
                 </span>
-                <span className={`font-mono font-bold ${interproximalAttachmentLossMm > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                <span
+                  className={`font-mono font-bold ${interproximalAttachmentLossMm > 0 ? 'text-amber-600' : 'text-emerald-600'}`}
+                >
                   {interproximalAttachmentLossMm.toFixed(1)} mm
                 </span>
               </div>
@@ -584,18 +636,18 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                 {interproximalAttachmentLossMm === 0
                   ? 'صفر میلی‌متر: فاقد تخریب بین‌دندانی (شرط کلاس RT1 و پوشش ۱۰۰٪)'
                   : interproximalAttachmentLossMm <= buccalRecessionDepthMm
-                  ? 'کمتر از باکال: کلاس RT2 (پوشش نسبی ۶۰-۸۰٪)'
-                  : 'فراتر از باکال: کلاس RT3 (منع جراحی پوشش ریشه)'}
+                    ? 'کمتر از باکال: کلاس RT2 (پوشش نسبی ۶۰-۸۰٪)'
+                    : 'فراتر از باکال: کلاس RT3 (منع جراحی پوشش ریشه)'}
               </span>
             </div>
 
             {/* Keratinized Tissue Width (KTW) Slider */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  عرض لثه کراتینیزه (KTW):
-                </span>
-                <span className={`font-mono font-bold ${keratinizedTissueWidthMm < 2.0 ? 'text-rose-600 font-black' : 'text-emerald-600'}`}>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">عرض لثه کراتینیزه (KTW):</span>
+                <span
+                  className={`font-mono font-bold ${keratinizedTissueWidthMm < 2.0 ? 'text-rose-600 font-black' : 'text-emerald-600'}`}
+                >
                   {keratinizedTissueWidthMm.toFixed(1)} mm
                 </span>
               </div>
@@ -621,9 +673,7 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   ضخامت بافت لثه (Phenotype Thickness):
                 </span>
-                <span className="font-mono font-bold text-teal-600">
-                  {gingivalThicknessMm.toFixed(1)} mm
-                </span>
+                <span className="font-mono font-bold text-teal-600">{gingivalThicknessMm.toFixed(1)} mm</span>
               </div>
               <input
                 type="range"
@@ -683,21 +733,25 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
           </Card>
 
           {/* ── Predictability & Staging Summary Card ── */}
-          <Card className={`p-4 sm:p-5 border-2 ${
-            report.cairoClassification === 'CAIRO_RT1'
-              ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-500'
-              : report.cairoClassification === 'CAIRO_RT2'
-              ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-500'
-              : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-500'
-          }`}>
+          <Card
+            className={`p-4 sm:p-5 border-2 ${
+              report.cairoClassification === 'CAIRO_RT1'
+                ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-500'
+                : report.cairoClassification === 'CAIRO_RT2'
+                  ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-500'
+                  : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-500'
+            }`}
+          >
             <div className="flex items-start gap-3">
-              <div className={`p-2.5 rounded-xl ${
-                report.cairoClassification === 'CAIRO_RT1'
-                  ? 'bg-emerald-600 text-white'
-                  : report.cairoClassification === 'CAIRO_RT2'
-                  ? 'bg-amber-600 text-white'
-                  : 'bg-rose-600 text-white'
-              }`}>
+              <div
+                className={`p-2.5 rounded-xl ${
+                  report.cairoClassification === 'CAIRO_RT1'
+                    ? 'bg-emerald-600 text-white'
+                    : report.cairoClassification === 'CAIRO_RT2'
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-rose-600 text-white'
+                }`}
+              >
                 {report.cairoClassification === 'CAIRO_RT1' ? (
                   <CheckCircle2 className="w-5 h-5" />
                 ) : report.cairoClassification === 'CAIRO_RT2' ? (
@@ -714,7 +768,8 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
                   {report.rootCoveragePredictabilityFa}
                 </p>
                 <p className="text-3xs text-slate-500 dark:text-slate-400 pt-1">
-                  طبقه‌بندی استاندارد کایرو ۲۰۱۱، جایگزین طبقه‌بندی سنتی میلر (Miller 1985) با تکیه بر سطح اتصال اینترپروگزیمال.
+                  طبقه‌بندی استاندارد کایرو ۲۰۱۱، جایگزین طبقه‌بندی سنتی میلر (Miller 1985) با تکیه بر سطح اتصال
+                  اینترپروگزیمال.
                 </p>
               </div>
             </div>

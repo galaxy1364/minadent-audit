@@ -63,8 +63,10 @@ export function evaluatePeriImplantStatus(input: PeriImplantAssessmentInput): Pe
   const riskFactors: string[] = []
 
   if (input.patientIsSmoker) riskFactors.push('مصرف دخانیات (افزایش ۳ برابری خطر شکست ایمپلنت و تضعیف لکوسیت‌های PMN)')
-  if (input.hasHistoryOfPeriodontitis) riskFactors.push('سابقه بیماری پریودنتیت درمان‌نشده (استقرار باکتری‌های کمپلکس قرمز پریوپاتوژن در دهان)')
-  if (input.isRetainedSubgingivalCementSuspected) riskFactors.push('سیمان زیرلثه‌ای باقی‌مانده (Cement-Induced Peri-implantitis) - عامل شایع التهاب حاد ایاتروژنیک')
+  if (input.hasHistoryOfPeriodontitis)
+    riskFactors.push('سابقه بیماری پریودنتیت درمان‌نشده (استقرار باکتری‌های کمپلکس قرمز پریوپاتوژن در دهان)')
+  if (input.isRetainedSubgingivalCementSuspected)
+    riskFactors.push('سیمان زیرلثه‌ای باقی‌مانده (Cement-Induced Peri-implantitis) - عامل شایع التهاب حاد ایاتروژنیک')
 
   // 1. Implant Mobility = Complete Failure (Explantation Hard Stop)
   if (input.hasImplantMobility) {
@@ -74,12 +76,15 @@ export function evaluatePeriImplantStatus(input: PeriImplantAssessmentInput): Pe
       cistProtocol: 'PROTOCOL_EXPLANTATION',
       cistProtocolTitleFa: 'پروتکل خروج فوری فیکسچر (Explantation & Debridement)',
       isImplantFailureHardStop: true,
-      debridementProtocolFa: 'فیکسچر دارای لقی بالینی است و استئواینتگریشن برگشت‌ناپذیر است. خارج‌سازی فوری با کیت‌های Explantation Kit یا ترفین (Trephine Bur) با حداقل آسیب به دیواره‌های استخوان آلوئول الزامی است.',
+      debridementProtocolFa:
+        'فیکسچر دارای لقی بالینی است و استئواینتگریشن برگشت‌ناپذیر است. خارج‌سازی فوری با کیت‌های Explantation Kit یا ترفین (Trephine Bur) با حداقل آسیب به دیواره‌های استخوان آلوئول الزامی است.',
       antimicrobialRegimenFa: 'کوآموکسی‌کلاو ۶۲۵ میلی‌گرم هر ۸ ساعت به مدت ۷ روز به همراه دهان‌شویه کلرهگزیدین ۰.۱۲٪.',
-      surgicalInterventionFa: 'کورتاژ گرانولاسیون عفونی، ضدعفونی بستر و پیوند استخوان تاخیری پس از ۲ ماه التیام بافت نرم.',
+      surgicalInterventionFa:
+        'کورتاژ گرانولاسیون عفونی، ضدعفونی بستر و پیوند استخوان تاخیری پس از ۲ ماه التیام بافت نرم.',
       riskFactorsIdentifiedFa: riskFactors,
       maintenanceRecallWeeks: 2,
-      clinicalSummaryFa: 'ایست کامل بالینی: به دلیل لقی فیکسچر، نگهداری ایمپلنت غیرممکن است و خارج‌سازی سریع (Explantation) جهت ممانعت از تخریب استخوان فک الزامی است.',
+      clinicalSummaryFa:
+        'ایست کامل بالینی: به دلیل لقی فیکسچر، نگهداری ایمپلنت غیرممکن است و خارج‌سازی سریع (Explantation) جهت ممانعت از تخریب استخوان فک الزامی است.',
     }
   }
 
@@ -103,7 +108,8 @@ export function evaluatePeriImplantStatus(input: PeriImplantAssessmentInput): Pe
     statusTitle = 'بافت‌های پری‌ایمپلنت سالم (Peri-Implant Health)'
     cist = 'PROTOCOL_A'
     cistTitle = 'پروتکل A (نگهداری مکانیکی روتین)'
-    debridement = 'جرم‌گیری غیرمخرب با قلم‌های فیبرکربن، تیتانیوم درجه ۴ یا پودر گلیسین با فشار کنترل‌شده هوایی (Air-polishing) هر ۶ ماه.'
+    debridement =
+      'جرم‌گیری غیرمخرب با قلم‌های فیبرکربن، تیتانیوم درجه ۴ یا پودر گلیسین با فشار کنترل‌شده هوایی (Air-polishing) هر ۶ ماه.'
     recallWeeks = 24
   } else if (inflammation && bLoss <= 0.5) {
     // Mucositis
@@ -111,8 +117,10 @@ export function evaluatePeriImplantStatus(input: PeriImplantAssessmentInput): Pe
     statusTitle = 'موکوزیت پری‌ایمپلنت (Peri-Implant Mucositis - التهاب محدود به بافت نرم بدون تحلیل استخوان)'
     cist = 'PROTOCOL_B'
     cistTitle = 'پروتکل B (دبریدمان مکانیکی + شستشوی آنتی‌سپتیک)'
-    debridement = 'دبریدمان دقیق بیوفیلم زیرلثه‌ای با ایرپالیشینگ گلیسین/اریتریتول و بررسی بالینی زیر استریومیکروسکوپ جهت پاکسازی اضافات سیمان.'
-    antimicrobial = 'شستشوی زیرلثه‌ای با کلرهگزیدین گلوکونات ۰.۱۲٪ به مدت ۳ هفته و آموزش استفاده از مسواک‌های بین‌دندانی با پوشش تفلونی (Plastic-coated interdental brushes).'
+    debridement =
+      'دبریدمان دقیق بیوفیلم زیرلثه‌ای با ایرپالیشینگ گلیسین/اریتریتول و بررسی بالینی زیر استریومیکروسکوپ جهت پاکسازی اضافات سیمان.'
+    antimicrobial =
+      'شستشوی زیرلثه‌ای با کلرهگزیدین گلوکونات ۰.۱۲٪ به مدت ۳ هفته و آموزش استفاده از مسواک‌های بین‌دندانی با پوشش تفلونی (Plastic-coated interdental brushes).'
     recallWeeks = 4
   } else {
     // Peri-Implantitis (bLoss > 0.5 mm & inflammation)
@@ -136,7 +144,8 @@ export function evaluatePeriImplantStatus(input: PeriImplantAssessmentInput): Pe
       recallWeeks = 2
     }
 
-    debridement = 'دبریدمان عمیق مکانیکی با تیپ‌های اولتراسونیک پیزوالکتریک سرکوب‌شده (PEEK tips) و ژل‌های ضدباکتری کلیندامایسین/مترونیدازول موضعی.'
+    debridement =
+      'دبریدمان عمیق مکانیکی با تیپ‌های اولتراسونیک پیزوالکتریک سرکوب‌شده (PEEK tips) و ژل‌های ضدباکتری کلیندامایسین/مترونیدازول موضعی.'
     antimicrobial =
       'رژیم سیستمیک ترکیبی آموکسی‌سیلین ۵۰۰ میلی‌گرم + مترونیدازول ۲۵۰ میلی‌گرم هر ۸ ساعت به مدت ۸ روز، یا کاربرد موضعی میکروکپسول‌های ماینوسیکلین (Arestin).'
 

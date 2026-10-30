@@ -5,13 +5,21 @@ import { isValidISODate } from './dateSanitise'
 // Jalali (Shamsi) date conversion utilities
 
 export const persianMonths = [
-  'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-  'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+  'فروردین',
+  'اردیبهشت',
+  'خرداد',
+  'تیر',
+  'مرداد',
+  'شهریور',
+  'مهر',
+  'آبان',
+  'آذر',
+  'دی',
+  'بهمن',
+  'اسفند',
 ]
 
-export const persianWeekdays = [
-  'شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه',
-]
+export const persianWeekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه']
 
 // Iranian week starts on شنبه (Saturday) and ends on جمعه (Friday) — in
 // an RTL grid, array index 0 renders in the RIGHTMOST column, so شنبه
@@ -98,7 +106,13 @@ export function getJalaliMonthYear(dateStr: string): { year: number; month: numb
   return { year: jy, month: jm }
 }
 
-export function getJalaliDateInfo(dateStr: string): { year: number; month: number; day: number; weekday: number; monthName: string } {
+export function getJalaliDateInfo(dateStr: string): {
+  year: number
+  month: number
+  day: number
+  weekday: number
+  monthName: string
+} {
   // Same timezone-safe parsing — see toJalaliString comment above.
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr)
   if (!m) return getJalaliDateInfo(todayLocalISO())
@@ -106,7 +120,13 @@ export function getJalaliDateInfo(dateStr: string): { year: number; month: numbe
   // offset never flips it to the previous calendar day.
   const weekdayDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)
   const [jy, jm, jd] = toJalali(Number(m[1]), Number(m[2]), Number(m[3]))
-  return { year: jy, month: jm, day: jd, weekday: jsDateToPersianWeekday(weekdayDate), monthName: persianMonths[jm - 1] }
+  return {
+    year: jy,
+    month: jm,
+    day: jd,
+    weekday: jsDateToPersianWeekday(weekdayDate),
+    monthName: persianMonths[jm - 1],
+  }
 }
 
 // ── Jalali leap year calculation ──────────────────────────
@@ -145,9 +165,15 @@ export function getJalaliMonthGrid(year: number, month: number): (number | null)
   while (currentDay <= daysInMonth) {
     week.push(currentDay)
     currentDay++
-    if (week.length === 7) { grid.push(week); week = [] }
+    if (week.length === 7) {
+      grid.push(week)
+      week = []
+    }
   }
-  if (week.length > 0) { while (week.length < 7) week.push(null); grid.push(week) }
+  if (week.length > 0) {
+    while (week.length < 7) week.push(null)
+    grid.push(week)
+  }
   return grid
 }
 

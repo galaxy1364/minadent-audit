@@ -27,19 +27,34 @@ export interface ProcedureContraindication {
 
 // Surgical & invasive procedure patterns
 const ORAL_SURGERY_PATTERNS = [
-  'جراحی', 'کشیدن', 'ایمپلنت', 'فیکسچر', 'سینوس لیفت', 'پیوند استخوان',
-  'عقل نهفته', 'اکسترکشن', 'پریودنتال', 'جراحی فلپ', 'کورتاژ باز',
-  'extraction', 'implant', 'sinus lift', 'bone graft', 'surgery'
+  'جراحی',
+  'کشیدن',
+  'ایمپلنت',
+  'فیکسچر',
+  'سینوس لیفت',
+  'پیوند استخوان',
+  'عقل نهفته',
+  'اکسترکشن',
+  'پریودنتال',
+  'جراحی فلپ',
+  'کورتاژ باز',
+  'extraction',
+  'implant',
+  'sinus lift',
+  'bone graft',
+  'surgery',
 ]
 
 const ANESTHESIA_VASOCONSTRICTOR_PATTERNS = [
-  'بی‌حسی با آدرنالین', 'اپی‌نفرین', 'لیدوکائین ۲٪ با اپی‌نفرین', 'لیدوکایین با آدرنالین',
-  'epinephrine', 'adrenaline'
+  'بی‌حسی با آدرنالین',
+  'اپی‌نفرین',
+  'لیدوکائین ۲٪ با اپی‌نفرین',
+  'لیدوکایین با آدرنالین',
+  'epinephrine',
+  'adrenaline',
 ]
 
-const RADIOGRAPHY_PATTERNS = [
-  'رادیولوژی', 'گرافی', 'opg', 'پری‌اپیکال', 'بایت وینگ', 'cbct', 'عکس دندان', 'رادیوگرافی'
-]
+const RADIOGRAPHY_PATTERNS = ['رادیولوژی', 'گرافی', 'opg', 'پری‌اپیکال', 'بایت وینگ', 'cbct', 'عکس دندان', 'رادیوگرافی']
 
 function matchesAny(text: string, patterns: string[]): boolean {
   const lower = text.toLowerCase()
@@ -85,8 +100,10 @@ export function evaluateProcedureContraindications(
       severity: 'critical',
       matchedCondition: 'مصرف داروهای بیس‌فسفونات (آلندرونات، زومتا و...)',
       procedure: proc,
-      riskDescription: 'جراحی‌های داخل دهانی، کشیدن دندان و ایمپلنت در این بیماران خطر بالای نکروز استخوان فک، عدم ترمیم و عفونت پایدار را به همراه دارد.',
-      clinicalGuideline: 'طبق دستورالعمل AAOMS: جراحی غیراورژانس کنترااندیکه است. در صورت ضرورت قطعی، رضایت‌نامه کتبی اخذ و تکنیک جراحی با حداقل تروما همراه با آنتی‌بیوتیک تراپی انجام شود.',
+      riskDescription:
+        'جراحی‌های داخل دهانی، کشیدن دندان و ایمپلنت در این بیماران خطر بالای نکروز استخوان فک، عدم ترمیم و عفونت پایدار را به همراه دارد.',
+      clinicalGuideline:
+        'طبق دستورالعمل AAOMS: جراحی غیراورژانس کنترااندیکه است. در صورت ضرورت قطعی، رضایت‌نامه کتبی اخذ و تکنیک جراحی با حداقل تروما همراه با آنتی‌بیوتیک تراپی انجام شود.',
       hardStop: true,
     })
   }
@@ -110,7 +127,9 @@ export function evaluateProcedureContraindications(
 
     alerts.push({
       id: 'anticoagulant-bleeding-risk',
-      ruleTitle: isCriticalInr ? 'خطر حاد خونریزی مهارنشدنی (INR > 3.0)' : 'احتیاط جراحی: مصرف داروهای ضد انعقاد و رقیق‌کننده خون',
+      ruleTitle: isCriticalInr
+        ? 'خطر حاد خونریزی مهارنشدنی (INR > 3.0)'
+        : 'احتیاط جراحی: مصرف داروهای ضد انعقاد و رقیق‌کننده خون',
       severity: isCriticalInr ? 'critical' : 'warning',
       matchedCondition: inr ? `داروی ضدانعقاد با INR = ${inr}` : 'سابقه مصرف داروهای ضد انعقاد/پلاکت',
       procedure: proc,
@@ -134,7 +153,9 @@ export function evaluateProcedureContraindications(
     allClinicalText.includes('prosthetic valve')
 
   if (hasEndocarditisRisk && (isSurgery || proc.includes('جرم‌گیری') || proc.includes('درمان ریشه'))) {
-    const isPenicillinAllergic = (patient.allergies || '').toLowerCase().includes('پنی') || (patient.allergies || '').toLowerCase().includes('penicillin')
+    const isPenicillinAllergic =
+      (patient.allergies || '').toLowerCase().includes('پنی') ||
+      (patient.allergies || '').toLowerCase().includes('penicillin')
 
     alerts.push({
       id: 'endocarditis-prophylaxis-alert',
@@ -142,7 +163,8 @@ export function evaluateProcedureContraindications(
       severity: 'critical',
       matchedCondition: 'سابقه بیماری پرخطر قلبی / دریچه مصنوعی',
       procedure: proc,
-      riskDescription: 'باکتریمی ناشی از دستکاری مخاط و پری‌اپیکال دندان می‌تواند موجب کلونیزاسیون باکتری‌ها روی بافت قلب و اندوکاردیت کشنده شود.',
+      riskDescription:
+        'باکتریمی ناشی از دستکاری مخاط و پری‌اپیکال دندان می‌تواند موجب کلونیزاسیون باکتری‌ها روی بافت قلب و اندوکاردیت کشنده شود.',
       clinicalGuideline: isPenicillinAllergic
         ? 'حساسیت به پنی‌سیلین: کلیندامایسین ۶۰۰ میلی‌گرم یا آزیترومایسین ۵۰۰ میلی‌گرم خوراکی، ۳۰ تا ۶۰ دقیقه قبل از شروع درمان مصرف شود.'
         : 'آموکسی‌سیلین ۲ گرم خوراکی، ۳۰ الی ۶۰ دقیقه قبل از ورود بیمار به یونیت دندانپزشکی تجویز گردد.',
@@ -167,8 +189,10 @@ export function evaluateProcedureContraindications(
       severity: 'critical',
       matchedCondition: `فشار خون بالا (${patient.bp_systolic || '?'}/${patient.bp_diastolic || '?'}) یا ایسکمی قلبی`,
       procedure: proc,
-      riskDescription: 'اپی‌نفرین می‌تواند موجب تپش قلب حاد، تاکیکاردی، جهش ناگهانی فشار خون و بحران قلبی-عروقی روی یونیت دندانپزشکی گردد.',
-      clinicalGuideline: 'از کارپول بی‌حسی مپیواکائین ۳٪ بدون آدرنالین (Mepivacaine 3% plain) استفاده شود و فشار خون بیمار حین درمان پایش گردد.',
+      riskDescription:
+        'اپی‌نفرین می‌تواند موجب تپش قلب حاد، تاکیکاردی، جهش ناگهانی فشار خون و بحران قلبی-عروقی روی یونیت دندانپزشکی گردد.',
+      clinicalGuideline:
+        'از کارپول بی‌حسی مپیواکائین ۳٪ بدون آدرنالین (Mepivacaine 3% plain) استفاده شود و فشار خون بیمار حین درمان پایش گردد.',
       hardStop: false,
     })
   }
@@ -192,7 +216,8 @@ export function evaluateProcedureContraindications(
         matchedCondition: `دوران بارداری (سه‌ماهه ${trimester === 1 ? 'اول - ارگانوژنز' : trimester === 2 ? 'دوم' : 'سوم'})`,
         procedure: proc,
         riskDescription: 'پرتوگیری جنین به ویژه در سه‌ماهه اول تشکیل اندام‌ها باید به حداقل ممکن برسد.',
-        clinicalGuideline: 'فقط در موارد اورژانسی غیرقابل اجتناب با استفاده از پیش‌بند سربی دوطرفه و محافظ تیروئید و فیلم دیجیتال انجام گیرد.',
+        clinicalGuideline:
+          'فقط در موارد اورژانسی غیرقابل اجتناب با استفاده از پیش‌بند سربی دوطرفه و محافظ تیروئید و فیلم دیجیتال انجام گیرد.',
         hardStop: trimester === 1,
       })
     }
@@ -204,7 +229,8 @@ export function evaluateProcedureContraindications(
         matchedCondition: `دوران بارداری (سه‌ماهه ${trimester === 1 ? 'اول' : 'سوم'})`,
         procedure: proc,
         riskDescription: 'استرس جراحی و داروهای تسکین درد می‌تواند بر سلامت مادر و جنین اثر سوء بگذارد.',
-        clinicalGuideline: 'بهترین زمان انجام اقدامات ضروری دندانپزشکی سه‌ماهه دوم بارداری است. درمان‌های زیبایی و ایمپلنت به بعد از زایمان موکول شود.',
+        clinicalGuideline:
+          'بهترین زمان انجام اقدامات ضروری دندانپزشکی سه‌ماهه دوم بارداری است. درمان‌های زیبایی و ایمپلنت به بعد از زایمان موکول شود.',
         hardStop: false,
       })
     }
@@ -219,11 +245,14 @@ export function evaluateProcedureContraindications(
   if (hasDiabetes && isSurgery) {
     alerts.push({
       id: 'diabetes-osseointegration-risk',
-      ruleTitle: isHighA1c ? 'خطر حاد شکست ایمپلنت: قند خون کنترل‌نشده (HbA1c ≥ ۸.۰)' : 'احتیاط ترمیم بافت در بیماران دیابتی',
+      ruleTitle: isHighA1c
+        ? 'خطر حاد شکست ایمپلنت: قند خون کنترل‌نشده (HbA1c ≥ ۸.۰)'
+        : 'احتیاط ترمیم بافت در بیماران دیابتی',
       severity: isHighA1c ? 'critical' : 'warning',
       matchedCondition: `دیابت قندی ${patient.diabetes_hba1c ? `(HbA1c: ${patient.diabetes_hba1c}%)` : ''}`,
       procedure: proc,
-      riskDescription: 'هایپرگلیسمی سبب اختلال در عملکرد نوتروفیل‌ها، تاخیر شدید در جوش‌خوردن استخوان و شکست استئواینتگریشن ایمپلنت می‌شود.',
+      riskDescription:
+        'هایپرگلیسمی سبب اختلال در عملکرد نوتروفیل‌ها، تاخیر شدید در جوش‌خوردن استخوان و شکست استئواینتگریشن ایمپلنت می‌شود.',
       clinicalGuideline: isHighA1c
         ? 'کاشت ایمپلنت تا کنترل HbA1c زیر ۷.۵٪ به تعویق بیفتد. در صورت ضرورت، پروتکل پیشگیری آنتی‌بیوتیکی و دهان‌شویه کلرهگزیدین ۰.۲٪ اعمال شود.'
         : 'کنترل قند خون قبل از کار و رعایت اصول استریل اکید در جراحی دندان الزامی است.',

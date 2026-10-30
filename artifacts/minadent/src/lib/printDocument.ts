@@ -64,28 +64,6 @@ const TOOLBAR_STYLES = `
  * only if both fail. Silently doing nothing is what created the trap in
  * the first place.
  */
-const TOOLBAR_SCRIPT = `
-  function mndBack() {
-    window.close();
-    setTimeout(function () {
-      if (!window.closed) {
-        if (window.history.length > 1) { window.history.back(); return; }
-        var n = document.getElementById('mnd-hint');
-        if (n) n.style.display = 'block';
-      }
-    }, 150);
-  }
-  function mndPrint() { window.print(); }
-  function mndShare(text, title) {
-    if (navigator.share) { navigator.share({ title: title, text: text }).catch(function () {}); return; }
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(function () {
-        var b = document.getElementById('mnd-share');
-        if (b) { b.textContent = 'کپی شد ✓'; }
-      }).catch(function () {});
-    }
-  }
-`
 
 /** HTML-escape for values that land inside markup. */
 export function escapeHtml(value: string): string {
@@ -94,6 +72,7 @@ export function escapeHtml(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 /**
@@ -103,14 +82,9 @@ export function buildPrintDocument(options: PrintDocumentOptions): string {
   const { title, styles, bodyHtml, shareText } = options
   const safeTitle = escapeHtml(title)
 
-  // JSON.stringify handles quotes, newlines and backslashes; the closing
-  // angle bracket is neutralised so a stray "</script>" inside patient
-  // text cannot terminate the block early.
-  const shareArg = shareText ? JSON.stringify(shareText).replace(/</g, '\\u003c') : ''
-  const titleArg = JSON.stringify(title).replace(/</g, '\\u003c')
-
+  // Escape every attribute value, including quotes in patient-provided text.
   const shareButton = shareText
-    ? `<button id="mnd-share" onclick='mndShare(${shareArg}, ${titleArg})'>ارسال برای بیمار</button>`
+    ? `<button id="mnd-share" data-action="share" data-share-text="${escapeHtml(shareText)}" data-share-title="${safeTitle}">ارسال برای بیمار</button>`
     : ''
 
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8">
@@ -119,8 +93,8 @@ export function buildPrintDocument(options: PrintDocumentOptions): string {
 <style>${styles}${TOOLBAR_STYLES}</style>
 </head><body>
 <div class="mnd-bar">
-  <button onclick="mndBack()">‹ بازگشت</button>
-  <button class="primary" onclick="mndPrint()">چاپ</button>
+  <button data-action="back">‹ بازگشت</button>
+  <button class="primary" data-action="print">چاپ</button>
   ${shareButton}
   <span class="mnd-spacer"></span>
 </div>
@@ -128,6 +102,6 @@ export function buildPrintDocument(options: PrintDocumentOptions): string {
   برای بازگشت، این صفحه را ببندید یا از حرکت بازگشت دستگاه استفاده کنید.
 </p>
 ${bodyHtml}
-<script>${TOOLBAR_SCRIPT}</script>
+<script src="${import.meta.env?.BASE_URL || '/'}print-toolbar.js" defer></script>
 </body></html>`
 }

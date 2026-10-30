@@ -7,16 +7,8 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import {
-  CLINICAL_THEMES,
-  applyTheme,
-  getActiveTheme,
-} from './themeSystem'
-import {
-  getVoiceSettings,
-  setVoiceSettings,
-  voiceAnnouncer,
-} from './clinicalVoiceAnnouncer'
+import { CLINICAL_THEMES, applyTheme, getActiveTheme } from './themeSystem'
+import { getVoiceSettings, setVoiceSettings, voiceAnnouncer } from './clinicalVoiceAnnouncer'
 import {
   validateTenantIsolation,
   filterByTenant,
@@ -24,9 +16,7 @@ import {
   maskNationalId,
   DEFAULT_CLINIC_ID,
 } from './tenantSecurity'
-import {
-  resolveOperatoryAction,
-} from './operatoryHotkeys'
+import { resolveOperatoryAction } from './operatoryHotkeys'
 import { calcPatientBalance } from './finance'
 
 describe('PHASE A: Headless Theme System & Visual Decoupling', () => {

@@ -12,7 +12,7 @@ describe('EndodonticSafetyModal Component', () => {
         patientName="رضا مرادی"
         initialToothFdi={16}
         initialWorkingLengthMm={21.5}
-      />,
+      />
     )
 
     expect(screen.getByText(/ایمنی شستشوی روت‌کانال و پیشگیری از حوادث هیپوکلریت/)).toBeDefined()
@@ -28,7 +28,7 @@ describe('EndodonticSafetyModal Component', () => {
         patientName="سارا احمدی"
         initialToothFdi={21}
         initialWorkingLengthMm={20.0}
-      />,
+      />
     )
 
     const bindingCheckbox = screen.getByLabelText(/قفل شدن و گیر مکانیکی سوزن در کانال/)

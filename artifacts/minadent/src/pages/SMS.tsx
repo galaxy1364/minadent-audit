@@ -2,13 +2,46 @@
 import { useState, useEffect, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import {
-  Megaphone, MessageSquareText, Plus, Edit2, Archive, History,
-  CheckCheck, Clock, AlertCircle, Search, RefreshCw, Trash2, Send,
-  LayoutGrid, List, RotateCcw, X, Phone, User, MessageSquare
+  Megaphone,
+  MessageSquareText,
+  Plus,
+  Edit2,
+  Archive,
+  History,
+  CheckCheck,
+  Clock,
+  AlertCircle,
+  Search,
+  RefreshCw,
+  Trash2,
+  Send,
+  LayoutGrid,
+  List,
+  RotateCcw,
+  X,
+  Phone,
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
-import { Card, Button, Input, Textarea, Select, Badge, Tabs, EmptyState, Spinner, Modal, showToast } from '../components/ui'
-import { fetchSmsTemplates, createSmsTemplate, updateSmsTemplate, deactivateSmsTemplate, fetchPatients } from '../lib/api'
+import {
+  Card,
+  Button,
+  Input,
+  Textarea,
+  Select,
+  Badge,
+  Tabs,
+  EmptyState,
+  Spinner,
+  Modal,
+  showToast,
+} from '../components/ui'
+import {
+  fetchSmsTemplates,
+  createSmsTemplate,
+  updateSmsTemplate,
+  deactivateSmsTemplate,
+  fetchPatients,
+} from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -142,7 +175,9 @@ export default function SMS() {
   }
 
   useEffect(loadData, [])
-  const ptr = usePullToRefresh(async () => { loadData() })
+  const ptr = usePullToRefresh(async () => {
+    loadData()
+  })
 
   const handleLogsUpdated = () => {
     setDeliveryLogs(getStoredSmsLogs())
@@ -153,8 +188,13 @@ export default function SMS() {
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
-            <div className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }} />
-            <span className="text-3xs text-teal-600 font-medium">{ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}</span>
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-3xs text-teal-600 font-medium">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
           </div>
         </div>
       )}
@@ -170,7 +210,9 @@ export default function SMS() {
       />
       {loading ? (
         <div className="space-y-2" aria-busy="true" aria-live="polite">
-          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton h-16 rounded-2xl" />
+          ))}
         </div>
       ) : activeTab === 'campaign' ? (
         <CampaignTab patients={patients} templates={templates} onSent={handleLogsUpdated} />
@@ -216,15 +258,15 @@ function CampaignTab({
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
 
   const handleSend = () => {
-    if (!message.trim()) { 
+    if (!message.trim()) {
       chimes.playWarning()
       showToast('error', 'متن پیامک را وارد کنید')
-      return 
+      return
     }
-    if (recipients.length === 0) { 
+    if (recipients.length === 0) {
       chimes.playWarning()
       showToast('error', 'هیچ گیرنده‌ای با این فیلتر پیدا نشد')
-      return 
+      return
     }
     h.tap()
     confirmAction({
@@ -232,7 +274,15 @@ function CampaignTab({
       title: 'ارسال پیامک انبوه (کمپین)',
       fields: [
         { label: 'تعداد گیرندگان', value: `${toPersianDigits(recipients.length)} بیمار`, highlight: true },
-        { label: 'گروه هدف', value: targetType === 'all' ? 'همه بیماران فعال' : targetType === 'tag' ? `برچسب: ${targetTag}` : `سطح VIP: ${targetVip}` },
+        {
+          label: 'گروه هدف',
+          value:
+            targetType === 'all'
+              ? 'همه بیماران فعال'
+              : targetType === 'tag'
+                ? `برچسب: ${targetTag}`
+                : `سطح VIP: ${targetVip}`,
+        },
         { label: 'متن پیامک', value: message },
       ],
       confirmLabel: 'تأیید و ارسال کمپین',
@@ -315,48 +365,98 @@ function CampaignTab({
 
   return (
     <Card className="p-5">
-      <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">ارسال یک پیام به گروهی از بیماران هم‌زمان — برای اطلاع‌رسانی، تخفیف فصلی یا معرفی خدمت جدید.</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        ارسال یک پیام به گروهی از بیماران هم‌زمان — برای اطلاع‌رسانی، تخفیف فصلی یا معرفی خدمت جدید.
+      </p>
       <p className="text-xs font-bold text-slate-500 mb-2">گروه هدف</p>
       <div className="flex items-center gap-1.5 flex-wrap mb-3">
-        <button onClick={() => setTargetType('all')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'all' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>همه‌ی بیماران فعال</button>
-        <button onClick={() => setTargetType('tag')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'tag' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>بر اساس برچسب</button>
-        <button onClick={() => setTargetType('vip')} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'vip' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>بر اساس سطح VIP</button>
+        <button
+          onClick={() => setTargetType('all')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'all' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+        >
+          همه‌ی بیماران فعال
+        </button>
+        <button
+          onClick={() => setTargetType('tag')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'tag' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+        >
+          بر اساس برچسب
+        </button>
+        <button
+          onClick={() => setTargetType('vip')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'vip' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+        >
+          بر اساس سطح VIP
+        </button>
       </div>
-      {targetType === 'tag' && (
-        allTags.length === 0 ? (
-          <p className="text-xs text-slate-400 mb-3">هنوز برچسبی روی بیماران ثبت نشده (بیماران → ویرایش بیمار → برچسب‌ها)</p>
+      {targetType === 'tag' &&
+        (allTags.length === 0 ? (
+          <p className="text-xs text-slate-400 mb-3">
+            هنوز برچسبی روی بیماران ثبت نشده (بیماران → ویرایش بیمار → برچسب‌ها)
+          </p>
         ) : (
           <div className="flex items-center gap-1.5 flex-wrap mb-3">
             {allTags.map((t) => (
-              <button key={t} onClick={() => setTargetTag(t)} className={`px-2.5 py-1 rounded-full text-2xs font-medium ${targetTag === t ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>{t}</button>
+              <button
+                key={t}
+                onClick={() => setTargetTag(t)}
+                className={`px-2.5 py-1 rounded-full text-2xs font-medium ${targetTag === t ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+              >
+                {t}
+              </button>
             ))}
           </div>
-        )
-      )}
+        ))}
       {targetType === 'vip' && (
-        <Select label="حداقل سطح VIP" value={targetVip} onChange={setTargetVip} options={[{ value: '1', label: 'برنزی و بالاتر' }, { value: '2', label: 'نقره‌ای و بالاتر' }, { value: '3', label: 'طلایی' }]} className="mb-3" />
+        <Select
+          label="حداقل سطح VIP"
+          value={targetVip}
+          onChange={setTargetVip}
+          options={[
+            { value: '1', label: 'برنزی و بالاتر' },
+            { value: '2', label: 'نقره‌ای و بالاتر' },
+            { value: '3', label: 'طلایی' },
+          ]}
+          className="mb-3"
+        />
       )}
       <div className="p-3 rounded-2xl bg-primary-50 dark:bg-primary-900/20 mb-3">
-        <p className="text-sm font-bold text-primary-700 dark:text-primary-400">{toPersianDigits(recipients.length)} گیرنده</p>
+        <p className="text-sm font-bold text-primary-700 dark:text-primary-400">
+          {toPersianDigits(recipients.length)} گیرنده
+        </p>
         <p className="text-2xs text-primary-600 dark:text-primary-500">فقط بیماران فعال با شماره تلفن ثبت‌شده</p>
       </div>
       {templates.filter((t) => t.is_active).length > 0 && (
         <Select
           label="شروع از یک قالب آماده (اختیاری)"
           value=""
-          onChange={(v) => { const t = templates.find((tt) => tt.id === v); if (t) setMessage(t.template) }}
+          onChange={(v) => {
+            const t = templates.find((tt) => tt.id === v)
+            if (t) setMessage(t.template)
+          }}
           options={templates.filter((t) => t.is_active).map((t) => ({ value: t.id, label: t.name }))}
           placeholder="انتخاب قالب..."
           className="mb-3"
         />
       )}
-      <Textarea label="متن پیامک" value={message} onChange={setMessage} rows={4} placeholder="متن پیام برای همه‌ی گیرندگان..." />
+      <Textarea
+        label="متن پیامک"
+        value={message}
+        onChange={setMessage}
+        rows={4}
+        placeholder="متن پیام برای همه‌ی گیرندگان..."
+      />
       {sending ? (
         <div className="mt-3">
           <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-            <div className="h-full bg-primary-500 transition-all" style={{ width: `${(progress.sent / Math.max(progress.total, 1)) * 100}%` }} />
+            <div
+              className="h-full bg-primary-500 transition-all"
+              style={{ width: `${(progress.sent / Math.max(progress.total, 1)) * 100}%` }}
+            />
           </div>
-          <p className="text-xs text-slate-500 mt-1.5 text-center">{toPersianDigits(progress.sent)} از {toPersianDigits(progress.total)} ارسال شد...</p>
+          <p className="text-xs text-slate-500 mt-1.5 text-center">
+            {toPersianDigits(progress.sent)} از {toPersianDigits(progress.total)} ارسال شد...
+          </p>
         </div>
       ) : (
         <Button variant="primary" onClick={handleSend} className="w-full justify-center mt-3">
@@ -376,29 +476,45 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
   const [form, setForm] = useState({ name: '', type: 'appointment_reminder', template: '', is_active: 'true' })
   const [saving, setSaving] = useState(false)
 
-  const openCreate = () => { h.tap(); setEditing(null); setForm({ name: '', type: 'appointment_reminder', template: '', is_active: 'true' }); setModalOpen(true) }
-  const openEdit = (t: SmsTemplate) => { h.tap(); setEditing(t); setForm({ name: t.name, type: t.type, template: t.template, is_active: t.is_active ? 'true' : 'false' }); setModalOpen(true) }
+  const openCreate = () => {
+    h.tap()
+    setEditing(null)
+    setForm({ name: '', type: 'appointment_reminder', template: '', is_active: 'true' })
+    setModalOpen(true)
+  }
+  const openEdit = (t: SmsTemplate) => {
+    h.tap()
+    setEditing(t)
+    setForm({ name: t.name, type: t.type, template: t.template, is_active: t.is_active ? 'true' : 'false' })
+    setModalOpen(true)
+  }
 
   const handleSave = async () => {
-    if (!form.name.trim() || !form.template.trim()) { 
+    if (!form.name.trim() || !form.template.trim()) {
       chimes.playWarning()
       showToast('error', 'نام و متن قالب الزامی است')
-      return 
+      return
     }
     setSaving(true)
     try {
-      const payload: SmsTemplateInput = { name: form.name.trim(), type: form.type, template: form.template.trim(), is_active: form.is_active === 'true' }
+      const payload: SmsTemplateInput = {
+        name: form.name.trim(),
+        type: form.type,
+        template: form.template.trim(),
+        is_active: form.is_active === 'true',
+      }
       if (editing) await updateSmsTemplate(editing.id, payload)
       else await createSmsTemplate(payload)
       chimes.playSuccess()
       showToast('success', editing ? 'قالب ویرایش شد' : 'قالب ایجاد شد')
       setModalOpen(false)
       onChange()
-    } catch { 
+    } catch {
       chimes.playWarning()
-      showToast('error', 'خطا در ذخیره') 
+      showToast('error', 'خطا در ذخیره')
+    } finally {
+      setSaving(false)
     }
-    finally { setSaving(false) }
   }
 
   const handleDelete = (t: SmsTemplate) => {
@@ -429,7 +545,9 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
   return (
     <>
       <div className="flex justify-end mb-3">
-        <Button onClick={openCreate}><Plus size={16} className="inline ml-1" /> قالب جدید</Button>
+        <Button onClick={openCreate}>
+          <Plus size={16} className="inline ml-1" /> قالب جدید
+        </Button>
       </div>
       {templates.length === 0 ? (
         <EmptyState icon={<MessageSquareText size={56} />} title="قالب پیامکی ثبت نشده است" />
@@ -447,8 +565,20 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
                   <p className="text-2xs text-slate-400 truncate mt-1">{t.template}</p>
                 </div>
                 <div className="flex gap-1 shrink-0">
-                  <button onClick={() => openEdit(t)} className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"><Edit2 size={14} /></button>
-                  <button onClick={() => handleDelete(t)} aria-label="غیرفعال کردن قالب" title="غیرفعال کردن" className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50"><Archive size={14} /></button>
+                  <button
+                    onClick={() => openEdit(t)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"
+                  >
+                    <Edit2 size={14} />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(t)}
+                    aria-label="غیرفعال کردن قالب"
+                    title="غیرفعال کردن"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50"
+                  >
+                    <Archive size={14} />
+                  </button>
                 </div>
               </div>
             </Card>
@@ -456,15 +586,48 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'ویرایش قالب' : 'قالب جدید'} size="md">
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? 'ویرایش قالب' : 'قالب جدید'}
+        size="md"
+      >
         <div className="space-y-3">
-          <Input label="نام قالب" value={form.name} onChange={(v) => setForm((p) => ({ ...p, name: v }))} placeholder="مثلا: یادآوری نوبت فردا" />
-          <Select label="نوع" value={form.type} onChange={(v) => setForm((p) => ({ ...p, type: v }))} options={smsTemplateTypes} />
-          <Textarea label="متن پیامک" value={form.template} onChange={(v) => setForm((p) => ({ ...p, template: v }))} rows={4} placeholder="متن قالب..." />
-          <Select label="وضعیت" value={form.is_active} onChange={(v) => setForm((p) => ({ ...p, is_active: v }))} options={[{ value: 'true', label: 'فعال' }, { value: 'false', label: 'غیرفعال' }]} />
+          <Input
+            label="نام قالب"
+            value={form.name}
+            onChange={(v) => setForm((p) => ({ ...p, name: v }))}
+            placeholder="مثلا: یادآوری نوبت فردا"
+          />
+          <Select
+            label="نوع"
+            value={form.type}
+            onChange={(v) => setForm((p) => ({ ...p, type: v }))}
+            options={smsTemplateTypes}
+          />
+          <Textarea
+            label="متن پیامک"
+            value={form.template}
+            onChange={(v) => setForm((p) => ({ ...p, template: v }))}
+            rows={4}
+            placeholder="متن قالب..."
+          />
+          <Select
+            label="وضعیت"
+            value={form.is_active}
+            onChange={(v) => setForm((p) => ({ ...p, is_active: v }))}
+            options={[
+              { value: 'true', label: 'فعال' },
+              { value: 'false', label: 'غیرفعال' },
+            ]}
+          />
           <div className="flex gap-2 justify-end pt-2 border-t border-slate-100 dark:border-slate-700">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>انصراف</Button>
-            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? <Spinner size={16} /> : 'ذخیره'}</Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+              انصراف
+            </Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving}>
+              {saving ? <Spinner size={16} /> : 'ذخیره'}
+            </Button>
           </div>
         </div>
       </Modal>
@@ -474,13 +637,7 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
 }
 
 // ── Delivery Logs & Telecom Reports Tab ───────────────────────────
-function DeliveryLogsTab({
-  logs,
-  onRefresh,
-}: {
-  logs: SmsDeliveryLog[]
-  onRefresh: () => void
-}) {
+function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefresh: () => void }) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'delivered' | 'queued' | 'failed'>('all')
   const [search, setSearch] = useState('')
   const [retryingId, setRetryingId] = useState<string | null>(null)
@@ -555,7 +712,7 @@ function DeliveryLogsTab({
     onRefresh()
   }
 
-  const renderDeliveryBadge = (status: SmsDeliveryLog['status'], statusText?: string) => {
+  const renderDeliveryBadge = (status: SmsDeliveryLog['status'], _statusText?: string) => {
     switch (status) {
       case 'delivered':
         return (
@@ -597,7 +754,9 @@ function DeliveryLogsTab({
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">کل پیامک‌های ارسالی</p>
         </Card>
         <Card className="p-3.5 text-center border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/20">
-          <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">٪{toPersianDigits(stats.deliveryRate)}</p>
+          <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            ٪{toPersianDigits(stats.deliveryRate)}
+          </p>
           <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">نرخ دلیوری مخابراتی</p>
         </Card>
         <Card className="p-3.5 text-center border-amber-200 dark:border-amber-900/60 bg-amber-50/20">
@@ -612,12 +771,14 @@ function DeliveryLogsTab({
 
       {/* Quick Filter Rail */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-        {([
-          { key: 'all', label: 'همه گزارش‌ها', count: stats.total },
-          { key: 'delivered', label: 'تحویل داده شده', count: stats.delivered },
-          { key: 'queued', label: 'در صف ارسال', count: stats.queued },
-          { key: 'failed', label: 'ناموفق / بلک‌لیست', count: stats.failed },
-        ] as const).map((f) => {
+        {(
+          [
+            { key: 'all', label: 'همه گزارش‌ها', count: stats.total },
+            { key: 'delivered', label: 'تحویل داده شده', count: stats.delivered },
+            { key: 'queued', label: 'در صف ارسال', count: stats.queued },
+            { key: 'failed', label: 'ناموفق / بلک‌لیست', count: stats.failed },
+          ] as const
+        ).map((f) => {
           const isActive = statusFilter === f.key
           return (
             <button
@@ -743,9 +904,7 @@ function DeliveryLogsTab({
                         {toPersianDigits(log.recipientName?.charAt(0) || '؟')}
                       </div>
                       <div>
-                        <span className="font-bold text-slate-800 dark:text-slate-100 block">
-                          {log.recipientName}
-                        </span>
+                        <span className="font-bold text-slate-800 dark:text-slate-100 block">{log.recipientName}</span>
                         <a
                           href={`tel:${log.recipientPhone}`}
                           dir="ltr"
@@ -772,9 +931,7 @@ function DeliveryLogsTab({
                   <td className="py-3 px-3 text-slate-500 font-medium whitespace-nowrap">
                     {log.carrier || 'همراه اول'}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap">
-                    {renderDeliveryBadge(log.status, log.statusText)}
-                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap">{renderDeliveryBadge(log.status, log.statusText)}</td>
                   <td className="py-3 px-3 whitespace-nowrap font-mono text-3xs text-slate-500">
                     <div>{toJalaliStringPretty(log.sentAt)}</div>
                     {log.deliveredAt && (
@@ -815,7 +972,10 @@ function DeliveryLogsTab({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filteredLogs.map((log) => (
-            <Card key={log.id} className="p-4 transition-all hover:shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+            <Card
+              key={log.id}
+              className="p-4 transition-all hover:shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+            >
               <div>
                 <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-2">

@@ -42,7 +42,7 @@ export interface SaveOutcomeMessage {
 export function staffSaveMessage(
   mode: 'created' | 'updated',
   outcome: LoginOutcome,
-  reason?: string,
+  reason?: string
 ): SaveOutcomeMessage {
   const noun = mode === 'created' ? 'پرسنل ثبت شد' : 'پرسنل ویرایش شد'
 

@@ -46,7 +46,8 @@ export function evaluateEmergencyTriage(input: TriageSymptomInput): TriageEvalua
       categoryTitleFa: 'کد قرمز: اورژانس حیاتی (سلولیت پیش‌رونده / خطر انسداد مجاری تنفسی)',
       priorityScore: 100,
       actionRequiredFa: 'اعزام فوری به اورژانس جراحی فک و صورت بیمارستان یا تماس بیدرنگ با اورژانس ۱۱۵.',
-      patientFirstAidInstructionsFa: 'بیمار در وضعیت نشسته قرار گیرد، از دراز کشیدن خودداری شود و سریعاً اکسیژن دریافت نماید.',
+      patientFirstAidInstructionsFa:
+        'بیمار در وضعیت نشسته قرار گیرد، از دراز کشیدن خودداری شود و سریعاً اکسیژن دریافت نماید.',
       notifyOnCallDoctorImmediately: true,
       maxWaitTimeMinutes: 0,
     }
@@ -77,7 +78,8 @@ export function evaluateEmergencyTriage(input: TriageSymptomInput): TriageEvalua
       categoryTitleFa: 'کد قرمز: خونریزی فعال پس از جراحی دهان',
       priorityScore: 90,
       actionRequiredFa: 'پذیرش اورژانس، بررسی محل ساکت دندان، استفاده از ژلفوم/سرجیسل و بخیه فوری بافت نرم.',
-      patientFirstAidInstructionsFa: 'یک گاز استریل مرطوب یا چای کیسه‌ای خنک را روی محل خونریزی گذاشته و با دندان‌های مقابل به مدت ۳۰ دقیقه محکم فشار دهید. از تف کردن مداوم خودداری نمایید.',
+      patientFirstAidInstructionsFa:
+        'یک گاز استریل مرطوب یا چای کیسه‌ای خنک را روی محل خونریزی گذاشته و با دندان‌های مقابل به مدت ۳۰ دقیقه محکم فشار دهید. از تف کردن مداوم خودداری نمایید.',
       notifyOnCallDoctorImmediately: true,
       maxWaitTimeMinutes: 20,
     }
@@ -90,7 +92,8 @@ export function evaluateEmergencyTriage(input: TriageSymptomInput): TriageEvalua
       categoryTitleFa: 'کد زرد: وضعیت حاد اورژانس دندانپزشکی (درد شدید یا اکسپوز پالپ)',
       priorityScore: 60 + input.painScoreVas * 3,
       actionRequiredFa: 'پذیرش در نوبت اضطراری امروز جهت پالپوتومی اورژانس، بی‌حسی عمیق و تخلیه فشار آبسه.',
-      patientFirstAidInstructionsFa: 'استفاده از مسکن ضدالتهاب (ژلوفن یا استامینوفن کدئین)، پرهیز از گذاشتن قرص آسپرین روی لثه و کمپرس سرد روی گونه.',
+      patientFirstAidInstructionsFa:
+        'استفاده از مسکن ضدالتهاب (ژلوفن یا استامینوفن کدئین)، پرهیز از گذاشتن قرص آسپرین روی لثه و کمپرس سرد روی گونه.',
       notifyOnCallDoctorImmediately: false,
       maxWaitTimeMinutes: 120,
     }
@@ -102,7 +105,8 @@ export function evaluateEmergencyTriage(input: TriageSymptomInput): TriageEvalua
     categoryTitleFa: 'کد سبز: مراقبت غیرفوری و انتخابی',
     priorityScore: 20,
     actionRequiredFa: 'ثبت نوبت معاینه و درمان در اولین وقت خالی برنامه پزشک.',
-    patientFirstAidInstructionsFa: 'بهداشت دهان و دندان را با مسواک نرم رعایت فرمایید تا در موعد مقرر ویزیت انجام پذیرد.',
+    patientFirstAidInstructionsFa:
+      'بهداشت دهان و دندان را با مسواک نرم رعایت فرمایید تا در موعد مقرر ویزیت انجام پذیرد.',
     notifyOnCallDoctorImmediately: false,
     maxWaitTimeMinutes: 1440, // 24 hours
   }

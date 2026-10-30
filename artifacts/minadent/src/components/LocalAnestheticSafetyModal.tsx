@@ -1,23 +1,9 @@
 import React, { useState, useMemo } from 'react'
-import {
-  calculateLocalAnestheticMrd,
-  LocalAnestheticAgent,
-  LocalAnestheticMrdReport,
-} from '../lib/drugSafety'
+import { calculateLocalAnestheticMrd, LocalAnestheticAgent, LocalAnestheticMrdReport } from '../lib/drugSafety'
 import { Modal, Button, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
-import {
-  ShieldAlert,
-  HeartPulse,
-  AlertTriangle,
-  CheckCircle2,
-  Copy,
-  Info,
-  Droplet,
-  Sliders,
-  Scale,
-} from 'lucide-react'
+import { ShieldAlert, HeartPulse, AlertTriangle, Copy, Scale } from 'lucide-react'
 
 interface LocalAnestheticSafetyModalProps {
   open: boolean
@@ -66,12 +52,7 @@ ${report.clinicalWarningsFa.length > 0 ? `\nهشدارها:\n• ${report.clinic
   }
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی (MRD) و سقف قلبی اپی‌نفرین"
-      size="lg"
-    >
+    <Modal open={open} onClose={onClose} title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی (MRD) و سقف قلبی اپی‌نفرین" size="lg">
       <div className="space-y-5 text-slate-800 dark:text-slate-100 text-right" dir="rtl">
         {/* Banner */}
         <div className="p-3.5 rounded-2xl bg-gradient-to-r from-teal-600 to-cyan-700 text-white shadow-md flex items-center justify-between gap-3">
@@ -86,9 +67,7 @@ ${report.clinicalWarningsFa.length > 0 ? `\nهشدارها:\n• ${report.clinic
               </p>
             </div>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-2xs font-mono">
-            FDA / ADA CDT
-          </span>
+          <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-2xs font-mono">FDA / ADA CDT</span>
         </div>
 
         {/* Inputs Grid */}
@@ -101,9 +80,17 @@ ${report.clinicalWarningsFa.length > 0 ? `\nهشدارها:\n• ${report.clinic
             <div className="grid grid-cols-1 gap-1.5">
               {[
                 { id: 'lidocaine_2_epi_100k', name: 'لیدوکائین ۲٪ با اپی‌نفرین ۱:۱۰۰٬۰۰۰', badge: 'رایج‌ترین' },
-                { id: 'articaine_4_epi_100k', name: 'آرتیکائین ۴٪ با اپی‌نفرین ۱:۱۰۰٬۰۰۰', badge: 'نفوذ استخوانی بالا' },
+                {
+                  id: 'articaine_4_epi_100k',
+                  name: 'آرتیکائین ۴٪ با اپی‌نفرین ۱:۱۰۰٬۰۰۰',
+                  badge: 'نفوذ استخوانی بالا',
+                },
                 { id: 'mepivacaine_3_plain', name: 'مپیواکائین ۳٪ ساده (بدون وازوکنستریکتور)', badge: 'ایمن قلبی' },
-                { id: 'prilocaine_4_epi_200k', name: 'پریلوکائین ۴٪ با اپی‌نفرین ۱:۲۰۰٬۰۰۰', badge: 'وازوکنستریکتور کم' },
+                {
+                  id: 'prilocaine_4_epi_200k',
+                  name: 'پریلوکائین ۴٪ با اپی‌نفرین ۱:۲۰۰٬۰۰۰',
+                  badge: 'وازوکنستریکتور کم',
+                },
               ].map((item) => (
                 <button
                   key={item.id}

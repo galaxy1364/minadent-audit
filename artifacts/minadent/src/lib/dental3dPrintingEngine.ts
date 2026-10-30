@@ -75,21 +75,29 @@ export function evaluateDental3dPrintBiocompatibility(input: Dental3dPrintBatchI
   const now = new Date('2026-10-19T00:00:00Z').getTime()
   const expTime = new Date(input.resinExpiryDateIso).getTime()
   if (expTime < now) {
-    violations.push(`رزین فتوپلیمر مصرفی (${input.resinBrandAndName} با لات ${input.resinLotNumber}) منقضی شده است! خطر نقص پلیمریزاسیون و رهایش مونومر سمی.`)
+    violations.push(
+      `رزین فتوپلیمر مصرفی (${input.resinBrandAndName} با لات ${input.resinLotNumber}) منقضی شده است! خطر نقص پلیمریزاسیون و رهایش مونومر سمی.`
+    )
   }
 
   // 3. Washing Stage Quality Gates
   if (input.application !== 'ORTHODONTIC_DENTAL_MODEL') {
     if (input.washSolvent === 'WATER') {
-      violations.push('رزین‌های زیست‌سازگار نیازمند حلال ایزوپروپیل الکل ۹۹٪ یا TPM جهت پاکسازی کامل مونومرهای چسبنده سطحی هستند.')
+      violations.push(
+        'رزین‌های زیست‌سازگار نیازمند حلال ایزوپروپیل الکل ۹۹٪ یا TPM جهت پاکسازی کامل مونومرهای چسبنده سطحی هستند.'
+      )
     }
 
     if (input.totalWashDurationMinutes > 10) {
-      violations.push(`مدت زمان شستشو در الکل (${input.totalWashDurationMinutes} دقیقه) بیش از سقف استاندارد ۱۰ دقیقه است. الکل بیش از حد جذب ماتریکس پلیمر شده و باعث ایجاد میکروترک و افت شدید استحکام خمشی قطعه می‌شود.`)
+      violations.push(
+        `مدت زمان شستشو در الکل (${input.totalWashDurationMinutes} دقیقه) بیش از سقف استاندارد ۱۰ دقیقه است. الکل بیش از حد جذب ماتریکس پلیمر شده و باعث ایجاد میکروترک و افت شدید استحکام خمشی قطعه می‌شود.`
+      )
     }
 
     if (!input.isTwoStageWashUsed) {
-      protocol.push('توصیه کیفی: استفاده از شستشوی دو مرحله‌ای (حمام اول الکل کارکرده ۳ دقیقه + حمام دوم الکل خالص تازه ۳ دقیقه) جهت تمیزی ۱۰۰٪ سطوح.')
+      protocol.push(
+        'توصیه کیفی: استفاده از شستشوی دو مرحله‌ای (حمام اول الکل کارکرده ۳ دقیقه + حمام دوم الکل خالص تازه ۳ دقیقه) جهت تمیزی ۱۰۰٪ سطوح.'
+      )
     }
   }
 
@@ -99,18 +107,24 @@ export function evaluateDental3dPrintBiocompatibility(input: Dental3dPrintBatchI
   if (input.postCureDurationMinutes >= 20) {
     conversionPercent += 12
   } else {
-    violations.push(`مدت کیورینگ نهایی (${input.postCureDurationMinutes} دقیقه) کمتر از حداقل ۲۰ دقیقه استاندارد تجهیزات کلاس IIa است.`)
+    violations.push(
+      `مدت کیورینگ نهایی (${input.postCureDurationMinutes} دقیقه) کمتر از حداقل ۲۰ دقیقه استاندارد تجهیزات کلاس IIa است.`
+    )
   }
 
   if (input.postCureChamberTemperatureCelsius >= 55) {
     conversionPercent += 8 // Heated chamber boosts radical motility and cross-linking
   } else {
-    protocol.push('دمای محفظه کیورینگ کمتر از ۶۰ درجه است؛ ارتقای دما باعث تبدیل حداکثری پیوندهای دوگانه کربن-کربن می‌شود.')
+    protocol.push(
+      'دمای محفظه کیورینگ کمتر از ۶۰ درجه است؛ ارتقای دما باعث تبدیل حداکثری پیوندهای دوگانه کربن-کربن می‌شود.'
+    )
   }
 
   if (input.isNitrogenInertPurgeUsed) {
     conversionPercent += 5 // Eliminates oxygen inhibition layer
-    protocol.push('استفاده از اتمسفر بی‌اثر نیتروژن (N2): ممانعت کامل از بازداری اکسیژنی و ایجاد سطح شیشه‌ای بدون لایه چسبنده مونومر.')
+    protocol.push(
+      'استفاده از اتمسفر بی‌اثر نیتروژن (N2): ممانعت کامل از بازداری اکسیژنی و ایجاد سطح شیشه‌ای بدون لایه چسبنده مونومر.'
+    )
   }
 
   conversionPercent = Math.min(96, conversionPercent)
@@ -121,7 +135,9 @@ export function evaluateDental3dPrintBiocompatibility(input: Dental3dPrintBatchI
   if (medClass !== 'CLASS_0_NON_INTRAORAL') {
     if (conversionPercent < 90) {
       cytoRisk = 'TOXIC_UNREACTED_MONOMER_LEACHING_RISK'
-      violations.push(`درصد تبدیل مونومر به پلیمر (${conversionPercent}٪) کمتر از آستانه استاندارد زیست‌سازگاری ISO 10993 (حداقل ۹۰٪) است. خطر ترشح مونومرهای سمی آلرژی‌زا و تحریک مخاط دهان!`)
+      violations.push(
+        `درصد تبدیل مونومر به پلیمر (${conversionPercent}٪) کمتر از آستانه استاندارد زیست‌سازگاری ISO 10993 (حداقل ۹۰٪) است. خطر ترشح مونومرهای سمی آلرژی‌زا و تحریک مخاط دهان!`
+      )
     }
   }
 

@@ -271,7 +271,8 @@ export interface LabOrder {
   /** Finer-grained pipeline stage than `status` — basic foundation for
    * a future visual step-by-step tracker (scan -> courier -> CAD/CAM
    * -> firing -> QC -> ready). Defaults to the first stage. */
-  stage: 'scan_impression' | 'sent_to_courier' | 'cad_cam_design' | 'firing_layering' | 'quality_control' | 'ready_delivery'
+  stage:
+    'scan_impression' | 'sent_to_courier' | 'cad_cam_design' | 'firing_layering' | 'quality_control' | 'ready_delivery'
   cost: number | null
   /** Real timestamp the case was actually sent out — set automatically
    * the first time it leaves the initial 'scan_impression' stage.
@@ -552,9 +553,17 @@ export type AngleCanineClass = 'class_1' | 'class_2' | 'class_3' | 'not_applicab
 export type ArchDiscrepancyDegree = 'none' | 'mild' | 'moderate' | 'severe'
 export type FacialProfileType = 'straight' | 'convex' | 'concave'
 export type LipCompetenceType = 'competent' | 'incompetent' | 'potentially_competent'
-export type TmjStatusType = 'normal' | 'clicking_right' | 'clicking_left' | 'clicking_bilateral' | 'pain' | 'limited_opening'
+export type TmjStatusType =
+  'normal' | 'clicking_right' | 'clicking_left' | 'clicking_bilateral' | 'pain' | 'limited_opening'
 export type OrthoTreatmentStage = 'initial_consult' | 'records_taken' | 'in_treatment' | 'retention' | 'completed'
-export type OrthoApplianceType = 'fixed_metal' | 'fixed_ceramic' | 'clear_aligners' | 'removable_functional' | 'palatal_expander' | 'orthognathic_surgery' | 'other'
+export type OrthoApplianceType =
+  | 'fixed_metal'
+  | 'fixed_ceramic'
+  | 'clear_aligners'
+  | 'removable_functional'
+  | 'palatal_expander'
+  | 'orthognathic_surgery'
+  | 'other'
 
 export interface OrthoExam {
   id: string
@@ -915,10 +924,7 @@ export interface DashboardStats {
 // ============================================================================
 
 export type PatientInput = Partial<
-  Omit<
-    Patient,
-    'id' | 'created_at' | 'updated_at' | 'sync_version' | 'file_number_assigned_at' | 'clinic_id'
-  >
+  Omit<Patient, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'file_number_assigned_at' | 'clinic_id'>
 > &
   Pick<Patient, 'first_name' | 'last_name'> & {
     clinic_id?: string
@@ -926,47 +932,41 @@ export type PatientInput = Partial<
     file_number_manual?: boolean
   }
 
-export type DoctorInput = Partial<
-  Omit<Doctor, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
-> &
+export type DoctorInput = Partial<Omit<Doctor, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>> &
   Pick<Doctor, 'name'> & {
     clinic_id?: string
   }
 
-export type UnitInput = Partial<
-  Omit<Unit, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
-> &
+export type UnitInput = Partial<Omit<Unit, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>> &
   Pick<Unit, 'name'> & {
     clinic_id?: string
   }
 
-export type AppointmentInput = Partial<Omit<
-  Appointment,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<Appointment, 'patient_id' | 'date' | 'start_time' | 'end_time' | 'status'> & {
-  clinic_id?: string
-}
+export type AppointmentInput = Partial<
+  Omit<Appointment, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
+> &
+  Pick<Appointment, 'patient_id' | 'date' | 'start_time' | 'end_time' | 'status'> & {
+    clinic_id?: string
+  }
 
-export type EncounterInput = Partial<Omit<
-  Encounter,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<Encounter, 'patient_id' | 'encounter_date'> & {
-  clinic_id?: string
-}
+export type EncounterInput = Partial<
+  Omit<Encounter, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
+> &
+  Pick<Encounter, 'patient_id' | 'encounter_date'> & {
+    clinic_id?: string
+  }
 
-export type TreatmentInput = Partial<Omit<
-  Treatment,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<Treatment, 'patient_id'> & {
-  clinic_id?: string
-}
+export type TreatmentInput = Partial<
+  Omit<Treatment, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
+> &
+  Pick<Treatment, 'patient_id'> & {
+    clinic_id?: string
+  }
 
-export type PaymentInput = Partial<Omit<
-  Payment,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<Payment, 'patient_id' | 'amount'> & {
-  clinic_id?: string
-}
+export type PaymentInput = Partial<Omit<Payment, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>> &
+  Pick<Payment, 'patient_id' | 'amount'> & {
+    clinic_id?: string
+  }
 
 export type LaboratoryInput = Partial<
   Omit<Laboratory, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
@@ -975,47 +975,34 @@ export type LaboratoryInput = Partial<
     clinic_id?: string
   }
 
-export type LabOrderInput = Partial<Omit<
-  LabOrder,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<LabOrder, 'patient_id'> & {
+export type LabOrderInput = Partial<Omit<LabOrder, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<LabOrder, 'patient_id'> & {
+    clinic_id?: string
+  }
+
+export type PrescriptionInput = Partial<Omit<Prescription, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<Prescription, 'patient_id'> & {
+    clinic_id?: string
+  }
+
+export type WaitingListEntryInput = Partial<Omit<WaitingListEntry, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<WaitingListEntry, 'patient_id'> & {
+    clinic_id?: string
+  }
+
+export type StaffInput = Omit<Staff, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
   clinic_id?: string
 }
 
-export type PrescriptionInput = Partial<Omit<
-  Prescription,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<Prescription, 'patient_id'> & {
-  clinic_id?: string
-}
+export type ExpenseInput = Partial<Omit<Expense, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<Expense, 'category' | 'amount' | 'date'> & {
+    clinic_id?: string
+  }
 
-export type WaitingListEntryInput = Partial<Omit<
-  WaitingListEntry,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<WaitingListEntry, 'patient_id'> & {
-  clinic_id?: string
-}
-
-export type StaffInput = Omit<
-  Staff,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
-> & {
-  clinic_id?: string
-}
-
-export type ExpenseInput = Partial<Omit<
-  Expense,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<Expense, 'category' | 'amount' | 'date'> & {
-  clinic_id?: string
-}
-
-export type ToothRecordInput = Partial<Omit<
-  ToothRecord,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<ToothRecord, 'patient_id' | 'tooth_number'> & {
-  clinic_id?: string
-}
+export type ToothRecordInput = Partial<Omit<ToothRecord, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<ToothRecord, 'patient_id' | 'tooth_number'> & {
+    clinic_id?: string
+  }
 
 export type InventoryItemInput = Partial<
   Omit<InventoryItem, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
@@ -1024,88 +1011,64 @@ export type InventoryItemInput = Partial<
     clinic_id?: string
   }
 
-export type PaymentPlanInput = Partial<Omit<
-  PaymentPlan,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<PaymentPlan, 'patient_id' | 'total_amount'> & {
-  clinic_id?: string
-}
-
-export type InstallmentInput = Partial<Omit<
-  Installment,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<Installment, 'amount' | 'due_date'> & {
-  clinic_id?: string
-}
-
-export type ChequeInput = Partial<Omit<
-  Cheque,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
->> & Pick<Cheque, 'patient_id' | 'amount' | 'issue_date' | 'due_date' | 'status'> & {
-  clinic_id?: string
-}
-
-export type ImplantCaseInput = Partial<Omit<
-  ImplantCase,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<ImplantCase, 'patient_id'> & {
-  clinic_id?: string
-}
-
-export type ImplantComponentInput = Partial<Omit<
-  ImplantComponent,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
->> & Pick<ImplantComponent, 'implant_case_id'> & {
-  clinic_id?: string
-}
-
-
-export type ProcedureInput = Omit<
-  Procedure,
-  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
-> & {
-  clinic_id?: string
-}
-
-export type InsuranceCompanyInput = Partial<
-  Omit<InsuranceCompany, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>
+export type PaymentPlanInput = Partial<
+  Omit<PaymentPlan, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
 > &
+  Pick<PaymentPlan, 'patient_id' | 'total_amount'> & {
+    clinic_id?: string
+  }
+
+export type InstallmentInput = Partial<
+  Omit<Installment, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>
+> &
+  Pick<Installment, 'amount' | 'due_date'> & {
+    clinic_id?: string
+  }
+
+export type ChequeInput = Partial<Omit<Cheque, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'>> &
+  Pick<Cheque, 'patient_id' | 'amount' | 'issue_date' | 'due_date' | 'status'> & {
+    clinic_id?: string
+  }
+
+export type ImplantCaseInput = Partial<Omit<ImplantCase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<ImplantCase, 'patient_id'> & {
+    clinic_id?: string
+  }
+
+export type ImplantComponentInput = Partial<Omit<ImplantComponent, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
+  Pick<ImplantComponent, 'implant_case_id'> & {
+    clinic_id?: string
+  }
+
+export type ProcedureInput = Omit<Procedure, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'> & {
+  clinic_id?: string
+}
+
+export type InsuranceCompanyInput = Partial<Omit<InsuranceCompany, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
   Pick<InsuranceCompany, 'name'> & {
     clinic_id?: string
   }
 
-export type InsuranceClaimInput = Partial<
-  Omit<InsuranceClaim, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>
-> &
+export type InsuranceClaimInput = Partial<Omit<InsuranceClaim, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
   Pick<InsuranceClaim, 'patient_id'> & {
     clinic_id?: string
   }
 
-export type RadiologyImageInput = Partial<
-  Omit<RadiologyImage, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>
-> &
+export type RadiologyImageInput = Partial<Omit<RadiologyImage, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
   Pick<RadiologyImage, 'patient_id'> & {
     clinic_id?: string
   }
 
-export type TreatmentPhaseInput = Partial<
-  Omit<TreatmentPhase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>
-> &
+export type TreatmentPhaseInput = Partial<Omit<TreatmentPhase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
   Pick<TreatmentPhase, 'patient_id' | 'phase_number'> & {
     clinic_id?: string
   }
 
-export type SmsTemplateInput = Omit<
-  SmsTemplate,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
-> & {
+export type SmsTemplateInput = Omit<SmsTemplate, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
   clinic_id?: string
 }
 
-export type TreatmentPackageInput = Omit<
-  TreatmentPackage,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
-> & {
+export type TreatmentPackageInput = Omit<TreatmentPackage, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
   clinic_id?: string
 }
 
@@ -1116,30 +1079,20 @@ export type InventoryCategoryInput = Partial<
     clinic_id?: string
   }
 
-export type ConsentFormInput = Partial<
-  Omit<ConsentForm, 'id' | 'created_at' | 'clinic_id'>
-> &
+export type ConsentFormInput = Partial<Omit<ConsentForm, 'id' | 'created_at' | 'clinic_id'>> &
   Pick<ConsentForm, 'patient_id'> & {
     clinic_id?: string
   }
 
-export type PerioExamInput = Omit<
-  PerioExam,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
-> & {
+export type PerioExamInput = Omit<PerioExam, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
   clinic_id?: string
 }
 
-export type OrthoExamInput = Omit<
-  OrthoExam,
-  'id' | 'created_at' | 'updated_at' | 'clinic_id'
-> & {
+export type OrthoExamInput = Omit<OrthoExam, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
   clinic_id?: string
 }
 
-export type DoctorScheduleInput = Partial<
-  Omit<DoctorSchedule, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>
-> &
+export type DoctorScheduleInput = Partial<Omit<DoctorSchedule, 'id' | 'created_at' | 'updated_at' | 'clinic_id'>> &
   Pick<DoctorSchedule, 'doctor_id' | 'day_of_week' | 'start_time' | 'end_time'> & {
     clinic_id?: string
   }
@@ -1167,7 +1120,9 @@ export interface PersonalFinanceItem {
   updated_at: string
 }
 
-export type PersonalFinanceItemInput = Omit<PersonalFinanceItem, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & { clinic_id?: string }
+export type PersonalFinanceItemInput = Omit<PersonalFinanceItem, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 // ── Editable RBAC (role_permissions + custom_roles) ────────────────────
 export interface RolePermission {
@@ -1180,7 +1135,10 @@ export interface RolePermission {
   updated_at: string
   sync_version: number
 }
-export type RolePermissionInput = Omit<RolePermission, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'> & { clinic_id?: string }
+export type RolePermissionInput = Omit<
+  RolePermission,
+  'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'
+> & { clinic_id?: string }
 
 export interface CustomRole {
   id: string
@@ -1191,7 +1149,9 @@ export interface CustomRole {
   updated_at: string
   sync_version: number
 }
-export type CustomRoleInput = Omit<CustomRole, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'> & { clinic_id?: string }
+export type CustomRoleInput = Omit<CustomRole, 'id' | 'created_at' | 'updated_at' | 'sync_version' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 // ── Manual (editable, patient-linked) reminders ─────────────────────────
 export interface ManualReminder {
@@ -1211,7 +1171,10 @@ export interface ManualReminder {
   updated_at: string
   sync_version: number
 }
-export type ManualReminderInput = Omit<ManualReminder, 'id' | 'clinic_id' | 'created_at' | 'updated_at' | 'sync_version'> & { clinic_id?: string }
+export type ManualReminderInput = Omit<
+  ManualReminder,
+  'id' | 'clinic_id' | 'created_at' | 'updated_at' | 'sync_version'
+> & { clinic_id?: string }
 
 export interface CashRegisterSession {
   id: string
@@ -1230,7 +1193,9 @@ export interface CashRegisterSession {
   updated_at: string
 }
 
-export type CashRegisterSessionInput = Omit<CashRegisterSession, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & { clinic_id?: string }
+export type CashRegisterSessionInput = Omit<CashRegisterSession, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 /** MOD-FEAT-040: یک ردیف برای هر چیز قیمت‌دار روی یک مورد ایمپلنت. */
 export interface ImplantCostItem {
@@ -1252,7 +1217,9 @@ export interface ImplantCostItem {
   created_at: string
   updated_at: string
 }
-export type ImplantCostItemInput = Omit<ImplantCostItem, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & { clinic_id?: string }
+export type ImplantCostItemInput = Omit<ImplantCostItem, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 // ── Item 1: Smile Design Studio Case Record ──────────────────────────────
 export interface SmileDesignCase {
@@ -1277,7 +1244,9 @@ export interface SmileDesignCase {
   created_at: string
   updated_at: string
 }
-export type SmileDesignCaseInput = Omit<SmileDesignCase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & { clinic_id?: string }
+export type SmileDesignCaseInput = Omit<SmileDesignCase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 // ── Item 5: Periodontal Plastic & Cairo Root Coverage Case Record ────────
 export interface PerioPlasticCase {
@@ -1301,7 +1270,9 @@ export interface PerioPlasticCase {
   created_at: string
   updated_at: string
 }
-export type PerioPlasticCaseInput = Omit<PerioPlasticCase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & { clinic_id?: string }
+export type PerioPlasticCaseInput = Omit<PerioPlasticCase, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 // ── Item 6: Digital Occlusion T-Scan & DTR Recording ─────────────────────
 export interface TScanToothForce {
@@ -1332,7 +1303,9 @@ export interface TScanRecording {
   created_at: string
   updated_at: string
 }
-export type TScanRecordingInput = Omit<TScanRecording, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & { clinic_id?: string }
+export type TScanRecordingInput = Omit<TScanRecording, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
+  clinic_id?: string
+}
 
 declare global {
   interface Window {
@@ -1344,4 +1317,3 @@ declare global {
     standalone?: boolean
   }
 }
-

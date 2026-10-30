@@ -6,18 +6,8 @@ import {
   type EndodonticIrrigationInput,
   type IrrigationSafetyReport,
 } from '../lib/endodonticIrrigationSafetyEngine'
-import { Modal, Button, Badge, showToast } from './ui'
-import {
-  ShieldAlert,
-  ShieldCheck,
-  AlertTriangle,
-  Droplets,
-  Copy,
-  ChevronDown,
-  ChevronUp,
-  Zap,
-  Info,
-} from 'lucide-react'
+import { Modal, Button, showToast } from './ui'
+import { ShieldAlert, ShieldCheck, AlertTriangle, Droplets, Copy, ChevronDown, ChevronUp, Zap } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 
@@ -75,7 +65,7 @@ export function EndodonticSafetyModal({
       isIntermediateSalineFlush,
       isPuiPlanned,
       isApicalForamenOpen,
-    ],
+    ]
   )
 
   const report: IrrigationSafetyReport = useMemo(() => evaluateEndodonticIrrigationSafety(input), [input])
@@ -113,9 +103,7 @@ export function EndodonticSafetyModal({
               <span className="font-bold text-emerald-800 dark:text-emerald-200 text-sm">
                 پروتکل شستشو تایید شد (ایمن)
               </span>
-              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">
-                {report.summaryFa}
-              </p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">{report.summaryFa}</p>
             </div>
           </div>
         ) : (
@@ -139,7 +127,8 @@ export function EndodonticSafetyModal({
           <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-center gap-2.5">
             <AlertTriangle size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="text-xs text-amber-800 dark:text-amber-200 font-bold">
-              خطر تولید رسوب سمی و سرطان‌زای پاراکلروآنیلین (PCA)! شستشوی میانی پرحجم با نرمال سالین بین NaOCl و کلرهگزیدین الزامی است.
+              خطر تولید رسوب سمی و سرطان‌زای پاراکلروآنیلین (PCA)! شستشوی میانی پرحجم با نرمال سالین بین NaOCl و
+              کلرهگزیدین الزامی است.
             </span>
           </div>
         )}
@@ -301,9 +290,7 @@ export function EndodonticSafetyModal({
             <span className="font-bold text-purple-800 dark:text-purple-300 flex items-center gap-1 mb-1">
               <Zap size={14} /> پروتکل اکتیویشن (PUI)
             </span>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              {report.activationProtocolFa}
-            </p>
+            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{report.activationProtocolFa}</p>
           </div>
         </div>
 

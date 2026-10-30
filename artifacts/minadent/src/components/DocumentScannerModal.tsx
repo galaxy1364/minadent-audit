@@ -5,8 +5,8 @@
 // and broadcasts across clinic devices via mesh sync without external bucket dependencies.
 
 import React, { useState, useRef } from 'react'
-import { Camera, Upload, RotateCw, Trash2, CheckCircle2, FileText, ImageIcon, ShieldCheck, Download, Layers } from 'lucide-react'
-import { Modal, Button, Input, Textarea, Select, Spinner, showToast } from './ui'
+import { Camera, Upload, RotateCw, Trash2, CheckCircle2, ShieldCheck, Download } from 'lucide-react'
+import { Modal, Button, Input, Textarea, Spinner, showToast } from './ui'
 import { PersianDateInput } from './PersianDateInput'
 import { createRadiologyImage, addTimelineEntry } from '../lib/api'
 import { h } from '../lib/haptics'
@@ -192,13 +192,7 @@ export function DocumentScannerModal({
 
       // Write entry to patient timeline
       try {
-        await addTimelineEntry(
-          patientId,
-          'document',
-          `ثبت ${catLabel}`,
-          title,
-          img.id
-        )
+        await addTimelineEntry(patientId, 'document', `ثبت ${catLabel}`, title, img.id)
       } catch (e) {
         console.warn('Timeline entry logged with non-blocking error:', e)
       }
@@ -225,18 +219,11 @@ export function DocumentScannerModal({
   }
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="اسکن و ثبت تصویر پرونده (کاغذی / رادیولوژی)"
-      size="lg"
-    >
+    <Modal open={open} onClose={onClose} title="اسکن و ثبت تصویر پرونده (کاغذی / رادیولوژی)" size="lg">
       <div className="space-y-4">
         {/* Category selector capsules */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-            نوع سند یا تصویر:
-          </label>
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">نوع سند یا تصویر:</label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {CATEGORIES.map((cat) => {
               const isSelected = category === cat.value
@@ -255,7 +242,9 @@ export function DocumentScannerModal({
                   }`}
                 >
                   <span className="text-base shrink-0">{cat.icon}</span>
-                  <span className="truncate">{cat.label.split(' ')[0]} {cat.label.split(' ')[1] || ''}</span>
+                  <span className="truncate">
+                    {cat.label.split(' ')[0]} {cat.label.split(' ')[1] || ''}
+                  </span>
                 </button>
               )
             })}
@@ -267,11 +256,7 @@ export function DocumentScannerModal({
           {previewDataUrl ? (
             <div className="space-y-3">
               <div className="relative inline-block max-h-80 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-black/5">
-                <img
-                  src={previewDataUrl}
-                  alt="Document Preview"
-                  className="max-h-72 w-auto object-contain mx-auto"
-                />
+                <img src={previewDataUrl} alt="Document Preview" className="max-h-72 w-auto object-contain mx-auto" />
                 <button
                   type="button"
                   onClick={handleClearImage}
@@ -316,7 +301,8 @@ export function DocumentScannerModal({
                   عکس‌برداری از پرونده فیزیکی یا اسناد بالینی
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  تصویر مستقیماً در دیتابیس محلی دستگاه شما فشرده و ذخیره شده و بدون وابستگی به باکت‌های خارجی روی همه گوشی‌ها و تبلت‌های کلینیک سینک می‌شود.
+                  تصویر مستقیماً در دیتابیس محلی دستگاه شما فشرده و ذخیره شده و بدون وابستگی به باکت‌های خارجی روی همه
+                  گوشی‌ها و تبلت‌های کلینیک سینک می‌شود.
                 </p>
               </div>
 
@@ -384,11 +370,7 @@ export function DocumentScannerModal({
             onChange={setDescription}
             placeholder="مثلاً: برگه پذیرش بیمارستان، OPG قبل جراحی..."
           />
-          <PersianDateInput
-            label="تاریخ سند یا تصویر"
-            value={takenAt}
-            onChange={setTakenAt}
-          />
+          <PersianDateInput label="تاریخ سند یا تصویر" value={takenAt} onChange={setTakenAt} />
           <Input
             label="شماره دندان (اختیاری)"
             value={toothNumber}

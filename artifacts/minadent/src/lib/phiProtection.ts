@@ -43,23 +43,11 @@ export function scrubObjectForLogging<T>(obj: T): T {
     const lowerKey = key.toLowerCase()
 
     // Highly sensitive clinical fields: redact content if sending outside secure context
-    if (
-      lowerKey.includes('phone') ||
-      lowerKey.includes('mobile') ||
-      lowerKey.includes('tel')
-    ) {
+    if (lowerKey.includes('phone') || lowerKey.includes('mobile') || lowerKey.includes('tel')) {
       clean[key] = typeof value === 'string' ? maskPhoneNumber(value) : value
-    } else if (
-      lowerKey.includes('national_id') ||
-      lowerKey.includes('codemelli') ||
-      lowerKey.includes('ssn')
-    ) {
+    } else if (lowerKey.includes('national_id') || lowerKey.includes('codemelli') || lowerKey.includes('ssn')) {
       clean[key] = typeof value === 'string' ? maskNationalId(value) : value
-    } else if (
-      lowerKey.includes('password') ||
-      lowerKey.includes('secret') ||
-      lowerKey.includes('token')
-    ) {
+    } else if (lowerKey.includes('password') || lowerKey.includes('secret') || lowerKey.includes('token')) {
       clean[key] = '[REDACTED_CREDENTIAL]'
     } else {
       clean[key] = scrubObjectForLogging(value)
@@ -75,7 +63,7 @@ export function scrubObjectForLogging<T>(obj: T): T {
 export const safeLogger = {
   log: (...args: any[]) => {
     const scrubbed = args.map((a) => scrubObjectForLogging(a))
-    console.log(...scrubbed)
+    console.info(...scrubbed)
   },
   warn: (...args: any[]) => {
     const scrubbed = args.map((a) => scrubObjectForLogging(a))

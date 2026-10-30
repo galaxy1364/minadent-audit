@@ -3,6 +3,9 @@
 import { toJalaliDisplay } from './persianDate'
 import { toothLabel } from './toothLabel'
 import { supabase, CLINIC_ID } from './supabase'
+import { assertConsentSignatureIntegrity } from './signatureSecurity'
+import { validateConsentModification } from './consentValidation'
+import type { Table } from 'dexie'
 import { db } from './db'
 import type { PatientPolicy } from './insurance'
 import { DOCTOR_COLOR_PALETTE } from './doctorColors'
@@ -10,30 +13,141 @@ import { queueOperation } from './sync'
 import { isPaymentCounted } from './finance'
 import { setPermissionOverrides } from './permissions'
 import {
-  Patient, PatientInput, Doctor, Unit, Appointment, AppointmentInput,
-  AppointmentWithRelations, Encounter, EncounterInput, EncounterWithRelations,
-  Treatment, TreatmentInput, TreatmentWithRelations, Payment, PaymentInput,
-  Procedure, ProcedureInput, Laboratory, LaboratoryInput, LabOrder, LabOrderInput,
-  LabOrderWithRelations, InsuranceCompany, InsuranceCompanyInput, InsuranceClaim,
-  InsuranceClaimInput, InsuranceClaimWithRelations, Prescription, PrescriptionInput,
-  PrescriptionWithRelations, RadiologyImage, RadiologyImageInput, TreatmentPhase,
-  TreatmentPhaseInput, PatientTimeline,
-  WaitingListEntry, WaitingListEntryInput, WaitingListEntryWithRelations,
-  Staff, StaffInput, Expense, ExpenseInput, ToothRecord, ToothRecordInput,
-  InventoryItem, InventoryItemInput, InventoryItemWithRelations,
-  InventoryCategory, InventoryCategoryInput, PaymentPlan, PaymentPlanInput,
-  PaymentPlanWithRelations, Installment, InstallmentInput, Cheque, ChequeInput,
-  ImplantCase, ImplantCaseInput, ImplantCaseWithRelations, ImplantComponent,
-  ImplantComponentInput, SmsTemplate, SmsTemplateInput, DoctorSchedule,
-  DoctorScheduleInput, TreatmentPackage, TreatmentPackageInput, ConsentForm,
-  PersonalFinanceItem, PersonalFinanceItemInput, CashRegisterSession,
-  ConsentFormInput, DashboardStats, DoctorInput, UnitInput,
-  RolePermission, RolePermissionInput, CustomRole, CustomRoleInput,
-  ManualReminder, ManualReminderInput, ImplantCostItem, ImplantCostItemInput,
-  PerioExam, PerioExamInput, OrthoExam, OrthoExamInput,
-  SmileDesignCase, SmileDesignCaseInput,
-  PerioPlasticCase, PerioPlasticCaseInput,
-  TScanRecording, TScanRecordingInput } from '../types'
+  Patient,
+  PatientInput,
+  Doctor,
+  Unit,
+  Appointment,
+  AppointmentInput,
+  AppointmentWithRelations,
+  Encounter,
+  EncounterInput,
+  EncounterWithRelations,
+  Treatment,
+  TreatmentInput,
+  TreatmentWithRelations,
+  Payment,
+  PaymentInput,
+  Procedure,
+  ProcedureInput,
+  Laboratory,
+  LaboratoryInput,
+  LabOrder,
+  LabOrderInput,
+  LabOrderWithRelations,
+  InsuranceCompany,
+  InsuranceCompanyInput,
+  InsuranceClaim,
+  InsuranceClaimInput,
+  InsuranceClaimWithRelations,
+  Prescription,
+  PrescriptionInput,
+  PrescriptionWithRelations,
+  RadiologyImage,
+  RadiologyImageInput,
+  TreatmentPhase,
+  TreatmentPhaseInput,
+  PatientTimeline,
+  WaitingListEntry,
+  WaitingListEntryInput,
+  WaitingListEntryWithRelations,
+  Staff,
+  StaffInput,
+  Expense,
+  ExpenseInput,
+  ToothRecord,
+  ToothRecordInput,
+  InventoryItem,
+  InventoryItemInput,
+  InventoryItemWithRelations,
+  InventoryCategory,
+  InventoryCategoryInput,
+  PaymentPlan,
+  PaymentPlanInput,
+  PaymentPlanWithRelations,
+  Installment,
+  InstallmentInput,
+  Cheque,
+  ChequeInput,
+  ImplantCase,
+  ImplantCaseInput,
+  ImplantCaseWithRelations,
+  ImplantComponent,
+  ImplantComponentInput,
+  SmsTemplate,
+  SmsTemplateInput,
+  DoctorSchedule,
+  DoctorScheduleInput,
+  TreatmentPackage,
+  TreatmentPackageInput,
+  ConsentForm,
+  PersonalFinanceItem,
+  PersonalFinanceItemInput,
+  CashRegisterSession,
+  ConsentFormInput,
+  DashboardStats,
+  DoctorInput,
+  UnitInput,
+  RolePermission,
+  CustomRole,
+  ManualReminder,
+  ManualReminderInput,
+  ImplantCostItem,
+  ImplantCostItemInput,
+  PerioExam,
+  PerioExamInput,
+  OrthoExam,
+  OrthoExamInput,
+  SmileDesignCase,
+  SmileDesignCaseInput,
+  PerioPlasticCase,
+  PerioPlasticCaseInput,
+  TScanRecording,
+  TScanRecordingInput,
+} from '../types'
+
+function requireClinicId(): string {
+  if (!CLINIC_ID) throw new Error('نشست معتبر کلینیک لازم است')
+  return CLINIC_ID
+}
+
+async function tenantGet<T extends { clinic_id: string }>(table: Table<T, string>, id: string): Promise<T | undefined> {
+  const clinicId = requireClinicId()
+  const row = await table.get(id)
+  return row?.clinic_id === clinicId ? row : undefined
+}
+
+async function assertTenantReferences(input: unknown, expectedId?: string): Promise<void> {
+  requireClinicId()
+  if (Array.isArray(input)) {
+    for (const item of input) await assertTenantReferences(item)
+    return
+  }
+  if (!input || typeof input !== 'object') return
+  const values = input as Record<string, unknown>
+  if (values.clinic_id && values.clinic_id !== CLINIC_ID) throw new Error('شناسه کلینیک با نشست فعال مطابقت ندارد')
+  if (expectedId && values.id && values.id !== expectedId) throw new Error('شناسه رکورد قابل تغییر نیست')
+  const references = {
+    patient_id: db.patients,
+    doctor_id: db.doctors,
+    unit_id: db.units,
+    encounter_id: db.encounters,
+    treatment_id: db.treatments,
+    implant_case_id: db.implant_cases,
+    inventory_item_id: db.inventory_items,
+    payment_plan_id: db.payment_plans,
+    staff_id: db.staff,
+    lab_id: db.laboratories,
+    company_id: db.insurance_companies,
+    category_id: db.inventory_categories,
+  }
+  for (const [key, table] of Object.entries(references)) {
+    const id = values[key]
+    if (typeof id !== 'string' || !id.trim()) continue
+    const linked = await table.get(id)
+    if (!linked || linked.clinic_id !== CLINIC_ID) throw new Error('رکورد مرتبط متعلق به کلینیک فعال نیست: ' + key)
+  }
+}
 
 function uid(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
@@ -50,10 +164,9 @@ function nowISO(): string {
 
 // ── File Number ──────────────────────────────────────────────
 export async function generateFileNumber(manual?: string): Promise<string> {
+  requireClinicId()
   if (manual) {
-    const existing = await db.patients
-      .where('file_number').equals(manual)
-      .count()
+    const existing = await db.patients.where('file_number').equals(manual).count()
     if (existing > 0) throw new Error('شماره پرونده تکراری است')
     return manual
   }
@@ -74,31 +187,37 @@ export async function generateFileNumber(manual?: string): Promise<string> {
 
 // Preview the next auto file number without creating a patient
 export async function peekNextFileNumber(): Promise<string> {
+  requireClinicId()
   return generateFileNumber()
 }
 
 // ── Patients ─────────────────────────────────────────────────
 export async function fetchPatients(search?: string): Promise<Patient[]> {
+  requireClinicId()
   const collection = db.patients.where('clinic_id').equals(CLINIC_ID)
   let items = await collection.toArray()
   if (search) {
     const s = search.toLowerCase()
-    items = items.filter((p) =>
-      `${p.first_name} ${p.last_name}`.toLowerCase().includes(s) ||
-      p.phone?.includes(s) ||
-      p.national_id?.includes(s) ||
-      p.file_number?.toLowerCase().includes(s)
+    items = items.filter(
+      (p) =>
+        `${p.first_name} ${p.last_name}`.toLowerCase().includes(s) ||
+        p.phone?.includes(s) ||
+        p.national_id?.includes(s) ||
+        p.file_number?.toLowerCase().includes(s)
     )
   }
   return items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
 }
 
 export async function fetchPatient(id: string): Promise<Patient | null> {
-  return (await db.patients.get(id)) ?? null
+  requireClinicId()
+  return (await tenantGet(db.patients, id)) ?? null
 }
 
 export async function createPatient(p: PatientInput): Promise<Patient> {
-  const fileNumber = p.file_number || await generateFileNumber(p.file_number)
+  requireClinicId()
+  await assertTenantReferences(p)
+  const fileNumber = p.file_number || (await generateFileNumber(p.file_number))
   const { clinic_id, file_number_manual, file_number, ...rest } = p
   const id = uid()
   const patient: Patient = {
@@ -115,16 +234,24 @@ export async function createPatient(p: PatientInput): Promise<Patient> {
   } as Patient
   await db.patients.put(patient)
   await queueOperation('patients', 'insert', id, patient)
-  await addTimelineEntry(id, 'patient_created', 'ثبت بیمار جدید', `بیمار ${patient.first_name} ${patient.last_name} ثبت شد`)
+  await addTimelineEntry(
+    id,
+    'patient_created',
+    'ثبت بیمار جدید',
+    `بیمار ${patient.first_name} ${patient.last_name} ثبت شد`
+  )
   return patient
 }
 
 export async function updatePatient(id: string, updates: Partial<PatientInput>): Promise<Patient> {
-  const existing = await db.patients.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.patients, id)
   if (!existing) throw new Error('بیمار یافت نشد')
   const { clinic_id, file_number, file_number_manual, ...rest } = updates
   // Never overwrite file_number via update — it's assigned once at creation
-  void file_number; void file_number_manual
+  void file_number
+  void file_number_manual
   const updated: Patient = { ...existing, ...rest, updated_at: nowISO() }
   await db.patients.put(updated)
   await queueOperation('patients', 'update', id, updated)
@@ -133,47 +260,72 @@ export async function updatePatient(id: string, updates: Partial<PatientInput>):
 
 // ── Doctors & Units ──────────────────────────────────────────
 export async function fetchDoctors(): Promise<Doctor[]> {
+  requireClinicId()
   const items = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''))
 }
 
 export async function fetchUnits(): Promise<Unit[]> {
+  requireClinicId()
   const items = await db.units.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
 }
 
 // ── Appointments ─────────────────────────────────────────────
 export async function fetchAppointments(startDate?: string, endDate?: string): Promise<AppointmentWithRelations[]> {
+  requireClinicId()
   let items = await db.appointments.where('clinic_id').equals(CLINIC_ID).toArray()
   if (startDate) items = items.filter((a) => a.date >= startDate)
   if (endDate) items = items.filter((a) => a.date <= endDate)
-  items.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.start_time || '').localeCompare(b.start_time || ''))
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
-  const units = await db.units.toArray()
+  items.sort(
+    (a, b) => (a.date || '').localeCompare(b.date || '') || (a.start_time || '').localeCompare(b.start_time || '')
+  )
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
+  const units = await db.units.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
   const uMap = new Map(units.map((u) => [u.id, u]))
-  return items.map((a) => ({ ...a, patient: pMap.get(a.patient_id as string) ?? null, doctor: dMap.get(a.doctor_id as string) ?? null, unit: uMap.get(a.unit_id as string) ?? null }))
+  return items.map((a) => ({
+    ...a,
+    patient: pMap.get(a.patient_id as string) ?? null,
+    doctor: dMap.get(a.doctor_id as string) ?? null,
+    unit: uMap.get(a.unit_id as string) ?? null,
+  }))
 }
 
 export async function createAppointment(a: AppointmentInput): Promise<Appointment> {
+  requireClinicId()
+  await assertTenantReferences(a)
   const { clinic_id, ...rest } = a
   const id = uid()
   const appt: Appointment = {
-    ...rest, id, clinic_id: CLINIC_ID,
-    created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
-    reminder_sent: false, reminder_count: 0, reminder_enabled: a.reminder_enabled ?? true,
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+    reminder_sent: false,
+    reminder_count: 0,
+    reminder_enabled: a.reminder_enabled ?? true,
   } as Appointment
   await db.appointments.put(appt)
   await queueOperation('appointments', 'insert', id, appt)
-  await logToTimeline(appt.patient_id, 'appointment_created', 'نوبت جدید',
-    `نوبت ${toJalaliDisplay(appt.date)} ساعت ${appt.start_time || '-'}`, id)
+  await logToTimeline(
+    appt.patient_id,
+    'appointment_created',
+    'نوبت جدید',
+    `نوبت ${toJalaliDisplay(appt.date)} ساعت ${appt.start_time || '-'}`,
+    id
+  )
   return appt
 }
 
 export async function updateAppointment(id: string, updates: Partial<AppointmentInput>): Promise<Appointment> {
-  const existing = await db.appointments.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.appointments, id)
   if (!existing) throw new Error('نوبت یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Appointment = { ...existing, ...rest, updated_at: nowISO() }
@@ -204,6 +356,7 @@ export async function updateAppointment(id: string, updates: Partial<Appointment
  * Archive, and every related record is left exactly where it is.
  */
 export async function archivePatient(id: string): Promise<void> {
+  requireClinicId()
   await updatePatient(id, { is_active: false })
 }
 
@@ -215,6 +368,7 @@ export async function archivePatient(id: string): Promise<void> {
  * that, and after migration 023 the server refuses the delete anyway.
  */
 export async function cancelAppointment(id: string): Promise<void> {
+  requireClinicId()
   await updateAppointment(id, { status: 'cancelled' })
 }
 
@@ -232,10 +386,12 @@ export async function checkConflict(
   startTime: string,
   endTime: string,
   excludeId?: string,
-  unitId?: string | null,
+  unitId?: string | null
 ): Promise<'doctor' | 'unit' | null> {
+  requireClinicId()
   const items = await db.appointments
-    .where('clinic_id').equals(CLINIC_ID)
+    .where('clinic_id')
+    .equals(CLINIC_ID)
     .and((a) => a.date === date && a.status !== 'cancelled' && a.id !== excludeId)
     .toArray()
 
@@ -248,29 +404,50 @@ export async function checkConflict(
 
 // ── Encounters ───────────────────────────────────────────────
 export async function fetchEncounters(patientId?: string): Promise<EncounterWithRelations[]> {
+  requireClinicId()
   let items = await db.encounters.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((e) => e.patient_id === patientId)
   items.sort((a, b) => (b.encounter_date || '').localeCompare(a.encounter_date || ''))
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
-  return items.map((e) => ({ ...e, patient: pMap.get(e.patient_id as string) ?? null, doctor: dMap.get(e.doctor_id as string) ?? null }))
+  return items.map((e) => ({
+    ...e,
+    patient: pMap.get(e.patient_id as string) ?? null,
+    doctor: dMap.get(e.doctor_id as string) ?? null,
+  }))
 }
 
 export async function createEncounter(e: EncounterInput): Promise<Encounter> {
+  requireClinicId()
+  await assertTenantReferences(e)
   const { clinic_id, ...rest } = e
   const id = uid()
-  const enc: Encounter = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Encounter
+  const enc: Encounter = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Encounter
   await db.encounters.put(enc)
   await queueOperation('encounters', 'insert', id, enc)
-  await logToTimeline(enc.patient_id, 'encounter_created', 'ویزیت',
-    enc.chief_complaint ? `ویزیت باز شد — ${enc.chief_complaint}` : 'ویزیت باز شد', id)
+  await logToTimeline(
+    enc.patient_id,
+    'encounter_created',
+    'ویزیت',
+    enc.chief_complaint ? `ویزیت باز شد — ${enc.chief_complaint}` : 'ویزیت باز شد',
+    id
+  )
   return enc
 }
 
 export async function updateEncounter(id: string, updates: Partial<EncounterInput>): Promise<Encounter> {
-  const existing = await db.encounters.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.encounters, id)
   if (!existing) throw new Error('ویزیت یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Encounter = { ...existing, ...rest, updated_at: nowISO() }
@@ -281,24 +458,34 @@ export async function updateEncounter(id: string, updates: Partial<EncounterInpu
 
 // ── Treatments ───────────────────────────────────────────────
 export async function fetchTreatments(encounterId?: string, patientId?: string): Promise<TreatmentWithRelations[]> {
+  requireClinicId()
   let items = await db.treatments.where('clinic_id').equals(CLINIC_ID).toArray()
   if (encounterId) items = items.filter((t) => t.encounter_id === encounterId)
   if (patientId) items = items.filter((t) => t.patient_id === patientId)
   items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-  const doctors = await db.doctors.toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const dMap = new Map(doctors.map((d) => [d.id, d]))
   return items.map((t) => ({ ...t, doctor: dMap.get(t.doctor_id as string) ?? null }))
 }
 
 export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
+  requireClinicId()
+  await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
-  const treatment: Treatment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Treatment
+  const treatment: Treatment = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Treatment
 
   // Auto-deplete inventory if treatment is completed and has materials
   if (treatment.status === 'completed' && treatment.materials_used && treatment.materials_used.length > 0) {
     for (const mat of treatment.materials_used) {
-      const inv = await db.inventory_items.get(mat.item_id)
+      const inv = await tenantGet(db.inventory_items, mat.item_id)
       if (inv && (inv.quantity || 0) >= mat.quantity) {
         await updateInventoryItem(inv.id, { quantity: (inv.quantity || 0) - mat.quantity })
       }
@@ -307,21 +494,33 @@ export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
 
   await db.treatments.put(treatment)
   await queueOperation('treatments', 'insert', id, treatment)
-  await logToTimeline(treatment.patient_id, 'treatment_created', 'درمان ثبت شد',
-    `${treatment.procedure_name || 'رویه'}${treatment.tooth_number ? ` — دندان ${toothLabel(treatment.tooth_number)}` : ''}`, id)
+  await logToTimeline(
+    treatment.patient_id,
+    'treatment_created',
+    'درمان ثبت شد',
+    `${treatment.procedure_name || 'رویه'}${treatment.tooth_number ? ` — دندان ${toothLabel(treatment.tooth_number)}` : ''}`,
+    id
+  )
   return treatment
 }
 
 export async function updateTreatment(id: string, updates: Partial<TreatmentInput>): Promise<Treatment> {
-  const existing = await db.treatments.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.treatments, id)
   if (!existing) throw new Error('درمان یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Treatment = { ...existing, ...rest, updated_at: nowISO() }
 
   // Auto-deplete inventory if changing to completed with materials (simple one-way depletion for phase 4)
-  if (existing.status !== 'completed' && updated.status === 'completed' && updated.materials_used && updated.materials_used.length > 0) {
+  if (
+    existing.status !== 'completed' &&
+    updated.status === 'completed' &&
+    updated.materials_used &&
+    updated.materials_used.length > 0
+  ) {
     for (const mat of updated.materials_used) {
-      const inv = await db.inventory_items.get(mat.item_id)
+      const inv = await tenantGet(db.inventory_items, mat.item_id)
       if (inv && (inv.quantity || 0) >= mat.quantity) {
         await updateInventoryItem(inv.id, { quantity: (inv.quantity || 0) - mat.quantity })
       }
@@ -335,15 +534,25 @@ export async function updateTreatment(id: string, updates: Partial<TreatmentInpu
 
 // ── Payments ─────────────────────────────────────────────────
 export async function fetchPayments(patientId?: string): Promise<Payment[]> {
+  requireClinicId()
   let items = await db.payments.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   return items.sort((a, b) => (b.payment_date || '').localeCompare(a.payment_date || ''))
 }
 
 export async function createPayment(p: PaymentInput): Promise<Payment> {
+  requireClinicId()
+  await assertTenantReferences(p)
   const { clinic_id, ...rest } = p
   const id = uid()
-  const payment: Payment = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Payment
+  const payment: Payment = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Payment
 
   // MOD-MONEY-001 | The write and its queue entry become one atomic operation,
   // and the denormalised totals are recomputed from the ledger instead of
@@ -378,18 +587,16 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
   // the whole thing rolls back and nothing is half-committed.
   await db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
     await db.payments.put(payment)
+    await queueOperation('payments', 'insert', id, payment)
 
     if (payment.encounter_id && isPaymentCounted(payment)) {
-      const enc = await db.encounters.get(payment.encounter_id)
+      const enc = await tenantGet(db.encounters, payment.encounter_id)
       if (enc) {
         // Recompute from the ledger, do not increment. Same exclusion rule as
         // calcPatientBalance (finance.ts): implant-linked payments are counted
         // through implant_cases.paid_amount, so counting them on the encounter
         // too would double-count the same money.
-        const ledger = await db.payments
-          .where('encounter_id')
-          .equals(payment.encounter_id)
-          .toArray()
+        const ledger = await db.payments.where('encounter_id').equals(payment.encounter_id).toArray()
         const paid = ledger
           .filter((x) => isPaymentCounted(x) && !x.implant_case_id)
           .reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
@@ -401,15 +608,10 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
     }
 
     if (payment.implant_case_id && isPaymentCounted(payment)) {
-      const implantCase = await db.implant_cases.get(payment.implant_case_id)
+      const implantCase = await tenantGet(db.implant_cases, payment.implant_case_id)
       if (implantCase) {
-        const ledger = await db.payments
-          .where('implant_case_id')
-          .equals(payment.implant_case_id)
-          .toArray()
-        const paid = ledger
-          .filter((x) => isPaymentCounted(x))
-          .reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
+        const ledger = await db.payments.where('implant_case_id').equals(payment.implant_case_id).toArray()
+        const paid = ledger.filter((x) => isPaymentCounted(x)).reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
 
         const updatedCase = { ...implantCase, paid_amount: paid, updated_at: nowISO() }
         await db.implant_cases.put(updatedCase)
@@ -423,50 +625,76 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
 
 // ── Procedures ───────────────────────────────────────────────
 export async function fetchProcedures(): Promise<Procedure[]> {
+  requireClinicId()
   const items = await db.procedures.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 }
 
 // ── Laboratories & Lab Orders ────────────────────────────────
 export async function fetchLabs(): Promise<Laboratory[]> {
+  requireClinicId()
   const items = await db.laboratories.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 }
 
 export async function createLab(l: LaboratoryInput): Promise<Laboratory> {
+  requireClinicId()
+  await assertTenantReferences(l)
   const { clinic_id, ...rest } = l
   const id = uid()
-  const lab: Laboratory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Laboratory
+  const lab: Laboratory = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Laboratory
   await db.laboratories.put(lab)
   await queueOperation('laboratories', 'insert', id, lab)
   return lab
 }
 
 export async function fetchLabOrders(): Promise<LabOrderWithRelations[]> {
+  requireClinicId()
   const items = await db.lab_orders.where('clinic_id').equals(CLINIC_ID).toArray()
   items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-  const labs = await db.laboratories.toArray()
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
+  const labs = await db.laboratories.where('clinic_id').equals(CLINIC_ID).toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const lMap = new Map(labs.map((l) => [l.id, l]))
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
-  return items.map((o) => ({ ...o, lab: lMap.get(o.lab_id as string) ?? null, patient: pMap.get(o.patient_id as string) ?? null, doctor: dMap.get(o.doctor_id as string) ?? null }))
+  return items.map((o) => ({
+    ...o,
+    lab: lMap.get(o.lab_id as string) ?? null,
+    patient: pMap.get(o.patient_id as string) ?? null,
+    doctor: dMap.get(o.doctor_id as string) ?? null,
+  }))
 }
 
 export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
+  requireClinicId()
+  await assertTenantReferences(l)
   const { clinic_id, ...rest } = l
   const id = uid()
   const order: LabOrder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as LabOrder
   await db.lab_orders.put(order)
   await queueOperation('lab_orders', 'insert', id, order)
-  await logToTimeline(order.patient_id, 'lab_order_created', 'سفارش لابراتوار',
-    `${order.work_type || 'سفارش'}${order.tooth_number ? ` — دندان ${toothLabel(order.tooth_number)}` : ''}`, id)
+  await logToTimeline(
+    order.patient_id,
+    'lab_order_created',
+    'سفارش لابراتوار',
+    `${order.work_type || 'سفارش'}${order.tooth_number ? ` — دندان ${toothLabel(order.tooth_number)}` : ''}`,
+    id
+  )
   return order
 }
 
 export async function updateLabOrder(id: string, updates: Partial<LabOrderInput>): Promise<LabOrder> {
-  const existing = await db.lab_orders.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.lab_orders, id)
   if (!existing) throw new Error('سفارش یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: LabOrder = { ...existing, ...rest, updated_at: nowISO() }
@@ -477,34 +705,49 @@ export async function updateLabOrder(id: string, updates: Partial<LabOrderInput>
 
 // ── Insurance ────────────────────────────────────────────────
 export async function fetchInsuranceCompanies(): Promise<InsuranceCompany[]> {
+  requireClinicId()
   const items = await db.insurance_companies.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 }
 
 export async function fetchInsuranceClaims(): Promise<InsuranceClaimWithRelations[]> {
+  requireClinicId()
   const items = await db.insurance_claims.where('clinic_id').equals(CLINIC_ID).toArray()
   items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-  const patients = await db.patients.toArray()
-  const companies = await db.insurance_companies.toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const companies = await db.insurance_companies.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const cMap = new Map(companies.map((c) => [c.id, c]))
-  return items.map((c) => ({ ...c, patient: pMap.get(c.patient_id as string) ?? null, company: cMap.get(c.company_id as string) ?? null }))
+  return items.map((c) => ({
+    ...c,
+    patient: pMap.get(c.patient_id as string) ?? null,
+    company: cMap.get(c.company_id as string) ?? null,
+  }))
 }
 
 // ── Prescriptions ────────────────────────────────────────────
 export async function fetchPrescriptions(patientId?: string): Promise<PrescriptionWithRelations[]> {
+  requireClinicId()
   let items = await db.prescriptions.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-  const doctors = await db.doctors.toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const dMap = new Map(doctors.map((d) => [d.id, d]))
   return items.map((p) => ({ ...p, doctor: dMap.get(p.doctor_id as string) ?? null }))
 }
 
 export async function createPrescription(p: PrescriptionInput): Promise<Prescription> {
+  requireClinicId()
+  await assertTenantReferences(p)
   const { clinic_id, ...rest } = p
   const id = uid()
-  const rx: Prescription = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as Prescription
+  const rx: Prescription = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as Prescription
   await db.prescriptions.put(rx)
   await queueOperation('prescriptions', 'insert', id, rx)
   return rx
@@ -512,6 +755,7 @@ export async function createPrescription(p: PrescriptionInput): Promise<Prescrip
 
 // ── Radiology ────────────────────────────────────────────────
 export async function fetchRadiologyImages(patientId?: string): Promise<RadiologyImage[]> {
+  requireClinicId()
   let items = await db.radiology_images.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((r) => r.patient_id === patientId)
   return items.sort((a, b) => (b.taken_at || '').localeCompare(a.taken_at || ''))
@@ -519,6 +763,7 @@ export async function fetchRadiologyImages(patientId?: string): Promise<Radiolog
 
 // ── Treatment Phases ─────────────────────────────────────────
 export async function fetchTreatmentPhases(patientId?: string): Promise<TreatmentPhase[]> {
+  requireClinicId()
   let items = await db.treatment_phases.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((t) => t.patient_id === patientId)
   return items.sort((a, b) => (a.phase_number ?? 0) - (b.phase_number ?? 0))
@@ -526,7 +771,12 @@ export async function fetchTreatmentPhases(patientId?: string): Promise<Treatmen
 
 // ── Patient Timeline ─────────────────────────────────────────
 export async function fetchTimeline(patientId: string): Promise<PatientTimeline[]> {
-  const items = await db.patient_timeline.where('patient_id').equals(patientId).toArray()
+  requireClinicId()
+  const items = await db.patient_timeline
+    .where('patient_id')
+    .equals(patientId)
+    .and((row) => row.clinic_id === CLINIC_ID)
+    .toArray()
   return items.sort((a, b) => (b.event_date || '').localeCompare(a.event_date || ''))
 }
 
@@ -535,14 +785,21 @@ export async function addTimelineEntry(
   eventType: string,
   title: string,
   description?: string,
-  referenceId?: string | null,
+  referenceId?: string | null
 ): Promise<PatientTimeline> {
+  requireClinicId()
   const id = uid()
   const entry: PatientTimeline = {
-    id, clinic_id: CLINIC_ID, patient_id: patientId,
-    event_type: eventType, title, description: description ?? null,
-    reference_id: referenceId ?? null, metadata: null,
-    event_date: nowISO(), created_at: nowISO(),
+    id,
+    clinic_id: CLINIC_ID,
+    patient_id: patientId,
+    event_type: eventType,
+    title,
+    description: description ?? null,
+    reference_id: referenceId ?? null,
+    metadata: null,
+    event_date: nowISO(),
+    created_at: nowISO(),
   }
   await db.patient_timeline.put(entry)
   await queueOperation('patient_timeline', 'insert', id, entry)
@@ -574,7 +831,7 @@ async function logToTimeline(
   eventType: string,
   title: string,
   description: string,
-  referenceId: string,
+  referenceId: string
 ): Promise<void> {
   if (!patientId) return
   try {
@@ -586,27 +843,45 @@ async function logToTimeline(
 
 // ── Waiting List ─────────────────────────────────────────────
 export async function fetchWaitingList(): Promise<WaitingListEntryWithRelations[]> {
+  requireClinicId()
   const items = await db.waiting_list.where('clinic_id').equals(CLINIC_ID).toArray()
   const priorityOrder: Record<string, number> = { urgent: 3, high: 2, normal: 1, low: 0 }
   items.sort((a, b) => (priorityOrder[b.priority ?? 'normal'] ?? 1) - (priorityOrder[a.priority ?? 'normal'] ?? 1))
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
-  return items.map((w) => ({ ...w, patient: pMap.get(w.patient_id as string) ?? null, doctor: dMap.get(w.doctor_id as string) ?? null }))
+  return items.map((w) => ({
+    ...w,
+    patient: pMap.get(w.patient_id as string) ?? null,
+    doctor: dMap.get(w.doctor_id as string) ?? null,
+  }))
 }
 
 export async function createWaitingEntry(w: WaitingListEntryInput): Promise<WaitingListEntry> {
+  requireClinicId()
+  await assertTenantReferences(w)
   const { clinic_id, ...rest } = w
   const id = uid()
-  const entry: WaitingListEntry = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as WaitingListEntry
+  const entry: WaitingListEntry = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as WaitingListEntry
   await db.waiting_list.put(entry)
   await queueOperation('waiting_list', 'insert', id, entry)
   return entry
 }
 
-export async function updateWaitingEntry(id: string, updates: Partial<WaitingListEntryInput>): Promise<WaitingListEntry> {
-  const existing = await db.waiting_list.get(id)
+export async function updateWaitingEntry(
+  id: string,
+  updates: Partial<WaitingListEntryInput>
+): Promise<WaitingListEntry> {
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.waiting_list, id)
   if (!existing) throw new Error('رکورد یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: WaitingListEntry = { ...existing, ...rest, updated_at: nowISO() }
@@ -617,11 +892,14 @@ export async function updateWaitingEntry(id: string, updates: Partial<WaitingLis
 
 // ── Staff ────────────────────────────────────────────────────
 export async function fetchStaff(): Promise<Staff[]> {
+  requireClinicId()
   const items = await db.staff.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''))
 }
 
 export async function createStaff(s: StaffInput): Promise<Staff> {
+  requireClinicId()
+  await assertTenantReferences(s)
   const { clinic_id, ...rest } = s
   const id = uid()
   const staff: Staff = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
@@ -639,24 +917,44 @@ export async function createStaff(s: StaffInput): Promise<Staff> {
  * gap for every future create/update, not just a one-time backfill.
  */
 async function syncDoctorRecordForStaff(staff: Staff): Promise<void> {
-  const existing = await db.doctors.where('staff_id').equals(staff.id).first()
+  const existing = await db.doctors
+    .where('staff_id')
+    .equals(staff.id)
+    .and((row) => row.clinic_id === CLINIC_ID)
+    .first()
   if (staff.is_doctor) {
     if (existing) {
       const updated: Doctor = {
-        ...existing, name: staff.full_name, specialty: staff.specialty ?? existing.specialty,
+        ...existing,
+        name: staff.full_name,
+        specialty: staff.specialty ?? existing.specialty,
         license_number: staff.license_number ?? existing.license_number,
-        is_active: staff.is_active, updated_at: nowISO(),
+        is_active: staff.is_active,
+        updated_at: nowISO(),
       }
       await db.doctors.put(updated)
-      await queueOperation('doctors', 'update', existing.id, { name: updated.name, specialty: updated.specialty, license_number: updated.license_number, is_active: updated.is_active })
+      await queueOperation('doctors', 'update', existing.id, {
+        name: updated.name,
+        specialty: updated.specialty,
+        license_number: updated.license_number,
+        is_active: updated.is_active,
+      })
     } else {
       const docId = uid()
       const existingCount = await db.doctors.where('clinic_id').equals(CLINIC_ID).count()
       const doc: Doctor = {
-        id: docId, user_id: null, clinic_id: CLINIC_ID, staff_id: staff.id,
-        name: staff.full_name, specialty: staff.specialty ?? null, license_number: staff.license_number ?? null,
+        id: docId,
+        user_id: null,
+        clinic_id: CLINIC_ID,
+        staff_id: staff.id,
+        name: staff.full_name,
+        specialty: staff.specialty ?? null,
+        license_number: staff.license_number ?? null,
         color: DOCTOR_COLOR_PALETTE[existingCount % DOCTOR_COLOR_PALETTE.length],
-        is_active: staff.is_active, created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+        is_active: staff.is_active,
+        created_at: nowISO(),
+        updated_at: nowISO(),
+        sync_version: 1,
       } as Doctor
       await db.doctors.put(doc)
       await queueOperation('doctors', 'insert', docId, doc)
@@ -673,11 +971,14 @@ async function syncDoctorRecordForStaff(staff: Staff): Promise<void> {
 
 // ── Expenses ─────────────────────────────────────────────────
 export async function fetchExpenses(): Promise<Expense[]> {
+  requireClinicId()
   const items = await db.expenses.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 }
 
 export async function createExpense(e: ExpenseInput): Promise<Expense> {
+  requireClinicId()
+  await assertTenantReferences(e)
   const { clinic_id, ...rest } = e
   const id = uid()
   const expense: Expense = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as Expense
@@ -688,21 +989,36 @@ export async function createExpense(e: ExpenseInput): Promise<Expense> {
 
 // ── Tooth Records ────────────────────────────────────────────
 export async function fetchToothRecords(patientId: string): Promise<ToothRecord[]> {
-  const items = await db.tooth_records.where('patient_id').equals(patientId).toArray()
+  requireClinicId()
+  const items = await db.tooth_records
+    .where('patient_id')
+    .equals(patientId)
+    .and((row) => row.clinic_id === CLINIC_ID)
+    .toArray()
   return items.sort((a, b) => (parseInt(String(a.tooth_number)) || 0) - (parseInt(String(b.tooth_number)) || 0))
 }
 
 export async function createToothRecord(t: ToothRecordInput): Promise<ToothRecord> {
+  requireClinicId()
+  await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
-  const record: ToothRecord = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as ToothRecord
+  const record: ToothRecord = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as ToothRecord
   await db.tooth_records.put(record)
   await queueOperation('tooth_records', 'insert', id, record)
   return record
 }
 
 export async function updateToothRecord(id: string, updates: Partial<ToothRecordInput>): Promise<ToothRecord> {
-  const existing = await db.tooth_records.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.tooth_records, id)
   if (!existing) throw new Error('رکورد یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: ToothRecord = { ...existing, ...rest, updated_at: nowISO() }
@@ -713,29 +1029,42 @@ export async function updateToothRecord(id: string, updates: Partial<ToothRecord
 
 // ── Inventory ────────────────────────────────────────────────
 export async function fetchInventoryItems(): Promise<InventoryItemWithRelations[]> {
+  requireClinicId()
   const items = await db.inventory_items.where('clinic_id').equals(CLINIC_ID).toArray()
   items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
-  const cats = await db.inventory_categories.toArray()
+  const cats = await db.inventory_categories.where('clinic_id').equals(CLINIC_ID).toArray()
   const cMap = new Map(cats.map((c) => [c.id, c]))
   return items.map((i) => ({ ...i, category: cMap.get(i.category_id ?? '') ?? null }))
 }
 
 export async function fetchInventoryCategories(): Promise<InventoryCategory[]> {
+  requireClinicId()
   const items = await db.inventory_categories.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 }
 
 export async function createInventoryItem(i: InventoryItemInput): Promise<InventoryItem> {
+  requireClinicId()
+  await assertTenantReferences(i)
   const { clinic_id, ...rest } = i
   const id = uid()
-  const item: InventoryItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as InventoryItem
+  const item: InventoryItem = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as InventoryItem
   await db.inventory_items.put(item)
   await queueOperation('inventory_items', 'insert', id, item)
   return item
 }
 
 export async function updateInventoryItem(id: string, updates: Partial<InventoryItemInput>): Promise<InventoryItem> {
-  const existing = await db.inventory_items.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.inventory_items, id)
   if (!existing) throw new Error('آیتم یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: InventoryItem = { ...existing, ...rest, updated_at: nowISO() }
@@ -746,38 +1075,58 @@ export async function updateInventoryItem(id: string, updates: Partial<Inventory
 
 // ── Payment Plans & Installments ─────────────────────────────
 export async function fetchPaymentPlans(patientId?: string): Promise<PaymentPlanWithRelations[]> {
+  requireClinicId()
   let plans = await db.payment_plans.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) plans = plans.filter((p) => p.patient_id === patientId)
   plans.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
   const allInstallments = await db.installments.where('clinic_id').equals(CLINIC_ID).toArray()
   return plans.map((p) => ({
     ...p,
-    installments: allInstallments.filter((i) => i.payment_plan_id === p.id).sort((a, b) => (a.installment_number ?? 0) - (b.installment_number ?? 0)),
+    installments: allInstallments
+      .filter((i) => i.payment_plan_id === p.id)
+      .sort((a, b) => (a.installment_number ?? 0) - (b.installment_number ?? 0)),
   }))
 }
 
 /** All installments for the clinic, flat (not grouped by plan) — used by the dashboard's due/overdue reminders. */
 export async function fetchAllInstallments(): Promise<Installment[]> {
+  requireClinicId()
   return db.installments.where('clinic_id').equals(CLINIC_ID).toArray()
 }
 
 export async function createPaymentPlan(
   p: PaymentPlanInput,
   installments: InstallmentInput[],
-  guaranteeCheque?: Omit<ChequeInput, 'purpose' | 'payment_plan_id' | 'amount'>,
+  guaranteeCheque?: Omit<ChequeInput, 'purpose' | 'payment_plan_id' | 'amount'>
 ): Promise<PaymentPlan> {
+  requireClinicId()
+  await assertTenantReferences(p)
+  await assertTenantReferences(installments)
+  await assertTenantReferences(guaranteeCheque)
   const { clinic_id, ...rest } = p
   const planId = uid()
-  const plan: PaymentPlan = { ...rest, id: planId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as PaymentPlan
+  const plan: PaymentPlan = {
+    ...rest,
+    id: planId,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as PaymentPlan
   await db.payment_plans.put(plan)
   await queueOperation('payment_plans', 'insert', planId, plan)
   for (let idx = 0; idx < installments.length; idx++) {
     const { clinic_id: _ci, ...instRest } = installments[idx]
     const instId = uid()
     const inst: Installment = {
-      ...instRest, id: instId, clinic_id: CLINIC_ID, payment_plan_id: planId,
+      ...instRest,
+      id: instId,
+      clinic_id: CLINIC_ID,
+      payment_plan_id: planId,
       installment_number: instRest.installment_number ?? idx + 1,
-      created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+      created_at: nowISO(),
+      updated_at: nowISO(),
+      sync_version: 1,
     } as Installment
     await db.installments.put(inst)
     await queueOperation('installments', 'insert', instId, inst)
@@ -790,8 +1139,15 @@ export async function createPaymentPlan(
     const { clinic_id: _ci2, ...chequeRest } = guaranteeCheque
     const chequeId = uid()
     const cheque: Cheque = {
-      ...chequeRest, amount: plan.total_amount, purpose: 'guarantee', payment_plan_id: planId,
-      id: chequeId, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+      ...chequeRest,
+      amount: plan.total_amount,
+      purpose: 'guarantee',
+      payment_plan_id: planId,
+      id: chequeId,
+      clinic_id: CLINIC_ID,
+      created_at: nowISO(),
+      updated_at: nowISO(),
+      sync_version: 1,
     } as Cheque
     await db.cheques.put(cheque)
     await queueOperation('cheques', 'insert', chequeId, cheque)
@@ -800,7 +1156,9 @@ export async function createPaymentPlan(
 }
 
 export async function updateInstallment(id: string, updates: Partial<InstallmentInput>): Promise<Installment> {
-  const existing = await db.installments.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.installments, id)
   if (!existing) throw new Error('قسط یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Installment = { ...existing, ...rest, updated_at: nowISO() }
@@ -811,22 +1169,34 @@ export async function updateInstallment(id: string, updates: Partial<Installment
 
 // ── Cheques ──────────────────────────────────────────────────
 export async function fetchCheques(patientId?: string): Promise<Cheque[]> {
+  requireClinicId()
   let items = await db.cheques.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((c) => c.patient_id === patientId)
   return items.sort((a, b) => (a.due_date || '').localeCompare(b.due_date || ''))
 }
 
 export async function createCheque(c: ChequeInput): Promise<Cheque> {
+  requireClinicId()
+  await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const cheque: Cheque = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Cheque
+  const cheque: Cheque = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Cheque
   await db.cheques.put(cheque)
   await queueOperation('cheques', 'insert', id, cheque)
   return cheque
 }
 
 export async function updateCheque(id: string, updates: Partial<ChequeInput>): Promise<Cheque> {
-  const existing = await db.cheques.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.cheques, id)
   if (!existing) throw new Error('چک یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Cheque = { ...existing, ...rest, updated_at: nowISO() }
@@ -837,10 +1207,11 @@ export async function updateCheque(id: string, updates: Partial<ChequeInput>): P
 
 // ── Implant Cases & Components ───────────────────────────────
 export async function fetchImplantCases(): Promise<ImplantCaseWithRelations[]> {
+  requireClinicId()
   const items = await db.implant_cases.where('clinic_id').equals(CLINIC_ID).toArray()
   items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const components = await db.implant_components.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
@@ -853,11 +1224,16 @@ export async function fetchImplantCases(): Promise<ImplantCaseWithRelations[]> {
 }
 
 export async function fetchImplantCase(id: string): Promise<ImplantCaseWithRelations | null> {
-  const item = await db.implant_cases.get(id)
+  requireClinicId()
+  const item = await tenantGet(db.implant_cases, id)
   if (!item) return null
-  const patients = await db.patients.toArray()
-  const doctors = await db.doctors.toArray()
-  const components = await db.implant_components.where('implant_case_id').equals(id).toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+  const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
+  const components = await db.implant_components
+    .where('implant_case_id')
+    .equals(id)
+    .and((row) => row.clinic_id === CLINIC_ID)
+    .toArray()
   return {
     ...item,
     patient: patients.find((p) => p.id === item.patient_id) ?? null,
@@ -871,46 +1247,75 @@ export async function fetchImplantCase(id: string): Promise<ImplantCaseWithRelat
 // that could not carry a price, "and the rest", or whose fee it was.
 
 export async function fetchImplantCostItems(implantCaseId?: string): Promise<ImplantCostItem[]> {
+  requireClinicId()
   const q = db.implant_cost_items.where('clinic_id').equals(CLINIC_ID)
   const all = await q.toArray()
   return all.filter((i) => i.is_active !== false && (!implantCaseId || i.implant_case_id === implantCaseId))
 }
 
 export async function createImplantCostItem(item: ImplantCostItemInput): Promise<ImplantCostItem> {
+  requireClinicId()
+  await assertTenantReferences(item)
   const { clinic_id, ...rest } = item
   const id = uid()
-  const row: ImplantCostItem = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const row: ImplantCostItem = {
+    ...rest,
+    is_active: rest.is_active ?? true,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  }
   await db.implant_cost_items.put(row)
   await queueOperation('implant_cost_items', 'insert', id, row)
   return row
 }
 
 export async function updateImplantCostItem(id: string, patch: Partial<ImplantCostItem>): Promise<void> {
-  const existing = await db.implant_cost_items.get(id)
+  requireClinicId()
+  await assertTenantReferences(patch, id)
+  const existing = await tenantGet(db.implant_cost_items, id)
   if (!existing) return
-  const row = { ...existing, ...patch, updated_at: nowISO() }
+  const row = { ...existing, ...patch, clinic_id: CLINIC_ID, id, updated_at: nowISO() }
   await db.implant_cost_items.put(row)
   await queueOperation('implant_cost_items', 'update', id, row)
 }
 
 /** Soft: the line is deactivated, never deleted — same rule as every table. */
 export async function deactivateImplantCostItem(id: string): Promise<void> {
+  requireClinicId()
   await updateImplantCostItem(id, { is_active: false })
 }
 
 export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCase> {
+  requireClinicId()
+  await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const ic: ImplantCase = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as ImplantCase
+  const ic: ImplantCase = {
+    ...rest,
+    is_active: rest.is_active ?? true,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as ImplantCase
   await db.implant_cases.put(ic)
   await queueOperation('implant_cases', 'insert', id, ic)
-  await logToTimeline(ic.patient_id, 'implant_case_created', 'مورد ایمپلنت',
-    `ایمپلنت${ic.tooth_number ? ` دندان ${toothLabel(ic.tooth_number)}` : ''} ثبت شد`, id)
+  await logToTimeline(
+    ic.patient_id,
+    'implant_case_created',
+    'مورد ایمپلنت',
+    `ایمپلنت${ic.tooth_number ? ` دندان ${toothLabel(ic.tooth_number)}` : ''} ثبت شد`,
+    id
+  )
   return ic
 }
 
 export async function updateImplantCase(id: string, updates: Partial<ImplantCaseInput>): Promise<ImplantCase> {
-  const existing = await db.implant_cases.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.implant_cases, id)
   if (!existing) throw new Error('مورد ایمپلنت یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: ImplantCase = { ...existing, ...rest, updated_at: nowISO() }
@@ -920,9 +1325,17 @@ export async function updateImplantCase(id: string, updates: Partial<ImplantCase
 }
 
 export async function createImplantComponent(c: ImplantComponentInput): Promise<ImplantComponent> {
+  requireClinicId()
+  await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const comp: ImplantComponent = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as ImplantComponent
+  const comp: ImplantComponent = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as ImplantComponent
   await db.implant_components.put(comp)
   await queueOperation('implant_components', 'insert', id, comp)
   // Placing a component drawn from tracked inventory decrements that
@@ -930,7 +1343,7 @@ export async function createImplantComponent(c: ImplantComponentInput): Promise<
   // completely missing, letting inventory counts silently drift from
   // reality the moment implant work actually consumed real stock.
   if (comp.inventory_item_id) {
-    const item = await db.inventory_items.get(comp.inventory_item_id)
+    const item = await tenantGet(db.inventory_items, comp.inventory_item_id)
     if (item) {
       const updated = { ...item, quantity: Math.max(0, (item.quantity ?? 0) - 1), updated_at: nowISO() }
       await db.inventory_items.put(updated)
@@ -940,8 +1353,13 @@ export async function createImplantComponent(c: ImplantComponentInput): Promise<
   return comp
 }
 
-export async function updateImplantComponent(id: string, updates: Partial<ImplantComponentInput>): Promise<ImplantComponent> {
-  const existing = await db.implant_components.get(id)
+export async function updateImplantComponent(
+  id: string,
+  updates: Partial<ImplantComponentInput>
+): Promise<ImplantComponent> {
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.implant_components, id)
   if (!existing) throw new Error('قطعه یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: ImplantComponent = { ...existing, ...rest, updated_at: nowISO() }
@@ -955,24 +1373,28 @@ export async function updateImplantComponent(id: string, updates: Partial<Implan
  * public.treatments, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelTreatment(id: string): Promise<void> {
+  requireClinicId()
   await updateTreatment(id, { status: 'cancelled' } as never)
 }
 /** Cancels this record. Migration 023 removed DELETE from
  * public.encounters, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelEncounter(id: string): Promise<void> {
+  requireClinicId()
   await updateEncounter(id, { status: 'cancelled' } as never)
 }
 /** Cancels this record. Migration 023 removed DELETE from
  * public.payments, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelPayment(id: string): Promise<void> {
+  requireClinicId()
   await updatePayment(id, { status: 'cancelled' } as never)
 }
 /** Cancels this record. Migration 023 removed DELETE from
  * public.lab_orders, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelLabOrder(id: string): Promise<void> {
+  requireClinicId()
   await updateLabOrder(id, { status: 'cancelled' } as never)
 }
 /** Deactivates instead of deleting. Migration 026 removed DELETE from
@@ -983,21 +1405,24 @@ export async function cancelLabOrder(id: string): Promise<void> {
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateLab(id: string): Promise<void> {
+  requireClinicId()
   await updateLab(id, { is_active: false } as never)
 }
 /** Cancels this record. Migration 023 removed DELETE from
  * public.implant_cases, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelImplantCase(id: string): Promise<void> {
+  requireClinicId()
   await updateImplantCase(id, { status: 'cancelled' } as never)
 }
 export async function deactivateImplantComponent(id: string): Promise<void> {
+  requireClinicId()
   // Reverse the inventory deduction — removing a mistakenly-added
   // component (or one entered by mistake) shouldn't leave stock
   // permanently short.
-  const comp = await db.implant_components.get(id)
+  const comp = await tenantGet(db.implant_components, id)
   if (comp?.inventory_item_id) {
-    const item = await db.inventory_items.get(comp.inventory_item_id)
+    const item = await tenantGet(db.inventory_items, comp.inventory_item_id)
     if (item) {
       const updated = { ...item, quantity: (item.quantity ?? 0) + 1, updated_at: nowISO() }
       await db.inventory_items.put(updated)
@@ -1016,6 +1441,7 @@ export async function deactivateImplantComponent(id: string): Promise<void> {
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateInventoryItem(id: string): Promise<void> {
+  requireClinicId()
   await updateInventoryItem(id, { is_active: false } as never)
 }
 /** Deactivates instead of deleting. Migration 026 removed DELETE from
@@ -1026,16 +1452,20 @@ export async function deactivateInventoryItem(id: string): Promise<void> {
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateStaff(id: string): Promise<void> {
+  requireClinicId()
   await updateStaff(id, { is_active: false } as never)
 }
 /** Cancels this record. Migration 023 removed DELETE from
  * public.waiting_list, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelWaitingEntry(id: string): Promise<void> {
+  requireClinicId()
   await updateWaitingEntry(id, { status: 'cancelled' } as never)
 }
 export async function updatePrescription(id: string, updates: Partial<PrescriptionInput>): Promise<Prescription> {
-  const existing = await db.prescriptions.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.prescriptions, id)
   if (!existing) throw new Error('نسخه یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Prescription = { ...existing, ...rest, updated_at: nowISO() }
@@ -1048,16 +1478,20 @@ export async function updatePrescription(id: string, updates: Partial<Prescripti
  * public.prescriptions, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelPrescription(id: string): Promise<void> {
+  requireClinicId()
   await updatePrescription(id, { status: 'cancelled' } as never)
 }
 /** Cancels this record. Migration 023 removed DELETE from
  * public.cheques, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelCheque(id: string): Promise<void> {
+  requireClinicId()
   await updateCheque(id, { status: 'cancelled' } as never)
 }
 export async function updatePaymentPlan(id: string, updates: Partial<PaymentPlanInput>): Promise<PaymentPlan> {
-  const existing = await db.payment_plans.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.payment_plans, id)
   if (!existing) throw new Error('طرح قسطی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: PaymentPlan = { ...existing, ...rest, updated_at: nowISO() }
@@ -1070,6 +1504,7 @@ export async function updatePaymentPlan(id: string, updates: Partial<PaymentPlan
  * public.payment_plans, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelPaymentPlan(id: string): Promise<void> {
+  requireClinicId()
   await updatePaymentPlan(id, { status: 'cancelled' } as never)
 }
 /** Resets a tooth to healthy rather than removing its row.
@@ -1083,6 +1518,7 @@ export async function cancelPaymentPlan(id: string): Promise<void> {
  * A tooth always exists; what is being undone is the finding recorded on
  * it, so clearing the finding is the honest operation. */
 export async function resetToothRecord(id: string): Promise<void> {
+  requireClinicId()
   await updateToothRecord(id, {
     condition: 'healthy',
     surfaces: '[]',
@@ -1093,24 +1529,28 @@ export async function resetToothRecord(id: string): Promise<void> {
 
 // ── SMS Templates ────────────────────────────────────────────
 export async function fetchSmsTemplates(): Promise<SmsTemplate[]> {
+  requireClinicId()
   const items = await db.sms_templates.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 }
 
 // ── Doctor Schedules ─────────────────────────────────────────
 export async function fetchDoctorSchedules(): Promise<DoctorSchedule[]> {
+  requireClinicId()
   const items = await db.doctor_schedules.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.day_of_week ?? 0) - (b.day_of_week ?? 0))
 }
 
 // ── Treatment Packages ───────────────────────────────────────
 export async function fetchTreatmentPackages(): Promise<TreatmentPackage[]> {
+  requireClinicId()
   const items = await db.treatment_packages.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 }
 
 // ── Consent Forms ────────────────────────────────────────────
 export async function fetchConsentForms(patientId?: string): Promise<ConsentForm[]> {
+  requireClinicId()
   let items = await db.consent_forms.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((c) => c.patient_id === patientId)
   return items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
@@ -1118,12 +1558,15 @@ export async function fetchConsentForms(patientId?: string): Promise<ConsentForm
 
 // ── Periodontal Examinations ─────────────────────────────────
 export async function fetchPerioExams(patientId?: string): Promise<PerioExam[]> {
+  requireClinicId()
   let items = await db.perio_exams.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   return items.sort((a, b) => (b.exam_date || '').localeCompare(a.exam_date || ''))
 }
 
 export async function createPerioExam(input: PerioExamInput): Promise<PerioExam> {
+  requireClinicId()
+  await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
   const id = uid()
   const exam: PerioExam = {
@@ -1139,7 +1582,9 @@ export async function createPerioExam(input: PerioExamInput): Promise<PerioExam>
 }
 
 export async function updatePerioExam(id: string, updates: Partial<PerioExamInput>): Promise<PerioExam> {
-  const existing = await db.perio_exams.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.perio_exams, id)
   if (!existing) throw new Error('آزمون پریودنتال یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: PerioExam = {
@@ -1154,12 +1599,15 @@ export async function updatePerioExam(id: string, updates: Partial<PerioExamInpu
 
 // ── Orthodontic & Occlusal Bite Examinations ────────────────
 export async function fetchOrthoExams(patientId?: string): Promise<OrthoExam[]> {
+  requireClinicId()
   let items = await db.ortho_exams.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   return items.sort((a, b) => (b.exam_date || '').localeCompare(a.exam_date || ''))
 }
 
 export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam> {
+  requireClinicId()
+  await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
   const id = uid()
   const exam: OrthoExam = {
@@ -1175,7 +1623,9 @@ export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam>
 }
 
 export async function updateOrthoExam(id: string, updates: Partial<OrthoExamInput>): Promise<OrthoExam> {
-  const existing = await db.ortho_exams.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.ortho_exams, id)
   if (!existing) throw new Error('آزمون ارتودنسی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: OrthoExam = {
@@ -1190,12 +1640,15 @@ export async function updateOrthoExam(id: string, updates: Partial<OrthoExamInpu
 
 // ── Smile Design Cases (Item 1) ──────────────────────────────
 export async function fetchSmileDesignCases(patientId?: string): Promise<SmileDesignCase[]> {
+  requireClinicId()
   let items = await db.smile_design_cases.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   return items.sort((a, b) => (b.exam_date || '').localeCompare(a.exam_date || ''))
 }
 
 export async function createSmileDesignCase(input: SmileDesignCaseInput): Promise<SmileDesignCase> {
+  requireClinicId()
+  await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
   const id = uid()
   const record: SmileDesignCase = {
@@ -1212,12 +1665,15 @@ export async function createSmileDesignCase(input: SmileDesignCaseInput): Promis
 
 // ── Periodontal Plastic Cases (Item 5) ───────────────────────
 export async function fetchPerioPlasticCases(patientId?: string): Promise<PerioPlasticCase[]> {
+  requireClinicId()
   let items = await db.perio_plastic_cases.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   return items.sort((a, b) => (b.exam_date || '').localeCompare(a.exam_date || ''))
 }
 
 export async function createPerioPlasticCase(input: PerioPlasticCaseInput): Promise<PerioPlasticCase> {
+  requireClinicId()
+  await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
   const id = uid()
   const record: PerioPlasticCase = {
@@ -1234,12 +1690,15 @@ export async function createPerioPlasticCase(input: PerioPlasticCaseInput): Prom
 
 // ── T-Scan Occlusion Recordings (Item 6) ─────────────────────
 export async function fetchTScanRecordings(patientId?: string): Promise<TScanRecording[]> {
+  requireClinicId()
   let items = await db.tscan_recordings.where('clinic_id').equals(CLINIC_ID).toArray()
   if (patientId) items = items.filter((p) => p.patient_id === patientId)
   return items.sort((a, b) => (b.recording_date || '').localeCompare(a.recording_date || ''))
 }
 
 export async function createTScanRecording(input: TScanRecordingInput): Promise<TScanRecording> {
+  requireClinicId()
+  await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
   const id = uid()
   const record: TScanRecording = {
@@ -1256,26 +1715,43 @@ export async function createTScanRecording(input: TScanRecordingInput): Promise<
 
 // ── Dashboard Stats ──────────────────────────────────────────
 export async function fetchDashboardStats(): Promise<DashboardStats> {
+  requireClinicId()
   const today = new Date().toISOString().slice(0, 10)
   const [patients, appts, encounters, payments, labOrders, implants] = await Promise.all([
     db.patients.where('clinic_id').equals(CLINIC_ID).count(),
-    db.appointments.where('clinic_id').equals(CLINIC_ID).and((a) => a.date === today).count(),
+    db.appointments
+      .where('clinic_id')
+      .equals(CLINIC_ID)
+      .and((a) => a.date === today)
+      .count(),
     db.encounters.where('clinic_id').equals(CLINIC_ID).count(),
     // MOD-MONEY-003 | Realised revenue, so it reads the canonical predicate.
     db.payments.where('clinic_id').equals(CLINIC_ID).filter(isPaymentCounted).toArray(),
-    db.lab_orders.where('clinic_id').equals(CLINIC_ID).and((l) => l.status !== 'delivered').count(),
+    db.lab_orders
+      .where('clinic_id')
+      .equals(CLINIC_ID)
+      .and((l) => l.status !== 'delivered')
+      .count(),
     db.implant_cases.where('clinic_id').equals(CLINIC_ID).count(),
   ])
   const totalRevenue = payments.reduce((sum, p) => sum + (p.amount ?? 0), 0)
-  return { patientCount: patients, todayAppointments: appts, encounterCount: encounters, totalRevenue, activeLabOrders: labOrders, implantCount: implants }
+  return {
+    patientCount: patients,
+    todayAppointments: appts,
+    encounterCount: encounters,
+    totalRevenue,
+    activeLabOrders: labOrders,
+    implantCount: implants,
+  }
 }
 
 // ── Activity Feed (cross-patient timeline) ───────────────────
 export async function fetchActivityFeed(limit = 20): Promise<(PatientTimeline & { patient_name: string | null })[]> {
+  requireClinicId()
   const items = await db.patient_timeline.where('clinic_id').equals(CLINIC_ID).toArray()
   items.sort((a, b) => (b.event_date || '').localeCompare(a.event_date || ''))
   const top = items.slice(0, limit)
-  const patients = await db.patients.toArray()
+  const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   return top.map((t) => ({
     ...t,
@@ -1287,21 +1763,33 @@ export async function fetchActivityFeed(limit = 20): Promise<(PatientTimeline & 
 
 // ── Doctors for filter dropdown ──────────────────────────────
 export async function fetchDoctorsForFilter(): Promise<Doctor[]> {
+  requireClinicId()
   return fetchDoctors()
 }
 
 // ── Doctors CRUD ─────────────────────────────────────────────
 export async function createDoctor(d: DoctorInput): Promise<Doctor> {
+  requireClinicId()
+  await assertTenantReferences(d)
   const { clinic_id, ...rest } = d
   const id = uid()
-  const doctor: Doctor = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Doctor
+  const doctor: Doctor = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Doctor
   await db.doctors.put(doctor)
   await queueOperation('doctors', 'insert', id, doctor)
   return doctor
 }
 
 export async function updateDoctor(id: string, updates: Partial<DoctorInput>): Promise<Doctor> {
-  const existing = await db.doctors.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.doctors, id)
   if (!existing) throw new Error('پزشک یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Doctor = { ...existing, ...rest, updated_at: nowISO() }
@@ -1318,21 +1806,33 @@ export async function updateDoctor(id: string, updates: Partial<DoctorInput>): P
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateDoctor(id: string): Promise<void> {
+  requireClinicId()
   await updateDoctor(id, { is_active: false } as never)
 }
 
 // ── Units CRUD ───────────────────────────────────────────────
 export async function createUnit(u: UnitInput): Promise<Unit> {
+  requireClinicId()
+  await assertTenantReferences(u)
   const { clinic_id, ...rest } = u
   const id = uid()
-  const unit: Unit = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 } as Unit
+  const unit: Unit = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Unit
   await db.units.put(unit)
   await queueOperation('units', 'insert', id, unit)
   return unit
 }
 
 export async function updateUnit(id: string, updates: Partial<UnitInput>): Promise<Unit> {
-  const existing = await db.units.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.units, id)
   if (!existing) throw new Error('یونیت یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Unit = { ...existing, ...rest, updated_at: nowISO() }
@@ -1349,21 +1849,33 @@ export async function updateUnit(id: string, updates: Partial<UnitInput>): Promi
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateUnit(id: string): Promise<void> {
+  requireClinicId()
   await updateUnit(id, { is_active: false } as never)
 }
 
 // ── Procedures CRUD ──────────────────────────────────────────
 export async function createProcedure(p: ProcedureInput): Promise<Procedure> {
+  requireClinicId()
+  await assertTenantReferences(p)
   const { clinic_id, ...rest } = p
   const id = uid()
-  const proc: Procedure = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const proc: Procedure = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  }
   await db.procedures.put(proc)
   await queueOperation('procedures', 'insert', id, proc)
   return proc
 }
 
 export async function updateProcedure(id: string, updates: Partial<ProcedureInput>): Promise<Procedure> {
-  const existing = await db.procedures.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.procedures, id)
   if (!existing) throw new Error('رویه یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Procedure = { ...existing, ...rest, updated_at: nowISO() }
@@ -1380,12 +1892,15 @@ export async function updateProcedure(id: string, updates: Partial<ProcedureInpu
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateProcedure(id: string): Promise<void> {
+  requireClinicId()
   await updateProcedure(id, { is_active: false } as never)
 }
 
 // ── Payment Update ───────────────────────────────────────────
 export async function updatePayment(id: string, updates: Partial<PaymentInput>): Promise<Payment> {
-  const existing = await db.payments.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.payments, id)
   if (!existing) throw new Error('پرداخت یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Payment = { ...existing, ...rest, updated_at: nowISO() }
@@ -1424,7 +1939,7 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
       const totalPaid = ledger
         .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
         .reduce((sum, p) => sum + (p.amount ?? 0), 0)
-      const enc = await db.encounters.get(encounterId)
+      const enc = await tenantGet(db.encounters, encounterId)
       if (enc) {
         const updatedEnc = { ...enc, paid_amount: totalPaid, updated_at: nowISO() }
         await db.encounters.put(updatedEnc)
@@ -1433,11 +1948,13 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
     }
 
     for (const caseId of implantParents) {
-      const ledger = await db.payments.where('implant_case_id').equals(caseId).toArray()
-      const totalPaid = ledger
-        .filter((p) => isPaymentCounted(p))
-        .reduce((sum, p) => sum + (p.amount ?? 0), 0)
-      const implantCase = await db.implant_cases.get(caseId)
+      const ledger = await db.payments
+        .where('implant_case_id')
+        .equals(caseId)
+        .and((row) => row.clinic_id === CLINIC_ID)
+        .toArray()
+      const totalPaid = ledger.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount ?? 0), 0)
+      const implantCase = await tenantGet(db.implant_cases, caseId)
       if (implantCase) {
         const updatedCase = { ...implantCase, paid_amount: totalPaid, updated_at: nowISO() }
         await db.implant_cases.put(updatedCase)
@@ -1451,7 +1968,9 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
 
 // ── Lab Update ───────────────────────────────────────────────
 export async function updateLab(id: string, updates: Partial<LaboratoryInput>): Promise<Laboratory> {
-  const existing = await db.laboratories.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.laboratories, id)
   if (!existing) throw new Error('آزمایشگاه یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Laboratory = { ...existing, ...rest, updated_at: nowISO() }
@@ -1462,7 +1981,9 @@ export async function updateLab(id: string, updates: Partial<LaboratoryInput>): 
 
 // ── Staff Update ─────────────────────────────────────────────
 export async function updateStaff(id: string, updates: Partial<StaffInput>): Promise<Staff> {
-  const existing = await db.staff.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.staff, id)
   if (!existing) throw new Error('پرسنل یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Staff = { ...existing, ...rest, updated_at: nowISO() }
@@ -1474,7 +1995,9 @@ export async function updateStaff(id: string, updates: Partial<StaffInput>): Pro
 
 // ── Expenses Update & Delete ─────────────────────────────────
 export async function updateExpense(id: string, updates: Partial<ExpenseInput>): Promise<Expense> {
-  const existing = await db.expenses.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.expenses, id)
   if (!existing) throw new Error('هزینه یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: Expense = { ...existing, ...rest, updated_at: nowISO() }
@@ -1487,21 +2010,35 @@ export async function updateExpense(id: string, updates: Partial<ExpenseInput>):
  * DELETE on, and it had no status column at all — migration 027 added
  * is_active so a mistaken expense can still be retired. */
 export async function deactivateExpense(id: string): Promise<void> {
+  requireClinicId()
   await updateExpense(id, { is_active: false } as never)
 }
 
 // ── Insurance Companies CRUD ─────────────────────────────────
 export async function createInsuranceCompany(c: InsuranceCompanyInput): Promise<InsuranceCompany> {
+  requireClinicId()
+  await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const company: InsuranceCompany = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as InsuranceCompany
+  const company: InsuranceCompany = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as InsuranceCompany
   await db.insurance_companies.put(company)
   await queueOperation('insurance_companies', 'insert', id, company)
   return company
 }
 
-export async function updateInsuranceCompany(id: string, updates: Partial<InsuranceCompanyInput>): Promise<InsuranceCompany> {
-  const existing = await db.insurance_companies.get(id)
+export async function updateInsuranceCompany(
+  id: string,
+  updates: Partial<InsuranceCompanyInput>
+): Promise<InsuranceCompany> {
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.insurance_companies, id)
   if (!existing) throw new Error('شرکت بیمه یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: InsuranceCompany = { ...existing, ...rest, updated_at: nowISO() }
@@ -1518,21 +2055,32 @@ export async function updateInsuranceCompany(id: string, updates: Partial<Insura
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateInsuranceCompany(id: string): Promise<void> {
+  requireClinicId()
   await updateInsuranceCompany(id, { is_active: false } as never)
 }
 
 // ── Insurance Claims CRUD ────────────────────────────────────
 export async function createInsuranceClaim(c: InsuranceClaimInput): Promise<InsuranceClaim> {
+  requireClinicId()
+  await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const claim: InsuranceClaim = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as InsuranceClaim
+  const claim: InsuranceClaim = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as InsuranceClaim
   await db.insurance_claims.put(claim)
   await queueOperation('insurance_claims', 'insert', id, claim)
   return claim
 }
 
 export async function updateInsuranceClaim(id: string, updates: Partial<InsuranceClaimInput>): Promise<InsuranceClaim> {
-  const existing = await db.insurance_claims.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.insurance_claims, id)
   if (!existing) throw new Error('ادعا یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: InsuranceClaim = { ...existing, ...rest, updated_at: nowISO() }
@@ -1545,21 +2093,33 @@ export async function updateInsuranceClaim(id: string, updates: Partial<Insuranc
  * public.insurance_claims, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelInsuranceClaim(id: string): Promise<void> {
+  requireClinicId()
   await updateInsuranceClaim(id, { status: 'cancelled' } as never)
 }
 
 // ── Radiology Images CRUD ────────────────────────────────────
 export async function createRadiologyImage(r: RadiologyImageInput): Promise<RadiologyImage> {
+  requireClinicId()
+  await assertTenantReferences(r)
   const { clinic_id, ...rest } = r
   const id = uid()
-  const img: RadiologyImage = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as RadiologyImage
+  const img: RadiologyImage = {
+    ...rest,
+    is_active: rest.is_active ?? true,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as RadiologyImage
   await db.radiology_images.put(img)
   await queueOperation('radiology_images', 'insert', id, img)
   return img
 }
 
 export async function updateRadiologyImage(id: string, updates: Partial<RadiologyImageInput>): Promise<RadiologyImage> {
-  const existing = await db.radiology_images.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.radiology_images, id)
   if (!existing) throw new Error('تصویر یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: RadiologyImage = { ...existing, ...rest, updated_at: nowISO() }
@@ -1572,21 +2132,32 @@ export async function updateRadiologyImage(id: string, updates: Partial<Radiolog
  * public.radiology_images, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelRadiologyImage(id: string): Promise<void> {
+  requireClinicId()
   await updateRadiologyImage(id, { status: 'cancelled' } as never)
 }
 
 // ── Treatment Phases CRUD ────────────────────────────────────
 export async function createTreatmentPhase(t: TreatmentPhaseInput): Promise<TreatmentPhase> {
+  requireClinicId()
+  await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
-  const phase: TreatmentPhase = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as TreatmentPhase
+  const phase: TreatmentPhase = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as TreatmentPhase
   await db.treatment_phases.put(phase)
   await queueOperation('treatment_phases', 'insert', id, phase)
   return phase
 }
 
 export async function updateTreatmentPhase(id: string, updates: Partial<TreatmentPhaseInput>): Promise<TreatmentPhase> {
-  const existing = await db.treatment_phases.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.treatment_phases, id)
   if (!existing) throw new Error('فاز درمانی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: TreatmentPhase = { ...existing, ...rest, updated_at: nowISO() }
@@ -1599,11 +2170,14 @@ export async function updateTreatmentPhase(id: string, updates: Partial<Treatmen
  * public.treatment_phases, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelTreatmentPhase(id: string): Promise<void> {
+  requireClinicId()
   await updateTreatmentPhase(id, { status: 'cancelled' } as never)
 }
 
 // ── SMS Templates CRUD ───────────────────────────────────────
 export async function createSmsTemplate(t: SmsTemplateInput): Promise<SmsTemplate> {
+  requireClinicId()
+  await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
   const tpl: SmsTemplate = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
@@ -1613,7 +2187,9 @@ export async function createSmsTemplate(t: SmsTemplateInput): Promise<SmsTemplat
 }
 
 export async function updateSmsTemplate(id: string, updates: Partial<SmsTemplateInput>): Promise<SmsTemplate> {
-  const existing = await db.sms_templates.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.sms_templates, id)
   if (!existing) throw new Error('قالب پیامک یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: SmsTemplate = { ...existing, ...rest, updated_at: nowISO() }
@@ -1630,11 +2206,14 @@ export async function updateSmsTemplate(id: string, updates: Partial<SmsTemplate
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateSmsTemplate(id: string): Promise<void> {
+  requireClinicId()
   await updateSmsTemplate(id, { is_active: false } as never)
 }
 
 // ── Treatment Packages CRUD ──────────────────────────────────
 export async function createTreatmentPackage(t: TreatmentPackageInput): Promise<TreatmentPackage> {
+  requireClinicId()
+  await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
   const pkg: TreatmentPackage = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
@@ -1643,8 +2222,13 @@ export async function createTreatmentPackage(t: TreatmentPackageInput): Promise<
   return pkg
 }
 
-export async function updateTreatmentPackage(id: string, updates: Partial<TreatmentPackageInput>): Promise<TreatmentPackage> {
-  const existing = await db.treatment_packages.get(id)
+export async function updateTreatmentPackage(
+  id: string,
+  updates: Partial<TreatmentPackageInput>
+): Promise<TreatmentPackage> {
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.treatment_packages, id)
   if (!existing) throw new Error('پکیج درمانی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: TreatmentPackage = { ...existing, ...rest, updated_at: nowISO() }
@@ -1661,21 +2245,35 @@ export async function updateTreatmentPackage(id: string, updates: Partial<Treatm
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateTreatmentPackage(id: string): Promise<void> {
+  requireClinicId()
   await updateTreatmentPackage(id, { is_active: false } as never)
 }
 
 // ── Inventory Categories CRUD ────────────────────────────────
 export async function createInventoryCategory(c: InventoryCategoryInput): Promise<InventoryCategory> {
+  requireClinicId()
+  await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const cat: InventoryCategory = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as InventoryCategory
+  const cat: InventoryCategory = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as InventoryCategory
   await db.inventory_categories.put(cat)
   await queueOperation('inventory_categories', 'insert', id, cat)
   return cat
 }
 
-export async function updateInventoryCategory(id: string, updates: Partial<InventoryCategoryInput>): Promise<InventoryCategory> {
-  const existing = await db.inventory_categories.get(id)
+export async function updateInventoryCategory(
+  id: string,
+  updates: Partial<InventoryCategoryInput>
+): Promise<InventoryCategory> {
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.inventory_categories, id)
   if (!existing) throw new Error('دسته‌بندی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: InventoryCategory = { ...existing, ...rest, updated_at: nowISO() }
@@ -1692,24 +2290,39 @@ export async function updateInventoryCategory(id: string, updates: Partial<Inven
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateInventoryCategory(id: string): Promise<void> {
+  requireClinicId()
   await updateInventoryCategory(id, { is_active: false } as never)
 }
 
 // ── Consent Forms CRUD ───────────────────────────────────────
 export async function createConsentForm(c: ConsentFormInput): Promise<ConsentForm> {
+  requireClinicId()
+  await assertTenantReferences(c)
+  assertConsentSignatureIntegrity(c)
   const { clinic_id, ...rest } = c
   const id = uid()
-  const form: ConsentForm = { ...rest, is_active: rest.is_active ?? true, id, clinic_id: CLINIC_ID, created_at: nowISO() } as ConsentForm
+  const form: ConsentForm = {
+    ...rest,
+    is_active: rest.is_active ?? true,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+  } as ConsentForm
   await db.consent_forms.put(form)
   await queueOperation('consent_forms', 'insert', id, form)
   return form
 }
 
 export async function updateConsentForm(id: string, updates: Partial<ConsentFormInput>): Promise<ConsentForm> {
-  const existing = await db.consent_forms.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.consent_forms, id)
   if (!existing) throw new Error('فرم رضایت یافت نشد')
+  const validation = validateConsentModification(existing, updates)
+  if (!validation.valid) throw new Error(validation.error)
   const { clinic_id, ...rest } = updates
   const updated: ConsentForm = { ...existing, ...rest }
+  assertConsentSignatureIntegrity(updated)
   await db.consent_forms.put(updated)
   await queueOperation('consent_forms', 'update', id, rest)
   return updated
@@ -1719,21 +2332,32 @@ export async function updateConsentForm(id: string, updates: Partial<ConsentForm
  * public.consent_forms, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelConsentForm(id: string): Promise<void> {
+  requireClinicId()
   await updateConsentForm(id, { status: 'cancelled' } as never)
 }
 
 // ── Doctor Schedules CRUD ────────────────────────────────────
 export async function createDoctorSchedule(s: DoctorScheduleInput): Promise<DoctorSchedule> {
+  requireClinicId()
+  await assertTenantReferences(s)
   const { clinic_id, ...rest } = s
   const id = uid()
-  const sched: DoctorSchedule = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as DoctorSchedule
+  const sched: DoctorSchedule = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+  } as DoctorSchedule
   await db.doctor_schedules.put(sched)
   await queueOperation('doctor_schedules', 'insert', id, sched)
   return sched
 }
 
 export async function updateDoctorSchedule(id: string, updates: Partial<DoctorScheduleInput>): Promise<DoctorSchedule> {
-  const existing = await db.doctor_schedules.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.doctor_schedules, id)
   if (!existing) throw new Error('زمان‌بندی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: DoctorSchedule = { ...existing, ...rest, updated_at: nowISO() }
@@ -1750,16 +2374,20 @@ export async function updateDoctorSchedule(id: string, updates: Partial<DoctorSc
  * delete the history referencing it — it makes that history unreadable,
  * so last year's invoice can no longer say what was done or who did it. */
 export async function deactivateDoctorSchedule(id: string): Promise<void> {
+  requireClinicId()
   await updateDoctorSchedule(id, { is_active: false } as never)
 }
 
 // ── Personal Finance (loans, rent, personal cheques, debts) ─────────
 export async function fetchPersonalFinanceItems(): Promise<PersonalFinanceItem[]> {
+  requireClinicId()
   const items = await db.personal_finance_items.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'))
 }
 
 export async function createPersonalFinanceItem(item: PersonalFinanceItemInput): Promise<PersonalFinanceItem> {
+  requireClinicId()
+  await assertTenantReferences(item)
   const { clinic_id, ...rest } = item
   const id = uid()
   const record: PersonalFinanceItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
@@ -1768,8 +2396,13 @@ export async function createPersonalFinanceItem(item: PersonalFinanceItemInput):
   return record
 }
 
-export async function updatePersonalFinanceItem(id: string, updates: Partial<PersonalFinanceItemInput>): Promise<PersonalFinanceItem> {
-  const existing = await db.personal_finance_items.get(id)
+export async function updatePersonalFinanceItem(
+  id: string,
+  updates: Partial<PersonalFinanceItemInput>
+): Promise<PersonalFinanceItem> {
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.personal_finance_items, id)
   if (!existing) throw new Error('مورد مالی یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: PersonalFinanceItem = { ...existing, ...rest, updated_at: nowISO() }
@@ -1781,21 +2414,25 @@ export async function updatePersonalFinanceItem(id: string, updates: Partial<Per
 /** Cancels. personal_finance_items already has a status column, so it
  * needed no migration — only stopping the delete the server refuses. */
 export async function cancelPersonalFinanceItem(id: string): Promise<void> {
+  requireClinicId()
   await updatePersonalFinanceItem(id, { status: 'cancelled' } as never)
 }
 
 // ── Smart Cash Register (صندوق‌داری هوشمند) ──────────────────────
 export async function fetchCashRegisterSessions(): Promise<CashRegisterSession[]> {
+  requireClinicId()
   const items = await db.cash_register_sessions.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => b.opened_at.localeCompare(a.opened_at))
 }
 
 export async function getOpenCashRegisterSession(): Promise<CashRegisterSession | null> {
+  requireClinicId()
   const items = await db.cash_register_sessions.where({ clinic_id: CLINIC_ID, status: 'open' }).toArray()
   return items[0] || null
 }
 
 export async function openCashRegisterSession(openingBalance: number): Promise<CashRegisterSession> {
+  requireClinicId()
   // Defense in depth: the UI already hides the "open" form while a
   // session is open, but that alone doesn't stop it — e.g. two browser
   // tabs open at once, or a stale UI state after a slow sync. Two
@@ -1807,23 +2444,44 @@ export async function openCashRegisterSession(openingBalance: number): Promise<C
   if (alreadyOpen) throw new Error('یک صندوق از قبل باز است — ابتدا آن را ببندید')
   const id = uid()
   const session: CashRegisterSession = {
-    id, clinic_id: CLINIC_ID, opened_at: nowISO(), closed_at: null,
-    opening_balance: openingBalance, expected_closing_balance: null, counted_closing_balance: null,
-    discrepancy: null, opened_by: null, closed_by: null, status: 'open', notes: null,
-    created_at: nowISO(), updated_at: nowISO(),
+    id,
+    clinic_id: CLINIC_ID,
+    opened_at: nowISO(),
+    closed_at: null,
+    opening_balance: openingBalance,
+    expected_closing_balance: null,
+    counted_closing_balance: null,
+    discrepancy: null,
+    opened_by: null,
+    closed_by: null,
+    status: 'open',
+    notes: null,
+    created_at: nowISO(),
+    updated_at: nowISO(),
   }
   await db.cash_register_sessions.put(session)
   await queueOperation('cash_register_sessions', 'insert', id, session)
   return session
 }
 
-export async function closeCashRegisterSession(id: string, expectedBalance: number, countedBalance: number, notes: string | null): Promise<CashRegisterSession> {
-  const existing = await db.cash_register_sessions.get(id)
+export async function closeCashRegisterSession(
+  id: string,
+  expectedBalance: number,
+  countedBalance: number,
+  notes: string | null
+): Promise<CashRegisterSession> {
+  requireClinicId()
+  const existing = await tenantGet(db.cash_register_sessions, id)
   if (!existing) throw new Error('صندوق یافت نشد')
   const updated: CashRegisterSession = {
-    ...existing, closed_at: nowISO(), expected_closing_balance: expectedBalance,
-    counted_closing_balance: countedBalance, discrepancy: countedBalance - expectedBalance,
-    status: 'closed', notes, updated_at: nowISO(),
+    ...existing,
+    closed_at: nowISO(),
+    expected_closing_balance: expectedBalance,
+    counted_closing_balance: countedBalance,
+    discrepancy: countedBalance - expectedBalance,
+    status: 'closed',
+    notes,
+    updated_at: nowISO(),
   }
   await db.cash_register_sessions.put(updated)
   await queueOperation('cash_register_sessions', 'update', id, updated)
@@ -1832,7 +2490,12 @@ export async function closeCashRegisterSession(id: string, expectedBalance: numb
 
 // ── Staff login access (suspend/reactivate a login without deleting it) ──
 export async function fetchStaffLoginStatuses(): Promise<Map<string, { userId: string; isActive: boolean }>> {
-  const { data, error } = await supabase.from('users').select('id, staff_id, is_active').not('staff_id', 'is', null)
+  requireClinicId()
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, staff_id, is_active')
+    .eq('clinic_id', CLINIC_ID)
+    .not('staff_id', 'is', null)
   const map = new Map<string, { userId: string; isActive: boolean }>()
   if (error || !data) return map
   for (const row of data) {
@@ -1842,12 +2505,18 @@ export async function fetchStaffLoginStatuses(): Promise<Map<string, { userId: s
 }
 
 export async function setStaffLoginActive(userId: string, isActive: boolean): Promise<void> {
-  const { error } = await supabase.from('users').update({ is_active: isActive }).eq('id', userId)
+  requireClinicId()
+  const { error } = await supabase
+    .from('users')
+    .update({ is_active: isActive })
+    .eq('id', userId)
+    .eq('clinic_id', CLINIC_ID)
   if (error) throw new Error(error.message)
 }
 
 // ── Online Booking Requests (نوبت‌دهی آنلاین) ─────────────────────
 export async function fetchOnlineBookingRequests(): Promise<any[]> {
+  requireClinicId()
   const { data, error } = await supabase
     .from('online_booking_requests')
     .select('*')
@@ -1858,48 +2527,76 @@ export async function fetchOnlineBookingRequests(): Promise<any[]> {
 }
 
 export async function rejectBookingRequest(id: string): Promise<void> {
-  const { error } = await supabase.from('online_booking_requests')
+  requireClinicId()
+  const { error } = await supabase
+    .from('online_booking_requests')
     .update({ status: 'rejected', reviewed_at: nowISO() })
     .eq('id', id)
+    .eq('clinic_id', CLINIC_ID)
   if (error) throw new Error(error.message)
 }
 
 export async function convertBookingRequestToAppointment(
-  request: { id: string; full_name: string; phone: string; preferred_date: string | null; preferred_time: string | null; reason: string | null },
+  request: {
+    id: string
+    full_name: string
+    phone: string
+    preferred_date: string | null
+    preferred_time: string | null
+    reason: string | null
+  },
   patientId: string,
   doctorId: string,
   date: string,
   startTime: string,
-  endTime: string,
+  endTime: string
 ): Promise<Appointment> {
+  requireClinicId()
   const appt = await createAppointment({
-    patient_id: patientId, doctor_id: doctorId, unit_id: null,
-    date, start_time: startTime, end_time: endTime,
-    type: 'consultation', status: 'scheduled',
+    patient_id: patientId,
+    doctor_id: doctorId,
+    unit_id: null,
+    date,
+    start_time: startTime,
+    end_time: endTime,
+    type: 'consultation',
+    status: 'scheduled',
     notes: request.reason ? `از نوبت‌دهی آنلاین: ${request.reason}` : 'ثبت‌شده از نوبت‌دهی آنلاین',
-    estimated_fee: null, duration_minutes: null, reminder_sent: false, created_by: null,
-    last_reminder_sent: null, reminder_count: 0, reminder_enabled: true,
-    booking_source: 'online', confirmed_at: null, confirmed_by: null,
+    estimated_fee: null,
+    duration_minutes: null,
+    reminder_sent: false,
+    created_by: null,
+    last_reminder_sent: null,
+    reminder_count: 0,
+    reminder_enabled: true,
+    booking_source: 'online',
+    confirmed_at: null,
+    confirmed_by: null,
   })
-  const { error } = await supabase.from('online_booking_requests')
+  const { error } = await supabase
+    .from('online_booking_requests')
     .update({ status: 'converted', converted_appointment_id: appt.id, reviewed_at: nowISO() })
     .eq('id', request.id)
+    .eq('clinic_id', CLINIC_ID)
   if (error) throw new Error(error.message)
   return appt
 }
 
 // ── Editable RBAC (role_permissions + custom_roles) ─────────────────────
 export async function fetchRolePermissions(): Promise<RolePermission[]> {
+  requireClinicId()
   return db.role_permissions.where('clinic_id').equals(CLINIC_ID).toArray()
 }
 
 export async function fetchCustomRoles(): Promise<CustomRole[]> {
+  requireClinicId()
   return db.custom_roles.where('clinic_id').equals(CLINIC_ID).toArray()
 }
 
 /** Toggles (or creates, if this role/module pair has never been saved
  * before — e.g. a brand-new custom role) a single permission cell. */
 export async function setRolePermission(roleKey: string, modulePath: string, allowed: boolean): Promise<void> {
+  requireClinicId()
   const all = await db.role_permissions.where('clinic_id').equals(CLINIC_ID).toArray()
   const existing = all.find((r) => r.role_key === roleKey && r.module_path === modulePath)
   if (existing) {
@@ -1909,8 +2606,14 @@ export async function setRolePermission(roleKey: string, modulePath: string, all
   } else {
     const id = uid()
     const row: RolePermission = {
-      id, clinic_id: CLINIC_ID, role_key: roleKey, module_path: modulePath, allowed,
-      created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+      id,
+      clinic_id: CLINIC_ID,
+      role_key: roleKey,
+      module_path: modulePath,
+      allowed,
+      created_at: nowISO(),
+      updated_at: nowISO(),
+      sync_version: 1,
     }
     await db.role_permissions.put(row)
     await queueOperation('role_permissions', 'insert', id, row)
@@ -1922,15 +2625,30 @@ export async function setRolePermission(roleKey: string, modulePath: string, all
  * here — a brand-new role starts fully locked down; the admin opts modules
  * in explicitly, which is the safer default for a just-created role). */
 export async function createCustomRole(roleKey: string, label: string, modulePaths: string[]): Promise<CustomRole> {
+  requireClinicId()
   const id = uid()
-  const role: CustomRole = { id, clinic_id: CLINIC_ID, role_key: roleKey, label, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const role: CustomRole = {
+    id,
+    clinic_id: CLINIC_ID,
+    role_key: roleKey,
+    label,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  }
   await db.custom_roles.put(role)
   await queueOperation('custom_roles', 'insert', id, role)
   for (const modulePath of modulePaths) {
     const permId = uid()
     const perm: RolePermission = {
-      id: permId, clinic_id: CLINIC_ID, role_key: roleKey, module_path: modulePath, allowed: false,
-      created_at: nowISO(), updated_at: nowISO(), sync_version: 1,
+      id: permId,
+      clinic_id: CLINIC_ID,
+      role_key: roleKey,
+      module_path: modulePath,
+      allowed: false,
+      created_at: nowISO(),
+      updated_at: nowISO(),
+      sync_version: 1,
     }
     await db.role_permissions.put(perm)
     await queueOperation('role_permissions', 'insert', permId, perm)
@@ -1943,7 +2661,10 @@ export async function createCustomRole(roleKey: string, label: string, modulePat
  * passed to this function by construction — the UI only offers delete on
  * roles that came from fetchCustomRoles(). */
 export async function deactivateCustomRole(roleKey: string): Promise<void> {
-  const role = (await db.custom_roles.where('clinic_id').equals(CLINIC_ID).toArray()).find((r) => r.role_key === roleKey)
+  requireClinicId()
+  const role = (await db.custom_roles.where('clinic_id').equals(CLINIC_ID).toArray()).find(
+    (r) => r.role_key === roleKey
+  )
   if (!role) return
   const updated = { ...role, is_active: false, updated_at: nowISO() }
   await db.custom_roles.put(updated)
@@ -1960,6 +2681,7 @@ export async function deactivateCustomRole(roleKey: string): Promise<void> {
  * after any RBAC edit in Settings so the change takes effect immediately
  * without a full reload. */
 export async function loadRolePermissionOverrides(): Promise<void> {
+  requireClinicId()
   const rows = await fetchRolePermissions()
   const map: Record<string, string[]> = {}
   for (const row of rows) {
@@ -1972,21 +2694,33 @@ export async function loadRolePermissionOverrides(): Promise<void> {
 
 // ── Manual (editable, patient-linked) reminders ─────────────────────────
 export async function fetchManualReminders(): Promise<ManualReminder[]> {
+  requireClinicId()
   const items = await db.manual_reminders.where('clinic_id').equals(CLINIC_ID).toArray()
   return items.sort((a, b) => (a.due_date || '').localeCompare(b.due_date || ''))
 }
 
 export async function createManualReminder(r: ManualReminderInput): Promise<ManualReminder> {
+  requireClinicId()
+  await assertTenantReferences(r)
   const { clinic_id, ...rest } = r
   const id = uid()
-  const reminder: ManualReminder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
+  const reminder: ManualReminder = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  }
   await db.manual_reminders.put(reminder)
   await queueOperation('manual_reminders', 'insert', id, reminder)
   return reminder
 }
 
 export async function updateManualReminder(id: string, updates: Partial<ManualReminderInput>): Promise<ManualReminder> {
-  const existing = await db.manual_reminders.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.manual_reminders, id)
   if (!existing) throw new Error('یادآوری یافت نشد')
   const { clinic_id, ...rest } = updates
   const updated: ManualReminder = { ...existing, ...rest, updated_at: nowISO() }
@@ -1997,13 +2731,20 @@ export async function updateManualReminder(id: string, updates: Partial<ManualRe
 
 // ── Per-patient insurance policies (MOD-FEAT-005) ───────────────────────
 export async function fetchPatientPolicies(patientId: string): Promise<PatientPolicy[]> {
-  const rows = await db.patient_policies.where('patient_id').equals(patientId).toArray()
+  requireClinicId()
+  const rows = await db.patient_policies
+    .where('patient_id')
+    .equals(patientId)
+    .and((row) => row.clinic_id === CLINIC_ID)
+    .toArray()
   return rows.filter((p) => p.clinic_id === CLINIC_ID)
 }
 
 export type PatientPolicyInput = Omit<PatientPolicy, 'id' | 'clinic_id' | 'created_at' | 'updated_at'>
 
 export async function createPatientPolicy(p: PatientPolicyInput): Promise<PatientPolicy> {
+  requireClinicId()
+  await assertTenantReferences(p)
   const id = uid()
   const row: PatientPolicy = { ...p, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
   await db.patient_policies.put(row)
@@ -2012,7 +2753,9 @@ export async function createPatientPolicy(p: PatientPolicyInput): Promise<Patien
 }
 
 export async function updatePatientPolicy(id: string, updates: Partial<PatientPolicyInput>): Promise<PatientPolicy> {
-  const existing = await db.patient_policies.get(id)
+  requireClinicId()
+  await assertTenantReferences(updates, id)
+  const existing = await tenantGet(db.patient_policies, id)
   if (!existing) throw new Error('بیمه یافت نشد')
   const updated: PatientPolicy = { ...existing, ...updates, updated_at: nowISO() }
   await db.patient_policies.put(updated)
@@ -2022,5 +2765,6 @@ export async function updatePatientPolicy(id: string, updates: Partial<PatientPo
 
 /** Soft-deactivate — a lapsed policy stays on file for past treatments. */
 export async function archivePatientPolicy(id: string): Promise<void> {
+  requireClinicId()
   await updatePatientPolicy(id, { is_active: false })
 }

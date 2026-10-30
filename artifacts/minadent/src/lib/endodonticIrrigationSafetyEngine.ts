@@ -19,9 +19,15 @@
  *    - Immediate rescue protocol for accidental apical extrusion of NaOCl.
  */
 
-export type IrrigantType = 'SODIUM_HYPOCHLORITE_5_PERCENT' | 'SODIUM_HYPOCHLORITE_2_5_PERCENT' | 'EDTA_17_PERCENT' | 'CHLORHEXIDINE_2_PERCENT' | 'STERILE_SALINE'
+export type IrrigantType =
+  | 'SODIUM_HYPOCHLORITE_5_PERCENT'
+  | 'SODIUM_HYPOCHLORITE_2_5_PERCENT'
+  | 'EDTA_17_PERCENT'
+  | 'CHLORHEXIDINE_2_PERCENT'
+  | 'STERILE_SALINE'
 
-export type NeedleTipDesign = 'SIDE_VENTED_SAFETY' | 'DOUBLE_SIDE_VENTED_SAFETY' | 'OPEN_ENDED_FLAT' | 'OPEN_ENDED_BEVELED'
+export type NeedleTipDesign =
+  'SIDE_VENTED_SAFETY' | 'DOUBLE_SIDE_VENTED_SAFETY' | 'OPEN_ENDED_FLAT' | 'OPEN_ENDED_BEVELED'
 
 export interface EndodonticIrrigationInput {
   patientId: string
@@ -62,18 +68,24 @@ export function evaluateEndodonticIrrigationSafety(input: EndodonticIrrigationIn
 
   if (apicalBuffer < 1.0) {
     needleSafety = 'CRITICAL_EXTRUSION_HAZARD'
-    hardStops.push(`نفوذ بیش از حد سوزن شستشو به آپکس (فاصله تا طول کارکرد تنها ${apicalBuffer.toFixed(1)} میلی‌متر): سوزن باید حداقل ۱.۵ تا ۲.۰ میلی‌متر عقب‌تر از طول کارکرد (WL) قرار گیرد تا از تزریق هیپوکلریت به بافت پری‌آپیکال جلوگیری شود.`)
+    hardStops.push(
+      `نفوذ بیش از حد سوزن شستشو به آپکس (فاصله تا طول کارکرد تنها ${apicalBuffer.toFixed(1)} میلی‌متر): سوزن باید حداقل ۱.۵ تا ۲.۰ میلی‌متر عقب‌تر از طول کارکرد (WL) قرار گیرد تا از تزریق هیپوکلریت به بافت پری‌آپیکال جلوگیری شود.`
+    )
   }
 
   if (input.isNeedleBindingOrWedgedInCanal) {
     needleSafety = 'CRITICAL_EXTRUSION_HAZARD'
-    hardStops.push('گیر کردن و قفل شدن سوزن در کانال ریشه (Needle Binding): ایجاد فشار بسته هیدرولیکی فاجعه‌بار که محلول را مستقیماً از سوراخ آپیکال به استخوان فک شلیک می‌کند. سوزن باید در کانال آزادانه حرکت کند (Passive).')
+    hardStops.push(
+      'گیر کردن و قفل شدن سوزن در کانال ریشه (Needle Binding): ایجاد فشار بسته هیدرولیکی فاجعه‌بار که محلول را مستقیماً از سوراخ آپیکال به استخوان فک شلیک می‌کند. سوزن باید در کانال آزادانه حرکت کند (Passive).'
+    )
   }
 
   if (input.needleTipDesign === 'OPEN_ENDED_FLAT' || input.needleTipDesign === 'OPEN_ENDED_BEVELED') {
     if (input.isApicalForamenOpenOrResorbed || apicalBuffer < 2.0) {
       needleSafety = 'CRITICAL_EXTRUSION_HAZARD'
-      hardStops.push('استفاده از سرسوزن با انتهای باز (Open-ended) در مجاورت آپکس: فشار جریان رو به جلو ریسک حادثه هیپوکلریت را به شدت بالا می‌برد. الزام استفاده انحصاری از سوزن‌های ایمن دارای روزنه جانبی (Side-vented safety needle).')
+      hardStops.push(
+        'استفاده از سرسوزن با انتهای باز (Open-ended) در مجاورت آپکس: فشار جریان رو به جلو ریسک حادثه هیپوکلریت را به شدت بالا می‌برد. الزام استفاده انحصاری از سوزن‌های ایمن دارای روزنه جانبی (Side-vented safety needle).'
+      )
     } else {
       needleSafety = 'WARNING_OPEN_ENDED'
     }
@@ -87,7 +99,9 @@ export function evaluateEndodonticIrrigationSafety(input: EndodonticIrrigationIn
 
   const pcaRisk = usesNaOCl && usesChx && !input.isIntermediateSalineFlushPlanned
   if (pcaRisk) {
-    hardStops.push('ایست مسمومیت و رنگ‌پذیری عاج: ترکیب مستقیم هیپوکلریت سدیم و کلرهگزیدین ۲٪ رسوب قهوه‌ای-نارنجی پاراکلروآنیلین (PCA) تولید می‌کند که سیتوتوکسیک و جهش‌زا بوده و توبول‌های عاجی را مسدود می‌سازد. شستشوی میانی حجیم با نرمال سالین یا آب مقطر الزامی است.')
+    hardStops.push(
+      'ایست مسمومیت و رنگ‌پذیری عاج: ترکیب مستقیم هیپوکلریت سدیم و کلرهگزیدین ۲٪ رسوب قهوه‌ای-نارنجی پاراکلروآنیلین (PCA) تولید می‌کند که سیتوتوکسیک و جهش‌زا بوده و توبول‌های عاجی را مسدود می‌سازد. شستشوی میانی حجیم با نرمال سالین یا آب مقطر الزامی است.'
+    )
   }
 
   // 3. Smear Layer Protocol (EDTA 17%)

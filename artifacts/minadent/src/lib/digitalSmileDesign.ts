@@ -51,7 +51,9 @@ export function analyzeDigitalSmileDesign(input: DsdPatientMeasurements): DsdAna
     diagnoses.push(`نسبت عرض به طول دندان‌های سانترال بالا (${ratio}٪): دندان‌ها مربعی و کوتاه به نظر می‌رسند.`)
     recommendations.push('افزایش طول تاج کلینیکی با ژنژیوکتومی یا کراون لنکتنینگ (Crown Lengthening)')
   } else if (ratio < 75) {
-    diagnoses.push(`نسبت عرض به طول دندان‌های سانترال بالا (${ratio}٪): دندان‌ها بیش از حد باریک و طویل به نظر می‌رسند.`)
+    diagnoses.push(
+      `نسبت عرض به طول دندان‌های سانترال بالا (${ratio}٪): دندان‌ها بیش از حد باریک و طویل به نظر می‌رسند.`
+    )
     recommendations.push('عریض‌تر کردن دندان با ونیر کامپوزیت یا لامینیت سرامیکی')
   }
 

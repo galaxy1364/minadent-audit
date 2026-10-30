@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  evaluatePeriodontalPlasticSurgery,
-  GingivalRecessionInput,
-} from './periodontalPlasticSurgeryEngine'
+import { evaluatePeriodontalPlasticSurgery, GingivalRecessionInput } from './periodontalPlasticSurgeryEngine'
 
 describe('Item 5: Periodontal Plastic Surgery & Cairo Root Coverage Studio', () => {
   it('classifies Cairo RT1 with zero interproximal loss and 100% complete root coverage predictability', () => {
@@ -24,7 +21,7 @@ describe('Item 5: Periodontal Plastic Surgery & Cairo Root Coverage Studio', () 
     expect(report.rootCoveragePredictabilityFa).toContain('پوشش ۱۰۰٪ کامل ریشه')
     expect(report.recommendedSurgicalApproach).toBe('CORONALLY_ADVANCED_TUNNEL_MCAT')
     expect(report.rootSurfaceConditioningFa).toContain('EDTA')
-    expect(report.phenotypeModificationGuidanceFa).toContain('فنوتیپ نازک')
+    expect(report.phenotypeModificationGuidanceFa).toContain('بسیار نازک')
   })
 
   it('classifies Cairo RT2 with partial interproximal loss <= buccal recession', () => {
@@ -45,7 +42,7 @@ describe('Item 5: Periodontal Plastic Surgery & Cairo Root Coverage Studio', () 
     expect(report.cairoClassification).toBe('CAIRO_RT2')
     expect(report.rootCoveragePredictabilityFa).toContain('پوشش نسبی ریشه')
     expect(report.recommendedSurgicalApproach).toBe('CORONALLY_ADVANCED_TUNNEL_MCAT')
-    expect(report.phenotypeModificationGuidanceFa).toContain('فنوتیپ ضخیم')
+    expect(report.phenotypeModificationGuidanceFa).toContain('متوسط/ضخیم')
   })
 
   it('classifies Cairo RT3 with severe interproximal loss > buccal recession with non-surgical management', () => {
@@ -66,7 +63,7 @@ describe('Item 5: Periodontal Plastic Surgery & Cairo Root Coverage Studio', () 
     expect(report.cairoClassification).toBe('CAIRO_RT3')
     expect(report.recommendedSurgicalApproach).toBe('NON_SURGICAL_MAINTENANCE_MONITORING')
     expect(report.donorSiteSelectionFa).toContain('پیوند بافتی اندیکاسیون ندارد')
-    expect(report.surgicalPrecautionsFa.some(p => p.includes('مصرف فعال دخانیات'))).toBe(true)
+    expect(report.surgicalPrecautionsFa.some((p) => p.includes('مصرف فعال دخانیات'))).toBe(true)
   })
 
   it('recommends Free Gingival Graft (FGG) for non-aesthetic zone with inadequate KTW (< 2.0mm)', () => {

@@ -8,14 +8,12 @@ import type { ToothCondition, ToothSurface, ToothSurfaceCondition } from '../lib
 import { ToothGlyph as ToothSVG } from './ToothGlyph'
 import { toothLabel } from '../lib/toothLabel'
 import { createPortal } from 'react-dom'
-import { Smile, Plus, Activity, AlertCircle, Clock, Grid3x3, Sparkles, Image as ImageIcon, Mic, MicOff } from 'lucide-react'
+import { Plus, Activity, Clock, Grid3x3, Sparkles, Image as ImageIcon, Mic, MicOff } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { ToothRecord, Treatment, RadiologyImage } from '../types'
 import { matchesRadiologyTooth } from '../lib/radiologyExport'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
-import { toothShape, hasRootFilling, hasCrownCap, toothKind, isUpperTooth, toothVisualLabel } from '../lib/toothVisual'
-import { surfaceSectors, centreLetter } from '../lib/surfaceGlyph'
 import { parseDentalVoiceExam } from '../lib/persianClinicNlp'
 import { Badge, showToast } from './ui'
 
@@ -46,32 +44,44 @@ const lowerRight = [48, 47, 46, 45, 44, 43, 42, 41]
 
 // Palmer notation: each quadrant uses 1-8, displayed with quadrant symbols
 // Upper Right ┘, Upper Left └, Lower Left ┐, Lower Right ┌
-const palmerUpperRight = [8, 7, 6, 5, 4, 3, 2, 1]
-const palmerUpperLeft = [1, 2, 3, 4, 5, 6, 7, 8]
-const palmerLowerLeft = [1, 2, 3, 4, 5, 6, 7, 8]
-const palmerLowerRight = [8, 7, 6, 5, 4, 3, 2, 1]
-
-const palmerPrimaryUpperRight = ['E', 'D', 'C', 'B', 'A']
-const palmerPrimaryUpperLeft = ['A', 'B', 'C', 'D', 'E']
-const palmerPrimaryLowerLeft = ['A', 'B', 'C', 'D', 'E']
-const palmerPrimaryLowerRight = ['E', 'D', 'C', 'B', 'A']
 
 const palmerSymbols: Record<string, string> = {
-  upperRight: '┘', upperLeft: '└', lowerRight: '┐', lowerLeft: '┌',
-  primaryUpperRight: '┘', primaryUpperLeft: '└', primaryLowerRight: '┐', primaryLowerLeft: '┌',
+  upperRight: '┘',
+  upperLeft: '└',
+  lowerRight: '┐',
+  lowerLeft: '┌',
+  primaryUpperRight: '┘',
+  primaryUpperLeft: '└',
+  primaryLowerRight: '┐',
+  primaryLowerLeft: '┌',
 }
 
 // Convert FDI number to Palmer display string
 function fdiToPalmer(fdi: number): string {
-  const quad = Math.floor(fdi / 10)
   const num = fdi % 10
   if (fdi >= 51 && fdi <= 85) {
     // Primary teeth: FDI 51-55=UR, 61-65=UL, 71-75=LL, 81-85=LR
     const primaryMap: Record<number, string> = {
-      51: 'A', 52: 'B', 53: 'C', 54: 'D', 55: 'E',
-      61: 'A', 62: 'B', 63: 'C', 64: 'D', 65: 'E',
-      71: 'A', 72: 'B', 73: 'C', 74: 'D', 75: 'E',
-      81: 'A', 82: 'B', 83: 'C', 84: 'D', 85: 'E',
+      51: 'A',
+      52: 'B',
+      53: 'C',
+      54: 'D',
+      55: 'E',
+      61: 'A',
+      62: 'B',
+      63: 'C',
+      64: 'D',
+      65: 'E',
+      71: 'A',
+      72: 'B',
+      73: 'C',
+      74: 'D',
+      75: 'E',
+      81: 'A',
+      82: 'B',
+      83: 'C',
+      84: 'D',
+      85: 'E',
     }
     return primaryMap[fdi] || String(num)
   }
@@ -146,7 +156,9 @@ function ToothDetailPanel({
   const [activeSurface, setActiveSurface] = useState<ToothSurface | null>(null)
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
@@ -169,7 +181,10 @@ function ToothDetailPanel({
   }
 
   return createPortal(
-      <div className="app-modal-overlay fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
+    <div
+      className="app-modal-overlay fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm"
+      onClick={onClose}
+    >
       <div
         className="bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto border border-slate-100 dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
@@ -187,7 +202,9 @@ function ToothDetailPanel({
               </span>
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">دندان {toothLabel(tooth.number)}</h3>
+              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
+                دندان {toothLabel(tooth.number)}
+              </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">{conditionMeta[condition].label}</p>
             </div>
           </div>
@@ -227,7 +244,9 @@ function ToothDetailPanel({
                       setCondition(opt.value)
                     }}
                     className={`min-h-[48px] flex items-center justify-center px-3 py-2 rounded-xl border-2 text-xs font-medium transition-all-smooth press-scale ${
-                      isActive ? `${meta.bg} ${meta.border} ${meta.color} scale-105` : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-200 dark:hover:border-slate-600'
+                      isActive
+                        ? `${meta.bg} ${meta.border} ${meta.color} scale-105`
+                        : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-200 dark:hover:border-slate-600'
                     }`}
                   >
                     <span className={`inline-block w-2 h-2 rounded-full ${meta.dot} ml-1`} />
@@ -278,7 +297,11 @@ function ToothDetailPanel({
                     { label: 'O (تک‌سطحی)', surfaces: ['occlusal'] as ToothSurface[], desc: 'اکلوزال' },
                     { label: 'MO (۲ سطحی)', surfaces: ['mesial', 'occlusal'] as ToothSurface[], desc: 'مزیو-اکلوزال' },
                     { label: 'DO (۲ سطحی)', surfaces: ['distal', 'occlusal'] as ToothSurface[], desc: 'دیستو-اکلوزال' },
-                    { label: 'MOD (۳ سطحی)', surfaces: ['mesial', 'occlusal', 'distal'] as ToothSurface[], desc: 'مزیو-اکلوزو-دیستال' },
+                    {
+                      label: 'MOD (۳ سطحی)',
+                      surfaces: ['mesial', 'occlusal', 'distal'] as ToothSurface[],
+                      desc: 'مزیو-اکلوزو-دیستال',
+                    },
                     { label: 'B (طوق/باکال)', surfaces: ['buccal'] as ToothSurface[], desc: 'باکال' },
                     { label: 'L (لینگوال)', surfaces: ['lingual'] as ToothSurface[], desc: 'لینگوال' },
                   ].map((preset) => (
@@ -401,13 +424,18 @@ function ToothDetailPanel({
               </h4>
               <div className="space-y-2">
                 {tooth.treatments.map((t) => (
-                  <div key={t.id} className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100">
+                  <div
+                    key={t.id}
+                    className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100"
+                  >
                     <div>
                       <p className="text-sm text-slate-700">{t.procedure_name || t.description || 'درمان'}</p>
                       <p className="text-xs text-slate-400">{toJalaliStringPretty(t.created_at)}</p>
                     </div>
                     {t.total_price != null && (
-                      <span className="text-xs font-bold text-slate-600">{toPersianDigits(t.total_price.toLocaleString('en-US'))} ت</span>
+                      <span className="text-xs font-bold text-slate-600">
+                        {toPersianDigits(t.total_price.toLocaleString('en-US'))} ت
+                      </span>
                     )}
                   </div>
                 ))}
@@ -448,9 +476,7 @@ function ToothDetailPanel({
               here isn't asked for a second time. */}
           {(onAddTreatment || onAddLabOrder || onAddImplantCase || onViewRadiology) && (
             <div className="space-y-2">
-              <p className="text-2xs text-slate-500 dark:text-slate-400">
-                برای دندان {toothLabel(tooth.number)}:
-              </p>
+              <p className="text-2xs text-slate-500 dark:text-slate-400">برای دندان {toothLabel(tooth.number)}:</p>
               {onAddTreatment && (
                 <button
                   onClick={() => {
@@ -517,7 +543,10 @@ function ToothDetailPanel({
 interface DentalChartProps {
   toothRecords: ToothRecord[]
   treatments: Treatment[]
-  onUpdateTooth: (toothNumber: string, data: { is_missing: boolean; is_implant: boolean; notes: string; condition?: string; surfaces?: string }) => void
+  onUpdateTooth: (
+    toothNumber: string,
+    data: { is_missing: boolean; is_implant: boolean; notes: string; condition?: string; surfaces?: string }
+  ) => void
   onAddTreatment?: (toothNumber: string, surface?: string | null, condition?: ToothCondition) => void
   /** MOD-FEAT-022: the chart is the natural starting point for lab work
    *  and implants too, not only treatments. */
@@ -563,13 +592,13 @@ export default function DentalChart({
   const stopListening = () => {
     if (recognitionRef.current) {
       try {
-          recognitionRef.current.stop()
-        } catch (e) {
-          // If `stop()` throws, the browser may keep the microphone open with
-          // no visible sign of it — the user has no way to know they are still
-          // being recorded. Worth a trace rather than a shrug.
-          console.warn('[dental-chart] failed to stop speech recognition:', e)
-        }
+        recognitionRef.current.stop()
+      } catch (e) {
+        // If `stop()` throws, the browser may keep the microphone open with
+        // no visible sign of it — the user has no way to know they are still
+        // being recorded. Worth a trace rather than a shrug.
+        console.warn('[dental-chart] failed to stop speech recognition:', e)
+      }
       recognitionRef.current = null
     }
     setIsListening(false)
@@ -710,8 +739,10 @@ export default function DentalChart({
     // manually-set record condition like missing/implant) — true when
     // every matching treatment is still planned/in_progress, i.e.
     // nothing for this tooth has actually been completed yet.
-    const derivedFromTreatments = !record?.is_missing && !record?.is_implant && (!record?.condition || record.condition === 'healthy')
-    const isPlannedOnly = derivedFromTreatments && toothTreatments.length > 0 && toothTreatments.every((t) => t.status !== 'completed')
+    const derivedFromTreatments =
+      !record?.is_missing && !record?.is_implant && (!record?.condition || record.condition === 'healthy')
+    const isPlannedOnly =
+      derivedFromTreatments && toothTreatments.length > 0 && toothTreatments.every((t) => t.status !== 'completed')
 
     const radCount = radiologyImages.filter((img) => matchesRadiologyTooth(img.tooth_number, String(number))).length
 
@@ -725,37 +756,6 @@ export default function DentalChart({
       isPlannedOnly,
       radiologyCount: radCount,
     }
-  }
-
-  /**
-   * Cycles one surface between healthy and the tooth's own condition.
-   *
-   * Writes through onUpdateTooth like every other edit rather than
-   * opening a second save path — two routes to one destination is the
-   * fault this project keeps being bitten by. A tooth still marked
-   * healthy defaults the surface to caries, because that is what a
-   * clinician is recording when they tap a surface during an exam.
-   */
-  const handleSurfaceToggle = (toothNumber: string, surface: ToothSurface) => {
-    h.tap()
-    chimes.playPop()
-    const data = getToothData(Number(toothNumber))
-    const existing = data.surfaces.find((x) => x.surface === surface)
-    const target: ToothCondition = data.condition === 'healthy' ? 'caries' : data.condition
-
-    const next = existing && existing.condition !== 'healthy'
-      ? data.surfaces.filter((x) => x.surface !== surface)
-      : [...data.surfaces.filter((x) => x.surface !== surface), { surface, condition: target }]
-
-    onUpdateTooth(toothNumber, {
-      is_missing: data.condition === 'missing' || data.condition === 'extraction',
-      is_implant: data.condition === 'implant',
-      notes: data.notes || '',
-      // A surface can only be marked on a tooth that has a condition, so
-      // marking the first one promotes the tooth itself out of healthy.
-      condition: data.condition === 'healthy' && next.length > 0 ? target : data.condition,
-      surfaces: JSON.stringify(next),
-    })
   }
 
   const handleUpdate = (condition: ToothCondition, surfaces: ToothSurfaceCondition[], notes: string) => {
@@ -772,86 +772,6 @@ export default function DentalChart({
     setSelectedTooth(null)
   }
 
-  /**
-   * MOD-FEAT-023: the label now comes from src/lib/toothLabel.ts.
-   *
-   * It used to be defined right here, inside the component, which meant
-   * no other screen could reach it — so treatments, payments, lab orders
-   * and receipts all printed the raw FDI number instead. The chart said
-   * «UR1» and the payment said «دندان ۱۱» for the same tooth. Its own
-   * test copied this function rather than importing it, which was the
-   * clearest possible sign it was in the wrong file.
-   */
-  const getToothLabel = (fdiNumber: number): string => toothLabel(fdiNumber)
-
-  /** COMP-103 — the five-surface target under each tooth.
-   *
-   * Recording a surface used to cost five taps: open the tooth, wait for
-   * the panel, find the row, tap, close. An examination does not move at
-   * that speed. One tap from the arch does.
-   *
-   * Only drawn for the selected tooth: sixteen of these across an arch
-   * would be unreadable at phone width, and would make the teeth
-   * themselves harder to see — which is the fault MOD-UI-006 just fixed. */
-  const renderSurfaceGlyph = (num: number, data: ToothData) => {
-    const sectors = surfaceSectors(num)
-    const currentOf = (surface: ToothSurface): ToothCondition =>
-      data.surfaces.find((x) => x.surface === surface)?.condition || 'healthy'
-
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className="w-9 h-9 mx-auto mt-0.5"
-        role="group"
-        aria-label={`انتخاب سطح دندان ${num}`}
-      >
-        {sectors.map((sec) => {
-          const cond = currentOf(sec.surface)
-          const marked = cond !== 'healthy'
-          const letter = sec.surface === 'occlusal' ? centreLetter(num) : sec.letter
-          return (
-            <g key={sec.surface}>
-              <path
-                d={sec.d}
-                fill={marked ? conditionMeta[cond].dotHex : '#ffffff'}
-                stroke="#94a3b8"
-                strokeWidth="0.6"
-                className="cursor-pointer"
-                role="button"
-                tabIndex={0}
-                aria-label={`سطح ${letter} دندان ${num} — ${conditionMeta[cond].label}`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleSurfaceToggle(String(num), sec.surface)
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleSurfaceToggle(String(num), sec.surface)
-                  }
-                }}
-              >
-                <title>{`${letter} — ${conditionMeta[cond].label}`}</title>
-              </path>
-              <text
-                x={sec.labelX}
-                y={sec.labelY}
-                textAnchor="middle"
-                fontSize="5"
-                fontWeight="700"
-                fill={marked ? '#ffffff' : '#94a3b8'}
-                pointerEvents="none"
-              >
-                {letter}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
-    )
-  }
-
   // MOD-FIX-MOBILE-TOOTH-TAP: on a narrow phone screen, 8 teeth per
   // quadrant laid out edge-to-edge at desktop sizing (36-44px each) add
   // up to more than a 402px viewport, so the row spills sideways inside
@@ -864,10 +784,12 @@ export default function DentalChart({
   // only becomes a single scrollable row again at the `sm` breakpoint
   // and up, where there is room for it.
   const isQuadrantZoom = ['UR', 'UL', 'LL', 'LR'].includes(jawView)
-  const glyphSize = jawView === 'all' ? 28 : (isQuadrantZoom ? 48 : 38)
+  const glyphSize = jawView === 'all' ? 28 : isQuadrantZoom ? 48 : 38
 
   const renderQuadrant = (teeth: number[], jaw: 'upper' | 'lower') => (
-    <div className={`flex items-center ${isQuadrantZoom ? 'gap-2 sm:gap-3 p-1' : 'gap-0.5 sm:gap-1'} relative shrink-0`}>
+    <div
+      className={`flex items-center ${isQuadrantZoom ? 'gap-2 sm:gap-3 p-1' : 'gap-0.5 sm:gap-1'} relative shrink-0`}
+    >
       {teeth.map((num) => {
         const data = getToothData(num)
         const palmerText = fdiToPalmer(num)
@@ -881,9 +803,16 @@ export default function DentalChart({
             aria-label={`دندان ${toothLabel(num)}${data.condition && data.condition !== 'healthy' ? ` — ${conditionMeta[data.condition]?.label ?? ''}` : ''}`}
             aria-pressed={selectedTooth?.number === num}
             onClick={() => handleToothClick(data, num)}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToothClick(data, num) } }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                handleToothClick(data, num)
+              }
+            }}
             className={`flex flex-col items-center justify-center relative rounded-xl ${
-              isQuadrantZoom ? 'p-2 min-w-[50px] min-h-[62px] border border-slate-200/70 dark:border-slate-700/60 shadow-xs bg-white dark:bg-slate-800/80' : 'p-0.5 sm:p-1'
+              isQuadrantZoom
+                ? 'p-2 min-w-[50px] min-h-[62px] border border-slate-200/70 dark:border-slate-700/60 shadow-xs bg-white dark:bg-slate-800/80'
+                : 'p-0.5 sm:p-1'
             } cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
               selectedTooth?.number === num ? 'bg-primary-50 ring-2 ring-primary-400 dark:bg-primary-950/40' : ''
             } ${data.isPlannedOnly ? 'opacity-60' : ''}`}
@@ -908,7 +837,10 @@ export default function DentalChart({
               </span>
             )}
             {data.isPlannedOnly && (
-              <span className="absolute -top-0.5 -left-0.5 w-3 h-3 rounded-full bg-warning-400 border border-white flex items-center justify-center" title="برنامه‌ریزی‌شده — هنوز انجام نشده">
+              <span
+                className="absolute -top-0.5 -left-0.5 w-3 h-3 rounded-full bg-warning-400 border border-white flex items-center justify-center"
+                title="برنامه‌ریزی‌شده — هنوز انجام نشده"
+              >
                 <Clock size={8} className="text-white" />
               </span>
             )}
@@ -944,11 +876,15 @@ export default function DentalChart({
           )
         })}
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-warning-400 flex items-center justify-center"><Clock size={8} className="text-white" /></span>
+          <span className="w-3 h-3 rounded-full bg-warning-400 flex items-center justify-center">
+            <Clock size={8} className="text-white" />
+          </span>
           <span className="text-slate-600">برنامه‌ریزی‌شده (انجام‌نشده)</span>
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3.5 h-3.5 rounded-full bg-sky-500 flex items-center justify-center"><ImageIcon size={8} className="text-white" /></span>
+          <span className="w-3.5 h-3.5 rounded-full bg-sky-500 flex items-center justify-center">
+            <ImageIcon size={8} className="text-white" />
+          </span>
           <span className="text-slate-600">دارای تصویر رادیولوژی</span>
         </span>
       </div>
@@ -1109,7 +1045,11 @@ export default function DentalChart({
             }`}
             title="ثبت وضعیت دندان‌ها با گفتار بدون نیاز به لمس موس و کیبورد"
           >
-            {isListening ? <MicOff size={14} className="text-white" /> : <Mic size={14} className="text-indigo-600 dark:text-indigo-400" />}
+            {isListening ? (
+              <MicOff size={14} className="text-white" />
+            ) : (
+              <Mic size={14} className="text-indigo-600 dark:text-indigo-400" />
+            )}
             {isListening ? 'در حال شنیدن دیکته صوتی...' : 'معاینه صوتی (هندزفری)'}
           </button>
         </div>
@@ -1148,9 +1088,13 @@ export default function DentalChart({
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-700 dark:text-slate-200">الگوهای قابل تشخیص:</span>
-            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۱۶ پوسیدگی دیستال»</code>
+            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">
+              «دندان ۱۶ پوسیدگی دیستال»
+            </code>
             <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۴۶ عصب‌کشی»</code>
-            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۳۸ کشیده شده»</code>
+            <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">
+              «دندان ۳۸ کشیده شده»
+            </code>
             <code className="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border text-2xs">«دندان ۲۱ سالم»</code>
           </div>
           {(voiceTranscript || lastVoiceAction) && (
@@ -1159,11 +1103,7 @@ export default function DentalChart({
               <span className="font-bold text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-800/80 px-2 py-0.5 rounded-lg border">
                 {voiceTranscript || '...'}
               </span>
-              {lastVoiceAction && (
-                <Badge color="success">
-                  ✓ {lastVoiceAction}
-                </Badge>
-              )}
+              {lastVoiceAction && <Badge color="success">✓ {lastVoiceAction}</Badge>}
             </div>
           )}
         </div>
@@ -1219,18 +1159,32 @@ export default function DentalChart({
         {/* Upper Jaw */}
         {(jawView === 'all' || jawView === 'upper' || jawView === 'UR' || jawView === 'UL') && (
           <div className={jawView === 'all' ? 'mb-6' : ''}>
-            <div dir="ltr" className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium">
-              {jawView !== 'UL' && <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (UR)</span>}
+            <div
+              dir="ltr"
+              className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium"
+            >
+              {jawView !== 'UL' && (
+                <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (UR)</span>
+              )}
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                {jawView === 'UR' ? 'کوادرانت ۱ (ماکسیلاری راست) — زوم لمسی' : (jawView === 'UL' ? 'کوادرانت ۲ (ماکسیلاری چپ) — زوم لمسی' : 'فک بالا (ماکسیلاری)')}
+                {jawView === 'UR'
+                  ? 'کوادرانت ۱ (ماکسیلاری راست) — زوم لمسی'
+                  : jawView === 'UL'
+                    ? 'کوادرانت ۲ (ماکسیلاری چپ) — زوم لمسی'
+                    : 'فک بالا (ماکسیلاری)'}
               </span>
               {jawView !== 'UR' && <span className="font-bold text-slate-600 dark:text-slate-400">چپ بیمار (UL)</span>}
             </div>
-            <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+            <div
+              dir="ltr"
+              className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+            >
               {jawView !== 'UL' && (
                 <div className="flex items-center gap-0.5 shrink-0">
                   {renderQuadrant(upperRight, 'upper')}
-                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.upperRight}</span>
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">
+                    {palmerSymbols.upperRight}
+                  </span>
                 </div>
               )}
               {(jawView === 'all' || jawView === 'upper') && (
@@ -1238,7 +1192,9 @@ export default function DentalChart({
               )}
               {jawView !== 'UR' && (
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.upperLeft}</span>
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">
+                    {palmerSymbols.upperLeft}
+                  </span>
                   {renderQuadrant(upperLeft, 'upper')}
                 </div>
               )}
@@ -1249,18 +1205,34 @@ export default function DentalChart({
         {/* Lower Jaw */}
         {(jawView === 'all' || jawView === 'lower' || jawView === 'LL' || jawView === 'LR') && (
           <div>
-            <div dir="ltr" className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium">
-              {jawView !== 'LL' && <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (LR)</span>}
+            <div
+              dir="ltr"
+              className="flex items-center justify-between px-2 text-3xs text-slate-400 dark:text-slate-500 mb-2 font-medium"
+            >
+              {jawView !== 'LL' && (
+                <span className="font-bold text-slate-600 dark:text-slate-400">راست بیمار (LR)</span>
+              )}
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                {jawView === 'LR' ? 'کوادرانت ۴ (ماندیبولار راست) — زوم لمسی' : (jawView === 'LL' ? 'کوادرانت ۳ (ماندیبولار چپ) — زوم لمسی' : 'فک پایین (ماندیبول)')}
+                {jawView === 'LR'
+                  ? 'کوادرانت ۴ (ماندیبولار راست) — زوم لمسی'
+                  : jawView === 'LL'
+                    ? 'کوادرانت ۳ (ماندیبولار چپ) — زوم لمسی'
+                    : 'فک پایین (ماندیبول)'}
               </span>
-              {jawView !== 'LR' && <span className="font-semibold text-slate-600 dark:text-slate-400">چپ بیمار (LL)</span>}
+              {jawView !== 'LR' && (
+                <span className="font-semibold text-slate-600 dark:text-slate-400">چپ بیمار (LL)</span>
+              )}
             </div>
-            <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+            <div
+              dir="ltr"
+              className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+            >
               {jawView !== 'LL' && (
                 <div className="flex items-center gap-0.5 shrink-0">
                   {renderQuadrant(lowerRight, 'lower')}
-                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">{palmerSymbols.lowerRight}</span>
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none ml-1">
+                    {palmerSymbols.lowerRight}
+                  </span>
                 </div>
               )}
               {(jawView === 'all' || jawView === 'lower') && (
@@ -1268,7 +1240,9 @@ export default function DentalChart({
               )}
               {jawView !== 'LR' && (
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">{palmerSymbols.lowerLeft}</span>
+                  <span className="text-lg sm:text-2xl font-black text-primary-600 dark:text-primary-400 select-none mr-1">
+                    {palmerSymbols.lowerLeft}
+                  </span>
                   {renderQuadrant(lowerLeft, 'lower')}
                 </div>
               )}
@@ -1280,14 +1254,21 @@ export default function DentalChart({
       {/* Primary Teeth Chart */}
       {showPrimary && (
         <div className="bg-amber-50/40 dark:bg-amber-950/20 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 p-3 sm:p-5 space-y-4 shadow-xs">
-          <p className="text-xs text-amber-700 dark:text-amber-300 mb-2 text-center font-bold">دندان‌های شیری (Deciduous / Primary Teeth)</p>
+          <p className="text-xs text-amber-700 dark:text-amber-300 mb-2 text-center font-bold">
+            دندان‌های شیری (Deciduous / Primary Teeth)
+          </p>
           {(jawView === 'all' || jawView === 'upper' || jawView === 'UR' || jawView === 'UL') && (
             <div className={jawView === 'all' ? 'mb-4' : ''}>
-              <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+              <div
+                dir="ltr"
+                className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+              >
                 {jawView !== 'UL' && (
                   <div className="flex items-center gap-0.5 shrink-0">
                     {renderQuadrant(primaryUpperRight, 'upper')}
-                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryUpperRight}</span>
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">
+                      {palmerSymbols.primaryUpperRight}
+                    </span>
                   </div>
                 )}
                 {(jawView === 'all' || jawView === 'upper') && (
@@ -1295,7 +1276,9 @@ export default function DentalChart({
                 )}
                 {jawView !== 'UR' && (
                   <div className="flex items-center gap-0.5 shrink-0">
-                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryUpperLeft}</span>
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">
+                      {palmerSymbols.primaryUpperLeft}
+                    </span>
                     {renderQuadrant(primaryUpperLeft, 'upper')}
                   </div>
                 )}
@@ -1304,11 +1287,16 @@ export default function DentalChart({
           )}
           {(jawView === 'all' || jawView === 'lower' || jawView === 'LL' || jawView === 'LR') && (
             <div>
-              <div dir="ltr" className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full">
+              <div
+                dir="ltr"
+                className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+              >
                 {jawView !== 'LL' && (
                   <div className="flex items-center gap-0.5 shrink-0">
                     {renderQuadrant(primaryLowerRight, 'lower')}
-                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">{palmerSymbols.primaryLowerRight}</span>
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none ml-1">
+                      {palmerSymbols.primaryLowerRight}
+                    </span>
                   </div>
                 )}
                 {(jawView === 'all' || jawView === 'lower') && (
@@ -1316,7 +1304,9 @@ export default function DentalChart({
                 )}
                 {jawView !== 'LR' && (
                   <div className="flex items-center gap-0.5 shrink-0">
-                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">{palmerSymbols.primaryLowerLeft}</span>
+                    <span className="text-lg sm:text-xl font-bold text-amber-600 select-none mr-1">
+                      {palmerSymbols.primaryLowerLeft}
+                    </span>
                     {renderQuadrant(primaryLowerLeft, 'lower')}
                   </div>
                 )}

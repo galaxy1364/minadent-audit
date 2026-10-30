@@ -62,7 +62,7 @@ catalog:
   tailwind-merge: ^3.3.1
   tailwindcss: ^4.1.14
   tsx: ^4.21.0
-  vite: ^7.3.2
+  vite: ^7.3.7
   wouter: ^3.3.5
   zod: ^3.25.76
 
@@ -171,3 +171,17 @@ overrides:
   esbuild: "0.28.2"
   # orval pins js-yaml to an exact version older than the CVE fix (>=4.3.2)
   js-yaml: '4.3.2'
+  # Security patch floors from the 2026-10-29 registry audit. Keep one patched
+  # version across workspace tools and their nested dependencies.
+  react-router: '7.18.2'
+  react-router-dom: '7.18.2'
+  vite: '7.3.7'
+  fast-uri: '3.1.9'
+  'brace-expansion@4': '5.0.12'
+  source-map-js: '1.2.2'
+  proxy-addr: '2.0.8'
+  markdown-it: '14.3.3'
+  zod: '4.6.6'
+  body-parser: '2.4.0'
+  postcss-selector-parser: '6.1.5'
+  qs: '6.16.1'

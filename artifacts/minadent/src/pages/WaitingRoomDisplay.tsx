@@ -2,7 +2,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   Volume2,
-  Tv,
   Maximize2,
   Minimize2,
   Clock,
@@ -10,16 +9,15 @@ import {
   CheckCircle2,
   User,
   Armchair,
-  Stethoscope,
   Sparkles,
   Shield,
   BellRing,
-  RefreshCw,
   VolumeX,
 } from 'lucide-react'
-import { fetchAppointments, fetchDoctors, fetchUnits, fetchPatients } from '../lib/api'
+import { fetchWaitingRoomData, type WaitingRoomAppointment } from '../lib/waitingRoomData'
+import { useClinicDate } from '../lib/clinicDate'
 import { useDataRefresh } from '../lib/realtimeSync'
-import { AppointmentWithRelations, Doctor, Unit, Patient } from '../types'
+import { Doctor, Unit } from '../types'
 import { toJalaliStringPretty, toPersianDigits, formatTime } from '../lib/persianDate'
 import {
   computeWaitingTimeMinutes,
@@ -35,11 +33,10 @@ import { MinadentLogo } from '../components/MinadentLogo'
 import { usePrivacyMode } from '../lib/privacyMask'
 
 export default function WaitingRoomDisplay() {
-  const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
-  const [doctors, setDoctors] = useState<Doctor[]>([])
+  const [appointments, setAppointments] = useState<WaitingRoomAppointment[]>([])
+  const [doctors, setDoctors] = useState<Array<Pick<Doctor, 'id' | 'name' | 'specialty'>>>([])
   const [units, setUnits] = useState<Unit[]>([])
-  const [patients, setPatients] = useState<Patient[]>([])
-  const [loading, setLoading] = useState(true)
+  const [, setLoading] = useState(true)
 
   // Live time ticker
   const [currentTime, setCurrentTime] = useState(new Date())
@@ -72,26 +69,20 @@ export default function WaitingRoomDisplay() {
   }, [])
 
   // Load today's clinical data
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), [])
+  const todayStr = useClinicDate()
 
   const loadData = useCallback(async () => {
     try {
-      const [allAppts, docs, uns, pats] = await Promise.all([
-        fetchAppointments(),
-        fetchDoctors(),
-        fetchUnits(),
-        fetchPatients(),
-      ])
-      setAppointments(allAppts)
-      setDoctors(docs)
-      setUnits(uns)
-      setPatients(pats)
+      const data = await fetchWaitingRoomData(todayStr)
+      setAppointments(data.appointments)
+      setDoctors(data.doctors)
+      setUnits(data.units)
     } catch (err) {
       console.error('Failed to load waiting room data:', err)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [todayStr])
 
   useEffect(() => {
     loadData()
@@ -101,6 +92,30 @@ export default function WaitingRoomDisplay() {
   }, [loadData])
   useDataRefresh(['appointments', 'patients', 'doctors', 'units'], loadData)
 
+  const handleTriggerCall = useCallback(
+    (callData: OperatoryAnnouncementOptions) => {
+      if (activeCallTimeoutRef.current) {
+        clearTimeout(activeCallTimeoutRef.current)
+      }
+
+      setActiveCall({
+        ...callData,
+        patientName: maskPatientNameForPublicDisplay(callData.patientName),
+        timestamp: Date.now(),
+      })
+
+      if (audioEnabled) {
+        announcePatientCall({ ...callData, patientName: maskPatientNameForPublicDisplay(callData.patientName) })
+      }
+
+      // Auto-dismiss after 14 seconds
+      activeCallTimeoutRef.current = setTimeout(() => {
+        setActiveCall(null)
+      }, 14000)
+    },
+    [audioEnabled]
+  )
+
   // Subscribe to real-time patient call announcements
   useEffect(() => {
     const unsubscribe = subscribeWaitingRoomEvents((event) => {
@@ -109,34 +124,20 @@ export default function WaitingRoomDisplay() {
       }
     })
     return () => unsubscribe()
-  }, [audioEnabled])
-
-  const handleTriggerCall = (callData: OperatoryAnnouncementOptions) => {
-    if (activeCallTimeoutRef.current) {
-      clearTimeout(activeCallTimeoutRef.current)
-    }
-
-    setActiveCall({
-      ...callData,
-      timestamp: Date.now(),
-    })
-
-    if (audioEnabled) {
-      announcePatientCall(callData)
-    }
-
-    // Auto-dismiss after 14 seconds
-    activeCallTimeoutRef.current = setTimeout(() => {
-      setActiveCall(null)
-    }, 14000)
-  }
+  }, [handleTriggerCall])
 
   // Toggle fullscreen
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {})
+      document.documentElement
+        .requestFullscreen()
+        .then(() => setIsFullscreen(true))
+        .catch(() => {})
     } else {
-      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {})
+      document
+        .exitFullscreen()
+        .then(() => setIsFullscreen(false))
+        .catch(() => {})
     }
   }
 
@@ -167,7 +168,7 @@ export default function WaitingRoomDisplay() {
     ] as Unit[]
   }, [units])
 
-  const getPatientDisplay = (appt: AppointmentWithRelations) => {
+  const getPatientDisplay = (appt: WaitingRoomAppointment) => {
     const raw = appt.patient ? `${appt.patient.first_name} ${appt.patient.last_name}` : 'بیمار'
     return privacyMode ? maskPatientNameForPublicDisplay(raw) : raw
   }
@@ -191,7 +192,10 @@ export default function WaitingRoomDisplay() {
   })
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between select-none overflow-x-hidden font-sans" dir="rtl">
+    <div
+      className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between select-none overflow-x-hidden font-sans"
+      dir="rtl"
+    >
       {/* ── Top Header Bar ── */}
       <header className="px-8 py-5 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 flex items-center justify-between gap-4 shadow-xl z-20">
         <div className="flex items-center gap-4">
@@ -316,9 +320,7 @@ export default function WaitingRoomDisplay() {
                   <b className="text-white text-xl bg-black/20 px-3 py-1 rounded-xl">
                     {activeCall.unitName || 'اتاق معاینه'}
                   </b>
-                  {activeCall.doctorName && (
-                    <span>({`دکتر ${activeCall.doctorName}`})</span>
-                  )}
+                  {activeCall.doctorName && <span>({`دکتر ${activeCall.doctorName}`})</span>}
                   <span>مراجعه فرمایید.</span>
                 </p>
               </div>
@@ -410,11 +412,12 @@ export default function WaitingRoomDisplay() {
                       <button
                         onClick={() => {
                           handleTriggerCall({
-                            patientName: appt.patient ? `${appt.patient.first_name} ${appt.patient.last_name}` : 'بیمار',
+                            patientName: appt.patient
+                              ? `${appt.patient.first_name} ${appt.patient.last_name}`
+                              : 'بیمار',
                             unitName,
                             doctorName: docName.replace(/^دکتر\s*/, ''),
                             turnNumber: idx + 1,
-                            fileNumber: appt.patient?.file_number,
                           })
                         }}
                         className="px-3 py-2 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition-all flex items-center gap-1.5 text-xs font-bold"
@@ -429,7 +432,10 @@ export default function WaitingRoomDisplay() {
                           ⏳ {formatWaitingTime(waitMinutes)}
                         </span>
                         <p className="text-2xs text-slate-500 mt-1">
-                          زمان ورود: {appt.check_in_time ? toPersianDigits(formatTime(appt.check_in_time)) : toPersianDigits(appt.start_time)}
+                          زمان ورود:{' '}
+                          {appt.check_in_time
+                            ? toPersianDigits(formatTime(appt.check_in_time))
+                            : toPersianDigits(appt.start_time)}
                         </p>
                       </div>
                     </div>
@@ -477,12 +483,8 @@ export default function WaitingRoomDisplay() {
                           <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
                           <span className="text-base font-bold text-amber-300">{unit.name}</span>
                         </div>
-                        <h4 className="text-lg font-black text-white mt-1.5">
-                          {patientName}
-                        </h4>
-                        <p className="text-xs text-amber-200/70 mt-0.5">
-                          پزشک معالج: {docName}
-                        </p>
+                        <h4 className="text-lg font-black text-white mt-1.5">{patientName}</h4>
+                        <p className="text-xs text-amber-200/70 mt-0.5">پزشک معالج: {docName}</p>
                       </div>
 
                       <div className="text-left shrink-0">
@@ -490,7 +492,10 @@ export default function WaitingRoomDisplay() {
                           در حال درمان
                         </span>
                         <p className="text-3xs text-slate-400 mt-1">
-                          شروع: {currentAppt.chair_entry_time ? toPersianDigits(formatTime(currentAppt.chair_entry_time)) : toPersianDigits(currentAppt.start_time)}
+                          شروع:{' '}
+                          {currentAppt.chair_entry_time
+                            ? toPersianDigits(formatTime(currentAppt.chair_entry_time))
+                            : toPersianDigits(currentAppt.start_time)}
                         </p>
                       </div>
                     </div>
@@ -529,7 +534,9 @@ export default function WaitingRoomDisplay() {
         </div>
         <div className="overflow-hidden whitespace-nowrap w-full">
           <p className="inline-block text-slate-300 animate-marquee">
-            مراجعین گرامی، به کلینیک دندانپزشکی مینا خوش آمدید • لطفاً به محض ورود جهت نوبت‌گیری به باجه پذیرش مراجعه فرمایید • چکاپ دوره‌ای هر ۶ ماه یک‌بار مانع از بروز مشکلات پیشرفته لثه و دندان می‌شود • مسواک زدن حداقل ۲ بار در روز و استفاده از نخ دندان ضامن حفظ لبخند زیبای شماست.
+            مراجعین گرامی، به کلینیک دندانپزشکی مینا خوش آمدید • لطفاً به محض ورود جهت نوبت‌گیری به باجه پذیرش مراجعه
+            فرمایید • چکاپ دوره‌ای هر ۶ ماه یک‌بار مانع از بروز مشکلات پیشرفته لثه و دندان می‌شود • مسواک زدن حداقل ۲
+            بار در روز و استفاده از نخ دندان ضامن حفظ لبخند زیبای شماست.
           </p>
         </div>
       </footer>

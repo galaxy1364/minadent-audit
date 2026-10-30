@@ -1,17 +1,8 @@
 // OrthognathicStudio.tsx — Orthognathic Surgical Planning & Cephalometric Jaw Biomechanics Studio
 // Implements Epker & Wolford LeFort I, BSSO, Genioplasty, and Holdaway Soft-to-Hard Prediction Ratios
 import React, { useState, useMemo } from 'react'
-import {
-  evaluateOrthognathicPlan,
-  OrthognathicPlanInput,
-  OrthognathicSurgicalReport,
-} from '../lib/orthognathicPlanningEngine'
-import {
-  analyzeCephalometrics,
-  CephalometricMeasurements,
-} from '../lib/cephalometricAnalysis'
+import { evaluateOrthognathicPlan, OrthognathicSurgicalReport } from '../lib/orthognathicPlanningEngine'
 import { Card, Button, Badge, showToast } from './ui'
-import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import {
   Activity,
@@ -20,12 +11,9 @@ import {
   Sliders,
   Scissors,
   ShieldAlert,
-  Layers,
   Sparkles,
   Copy,
-  Printer,
   Eye,
-  Info,
 } from 'lucide-react'
 
 interface OrthognathicStudioProps {
@@ -42,7 +30,9 @@ export function OrthognathicStudio({
   onSavePlan,
 }: OrthognathicStudioProps) {
   // ── State for Surgical Osteotomy Movements ──
-  const [skeletalClass, setSkeletalClass] = useState<'CLASS_II_RETROGNATHIC' | 'CLASS_III_PROGNATHIC' | 'ASYMMETRY_CROSSBITE'>('CLASS_II_RETROGNATHIC')
+  const [skeletalClass, setSkeletalClass] = useState<
+    'CLASS_II_RETROGNATHIC' | 'CLASS_III_PROGNATHIC' | 'ASYMMETRY_CROSSBITE'
+  >('CLASS_II_RETROGNATHIC')
   const [leFortAdvancementMm, setLeFortAdvancementMm] = useState<number>(3.0)
   const [leFortImpactionMm, setLeFortImpactionMm] = useState<number>(2.0)
   const [bssoAdvancementMm, setBssoAdvancementMm] = useState<number>(7.0)
@@ -87,24 +77,6 @@ export function OrthognathicStudio({
   ])
 
   // Cephalometric Angular Correlation
-  const cephReport = useMemo(() => {
-    // Dynamically derive approximate ANB from classification & jaw positions
-    const sna = 82 + (leFortAdvancementMm > 3 ? 2 : 0)
-    const snb = 80 + (bssoAdvancementMm > 0 ? (bssoAdvancementMm > 6 ? 3 : 1) : -3)
-    return analyzeCephalometrics({
-      patientId,
-      patientAge,
-      isMale: false,
-      snaAngleDeg: sna,
-      snbAngleDeg: snb,
-      anbAngleDeg: sna - snb,
-      fmaAngleDeg: 26 + (leFortImpactionMm > 0 ? -leFortImpactionMm : 2),
-      u1ToNaAngleDeg: 22,
-      u1ToNaDistanceMm: 4,
-      l1ToNbAngleDeg: 25,
-      l1ToNbDistanceMm: 4,
-    })
-  }, [patientId, patientAge, leFortAdvancementMm, bssoAdvancementMm, leFortImpactionMm])
 
   // Soft-tissue pixel shifts based on Epker/Holdaway ratios:
   // 1. Upper Lip = 0.6x Maxillary Advancement
@@ -151,7 +123,8 @@ export function OrthognathicStudio({
             </h2>
           </div>
           <p className="text-xs text-cyan-100 font-medium">
-            برنامه‌ریزی استئوتومی لوفورت یک ماگزیلا، BSSO مندیبل، ژنیوپلاستی و پیش‌بینی بافت نرم — پرونده: {patientName} (سن: {patientAge} سال)
+            برنامه‌ریزی استئوتومی لوفورت یک ماگزیلا، BSSO مندیبل، ژنیوپلاستی و پیش‌بینی بافت نرم — پرونده: {patientName}{' '}
+            (سن: {patientAge} سال)
           </p>
         </div>
 
@@ -173,9 +146,15 @@ export function OrthognathicStudio({
             }}
             className="bg-white/20 text-white text-xs font-bold p-2 rounded-xl backdrop-blur-md border border-white/30 focus:outline-none"
           >
-            <option value="CLASS_II_RETROGNATHIC" className="text-slate-900">کلاس ۲ اسکلتی (رتروگناتیک مندیبل)</option>
-            <option value="CLASS_III_PROGNATHIC" className="text-slate-900">کلاس ۳ اسکلتی (پروگناتیک مندیبل)</option>
-            <option value="ASYMMETRY_CROSSBITE" className="text-slate-900">عدم تقارن و انحراف فک (Asymmetry)</option>
+            <option value="CLASS_II_RETROGNATHIC" className="text-slate-900">
+              کلاس ۲ اسکلتی (رتروگناتیک مندیبل)
+            </option>
+            <option value="CLASS_III_PROGNATHIC" className="text-slate-900">
+              کلاس ۳ اسکلتی (پروگناتیک مندیبل)
+            </option>
+            <option value="ASYMMETRY_CROSSBITE" className="text-slate-900">
+              عدم تقارن و انحراف فک (Asymmetry)
+            </option>
           </select>
 
           <Button
@@ -252,14 +231,20 @@ export function OrthognathicStudio({
                 {/* Grid & Reference Planes */}
                 {/* Frankfort Horizontal Plane (Po - Or) */}
                 <line x1="60" y1="90" x2="420" y2="90" stroke="#1e293b" strokeDasharray="3,3" strokeWidth="1" />
-                <text x="65" y="85" fill="#475569" fontSize="9" fontFamily="sans-serif">پلن افقی فرانکفورت (FH Plane)</text>
+                <text x="65" y="85" fill="#475569" fontSize="9" fontFamily="sans-serif">
+                  پلن افقی فرانکفورت (FH Plane)
+                </text>
 
                 {/* Sella-Nasion Line (SN Line) */}
                 <line x1="140" y1="75" x2="330" y2="70" stroke="#334155" strokeWidth="1.2" />
                 <circle cx="140" cy="75" r="3" fill="#94a3b8" />
-                <text x="130" y="70" fill="#94a3b8" fontSize="9">S (Sella)</text>
+                <text x="130" y="70" fill="#94a3b8" fontSize="9">
+                  S (Sella)
+                </text>
                 <circle cx="330" cy="70" r="3" fill="#38bdf8" />
-                <text x="335" y="70" fill="#38bdf8" fontSize="9">N (Nasion)</text>
+                <text x="335" y="70" fill="#38bdf8" fontSize="9">
+                  N (Nasion)
+                </text>
 
                 {/* ── Skeletal Bone Landmarks ── */}
                 {showSkeletalBones && (
@@ -282,7 +267,9 @@ export function OrthognathicStudio({
                       />
                       {/* Point A (Subspinale) */}
                       <circle cx="345" cy="155" r="3" fill="#38bdf8" />
-                      <text x="352" y="158" fill="#38bdf8" fontSize="8">A</text>
+                      <text x="352" y="158" fill="#38bdf8" fontSize="8">
+                        A
+                      </text>
                       {/* Maxillary Incisor Crown */}
                       <path d="M 340 185 L 344 210 L 338 210 Z" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
                     </g>
@@ -298,13 +285,17 @@ export function OrthognathicStudio({
                       />
                       {/* Point B (Supramentale) */}
                       <circle cx="328" cy="225" r="3" fill="#2dd4bf" />
-                      <text x="335" y="228" fill="#2dd4bf" fontSize="8">B</text>
+                      <text x="335" y="228" fill="#2dd4bf" fontSize="8">
+                        B
+                      </text>
                       {/* Mandibular Incisor Crown */}
                       <path d="M 330 225 L 332 205 L 327 205 Z" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
                     </g>
 
                     {/* Osseous Genioplasty Chin Segment (Movable) */}
-                    <g transform={`translate(${(bssoAdvancementMm * 0.75 + genioplastyAdvancementMm) * 3.5}, ${-genioplastyVerticalReductionMm * 3})`}>
+                    <g
+                      transform={`translate(${(bssoAdvancementMm * 0.75 + genioplastyAdvancementMm) * 3.5}, ${-genioplastyVerticalReductionMm * 3})`}
+                    >
                       <path
                         d="M 315 250 C 335 250, 345 265, 335 280 C 320 288, 300 280, 295 260 Z"
                         fill="#0f766e"
@@ -313,7 +304,9 @@ export function OrthognathicStudio({
                       />
                       {/* Pogonion (Pog) */}
                       <circle cx="340" cy="265" r="3" fill="#facc15" />
-                      <text x="345" y="268" fill="#facc15" fontSize="8">Pog</text>
+                      <text x="345" y="268" fill="#facc15" fontSize="8">
+                        Pog
+                      </text>
                     </g>
                   </g>
                 )}
@@ -366,24 +359,28 @@ export function OrthognathicStudio({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-center">
               <div className="p-2 bg-slate-900 rounded-xl">
                 <span className="text-3xs text-slate-400 block">ریسک عود اسکلتی (Relapse)</span>
-                <span className={`text-xs font-black ${
-                  surgicalPlan.relapseRiskTier === 'HIGH_RELAPSE_RISK'
-                    ? 'text-rose-400'
-                    : surgicalPlan.relapseRiskTier === 'MODERATE'
-                    ? 'text-amber-400'
-                    : 'text-emerald-400'
-                }`}>
+                <span
+                  className={`text-xs font-black ${
+                    surgicalPlan.relapseRiskTier === 'HIGH_RELAPSE_RISK'
+                      ? 'text-rose-400'
+                      : surgicalPlan.relapseRiskTier === 'MODERATE'
+                        ? 'text-amber-400'
+                        : 'text-emerald-400'
+                  }`}
+                >
                   {surgicalPlan.relapseRiskTier === 'HIGH_RELAPSE_RISK'
                     ? 'بالا (High Risk)'
                     : surgicalPlan.relapseRiskTier === 'MODERATE'
-                    ? 'متوسط (Moderate)'
-                    : 'پایین (Low)'}
+                      ? 'متوسط (Moderate)'
+                      : 'پایین (Low)'}
                 </span>
               </div>
 
               <div className="p-2 bg-slate-900 rounded-xl">
                 <span className="text-3xs text-slate-400 block">امکان‌پذیری جراحی</span>
-                <span className={`text-xs font-black ${surgicalPlan.isPlanSurgicallyFeasible ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span
+                  className={`text-xs font-black ${surgicalPlan.isPlanSurgicallyFeasible ? 'text-emerald-400' : 'text-rose-400'}`}
+                >
                   {surgicalPlan.isPlanSurgicallyFeasible ? 'تأییدشده و ایمن' : 'نیازمند اصلاح'}
                 </span>
               </div>
@@ -413,7 +410,10 @@ export function OrthognathicStudio({
               </div>
               <ul className="space-y-1.5">
                 {surgicalPlan.surgicalSafetyWarningsFa.map((w, idx) => (
-                  <li key={idx} className="text-xs text-rose-900 dark:text-rose-200 bg-white/80 dark:bg-slate-900/60 p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/40 leading-relaxed flex items-start gap-2">
+                  <li
+                    key={idx}
+                    className="text-xs text-rose-900 dark:text-rose-200 bg-white/80 dark:bg-slate-900/60 p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/40 leading-relaxed flex items-start gap-2"
+                  >
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                     <span>{w}</span>
                   </li>
@@ -431,7 +431,10 @@ export function OrthognathicStudio({
               </h4>
               <ul className="space-y-2">
                 {surgicalPlan.surgicalProceduresFa.map((proc, i) => (
-                  <li key={i} className="text-xs text-slate-700 dark:text-slate-300 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-750">
+                  <li
+                    key={i}
+                    className="text-xs text-slate-700 dark:text-slate-300 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-750"
+                  >
                     {proc}
                   </li>
                 ))}
@@ -445,7 +448,10 @@ export function OrthognathicStudio({
               </h4>
               <ul className="space-y-2">
                 {surgicalPlan.softTissueAestheticPredictionsFa.map((pred, i) => (
-                  <li key={i} className="text-xs text-slate-700 dark:text-slate-300 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-750">
+                  <li
+                    key={i}
+                    className="text-xs text-slate-700 dark:text-slate-300 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-750"
+                  >
                     {pred}
                   </li>
                 ))}
@@ -462,9 +468,7 @@ export function OrthognathicStudio({
                 <Sliders size={15} className="text-cyan-600" />
                 میزان جابجایی سگمنت‌های فکی (Osteotomy Sliders)
               </span>
-              <Badge color="primary">
-                Epker Biomechanics
-              </Badge>
+              <Badge color="primary">Epker Biomechanics</Badge>
             </div>
 
             {/* 1. Maxillary LeFort I Advancement */}
@@ -473,9 +477,7 @@ export function OrthognathicStudio({
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   جلوآوردن ماگزیلا (LeFort I Advancement):
                 </span>
-                <span className="font-mono font-bold text-cyan-600">
-                  {leFortAdvancementMm.toFixed(1)} mm
-                </span>
+                <span className="font-mono font-bold text-cyan-600">{leFortAdvancementMm.toFixed(1)} mm</span>
               </div>
               <input
                 type="range"
@@ -495,9 +497,7 @@ export function OrthognathicStudio({
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   بالابردن عمودی ماگزیلا (Superior Impaction):
                 </span>
-                <span className="font-mono font-bold text-teal-600">
-                  {leFortImpactionMm.toFixed(1)} mm
-                </span>
+                <span className="font-mono font-bold text-teal-600">{leFortImpactionMm.toFixed(1)} mm</span>
               </div>
               <input
                 type="range"
@@ -517,7 +517,9 @@ export function OrthognathicStudio({
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   جابجایی BSSO فک پایین (Advancement / Setback):
                 </span>
-                <span className={`font-mono font-bold ${Math.abs(bssoAdvancementMm) > 8 ? 'text-rose-600 font-black' : 'text-indigo-600'}`}>
+                <span
+                  className={`font-mono font-bold ${Math.abs(bssoAdvancementMm) > 8 ? 'text-rose-600 font-black' : 'text-indigo-600'}`}
+                >
                   {bssoAdvancementMm > 0 ? `+${bssoAdvancementMm.toFixed(1)}` : bssoAdvancementMm.toFixed(1)} mm
                 </span>
               </div>
@@ -530,7 +532,9 @@ export function OrthognathicStudio({
                 onChange={(e) => setBssoAdvancementMm(parseFloat(e.target.value))}
                 className="w-full accent-indigo-600 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
               />
-              <span className="text-3xs text-slate-400 block">بیش از ۸ میلی‌متر تنش شدید و نیازمند پیچ‌های بای‌کورتیکال است</span>
+              <span className="text-3xs text-slate-400 block">
+                بیش از ۸ میلی‌متر تنش شدید و نیازمند پیچ‌های بای‌کورتیکال است
+              </span>
             </div>
 
             {/* 4. Mandibular Yaw / Asymmetry Shift */}
@@ -568,7 +572,9 @@ export function OrthognathicStudio({
               </div>
 
               <div className="space-y-1">
-                <span className="text-3xs font-bold text-slate-600 dark:text-slate-400 block">کاهش عمودی چانه (mm)</span>
+                <span className="text-3xs font-bold text-slate-600 dark:text-slate-400 block">
+                  کاهش عمودی چانه (mm)
+                </span>
                 <input
                   type="number"
                   step="0.5"
@@ -582,10 +588,10 @@ export function OrthognathicStudio({
             {/* 6. Transverse Expansion & SARPE Gatekeeper */}
             <div className="space-y-1 pt-1">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  گسترش عرضی کام ماگزیلا:
-                </span>
-                <span className={`font-mono font-bold ${transverseExpansionMm > 5 ? 'text-rose-600 font-black' : 'text-teal-600'}`}>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">گسترش عرضی کام ماگزیلا:</span>
+                <span
+                  className={`font-mono font-bold ${transverseExpansionMm > 5 ? 'text-rose-600 font-black' : 'text-teal-600'}`}
+                >
                   {transverseExpansionMm.toFixed(1)} mm
                 </span>
               </div>
@@ -598,7 +604,9 @@ export function OrthognathicStudio({
                 onChange={(e) => setTransverseExpansionMm(parseFloat(e.target.value))}
                 className="w-full accent-teal-600 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
               />
-              <span className={`text-3xs block ${transverseExpansionMm > 5 ? 'text-rose-600 font-bold' : 'text-slate-400'}`}>
+              <span
+                className={`text-3xs block ${transverseExpansionMm > 5 ? 'text-rose-600 font-bold' : 'text-slate-400'}`}
+              >
                 {transverseExpansionMm > 5
                   ? '⚠️ گسترش بیش از ۵mm: استئوتومی لوفورت ممنوع است؛ نیازمند SARPE جراحی است.'
                   : 'گسترش کمتر از ۵mm با سگمنتال لوفورت ۳ تکه قابل انجام است.'}

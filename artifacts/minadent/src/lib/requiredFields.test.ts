@@ -16,40 +16,50 @@
  * برای قفل کردن ساختار به کار می‌برد.
  */
 import { describe, it, expect } from 'vitest'
+import ts from 'typescript'
 
-const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>
 
-interface Step { file: string; line: number; message: string; body: string }
+interface Step {
+  file: string
+  line: number
+  message: string
+  body: string
+}
 
 /** Every wizard step whose validator blocks with an «الزامی است» message. */
 function blockingSteps(): Step[] {
   const found: Step[] = []
   for (const [file, source] of Object.entries(pages)) {
-    const lines = source.split('\n')
-    lines.forEach((line, i) => {
-      if (!line.includes('validate:') || !line.includes('الزامی است')) return
-      const body: string[] = []
-      for (let k = i + 1; k < Math.min(i + 80, lines.length); k++) {
-        // The step object ends at its own closing brace, indented with
-        // the step list rather than with the JSX inside it.
-        if (/^\s{8,14}\},\s*$/.test(lines[k])) break
-        body.push(lines[k])
+    const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const visit = (node: ts.Node) => {
+      if (ts.isObjectLiteralExpression(node)) {
+        const properties = node.properties.filter(ts.isPropertyAssignment)
+        const validate = properties.find((p) => p.name.getText(parsed) === 'validate')
+        const content = properties.find((p) => p.name.getText(parsed) === 'content')
+        if (validate && content && validate.initializer.getText(parsed).includes('الزامی است')) {
+          found.push({
+            file: file.replace('../pages/', ''),
+            line: parsed.getLineAndCharacterOfPosition(validate.getStart(parsed)).line + 1,
+            message: /'([^']*الزامی است[^']*)'/.exec(validate.getText(parsed))?.[1] ?? 'required step',
+            body: content.initializer.getText(parsed),
+          })
+        }
       }
-      found.push({
-        file: file.replace('../pages/', ''),
-        line: i + 1,
-        message: /'([^']*الزامی است[^']*)'/.exec(line)?.[1] ?? line.trim(),
-        body: body.join('\n'),
-      })
-    })
+      ts.forEachChild(node, visit)
+    }
+    visit(parsed)
   }
   return found
 }
 
 const MARKED = [
-  /label="[^"]*\*"/,      // <Input label="نام لابراتوار *" />
-  /\*<\/label>/,           // <label>رویه درمانی *</label>
-  /\brequired\b/,          // <PatientSelect required />
+  /label="[^"]*\*"/, // <Input label="نام لابراتوار *" />
+  /\*<\/label>/, // <label>رویه درمانی *</label>
+  /\brequired\b/, // <PatientSelect required />
 ]
 
 describe('🔴 هر فیلد اجباری، علامت اجباری دارد', () => {
@@ -61,11 +71,8 @@ describe('🔴 هر فیلد اجباری، علامت اجباری دارد', (
     expect(steps.length).toBeGreaterThan(20)
   })
 
-  it.each(steps.map((s) => [`${s.file}:${s.line} — ${s.message}`, s] as const))(
-    '%s',
-    (_name, step) => {
-      const marked = MARKED.some((re) => re.test(step.body))
-      expect(marked, `این مرحله جلوی کاربر را می‌گیرد ولی هیچ فیلدی در آن علامت اجباری ندارد`).toBe(true)
-    },
-  )
+  it.each(steps.map((s) => [`${s.file}:${s.line} — ${s.message}`, s] as const))('%s', (_name, step) => {
+    const marked = MARKED.some((re) => re.test(step.body))
+    expect(marked, `این مرحله جلوی کاربر را می‌گیرد ولی هیچ فیلدی در آن علامت اجباری ندارد`).toBe(true)
+  })
 })

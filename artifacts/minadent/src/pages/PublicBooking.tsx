@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { CheckCircle2, Calendar, Phone, User, MessageSquare, ArrowRight, Copy, Check, Navigation, MapPin, Clock } from 'lucide-react'
+import {
+  CheckCircle2,
+  Calendar,
+  Phone,
+  User,
+  MessageSquare,
+  ArrowRight,
+  Copy,
+  Check,
+  Navigation,
+  MapPin,
+  Clock,
+} from 'lucide-react'
 import { MinadentLogo } from '../components/MinadentLogo'
 import { PersianCalendar } from '../components/PersianCalendar'
 import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
@@ -16,7 +28,7 @@ const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 const publicClient = createClient(
   DEFAULT_SUPABASE_URL || 'http://localhost:54321',
   DEFAULT_SUPABASE_ANON_KEY || 'missing-key',
-  { auth: { persistSession: false } },
+  { auth: { persistSession: false } }
 )
 
 // مختصات کلینیک جهت مسیریابی (تهران، نمونه مطب مرکزی)
@@ -60,10 +72,10 @@ export default function PublicBooking() {
   const handleSubmit = async () => {
     setError('')
     const cleanPhone = normalizePhone(phone)
-    if (!fullName.trim() || !cleanPhone) { 
+    if (!fullName.trim() || !cleanPhone) {
       chimes.playWarning()
       setError('نام و شماره تماس الزامی است')
-      return 
+      return
     }
     if (!/^09\d{9}$/.test(cleanPhone)) {
       chimes.playWarning()
@@ -80,7 +92,7 @@ export default function PublicBooking() {
         phone: cleanPhone,
         preferred_date: date || null,
         preferred_time: time || null,
-        reason: (reason.trim() ? `${reason.trim()} [کد پیگیری: ${generatedCode}]` : `[کد پیگیری: ${generatedCode}]`),
+        reason: reason.trim() ? `${reason.trim()} [کد پیگیری: ${generatedCode}]` : `[کد پیگیری: ${generatedCode}]`,
         status: 'pending',
       })
       if (insertError) throw insertError
@@ -110,7 +122,10 @@ export default function PublicBooking() {
 
   if (done) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-50 p-4 sm:p-6" dir="rtl">
+      <div
+        className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-50 p-4 sm:p-6"
+        dir="rtl"
+      >
         <div className="max-w-md w-full bg-white/95 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-6 text-center shadow-xl space-y-5">
           <div className="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto text-emerald-600 shadow-sm animate-bounce">
             <CheckCircle2 size={32} />
@@ -118,7 +133,11 @@ export default function PublicBooking() {
           <div>
             <h1 className="text-xl font-extrabold text-slate-800 mb-1">درخواست شما با موفقیت ثبت شد</h1>
             <p className="text-xs text-slate-500 leading-relaxed">
-              همکاران ما در کلینیک دندانپزشکی مینا به‌زودی جهت هماهنگی نهایی با شماره <span className="font-mono font-bold text-primary-600 dir-ltr inline-block">{toPersianDigits(normalizePhone(phone))}</span> تماس خواهند گرفت.
+              همکاران ما در کلینیک دندانپزشکی مینا به‌زودی جهت هماهنگی نهایی با شماره{' '}
+              <span className="font-mono font-bold text-primary-600 dir-ltr inline-block">
+                {toPersianDigits(normalizePhone(phone))}
+              </span>{' '}
+              تماس خواهند گرفت.
             </p>
           </div>
 
@@ -220,16 +239,33 @@ export default function PublicBooking() {
 
         <div className="bg-white rounded-2xl shadow-ios p-5 space-y-4">
           <div>
-            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5"><User size={14} /> نام و نام خانوادگی *</label>
-            <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="نام کامل" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base focus:outline-none focus:ring-2 focus:ring-primary-400" />
+            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
+              <User size={14} /> نام و نام خانوادگی *
+            </label>
+            <input
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="نام کامل"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base focus:outline-none focus:ring-2 focus:ring-primary-400"
+            />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5"><Phone size={14} /> شماره تماس *</label>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09xxxxxxxxx" dir="ltr" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base text-left focus:outline-none focus:ring-2 focus:ring-primary-400" />
+            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
+              <Phone size={14} /> شماره تماس *
+            </label>
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="09xxxxxxxxx"
+              dir="ltr"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base text-left focus:outline-none focus:ring-2 focus:ring-primary-400"
+            />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5"><Calendar size={14} /> تاریخ ترجیحی (اختیاری)</label>
+            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
+              <Calendar size={14} /> تاریخ ترجیحی (اختیاری)
+            </label>
             <PersianCalendar selectedDate={date || new Date().toISOString().slice(0, 10)} onDateSelect={setDate} />
             {date && <p className="text-xs text-primary-600 mt-1.5">انتخاب‌شده: {toJalaliStringPretty(date)}</p>}
           </div>
@@ -250,8 +286,16 @@ export default function PublicBooking() {
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5"><MessageSquare size={14} /> دلیل مراجعه (اختیاری)</label>
-            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="مثلاً: درد دندان، مشاوره ایمپلنت..." className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
+              <MessageSquare size={14} /> دلیل مراجعه (اختیاری)
+            </label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={3}
+              placeholder="مثلاً: درد دندان، مشاوره ایمپلنت..."
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            />
           </div>
 
           {error && <p className="text-xs text-error-600 bg-error-50 p-2.5 rounded-xl">{error}</p>}
@@ -263,7 +307,9 @@ export default function PublicBooking() {
           >
             {submitting ? 'در حال ارسال...' : 'ثبت درخواست نوبت'}
           </button>
-          <p className="text-2xs text-slate-400 text-center">این یک درخواست است، نوبت شما پس از تماس همکاران ما نهایی می‌شود.</p>
+          <p className="text-2xs text-slate-400 text-center">
+            این یک درخواست است، نوبت شما پس از تماس همکاران ما نهایی می‌شود.
+          </p>
         </div>
 
         {/* اطلاعات تماس پذیرش در پایین صفحه */}

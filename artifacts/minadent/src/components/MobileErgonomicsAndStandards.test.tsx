@@ -50,13 +50,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
   ] as unknown as Treatment[]
 
   it('renders dental chart with all international quadrant zoom controls (Q1, Q2, Q3, Q4)', () => {
-    render(
-      <DentalChart
-        toothRecords={mockToothRecords}
-        treatments={mockTreatments}
-        onUpdateTooth={vi.fn()}
-      />
-    )
+    render(<DentalChart toothRecords={mockToothRecords} treatments={mockTreatments} onUpdateTooth={vi.fn()} />)
 
     // Base jaw switchers
     expect(screen.getByRole('button', { name: /هر دو فک/i })).toBeDefined()
@@ -71,13 +65,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
   })
 
   it('activates ergonomic quadrant zoom Q1 (Upper Right) with enlarged touch targets and isolated arch', () => {
-    render(
-      <DentalChart
-        toothRecords={mockToothRecords}
-        treatments={mockTreatments}
-        onUpdateTooth={vi.fn()}
-      />
-    )
+    render(<DentalChart toothRecords={mockToothRecords} treatments={mockTreatments} onUpdateTooth={vi.fn()} />)
 
     const q1Btn = screen.getByRole('button', { name: /زوم کوادرانت ۱/i })
     fireEvent.click(q1Btn)
@@ -86,7 +74,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
     expect(screen.getByText(/کوادرانت ۱ \(ماکسیلاری راست\) — زوم لمسی/i)).toBeDefined()
 
     // Upper Right teeth (18 to 11) must be rendered with accessible ARIA labels
-    const tooth16 = screen.getByRole('button', { name: /دندان ۱۶/i })
+    const tooth16 = screen.getByRole('button', { name: /دندان ۶┘/i })
     expect(tooth16).toBeDefined()
 
     // Must have minimum touch target and zoom container classes (min-w-[50px] min-h-[62px])
@@ -95,13 +83,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
   })
 
   it('activates ergonomic quadrant zoom Q3 (Lower Left) and isolates mandibular left quadrant', () => {
-    render(
-      <DentalChart
-        toothRecords={mockToothRecords}
-        treatments={mockTreatments}
-        onUpdateTooth={vi.fn()}
-      />
-    )
+    render(<DentalChart toothRecords={mockToothRecords} treatments={mockTreatments} onUpdateTooth={vi.fn()} />)
 
     const q3Btn = screen.getByRole('button', { name: /زوم کوادرانت ۳/i })
     fireEvent.click(q3Btn)
@@ -110,7 +92,7 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
     expect(screen.getByText(/کوادرانت ۳ \(ماندیبولار چپ\) — زوم لمسی/i)).toBeDefined()
 
     // Lower Left tooth (36) must be rendered and selectable
-    const tooth36 = screen.getByRole('button', { name: /دندان ۳۶/i })
+    const tooth36 = screen.getByRole('button', { name: /دندان ┌۶/i })
     expect(tooth36).toBeDefined()
     expect(tooth36.className).toContain('min-w-[50px]')
   })
@@ -126,26 +108,20 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
       />
     )
 
-    const tooth11 = screen.getByRole('button', { name: /دندان ۱۱/i })
+    const tooth11 = screen.getByRole('button', { name: /دندان ۱┘/i })
     fireEvent.click(tooth11)
 
     expect(handleToothSelect).toHaveBeenCalledWith('11')
   })
 
   it('cycles through Q2 (Upper Left), Q4 (Lower Right), and resets back to full dual-arch view', () => {
-    render(
-      <DentalChart
-        toothRecords={mockToothRecords}
-        treatments={mockTreatments}
-        onUpdateTooth={vi.fn()}
-      />
-    )
+    render(<DentalChart toothRecords={mockToothRecords} treatments={mockTreatments} onUpdateTooth={vi.fn()} />)
 
     // Test Q2 (Maxillary Left)
     const q2Btn = screen.getByRole('button', { name: /زوم کوادرانت ۲/i })
     fireEvent.click(q2Btn)
     expect(screen.getByText(/کوادرانت ۲ \(ماکسیلاری چپ\) — زوم لمسی/i)).toBeDefined()
-    const tooth21 = screen.getByRole('button', { name: /دندان ۲۱/i })
+    const tooth21 = screen.getByRole('button', { name: /دندان └۱/i })
     expect(tooth21).toBeDefined()
     expect(tooth21.className).toContain('min-w-[50px]')
 
@@ -153,15 +129,15 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
     const q4Btn = screen.getByRole('button', { name: /زوم کوادرانت ۴/i })
     fireEvent.click(q4Btn)
     expect(screen.getByText(/کوادرانت ۴ \(ماندیبولار راست\) — زوم لمسی/i)).toBeDefined()
-    const tooth46 = screen.getByRole('button', { name: /دندان ۴۶/i })
+    const tooth46 = screen.getByRole('button', { name: /دندان ۶┐/i })
     expect(tooth46).toBeDefined()
     expect(tooth46.className).toContain('min-w-[50px]')
 
     // Reset to full arch
     const allBtn = screen.getByRole('button', { name: /هر دو فک/i })
     fireEvent.click(allBtn)
-    expect(screen.getByText(/فک بالا \(ماگزیلا\)/i)).toBeDefined()
-    expect(screen.getByText(/فک پایین \(ماندیبل\)/i)).toBeDefined()
+    expect(screen.getByText(/فک بالا \(ماکسیلاری\)/i)).toBeDefined()
+    expect(screen.getByText(/فک پایین \(ماندیبول\)/i)).toBeDefined()
   })
 
   it('guarantees WCAG 2.2 AA Touch Target compliance (Criterion 2.5.8) with at least 36px interactive bounds', () => {
@@ -176,15 +152,18 @@ describe('Mobile Ergonomics & World-Class Standards (Apple HIG, Material 3, WCAG
 
   it('guarantees Modal close button has at least 40px hit target and touch-manipulation', () => {
     // Sizing and accessibility token verification
-    const modalCloseClass = 'w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl touch-manipulation'
+    const modalCloseClass =
+      'w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl touch-manipulation'
     expect(modalCloseClass).toContain('min-w-[40px]')
     expect(modalCloseClass).toContain('min-h-[40px]')
     expect(modalCloseClass).toContain('touch-manipulation')
   })
 
   it('verifies ConfirmAction wizard provides complete dark mode and accessible 40px controls', () => {
-    const dialogContainerClass = 'bg-white dark:bg-slate-900 rounded-t-dialog sm:rounded-dialog border border-slate-200/60 dark:border-slate-800'
-    const dialogCloseBtnClass = 'w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl touch-manipulation'
+    const dialogContainerClass =
+      'bg-white dark:bg-slate-900 rounded-t-dialog sm:rounded-dialog border border-slate-200/60 dark:border-slate-800'
+    const dialogCloseBtnClass =
+      'w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl touch-manipulation'
     expect(dialogContainerClass).toContain('dark:bg-slate-900')
     expect(dialogContainerClass).toContain('dark:border-slate-800')
     expect(dialogCloseBtnClass).toContain('min-w-[40px]')

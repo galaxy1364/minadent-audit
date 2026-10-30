@@ -1,0 +1,85 @@
+{
+  "version": "3.8.10",
+  "date": "2026-10-30",
+  "branch": "codex/audit-remediation-2026-10-29",
+  "unit": {
+    "total": 1903,
+    "passed": 1903,
+    "failed": 0
+  },
+  "additionalInviteHandlerTests": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "rootSuite": {
+    "passed": 303,
+    "failed": 0
+  },
+  "browser": {
+    "startTime": "2026-10-30T09:52:35.248Z",
+    "duration": 262739.061,
+    "expected": 66,
+    "skipped": 4,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "coverage": {
+    "lines": {
+      "total": 9669,
+      "covered": 6561,
+      "skipped": 0,
+      "pct": 67.85
+    },
+    "statements": {
+      "total": 11005,
+      "covered": 7270,
+      "skipped": 0,
+      "pct": 66.06
+    },
+    "functions": {
+      "total": 2180,
+      "covered": 1314,
+      "skipped": 0,
+      "pct": 60.27
+    },
+    "branches": {
+      "total": 9170,
+      "covered": 5326,
+      "skipped": 0,
+      "pct": 58.08
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "dependencyAudit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "format": "passed",
+  "build": "passed",
+  "productionDeployment": "not-performed",
+  "databaseMigrations": "prepared-not-applied",
+  "realSmsSent": false,
+  "realBrowserEngines": [
+    "Chromium"
+  ],
+  "nativeBuild": "not-performed",
+  "finalMetadataSmoke": {
+    "passed": 15,
+    "skipped": 1,
+    "failed": 0
+  },
+  "metadataConsistency": "passed"
+}

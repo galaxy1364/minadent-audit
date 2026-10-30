@@ -73,11 +73,21 @@ export function evaluateGeriatricFrailtyProfile(input: GeriatricPatientInput): G
 
   // 2. Anticholinergic Cognitive Burden (Beers Criteria)
   const highAnticholinergics = [
-    'amitriptyline', 'nortriptyline', 'imipramine', 'doxepin',
-    'oxybutynin', 'tolterodine', 'solifenacin',
-    'diphenhydramine', 'hydroxyzine', 'chlorpheniramine',
-    'haloperidol', 'chlorpromazine', 'olanzapine',
-    'clomipramine', 'promethazine'
+    'amitriptyline',
+    'nortriptyline',
+    'imipramine',
+    'doxepin',
+    'oxybutynin',
+    'tolterodine',
+    'solifenacin',
+    'diphenhydramine',
+    'hydroxyzine',
+    'chlorpheniramine',
+    'haloperidol',
+    'chlorpromazine',
+    'olanzapine',
+    'clomipramine',
+    'promethazine',
   ]
 
   let acbScore = 0
@@ -110,7 +120,9 @@ export function evaluateGeriatricFrailtyProfile(input: GeriatricPatientInput): G
       aspirationTier = 'CRITICAL_HIGH'
       aspirationAlert =
         'هشدار بحرانی پنومونی آسپیراسیون: همزمانی اختلال بلع (دیسفاژی) با کلونیزاسیون باکتری‌های بی‌هوازی دهان در ریه عامل اصلی مرگ در سالمندان ناتوان است. ضدعفونی موضعی دهان الزامی است.'
-      caregiverPlan.push('ضدعفونی روزانه دهان با اسفنج آغشته به کلرهگزیدین ۰.۱۲٪ (بدون ریختن آب در گلو) قبل از غذا دادن.')
+      caregiverPlan.push(
+        'ضدعفونی روزانه دهان با اسفنج آغشته به کلرهگزیدین ۰.۱۲٪ (بدون ریختن آب در گلو) قبل از غذا دادن.'
+      )
       caregiverPlan.push('تغذیه سالمند با زاویه نشستن ۹۰ درجه کامل و حفظ وضعیت نشسته تا ۳۰ دقیقه پس از بلع.')
     } else {
       aspirationTier = 'MODERATE'
@@ -135,7 +147,9 @@ export function evaluateGeriatricFrailtyProfile(input: GeriatricPatientInput): G
     )
     rootCariesProtocol.push('تجویز خمیردندان پرفشار فلوراید ۵۰۰۰ پی‌پی‌ام (Prevident 5000 Plus) به صورت روزی دو بار.')
     rootCariesProtocol.push('وارنیش فلوراید سدیم ۵٪ در کلینیک هر ۳ ماه یکبار.')
-    rootCariesProtocol.push('استفاده از آدامس‌ها یا ژل‌های حاوی زایلیتول و بزاق مصنوعی با پایه موسین جهت مرطوب‌سازی محیط دهان.')
+    rootCariesProtocol.push(
+      'استفاده از آدامس‌ها یا ژل‌های حاوی زایلیتول و بزاق مصنوعی با پایه موسین جهت مرطوب‌سازی محیط دهان.'
+    )
   } else {
     rootCariesProtocol.push('اقدامات پیشگیرانه معمول و مانیتورینگ دوره‌ای سطوح ریشه در ویزیت‌های ۴ ماهه.')
   }

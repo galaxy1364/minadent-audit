@@ -80,20 +80,28 @@ export function evaluateSleepApneaOralAppliance(input: SleepScreeningInput): Sle
       osaSeverity = 'MILD_OSA'
     }
   } else if (stopBangRisk === 'HIGH_RISK') {
-    recommendations.push('بیمار فاقد تست پلی‌سومنوگرافی (تست خواب شبانه PSG) است. ارجاع فوری جهت انجام تست خواب شبانه الزامی است.')
+    recommendations.push(
+      'بیمار فاقد تست پلی‌سومنوگرافی (تست خواب شبانه PSG) است. ارجاع فوری جهت انجام تست خواب شبانه الزامی است.'
+    )
   }
 
   // 3. Dental Contraindications
   if (input.soundTeethMaxillaCount < 8 || input.soundTeethMandibleCount < 8) {
-    contraindications.push(`تعداد ناکافی دندان‌های تکیه‌گاه (فک بالا: ${input.soundTeethMaxillaCount}، فک پایین: ${input.soundTeethMandibleCount}). حداقل ۸ الی ۱۰ دندان پایدار در هر فک جهت گیر دستگاه پیش‌آورنده فک (MAD) الزامی است.`)
+    contraindications.push(
+      `تعداد ناکافی دندان‌های تکیه‌گاه (فک بالا: ${input.soundTeethMaxillaCount}، فک پایین: ${input.soundTeethMandibleCount}). حداقل ۸ الی ۱۰ دندان پایدار در هر فک جهت گیر دستگاه پیش‌آورنده فک (MAD) الزامی است.`
+    )
   }
 
   if (input.hasSeverePeriodontalMobility) {
-    contraindications.push('وجود لقی شدید دندانی (درجه ۲ یا ۳): نیروهای افقی جلوآورنده فک باعث لقی بیشتر و از دست رفتن دندان‌ها می‌شود.')
+    contraindications.push(
+      'وجود لقی شدید دندانی (درجه ۲ یا ۳): نیروهای افقی جلوآورنده فک باعث لقی بیشتر و از دست رفتن دندان‌ها می‌شود.'
+    )
   }
 
   if (input.hasActiveTmdPainOrSevereTrismus) {
-    contraindications.push('وجود اختلال فعال، درد شدید و التهاب حاد در مفصل گیجگاهی-فکی (TMJ): دستگاه MAD به دلیل اعمال کشش بر کندیل منع مصرف اولیه دارد.')
+    contraindications.push(
+      'وجود اختلال فعال، درد شدید و التهاب حاد در مفصل گیجگاهی-فکی (TMJ): دستگاه MAD به دلیل اعمال کشش بر کندیل منع مصرف اولیه دارد.'
+    )
   }
 
   // 4. MAD Appliance Indication
@@ -106,7 +114,9 @@ export function evaluateSleepApneaOralAppliance(input: SleepScreeningInput): Sle
     } else if (osaSeverity === 'SEVERE_OSA') {
       if (input.isCpapIntolerantOrRefusing) {
         isMadIndicated = true
-        recommendations.push('در آپنه شدید، خط اول درمان CPAP است. به دلیل عدم تحمل یا امتناع بیمار از ماسک CPAP، ساخت اورال اپلاینس سفارشی تایید می‌گردد.')
+        recommendations.push(
+          'در آپنه شدید، خط اول درمان CPAP است. به دلیل عدم تحمل یا امتناع بیمار از ماسک CPAP، ساخت اورال اپلاینس سفارشی تایید می‌گردد.'
+        )
       } else {
         recommendations.push('در آپنه شدید خواب (AHI >= 30)، درمان ارجح استاندارد طلایی ماسک تنفسی CPAP است.')
       }

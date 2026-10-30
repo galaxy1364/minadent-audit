@@ -37,10 +37,7 @@ export interface FamilyHouseholdInfo {
  * 2. Current patient is a dependent linked to a head (includes head + peer dependents).
  * 3. Standalone patient (no family link yet).
  */
-export function resolveFamilyHousehold(
-  currentPatient: Patient,
-  allPatients: Patient[]
-): FamilyHouseholdInfo {
+export function resolveFamilyHousehold(currentPatient: Patient, allPatients: Patient[]): FamilyHouseholdInfo {
   if (!currentPatient) {
     return {
       isHead: false,

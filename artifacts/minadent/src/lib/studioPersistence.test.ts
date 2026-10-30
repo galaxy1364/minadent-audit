@@ -25,17 +25,17 @@ describe('IndexedDB Dexie v16 Schema & Studio Tables Persistence', () => {
     expect(db.tscan_recordings.schema.primKey.name).toBe('id')
 
     // Check indices for smile_design_cases
-    const smileIdxNames = db.smile_design_cases.schema.indexes.map(idx => idx.name)
+    const smileIdxNames = db.smile_design_cases.schema.indexes.map((idx) => idx.name)
     expect(smileIdxNames).toContain('patient_id')
     expect(smileIdxNames).toContain('clinic_id')
 
     // Check indices for perio_plastic_cases
-    const perioIdxNames = db.perio_plastic_cases.schema.indexes.map(idx => idx.name)
+    const perioIdxNames = db.perio_plastic_cases.schema.indexes.map((idx) => idx.name)
     expect(perioIdxNames).toContain('patient_id')
     expect(perioIdxNames).toContain('tooth_fdi')
 
     // Check indices for tscan_recordings
-    const tscanIdxNames = db.tscan_recordings.schema.indexes.map(idx => idx.name)
+    const tscanIdxNames = db.tscan_recordings.schema.indexes.map((idx) => idx.name)
     expect(tscanIdxNames).toContain('patient_id')
     expect(tscanIdxNames).toContain('recording_date')
   })

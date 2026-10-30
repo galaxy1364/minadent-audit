@@ -1,15 +1,17 @@
 import React, { useEffect } from 'react'
 import { Layout } from './components/Layout'
-import { AuthProvider } from './lib/auth'
+import { AuthProvider, useAuth } from './lib/auth'
 import { initialSync } from './lib/sync'
 import { runAutoBackupIfNeeded } from './lib/autoBackup'
 import { DemoBanner } from './components/DemoBanner'
 
 function SyncOnMount() {
+  const { profile } = useAuth()
   useEffect(() => {
-    initialSync()
-    runAutoBackupIfNeeded()
-  }, [])
+    if (!profile) return
+    void initialSync().catch((error) => console.warn('[sync] initial refresh failed', error))
+    void runAutoBackupIfNeeded()
+  }, [profile])
   return null
 }
 

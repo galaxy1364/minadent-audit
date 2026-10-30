@@ -1,19 +1,55 @@
 import Dexie, { Table } from 'dexie'
 import type {
-  Patient, Doctor, Unit, Appointment, Encounter, Treatment, Payment,
-  Procedure, Laboratory, LabOrder, InsuranceCompany, InsuranceClaim,
-  Prescription, RadiologyImage, TreatmentPhase, PatientTimeline,
-  WaitingListEntry, Staff, Expense, TreatmentPackage, ConsentForm,
-  ToothRecord, InventoryItem, InventoryCategory, PaymentPlan, Installment,
-  Cheque, DoctorSchedule, ImplantCase, ImplantComponent, SmsTemplate, PersonalFinanceItem, CashRegisterSession,
-  RolePermission, CustomRole,
-  ManualReminder, ImplantCostItem, PerioExam, OrthoExam,
-  SmileDesignCase, PerioPlasticCase, TScanRecording } from '../types'
+  Patient,
+  Doctor,
+  Unit,
+  Appointment,
+  Encounter,
+  Treatment,
+  Payment,
+  Procedure,
+  Laboratory,
+  LabOrder,
+  InsuranceCompany,
+  InsuranceClaim,
+  Prescription,
+  RadiologyImage,
+  TreatmentPhase,
+  PatientTimeline,
+  WaitingListEntry,
+  Staff,
+  Expense,
+  TreatmentPackage,
+  ConsentForm,
+  ToothRecord,
+  InventoryItem,
+  InventoryCategory,
+  PaymentPlan,
+  Installment,
+  Cheque,
+  DoctorSchedule,
+  ImplantCase,
+  ImplantComponent,
+  SmsTemplate,
+  PersonalFinanceItem,
+  CashRegisterSession,
+  RolePermission,
+  CustomRole,
+  ManualReminder,
+  ImplantCostItem,
+  PerioExam,
+  OrthoExam,
+  SmileDesignCase,
+  PerioPlasticCase,
+  TScanRecording,
+} from '../types'
 import type { PatientPolicy } from './insurance'
 import { getActiveDatabaseName } from './demoMode'
 
 export interface SyncQueueEntry {
   id?: number
+  /** Tenant that authored this write; never infer it from the next signed-in user. */
+  clinic_id?: string
   table_name: string
   operation: 'insert' | 'update' | 'delete'
   record_id: string
@@ -55,6 +91,7 @@ export interface AuditLogEntry {
 
 export interface BackupSnapshot {
   id?: number
+  clinic_id?: string
   date: string // YYYY-MM-DD, one per day
   created_at: string
   record_count: number
@@ -255,15 +292,49 @@ db.on('blocked', () => {
 })
 
 export const TABLE_NAMES = [
-  'patients', 'doctors', 'units', 'appointments', 'encounters', 'treatments',
-  'payments', 'procedures', 'laboratories', 'lab_orders', 'insurance_companies',
-  'insurance_claims', 'prescriptions', 'radiology_images', 'treatment_phases',
-  'patient_timeline', 'waiting_list', 'staff', 'expenses', 'treatment_packages',
-  'consent_forms', 'tooth_records', 'inventory_items', 'inventory_categories',
-  'payment_plans', 'installments', 'cheques', 'doctor_schedules',
-  'implant_cases', 'implant_components', 'implant_cost_items', 'sms_templates', 'personal_finance_items', 'cash_register_sessions',
-  'role_permissions', 'custom_roles', 'manual_reminders', 'patient_policies', 'perio_exams', 'ortho_exams',
-  'smile_design_cases', 'perio_plastic_cases', 'tscan_recordings',
+  'patients',
+  'doctors',
+  'units',
+  'appointments',
+  'encounters',
+  'treatments',
+  'payments',
+  'procedures',
+  'laboratories',
+  'lab_orders',
+  'insurance_companies',
+  'insurance_claims',
+  'prescriptions',
+  'radiology_images',
+  'treatment_phases',
+  'patient_timeline',
+  'waiting_list',
+  'staff',
+  'expenses',
+  'treatment_packages',
+  'consent_forms',
+  'tooth_records',
+  'inventory_items',
+  'inventory_categories',
+  'payment_plans',
+  'installments',
+  'cheques',
+  'doctor_schedules',
+  'implant_cases',
+  'implant_components',
+  'implant_cost_items',
+  'sms_templates',
+  'personal_finance_items',
+  'cash_register_sessions',
+  'role_permissions',
+  'custom_roles',
+  'manual_reminders',
+  'patient_policies',
+  'perio_exams',
+  'ortho_exams',
+  'smile_design_cases',
+  'perio_plastic_cases',
+  'tscan_recordings',
 ] as const
 
-export type TableName = typeof TABLE_NAMES[number]
+export type TableName = (typeof TABLE_NAMES)[number]

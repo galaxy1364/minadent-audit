@@ -7,6 +7,8 @@
  * 3. Cross-Tenant Query Protection: Rejects queries attempting to breach tenant isolation.
  */
 
+import { CLINIC_ID } from './tenantSession'
+// Kept only as a fixture/legacy identifier; authorization defaults to the active session.
 export const DEFAULT_CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 
 export interface TenantRecord {
@@ -20,11 +22,12 @@ export interface TenantRecord {
  */
 export function validateTenantIsolation<T extends TenantRecord>(
   record: T,
-  activeClinicId: string = DEFAULT_CLINIC_ID
+  activeClinicId: string = CLINIC_ID
 ): { valid: boolean; error?: string } {
   if (!record) {
     return { valid: false, error: 'رکورد خالی ارسال شده است.' }
   }
+  if (!activeClinicId) return { valid: false, error: 'نشست معتبر کلینیک لازم است.' }
 
   if (!record.clinic_id || typeof record.clinic_id !== 'string') {
     return { valid: false, error: 'شناسه کلینیک (clinic_id) در رکورد الزامی است و نمی‌تواند خالی باشد.' }
@@ -43,11 +46,8 @@ export function validateTenantIsolation<T extends TenantRecord>(
 /**
  * Filters an array of records to ensure strict clinic isolation.
  */
-export function filterByTenant<T extends TenantRecord>(
-  records: T[],
-  activeClinicId: string = DEFAULT_CLINIC_ID
-): T[] {
-  if (!Array.isArray(records)) return []
+export function filterByTenant<T extends TenantRecord>(records: T[], activeClinicId: string = CLINIC_ID): T[] {
+  if (!activeClinicId || !Array.isArray(records)) return []
   return records.filter((r) => r && r.clinic_id === activeClinicId)
 }
 

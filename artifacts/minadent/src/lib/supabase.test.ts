@@ -58,8 +58,8 @@ describe('ماژول supabase نباید هنگام بارگذاری خطا بد
     expect(typeof mod.hasSupabaseCredentials).toBe('boolean')
   })
 
-  it('شناسه کلینیک همیشه در دسترس است', async () => {
+  it('بدون نشست، کلینیک پیش‌فرضی برای دسترسی انتخاب نمی‌شود', async () => {
     const mod = await import('./supabase')
-    expect(mod.CLINIC_ID).toMatch(/^[0-9a-f-]{36}$/)
+    expect(mod.CLINIC_ID).toBe('')
   })
 })

@@ -3,19 +3,7 @@
 import React, { useMemo } from 'react'
 import { colorTokens } from '../lib/colorTokens'
 import { useNavigate } from 'react-router-dom'
-import {
-  ChevronRight,
-  ChevronLeft,
-  Calendar,
-  Clock,
-  User,
-  Plus,
-  Stethoscope,
-  Armchair,
-  Volume2,
-  UserCheck,
-  FileText,
-} from 'lucide-react'
+import { ChevronRight, ChevronLeft, Plus, Stethoscope, Armchair, Volume2, UserCheck } from 'lucide-react'
 import { AppointmentWithRelations, Unit, Doctor } from '../types'
 import { toJalaliStringPretty, toPersianDigits, getJalaliDateInfo, persianWeekdaysShort } from '../lib/persianDate'
 import { doctorColor } from '../lib/doctorColors'
@@ -36,8 +24,20 @@ interface MultiChairGridProps {
 }
 
 const HOURS = [
-  '08:00', '09:00', '10:00', '11:00', '12:00', '13:00',
-  '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'
+  '08:00',
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+  '18:00',
+  '19:00',
+  '20:00',
+  '21:00',
 ]
 
 export function MultiChairGrid({
@@ -76,7 +76,12 @@ export function MultiChairGrid({
   const columns = useMemo(() => {
     if (groupBy === 'unit') {
       if (units.length > 0) {
-        return units.map((u) => ({ id: u.id, title: u.name, subtitle: u.number ? `شماره ${toPersianDigits(u.number)}` : 'یونیت فعال', type: 'unit' as const }))
+        return units.map((u) => ({
+          id: u.id,
+          title: u.name,
+          subtitle: u.number ? `شماره ${toPersianDigits(u.number)}` : 'یونیت فعال',
+          type: 'unit' as const,
+        }))
       }
       // Fallback default units if clinic hasn't set any in DB yet
       return [
@@ -190,17 +195,13 @@ export function MultiChairGrid({
         <div className="min-w-[650px]">
           {/* Header Row */}
           <div className="grid grid-cols-[70px_repeat(auto-fit,minmax(180px,1fr))] border-b border-slate-200 dark:border-slate-800 pb-2">
-            <div className="text-xs font-bold text-slate-400 text-center self-end pb-1">
-              ساعت
-            </div>
+            <div className="text-xs font-bold text-slate-400 text-center self-end pb-1">ساعت</div>
             {columns.map((col) => (
               <div
                 key={col.id}
                 className="px-3 py-1.5 text-center border-r first:border-r-0 border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 rounded-t-xl"
               >
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
-                  {col.title}
-                </p>
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{col.title}</p>
                 <p className="text-3xs text-slate-400 truncate">{col.subtitle}</p>
               </div>
             ))}
@@ -211,10 +212,7 @@ export function MultiChairGrid({
             {HOURS.map((hour) => {
               const hourPrefix = hour.slice(0, 2)
               return (
-                <div
-                  key={hour}
-                  className="grid grid-cols-[70px_repeat(auto-fit,minmax(180px,1fr))] min-h-[58px]"
-                >
+                <div key={hour} className="grid grid-cols-[70px_repeat(auto-fit,minmax(180px,1fr))] min-h-[58px]">
                   {/* Time Label */}
                   <div className="text-2xs font-mono text-slate-400 text-center pt-2 select-none border-l border-slate-100 dark:border-slate-800">
                     {toPersianDigits(hour)}
@@ -286,7 +284,10 @@ export function MultiChairGrid({
                                         {patient ? `${patient.first_name} ${patient.last_name}` : 'بیمار'}
                                       </button>
                                       {patient?.file_number && (
-                                        <span className="patient-file-badge text-4xs font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold" dir="ltr">
+                                        <span
+                                          className="patient-file-badge text-4xs font-mono px-1 py-0.2 bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 rounded font-bold"
+                                          dir="ltr"
+                                        >
                                           {toPersianDigits(patient.file_number)}
                                         </span>
                                       )}
@@ -346,34 +347,35 @@ export function MultiChairGrid({
                                               appt.status === 'completed'
                                                 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                                                 : appt.status === 'in_chair' || appt.status === 'in_progress'
-                                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 font-bold'
-                                                : appt.status === 'confirmed'
-                                                ? 'bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300'
-                                                : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
+                                                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 font-bold'
+                                                  : appt.status === 'confirmed'
+                                                    ? 'bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300'
+                                                    : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
                                             }`}
                                           >
                                             {appt.status === 'completed'
                                               ? 'تکمیل'
                                               : appt.status === 'in_chair' || appt.status === 'in_progress'
-                                              ? 'روی یونیت'
-                                              : appt.status === 'confirmed'
-                                              ? 'تایید شده'
-                                              : 'رزرو'}
+                                                ? 'روی یونیت'
+                                                : appt.status === 'confirmed'
+                                                  ? 'تایید شده'
+                                                  : 'رزرو'}
                                           </span>
-                                          {(appt.status === 'scheduled' || appt.status === 'confirmed') && onQuickStatus && (
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                e.stopPropagation()
-                                                h.tap()
-                                                onQuickStatus(appt, 'arrived')
-                                              }}
-                                              className="p-1 rounded bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 hover:bg-teal-100"
-                                              title="اعلام حضور بیمار در کلینیک"
-                                            >
-                                              <UserCheck size={12} />
-                                            </button>
-                                          )}
+                                          {(appt.status === 'scheduled' || appt.status === 'confirmed') &&
+                                            onQuickStatus && (
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  e.stopPropagation()
+                                                  h.tap()
+                                                  onQuickStatus(appt, 'arrived')
+                                                }}
+                                                className="p-1 rounded bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 hover:bg-teal-100"
+                                                title="اعلام حضور بیمار در کلینیک"
+                                              >
+                                                <UserCheck size={12} />
+                                              </button>
+                                            )}
                                         </div>
                                       )}
                                     </div>

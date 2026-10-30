@@ -8,7 +8,13 @@
 import { describe, it, expect } from 'vitest'
 import { buildChartHandoff, readChartHandoff } from './chartHandoff'
 
-const ctx = { toothNumber: '38', surface: 'distal', condition: 'caries' as const, patientId: 'pat-1', doctorId: 'doc-1' }
+const ctx = {
+  toothNumber: '38',
+  surface: 'distal',
+  condition: 'caries' as const,
+  patientId: 'pat-1',
+  doctorId: 'doc-1',
+}
 
 describe('🔴 چارت حالا به لابراتوار و ایمپلنت هم در دارد', () => {
   it('لابراتوار مقصد درست را می‌گیرد', () => {
@@ -61,7 +67,11 @@ describe('صفحه‌ی مقصد تحویل را می‌خواند', () => {
   it('رفت و برگشت کامل سالم است', () => {
     const h = buildChartHandoff('implant', ctx)!
     expect(readChartHandoff(h.state)).toEqual({
-      toothNumber: '38', surface: 'distal', condition: 'caries', patientId: 'pat-1', doctorId: 'doc-1',
+      toothNumber: '38',
+      surface: 'distal',
+      condition: 'caries',
+      patientId: 'pat-1',
+      doctorId: 'doc-1',
     })
   })
 

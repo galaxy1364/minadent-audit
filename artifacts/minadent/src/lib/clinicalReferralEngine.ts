@@ -10,9 +10,11 @@
  * 3. Surgical Gatekeeper: Blocks invasive treatments until valid clearance is documented.
  */
 
-export type SpecialtyType = 'ENDODONTICS' | 'PERIODONTICS' | 'ORAL_MAXILLOFACIAL_SURGERY' | 'ORTHODONTICS' | 'PEDIATRIC' | 'PROSTHODONTICS'
+export type SpecialtyType =
+  'ENDODONTICS' | 'PERIODONTICS' | 'ORAL_MAXILLOFACIAL_SURGERY' | 'ORTHODONTICS' | 'PEDIATRIC' | 'PROSTHODONTICS'
 
-export type ClearanceStatus = 'PENDING_PHYSICIAN_RESPONSE' | 'APPROVED_FIT_FOR_SURGERY' | 'APPROVED_WITH_PRECAUTIONS' | 'DENIED_UNFIT_FOR_SURGERY'
+export type ClearanceStatus =
+  'PENDING_PHYSICIAN_RESPONSE' | 'APPROVED_FIT_FOR_SURGERY' | 'APPROVED_WITH_PRECAUTIONS' | 'DENIED_UNFIT_FOR_SURGERY'
 
 export interface MedicalClearanceRequest {
   clearanceId: string
@@ -51,7 +53,8 @@ export function evaluateSurgicalClearanceGate(
   if (!clearanceResponse) {
     return {
       canProceedWithSurgery: false,
-      hardStopReasonFa: 'ایست بالینی: پرونده نیازمند تاییدیه پزشک معالج (Medical Clearance) است و هنوز پاسخی دریافت نشده است.',
+      hardStopReasonFa:
+        'ایست بالینی: پرونده نیازمند تاییدیه پزشک معالج (Medical Clearance) است و هنوز پاسخی دریافت نشده است.',
       clinicalPrecautionsFa: [],
     }
   }

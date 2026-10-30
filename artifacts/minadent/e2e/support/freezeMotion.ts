@@ -29,6 +29,6 @@ export async function freezeMotion(page: Page): Promise<void> {
   // One rAF so the style flush has been committed to computed style before
   // axe walks the tree.
   await page.evaluate(
-    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
   )
 }

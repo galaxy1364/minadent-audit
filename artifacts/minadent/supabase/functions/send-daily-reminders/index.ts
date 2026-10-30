@@ -15,8 +15,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { sendPushToClinic } from '../_shared/webPush.ts';
-
-const CLINIC_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+import { claimSmsDispatch, normalizeDispatchPhone } from '../_shared/authorize.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -112,7 +111,7 @@ Deno.serve(async (req: Request) => {
     const { data: appointments, error: apptErr } = await supabase
       .from('appointments')
       .select(`
-        id, start_time, type, status, reminder_sent,
+        id, clinic_id, start_time, type, status, reminder_sent,
         patient:patients ( id, first_name, last_name, phone ),
         doctor:doctors ( name, specialty )
       `)
@@ -130,6 +129,7 @@ Deno.serve(async (req: Request) => {
     let sent = 0, failed = 0;
 
     for (const appt of appointments) {
+      if (!appt.clinic_id) { failed++; continue; }
       const patient = appt.patient as any;
       const name = `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim() || 'بیمار';
       const time = (appt.start_time as string || '').slice(0, 5);
@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
       // the patient has a phone on file. Patient-facing delivery stays
       // SMS-only (below), which correctly requires a phone number.
       try {
-        await sendPushToClinic(supabase, CLINIC_ID, {
+        await sendPushToClinic(supabase, appt.clinic_id, {
           title: 'یادآوری نوبت فردا',
           body: `${name} — ساعت ${time}`,
           tag: 'appointment-reminder',
@@ -155,11 +155,19 @@ Deno.serve(async (req: Request) => {
       const message =
         `${name} عزیز،\nیادآوری نوبت دندانپزشکی فردا:\nساعت: ${time}\n\nکلینیک دندانپزشکی مینا`;
 
-      const result = await provider.send(patient.phone, message);
+      let result: { success: boolean; id?: string; error?: string };
+      try {
+        const phone = normalizeDispatchPhone(patient.phone);
+        await claimSmsDispatch(supabase, appt.clinic_id, phone, 'daily-reminders');
+        result = await provider.send(phone, message);
+      } catch (error) {
+        result = { success: false, error: error instanceof Error ? error.message : 'SMS dispatch denied' };
+      }
 
       // ثبت وضعیت ارسال در لاگ
       await supabase.from('sms_logs').insert({
         id: crypto.randomUUID(),
+        clinic_id: appt.clinic_id,
         recipient: patient.phone,
         message,
         type: 'reminder',

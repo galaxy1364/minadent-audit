@@ -23,20 +23,10 @@ export type ToothPresence =
   | 'UNERUPTED_IMPACTED'
 
 export type RestorationMaterial =
-  | 'VIRGIN_SOUND'
-  | 'AMALGAM'
-  | 'COMPOSITE_RESIN'
-  | 'GOLD_CAST'
-  | 'CERAMIC_CROWN'
-  | 'PFM_CROWN'
-  | 'VENEER'
+  'VIRGIN_SOUND' | 'AMALGAM' | 'COMPOSITE_RESIN' | 'GOLD_CAST' | 'CERAMIC_CROWN' | 'PFM_CROWN' | 'VENEER'
 
 export type AbfoConclusion =
-  | 'POSITIVE_IDENTIFICATION'
-  | 'PROBABLE_IDENTIFICATION'
-  | 'POSSIBLE_IDENTIFICATION'
-  | 'EXCLUSION'
-  | 'INDETERMINATE'
+  'POSITIVE_IDENTIFICATION' | 'PROBABLE_IDENTIFICATION' | 'POSSIBLE_IDENTIFICATION' | 'EXCLUSION' | 'INDETERMINATE'
 
 export interface ForensicToothRecord {
   toothFdi: number // 11-48
@@ -157,7 +147,12 @@ export function matchForensicDentalProfiles(
         continue
       }
 
-      if (am.hasEndodonticObturation && pm.presence === 'PRESENT' && !pm.hasEndodonticObturation && pm.material === 'VIRGIN_SOUND') {
+      if (
+        am.hasEndodonticObturation &&
+        pm.presence === 'PRESENT' &&
+        !pm.hasEndodonticObturation &&
+        pm.material === 'VIRGIN_SOUND'
+      ) {
         unexplainableDiscrepancies++
         comparisons.push({
           toothFdi: fdi,
@@ -257,11 +252,13 @@ export function matchForensicDentalProfiles(
     confidenceScorePercent = Math.min(99, 85 + concordantPoints * 2)
   } else if (concordantPoints >= 3) {
     abfoConclusion = 'PROBABLE_IDENTIFICATION'
-    conclusionFa = 'احراز هویت با احتمال بالا (Probable Identification): وجود مشخصات دندانی کاملاً همخوان بدون داشتن اندیکاتورهای نادر انحصاری.'
+    conclusionFa =
+      'احراز هویت با احتمال بالا (Probable Identification): وجود مشخصات دندانی کاملاً همخوان بدون داشتن اندیکاتورهای نادر انحصاری.'
     confidenceScorePercent = 75 + concordantPoints * 2
   } else if (concordantPoints >= 1) {
     abfoConclusion = 'POSSIBLE_IDENTIFICATION'
-    conclusionFa = 'احراز هویت ممکن (Possible Identification): همخوانی اولیه اما نیازمند سوابق رادیوگرافی بیشتر یا تست ژنتیک DNA.'
+    conclusionFa =
+      'احراز هویت ممکن (Possible Identification): همخوانی اولیه اما نیازمند سوابق رادیوگرافی بیشتر یا تست ژنتیک DNA.'
     confidenceScorePercent = 50
   } else {
     abfoConclusion = 'INDETERMINATE'

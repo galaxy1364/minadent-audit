@@ -57,7 +57,9 @@ describe('periodontal — 6-Point Periodontal Examination Logic', () => {
     expect(stats.diagnosisGrade.color).toBe('error')
     expect(stats.diagnosisGrade.title).toContain('پریودنتیت پیشرفته')
     expect(stats.aapClassification.stage).toBe('Stage III')
-    expect(stats.aapClassification.treatmentProtocols).toContain('جراحی فلپ پریودنتال دسترسی به ریشه (Access Flap Surgery)')
+    expect(stats.aapClassification.treatmentProtocols).toContain(
+      'جراحی فلپ پریودنتال دسترسی به ریشه (Access Flap Surgery)'
+    )
   })
 
   it('classifies Stage IV when teeth have mobility Grade 2 or 3', () => {

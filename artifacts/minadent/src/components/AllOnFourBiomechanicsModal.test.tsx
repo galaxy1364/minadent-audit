@@ -12,7 +12,7 @@ describe('AllOnFourBiomechanicsModal Component', () => {
         patientName="دکتر کاظمی"
         initialArch="MANDIBLE"
         initialProtocol="ALL_ON_FOUR"
-      />,
+      />
     )
 
     expect(screen.getByText(/آنالیزور بیومکانیک بازسازی کامل فک/)).toBeDefined()
@@ -28,7 +28,7 @@ describe('AllOnFourBiomechanicsModal Component', () => {
         patientName="بیمار نمونه"
         initialArch="MANDIBLE"
         initialProtocol="ALL_ON_FOUR"
-      />,
+      />
     )
 
     const bruxismCheckbox = screen.getByLabelText(/بیمار دارای پارافانکشن، دندان‌قروچه شدید/)

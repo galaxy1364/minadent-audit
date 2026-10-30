@@ -7,7 +7,8 @@ class ClinicSoundSynth {
   private getContext(): AudioContext | null {
     if (typeof window === 'undefined') return null
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+      const AudioCtx =
+        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       if (AudioCtx) {
         this.ctx = new AudioCtx()
       }
@@ -67,13 +68,7 @@ class ClinicSoundSynth {
     this.playTone(ctx, 987.77, now, 0.08, 0.04) // B5 quick click
   }
 
-  private playTone(
-    ctx: AudioContext,
-    freq: number,
-    startTime: number,
-    duration: number,
-    maxGain: number
-  ): void {
+  private playTone(ctx: AudioContext, freq: number, startTime: number, duration: number, maxGain: number): void {
     try {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()

@@ -1,5 +1,27 @@
 import type { ComponentType } from 'react'
-import { GlyphAppointments, GlyphPatients, GlyphTreatments, GlyphBilling, GlyphLaboratory, GlyphDashboard, GlyphImplants, GlyphInsurance, GlyphPersonalFinance, GlyphSms, GlyphReminders, GlyphInventory, GlyphPrescriptions, GlyphRadiology, GlyphStaff, GlyphReports, GlyphWaitingList, GlyphSettings, GlyphArchive, GlyphCalendar, GlyphRoadmap } from '../components/ModuleGlyphs'
+import {
+  GlyphAppointments,
+  GlyphPatients,
+  GlyphTreatments,
+  GlyphBilling,
+  GlyphLaboratory,
+  GlyphDashboard,
+  GlyphImplants,
+  GlyphInsurance,
+  GlyphPersonalFinance,
+  GlyphSms,
+  GlyphReminders,
+  GlyphInventory,
+  GlyphPrescriptions,
+  GlyphRadiology,
+  GlyphStaff,
+  GlyphReports,
+  GlyphWaitingList,
+  GlyphSettings,
+  GlyphArchive,
+  GlyphCalendar,
+  GlyphRoadmap,
+} from '../components/ModuleGlyphs'
 
 export interface ModuleIdentity {
   path: string
@@ -207,20 +229,39 @@ export const modules: Record<string, ModuleIdentity> = {
 }
 
 export const primaryModuleKeys = ['dashboard', 'patients', 'appointments', 'treatments', 'billing', 'laboratory']
-export const secondaryModuleKeys = ['roadmap', 'implants', 'insurance', 'inventory', 'prescriptions', 'radiology', 'staff', 'reports', 'waitingList', 'calendar', 'personalFinance', 'sms', 'reminders', 'archive', 'settings']
+export const secondaryModuleKeys = [
+  'roadmap',
+  'implants',
+  'insurance',
+  'inventory',
+  'prescriptions',
+  'radiology',
+  'staff',
+  'reports',
+  'waitingList',
+  'calendar',
+  'personalFinance',
+  'sms',
+  'reminders',
+  'archive',
+  'settings',
+]
 
-export const primaryModules = primaryModuleKeys.map(k => modules[k])
-export const secondaryModules = secondaryModuleKeys.map(k => modules[k])
+export const primaryModules = primaryModuleKeys.map((k) => modules[k])
+export const secondaryModules = secondaryModuleKeys.map((k) => modules[k])
 export const allModules = [...primaryModules, ...secondaryModules]
 
 export function getModuleByPath(pathname: string): ModuleIdentity | undefined {
   if (pathname === '/') return modules.dashboard
-  return allModules.find(m => m.path !== '/' && pathname.startsWith(m.path)) || modules.dashboard
+  return allModules.find((m) => m.path !== '/' && pathname.startsWith(m.path)) || modules.dashboard
 }
 
 export function setModuleTheme(mod: ModuleIdentity | undefined) {
   const root = document.documentElement
-  if (!mod) { root.removeAttribute('data-module'); return }
+  if (!mod) {
+    root.removeAttribute('data-module')
+    return
+  }
   root.setAttribute('data-module', mod.path)
   root.style.setProperty('--module-color', mod.color)
   root.style.setProperty('--module-color-light', mod.colorLight)

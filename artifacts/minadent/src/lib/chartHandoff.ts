@@ -54,10 +54,7 @@ const DESTINATION_PATHS: Record<Exclude<ChartDestination, 'treatment'>, string> 
  * orders, implant cases, and prescriptions live in their own modules and
  * genuinely need a route change.
  */
-export function buildChartHandoff(
-  destination: ChartDestination,
-  ctx: ChartToothContext,
-): ChartHandoff | null {
+export function buildChartHandoff(destination: ChartDestination, ctx: ChartToothContext): ChartHandoff | null {
   if (destination === 'treatment') return null
   if (!ctx.patientId) return null
   if (destination !== 'prescription' && !ctx.toothNumber) return null

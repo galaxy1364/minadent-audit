@@ -16,11 +16,7 @@ import {
   type ConsentRecord,
 } from './consentValidation'
 import { findCdtCode, formatCdtLabel, CDT_PROCEDURES } from './cdtCodes'
-import {
-  sanitizeClinicalText,
-  escapeHtml,
-  containsMaliciousPayload,
-} from './securitySanitizer'
+import { sanitizeClinicalText, escapeHtml, containsMaliciousPayload } from './securitySanitizer'
 import { handleModalKeyNavigation, getModalAriaProps } from './modalA11y'
 
 describe('1. Clinical Procedure Contraindications & Medical Safety Hard-Stops', () => {
@@ -221,7 +217,9 @@ describe('5. WCAG 2.2 AA Modal Dialog Keyboard Focus & Accessibility', () => {
   it('بستن دیالوگ با کلید Escape', () => {
     let closed = false
     const event = { key: 'Escape', preventDefault: () => {}, stopPropagation: () => {} } as unknown as KeyboardEvent
-    handleModalKeyNavigation({} as HTMLElement, event, () => { closed = true })
+    handleModalKeyNavigation({} as HTMLElement, event, () => {
+      closed = true
+    })
     expect(closed).toBe(true)
   })
 })

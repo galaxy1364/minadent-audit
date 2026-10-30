@@ -17,20 +17,21 @@ const mkTreat = (
   name: string,
   tooth: string | null = '16',
   status: string = 'completed',
-  id: string = 't1',
-): Treatment => ({
-  id,
-  tooth_number: tooth,
-  procedure_name: name,
-  status,
-  total_price: 1000,
-  clinic_id: 'c1',
-  patient_id: 'p1',
-  encounter_id: 'e1',
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-  sync_version: 1,
-} as Treatment)
+  id: string = 't1'
+): Treatment =>
+  ({
+    id,
+    tooth_number: tooth,
+    procedure_name: name,
+    status,
+    total_price: 1000,
+    clinic_id: 'c1',
+    patient_id: 'p1',
+    encounter_id: 'e1',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    sync_version: 1,
+  }) as Treatment
 
 describe('تشخیص نوع رویه‌های بالینی', () => {
   it('کلمات کلیدی عصب‌کشی را به‌درستی تشخیص می‌دهد', () => {

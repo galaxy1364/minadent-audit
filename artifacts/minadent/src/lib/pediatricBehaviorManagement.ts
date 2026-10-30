@@ -106,7 +106,9 @@ export function evaluatePediatricEncounter(input: PediatricPatientEncounter): Pe
   const maxCarpules = Number((maxTotalMg / mgPerCarpule).toFixed(2))
 
   if (maxCarpules < 1.0) {
-    alerts.push(`هشدار دوز اطفال: به دلیل وزن پایین کودک (${input.childWeightKg} کیلوگرم)، حداکثر دوز مجاز کمتر از ۱ کارپول کامل (${maxCarpules} کارپول) است! تزریق بیش از این مقدار خطر سمیت سیستمیک دارد.`)
+    alerts.push(
+      `هشدار دوز اطفال: به دلیل وزن پایین کودک (${input.childWeightKg} کیلوگرم)، حداکثر دوز مجاز کمتر از ۱ کارپول کامل (${maxCarpules} کارپول) است! تزریق بیش از این مقدار خطر سمیت سیستمیک دارد.`
+    )
   }
 
   return {

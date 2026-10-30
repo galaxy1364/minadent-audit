@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  evaluateEndodonticIrrigationSafety,
-  EndodonticIrrigationInput,
-} from './endodonticIrrigationSafetyEngine'
+import { evaluateEndodonticIrrigationSafety, EndodonticIrrigationInput } from './endodonticIrrigationSafetyEngine'
 
 describe('Endodontic Irrigation & Hypochlorite Safety Engine (AAE Guidelines)', () => {
   it('confirms 100% safe protocol with 2.0mm apical buffer, side-vented needle and ultrasonic activation', () => {
@@ -50,7 +47,7 @@ describe('Endodontic Irrigation & Hypochlorite Safety Engine (AAE Guidelines)', 
 
     expect(report.isIrrigationProtocolSafe).toBe(false)
     expect(report.isToxicPcaPrecipitateRisk).toBe(true)
-    expect(report.criticalSafetyHardStopsFa.some(h => h.includes('پاراکلروآنیلین (PCA)'))).toBe(true)
+    expect(report.criticalSafetyHardStopsFa.some((h) => h.includes('پاراکلروآنیلین (PCA)'))).toBe(true)
   })
 
   it('detects wedged needle binding and returns immediate Hypochlorite Accident Rescue Protocol', () => {
@@ -72,9 +69,11 @@ describe('Endodontic Irrigation & Hypochlorite Safety Engine (AAE Guidelines)', 
 
     expect(report.isIrrigationProtocolSafe).toBe(false)
     expect(report.needleSafetyStatus).toBe('CRITICAL_EXTRUSION_HAZARD')
-    expect(report.criticalSafetyHardStopsFa.some(h => h.includes('Needle Binding'))).toBe(true)
+    expect(report.criticalSafetyHardStopsFa.some((h) => h.includes('Needle Binding'))).toBe(true)
     expect(report.hypochloriteAccidentEmergencyProtocolFa).toBeDefined()
-    expect(report.hypochloriteAccidentEmergencyProtocolFa!.some(s => s.includes('NaOCl Accident Management'))).toBe(true)
+    expect(report.hypochloriteAccidentEmergencyProtocolFa!.some((s) => s.includes('NaOCl Accident Management'))).toBe(
+      true
+    )
   })
 
   it('flags open-ended needle on an immature root with open apex as critical extrusion hazard', () => {
@@ -96,6 +95,6 @@ describe('Endodontic Irrigation & Hypochlorite Safety Engine (AAE Guidelines)', 
 
     expect(report.isIrrigationProtocolSafe).toBe(false)
     expect(report.needleSafetyStatus).toBe('CRITICAL_EXTRUSION_HAZARD')
-    expect(report.criticalSafetyHardStopsFa.some(h => h.includes('Open-ended'))).toBe(true)
+    expect(report.criticalSafetyHardStopsFa.some((h) => h.includes('Open-ended'))).toBe(true)
   })
 })

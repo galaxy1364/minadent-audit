@@ -22,7 +22,8 @@ export interface DuwlTestingRecord {
 }
 
 export interface SurgicalIrrigationCheck {
-  procedureType: 'SURGICAL_IMPLANT' | 'SURGICAL_EXTRACTION' | 'PERIODONTAL_SURGERY' | 'ROUTINE_RESTORATIVE' | 'SCALING_PROPHYLAXIS'
+  procedureType:
+    'SURGICAL_IMPLANT' | 'SURGICAL_EXTRACTION' | 'PERIODONTAL_SURGERY' | 'ROUTINE_RESTORATIVE' | 'SCALING_PROPHYLAXIS'
   irrigationSource: 'STERILE_SALINE_EXTERNAL_PUMP' | 'UNIT_WATERLINE' | 'STERILE_WATER_BOTTLE'
 }
 
@@ -55,10 +56,13 @@ export function evaluateDuwlWaterSafety(record: DuwlTestingRecord): DuwlSafetyAu
     alerts.push('توقف فوری استفاده از آب یونیت روی صندلی بیمار به دلیل تشکیل بیوفیلم لژیونلا و سودوموناس')
     shockTreatment = 'اجرای شوک ضدعفونی خطوط آب با محلول پروکسید نقره یا دی‌اکسید کلر به مدت ۲۴ ساعت و آزمایش مجدد'
   } else if (record.colonyFormingUnitsPerMl > 200) {
-    alerts.push(`هشدار اولیه بیوفیلم: تعداد باکتری‌ها به ${record.colonyFormingUnitsPerMl} CFU/mL رسیده است؛ بازبینی قرص‌های ضدعفونی مخزن پیشنهاد می‌شود.`)
+    alerts.push(
+      `هشدار اولیه بیوفیلم: تعداد باکتری‌ها به ${record.colonyFormingUnitsPerMl} CFU/mL رسیده است؛ بازبینی قرص‌های ضدعفونی مخزن پیشنهاد می‌شود.`
+    )
   }
 
-  const flushInstructions = 'تخلیه و فلاشینگ ۲ دقیقه‌ای خطوط آب در آغاز روز کاری و فلاش ۳۰ ثانیه‌ای توربین و آنگل بین هر دو بیمار'
+  const flushInstructions =
+    'تخلیه و فلاشینگ ۲ دقیقه‌ای خطوط آب در آغاز روز کاری و فلاش ۳۰ ثانیه‌ای توربین و آنگل بین هر دو بیمار'
 
   return {
     chairId: record.chairId,
@@ -75,9 +79,11 @@ export function evaluateDuwlWaterSafety(record: DuwlTestingRecord): DuwlSafetyAu
 /**
  * Validates surgical irrigation source for invasive surgical procedures.
  */
-export function validateSurgicalIrrigationGate(
-  check: SurgicalIrrigationCheck
-): { isAllowed: boolean; hardStopReasonFa?: string; irrigationGuidanceFa: string } {
+export function validateSurgicalIrrigationGate(check: SurgicalIrrigationCheck): {
+  isAllowed: boolean
+  hardStopReasonFa?: string
+  irrigationGuidanceFa: string
+} {
   const isSurgical =
     check.procedureType === 'SURGICAL_IMPLANT' ||
     check.procedureType === 'SURGICAL_EXTRACTION' ||
@@ -87,8 +93,10 @@ export function validateSurgicalIrrigationGate(
     if (check.irrigationSource === 'UNIT_WATERLINE') {
       return {
         isAllowed: false,
-        hardStopReasonFa: 'ممنوعیت قطعی CDC/ADA: استفاده از آب خطوط یونیت در جراحی‌های باز فک و کاشت ایمپلنت به دلیل خطر باکتریمی اکیداً ممنوع است!',
-        irrigationGuidanceFa: 'الزام استفاده انحصاری از سرم شستشوی استریل نرمال سالین (۰.۹٪ NaCl) از طریق پمپ پریستالتیک جراحی یا بطری استریل یک‌بارمصرف.',
+        hardStopReasonFa:
+          'ممنوعیت قطعی CDC/ADA: استفاده از آب خطوط یونیت در جراحی‌های باز فک و کاشت ایمپلنت به دلیل خطر باکتریمی اکیداً ممنوع است!',
+        irrigationGuidanceFa:
+          'الزام استفاده انحصاری از سرم شستشوی استریل نرمال سالین (۰.۹٪ NaCl) از طریق پمپ پریستالتیک جراحی یا بطری استریل یک‌بارمصرف.',
       }
     }
 

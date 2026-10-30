@@ -46,11 +46,17 @@ export interface PatientDebtBarProps {
   onAction?: () => void
 }
 
-export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'full', cheques, onAction }: PatientDebtBarProps) {
+export function PatientDebtBar({
+  patientId,
+  balance,
+  familyBalance,
+  variant = 'full',
+  cheques,
+  onAction,
+}: PatientDebtBarProps) {
   const navigate = useNavigate()
   const owed = balance?.balance ?? 0
   const familyOwed = familyBalance?.balance ?? 0
-  const chq = cheques ? summariseCheques(cheques, patientId) : null
 
   const goToPayment = (e: React.MouseEvent) => {
     // The row itself opens the patient; without this the shortcut would
@@ -74,9 +80,7 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
     return (
       <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-success-50 dark:bg-success-900/20">
         <Wallet size={14} className="text-success-600 shrink-0" />
-        <span className="text-xs font-medium text-success-700 dark:text-success-400">
-          تسویه — مانده‌حساب صفر
-        </span>
+        <span className="text-xs font-medium text-success-700 dark:text-success-400">تسویه — مانده‌حساب صفر</span>
       </div>
     )
   }
@@ -94,7 +98,9 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
           {formatCurrency(owed)} ت
         </div>
         {familyOwed > 0 && familyOwed !== owed && (
-          <span className="text-4xs text-error-500 opacity-80 font-normal">خانواده: {formatCurrency(familyOwed)} ت</span>
+          <span className="text-4xs text-error-500 opacity-80 font-normal">
+            خانواده: {formatCurrency(familyOwed)} ت
+          </span>
         )}
       </button>
     )
@@ -105,10 +111,8 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
       {owed > 0 && (
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-error-50 dark:bg-error-900/20 border border-error-100 dark:border-error-800">
           <div className="min-w-0">
-            <p className="text-2xs text-error-600 dark:text-error-400">مانده‌حساب شخصی</p>
-            <p className="text-sm font-bold text-error-700 dark:text-error-300">
-              {formatCurrency(owed)} تومان
-            </p>
+            <p className="text-2xs text-error-700 dark:text-error-400">مانده‌حساب شخصی</p>
+            <p className="text-sm font-bold text-error-700 dark:text-error-300">{formatCurrency(owed)} تومان</p>
             {/* The two halves of the balance, so the number above can be
                 checked rather than trusted. */}
             {balance && (
@@ -127,7 +131,7 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
           </button>
         </div>
       )}
-      
+
       {familyOwed > 0 && familyOwed !== owed && (
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-warning-50 dark:bg-warning-900/20 border border-warning-100 dark:border-warning-800">
           <div className="min-w-0">
@@ -137,16 +141,15 @@ export function PatientDebtBar({ patientId, balance, familyBalance, variant = 'f
             </p>
             {familyBalance && (
               <p className="text-3xs text-warning-600/80 mt-0.5">
-                مجموع هزینه {formatCurrency(familyBalance.totalCost)} — مجموع پرداختی {formatCurrency(familyBalance.paid)}
+                مجموع هزینه {formatCurrency(familyBalance.totalCost)} — مجموع پرداختی{' '}
+                {formatCurrency(familyBalance.paid)}
               </p>
             )}
           </div>
         </div>
       )}
 
-      {cheques && cheques.length > 0 && (
-        <PatientChequeRows patientId={patientId} cheques={cheques} />
-      )}
+      {cheques && cheques.length > 0 && <PatientChequeRows patientId={patientId} cheques={cheques} />}
     </div>
   )
 }
@@ -173,7 +176,11 @@ export function PatientChequeRows({ patientId, cheques }: { patientId: string; c
   return (
     <div className="mt-2 space-y-1.5">
       {s.inFlight.count > 0 && (
-        <button type="button" onClick={open} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-warning-50 dark:bg-warning-900/20 text-right press-scale">
+        <button
+          type="button"
+          onClick={open}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-warning-50 dark:bg-warning-900/20 text-right press-scale"
+        >
           <Banknote size={14} className="text-warning-600 shrink-0" />
           <span className="text-2xs text-warning-800 dark:text-warning-300">
             {toPersianDigits(s.inFlight.count)} چک در جریان — {formatCurrency(s.inFlight.total)} ت
@@ -183,7 +190,11 @@ export function PatientChequeRows({ patientId, cheques }: { patientId: string; c
       )}
 
       {s.transferred.count > 0 && (
-        <button type="button" onClick={open} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-right press-scale">
+        <button
+          type="button"
+          onClick={open}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-right press-scale"
+        >
           <ArrowUpRight size={14} className="text-purple-600 shrink-0" />
           <span className="text-2xs text-purple-800 dark:text-purple-300">
             {toPersianDigits(s.transferred.count)} چک واگذار شده به غیر — {formatCurrency(s.transferred.total)} ت
@@ -193,7 +204,11 @@ export function PatientChequeRows({ patientId, cheques }: { patientId: string; c
       )}
 
       {s.guarantee.count > 0 && (
-        <button type="button" onClick={open} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-right press-scale">
+        <button
+          type="button"
+          onClick={open}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-right press-scale"
+        >
           <ShieldAlert size={14} className="text-slate-500 shrink-0" />
           <span className="text-2xs text-slate-700 dark:text-slate-300">
             {toPersianDigits(s.guarantee.count)} چک ضمانت — {formatCurrency(s.guarantee.total)} ت
@@ -205,7 +220,11 @@ export function PatientChequeRows({ patientId, cheques }: { patientId: string; c
       )}
 
       {s.bounced.count > 0 && (
-        <button type="button" onClick={open} className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-error-100 dark:bg-error-900/30 text-right press-scale">
+        <button
+          type="button"
+          onClick={open}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-error-100 dark:bg-error-900/30 text-right press-scale"
+        >
           <ShieldAlert size={14} className="text-error-600 shrink-0" />
           <span className="text-2xs font-bold text-error-700 dark:text-error-300">
             {toPersianDigits(s.bounced.count)} چک برگشتی — {formatCurrency(s.bounced.total)} ت

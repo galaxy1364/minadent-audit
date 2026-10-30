@@ -55,7 +55,10 @@ class ClinicalVoiceAnnouncer {
   /**
    * Speaks a Persian sentence using the browser SpeechSynthesis API.
    */
-  speak(text: string, options?: { priority?: 'high' | 'normal'; alertSound?: 'alarm' | 'warning' | 'success' }): boolean {
+  speak(
+    text: string,
+    options?: { priority?: 'high' | 'normal'; alertSound?: 'alarm' | 'warning' | 'success' }
+  ): boolean {
     const settings = getVoiceSettings()
     if (!settings.enabled || !text.trim()) return false
 
@@ -97,7 +100,10 @@ class ClinicalVoiceAnnouncer {
 
       // Try selecting a Persian voice if available
       const voices = synth.getVoices()
-      const persianVoice = voices.find((v) => v.lang.startsWith('fa') || v.name.toLowerCase().includes('persian') || v.name.toLowerCase().includes('farsi'))
+      const persianVoice = voices.find(
+        (v) =>
+          v.lang.startsWith('fa') || v.name.toLowerCase().includes('persian') || v.name.toLowerCase().includes('farsi')
+      )
       if (persianVoice) {
         utterance.voice = persianVoice
       }

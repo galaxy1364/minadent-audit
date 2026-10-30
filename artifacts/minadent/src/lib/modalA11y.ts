@@ -41,9 +41,9 @@ export function handleModalKeyNavigation(
 
   // 2. Tab key focus trapping
   if (event.key === 'Tab') {
-    const focusable = Array.from(
-      container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-    ).filter((el) => el.offsetParent !== null && !el.hasAttribute('disabled'))
+    const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+      (el) => el.offsetParent !== null && !el.hasAttribute('disabled')
+    )
 
     if (focusable.length === 0) {
       event.preventDefault()

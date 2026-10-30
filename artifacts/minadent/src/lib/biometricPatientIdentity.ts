@@ -87,7 +87,8 @@ export function verifyPatientLegalIdentity(input: PatientVerificationInput): Ver
     if (!input.guardian) {
       minorAuthorized = false
       canProceed = false
-      hardStop = 'توقف قانونی: بیمار زیر ۱۸ سال بوده و انجام درمان جراحی/بیهوشی مستلزم حضور و اخذ امضای ولی قهری (پدر/جد پدری) یا قیم قانونی است.'
+      hardStop =
+        'توقف قانونی: بیمار زیر ۱۸ سال بوده و انجام درمان جراحی/بیهوشی مستلزم حضور و اخذ امضای ولی قهری (پدر/جد پدری) یا قیم قانونی است.'
     } else {
       const isGuardianIdValid = validateIranianNationalIdChecksum(input.guardian.guardianNationalId)
       if (!isGuardianIdValid) {
@@ -99,7 +100,9 @@ export function verifyPatientLegalIdentity(input: PatientVerificationInput): Ver
         canProceed = false
         hardStop = 'شخص همراه فاقد مدارک رسمی قیمومیت دادگستری برای اخذ رضایت‌نامه بیمار صغیر است.'
       } else {
-        advisory.push(`اخذ امضای رضایت‌نامه از ${input.guardian.guardianFullName} (سمت: ${input.guardian.relationship}) طبق مقررات ثبت شد.`)
+        advisory.push(
+          `اخذ امضای رضایت‌نامه از ${input.guardian.guardianFullName} (سمت: ${input.guardian.relationship}) طبق مقررات ثبت شد.`
+        )
       }
     }
   }
@@ -109,7 +112,8 @@ export function verifyPatientLegalIdentity(input: PatientVerificationInput): Ver
   if (input.insuranceClaimedNationalId && input.insuranceClaimedNationalId !== input.patientNationalId) {
     insuranceMatch = false
     canProceed = false
-    hardStop = 'هشدار سوءاستفاده بیمه‌ای (Insurance Fraud): کدملی دفترچه بیمه ارائه شده با کدملی پرونده بیمار همخوانی ندارد!'
+    hardStop =
+      'هشدار سوءاستفاده بیمه‌ای (Insurance Fraud): کدملی دفترچه بیمه ارائه شده با کدملی پرونده بیمار همخوانی ندارد!'
   }
 
   return {

@@ -103,18 +103,24 @@ export function evaluateToothWearAndBewe(profile: ToothWearPatientProfile): Toot
     etiologicalFactors.push('اسید با منشا داخلی روانی-گوارشی (استفراغ مکرر ناشی از بولیمیا نرووزا / پرخوری عصبی)')
   }
   if (profile.dailyAcidicDrinkIntakeCount >= 3) {
-    etiologicalFactors.push(`اسید با منشا خارجی (مصرف روزانه مکرر ${profile.dailyAcidicDrinkIntakeCount} مرتبه نوشابه‌های گازدار، آبمیوه‌های اسیدی یا نوشابه‌های انرژی‌زا با pH < 3.5)`)
+    etiologicalFactors.push(
+      `اسید با منشا خارجی (مصرف روزانه مکرر ${profile.dailyAcidicDrinkIntakeCount} مرتبه نوشابه‌های گازدار، آبمیوه‌های اسیدی یا نوشابه‌های انرژی‌زا با pH < 3.5)`
+    )
   }
   if (profile.hasNocturnalBruxism) {
-    etiologicalFactors.push('عامل هم‌افزای مکانیکی: دندان‌قروچه شبانه شدید (Sleep Bruxism) که روند ساییدگی عاج اکسپوزشده را تا ۱۰ برابر تسریع می‌کند')
+    etiologicalFactors.push(
+      'عامل هم‌افزای مکانیکی: دندان‌قروچه شبانه شدید (Sleep Bruxism) که روند ساییدگی عاج اکسپوزشده را تا ۱۰ برابر تسریع می‌کند'
+    )
   }
 
-  const primaryEtiology = etiologicalFactors.length > 0
-    ? etiologicalFactors.join(' + ')
-    : 'سایش فیزیولوژیک مرتبط با سن و سنباده‌ای خفیف ناشی از رژیم غذایی سخت'
+  const primaryEtiology =
+    etiologicalFactors.length > 0
+      ? etiologicalFactors.join(' + ')
+      : 'سایش فیزیولوژیک مرتبط با سن و سنباده‌ای خفیف ناشی از رژیم غذایی سخت'
 
   // 4. VDO Loss & Dahl Principle Indication
-  const isVdoLoss = profile.freewaySpaceMm > 4.0 || (cumulativeScore >= 12 && profile.anteriorInterocclusalClearanceMm < 1.0)
+  const isVdoLoss =
+    profile.freewaySpaceMm > 4.0 || (cumulativeScore >= 12 && profile.anteriorInterocclusalClearanceMm < 1.0)
   const isDahlIndicated = isVdoLoss && profile.anteriorInterocclusalClearanceMm < 1.5
 
   let dahlGuidance: string | undefined = undefined
@@ -128,24 +134,40 @@ export function evaluateToothWearAndBewe(profile: ToothWearPatientProfile): Toot
   const dietaryAdvice: string[] = []
 
   if (profile.hasGerdOrAcidReflux || profile.hasFrequentVomitingOrBulimia) {
-    dietaryAdvice.push('ارجاع فوری به فوق‌تخصص گوارش جهت مهار اسید معده با مهارکننده‌های پمپ پروتون (PPI مانند امپرازول/پنتوپرازول).')
-    dietaryAdvice.push('ممنوعیت مطلق مسواک زدن بلافاصله پس از ریفلاکس یا استفراغ (مینای دکلسیفیه تا ۳۰ دقیقه بعد در برابر برس نرم آسیب‌پذیر است)؛ توصیه به شستشوی فوری با محلول بی‌کربنات سدیم (جوش شیرین) یا شیر جهت خنثی‌سازی اسید.')
+    dietaryAdvice.push(
+      'ارجاع فوری به فوق‌تخصص گوارش جهت مهار اسید معده با مهارکننده‌های پمپ پروتون (PPI مانند امپرازول/پنتوپرازول).'
+    )
+    dietaryAdvice.push(
+      'ممنوعیت مطلق مسواک زدن بلافاصله پس از ریفلاکس یا استفراغ (مینای دکلسیفیه تا ۳۰ دقیقه بعد در برابر برس نرم آسیب‌پذیر است)؛ توصیه به شستشوی فوری با محلول بی‌کربنات سدیم (جوش شیرین) یا شیر جهت خنثی‌سازی اسید.'
+    )
   }
 
   if (profile.dailyAcidicDrinkIntakeCount >= 2) {
-    dietaryAdvice.push('محدود کردن مصرف نوشیدنی‌های اسیدی منحصراً به وعده‌های اصلی غذایی و استفاده از نی جهت کاهش تماس مایع با سطوح پالاتال و لبیال.')
+    dietaryAdvice.push(
+      'محدود کردن مصرف نوشیدنی‌های اسیدی منحصراً به وعده‌های اصلی غذایی و استفاده از نی جهت کاهش تماس مایع با سطوح پالاتال و لبیال.'
+    )
   }
 
   if (riskLevel === 'MEDIUM' || riskLevel === 'HIGH') {
-    restorativeActions.push('کاربرد موضعی وارنیش سدیم فلوراید ۵٪ (Duraphat) یا ژل خنثی فلوراید ۲۲,۶۰۰ ppm هر ۳ ماه جهت رمینرالیزاسیون و کاهش حساسیت عاجی.')
-    restorativeActions.push('استفاده از خمیردندان‌های حاوی کلسیم فسفات آمورف فسفوپپتید کازئین (CPP-ACP / GC Tooth Mousse) جهت بازسازی لایه هیدروکسی‌آپاتیت.')
+    restorativeActions.push(
+      'کاربرد موضعی وارنیش سدیم فلوراید ۵٪ (Duraphat) یا ژل خنثی فلوراید ۲۲,۶۰۰ ppm هر ۳ ماه جهت رمینرالیزاسیون و کاهش حساسیت عاجی.'
+    )
+    restorativeActions.push(
+      'استفاده از خمیردندان‌های حاوی کلسیم فسفات آمورف فسفوپپتید کازئین (CPP-ACP / GC Tooth Mousse) جهت بازسازی لایه هیدروکسی‌آپاتیت.'
+    )
     if (isDahlIndicated) {
-      restorativeActions.push('اجرای پروتکل بازسازی دال (Dahl Composite Build-up) با کامپوزیت‌های نانوهیبرید مقاوم به سایش بر روی سطوح پالاتال دندان‌های قدامی ماگزیلا.')
+      restorativeActions.push(
+        'اجرای پروتکل بازسازی دال (Dahl Composite Build-up) با کامپوزیت‌های نانوهیبرید مقاوم به سایش بر روی سطوح پالاتال دندان‌های قدامی ماگزیلا.'
+      )
     } else {
-      restorativeActions.push('ترمیم‌های مستقیم چسبنده (Direct Adhesive Restorations) با رزین کامپوزیت در حفرات کاپینگ عاجی بدون تراش مازاد.')
+      restorativeActions.push(
+        'ترمیم‌های مستقیم چسبنده (Direct Adhesive Restorations) با رزین کامپوزیت در حفرات کاپینگ عاجی بدون تراش مازاد.'
+      )
     }
     if (profile.hasNocturnalBruxism) {
-      restorativeActions.push('ساخت نایت‌گارد سخت آکریلی میشیگان (Hard Acrylic Occlusal Splint) جهت محافظت از دندان‌ها و ترمیم‌ها در برابر نیروهای پارافانکشنال شبانه.')
+      restorativeActions.push(
+        'ساخت نایت‌گارد سخت آکریلی میشیگان (Hard Acrylic Occlusal Splint) جهت محافظت از دندان‌ها و ترمیم‌ها در برابر نیروهای پارافانکشنال شبانه.'
+      )
     }
   } else {
     restorativeActions.push('پایش سالانه شاخص BEWE با فتوگرافی دیجیتال سطوح اکلوزال و انسیزال.')

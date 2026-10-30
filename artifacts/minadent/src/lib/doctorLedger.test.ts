@@ -23,7 +23,7 @@ describe('buildDoctorLedger', () => {
     const l = buildDoctorLedger(
       [tx({ doctor_id: 'd1' }), tx({ doctor_id: 'd2', total_price: 400_000 })],
       [pay({ encounter_id: 'e1', amount: 300_000 }), pay({ encounter_id: 'e2', amount: 100_000 })],
-      ENCOUNTERS,
+      ENCOUNTERS
     )
     const d1 = l.rows.find((r) => r.doctorId === 'd1')!
     const d2 = l.rows.find((r) => r.doctorId === 'd2')!
@@ -45,11 +45,7 @@ describe('buildDoctorLedger', () => {
     // Dividing an unknown payment across doctors by share of cost gives
     // a table that balances and is wrong — worse than one that visibly
     // does not know.
-    const l = buildDoctorLedger(
-      [tx({ doctor_id: 'd1' })],
-      [pay({ encounter_id: null, amount: 250_000 })],
-      ENCOUNTERS,
-    )
+    const l = buildDoctorLedger([tx({ doctor_id: 'd1' })], [pay({ encounter_id: null, amount: 250_000 })], ENCOUNTERS)
     expect(l.hasUnattributed).toBe(true)
     const unknown = l.rows.find((r) => r.doctorId === null)!
     expect(unknown.paid).toBe(250_000)
@@ -69,17 +65,13 @@ describe('buildDoctorLedger', () => {
       [],
       [pay({ encounter_id: null, implant_case_id: 'i1', amount: 5_000_000 })],
       ENCOUNTERS,
-      [implant()],
+      [implant()]
     )
     expect(l.totals.paid).toBe(5_000_000)
   })
 
   it('sinks the unattributed row to the bottom', () => {
-    const l = buildDoctorLedger(
-      [tx({ doctor_id: 'd1' })],
-      [pay({ encounter_id: null })],
-      ENCOUNTERS,
-    )
+    const l = buildDoctorLedger([tx({ doctor_id: 'd1' })], [pay({ encounter_id: null })], ENCOUNTERS)
     expect(l.rows[l.rows.length - 1].doctorId).toBeNull()
   })
 
@@ -98,13 +90,13 @@ describe('the ledger totals must equal the patient balance', () => {
     treatments: LedgerTreatment[],
     payments: LedgerPayment[],
     encounters: { id: string; doctor_id: string | null }[],
-    implants: LedgerImplantCase[],
+    implants: LedgerImplantCase[]
   ) {
     const ledger = buildDoctorLedger(treatments, payments, encounters, implants)
     const patient = calcPatientBalance(
       payments.map((p) => ({ ...p, patient_id: 'p1' })) as never,
       treatments.map((t) => ({ ...t, patient_id: 'p1' })) as never,
-      implants.map((i) => ({ patient_id: 'p1', total_cost: i.total_cost, paid_amount: i.paid_amount })),
+      implants.map((i) => ({ patient_id: 'p1', total_cost: i.total_cost, paid_amount: i.paid_amount }))
     )
     expect(ledger.totals.cost).toBe(patient.totalCost)
     expect(ledger.totals.paid).toBe(patient.paid)
@@ -116,7 +108,7 @@ describe('the ledger totals must equal the patient balance', () => {
       [tx({ doctor_id: 'd1' }), tx({ doctor_id: 'd2', total_price: 750_000 })],
       [pay({ encounter_id: 'e1', amount: 400_000 }), pay({ encounter_id: 'e2', amount: 200_000 })],
       ENCOUNTERS,
-      [],
+      []
     )
   })
 
@@ -133,16 +125,19 @@ describe('the ledger totals must equal the patient balance', () => {
       [tx(), tx({ status: 'cancelled', total_price: 5_000_000 })],
       [pay({ amount: 250_000 })],
       ENCOUNTERS,
-      [],
+      []
     )
   })
 
   it('agrees with implant cases in the mix', () => {
     assertAgrees(
       [tx({ doctor_id: 'd2', total_price: 600_000 })],
-      [pay({ encounter_id: 'e2', amount: 100_000 }), pay({ encounter_id: null, implant_case_id: 'i1', amount: 5_000_000 })],
+      [
+        pay({ encounter_id: 'e2', amount: 100_000 }),
+        pay({ encounter_id: null, implant_case_id: 'i1', amount: 5_000_000 }),
+      ],
       ENCOUNTERS,
-      [implant()],
+      [implant()]
     )
   })
 

@@ -31,17 +31,30 @@ export async function showReminderNotification(title: string, body: string, tag:
   try {
     if ('serviceWorker' in navigator) {
       const reg = await navigator.serviceWorker.ready
-      await reg.showNotification(title, { body, tag, icon: '/icon-192.png', badge: '/icon-192.png', dir: 'rtl', lang: 'fa' } as NotificationOptions)
+      await reg.showNotification(title, {
+        body,
+        tag,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        dir: 'rtl',
+        lang: 'fa',
+      } as NotificationOptions)
     } else {
       new Notification(title, { body, tag })
     }
-  } catch { /* notification failed silently — non-critical */ }
+  } catch {
+    /* notification failed silently — non-critical */
+  }
 }
 
 const NOTIFIED_KEY = 'minadent-notified-reminder-ids'
 
 function getNotifiedIds(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]')) } catch { return new Set() }
+  try {
+    return new Set(JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]'))
+  } catch {
+    return new Set()
+  }
 }
 function saveNotifiedIds(ids: Set<string>) {
   // Keep the set from growing forever — only the most recent 200 IDs matter.
@@ -88,7 +101,8 @@ export function isPushSupported(): boolean {
  * is false, instead of just hiding the push section with no explanation. */
 export function isIOSDevice(): boolean {
   const ua = navigator.userAgent || ''
-  const isAppleTouch = /iPad|iPhone|iPod/.test(ua) ||
+  const isAppleTouch =
+    /iPad|iPhone|iPod/.test(ua) ||
     // iPadOS 13+ reports as "MacIntel" in the UA but has touch support,
     // unlike a real Mac.
     (ua.includes('Macintosh') && navigator.maxTouchPoints > 1)
@@ -99,10 +113,12 @@ export function isIOSDevice(): boolean {
  * opposed to a normal browser tab — Web Push on iOS Safari only works from
  * the installed, standalone PWA. */
 export function isStandalonePWA(): boolean {
-  return window.matchMedia?.('(display-mode: standalone)').matches ||
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
     // iOS Safari's legacy standalone flag (not covered by the media query
     // on older iOS versions).
     navigator.standalone === true
+  )
 }
 
 /** Why isPushSupported() is false on this iOS device, so the UI can explain
@@ -164,7 +180,7 @@ export async function subscribeToPush(): Promise<{ ok: boolean; error?: string }
         user_agent: navigator.userAgent,
         last_seen_at: new Date().toISOString(),
       },
-      { onConflict: 'endpoint' },
+      { onConflict: 'endpoint' }
     )
     if (error) throw error
 

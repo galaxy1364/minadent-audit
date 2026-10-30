@@ -29,21 +29,16 @@ interface BottomSheetProps {
   children: React.ReactNode
 }
 
-export function BottomSheet({
-  open,
-  onClose,
-  title,
-  detent = 'medium',
-  onDetentChange,
-  children,
-}: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, detent = 'medium', onDetentChange, children }: BottomSheetProps) {
   const [currentDetent, setCurrentDetent] = useState(detent)
   const [dragY, setDragY] = useState(0)
   const startYRef = useRef(0)
   const startDetentRef = useRef<Detent>(detent)
   const draggingRef = useRef(false)
 
-  useEffect(() => { setCurrentDetent(detent) }, [detent])
+  useEffect(() => {
+    setCurrentDetent(detent)
+  }, [detent])
 
   useEffect(() => {
     if (!open) return
@@ -106,8 +101,8 @@ export function BottomSheet({
 
   if (!open) return null
 
-  const baseHeight = parseFloat(detentHeights[currentDetent])
-  const heightWithDrag = dragY !== 0 ? `calc(${detentHeights[currentDetent]} + ${dragY}px)` : detentHeights[currentDetent]
+  const heightWithDrag =
+    dragY !== 0 ? `calc(${detentHeights[currentDetent]} + ${dragY}px)` : detentHeights[currentDetent]
 
   return createPortal(
     <>
@@ -149,7 +144,17 @@ export function BottomSheet({
                 aria-label="بستن"
                 className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all-smooth press-scale"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
               </button>
             </div>
           )}

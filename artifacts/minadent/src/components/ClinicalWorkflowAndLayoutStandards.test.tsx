@@ -2,10 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import React from 'react'
-import {
-  ClinicalWorkflowNavigator,
-  CLINICAL_WORKFLOW_STEPS,
-} from './ClinicalWorkflowNavigator'
+import { ClinicalWorkflowNavigator, CLINICAL_WORKFLOW_STEPS } from './ClinicalWorkflowNavigator'
 import { SubViewHeader, FilterChip, SectionCard, ModuleIconBadge } from './ui'
 import { Smile, CreditCard } from 'lucide-react'
 
@@ -34,12 +31,7 @@ afterEach(cleanup)
 describe('Clinical Workflow & Layout Ultra-Standardization (ISO 25010, WCAG 2.2 AA, Apple HIG, Material 3)', () => {
   it('renders all 7 international clinical patient journey steps in correct dental sequence', () => {
     const handleSelect = vi.fn()
-    render(
-      <ClinicalWorkflowNavigator
-        activeTabKey="overview"
-        onSelectStep={handleSelect}
-      />
-    )
+    render(<ClinicalWorkflowNavigator activeTabKey="overview" onSelectStep={handleSelect} />)
 
     // Heading and region
     expect(screen.getByRole('region', { name: /روند بالینی بیمار و مراحل درمان/i })).toBeDefined()
@@ -56,12 +48,7 @@ describe('Clinical Workflow & Layout Ultra-Standardization (ISO 25010, WCAG 2.2 
   })
 
   it('marks active tab with aria-selected="true" and data-active="true"', () => {
-    render(
-      <ClinicalWorkflowNavigator
-        activeTabKey="teeth"
-        onSelectStep={vi.fn()}
-      />
-    )
+    render(<ClinicalWorkflowNavigator activeTabKey="teeth" onSelectStep={vi.fn()} />)
 
     const dentalChartTab = screen.getByRole('tab', { name: /چارت و معاینه دندان/i })
     expect(dentalChartTab.getAttribute('aria-selected')).toBe('true')
@@ -74,12 +61,7 @@ describe('Clinical Workflow & Layout Ultra-Standardization (ISO 25010, WCAG 2.2 
 
   it('triggers onSelectStep with correct tabKey and stepId on click', () => {
     const handleSelect = vi.fn()
-    render(
-      <ClinicalWorkflowNavigator
-        activeTabKey="overview"
-        onSelectStep={handleSelect}
-      />
-    )
+    render(<ClinicalWorkflowNavigator activeTabKey="overview" onSelectStep={handleSelect} />)
 
     const planTab = screen.getByRole('tab', { name: /طرح درمان و فازها/i })
     fireEvent.click(planTab)
@@ -105,19 +87,18 @@ describe('Clinical Workflow & Layout Ultra-Standardization (ISO 25010, WCAG 2.2 
     )
 
     // Check count badge formatted in Persian
-    expect(screen.getByText('۲')).toBeDefined()
+    expect(screen.getAllByText('۲').some((el) => el.closest('[role="tab"]')?.textContent?.includes('هشدارها'))).toBe(
+      true
+    )
     expect(screen.getByText('۳۲')).toBeDefined()
-    expect(screen.getByText('۴')).toBeDefined()
-    expect(screen.getByText('۱')).toBeDefined()
+    expect(screen.getAllByText('۴').some((el) => el.closest('[role="tab"]')?.textContent?.includes('طرح درمان'))).toBe(
+      true
+    )
+    expect(screen.getAllByText('۱').some((el) => el.closest('[role="tab"]')?.textContent?.includes('رضایت'))).toBe(true)
   })
 
   it('supports scrolling left and right via tactile arrow buttons', () => {
-    render(
-      <ClinicalWorkflowNavigator
-        activeTabKey="overview"
-        onSelectStep={vi.fn()}
-      />
-    )
+    render(<ClinicalWorkflowNavigator activeTabKey="overview" onSelectStep={vi.fn()} />)
 
     const nextBtn = screen.getByRole('button', { name: /پیمایش روند به چپ/i })
     const prevBtn = screen.getByRole('button', { name: /پیمایش روند به راست/i })
@@ -139,8 +120,10 @@ describe('Clinical Workflow & Layout Ultra-Standardization (ISO 25010, WCAG 2.2 
   })
 
   it('verifies executive desktop navigation rail provides direct module links', () => {
-    const desktopRailClass = 'hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-slate-100/90 dark:bg-slate-850/90 border'
-    const desktopNavItemClass = 'flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-bold transition-all press-scale touch-manipulation'
+    const desktopRailClass =
+      'hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-slate-100/90 dark:bg-slate-850/90 border'
+    const desktopNavItemClass =
+      'flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-bold transition-all press-scale touch-manipulation'
     expect(desktopRailClass).toContain('hidden lg:flex')
     expect(desktopRailClass).toContain('dark:bg-slate-850/90')
     expect(desktopNavItemClass).toContain('min-h-[40px]')
@@ -179,12 +162,7 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
 
   it('triggers onBack when Escape key is pressed', () => {
     const handleBack = vi.fn()
-    render(
-      <SubViewHeader
-        title="چارت پریودنتال"
-        onBack={handleBack}
-      />
-    )
+    render(<SubViewHeader title="چارت پریودنتال" onBack={handleBack} />)
 
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(handleBack).toHaveBeenCalledTimes(1)
@@ -193,14 +171,7 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
   it('renders FilterChip with role="tab", aria-selected, Persian count, and fires onClick', () => {
     const handleClick = vi.fn()
     const { rerender } = render(
-      <FilterChip
-        id="chip-test"
-        label="پرداخت‌ها"
-        count={12}
-        active={false}
-        onClick={handleClick}
-        color="emerald"
-      />
+      <FilterChip id="chip-test" label="پرداخت‌ها" count={12} active={false} onClick={handleClick} color="emerald" />
     )
 
     const chip = screen.getByRole('tab', { name: /پرداخت‌ها/i })
@@ -212,27 +183,14 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
 
     // Active state
     rerender(
-      <FilterChip
-        id="chip-test"
-        label="پرداخت‌ها"
-        count={12}
-        active={true}
-        onClick={handleClick}
-        color="emerald"
-      />
+      <FilterChip id="chip-test" label="پرداخت‌ها" count={12} active={true} onClick={handleClick} color="emerald" />
     )
     expect(chip.getAttribute('aria-selected')).toBe('true')
   })
 
   it('prevents click when FilterChip is disabled', () => {
     const handleClick = vi.fn()
-    render(
-      <FilterChip
-        label="غیرفعال"
-        disabled={true}
-        onClick={handleClick}
-      />
-    )
+    render(<FilterChip label="غیرفعال" disabled={true} onClick={handleClick} />)
 
     const chip = screen.getByRole('tab', { name: /غیرفعال/i })
     expect(chip.hasAttribute('disabled')).toBe(true)
@@ -242,11 +200,7 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
 
   it('renders SectionCard with title, Persian count, and children', () => {
     render(
-      <SectionCard
-        title="طرح‌های درمانی بیمار"
-        subtitle="فازهای بالینی تأیید شده"
-        badge={3}
-      >
+      <SectionCard title="طرح‌های درمانی بیمار" subtitle="فازهای بالینی تأیید شده" badge={3}>
         <div data-testid="card-content">محتوای پرونده</div>
       </SectionCard>
     )
@@ -259,13 +213,7 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
 
   it('safely renders ModuleIconBadge when passed a Lucide forwardRef icon component (preventing React invariant #31)', () => {
     // Passing CreditCard directly as a component (object with $$typeof, render, displayName)
-    const { container } = render(
-      <ModuleIconBadge
-        icon={CreditCard}
-        color="text-rose-700"
-        size="md"
-      />
-    )
+    const { container } = render(<ModuleIconBadge icon={CreditCard} color="text-rose-700" size="md" />)
     const badge = container.querySelector('[data-module-icon-badge="true"]')
     expect(badge).toBeDefined()
     expect(container.querySelector('svg')).toBeDefined()

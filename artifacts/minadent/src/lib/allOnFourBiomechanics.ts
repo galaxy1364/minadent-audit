@@ -70,7 +70,9 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
 
   const requiredCount = plan.protocol === 'ALL_ON_FOUR' ? 4 : 6
   if (plan.implants.length < requiredCount) {
-    alerts.push(`تعداد فیکسچرهای ثبت‌شده (${plan.implants.length}) کمتر از حداقل پروتکل ${plan.protocol} (${requiredCount} ایمپلنت) است.`)
+    alerts.push(
+      `تعداد فیکسچرهای ثبت‌شده (${plan.implants.length}) کمتر از حداقل پروتکل ${plan.protocol} (${requiredCount} ایمپلنت) است.`
+    )
   }
 
   // 1. Calculate A-P Spread (Anterior-Posterior distance)
@@ -79,14 +81,18 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
   const anteriorImplants = sortedByAp.slice(0, 2)
   const posteriorImplants = sortedByAp.slice(-2)
 
-  const avgAnteriorAp = anteriorImplants.reduce((sum, imp) => sum + imp.apCoordinateMm, 0) / (anteriorImplants.length || 1)
-  const avgPosteriorAp = posteriorImplants.reduce((sum, imp) => sum + imp.apCoordinateMm, 0) / (posteriorImplants.length || 1)
+  const avgAnteriorAp =
+    anteriorImplants.reduce((sum, imp) => sum + imp.apCoordinateMm, 0) / (anteriorImplants.length || 1)
+  const avgPosteriorAp =
+    posteriorImplants.reduce((sum, imp) => sum + imp.apCoordinateMm, 0) / (posteriorImplants.length || 1)
 
   const rawApSpread = Math.max(0, avgPosteriorAp - avgAnteriorAp)
   const apSpreadMm = Number(rawApSpread.toFixed(1))
 
   if (apSpreadMm < 8.0) {
-    alerts.push(`اسپرد قدامی-خلفی (A-P Spread) بسیار اندک است (${apSpreadMm}mm). این امر گشتاور چرخشی و نیروی اهرمی مخربی بر ایمپلنت‌های قدامی وارد می‌کند.`)
+    alerts.push(
+      `اسپرد قدامی-خلفی (A-P Spread) بسیار اندک است (${apSpreadMm}mm). این امر گشتاور چرخشی و نیروی اهرمی مخربی بر ایمپلنت‌های قدامی وارد می‌کند.`
+    )
   }
 
   // 2. Calculate Maximum Permissible Distal Cantilever
@@ -97,18 +103,24 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
   if (plan.boneDensity === 'D4') {
     cantileverMultiplier *= 0.8
     maxCapMm = Math.min(maxCapMm, 8.0)
-    alerts.push('تراکم استخوانی بسیار ضعیف (D4): کاهش ظرفیت باربری و محدودیت شدید کانتلیور دیستال جهت پیشگیری از تحلیل استخوان حاشیه‌ای.')
+    alerts.push(
+      'تراکم استخوانی بسیار ضعیف (D4): کاهش ظرفیت باربری و محدودیت شدید کانتلیور دیستال جهت پیشگیری از تحلیل استخوان حاشیه‌ای.'
+    )
   }
 
   if (plan.patientHasParafunctionBruxism) {
     cantileverMultiplier *= 0.75
     maxCapMm = Math.min(maxCapMm, plan.arch === 'MANDIBLE' ? 12.0 : 8.0)
-    alerts.push('بیمار دارای دندان‌قروچه/براکسیسم فعال: کاهش اجباری طول کانتلیور برای جلوگیری از شکستن پیچ‌های پروتز و شکست مکرر فریم.')
+    alerts.push(
+      'بیمار دارای دندان‌قروچه/براکسیسم فعال: کاهش اجباری طول کانتلیور برای جلوگیری از شکستن پیچ‌های پروتز و شکست مکرر فریم.'
+    )
   }
 
   if (plan.opposingDentition === 'NATURAL_DENTITION') {
     cantileverMultiplier *= 0.85
-    guidelines.push('اکلوژن مقابل دندان‌های طبیعی است: نیروهای جونده بالا هستند؛ طراحی اکلوزال باید با لایت‌کانتکت در انتهای کانتلیور انجام شود.')
+    guidelines.push(
+      'اکلوژن مقابل دندان‌های طبیعی است: نیروهای جونده بالا هستند؛ طراحی اکلوزال باید با لایت‌کانتکت در انتهای کانتلیور انجام شود.'
+    )
   }
 
   const calculatedCantileverLimit = apSpreadMm * cantileverMultiplier
@@ -118,10 +130,14 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
   let cantileverStatus: CantileverStatus = 'SAFE'
   if (plan.plannedDistalCantileverMm > maxPermissibleCantileverMm) {
     cantileverStatus = 'CRITICAL_OVERLOAD'
-    alerts.push(`طول کانتلیور طراحی‌شده (${plan.plannedDistalCantileverMm}mm) از سقف ایمن بیومکانیکی (${maxPermissibleCantileverMm}mm) فراتر رفته است! خطر بحرانی شل‌شدن پیچ و شکستگی فریم ورزشی.`)
+    alerts.push(
+      `طول کانتلیور طراحی‌شده (${plan.plannedDistalCantileverMm}mm) از سقف ایمن بیومکانیکی (${maxPermissibleCantileverMm}mm) فراتر رفته است! خطر بحرانی شل‌شدن پیچ و شکستگی فریم ورزشی.`
+    )
   } else if (plan.plannedDistalCantileverMm >= maxPermissibleCantileverMm - 1.0) {
     cantileverStatus = 'BORDERLINE'
-    guidelines.push(`طول کانتلیور (${plan.plannedDistalCantileverMm}mm) در آستانه حداکثر مجاز (${maxPermissibleCantileverMm}mm) است. رعایت شیب هدایت قدامی ملایم الزامی است.`)
+    guidelines.push(
+      `طول کانتلیور (${plan.plannedDistalCantileverMm}mm) در آستانه حداکثر مجاز (${maxPermissibleCantileverMm}mm) است. رعایت شیب هدایت قدامی ملایم الزامی است.`
+    )
   }
 
   // 4. Multi-Unit Abutment (MUA) Angles
@@ -138,7 +154,9 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
     }
 
     if (imp.tiltAngleDegrees > 45) {
-      alerts.push(`ایمپلنت شماره ${imp.fdiPosition} دارای شیب بیش از ۴۵ درجه (${imp.tiltAngleDegrees}°) است که خارج از توان تصحیح اباتمنت‌های استاندارد است!`)
+      alerts.push(
+        `ایمپلنت شماره ${imp.fdiPosition} دارای شیب بیش از ۴۵ درجه (${imp.tiltAngleDegrees}°) است که خارج از توان تصحیح اباتمنت‌های استاندارد است!`
+      )
     }
 
     return {
@@ -169,7 +187,9 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
 
   if (totalCumulativeTorqueNcm < minTorqueThreshold) {
     immediateLoadingFeasible = false
-    alerts.push(`مجموع تورک درج (${totalCumulativeTorqueNcm} N.cm) کمتر از آستانه اطمینان (${minTorqueThreshold} N.cm) است. پروتز فوری ممنوع است.`)
+    alerts.push(
+      `مجموع تورک درج (${totalCumulativeTorqueNcm} N.cm) کمتر از آستانه اطمینان (${minTorqueThreshold} N.cm) است. پروتز فوری ممنوع است.`
+    )
   }
 
   if (!allImplantsIsqAbove65) {
@@ -179,14 +199,20 @@ export function evaluateAllOnFourBiomechanics(plan: AllOnFourCasePlan): AllOnFou
 
   if (plan.patientHasParafunctionBruxism && plan.boneDensity === 'D4') {
     immediateLoadingFeasible = false
-    alerts.push('همزمانی براکسیسم شدید و استخوان نرم D4: بارگذاری فوری اکیداً منع شده و بارگذاری تاخیری (۴ الی ۶ ماه) توصیه می‌شود.')
+    alerts.push(
+      'همزمانی براکسیسم شدید و استخوان نرم D4: بارگذاری فوری اکیداً منع شده و بارگذاری تاخیری (۴ الی ۶ ماه) توصیه می‌شود.'
+    )
   }
 
   if (immediateLoadingFeasible) {
-    guidelines.push('شرایط بارگذاری فوری (Immediate Loading) با پروتز موقت پیچ‌شونده کراس‌آرچ ریجید در عرض ۷۲ ساعت مهیا است.')
+    guidelines.push(
+      'شرایط بارگذاری فوری (Immediate Loading) با پروتز موقت پیچ‌شونده کراس‌آرچ ریجید در عرض ۷۲ ساعت مهیا است.'
+    )
     guidelines.push('رژیم غذایی نرم بدون جویدن غذاهای سخت به مدت ۱۰ هفته اول تجویز گردد.')
   } else {
-    guidelines.push('کیس کاندید بارگذاری سنتی تاخیری است. فیکسچرها به صورت دو مرحله‌ای (Submerged) یا بدون فشار اکلوزالی باقی بمانند.')
+    guidelines.push(
+      'کیس کاندید بارگذاری سنتی تاخیری است. فیکسچرها به صورت دو مرحله‌ای (Submerged) یا بدون فشار اکلوزالی باقی بمانند.'
+    )
   }
 
   // Final Soundness

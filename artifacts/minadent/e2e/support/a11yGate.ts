@@ -59,17 +59,26 @@ export async function settleAndAssertTheme(page: Page, theme: 'light' | 'dark', 
   if (appliedDark !== (theme === 'dark')) {
     throw new Error(
       `${where}: expected ${theme} mode, got ${appliedDark ? 'dark' : 'light'}. ` +
-        `A scan of the wrong theme would report green for a theme nobody sees.`,
+        `A scan of the wrong theme would report green for a theme nobody sees.`
     )
   }
 }
 
 /** Render one violation set as stable, readable text for a failure message. */
-export function formatViolations(prefix: string, violations: Array<{ id: string; help: string; nodes: Array<{ target: unknown[]; failureSummary?: string | null }> }>): string[] {
-  return violations.map((v) =>
-    `${prefix} ${v.id} — ${v.help}\n` +
+export function formatViolations(
+  prefix: string,
+  violations: Array<{ id: string; help: string; nodes: Array<{ target: unknown[]; failureSummary?: string | null }> }>
+): string[] {
+  return violations.map(
+    (v) =>
+      `${prefix} ${v.id} — ${v.help}\n` +
       v.nodes
-        .map((n) => `    ${n.target.map(String).join(' ')}\n      ${String(n.failureSummary ?? '').replace(/\s+/g, ' ').trim()}`)
-        .join('\n'),
+        .map(
+          (n) =>
+            `    ${n.target.map(String).join(' ')}\n      ${String(n.failureSummary ?? '')
+              .replace(/\s+/g, ' ')
+              .trim()}`
+        )
+        .join('\n')
   )
 }

@@ -110,7 +110,7 @@ export function installDemoNetworkGuard(): void {
       if (isAllowedDemoStaticFetch(url, method)) {
         // Never auto-follow a redirect from a local asset to an external host.
         const response = await realFetch(input, { ...init, redirect: 'manual' })
-        if (response.type === 'opaqueredirect' || response.status >= 300 && response.status < 400) {
+        if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
           throw new TypeError('[MINADENT DEMO] Blocked redirect from static asset')
         }
         return response
@@ -152,7 +152,6 @@ export function installDemoNetworkGuard(): void {
   window.WebSocket = function DemoBlockedWebSocket() {
     throw new DOMException('[MINADENT DEMO] WebSocket connections are disabled', 'SecurityError')
   } as unknown as typeof WebSocket
-
 }
 
 function isSupabaseUrl(url: string): boolean {
@@ -186,21 +185,15 @@ export async function seedDemoData(): Promise<void> {
 
   const { rows } = demoData()
 
-  const dbName = getActiveDatabaseName()
-  await new Promise<void>((resolve, reject) => {
-    const req = indexedDB.open(dbName)
-    req.onsuccess = () => {
-      const opened = req.result
-      const names = Object.keys(rows).filter((t) => opened.objectStoreNames.contains(t))
-      if (names.length === 0) { opened.close(); resolve(); return }
-      const tx = opened.transaction(names, 'readwrite')
-      tx.oncomplete = () => { opened.close(); resolve() }
-      tx.onerror = () => { opened.close(); reject(tx.error) }
-      for (const name of names) {
-        const store = tx.objectStore(name)
-        for (const row of rows[name]) store.put(row)
-      }
+  const { db } = await import('./db')
+  await db.open()
+  const names = Object.keys(rows).filter((name) => db.tables.some((table) => table.name === name))
+  if (names.length === 0) throw new Error('Demo database schema is unavailable')
+  await db.transaction(
+    'rw',
+    names.map((name) => db.table(name)),
+    async () => {
+      for (const name of names) await db.table(name).bulkPut(rows[name])
     }
-    req.onerror = () => reject(req.error)
-  })
+  )
 }

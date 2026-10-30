@@ -25,7 +25,8 @@ export interface PatientAllergyProfile {
 }
 
 export interface MaterialSafetyEncounterPlan {
-  plannedAnesthetic: 'LIDOCAINE_2_PERCENT_EPI' | 'ARTICAINE_4_PERCENT_EPI' | 'MEPIVACAINE_3_PERCENT_PLAIN' | 'PRILOCAINE_PLAIN'
+  plannedAnesthetic:
+    'LIDOCAINE_2_PERCENT_EPI' | 'ARTICAINE_4_PERCENT_EPI' | 'MEPIVACAINE_3_PERCENT_PLAIN' | 'PRILOCAINE_PLAIN'
   plannedGloveType: 'LATEX' | 'NITRILE' | 'VINYL'
   plannedRubberDam: 'NATURAL_RUBBER_LATEX' | 'SYNTHETIC_NON_LATEX' | 'NONE'
   plannedOrthodonticWire?: 'NICKEL_TITANIUM_NITI' | 'BETA_TITANIUM_TMA' | 'STAINLESS_STEEL'
@@ -67,25 +68,37 @@ export function evaluateAllergySafetyGate(
   // 2. Sulfite / Epinephrine Preservative Allergy
   if (profile.hasSulfitePreservativeAllergy) {
     if (plan.plannedAnesthetic === 'LIDOCAINE_2_PERCENT_EPI' || plan.plannedAnesthetic === 'ARTICAINE_4_PERCENT_EPI') {
-      violations.push('ایست قرمز دارویی: کارپول‌های دارای اپی‌نفرین حاوی ماده نگه‌دارنده سدیم متابی‌سولفیت هستند که در این بیمار خطر اسپاسم حاد برونش دارد!')
-      substitutions.push('تعویض قطعی بی‌حسی به مپیواکائین ۳٪ ساده بدون وازوکانستریکتور (Mepivacaine 3% Plain) فاقد سولفیت.')
+      violations.push(
+        'ایست قرمز دارویی: کارپول‌های دارای اپی‌نفرین حاوی ماده نگه‌دارنده سدیم متابی‌سولفیت هستند که در این بیمار خطر اسپاسم حاد برونش دارد!'
+      )
+      substitutions.push(
+        'تعویض قطعی بی‌حسی به مپیواکائین ۳٪ ساده بدون وازوکانستریکتور (Mepivacaine 3% Plain) فاقد سولفیت.'
+      )
     }
   }
 
   // 3. Nickel Metal Sensitivity
   if (profile.hasNickelMetalAllergy && plan.plannedOrthodonticWire === 'NICKEL_TITANIUM_NITI') {
-    violations.push('هشدار آلرژی فلزات: سیم نیکل-تیتانیوم (NiTi) در بیمار دارای آلرژی به نیکل باعث استوماتیت تماسی و تورم مخاط دهان می‌شود.')
+    violations.push(
+      'هشدار آلرژی فلزات: سیم نیکل-تیتانیوم (NiTi) در بیمار دارای آلرژی به نیکل باعث استوماتیت تماسی و تورم مخاط دهان می‌شود.'
+    )
     substitutions.push('استفاده از سیم‌های بتا-تیتانیوم بدون نیکل (TMA / Beta-Titanium) یا الاینرهای شفاف ترموپلاستیک.')
   }
 
   // 4. Penicillin / Beta-lactam Anaphylaxis
   let antibioticAdvice: string | undefined
   if (profile.hasPenicillinBetaLactamAllergy) {
-    if (plan.prescribedAntibiotic === 'AMOXICILLIN' || plan.prescribedAntibiotic === 'AMOXICILLIN_CLAVULANATE_AUGMENTIN') {
-      violations.push('ایست قطعی فارماکولوژی: تجویز آموکسی‌سیلین یا آوگمنتین در بیمار دارای سابقه کهیر/آنافیلاکسی به پنی‌سیلین مسدود شد!')
+    if (
+      plan.prescribedAntibiotic === 'AMOXICILLIN' ||
+      plan.prescribedAntibiotic === 'AMOXICILLIN_CLAVULANATE_AUGMENTIN'
+    ) {
+      violations.push(
+        'ایست قطعی فارماکولوژی: تجویز آموکسی‌سیلین یا آوگمنتین در بیمار دارای سابقه کهیر/آنافیلاکسی به پنی‌سیلین مسدود شد!'
+      )
       substitutions.push('تجویز کلیندامایسین ۶۰۰ میلی‌گرم (پروفیلاکسی) یا آزیترومایسین ۵۰۰ میلی‌گرم خوراکی.')
     }
-    antibioticAdvice = 'داروی جایگزین مجاز: کپسول کلیندامایسین ۳۰۰ میلی‌گرم هر ۶ ساعت یا آزیترومایسین ۵۰۰ میلی‌گرم روزانه.'
+    antibioticAdvice =
+      'داروی جایگزین مجاز: کپسول کلیندامایسین ۳۰۰ میلی‌گرم هر ۶ ساعت یا آزیترومایسین ۵۰۰ میلی‌گرم روزانه.'
   }
 
   // 5. Aspirin / NSAID Exacerbated Respiratory Disease (AERD)

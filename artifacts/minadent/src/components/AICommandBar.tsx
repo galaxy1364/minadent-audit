@@ -2,12 +2,11 @@
 // Recognizes colloquial Persian commands and routes to the right page or action
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, X, ArrowRight, Mic, MicOff, Search } from 'lucide-react'
+import { Sparkles, X, ArrowRight, Mic, MicOff } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { db } from '../lib/db'
-import { createPatient, createAppointment, fetchDoctors, fetchUnits } from '../lib/api'
-import { toPersianDigits } from '../lib/persianDate'
+import { createPatient } from '../lib/api'
 import { toothLabel } from '../lib/toothLabel'
 import { CLINIC_ID } from '../lib/supabase'
 import { showToast } from './ui'
@@ -25,8 +24,8 @@ interface CommandMatch {
 // Rule-based Persian NLP parser — matches keywords in colloquial Persian
 function parseCommand(
   input: string,
-  navigate: (path: string) => void,
-  setPendingAction: (action: (() => Promise<void>) | null) => void,
+  _navigate: (path: string) => void,
+  _setPendingAction: (action: (() => Promise<void>) | null) => void
 ): CommandMatch | null {
   const text = input.trim().toLowerCase()
 
@@ -35,7 +34,11 @@ function parseCommand(
     { keywords: ['بیمار', 'patient', 'لیست بیمار'], route: '/patients', label: 'بیماران' },
     { keywords: ['نوبت', 'appointment', 'وقت'], route: '/appointments', label: 'نوبت‌ها' },
     { keywords: ['درمان', 'treatment', 'رویه'], route: '/treatments', label: 'درمان‌ها' },
-    { keywords: ['سهم پزشک', 'سهم دکتر', 'کارانه', 'سهم پزشکان', 'محاسبه سهم'], route: '/billing', label: 'محاسبه سهم پزشکان' },
+    {
+      keywords: ['سهم پزشک', 'سهم دکتر', 'کارانه', 'سهم پزشکان', 'محاسبه سهم'],
+      route: '/billing',
+      label: 'محاسبه سهم پزشکان',
+    },
     { keywords: ['پرداخت', 'صورتحساب', 'billing', 'فاکتور', 'قسط'], route: '/billing', label: 'مالی و پرداخت' },
     { keywords: ['رادیولوژی', 'رادیو', 'x-ray', 'تصویر'], route: '/radiology', label: 'رادیولوژی' },
     { keywords: ['نسخه', 'دارو', 'prescription'], route: '/prescriptions', label: 'نسخه‌ها' },
@@ -46,14 +49,20 @@ function parseCommand(
     { keywords: ['پرسنل', 'کارمند', 'staff'], route: '/staff', label: 'پرسنل' },
     { keywords: ['بیمه', 'insurance'], route: '/insurance', label: 'بیمه' },
     { keywords: ['گزارش', 'آمار', 'report', 'درآمد'], route: '/reports', label: 'گزارش‌ها' },
-    { keywords: ['نقشه راه', 'هوشمندی', 'roadmap', 'استراتژی', 'سلامت سیستم', 'استاندارد', 'طرح توسعه'], route: '/roadmap', label: 'نقشه راه و هوشمندی' },
+    {
+      keywords: ['نقشه راه', 'هوشمندی', 'roadmap', 'استراتژی', 'سلامت سیستم', 'استاندارد', 'طرح توسعه'],
+      route: '/roadmap',
+      label: 'نقشه راه و هوشمندی',
+    },
     { keywords: ['تنظیم', 'setting', 'config'], route: '/settings', label: 'تنظیمات' },
     { keywords: ['داشبورد', 'خانه', 'home', 'dashboard'], route: '/', label: 'داشبورد' },
   ]
 
   // ── Action: add new patient (real action, not just navigation) ──
-  if (/(اضافه|جدید|ثبت|ساخ|create|add|new).*(بیمار|patient)/.test(text) ||
-      /(بیمار|patient).*(اضافه|جدید|ثبت|ساخ)/.test(text)) {
+  if (
+    /(اضافه|جدید|ثبت|ساخ|create|add|new).*(بیمار|patient)/.test(text) ||
+    /(بیمار|patient).*(اضافه|جدید|ثبت|ساخ)/.test(text)
+  ) {
     // Try to extract name from command
     const nameMatch = input.match(/(?:به نام|نام|آقای|خانم)\s+([\u0600-\u06FF\s]+)/)
     const phoneMatch = input.match(/(\d{4}[-\s]?\d{3}[-\s]?\d{4}|\d{11})/)
@@ -71,21 +80,32 @@ function parseCommand(
               first_name: name.split(' ')[0] || name,
               last_name: name.split(' ').slice(1).join(' ') || '',
               phone: phone || null,
-              birth_date: null, gender: null, address: null, email: null,
-              medical_history: null, allergies: null, medications: null,
-              blood_type: null, notes: null,
-              primary_doctor_id: null, is_active: true,
+              birth_date: null,
+              gender: null,
+              address: null,
+              email: null,
+              medical_history: null,
+              allergies: null,
+              medications: null,
+              blood_type: null,
+              notes: null,
+              primary_doctor_id: null,
+              is_active: true,
             })
             showToast('success', `بیمار ${name} ثبت شد`)
           }
-        } catch { showToast('error', 'خطا در ثبت بیمار') }
+        } catch {
+          showToast('error', 'خطا در ثبت بیمار')
+        }
       },
     }
   }
 
   // ── Action: add new appointment ──
-  if (/(اضافه|جدید|ثبت|ساخ|create|add|new).*(نوبت|وقت|appointment)/.test(text) ||
-      /(نوبت|وقت|appointment).*(اضافه|جدید|ثبت|ساخ)/.test(text)) {
+  if (
+    /(اضافه|جدید|ثبت|ساخ|create|add|new).*(نوبت|وقت|appointment)/.test(text) ||
+    /(نوبت|وقت|appointment).*(اضافه|جدید|ثبت|ساخ)/.test(text)
+  ) {
     return {
       intent: 'nav',
       label: 'افزودن نوبت جدید',
@@ -217,8 +237,10 @@ export default function AICommandBar() {
     let cancelled = false
     void (async () => {
       const [patients, appointments, treatments, labOrders] = await Promise.all([
-        db.patients.toArray(), db.appointments.toArray(),
-        db.treatments.toArray(), db.lab_orders.toArray(),
+        db.patients.toArray(),
+        db.appointments.toArray(),
+        db.treatments.toArray(),
+        db.lab_orders.toArray(),
       ])
       if (cancelled) return
       const nameOf = (pid: string) => {
@@ -227,29 +249,40 @@ export default function AICommandBar() {
       }
       const idx: SearchableRecord[] = [
         ...patients.map((p) => ({
-          kind: 'patient' as const, id: p.id,
+          kind: 'patient' as const,
+          id: p.id,
           title: `${p.first_name} ${p.last_name}${p.is_active === false ? ' (بایگانی)' : ''}`,
-          subtitle: p.is_active === false
-            ? `بایگانی شده • ${p.phone || (p.file_number ? `پرونده ${p.file_number}` : 'پرونده راکد')}`
-            : (p.phone || p.national_id || null),
+          subtitle:
+            p.is_active === false
+              ? `بایگانی شده • ${p.phone || (p.file_number ? `پرونده ${p.file_number}` : 'پرونده راکد')}`
+              : p.phone || p.national_id || null,
           route: `/patients/${p.id}`,
-          keywords: [p.national_id, p.phone, p.file_number != null ? String(p.file_number) : null, p.is_active === false ? 'بایگانی' : null, 'archive'],
+          keywords: [
+            p.national_id,
+            p.phone,
+            p.file_number != null ? String(p.file_number) : null,
+            p.is_active === false ? 'بایگانی' : null,
+            'archive',
+          ],
         })),
         ...appointments.map((a) => ({
-          kind: 'appointment' as const, id: a.id,
+          kind: 'appointment' as const,
+          id: a.id,
           title: nameOf(a.patient_id),
           subtitle: a.date ? `${a.date} ${a.start_time || ''}`.trim() : null,
           route: '/appointments',
         })),
         ...treatments.map((t) => ({
-          kind: 'treatment' as const, id: t.id,
+          kind: 'treatment' as const,
+          id: t.id,
           title: t.procedure_name || 'درمان',
           subtitle: `${nameOf(t.patient_id)}${t.tooth_number ? ` • دندان ${toothLabel(t.tooth_number)}` : ''}`,
           route: '/treatments',
           keywords: [t.tooth_number, t.tooth_number ? toothLabel(t.tooth_number) : null],
         })),
         ...labOrders.map((l) => ({
-          kind: 'labOrder' as const, id: l.id,
+          kind: 'labOrder' as const,
+          id: l.id,
           title: l.work_type || 'کار لابراتوار',
           subtitle: `${nameOf(l.patient_id)}${l.tooth_number ? ` • دندان ${toothLabel(l.tooth_number)}` : ''}`,
           route: '/laboratory',
@@ -258,7 +291,9 @@ export default function AICommandBar() {
       ]
       setRecords(idx)
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [open])
 
   // Ranking is derived, never stored. Storing it meant a query typed
@@ -276,17 +311,23 @@ export default function AICommandBar() {
 
   const noMatch = input.trim().length > 0 && !result && displayResults.length === 0
 
-  const handleParse = useCallback((text: string) => {
-    setInput(text)
-    setActiveIndex(0)
-    if (!text.trim()) { setResult(null); return }
-    // A command still wins when one is recognised — "بیمار جدید اضافه کن"
-    // is an instruction, not a search for a patient named "جدید". An
-    // explicit "بیمار:" prefix means the user asked for a search, so no
-    // command is attempted in that case.
-    const { kind } = parseQuery(text)
-    setResult(kind ? null : parseCommand(text, navigate, () => {}))
-  }, [navigate])
+  const handleParse = useCallback(
+    (text: string) => {
+      setInput(text)
+      setActiveIndex(0)
+      if (!text.trim()) {
+        setResult(null)
+        return
+      }
+      // A command still wins when one is recognised — "بیمار جدید اضافه کن"
+      // is an instruction, not a search for a patient named "جدید". An
+      // explicit "بیمار:" prefix means the user asked for a search, so no
+      // command is attempted in that case.
+      const { kind } = parseQuery(text)
+      setResult(kind ? null : parseCommand(text, navigate, () => {}))
+    },
+    [navigate]
+  )
 
   const handleExecute = async () => {
     if (!result) return
@@ -300,11 +341,10 @@ export default function AICommandBar() {
         navigate(result.route)
       }
       chimes.playSuccess()
-    } catch { 
+    } catch {
       chimes.playWarning()
-      showToast('error', 'خطا در اجرای دستور') 
-    }
-    finally {
+      showToast('error', 'خطا در اجرای دستور')
+    } finally {
       setExecuting(false)
       setOpen(false)
       setInput('')
@@ -338,7 +378,10 @@ export default function AICommandBar() {
       // when a background index rebuild lands mid-typing, and Enter on a
       // stale index must never open nothing.
       const target = displayResults[activeIndex] ?? displayResults[0]
-      if (target) { openResult(target); return }
+      if (target) {
+        openResult(target)
+        return
+      }
       if (result) handleExecute()
     }
     if (e.key === 'Escape') {
@@ -398,7 +441,11 @@ export default function AICommandBar() {
   if (!open) {
     return (
       <button
-        onClick={() => { h.tap(); chimes.playPop(); setOpen(true) }}
+        onClick={() => {
+          h.tap()
+          chimes.playPop()
+          setOpen(true)
+        }}
         /* MOD-FIX-031: this pill floats over the list at the bottom-left,
            which is exactly where an appointment card's status sits. It
            now slides out of the way while the user scrolls down through
@@ -416,7 +463,9 @@ export default function AICommandBar() {
       >
         <Sparkles size={14} className="animate-pulse text-sky-400" />
         <span>دستیار هوشمند</span>
-        <kbd className="hidden sm:inline text-4xs px-1.5 py-0.5 rounded bg-white/90 text-slate-900 font-mono">Ctrl K</kbd>
+        <kbd className="hidden sm:inline text-4xs px-1.5 py-0.5 rounded bg-white/90 text-slate-900 font-mono">
+          Ctrl K
+        </kbd>
       </button>
     )
   }
@@ -426,7 +475,10 @@ export default function AICommandBar() {
       {/* Backdrop */}
       <div
         className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm"
-        onClick={() => { h.cancel(); setOpen(false) }}
+        onClick={() => {
+          h.cancel()
+          setOpen(false)
+        }}
       />
 
       {/* Command panel */}
@@ -454,7 +506,12 @@ export default function AICommandBar() {
               {listening ? <MicOff size={18} /> : <Mic size={18} />}
             </button>
             <button
-              onClick={() => { h.cancel(); setOpen(false); setInput(''); setResult(null) }}
+              onClick={() => {
+                h.cancel()
+                setOpen(false)
+                setInput('')
+                setResult(null)
+              }}
               aria-label="بستن"
               className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
             >
@@ -517,7 +574,9 @@ export default function AICommandBar() {
                         >
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{r.title}</p>
-                            {r.subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{r.subtitle}</p>}
+                            {r.subtitle && (
+                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{r.subtitle}</p>
+                            )}
                           </div>
                           <ArrowRight size={16} className="text-slate-300 flex-shrink-0" />
                         </button>
@@ -546,7 +605,11 @@ export default function AICommandBar() {
                   {SUGGESTIONS.map((s, i) => (
                     <button
                       key={i}
-                      onClick={() => { h.tap(); chimes.playPop(); handleParse(s) }}
+                      onClick={() => {
+                        h.tap()
+                        chimes.playPop()
+                        handleParse(s)
+                      }}
                       className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all-smooth text-right text-sm text-slate-700 press-scale"
                     >
                       <Sparkles size={14} className="text-primary-400 flex-shrink-0" />

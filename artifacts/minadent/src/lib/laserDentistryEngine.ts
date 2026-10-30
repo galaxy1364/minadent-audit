@@ -74,9 +74,8 @@ export function evaluateLaserDosimetry(input: LaserParameterInput): LaserDosimet
   const calculatedSpotAreaCm2 = Number((areaMm2 / 100).toFixed(4)) // mm² to cm²
 
   // Effective power considering duty cycle
-  const effectivePowerWatts = input.isPulsedMode && input.dutyCyclePercent
-    ? input.powerWatts * (input.dutyCyclePercent / 100)
-    : input.powerWatts
+  const effectivePowerWatts =
+    input.isPulsedMode && input.dutyCyclePercent ? input.powerWatts * (input.dutyCyclePercent / 100) : input.powerWatts
 
   const totalEnergyJoules = Number((effectivePowerWatts * input.exposureTimeSeconds).toFixed(2))
   const rawFluence = calculatedSpotAreaCm2 > 0 ? totalEnergyJoules / calculatedSpotAreaCm2 : 0
@@ -85,7 +84,9 @@ export function evaluateLaserDosimetry(input: LaserParameterInput): LaserDosimet
   // 2. Optical Eye Safety Protection Gate
   const isEyeCompliant = input.patientEyeProtectionOdRating >= 5.0
   if (!isEyeCompliant) {
-    violations.push(`عینک محافظ چشمی با درجه OD ${input.patientEyeProtectionOdRating} ناکافی است. طبق استاندارد ANSI Z136.3، عینک اختصاصی با فیلتر دقیق طول‌موج و حداقل OD >= 5.0 برای بیمار و کادر درمان الزامی است.`)
+    violations.push(
+      `عینک محافظ چشمی با درجه OD ${input.patientEyeProtectionOdRating} ناکافی است. طبق استاندارد ANSI Z136.3، عینک اختصاصی با فیلتر دقیق طول‌موج و حداقل OD >= 5.0 برای بیمار و کادر درمان الزامی است.`
+    )
   }
 
   // 3. Modality Specific Verifications
@@ -98,15 +99,21 @@ export function evaluateLaserDosimetry(input: LaserParameterInput): LaserDosimet
 
   if (isHardTissue) {
     if (!isErbium) {
-      violations.push('تراش بافت سخت (مینا، عاج یا استخوان) با لیزرهای دیود یا CO2 به دلیل ایجاد سوختگی و شار کربن ممنوع است. انحصارا لیزرهای اربیوم مجازند.')
+      violations.push(
+        'تراش بافت سخت (مینا، عاج یا استخوان) با لیزرهای دیود یا CO2 به دلیل ایجاد سوختگی و شار کربن ممنوع است. انحصارا لیزرهای اربیوم مجازند.'
+      )
       thermalPulpStatus = 'DANGEROUS_THERMAL_INJURY_RISK'
     }
 
     if (!input.isWaterAirCoolingActive || (input.waterFlowRateMlMin || 0) < 50) {
-      violations.push('اسپری آب همزمان لیزر اربیوم غیرفعال یا ناکافی (کمتر از ۵۰ میلی‌لیتر در دقیقه) است. خطر افزایش حرارت پالپ بیش از ۵.۵ درجه سانتی‌گراد و نکروز حاد پالپ دندان!')
+      violations.push(
+        'اسپری آب همزمان لیزر اربیوم غیرفعال یا ناکافی (کمتر از ۵۰ میلی‌لیتر در دقیقه) است. خطر افزایش حرارت پالپ بیش از ۵.۵ درجه سانتی‌گراد و نکروز حاد پالپ دندان!'
+      )
       thermalPulpStatus = 'DANGEROUS_THERMAL_INJURY_RISK'
     } else {
-      guidance.push('تراش هیدروکینتیک بافت سخت با جذب انتخابی آب و هیدروکسی‌آپاتیت بدون ایجاد لایه اسمیر و ترک‌های ریز.')
+      guidance.push(
+        'تراش هیدروکینتیک بافت سخت با جذب انتخابی آب و هیدروکسی‌آپاتیت بدون ایجاد لایه اسمیر و ترک‌های ریز.'
+      )
     }
   }
 
@@ -117,20 +124,26 @@ export function evaluateLaserDosimetry(input: LaserParameterInput): LaserDosimet
     // WALT guidelines: 2.0 to 8.0 J/cm² per point
     if (fluenceJoulesPerCm2 > 10.0) {
       efficacyStatus = 'EXCESSIVE_OVERHEATING'
-      violations.push(`دوز دریافتی فوتوبیومدولاسیون (${fluenceJoulesPerCm2} J/cm²) از منحنی دوز پاسخ آرنت-شولتز فراتر رفته و اثر مهاری/سیتوتوکسیک دارد. کاهش توان یا زمان تابش الزامی است.`)
+      violations.push(
+        `دوز دریافتی فوتوبیومدولاسیون (${fluenceJoulesPerCm2} J/cm²) از منحنی دوز پاسخ آرنت-شولتز فراتر رفته و اثر مهاری/سیتوتوکسیک دارد. کاهش توان یا زمان تابش الزامی است.`
+      )
     } else if (fluenceJoulesPerCm2 < 1.5) {
       efficacyStatus = 'SUB_THERAPEUTIC'
       guidance.push(`دوز دریافتی (${fluenceJoulesPerCm2} J/cm²) زیر آستانه درمانی است. افزایش زمان تابش توصیه می‌شود.`)
     } else {
       efficacyStatus = 'OPTIMAL_THERAPEUTIC'
-      guidance.push(`دوز بهینه فوتوبیومدولاسیون (${fluenceJoulesPerCm2} J/cm²): تحریک زنجیره تنفسی سیتوکروم C اکسیداز میتوکندری، آزادسازی ATP و مهار پروستاگلاندین E2.`)
+      guidance.push(
+        `دوز بهینه فوتوبیومدولاسیون (${fluenceJoulesPerCm2} J/cm²): تحریک زنجیره تنفسی سیتوکروم C اکسیداز میتوکندری، آزادسازی ATP و مهار پروستاگلاندین E2.`
+      )
     }
   }
 
   // Soft Tissue Excision
   if (input.procedure === 'SOFT_TISSUE_GINGIVECTOMY_FRENECTOMY') {
     if (input.laserType.startsWith('DIODE') && !input.isPulsedMode && input.powerWatts > 2.0) {
-      violations.push('توان پیوسته (Continuous Wave) بالای ۲ وات در لیزر دیود موجب آسیب حرارتی جانبی عمیق به لثه چسبنده و نکروز پریوست می‌شود. استفاده از مد پالسی (Pulsed Mode) الزامی است.')
+      violations.push(
+        'توان پیوسته (Continuous Wave) بالای ۲ وات در لیزر دیود موجب آسیب حرارتی جانبی عمیق به لثه چسبنده و نکروز پریوست می‌شود. استفاده از مد پالسی (Pulsed Mode) الزامی است.'
+      )
     }
   }
 

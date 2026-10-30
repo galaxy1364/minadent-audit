@@ -8,7 +8,16 @@
 
 export interface CdtProcedure {
   code: string
-  category: 'Diagnostic' | 'Preventive' | 'Restorative' | 'Endodontics' | 'Periodontics' | 'Implant Services' | 'Oral & Maxillofacial Surgery' | 'Prosthodontics' | 'Orthodontics'
+  category:
+    | 'Diagnostic'
+    | 'Preventive'
+    | 'Restorative'
+    | 'Endodontics'
+    | 'Periodontics'
+    | 'Implant Services'
+    | 'Oral & Maxillofacial Surgery'
+    | 'Prosthodontics'
+    | 'Orthodontics'
   englishTitle: string
   persianTitle: string
   keywords: string[]

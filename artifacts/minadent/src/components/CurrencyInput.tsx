@@ -24,7 +24,9 @@ export function CurrencyInput({ label, value, onChange, placeholder = '0', class
 
   // Keep displayed formatting in sync if the value changes from outside
   // (e.g. form reset, editing an existing record).
-  useEffect(() => { setDisplay(formatWithCommas(value)) }, [value])
+  useEffect(() => {
+    setDisplay(formatWithCommas(value))
+  }, [value])
 
   return (
     <div className={className}>

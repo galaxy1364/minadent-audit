@@ -2,12 +2,7 @@ import { toPersianDigits, formatCurrency, toJalaliStringPretty } from './persian
 import { toothLabel } from './toothLabel'
 
 export type ClinicAiIntentType =
-  | 'create_appointment'
-  | 'record_payment'
-  | 'create_installment_plan'
-  | 'record_treatment'
-  | 'query_debt'
-  | 'unknown'
+  'create_appointment' | 'record_payment' | 'create_installment_plan' | 'record_treatment' | 'query_debt' | 'unknown'
 
 export interface ParsedAiAction {
   intent: ClinicAiIntentType
@@ -29,10 +24,26 @@ export interface ParsedAiAction {
 
 // ── Persian Digits & Words Normalization ──────────────────────
 const PERSIAN_DIGITS_MAP: Record<string, string> = {
-  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
-  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
-  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
-  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  '۰': '0',
+  '۱': '1',
+  '۲': '2',
+  '۳': '3',
+  '۴': '4',
+  '۵': '5',
+  '۶': '6',
+  '۷': '7',
+  '۸': '8',
+  '۹': '9',
+  '٠': '0',
+  '١': '1',
+  '٢': '2',
+  '٣': '3',
+  '٤': '4',
+  '٥': '5',
+  '٦': '6',
+  '٧': '7',
+  '٨': '8',
+  '٩': '9',
 }
 
 export function normalizePersianDigits(str: string): string {
@@ -40,14 +51,44 @@ export function normalizePersianDigits(str: string): string {
 }
 
 const NUMBER_WORDS: Record<string, number> = {
-  'یک': 1, 'یه': 1, 'دو': 2, 'سه': 3, 'چهار': 4, 'پنج': 5,
-  'شش': 6, 'شیش': 6, 'هفت': 7, 'هشت': 8, 'نه': 9, 'ده': 10,
-  'یازده': 11, 'دوازده': 12, 'سیزده': 13, 'چهارده': 14, 'پانزده': 15,
-  'شانزده': 16, 'هفده': 17, 'هجده': 18, 'نوزده': 19, 'بیست': 20,
-  'سی': 30, 'چهل': 40, 'پنجاه': 50, 'شصت': 60, 'هفتاد': 70,
-  'هشتاد': 80, 'نود': 90, 'صد': 100, 'دویست': 200, 'سیصد': 300,
-  'چهارصد': 400, 'پانصد': 500, 'ششصد': 600, 'هفتصد': 700,
-  'هشتصد': 800, 'نهصد': 900,
+  یک: 1,
+  یه: 1,
+  دو: 2,
+  سه: 3,
+  چهار: 4,
+  پنج: 5,
+  شش: 6,
+  شیش: 6,
+  هفت: 7,
+  هشت: 8,
+  نه: 9,
+  ده: 10,
+  یازده: 11,
+  دوازده: 12,
+  سیزده: 13,
+  چهارده: 14,
+  پانزده: 15,
+  شانزده: 16,
+  هفده: 17,
+  هجده: 18,
+  نوزده: 19,
+  بیست: 20,
+  سی: 30,
+  چهل: 40,
+  پنجاه: 50,
+  شصت: 60,
+  هفتاد: 70,
+  هشتاد: 80,
+  نود: 90,
+  صد: 100,
+  دویست: 200,
+  سیصد: 300,
+  چهارصد: 400,
+  پانصد: 500,
+  ششصد: 600,
+  هفتصد: 700,
+  هشتصد: 800,
+  نهصد: 900,
 }
 
 /**
@@ -200,12 +241,7 @@ export function parseClinicCommand(rawInput: string): ParsedAiAction {
   const norm = normalizePersianDigits(text).toLowerCase()
 
   // 1. Check Appointment Intent
-  if (
-    norm.includes('نوبت') ||
-    norm.includes('وقت') ||
-    norm.includes('رزرو') ||
-    norm.includes('ویزیت')
-  ) {
+  if (norm.includes('نوبت') || norm.includes('وقت') || norm.includes('رزرو') || norm.includes('ویزیت')) {
     const patientName = extractPatientName(text) || 'بیمار جدید'
     const date = extractPersianDate(text)
     const time = extractPersianTime(text)
@@ -241,12 +277,7 @@ export function parseClinicCommand(rawInput: string): ParsedAiAction {
   }
 
   // 2. Check Installment Plan Intent
-  if (
-    norm.includes('قسط') ||
-    norm.includes('اقساط') ||
-    norm.includes('قسط‌بندی') ||
-    norm.includes('طرح اقساط')
-  ) {
+  if (norm.includes('قسط') || norm.includes('اقساط') || norm.includes('قسط‌بندی') || norm.includes('طرح اقساط')) {
     const patientName = extractPatientName(text) || 'بیمار'
     const amount = extractPersianAmount(text) || 10_000_000
 
@@ -431,13 +462,25 @@ export function parseDentalVoiceExam(speechText: string): DentalVoiceExamResult 
   } else if (norm.includes('روکش') || norm.includes('کراون') || norm.includes('crown')) {
     condition = 'crown'
     desc = 'روکش دندان'
-  } else if (norm.includes('کشیده') || norm.includes('کشیدن') || norm.includes('غایب') || norm.includes('missing') || norm.includes('extraction')) {
+  } else if (
+    norm.includes('کشیده') ||
+    norm.includes('کشیدن') ||
+    norm.includes('غایب') ||
+    norm.includes('missing') ||
+    norm.includes('extraction')
+  ) {
     condition = 'extraction'
     desc = 'کشیده شده / غایب'
   } else if (norm.includes('ایمپلنت') || norm.includes('فیکسچر') || norm.includes('کاشت')) {
     condition = 'implant'
     desc = 'ایمپلنت'
-  } else if (norm.includes('ترمیم') || norm.includes('پر شده') || norm.includes('پرشده') || norm.includes('کامپوزیت') || norm.includes('آمالگام')) {
+  } else if (
+    norm.includes('ترمیم') ||
+    norm.includes('پر شده') ||
+    norm.includes('پرشده') ||
+    norm.includes('کامپوزیت') ||
+    norm.includes('آمالگام')
+  ) {
     condition = 'restored'
     desc = 'ترمیم‌شده'
   } else if (norm.includes('شکسته') || norm.includes('شکستگی')) {

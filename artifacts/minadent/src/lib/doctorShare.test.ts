@@ -7,14 +7,12 @@ describe('🔴 محاسبات سهم پزشکان — طبق قرارداد اج
       { id: 't1', doctor_id: 'doc-mehdi', total_price: 10_000_000, status: 'completed' },
       { id: 't2', doctor_id: 'doc-mehdi', total_price: 5_000_000, status: 'completed', is_implant_part: true },
     ]
-    const labOrders: ShareLabOrder[] = [
-      { id: 'l1', doctor_id: 'doc-mehdi', cost: 3_000_000, status: 'delivered' },
-    ]
+    const labOrders: ShareLabOrder[] = [{ id: 'l1', doctor_id: 'doc-mehdi', cost: 3_000_000, status: 'delivered' }]
 
     const result = calculateDoctorShare(
       { doctorId: 'doc-mehdi', doctorName: 'مهدی', role: 'mehdi' },
       treatments,
-      labOrders,
+      labOrders
     )
 
     expect(result.totalGrossWork).toBe(15_000_000)
@@ -38,7 +36,7 @@ describe('🔴 محاسبات سهم پزشکان — طبق قرارداد اج
     const result = calculateDoctorShare(
       { doctorId: 'doc-mina', doctorName: 'دکتر مینا مازندرانی', role: 'mina' },
       treatments,
-      labOrders,
+      labOrders
     )
 
     // کار کل: ۱۶ میلیون
@@ -67,7 +65,7 @@ describe('🔴 محاسبات سهم پزشکان — طبق قرارداد اج
     const result = calculateDoctorShare(
       { doctorId: 'doc-mina', doctorName: 'دکتر مینا مازندرانی', role: 'mina' },
       treatments,
-      labOrders,
+      labOrders
     )
 
     expect(result.totalGrossWork).toBe(5_000_000)

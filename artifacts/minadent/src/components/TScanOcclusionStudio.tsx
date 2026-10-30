@@ -1,33 +1,11 @@
 // TScanOcclusionStudio.tsx — Digital Occlusion & T-Scan Force-Balance Biomechanics Studio
 // Implements Kerstein Disclusion Time Reduction (DTR), Center of Force (COF) & Bite Force Heatmap
 import React, { useState, useMemo } from 'react'
-import {
-  evaluateDigitalOcclusion,
-  TScanOcclusalRecordingInput,
-  ToothForceReading,
-  DigitalOcclusionReport,
-} from '../lib/digitalOcclusionTScanEngine'
+import { evaluateDigitalOcclusion, ToothForceReading, DigitalOcclusionReport } from '../lib/digitalOcclusionTScanEngine'
 import { Card, Button, Badge, showToast } from './ui'
-import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { createTScanRecording } from '../lib/api'
-import {
-  Sliders,
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  Sparkles,
-  Zap,
-  Clock,
-  Droplet,
-  Copy,
-  Printer,
-  Shield,
-  RotateCcw,
-  Save,
-  Loader2,
-  Target,
-} from 'lucide-react'
+import { Sliders, AlertTriangle, CheckCircle2, Zap, Clock, Copy, Printer, Save, Loader2, Target } from 'lucide-react'
 
 interface TScanOcclusionStudioProps {
   patientId?: string
@@ -146,7 +124,7 @@ export function TScanOcclusionStudio({
       ...prev,
       [fdi]: {
         percent: newPercent,
-        isImplantOrPorcelain: isImplant !== undefined ? isImplant : (prev[fdi]?.isImplantOrPorcelain || false),
+        isImplantOrPorcelain: isImplant !== undefined ? isImplant : prev[fdi]?.isImplantOrPorcelain || false,
       },
     }))
   }
@@ -179,7 +157,7 @@ export function TScanOcclusionStudio({
     setLeftSideForcePercent(50.2)
     setAnteriorForcePercent(10.0)
     setRightLateralDtSec(0.28)
-    setLeftLateralDtSec(0.30)
+    setLeftLateralDtSec(0.3)
     setProtrusiveDtSec(0.26)
     setHasHeadaches(false)
     setToothForces({
@@ -268,20 +246,28 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
             </div>
           </div>
 
-          ${report.occlusalTraumaRiskAlertsFa.length > 0 ? `
+          ${
+            report.occlusalTraumaRiskAlertsFa.length > 0
+              ? `
             <div class="warn">
               <strong>هشدارهای ترومای اکلوزال و آسیب بافتی:</strong><br/>
-              ${report.occlusalTraumaRiskAlertsFa.map(a => `• ${a}`).join('<br/>')}
+              ${report.occlusalTraumaRiskAlertsFa.map((a) => `• ${a}`).join('<br/>')}
             </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           <div class="card">
             <div class="card-title">دستور کار کرونوپلاستی دقیق (DTR Coronoplasty Guidance)</div>
-            ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `
+            ${
+              report.clinicalCoronoplastyGuidanceFa.length > 0
+                ? `
               <ul>
-                ${report.clinicalCoronoplastyGuidanceFa.map(g => `<li>${g}</li>`).join('')}
+                ${report.clinicalCoronoplastyGuidanceFa.map((g) => `<li>${g}</li>`).join('')}
               </ul>
-            ` : '<p>نیازی به تراش انتخابی اکلوژن وجود ندارد؛ تماس‌ها کاملاً فیزیولوژیک هستند.</p>'}
+            `
+                : '<p>نیازی به تراش انتخابی اکلوژن وجود ندارد؛ تماس‌ها کاملاً فیزیولوژیک هستند.</p>'
+            }
           </div>
 
           <div class="footer">
@@ -353,8 +339,16 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 <h2 className="text-lg font-black text-slate-800 dark:text-slate-100">
                   استودیو آنالیز دیجیتال تی-اسکن و اکلوژن (T-Scan DTR)
                 </h2>
-                <Badge color={report.isOcclusalBalanceHarmonious ? 'success' : report.isForceSpikeDetected ? 'danger' : 'warning'}>
-                  {report.isOcclusalBalanceHarmonious ? 'اکلوژن متعادل ۵۰/۵۰' : report.isForceSpikeDetected ? 'اسپایک بحرانی نیرو' : 'نیاز به تعدیل DTR'}
+                <Badge
+                  color={
+                    report.isOcclusalBalanceHarmonious ? 'success' : report.isForceSpikeDetected ? 'danger' : 'warning'
+                  }
+                >
+                  {report.isOcclusalBalanceHarmonious
+                    ? 'اکلوژن متعادل ۵۰/۵۰'
+                    : report.isForceSpikeDetected
+                      ? 'اسپایک بحرانی نیرو'
+                      : 'نیاز به تعدیل DTR'}
                 </Badge>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -463,11 +457,17 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
 
                 {/* Midline Axis */}
                 <line x1="210" y1="20" x2="210" y2="300" stroke="#475569" strokeWidth="1.5" strokeDasharray="3 3" />
-                <text x="215" y="310" fill="#64748b" fontSize="9">خط وسط دندانی (Midline)</text>
+                <text x="215" y="310" fill="#64748b" fontSize="9">
+                  خط وسط دندانی (Midline)
+                </text>
 
                 {/* Left / Right Hemisphere Indicators */}
-                <text x="110" y="295" fill="#94a3b8" fontSize="11" fontWeight="bold">سمت راست ({rightSideForcePercent.toFixed(1)}٪)</text>
-                <text x="260" y="295" fill="#94a3b8" fontSize="11" fontWeight="bold">سمت چپ ({leftSideForcePercent.toFixed(1)}٪)</text>
+                <text x="110" y="295" fill="#94a3b8" fontSize="11" fontWeight="bold">
+                  سمت راست ({rightSideForcePercent.toFixed(1)}٪)
+                </text>
+                <text x="260" y="295" fill="#94a3b8" fontSize="11" fontWeight="bold">
+                  سمت چپ ({leftSideForcePercent.toFixed(1)}٪)
+                </text>
 
                 {/* Individual Teeth Force Heatmap Nodes */}
                 {ARCH_TEETH.map((tooth) => {
@@ -495,7 +495,10 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                     <g
                       key={tooth.fdi}
                       className="cursor-pointer transition-all"
-                      onClick={() => { h.tap(); setSelectedToothFdi(tooth.fdi) }}
+                      onClick={() => {
+                        h.tap()
+                        setSelectedToothFdi(tooth.fdi)
+                      }}
                     >
                       {/* Spike Pulsating Aura */}
                       {isSpike && (
@@ -613,13 +616,14 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
             <div className="space-y-2.5 text-xs">
               {report.clinicalCoronoplastyGuidanceFa.length > 0 ? (
                 report.clinicalCoronoplastyGuidanceFa.map((step, idx) => (
-                  <div key={idx} className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800/50 flex items-start gap-2">
+                  <div
+                    key={idx}
+                    className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800/50 flex items-start gap-2"
+                  >
                     <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center text-3xs font-bold shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
-                    <p className="text-amber-800 dark:text-amber-300 text-2xs leading-relaxed font-semibold">
-                      {step}
-                    </p>
+                    <p className="text-amber-800 dark:text-amber-300 text-2xs leading-relaxed font-semibold">{step}</p>
                   </div>
                 ))
               ) : (
@@ -656,7 +660,11 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 <Target className="w-4 h-4 text-indigo-600" />
                 تنظیم بار دندان شماره #{selectedToothFdi}
               </span>
-              <Badge color={selectedToothData.percent > 20 ? 'danger' : selectedToothData.percent > 12 ? 'warning' : 'success'}>
+              <Badge
+                color={
+                  selectedToothData.percent > 20 ? 'danger' : selectedToothData.percent > 12 ? 'warning' : 'success'
+                }
+              >
                 {selectedToothData.percent.toFixed(1)}% از کل نیرو
               </Badge>
             </div>
@@ -664,7 +672,9 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
             <div className="space-y-2">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-600 dark:text-slate-400">سهم دندان از نیروی بایت:</span>
-                <span className={`font-mono font-bold ${selectedToothData.percent > 20 ? 'text-rose-600 font-black' : 'text-slate-800 dark:text-slate-200'}`}>
+                <span
+                  className={`font-mono font-bold ${selectedToothData.percent > 20 ? 'text-rose-600 font-black' : 'text-slate-800 dark:text-slate-200'}`}
+                >
                   {selectedToothData.percent.toFixed(1)}٪
                 </span>
               </div>
@@ -687,7 +697,9 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 <input
                   type="checkbox"
                   checked={selectedToothData.isImplantOrPorcelain}
-                  onChange={(e) => handleUpdateToothForce(selectedToothFdi, selectedToothData.percent, e.target.checked)}
+                  onChange={(e) =>
+                    handleUpdateToothForce(selectedToothFdi, selectedToothData.percent, e.target.checked)
+                  }
                   className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4"
                 />
                 <span className="text-slate-700 dark:text-slate-300 font-semibold">
@@ -736,7 +748,9 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   سهم دندان‌های قدامی (Anterior Load):
                 </span>
-                <span className={`font-mono font-bold ${anteriorForcePercent > 18 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                <span
+                  className={`font-mono font-bold ${anteriorForcePercent > 18 ? 'text-rose-600' : 'text-emerald-600'}`}
+                >
                   {anteriorForcePercent.toFixed(1)}٪
                 </span>
               </div>
@@ -760,7 +774,9 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   زمان دیسکلوژن حرکت طرفی راست (Right DT):
                 </span>
-                <span className={`font-mono font-bold ${rightLateralDtSec >= 0.5 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                <span
+                  className={`font-mono font-bold ${rightLateralDtSec >= 0.5 ? 'text-rose-600' : 'text-emerald-600'}`}
+                >
                   {rightLateralDtSec.toFixed(2)} ثانیه
                 </span>
               </div>
@@ -781,7 +797,9 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   زمان دیسکلوژن حرکت طرفی چپ (Left DT):
                 </span>
-                <span className={`font-mono font-bold ${leftLateralDtSec >= 0.5 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                <span
+                  className={`font-mono font-bold ${leftLateralDtSec >= 0.5 ? 'text-rose-600' : 'text-emerald-600'}`}
+                >
                   {leftLateralDtSec.toFixed(2)} ثانیه
                 </span>
               </div>
@@ -813,21 +831,25 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
           </Card>
 
           {/* Diagnosis Summary Card */}
-          <Card className={`p-4 sm:p-5 border-2 ${
-            report.isOcclusalBalanceHarmonious
-              ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-500'
-              : report.isForceSpikeDetected
-              ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-500'
-              : 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-500'
-          }`}>
+          <Card
+            className={`p-4 sm:p-5 border-2 ${
+              report.isOcclusalBalanceHarmonious
+                ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-500'
+                : report.isForceSpikeDetected
+                  ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-500'
+                  : 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-500'
+            }`}
+          >
             <div className="flex items-start gap-3">
-              <div className={`p-2.5 rounded-xl ${
-                report.isOcclusalBalanceHarmonious
-                  ? 'bg-emerald-600 text-white'
-                  : report.isForceSpikeDetected
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-amber-600 text-white'
-              }`}>
+              <div
+                className={`p-2.5 rounded-xl ${
+                  report.isOcclusalBalanceHarmonious
+                    ? 'bg-emerald-600 text-white'
+                    : report.isForceSpikeDetected
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-amber-600 text-white'
+                }`}
+              >
                 {report.isOcclusalBalanceHarmonious ? (
                   <CheckCircle2 className="w-5 h-5" />
                 ) : (
@@ -835,12 +857,8 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
                 )}
               </div>
               <div className="space-y-1 text-xs">
-                <span className="font-black text-sm block text-slate-900 dark:text-slate-100">
-                  {report.summaryFa}
-                </span>
-                <p className="font-semibold text-slate-700 dark:text-slate-300">
-                  {report.disclusionTimeDiagnosisFa}
-                </p>
+                <span className="font-black text-sm block text-slate-900 dark:text-slate-100">{report.summaryFa}</span>
+                <p className="font-semibold text-slate-700 dark:text-slate-300">{report.disclusionTimeDiagnosisFa}</p>
                 <p className="text-3xs text-slate-500 dark:text-slate-400 pt-1">
                   پروتکل استاندارد Kerstein DTR جهت قطع فیدبک عضلانی ماستر و رفع فشارهای مخرب اینترفرانس دندان‌های خلفی.
                 </p>

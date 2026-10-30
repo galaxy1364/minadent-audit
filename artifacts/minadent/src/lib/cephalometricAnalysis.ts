@@ -73,11 +73,13 @@ export function analyzeCephalometrics(input: CephalometricMeasurements): Cephalo
   // 2. Maxillary & Mandibular Positions
   let maxillaFa = 'موقعیت قدامی-خلفی فک بالا در محدوده نرمال (Orthognathic)'
   if (input.snaAngleDeg > 84) maxillaFa = `پروگناتیسم فک بالا (SNA = ${input.snaAngleDeg}° - Maxillary Prognathism)`
-  else if (input.snaAngleDeg < 80) maxillaFa = `رتروگناتیسم فک بالا (SNA = ${input.snaAngleDeg}° - Maxillary Retrognathism)`
+  else if (input.snaAngleDeg < 80)
+    maxillaFa = `رتروگناتیسم فک بالا (SNA = ${input.snaAngleDeg}° - Maxillary Retrognathism)`
 
   let mandibleFa = 'موقعیت قدامی-خلفی فک پایین در محدوده نرمال'
   if (input.snbAngleDeg > 82) mandibleFa = `پروگناتیسم فک پایین (SNB = ${input.snbAngleDeg}° - Mandibular Prognathism)`
-  else if (input.snbAngleDeg < 78) mandibleFa = `رتروگناتیسم فک پایین (SNB = ${input.snbAngleDeg}° - Mandibular Retrognathism)`
+  else if (input.snbAngleDeg < 78)
+    mandibleFa = `رتروگناتیسم فک پایین (SNB = ${input.snbAngleDeg}° - Mandibular Retrognathism)`
 
   // 3. Vertical Growth Pattern (FMA Angle)
   let vertical: VerticalGrowthPattern = 'NORMODIVERGENT'
@@ -113,9 +115,12 @@ export function analyzeCephalometrics(input: CephalometricMeasurements): Cephalo
   }
 
   // 5. Surgical threshold (ANB > 7 or ANB < -3 in adults)
-  const isSurgical = input.patientAge >= 17 && (input.anbAngleDeg > 7 || input.anbAngleDeg < -3 || input.fmaAngleDeg > 35)
+  const isSurgical =
+    input.patientAge >= 17 && (input.anbAngleDeg > 7 || input.anbAngleDeg < -3 || input.fmaAngleDeg > 35)
   if (isSurgical) {
-    diagnoses.push('دیسکرپانسی شدید اسکلتی فراتر از توان درمان صرفاً ارتودنسی؛ نیازمند جراحی فک (Orthognathic Surgery Candidate)')
+    diagnoses.push(
+      'دیسکرپانسی شدید اسکلتی فراتر از توان درمان صرفاً ارتودنسی؛ نیازمند جراحی فک (Orthognathic Surgery Candidate)'
+    )
   }
 
   return {

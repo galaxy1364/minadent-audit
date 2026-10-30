@@ -28,9 +28,20 @@ export interface ConsentValidationResult {
 }
 
 const MANDATORY_CONSENT_PROCEDURES = [
-  'ایمپلنت', 'کاشت ایمپلنت', 'فیکسچر', 'سینوس لیفت', 'پیوند استخوان',
-  'جراحی عقل نهفته', 'جراحی دندان عقل', 'اپیکواکتومی', 'جراحی فلپ',
-  'implant', 'sinus lift', 'bone graft', 'impacted tooth', 'apicoectomy'
+  'ایمپلنت',
+  'کاشت ایمپلنت',
+  'فیکسچر',
+  'سینوس لیفت',
+  'پیوند استخوان',
+  'جراحی عقل نهفته',
+  'جراحی دندان عقل',
+  'اپیکواکتومی',
+  'جراحی فلپ',
+  'implant',
+  'sinus lift',
+  'bone graft',
+  'impacted tooth',
+  'apicoectomy',
 ]
 
 /**
@@ -56,24 +67,35 @@ export function validateConsentModification(
     Boolean(existingConsent.signature_data && existingConsent.signature_data.trim().length > 0)
 
   if (isAlreadySigned) {
+    if (
+      existingConsent.signature_data &&
+      ((updatedFields.signature_data !== undefined &&
+        updatedFields.signature_data !== existingConsent.signature_data) ||
+        updatedFields.signed_by_patient === false)
+    ) {
+      return {
+        valid: false,
+        immutableBlocked: true,
+        error: 'تصویر امضای ثبت‌شده قابل حذف یا جایگزینی نیست؛ فرم متمم جدید ثبت کنید.',
+      }
+    }
     // Check if critical legal/clinical fields are being modified
     const isDescriptionChanged =
       updatedFields.treatment_description !== undefined &&
       (updatedFields.treatment_description || '').trim() !== (existingConsent.treatment_description || '').trim()
 
     const isRisksChanged =
-      updatedFields.risks !== undefined &&
-      (updatedFields.risks || '').trim() !== (existingConsent.risks || '').trim()
+      updatedFields.risks !== undefined && (updatedFields.risks || '').trim() !== (existingConsent.risks || '').trim()
 
     const isNotesChanged =
-      updatedFields.notes !== undefined &&
-      (updatedFields.notes || '').trim() !== (existingConsent.notes || '').trim()
+      updatedFields.notes !== undefined && (updatedFields.notes || '').trim() !== (existingConsent.notes || '').trim()
 
     if (isDescriptionChanged || isRisksChanged || isNotesChanged) {
       return {
         valid: false,
         immutableBlocked: true,
-        error: 'فرم رضایت‌نامه قبلاً توسط بیمار امضا شده است و طبق الزامات قانونی و پرونده سلامت الکترونیک، متن شرح درمان، خطرات و توافقات پس از امضا قابل ویرایش یا دستکاری نیست. در صورت لزوم، فرم متمم جدید ثبت فرمایید.',
+        error:
+          'فرم رضایت‌نامه قبلاً توسط بیمار امضا شده است و طبق الزامات قانونی و پرونده سلامت الکترونیک، متن شرح درمان، خطرات و توافقات پس از امضا قابل ویرایش یا دستکاری نیست. در صورت لزوم، فرم متمم جدید ثبت فرمایید.',
       }
     }
   }

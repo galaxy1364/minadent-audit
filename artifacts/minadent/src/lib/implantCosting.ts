@@ -31,25 +31,25 @@ export interface CostKind {
 
 export const COST_KINDS: readonly CostKind[] = [
   // ── جراحی ─────────────────────────────────────────────
-  { kind: 'extraction',        label: 'کشیدن دندان',            group: 'surgical' },
-  { kind: 'bone_graft',        label: 'پیوند استخوان (پودر)',   group: 'surgical' },
-  { kind: 'membrane',          label: 'ممبران',                  group: 'surgical' },
-  { kind: 'sinus_lift',        label: 'سینوس لیفت',              group: 'surgical' },
-  { kind: 'gum_surgery',       label: 'جراحی لثه',               group: 'surgical' },
-  { kind: 'gbr',               label: 'بازسازی استخوان (GBR)',  group: 'surgical' },
-  { kind: 'immediate_loading', label: 'بارگذاری فوری',           group: 'surgical' },
-  { kind: 'jaw_surgery',       label: 'جراحی فک',                group: 'surgical' },
+  { kind: 'extraction', label: 'کشیدن دندان', group: 'surgical' },
+  { kind: 'bone_graft', label: 'پیوند استخوان (پودر)', group: 'surgical' },
+  { kind: 'membrane', label: 'ممبران', group: 'surgical' },
+  { kind: 'sinus_lift', label: 'سینوس لیفت', group: 'surgical' },
+  { kind: 'gum_surgery', label: 'جراحی لثه', group: 'surgical' },
+  { kind: 'gbr', label: 'بازسازی استخوان (GBR)', group: 'surgical' },
+  { kind: 'immediate_loading', label: 'بارگذاری فوری', group: 'surgical' },
+  { kind: 'jaw_surgery', label: 'جراحی فک', group: 'surgical' },
   // ── دستمزد ────────────────────────────────────────────
-  { kind: 'surgeon_fee',       label: 'دستمزد جراح',             group: 'fee' },
-  { kind: 'prosthodontist_fee',label: 'دستمزد پروتزکار',         group: 'fee' },
+  { kind: 'surgeon_fee', label: 'دستمزد جراح', group: 'fee' },
+  { kind: 'prosthodontist_fee', label: 'دستمزد پروتزکار', group: 'fee' },
   // ── پروتز ─────────────────────────────────────────────
-  { kind: 'crown_pfm',         label: 'روکش PFM',                group: 'prosthetic', countable: true, hasRetention: true },
-  { kind: 'crown_zirconia',    label: 'روکش زیرکونیا',           group: 'prosthetic', countable: true, hasRetention: true },
-  { kind: 'crown_ips',         label: 'روکش IPS',                group: 'prosthetic', countable: true, hasRetention: true },
-  { kind: 'pontic',            label: 'پونتیک',                  group: 'prosthetic', countable: true },
-  { kind: 'abutment',          label: 'اباتمنت',                 group: 'prosthetic', countable: true },
+  { kind: 'crown_pfm', label: 'روکش PFM', group: 'prosthetic', countable: true, hasRetention: true },
+  { kind: 'crown_zirconia', label: 'روکش زیرکونیا', group: 'prosthetic', countable: true, hasRetention: true },
+  { kind: 'crown_ips', label: 'روکش IPS', group: 'prosthetic', countable: true, hasRetention: true },
+  { kind: 'pontic', label: 'پونتیک', group: 'prosthetic', countable: true },
+  { kind: 'abutment', label: 'اباتمنت', group: 'prosthetic', countable: true },
   // ── سایر ──────────────────────────────────────────────
-  { kind: 'other',             label: 'سایر',                    group: 'surgical' },
+  { kind: 'other', label: 'سایر', group: 'surgical' },
 ] as const
 
 export const RETENTION_LABELS: Record<string, string> = {
@@ -64,8 +64,7 @@ export const GROUP_LABELS: Record<CostGroup, string> = {
 }
 
 export function costKindMeta(kind: string): CostKind {
-  return COST_KINDS.find((k) => k.kind === kind)
-    ?? { kind, label: kind, group: 'surgical' }
+  return COST_KINDS.find((k) => k.kind === kind) ?? { kind, label: kind, group: 'surgical' }
 }
 
 export interface CostItemLike {
@@ -199,10 +198,7 @@ export interface DerivedLabOrder {
   notes: string
 }
 
-export function deriveLabOrderFromImplant(
-  c: ImplantCaseForLab,
-  items: CostItemLike[],
-): DerivedLabOrder {
+export function deriveLabOrderFromImplant(c: ImplantCaseForLab, items: CostItemLike[]): DerivedLabOrder {
   const active = items.filter((i) => i.is_active !== false)
   const crowns = active.filter((i) => i.kind in CROWN_MATERIAL)
   const pontics = active.filter((i) => i.kind === 'pontic')

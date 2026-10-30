@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "test": "node scripts/verify-suite.mjs && node scripts/git-deploy.mjs",
+    "test": "pnpm --filter @workspace/minadent run test && tsx scripts/verify-suite.mjs",
     "preinstall": "node scripts/preinstall.mjs",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
@@ -11,14 +11,16 @@
     "e2e:install": "pnpm --filter @workspace/minadent run e2e:install"
   },
   "private": true,
+  "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": ">=20.11.0"
+    "node": ">=24"
   },
   "dependencies": {
     "@replit/connectors-sdk": "^0.4.3"
   },
   "devDependencies": {
     "prettier": "^3.9.6",
+    "tsx": "4.23.13",
     "typescript": "~5.9.3"
   }
 }

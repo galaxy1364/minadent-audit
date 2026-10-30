@@ -78,8 +78,14 @@ export const ARCH_DISCREPANCY_LABELS: Record<ArchDiscrepancyDegree, { label: str
 
 export const FACIAL_PROFILE_LABELS: Record<FacialProfileType, { label: string; clinical: string }> = {
   straight: { label: 'مستقیم (Straight / Orthognathic)', clinical: 'پروفایل هماهنگ اسکلتی فکین' },
-  convex: { label: 'محدب (Convex Profile)', clinical: 'نشان‌دهنده رتروگناتیسم مندیبل یا پروگناتیسم ماگزیلا (اسکلتال کلاس ۲)' },
-  concave: { label: 'مقعر (Concave Profile)', clinical: 'نشان‌دهنده پروگناتیسم مندیبل یا هیپوپلازی ماگزیلا (اسکلتال کلاس ۳)' },
+  convex: {
+    label: 'محدب (Convex Profile)',
+    clinical: 'نشان‌دهنده رتروگناتیسم مندیبل یا پروگناتیسم ماگزیلا (اسکلتال کلاس ۲)',
+  },
+  concave: {
+    label: 'مقعر (Concave Profile)',
+    clinical: 'نشان‌دهنده پروگناتیسم مندیبل یا هیپوپلازی ماگزیلا (اسکلتال کلاس ۳)',
+  },
 }
 
 export const LIP_COMPETENCE_LABELS: Record<LipCompetenceType, string> = {
@@ -371,9 +377,10 @@ export function calculateOrthoComplexity(exam: Partial<OrthoExam>, patient?: Pat
     primaryCdtTitle = 'Limited Orthodontic Treatment of the Primary Dentition'
   } else if (age < 12) {
     primaryCdtCode = score > 45 ? 'D8070' : 'D8020'
-    primaryCdtTitle = score > 45
-      ? 'Comprehensive Orthodontic Treatment of Transitional Dentition'
-      : 'Limited Orthodontic Treatment of Transitional Dentition'
+    primaryCdtTitle =
+      score > 45
+        ? 'Comprehensive Orthodontic Treatment of Transitional Dentition'
+        : 'Limited Orthodontic Treatment of Transitional Dentition'
   } else if (age >= 19) {
     primaryCdtCode = 'D8090'
     primaryCdtTitle = 'Comprehensive Orthodontic Treatment of the Adult Dentition'
@@ -431,12 +438,10 @@ export function createEmptyOrthoExam(patientId: string): OrthoExamInput {
 // Printable Orthodontic Case Summary & Referral HTML
 // ============================================================================
 
-export function generateOrthoReportHtml(
-  exam: OrthoExam,
-  patient?: Patient | null,
-  doctor?: Doctor | null
-): string {
-  const patientName = patient ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار بدون نام' : 'بیمار بدون نام'
+export function generateOrthoReportHtml(exam: OrthoExam, patient?: Patient | null, doctor?: Doctor | null): string {
+  const patientName = patient
+    ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار بدون نام'
+    : 'بیمار بدون نام'
   const doctorName = doctor?.name ? `دکتر ${doctor.name}` : 'متخصص ارتودنسی کلینیک'
   const dateStr = toJalaliStringPretty(exam.exam_date || new Date().toISOString())
   const oj = analyzeOverjet(exam.overjet_mm ?? 2)
@@ -475,11 +480,15 @@ export function generateOrthoReportHtml(
             مدت زمان تخمینی درمان: <b>${toPersianDigits(exam.estimated_duration_months || complexity.recommendedDurationMonths)} ماه</b>
           </span>
         </div>
-        ${complexity.riskFactors.length > 0 ? `
+        ${
+          complexity.riskFactors.length > 0
+            ? `
           <div style="margin-top: 8px; font-size: 11px; color: #475569;">
             <b>یافته‌های شاخص بالینی:</b> ${complexity.riskFactors.join(' • ')}
           </div>
-        ` : ''}
+        `
+            : ''
+        }
       </div>
 
       <!-- Angle's Classification Table -->
@@ -619,7 +628,9 @@ export function calculateIotnGrade(exam: Partial<OrthoExamInput>): IotnResult {
     rationales.push(`اورجت بسیار شدید (${toPersianDigits(oj)}mm > 9mm) با ریسک ترومای حاد دندانی (Grade 5a)`)
   }
   if (oj < -3.5) {
-    rationales.push(`کراس‌بایت قدامی معکوس شدید (${toPersianDigits(Math.abs(oj))}mm > 3.5mm) با اختلال عملکردی (Grade 5m)`)
+    rationales.push(
+      `کراس‌بایت قدامی معکوس شدید (${toPersianDigits(Math.abs(oj))}mm > 3.5mm) با اختلال عملکردی (Grade 5m)`
+    )
   }
   if (rationales.length > 0) {
     return {
@@ -690,7 +701,12 @@ export function calculateIotnGrade(exam: Partial<OrthoExamInput>): IotnResult {
   }
 
   // Grade 2: Little Need
-  if (exam.crowding_upper === 'mild' || exam.crowding_lower === 'mild' || exam.spacing_upper === 'mild' || exam.spacing_lower === 'mild') {
+  if (
+    exam.crowding_upper === 'mild' ||
+    exam.crowding_lower === 'mild' ||
+    exam.spacing_upper === 'mild' ||
+    exam.spacing_lower === 'mild'
+  ) {
     rationales.push('نامنظمی یا فاصله خفیف دندان‌ها کمتر از ۲ تا ۳ میلی‌متر (Grade 2d)')
   }
   if (rationales.length > 0) {
@@ -723,15 +739,25 @@ export function parseOrthoVoiceExam(transcript: string): Partial<OrthoExamInput>
   const result: Partial<OrthoExamInput> = {}
   if (!transcript || typeof transcript !== 'string') return result
 
-  const text = transcript
-    .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d).toString())
-    .toLowerCase()
+  const text = transcript.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d).toString()).toLowerCase()
 
   // 1. Molar Classes
-  if (text.includes('کلاس دو بخش یک') || text.includes('کلاس ۲ بخش ۱') || text.includes('کلاس دو دیویژن یک') || text.includes('کلاس ۲ دیویژن ۱') || text.includes('کلاس دو یک')) {
+  if (
+    text.includes('کلاس دو بخش یک') ||
+    text.includes('کلاس ۲ بخش ۱') ||
+    text.includes('کلاس دو دیویژن یک') ||
+    text.includes('کلاس ۲ دیویژن ۱') ||
+    text.includes('کلاس دو یک')
+  ) {
     result.molar_class_right = 'class_2_div_1'
     result.molar_class_left = 'class_2_div_1'
-  } else if (text.includes('کلاس دو بخش دو') || text.includes('کلاس ۲ بخش ۲') || text.includes('کلاس دو دیویژن دو') || text.includes('کلاس ۲ دیویژن ۲') || text.includes('کلاس دو دو')) {
+  } else if (
+    text.includes('کلاس دو بخش دو') ||
+    text.includes('کلاس ۲ بخش ۲') ||
+    text.includes('کلاس دو دیویژن دو') ||
+    text.includes('کلاس ۲ دیویژن ۲') ||
+    text.includes('کلاس دو دو')
+  ) {
     result.molar_class_right = 'class_2_div_2'
     result.molar_class_left = 'class_2_div_2'
   } else if (text.includes('کلاس سه') || text.includes('کلاس ۳')) {
@@ -807,4 +833,3 @@ export function parseOrthoVoiceExam(transcript: string): Partial<OrthoExamInput>
 
   return result
 }
-

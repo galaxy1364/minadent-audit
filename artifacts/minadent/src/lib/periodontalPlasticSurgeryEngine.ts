@@ -1,3 +1,4 @@
+import { toPersianDigits } from './persianDate'
 /**
  * periodontalPlasticSurgeryEngine.ts — Periodontal Plastic Surgery & Cairo Root Coverage Engine
  *
@@ -60,7 +61,9 @@ export function evaluatePeriodontalPlasticSurgery(input: GingivalRecessionInput)
   const precautions: string[] = []
 
   if (input.patientIsActiveSmoker) {
-    precautions.push('مصرف فعال دخانیات: انقباض عروقی ناشی از نیکوتین خونرسانی پیوند بافت همبند (SCTG) را به شدت تضعیف کرده و شانس پوشش کامل ریشه را تا ۵۰٪ کاهش می‌دهد. الزام به قطع مصرف حداقل ۴ هفته قبل از جراحی.')
+    precautions.push(
+      'مصرف فعال دخانیات: انقباض عروقی ناشی از نیکوتین خونرسانی پیوند بافت همبند (SCTG) را به شدت تضعیف کرده و شانس پوشش کامل ریشه را تا ۵۰٪ کاهش می‌دهد. الزام به قطع مصرف حداقل ۴ هفته قبل از جراحی.'
+    )
   }
 
   // 1. Determine Cairo Classification
@@ -70,16 +73,22 @@ export function evaluatePeriodontalPlasticSurgery(input: GingivalRecessionInput)
 
   if (input.interproximalAttachmentLossMm === 0) {
     cairoType = 'CAIRO_RT1'
-    cairoDesc = 'کلاس یک کایرو (Cairo RT1): تحلیل لثه باکال بدون هیچ‌گونه تخریب یا از دست رفتن اتصال در پاپیلاهای بین‌دندانی (CEJ اینترپروگزیمال غیرقابل لمس است).'
-    predictability = 'پیش‌آگهی عالی: دستیابی به پوشش ۱۰۰٪ کامل ریشه (100% Complete Root Coverage) با رعایت اصول جراحی کاملاً قابل پیش‌بینی است.'
+    cairoDesc =
+      'کلاس یک کایرو (Cairo RT1): تحلیل لثه باکال بدون هیچ‌گونه تخریب یا از دست رفتن اتصال در پاپیلاهای بین‌دندانی (CEJ اینترپروگزیمال غیرقابل لمس است).'
+    predictability =
+      'پیش‌آگهی عالی: دستیابی به پوشش ۱۰۰٪ کامل ریشه (100% Complete Root Coverage) با رعایت اصول جراحی کاملاً قابل پیش‌بینی است.'
   } else if (input.interproximalAttachmentLossMm <= input.buccalRecessionDepthMm) {
     cairoType = 'CAIRO_RT2'
-    cairoDesc = 'کلاس دو کایرو (Cairo RT2): تحلیل لثه باکال همراه با از دست رفتن خفیف تا متوسط استخوان و لثه بین‌دندانی (میزان تخریب بین‌دندانی کمتر یا مساوی تحلیل لثه باکال است).'
-    predictability = 'پیش‌آگهی متوسط: پوشش نسبی ریشه (Partial Root Coverage بین ۶۰ تا ۸۰ درصد) قابل دستیابی است؛ بازسازی کامل تا سطح اصلی CEJ به دلیل افت قله استخوان بین‌دندانی غیرممکن است.'
+    cairoDesc =
+      'کلاس دو کایرو (Cairo RT2): تحلیل لثه باکال همراه با از دست رفتن خفیف تا متوسط استخوان و لثه بین‌دندانی (میزان تخریب بین‌دندانی کمتر یا مساوی تحلیل لثه باکال است).'
+    predictability =
+      'پیش‌آگهی متوسط: پوشش نسبی ریشه (Partial Root Coverage بین ۶۰ تا ۸۰ درصد) قابل دستیابی است؛ بازسازی کامل تا سطح اصلی CEJ به دلیل افت قله استخوان بین‌دندانی غیرممکن است.'
   } else {
     cairoType = 'CAIRO_RT3'
-    cairoDesc = 'کلاس سه کایرو (Cairo RT3): تخریب شدید استخوان و لثه بین‌دندانی که میزان آن فراتر از تحلیل لثه باکال است.'
-    predictability = 'عدم پیش‌بینی پوشش ریشه: جراحی پلاستیک جهت پوشش ریشه اندیکاسیون ندارد؛ تمرکز بر کنترل بیوفیلم، درمان غیرجراحی پریودنتال و حفظ پایداری بافت باقیمانده است.'
+    cairoDesc =
+      'کلاس سه کایرو (Cairo RT3): تخریب شدید استخوان و لثه بین‌دندانی که میزان آن فراتر از تحلیل لثه باکال است.'
+    predictability =
+      'عدم پیش‌بینی پوشش ریشه: جراحی پلاستیک جهت پوشش ریشه اندیکاسیون ندارد؛ تمرکز بر کنترل بیوفیلم، درمان غیرجراحی پریودنتال و حفظ پایداری بافت باقیمانده است.'
   }
 
   // 2. Surgical Modality Selection
@@ -94,7 +103,8 @@ export function evaluatePeriodontalPlasticSurgery(input: GingivalRecessionInput)
   } else if (input.isAestheticZone) {
     approach = 'CORONALLY_ADVANCED_TUNNEL_MCAT'
     approachName = 'تکنیک تونل پیشرفته به سمت تاجی (Modified Coronally Advanced Tunnel - MCAT)'
-    donorSite = 'برداشت پیوند بافت همبند زیرمخاطی (SCTG) از ناحیه کام به روش تک‌برش یا توبروزیته فک بالا جهت دستیابی به بافت کلاژنه متراکم.'
+    donorSite =
+      'برداشت پیوند بافت همبند زیرمخاطی (SCTG) از ناحیه کام به روش تک‌برش یا توبروزیته فک بالا جهت دستیابی به بافت کلاژنه متراکم.'
   } else if (input.keratinizedTissueWidthMm < 2.0 && !input.isAestheticZone) {
     approach = 'FREE_GINGIVAL_GRAFT_FGG'
     approachName = 'پیوند لثه آزاد (Free Gingival Graft - FGG)'
@@ -110,11 +120,12 @@ export function evaluatePeriodontalPlasticSurgery(input: GingivalRecessionInput)
     ? 'پروتکل آماده‌سازی سطح ریشه: مسطح کردن لبه‌های تیز ضایعه گوه ابفرکشن (NCCL) با فرز الماسی بسیار نرم و سوهان ریشه، شستشو با ژل EDTA ۲۴٪ به مدت ۲ دقیقه جهت حذف لایه اسمیر و اکسپوز رشته‌های کلاژن عاجی.'
     : 'دبریدمان ملایم سطح ریشه با کورت‌های مینی گراسی و آماده‌سازی شیمیایی با EDTA ۲۴٪ به مدت ۲ دقیقه.'
 
-  const phenotypeGuidance = input.gingivalThicknessMm < 0.8
-    ? 'فنوتیپ لثه‌ای بسیار نازک (< 0.8 mm): تعبیه پیوند بافت همبند (SCTG) الزامی است تا فنوتیپ به بافت ضخیم (> 1.2 mm) تبدیل شده و از عود مجدد تحلیل در آینده جلوگیری به عمل آید.'
-    : 'فنوتیپ لثه‌ای متوسط/ضخیم: پایداری بلندمدت فلپ پیشرفته تاجی با پیوند بافتی به حداکثر می‌رسد.'
+  const phenotypeGuidance =
+    input.gingivalThicknessMm < 0.8
+      ? 'فنوتیپ لثه‌ای بسیار نازک (< 0.8 mm): تعبیه پیوند بافت همبند (SCTG) الزامی است تا فنوتیپ به بافت ضخیم (> 1.2 mm) تبدیل شده و از عود مجدد تحلیل در آینده جلوگیری به عمل آید.'
+      : 'فنوتیپ لثه‌ای متوسط/ضخیم: پایداری بلندمدت فلپ پیشرفته تاجی با پیوند بافتی به حداکثر می‌رسد.'
 
-  let summaryFa = `تشخیص: ${cairoDesc}. ${predictability} روش جراحی انتخابی: ${approachName}.`
+  const summaryFa = `تشخیص: ${cairoDesc}. ${predictability} روش جراحی انتخابی: ${approachName}.`
 
   return {
     cairoClassification: cairoType,
@@ -155,24 +166,28 @@ export function evaluatePalatalDonorSite(
   if (vaultShape === 'SHALLOW') {
     gpaDistance = 7.0
     safeHeight = 4.0
-    alert = 'هشدار شریان پالاتین بزرگ (GPA): کام کم‌عمق و فاصله بسیار کم شریان تا لبه لثه (حدود ۷ میلی‌متر). خطر خونریزی شریانی بالا؛ توصیه به تکنیک تک‌برش یا برداشت از توبروزیته فک بالا.'
+    alert =
+      'هشدار شریان پالاتین بزرگ (GPA): کام کم‌عمق و فاصله بسیار کم شریان تا لبه لثه (حدود ۷ میلی‌متر). خطر خونریزی شریانی بالا؛ توصیه به تکنیک تک‌برش یا برداشت از توبروزیته فک بالا.'
   } else if (vaultShape === 'AVERAGE') {
     gpaDistance = 12.0
     safeHeight = 8.0
-    alert = 'آناتومی کام متوسط: فاصله ایمن شریان پالاتین بزرگ حدود ۱۲ میلی‌متر از CEJ است. حاشیه امن ۲ میلی‌متری از ناودان عروقی رعایت شود.'
+    alert =
+      'آناتومی کام متوسط: فاصله ایمن شریان پالاتین بزرگ حدود ۱۲ میلی‌متر از CEJ است. حاشیه امن ۲ میلی‌متری از ناودان عروقی رعایت شود.'
   } else {
     gpaDistance = 17.0
     safeHeight = 11.0
-    alert = 'کام عمیق U شکل (ایده‌آل): بیشترین فاصله تا شریان پالاتین (حدود ۱۷ میلی‌متر). امکان برداشت گرافت‌های همبند وسیع با ضخامت دلخواه.'
+    alert =
+      'کام عمیق U شکل (ایده‌آل): بیشترین فاصله تا شریان پالاتین (حدود ۱۷ میلی‌متر). امکان برداشت گرافت‌های همبند وسیع با ضخامت دلخواه.'
   }
 
   return {
     vaultShape,
     gpaDistanceToCejMm: gpaDistance,
     safeHarvestHeightMm: safeHeight,
-    recommendedTechniqueFa: desiredGraftLengthMm > 15
-      ? 'برداشت نواری گسترده ساب‌اپیتلیال از پرمولر اول تا مولر اول با تکنیک تک‌برش هرزیلر (Hürzeler Single Incision)'
-      : 'برداشت بافت همبند با تکنیک پاکت جهت حفظ حداکثری خونرسانی فلپ اولیه کام',
+    recommendedTechniqueFa:
+      desiredGraftLengthMm > 15
+        ? 'برداشت نواری گسترده ساب‌اپیتلیال از پرمولر اول تا مولر اول با تکنیک تک‌برش هرزیلر (Hürzeler Single Incision)'
+        : 'برداشت بافت همبند با تکنیک پاکت جهت حفظ حداکثری خونرسانی فلپ اولیه کام',
     arterySafetyAlertFa: alert,
   }
 }
@@ -218,7 +233,6 @@ export function calculateRootCoverageEstheticScore(input: ResScoreInput): ResSco
   return {
     totalScore: total,
     estheticOutcomeCategoryFa: outcome,
-    detailedBreakdownFa: `امتیاز زیبایی پوشش ریشه (RES): ${total} از ۱۰ امتیاز (${outcome}). مارجین لثه: ${marginPts}، کانتور: ${input.isMarginalContourHarmonious ? 1 : 0}، بافت: ${input.isSoftTissueTextureNatural ? 1 : 0}، خط موکوژینژیوال: ${input.isMucogingivalJunctionAligned ? 1 : 0}، رنگ لثه: ${input.isGingivalColorMatching ? 1 : 0}.`,
+    detailedBreakdownFa: `امتیاز زیبایی پوشش ریشه (RES): ${toPersianDigits(total)} از ۱۰ امتیاز (${outcome}). مارجین لثه: ${marginPts}، کانتور: ${input.isMarginalContourHarmonious ? 1 : 0}، بافت: ${input.isSoftTissueTextureNatural ? 1 : 0}، خط موکوژینژیوال: ${input.isMucogingivalJunctionAligned ? 1 : 0}، رنگ لثه: ${input.isGingivalColorMatching ? 1 : 0}.`,
   }
 }
-

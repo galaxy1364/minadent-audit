@@ -27,20 +27,20 @@
 
 /** تعطیلات رسمی ایران که تاریخ ثابت در تقویم قمری دارند */
 export const LUNAR_HOLIDAYS: { month: number; day: number; title: string }[] = [
-  { month: 1,  day: 9,  title: 'تاسوعای حسینی' },
-  { month: 1,  day: 10, title: 'عاشورای حسینی' },
-  { month: 2,  day: 20, title: 'اربعین حسینی' },
-  { month: 2,  day: 28, title: 'رحلت پیامبر اکرم (ص) و شهادت امام حسن (ع)' },
-  { month: 2,  day: 30, title: 'شهادت امام رضا (ع)' },
-  { month: 3,  day: 8,  title: 'شهادت امام حسن عسکری (ع)' },
-  { month: 3,  day: 17, title: 'ولادت پیامبر اکرم (ص) و امام جعفر صادق (ع)' },
-  { month: 6,  day: 3,  title: 'شهادت حضرت فاطمه زهرا (س)' },
-  { month: 7,  day: 13, title: 'ولادت امام علی (ع) — روز پدر' },
-  { month: 7,  day: 27, title: 'مبعث پیامبر اکرم (ص)' },
-  { month: 8,  day: 15, title: 'ولادت امام زمان (عج) — نیمه شعبان' },
-  { month: 9,  day: 21, title: 'شهادت امام علی (ع)' },
-  { month: 10, day: 1,  title: 'عید سعید فطر' },
-  { month: 10, day: 2,  title: 'تعطیل به مناسبت عید فطر' },
+  { month: 1, day: 9, title: 'تاسوعای حسینی' },
+  { month: 1, day: 10, title: 'عاشورای حسینی' },
+  { month: 2, day: 20, title: 'اربعین حسینی' },
+  { month: 2, day: 28, title: 'رحلت پیامبر اکرم (ص) و شهادت امام حسن (ع)' },
+  { month: 2, day: 30, title: 'شهادت امام رضا (ع)' },
+  { month: 3, day: 8, title: 'شهادت امام حسن عسکری (ع)' },
+  { month: 3, day: 17, title: 'ولادت پیامبر اکرم (ص) و امام جعفر صادق (ع)' },
+  { month: 6, day: 3, title: 'شهادت حضرت فاطمه زهرا (س)' },
+  { month: 7, day: 13, title: 'ولادت امام علی (ع) — روز پدر' },
+  { month: 7, day: 27, title: 'مبعث پیامبر اکرم (ص)' },
+  { month: 8, day: 15, title: 'ولادت امام زمان (عج) — نیمه شعبان' },
+  { month: 9, day: 21, title: 'شهادت امام علی (ع)' },
+  { month: 10, day: 1, title: 'عید سعید فطر' },
+  { month: 10, day: 2, title: 'تعطیل به مناسبت عید فطر' },
   { month: 10, day: 25, title: 'شهادت امام جعفر صادق (ع)' },
   { month: 12, day: 10, title: 'عید سعید قربان' },
   { month: 12, day: 18, title: 'عید سعید غدیر خم' },
@@ -50,11 +50,16 @@ export const LUNAR_HOLIDAYS: { month: number; day: number; title: string }[] = [
 export function gregorianToHijri(isoDate: string): { year: number; month: number; day: number } | null {
   try {
     const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-      day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC',
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
     }).formatToParts(new Date(`${isoDate}T12:00:00Z`))
 
     const get = (t: string) => Number(parts.find((p) => p.type === t)?.value)
-    const year = get('year'), month = get('month'), day = get('day')
+    const year = get('year'),
+      month = get('month'),
+      day = get('day')
     if (!year || !month || !day) return null
     return { year, month, day }
   } catch {

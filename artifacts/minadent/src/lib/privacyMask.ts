@@ -199,7 +199,10 @@ export function usePrivacyMode() {
   }, [])
 
   const maskId = useCallback((id: string | null | undefined) => maskNationalId(id, privacyMode), [privacyMode])
-  const maskPhone = useCallback((phone: string | null | undefined) => maskPhoneNumber(phone, privacyMode), [privacyMode])
+  const maskPhone = useCallback(
+    (phone: string | null | undefined) => maskPhoneNumber(phone, privacyMode),
+    [privacyMode]
+  )
   const maskName = useCallback((name: string | null | undefined) => maskPatientName(name, privacyMode), [privacyMode])
   const maskCard = useCallback((card: string | null | undefined) => maskCardNumber(card, privacyMode), [privacyMode])
 

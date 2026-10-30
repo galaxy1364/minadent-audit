@@ -73,7 +73,8 @@ export function evaluateTmdOcclusalStatus(exam: TmdExaminationRecord): TmdDiagno
     jointDescFa = 'وجود کریپیتاسیون (صدای سایش شن‌ریزه): تغییرات دژنراتیو غضروف و استئوآرتریت مفصل گیجگاهی-فکی'
     recommendations.push('درخواست رادیوگرافی CBCT اختصاصی مفصل TMJ جهت بررسی تحلیل کندیل و استئوفیت')
   } else if (hasClick) {
-    jointDescFa = 'صدای کلیک متقابل (Reciprocal Click): جابجایی قدامی دیسک با جاافتادن (Disc Displacement with Reduction)'
+    jointDescFa =
+      'صدای کلیک متقابل (Reciprocal Click): جابجایی قدامی دیسک با جاافتادن (Disc Displacement with Reduction)'
     recommendations.push('طراحی نایت‌گارد پایدارساز قدامی (Anterior Repositioning Appliance)')
   }
 

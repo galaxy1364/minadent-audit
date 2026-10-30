@@ -19,7 +19,13 @@ interface PersianDateInputProps {
   className?: string
 }
 
-export function PersianDateInput({ label, value, onChange, placeholder = 'انتخاب تاریخ...', className = '' }: PersianDateInputProps) {
+export function PersianDateInput({
+  label,
+  value,
+  onChange,
+  placeholder = 'انتخاب تاریخ...',
+  className = '',
+}: PersianDateInputProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -38,41 +44,42 @@ export function PersianDateInput({ label, value, onChange, placeholder = 'انت
         <CalIcon size={16} className="text-slate-400 shrink-0" />
       </button>
 
-      {open && createPortal(
-        <div
+      {open &&
+        createPortal(
+          <div
             className="app-modal-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
-          onClick={() => {
-            chimes.playPop()
-            h.cancel()
-            setOpen(false)
-          }}
-        >
-          <div className="w-full sm:max-w-sm bg-transparent" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-end px-4 pb-2">
-              <button
-                onClick={() => {
-                  chimes.playPop()
-                  h.cancel()
+            onClick={() => {
+              chimes.playPop()
+              h.cancel()
+              setOpen(false)
+            }}
+          >
+            <div className="w-full sm:max-w-sm bg-transparent" onClick={(e) => e.stopPropagation()}>
+              <div className="flex justify-end px-4 pb-2">
+                <button
+                  onClick={() => {
+                    chimes.playPop()
+                    h.cancel()
+                    setOpen(false)
+                  }}
+                  className="p-2 rounded-full bg-white dark:bg-slate-800 shadow-ios text-slate-500 press-scale"
+                >
+                  <XIcon size={16} />
+                </button>
+              </div>
+              <PersianCalendar
+                selectedDate={value || new Date().toISOString().slice(0, 10)}
+                onDateSelect={(d) => {
+                  chimes.playSuccess()
+                  h.select()
+                  onChange(d)
                   setOpen(false)
                 }}
-                className="p-2 rounded-full bg-white dark:bg-slate-800 shadow-ios text-slate-500 press-scale"
-              >
-                <XIcon size={16} />
-              </button>
+              />
             </div>
-            <PersianCalendar
-              selectedDate={value || new Date().toISOString().slice(0, 10)}
-              onDateSelect={(d) => {
-                chimes.playSuccess()
-                h.select()
-                onChange(d)
-                setOpen(false)
-              }}
-            />
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

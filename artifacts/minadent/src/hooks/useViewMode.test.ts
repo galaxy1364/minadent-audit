@@ -20,7 +20,7 @@ describe('useViewMode', () => {
 
   it('updates state and localStorage when setter is called', () => {
     const { result } = renderHook(() => useViewMode<'grid' | 'table'>('test-key', 'grid'))
-    
+
     act(() => {
       result.current[1]('table')
     })

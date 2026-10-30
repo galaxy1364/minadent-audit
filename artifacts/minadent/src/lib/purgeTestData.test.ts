@@ -75,9 +75,7 @@ describe('purgeAllTestData — Zero-State Database Sanitization', () => {
   })
 
   it('throws an error if confirmation phrase does not match', async () => {
-    await expect(
-      purgeAllTestData({ confirmPhrase: 'wrong-phrase' }),
-    ).rejects.toThrow('عبارت تایید نادرست است')
+    await expect(purgeAllTestData({ confirmPhrase: 'wrong-phrase' })).rejects.toThrow('عبارت تایید نادرست است')
   })
 
   it('successfully purges transactional tables when given valid Persian phrase', async () => {
@@ -121,7 +119,7 @@ describe('purgeAllTestData — Zero-State Database Sanitization', () => {
 
   it('guarantees master tables and transactional tables partition the database correctly', () => {
     const intersection = PURGE_TRANSACTIONAL_TABLES.filter((t) =>
-      (PRESERVED_MASTER_TABLES as readonly string[]).includes(t),
+      (PRESERVED_MASTER_TABLES as readonly string[]).includes(t)
     )
     expect(intersection).toEqual([])
   })

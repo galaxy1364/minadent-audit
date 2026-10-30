@@ -10,21 +10,10 @@ import {
   type AllOnFourBiomechanicalAssessment,
 } from '../lib/allOnFourBiomechanics'
 import { Modal, Button, Badge, showToast } from './ui'
-import {
-  Layers,
-  ShieldCheck,
-  ShieldAlert,
-  AlertTriangle,
-  Activity,
-  Copy,
-  Zap,
-  CheckCircle2,
-  Maximize2,
-  Minimize2,
-} from 'lucide-react'
+import { ShieldCheck, ShieldAlert, Copy } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-import { toPersianDigits, formatNumber } from '../lib/persianDate'
+import { toPersianDigits } from '../lib/persianDate'
 
 interface AllOnFourBiomechanicsModalProps {
   open: boolean
@@ -52,10 +41,42 @@ export function AllOnFourBiomechanicsModal({
 
   // Default fixtures for 4 implants (anterior straight, posterior tilted)
   const [implants, setImplants] = useState<ImplantFixtureSite[]>([
-    { id: 'imp-1', fdiPosition: 32, tiltAngleDegrees: 0, insertionTorqueNcm: 45, isqStability: 75, apCoordinateMm: 5.0, lateralCoordinateMm: -10 },
-    { id: 'imp-2', fdiPosition: 42, tiltAngleDegrees: 0, insertionTorqueNcm: 45, isqStability: 74, apCoordinateMm: 5.0, lateralCoordinateMm: 10 },
-    { id: 'imp-3', fdiPosition: 35, tiltAngleDegrees: 30, insertionTorqueNcm: 50, isqStability: 78, apCoordinateMm: 15.0, lateralCoordinateMm: -20 },
-    { id: 'imp-4', fdiPosition: 45, tiltAngleDegrees: 30, insertionTorqueNcm: 50, isqStability: 76, apCoordinateMm: 15.0, lateralCoordinateMm: 20 },
+    {
+      id: 'imp-1',
+      fdiPosition: 32,
+      tiltAngleDegrees: 0,
+      insertionTorqueNcm: 45,
+      isqStability: 75,
+      apCoordinateMm: 5.0,
+      lateralCoordinateMm: -10,
+    },
+    {
+      id: 'imp-2',
+      fdiPosition: 42,
+      tiltAngleDegrees: 0,
+      insertionTorqueNcm: 45,
+      isqStability: 74,
+      apCoordinateMm: 5.0,
+      lateralCoordinateMm: 10,
+    },
+    {
+      id: 'imp-3',
+      fdiPosition: 35,
+      tiltAngleDegrees: 30,
+      insertionTorqueNcm: 50,
+      isqStability: 78,
+      apCoordinateMm: 15.0,
+      lateralCoordinateMm: -20,
+    },
+    {
+      id: 'imp-4',
+      fdiPosition: 45,
+      tiltAngleDegrees: 30,
+      insertionTorqueNcm: 50,
+      isqStability: 76,
+      apCoordinateMm: 15.0,
+      lateralCoordinateMm: 20,
+    },
   ])
 
   const plan: AllOnFourCasePlan = useMemo(
@@ -69,13 +90,10 @@ export function AllOnFourBiomechanicsModal({
       patientHasParafunctionBruxism: patientHasBruxism,
       opposingDentition,
     }),
-    [arch, protocol, boneDensity, implants, plannedCantileverMm, patientHasBruxism, opposingDentition],
+    [arch, protocol, boneDensity, implants, plannedCantileverMm, patientHasBruxism, opposingDentition]
   )
 
-  const assessment: AllOnFourBiomechanicalAssessment = useMemo(
-    () => evaluateAllOnFourBiomechanics(plan),
-    [plan],
-  )
+  const assessment: AllOnFourBiomechanicalAssessment = useMemo(() => evaluateAllOnFourBiomechanics(plan), [plan])
 
   const handleUpdateImplant = (index: number, field: keyof ImplantFixtureSite, value: any) => {
     setImplants((prev) => {
@@ -109,11 +127,7 @@ export function AllOnFourBiomechanicsModal({
   }
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="آنالیزور بیومکانیک بازسازی کامل فک (All-on-4 / All-on-6 Biomechanics)"
-    >
+    <Modal open={open} onClose={onClose} title="آنالیزور بیومکانیک بازسازی کامل فک (All-on-4 / All-on-6 Biomechanics)">
       <div className="space-y-5 py-1 text-slate-800 dark:text-slate-100 text-xs sm:text-sm">
         {/* Biomechanical Soundness Banner */}
         {assessment.isBiomechanicallySound ? (
@@ -125,13 +139,9 @@ export function AllOnFourBiomechanicsModal({
                   طرح درمان از نظر بیومکانیک تایید شد
                 </span>
                 <Badge color="success">ایمن (Safe)</Badge>
-                {assessment.immediateLoadingFeasible && (
-                  <Badge color="primary">واجد شرایط بارگذاری فوری</Badge>
-                )}
+                {assessment.immediateLoadingFeasible && <Badge color="primary">واجد شرایط بارگذاری فوری</Badge>}
               </div>
-              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">
-                {assessment.summaryFa}
-              </p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">{assessment.summaryFa}</p>
             </div>
           </div>
         ) : (
@@ -153,9 +163,7 @@ export function AllOnFourBiomechanicsModal({
         {/* Global Case Configuration */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
           <div>
-            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
-              فک تحت درمان
-            </label>
+            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">فک تحت درمان</label>
             <select
               className="w-full px-3 py-2.5 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={arch}
@@ -164,18 +172,82 @@ export function AllOnFourBiomechanicsModal({
                 setArch(nextArch)
                 if (nextArch === 'MAXILLA') {
                   setImplants([
-                    { id: 'imp-1', fdiPosition: 12, tiltAngleDegrees: 0, insertionTorqueNcm: 40, isqStability: 70, apCoordinateMm: 4.0, lateralCoordinateMm: -10 },
-                    { id: 'imp-2', fdiPosition: 22, tiltAngleDegrees: 0, insertionTorqueNcm: 40, isqStability: 70, apCoordinateMm: 4.0, lateralCoordinateMm: 10 },
-                    { id: 'imp-3', fdiPosition: 15, tiltAngleDegrees: 30, insertionTorqueNcm: 45, isqStability: 72, apCoordinateMm: 14.0, lateralCoordinateMm: -20 },
-                    { id: 'imp-4', fdiPosition: 25, tiltAngleDegrees: 30, insertionTorqueNcm: 45, isqStability: 72, apCoordinateMm: 14.0, lateralCoordinateMm: 20 },
+                    {
+                      id: 'imp-1',
+                      fdiPosition: 12,
+                      tiltAngleDegrees: 0,
+                      insertionTorqueNcm: 40,
+                      isqStability: 70,
+                      apCoordinateMm: 4.0,
+                      lateralCoordinateMm: -10,
+                    },
+                    {
+                      id: 'imp-2',
+                      fdiPosition: 22,
+                      tiltAngleDegrees: 0,
+                      insertionTorqueNcm: 40,
+                      isqStability: 70,
+                      apCoordinateMm: 4.0,
+                      lateralCoordinateMm: 10,
+                    },
+                    {
+                      id: 'imp-3',
+                      fdiPosition: 15,
+                      tiltAngleDegrees: 30,
+                      insertionTorqueNcm: 45,
+                      isqStability: 72,
+                      apCoordinateMm: 14.0,
+                      lateralCoordinateMm: -20,
+                    },
+                    {
+                      id: 'imp-4',
+                      fdiPosition: 25,
+                      tiltAngleDegrees: 30,
+                      insertionTorqueNcm: 45,
+                      isqStability: 72,
+                      apCoordinateMm: 14.0,
+                      lateralCoordinateMm: 20,
+                    },
                   ])
                   setPlannedCantileverMm(8.0)
                 } else {
                   setImplants([
-                    { id: 'imp-1', fdiPosition: 32, tiltAngleDegrees: 0, insertionTorqueNcm: 45, isqStability: 75, apCoordinateMm: 5.0, lateralCoordinateMm: -10 },
-                    { id: 'imp-2', fdiPosition: 42, tiltAngleDegrees: 0, insertionTorqueNcm: 45, isqStability: 74, apCoordinateMm: 5.0, lateralCoordinateMm: 10 },
-                    { id: 'imp-3', fdiPosition: 35, tiltAngleDegrees: 30, insertionTorqueNcm: 50, isqStability: 78, apCoordinateMm: 15.0, lateralCoordinateMm: -20 },
-                    { id: 'imp-4', fdiPosition: 45, tiltAngleDegrees: 30, insertionTorqueNcm: 50, isqStability: 76, apCoordinateMm: 15.0, lateralCoordinateMm: 20 },
+                    {
+                      id: 'imp-1',
+                      fdiPosition: 32,
+                      tiltAngleDegrees: 0,
+                      insertionTorqueNcm: 45,
+                      isqStability: 75,
+                      apCoordinateMm: 5.0,
+                      lateralCoordinateMm: -10,
+                    },
+                    {
+                      id: 'imp-2',
+                      fdiPosition: 42,
+                      tiltAngleDegrees: 0,
+                      insertionTorqueNcm: 45,
+                      isqStability: 74,
+                      apCoordinateMm: 5.0,
+                      lateralCoordinateMm: 10,
+                    },
+                    {
+                      id: 'imp-3',
+                      fdiPosition: 35,
+                      tiltAngleDegrees: 30,
+                      insertionTorqueNcm: 50,
+                      isqStability: 78,
+                      apCoordinateMm: 15.0,
+                      lateralCoordinateMm: -20,
+                    },
+                    {
+                      id: 'imp-4',
+                      fdiPosition: 45,
+                      tiltAngleDegrees: 30,
+                      insertionTorqueNcm: 50,
+                      isqStability: 76,
+                      apCoordinateMm: 15.0,
+                      lateralCoordinateMm: 20,
+                    },
                   ])
                   setPlannedCantileverMm(12.0)
                 }
@@ -187,9 +259,7 @@ export function AllOnFourBiomechanicsModal({
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
-              پروتکل بازسازی
-            </label>
+            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">پروتکل بازسازی</label>
             <select
               className="w-full px-3 py-2.5 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium"
               value={protocol}
@@ -253,9 +323,7 @@ export function AllOnFourBiomechanicsModal({
           </div>
 
           <div className="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40">
-            <span className="text-3xs text-amber-700 dark:text-amber-300 block font-medium">
-              گشتاور تجمعی فیکسچرها
-            </span>
+            <span className="text-3xs text-amber-700 dark:text-amber-300 block font-medium">گشتاور تجمعی فیکسچرها</span>
             <span className="text-lg font-black text-amber-900 dark:text-amber-100">
               {toPersianDigits(assessment.totalCumulativeTorqueNcm)} N.cm
             </span>
@@ -308,15 +376,15 @@ export function AllOnFourBiomechanicsModal({
                 assessment.cantileverStatus === 'SAFE'
                   ? 'success'
                   : assessment.cantileverStatus === 'BORDERLINE'
-                  ? 'warning'
-                  : 'error'
+                    ? 'warning'
+                    : 'error'
               }
             >
               {assessment.cantileverStatus === 'SAFE'
                 ? 'کانتلیور ایمن'
                 : assessment.cantileverStatus === 'BORDERLINE'
-                ? 'کانتلیور در مرز هشدار'
-                : 'اضافه‌بار بحرانی کانتلیور'}
+                  ? 'کانتلیور در مرز هشدار'
+                  : 'اضافه‌بار بحرانی کانتلیور'}
             </Badge>
           </div>
         </div>

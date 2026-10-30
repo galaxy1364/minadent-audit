@@ -1,35 +1,13 @@
 // SmileDesignStudio.tsx — 3D Dynamic Smile Design & Duchenne Lip Dynamics Studio
 // Implements Fradeani Esthetic Analysis, Coachman DSD & Golden Proportion (Chiche & Pinault)
 import React, { useState, useMemo } from 'react'
-import {
-  evaluateSmileDynamics,
-  PatientSmileInput,
-  SmileAssessmentReport,
-  SmileArcType,
-} from '../lib/smileDynamicsEngine'
-import {
-  analyzeDigitalSmileDesign,
-  DsdPatientMeasurements,
-  VitaShade,
-} from '../lib/digitalSmileDesign'
+import { evaluateSmileDynamics, SmileAssessmentReport, SmileArcType } from '../lib/smileDynamicsEngine'
+import { analyzeDigitalSmileDesign, VitaShade } from '../lib/digitalSmileDesign'
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { createSmileDesignCase } from '../lib/api'
-import {
-  Sparkles,
-  Smile,
-  Eye,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
-  Copy,
-  Printer,
-  Sliders,
-  Scissors,
-  Volume2,
-  Info,
-} from 'lucide-react'
+import { Sparkles, Smile, CheckCircle2, Copy, Sliders, Scissors } from 'lucide-react'
 
 interface SmileDesignStudioProps {
   patientId?: string
@@ -61,8 +39,10 @@ export function SmileDesignStudio({
   const [targetShade, setTargetShade] = useState<VitaShade>('BL1_BLEACH')
 
   // Phonetic & Etiology Inputs
-  const [fSoundQuality, setFSoundQuality] = useState<'PERFECT_WET_DRY_BORDER' | 'TOO_LABIAL_IMPACT' | 'TOO_LINGUAL_DEFICIT'>('PERFECT_WET_DRY_BORDER')
-  const [sSoundSpaceMm, setSSoundSpaceMm] = useState<number>(1.2)
+  const [fSoundQuality] = useState<'PERFECT_WET_DRY_BORDER' | 'TOO_LABIAL_IMPACT' | 'TOO_LINGUAL_DEFICIT'>(
+    'PERFECT_WET_DRY_BORDER'
+  )
+  const [sSoundSpaceMm] = useState<number>(1.2)
   const [isApeDetected, setIsApeDetected] = useState<boolean>(false)
   const [isHypermobileLip, setIsHypermobileLip] = useState<boolean>(false)
   const [hasVme, setHasVme] = useState<boolean>(false)
@@ -171,14 +151,9 @@ export function SmileDesignStudio({
   // ── SVG Dynamic Canvas Calculations ──
   // Upper Lip Y level changes based on mode & gingival exposure
   const lipElevationOffset =
-    smileStateMode === 'REST'
-      ? 20
-      : smileStateMode === 'POSED'
-      ? -10
-      : -18 - gingivalExposureDuchenneMm * 3.5
+    smileStateMode === 'REST' ? 20 : smileStateMode === 'POSED' ? -10 : -18 - gingivalExposureDuchenneMm * 3.5
 
   const midlinePixelShift = midlineDeviationMm * 8
-  const cantingRadian = (incisalCantingDeg * Math.PI) / 180
 
   return (
     <div className="space-y-6 text-slate-800 dark:text-slate-100" dir="rtl">
@@ -200,7 +175,10 @@ export function SmileDesignStudio({
           {/* Gender Selector */}
           <div className="bg-white/20 p-1 rounded-xl flex items-center text-xs font-bold backdrop-blur-md">
             <button
-              onClick={() => { h.tap(); setGender('FEMALE') }}
+              onClick={() => {
+                h.tap()
+                setGender('FEMALE')
+              }}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 gender === 'FEMALE' ? 'bg-white text-pink-700 shadow-sm' : 'text-white hover:bg-white/10'
               }`}
@@ -208,7 +186,10 @@ export function SmileDesignStudio({
               بانو (Female)
             </button>
             <button
-              onClick={() => { h.tap(); setGender('MALE') }}
+              onClick={() => {
+                h.tap()
+                setGender('MALE')
+              }}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 gender === 'MALE' ? 'bg-white text-indigo-700 shadow-sm' : 'text-white hover:bg-white/10'
               }`}
@@ -246,16 +227,17 @@ export function SmileDesignStudio({
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <Smile className="w-5 h-5 text-pink-400" />
-                <span className="text-sm font-bold text-slate-200">
-                  شبیه‌ساز بصری لبخند و خط انسیزال
-                </span>
+                <span className="text-sm font-bold text-slate-200">شبیه‌ساز بصری لبخند و خط انسیزال</span>
               </div>
 
               {/* Smile Animation State Toggle */}
               <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-2xs">
                 <button
                   type="button"
-                  onClick={() => { h.tap(); setSmileStateMode('REST') }}
+                  onClick={() => {
+                    h.tap()
+                    setSmileStateMode('REST')
+                  }}
                   className={`px-2.5 py-1 rounded-lg transition-all ${
                     smileStateMode === 'REST' ? 'bg-pink-600 text-white font-bold' : 'text-slate-400 hover:text-white'
                   }`}
@@ -264,7 +246,10 @@ export function SmileDesignStudio({
                 </button>
                 <button
                   type="button"
-                  onClick={() => { h.tap(); setSmileStateMode('POSED') }}
+                  onClick={() => {
+                    h.tap()
+                    setSmileStateMode('POSED')
+                  }}
                   className={`px-2.5 py-1 rounded-lg transition-all ${
                     smileStateMode === 'POSED' ? 'bg-pink-600 text-white font-bold' : 'text-slate-400 hover:text-white'
                   }`}
@@ -273,9 +258,14 @@ export function SmileDesignStudio({
                 </button>
                 <button
                   type="button"
-                  onClick={() => { h.tap(); setSmileStateMode('DUCHENNE') }}
+                  onClick={() => {
+                    h.tap()
+                    setSmileStateMode('DUCHENNE')
+                  }}
                   className={`px-2.5 py-1 rounded-lg transition-all ${
-                    smileStateMode === 'DUCHENNE' ? 'bg-rose-600 text-white font-bold shadow-sm' : 'text-slate-400 hover:text-white'
+                    smileStateMode === 'DUCHENNE'
+                      ? 'bg-rose-600 text-white font-bold shadow-sm'
+                      : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   لبخند ماکزیمم (Duchenne)
@@ -304,11 +294,15 @@ export function SmileDesignStudio({
 
                 {/* Facial Reference Horizontal Line (Interpupillary line parallel) */}
                 <line x1="20" y1="40" x2="480" y2="40" stroke="#334155" strokeDasharray="4,4" strokeWidth="1.2" />
-                <text x="25" y="35" fill="#64748b" fontSize="10" fontFamily="sans-serif">خط افقی بین‌مردمکی (Interpupillary Plane)</text>
+                <text x="25" y="35" fill="#64748b" fontSize="10" fontFamily="sans-serif">
+                  خط افقی بین‌مردمکی (Interpupillary Plane)
+                </text>
 
                 {/* Facial True Vertical Midline */}
                 <line x1="250" y1="20" x2="250" y2="300" stroke="#475569" strokeDasharray="4,4" strokeWidth="1.2" />
-                <text x="255" y="32" fill="#64748b" fontSize="9" fontFamily="sans-serif">خط وسط صورت (Facial Midline)</text>
+                <text x="255" y="32" fill="#64748b" fontSize="9" fontFamily="sans-serif">
+                  خط وسط صورت (Facial Midline)
+                </text>
 
                 {/* Dynamic Dental Midline */}
                 <line
@@ -381,8 +375,8 @@ export function SmileDesignStudio({
                       smileArc === 'CONSONANT'
                         ? 'M 130 203 Q 250 228 370 203'
                         : smileArc === 'FLAT'
-                        ? 'M 130 212 L 370 212'
-                        : 'M 130 222 Q 250 202 370 222'
+                          ? 'M 130 212 L 370 212'
+                          : 'M 130 222 Q 250 202 370 222'
                     }
                     fill="none"
                     stroke="#38bdf8"
@@ -400,11 +394,7 @@ export function SmileDesignStudio({
                 />
 
                 {/* Lower Lip Shelf (Follows smile arc) */}
-                <path
-                  d="M 80 225 Q 250 265 420 225 C 380 285, 120 285, 80 225 Z"
-                  fill="url(#lipGrad)"
-                  opacity="0.95"
-                />
+                <path d="M 80 225 Q 250 265 420 225 C 380 285, 120 285, 80 225 Z" fill="url(#lipGrad)" opacity="0.95" />
 
                 {/* Incisal Canting Degree Annotation */}
                 {Math.abs(incisalCantingDeg) > 0.1 && (
@@ -435,8 +425,11 @@ export function SmileDesignStudio({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-center">
               <div className="p-2 bg-slate-900 rounded-xl">
                 <span className="text-3xs text-slate-400 block">نسبت عرض به طول سانترال</span>
-                <span className={`text-xs font-black ${dsdReport.isCentralRatioIdeal ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {toPersianDigits(dsdReport.widthToLengthRatioPercent)}٪ ({dsdReport.isCentralRatioIdeal ? 'ایده‌آل' : 'نیاز به اصلاح'})
+                <span
+                  className={`text-xs font-black ${dsdReport.isCentralRatioIdeal ? 'text-emerald-400' : 'text-amber-400'}`}
+                >
+                  {toPersianDigits(dsdReport.widthToLengthRatioPercent)}٪ (
+                  {dsdReport.isCentralRatioIdeal ? 'ایده‌آل' : 'نیاز به اصلاح'})
                 </span>
               </div>
 
@@ -450,15 +443,17 @@ export function SmileDesignStudio({
               <div className="p-2 bg-slate-900 rounded-xl">
                 <span className="text-3xs text-slate-400 block">قوس لبخند (Smile Arc)</span>
                 <span className="text-xs font-bold text-slate-200">
-                  {smileArc === 'CONSONANT' ? 'موازی (Consonant)' : smileArc === 'FLAT' ? 'تخت (Flat)' : 'معکوس (Reverse)'}
+                  {smileArc === 'CONSONANT'
+                    ? 'موازی (Consonant)'
+                    : smileArc === 'FLAT'
+                      ? 'تخت (Flat)'
+                      : 'معکوس (Reverse)'}
                 </span>
               </div>
 
               <div className="p-2 bg-slate-900 rounded-xl">
                 <span className="text-3xs text-slate-400 block">شید رنگ هدف (Vita)</span>
-                <span className="text-xs font-black text-amber-300 font-mono">
-                  {targetShade}
-                </span>
+                <span className="text-xs font-black text-amber-300 font-mono">{targetShade}</span>
               </div>
             </div>
           </Card>
@@ -472,7 +467,10 @@ export function SmileDesignStudio({
               </div>
               <ul className="space-y-2">
                 {smileReport.gummySmileTreatmentPlanFa.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs text-rose-900 dark:text-rose-200 leading-relaxed bg-white/80 dark:bg-slate-900/60 p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/40">
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2 text-xs text-rose-900 dark:text-rose-200 leading-relaxed bg-white/80 dark:bg-slate-900/60 p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/40"
+                  >
                     <span className="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0 text-3xs font-bold mt-0.5">
                       {idx + 1}
                     </span>
@@ -491,7 +489,10 @@ export function SmileDesignStudio({
             </h4>
             <div className="space-y-2">
               {smileReport.aestheticInterventionsFa.map((rec, i) => (
-                <div key={i} className="text-xs text-slate-700 dark:text-slate-300 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex items-start gap-2">
+                <div
+                  key={i}
+                  className="text-xs text-slate-700 dark:text-slate-300 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex items-start gap-2"
+                >
                   <span className="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
                   <span className="leading-relaxed">{rec}</span>
                 </div>
@@ -513,9 +514,7 @@ export function SmileDesignStudio({
                 <Sliders size={15} className="text-fuchsia-600" />
                 تنظیمات انسیزال و دینامیک لب
               </span>
-              <Badge color="accent">
-                Fradeani Index
-              </Badge>
+              <Badge color="accent">Fradeani Index</Badge>
             </div>
 
             {/* 1. Continuous Gingival Exposure on Full Smile */}
@@ -524,7 +523,9 @@ export function SmileDesignStudio({
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   نمایش لثه در لبخند ماکزیمم دوشن:
                 </span>
-                <span className={`font-mono font-bold ${gingivalExposureDuchenneMm > 3 ? 'text-rose-600 font-black' : 'text-indigo-600'}`}>
+                <span
+                  className={`font-mono font-bold ${gingivalExposureDuchenneMm > 3 ? 'text-rose-600 font-black' : 'text-indigo-600'}`}
+                >
                   {gingivalExposureDuchenneMm.toFixed(1)} mm
                 </span>
               </div>
@@ -537,7 +538,9 @@ export function SmileDesignStudio({
                 onChange={(e) => setGingivalExposureDuchenneMm(parseFloat(e.target.value))}
                 className="w-full accent-rose-600 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
               />
-              <span className="text-3xs text-slate-400 block">بیش از ۳.۰ میلی‌متر نشان‌دهنده لبخند لثه‌ای (Gummy Smile) است</span>
+              <span className="text-3xs text-slate-400 block">
+                بیش از ۳.۰ میلی‌متر نشان‌دهنده لبخند لثه‌ای (Gummy Smile) است
+              </span>
             </div>
 
             {/* 2. Incisal Display at Rest ("M" Sound) */}
@@ -546,9 +549,7 @@ export function SmileDesignStudio({
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   نمایش لبه انسیزال در استراحت (صدای M):
                 </span>
-                <span className="font-mono font-bold text-indigo-600">
-                  {incisalDisplayRestMm.toFixed(1)} mm
-                </span>
+                <span className="font-mono font-bold text-indigo-600">{incisalDisplayRestMm.toFixed(1)} mm</span>
               </div>
               <input
                 type="range"
@@ -568,7 +569,9 @@ export function SmileDesignStudio({
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   شیب پلن انسیزال (Incisal Canting):
                 </span>
-                <span className={`font-mono font-bold ${Math.abs(incisalCantingDeg) > 2 ? 'text-rose-600' : 'text-indigo-600'}`}>
+                <span
+                  className={`font-mono font-bold ${Math.abs(incisalCantingDeg) > 2 ? 'text-rose-600' : 'text-indigo-600'}`}
+                >
                   {incisalCantingDeg.toFixed(1)}°
                 </span>
               </div>
@@ -581,16 +584,18 @@ export function SmileDesignStudio({
                 onChange={(e) => setIncisalCantingDeg(parseFloat(e.target.value))}
                 className="w-full accent-indigo-600 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
               />
-              <span className="text-3xs text-slate-400 block">آستانه تشخیص ناخوشایند زیبایی &gt; ۲.۰ درجه نسبت به خط بین‌مردمکی</span>
+              <span className="text-3xs text-slate-400 block">
+                آستانه تشخیص ناخوشایند زیبایی &gt; ۲.۰ درجه نسبت به خط بین‌مردمکی
+              </span>
             </div>
 
             {/* 4. Midline Deviation */}
             <div className="space-y-1">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  انحراف خط وسط دندانی از صورت:
-                </span>
-                <span className={`font-mono font-bold ${Math.abs(midlineDeviationMm) > 2 ? 'text-amber-600' : 'text-indigo-600'}`}>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">انحراف خط وسط دندانی از صورت:</span>
+                <span
+                  className={`font-mono font-bold ${Math.abs(midlineDeviationMm) > 2 ? 'text-amber-600' : 'text-indigo-600'}`}
+                >
                   {midlineDeviationMm.toFixed(1)} mm
                 </span>
               </div>
@@ -640,7 +645,10 @@ export function SmileDesignStudio({
                   <button
                     key={type}
                     type="button"
-                    onClick={() => { h.tap(); setSmileArc(type) }}
+                    onClick={() => {
+                      h.tap()
+                      setSmileArc(type)
+                    }}
                     className={`py-1.5 px-1 rounded-lg text-2xs font-bold transition-all text-center ${
                       smileArc === type
                         ? 'bg-fuchsia-600 text-white shadow-xs'

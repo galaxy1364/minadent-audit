@@ -7,20 +7,39 @@
  * این تست‌ها همان دام را قفل می‌کنند: هیچ سند چاپی نباید بدون راه خروج
  * ساخته شود.
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { buildPrintDocument, escapeHtml } from './printDocument'
 
 const doc = (over: Partial<Parameters<typeof buildPrintDocument>[0]> = {}) =>
   buildPrintDocument({ title: 'سند', styles: 'body{}', bodyHtml: '<p>محتوا</p>', ...over })
+const toolbar = readFileSync(resolve(process.cwd(), 'public/print-toolbar.js'), 'utf8')
+function mountPrint(html: string) {
+  document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML
+  new Function(toolbar)()
+}
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+  document.body.innerHTML = ''
+})
 
 describe('🔴 هر سند چاپی راه خروج دارد', () => {
   it('دکمه‌ی بازگشت همیشه هست', () => {
     expect(doc()).toContain('بازگشت')
-    expect(doc()).toContain('mndBack()')
+    expect(doc()).toContain('data-action="back"')
   })
 
   it('اگر بستن پنجره کار نکرد، تاریخچه امتحان می‌شود', () => {
-    expect(doc()).toContain('window.history.back()')
+    vi.useFakeTimers()
+    vi.spyOn(window, 'close').mockImplementation(() => {})
+    vi.spyOn(window.history, 'length', 'get').mockReturnValue(2)
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    mountPrint(doc())
+    document.querySelector<HTMLButtonElement>('[data-action="back"]')!.click()
+    vi.runAllTimers()
+    expect(back).toHaveBeenCalledOnce()
   })
 
   it('اگر هیچ‌کدام کار نکرد، به کاربر توضیح داده می‌شود', () => {
@@ -30,7 +49,10 @@ describe('🔴 هر سند چاپی راه خروج دارد', () => {
   })
 
   it('دکمه‌ی چاپ هست', () => {
-    expect(doc()).toContain('mndPrint()')
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    mountPrint(doc())
+    document.querySelector<HTMLButtonElement>('[data-action="print"]')!.click()
+    expect(print).toHaveBeenCalledOnce()
     expect(doc()).toContain('>چاپ<')
   })
 })
@@ -51,21 +73,27 @@ describe('اشتراک‌گذاری فقط وقتی معنی دارد', () => {
     expect(doc({ shareText: 'خلاصه' })).toContain('ارسال برای بیمار')
   })
 
-  it('اگر اشتراک‌گذاری نبود، متن کپی می‌شود', () => {
-    expect(doc({ shareText: 'خلاصه' })).toContain('navigator.clipboard')
+  it('اگر اشتراک‌گذاری نبود، متن کپی می‌شود', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    mountPrint(doc({ shareText: 'خلاصه' }))
+    document.querySelector<HTMLButtonElement>('[data-action="share"]')!.click()
+    await Promise.resolve()
+    expect(writeText).toHaveBeenCalledWith('خلاصه')
+    vi.unstubAllGlobals()
   })
 })
 
 describe('محتوای بیمار نمی‌تواند سند را بشکند', () => {
   it('نقل‌قول و خط جدید در متن اشتراک، اسکریپت را خراب نمی‌کند', () => {
     const out = doc({ shareText: 'او گفت "سلام"\nخط دوم' })
-    expect(out).toContain('\\"سلام\\"')
-    expect(out).toContain('\\n')
+    const parsed = new DOMParser().parseFromString(out, 'text/html')
+    expect(parsed.querySelector('[data-share-text]')?.getAttribute('data-share-text')).toBe('او گفت "سلام"\nخط دوم')
   })
 
   it('بستن اسکریپت داخل متن بیمار خنثی می‌شود', () => {
     const out = doc({ shareText: '</script><script>alert(1)</script>' })
-    expect(out).toContain('\\u003c/script')
+    expect(out).toContain('&lt;/script&gt;')
     expect(out).not.toContain('<script>alert(1)')
   })
 
@@ -110,7 +138,9 @@ import patientDetail from '../pages/PatientDetail.tsx?raw'
 
 describe('🔴 هیچ صفحه‌ای سند چاپی دستی نمی‌سازد', () => {
   const PAGES: [string, string][] = [
-    ['Billing', billing], ['Prescriptions', prescriptions], ['PatientDetail', patientDetail],
+    ['Billing', billing],
+    ['Prescriptions', prescriptions],
+    ['PatientDetail', patientDetail],
   ]
 
   it('همه از پوسته‌ی مشترک استفاده می‌کنند', () => {

@@ -1,13 +1,7 @@
 /**
- * signatureSecurity.ts — Cryptographic Legal Binding & Tamper-Evident Electronic Signatures
- *
- * Implements HIPAA 21 CFR Part 11, eIDAS Advanced Electronic Signature, & Iran Electronic Commerce Law Article 10:
- * 1. Document Hash Binding:
- *    - Computes a deterministic SHA-256 digest of the consent form or treatment agreement.
- * 2. Cryptographic Envelope:
- *    - Binds the base64 signature image + document SHA-256 + signer national ID + RFC 3339 timestamp.
- * 3. Tamper Verification:
- *    - Validates whether the document was modified post-signature (zero repudiation).
+ * Local integrity checks for the consent text and signature image.
+ * These unkeyed checksums detect changed data, not signer authenticity or
+ * deliberate replacement of the entire envelope. They are not a legal seal.
  */
 
 export interface CryptographicSignatureEnvelope {
@@ -15,7 +9,7 @@ export interface CryptographicSignatureEnvelope {
   documentHashSha256: string
   signerNationalId: string
   signedAtIso: string
-  algorithm: 'SHA-256/HMAC-VERIFIED'
+  algorithm: 'SHA-256-INTEGRITY-V1'
   tamperProofToken: string
 }
 
@@ -31,6 +25,9 @@ export interface SignatureVerificationResult {
  * ensuring 100% deterministic portability across browser, Node, and WebWorker.
  */
 export function computeSha256Digest(content: string): string {
+  // SHA-256 operates on bytes, not UTF-16 code units. The previous
+  // implementation returned an empty digest for every Persian document.
+  content = Array.from(new TextEncoder().encode(content), (byte) => String.fromCharCode(byte)).join('')
   // Simple, deterministic FIPS 180-4 SHA-256 implementation
   function rightRotate(value: number, amount: number): number {
     return (value >>> amount) | (value << (32 - amount))
@@ -66,13 +63,12 @@ export function computeSha256Digest(content: string): string {
   while ((content[lengthProperty] % 64) - 56) content += '\x00'
   for (i = 0; i < content[lengthProperty]; i++) {
     j = content.charCodeAt(i)
-    if (j >> 8) return '' // ASCII/UTF-8 single byte normalized
     words[i >> 2] |= j << (((3 - i) % 4) * 8)
   }
   words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0
   words[words[lengthProperty]] = asciiBitLength
 
-  for (j = 0; j < words[lengthProperty]; ) {
+  for (j = 0; j < words[lengthProperty];) {
     const w = words.slice(j, (j += 16))
     const oldHash = hash
     hash = hash.slice(0, 8)
@@ -92,9 +88,7 @@ export function computeSha256Digest(content: string): string {
         ch +
         k[i] +
         (w[i] = i < 16 ? w[i] : (w[i - 16] + s0 + w[i - 7] + s1) | 0)
-      const temp2 =
-        (rightRotate(hash[0], 2) ^ rightRotate(hash[0], 13) ^ rightRotate(hash[0], 22)) +
-        maj
+      const temp2 = (rightRotate(hash[0], 2) ^ rightRotate(hash[0], 13) ^ rightRotate(hash[0], 22)) + maj
 
       hash = [(temp1 + temp2) | 0, hash[0], hash[1], hash[2], (hash[3] + temp1) | 0, hash[4], hash[5], hash[6]]
     }
@@ -121,21 +115,19 @@ export function sealDocumentSignature(
   documentContent: string,
   signerNationalId: string
 ): CryptographicSignatureEnvelope {
-  const documentHash = computeSha256Digest(documentContent.trim())
+  const documentHash = computeSha256Digest(documentContent)
   const signedAtIso = new Date().toISOString()
 
-  // Generate tamper-proof HMAC verification token
-  const rawTokenInput = `${documentHash}::${signerNationalId}::${signedAtIso}::${signatureDataUrl.length}`
-  const tamperProofToken = computeSha256Digest(rawTokenInput)
-
-  return {
+  const envelope: CryptographicSignatureEnvelope = {
     signatureDataUrl,
     documentHashSha256: documentHash,
     signerNationalId,
     signedAtIso,
-    algorithm: 'SHA-256/HMAC-VERIFIED',
-    tamperProofToken,
+    algorithm: 'SHA-256-INTEGRITY-V1',
+    tamperProofToken: '',
   }
+  envelope.tamperProofToken = computeSha256Digest(rawTokenInputExpected(envelope))
+  return envelope
 }
 
 /**
@@ -145,12 +137,14 @@ export function verifyDocumentSignature(
   envelope: CryptographicSignatureEnvelope,
   currentDocumentContent: string
 ): SignatureVerificationResult {
-  const currentHash = computeSha256Digest(currentDocumentContent.trim())
-  const isHashMatching = currentHash === envelope.documentHashSha256
-
-  const rawTokenExpected = `${envelope.documentHashSha256}::${envelope.signerNationalId}::${envelope.signedAtIso}::${envelope.signatureDataUrl.length}`
+  const currentHash = computeSha256Digest(currentDocumentContent)
+  const isHashMatching =
+    /^[0-9a-f]{64}$/.test(envelope.documentHashSha256) && currentHash === envelope.documentHashSha256
   const expectedToken = computeSha256Digest(rawTokenInputExpected(envelope))
-  const isTokenValid = expectedToken === envelope.tamperProofToken
+  const isTokenValid =
+    envelope.algorithm === 'SHA-256-INTEGRITY-V1' &&
+    Number.isFinite(Date.parse(envelope.signedAtIso)) &&
+    expectedToken === envelope.tamperProofToken
 
   const tamperDetected = !isHashMatching || !isTokenValid
 
@@ -159,11 +153,75 @@ export function verifyDocumentSignature(
     tamperDetected,
     signedAtPrettyFa: new Date(envelope.signedAtIso).toLocaleString('fa-IR'),
     statusMessageFa: tamperDetected
-      ? 'هشدار امنیتی شدید: متن رضایت‌نامه پس از امضای بیمار تغییر یافته است! سند از نظر حقوقی باطل است.'
-      : 'امضای معتبر و ضد‌جعل: هش سند منطبق بر متن تایید شده توسط بیمار می‌باشد.',
+      ? 'هشدار: متن یا تصویر امضا با داده ثبت‌شده مطابقت ندارد؛ بررسی و امضای دوباره لازم است.'
+      : 'متن و تصویر امضا با اثر انگشت ثبت‌شده مطابقت دارند؛ این بررسی تأیید هویت امضاکننده نیست.',
   }
 }
 
 function rawTokenInputExpected(env: CryptographicSignatureEnvelope): string {
-  return `${env.documentHashSha256}::${env.signerNationalId}::${env.signedAtIso}::${env.signatureDataUrl.length}`
+  return JSON.stringify([
+    env.algorithm,
+    env.documentHashSha256,
+    env.signerNationalId,
+    env.signedAtIso,
+    computeSha256Digest(env.signatureDataUrl),
+  ])
+}
+
+const IMAGE_DATA_URL = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/
+
+/** Stored in the existing TEXT column; old image-only records remain readable. */
+export function serializeSignatureEnvelope(envelope: CryptographicSignatureEnvelope): string {
+  return JSON.stringify({ format: 'minadent-signature-v1', envelope })
+}
+
+export function parseStoredSignature(stored?: string | null): {
+  image: string | null
+  envelope: CryptographicSignatureEnvelope | null
+} {
+  if (!stored) return { image: null, envelope: null }
+  if (IMAGE_DATA_URL.test(stored)) return { image: stored, envelope: null }
+  try {
+    const parsed = JSON.parse(stored)
+    const env = parsed?.envelope
+    if (
+      parsed?.format === 'minadent-signature-v1' &&
+      env &&
+      env.algorithm === 'SHA-256-INTEGRITY-V1' &&
+      typeof env.signatureDataUrl === 'string' &&
+      IMAGE_DATA_URL.test(env.signatureDataUrl) &&
+      typeof env.documentHashSha256 === 'string' &&
+      typeof env.signerNationalId === 'string' &&
+      typeof env.signedAtIso === 'string' &&
+      typeof env.tamperProofToken === 'string'
+    ) {
+      return { image: env.signatureDataUrl, envelope: env }
+    }
+  } catch {
+    /* Invalid or legacy values must never become an image URL or trusted seal. */
+  }
+  return { image: null, envelope: null }
+}
+
+export function consentDocumentContent(consent: {
+  treatment_description?: string | null
+  risks?: string | null
+  notes?: string | null
+}): string {
+  return JSON.stringify([consent.treatment_description || '', consent.risks || '', consent.notes || ''])
+}
+
+/** Validate integrity at the write boundary too, not only in the editor. */
+export function assertConsentSignatureIntegrity(consent: {
+  treatment_description?: string | null
+  risks?: string | null
+  notes?: string | null
+  signature_data?: string | null
+}): void {
+  if (!consent.signature_data) return
+  const stored = parseStoredSignature(consent.signature_data)
+  if (!stored.image) throw new Error('تصویر یا داده امضا نامعتبر است')
+  if (stored.envelope && !verifyDocumentSignature(stored.envelope, consentDocumentContent(consent)).isValid) {
+    throw new Error('متن یا تصویر با امضای ثبت‌شده مطابقت ندارد')
+  }
 }

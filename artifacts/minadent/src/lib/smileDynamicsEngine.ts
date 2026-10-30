@@ -70,20 +70,28 @@ export function evaluateSmileDynamics(input: PatientSmileInput): SmileAssessment
 
     gummyTreatments = []
     if (input.isAlteredPassiveEruptionDetected) {
-      gummyTreatments.push('جراحی افزایش طول تاج زیبایی (Esthetic Crown Lengthening): ژنژیوکتومی همراه با استئوتومی و استئوپلاستی استخوان آلوئول جهت بازآفرینی پهنای بیولوژیک (فاصله ۳ میلی‌متری لبه استخوان تا CEJ).')
+      gummyTreatments.push(
+        'جراحی افزایش طول تاج زیبایی (Esthetic Crown Lengthening): ژنژیوکتومی همراه با استئوتومی و استئوپلاستی استخوان آلوئول جهت بازآفرینی پهنای بیولوژیک (فاصله ۳ میلی‌متری لبه استخوان تا CEJ).'
+      )
     }
     if (input.isUpperLipHypermobile) {
-      gummyTreatments.push('جراحی ریپوزیشنینگ لب (Lip Repositioning Surgery) یا تزریق بوتاکس (Botulinum Toxin A) در عضله بالابرنده لب بالا و پره بینی (LLSAN) با دوز ۲.۵ واحد در هر طرف.')
+      gummyTreatments.push(
+        'جراحی ریپوزیشنینگ لب (Lip Repositioning Surgery) یا تزریق بوتاکس (Botulinum Toxin A) در عضله بالابرنده لب بالا و پره بینی (LLSAN) با دوز ۲.۵ واحد در هر طرف.'
+      )
     }
     if (input.hasVerticalMaxillaryExcessVme) {
-      gummyTreatments.push('ارتودنسی جراحی و استئوتومی لوفورت ۱ فک بالا (LeFort I Superior Impaction) جهت اصلاح رشد بیش از حد عمودی اسکلت ماگزیلا.')
+      gummyTreatments.push(
+        'ارتودنسی جراحی و استئوتومی لوفورت ۱ فک بالا (LeFort I Superior Impaction) جهت اصلاح رشد بیش از حد عمودی اسکلت ماگزیلا.'
+      )
     }
   } else if (input.continuousGingivalExposureMm < 0.0) {
     lipLine = 'LOW_LIP_LINE'
-    lipLineDesc = 'خط لبخند پایین (Low Lip Line): عدم نمایش کافی طول تاج دندان‌ها در لبخند که منجر به پیر به نظر رسیدن چهره می‌شود.'
+    lipLineDesc =
+      'خط لبخند پایین (Low Lip Line): عدم نمایش کافی طول تاج دندان‌ها در لبخند که منجر به پیر به نظر رسیدن چهره می‌شود.'
   } else {
     lipLine = 'AVERAGE_AESTHETIC'
-    lipLineDesc = 'خط لبخند ایده‌آل و هماهنگ (Average Aesthetic Lip Line): نمایش کامل دندان‌ها به همراه راس پاپیلاهای بین دندانی بدون نمایش بیش از حد بافت لثه مارژینال.'
+    lipLineDesc =
+      'خط لبخند ایده‌آل و هماهنگ (Average Aesthetic Lip Line): نمایش کامل دندان‌ها به همراه راس پاپیلاهای بین دندانی بدون نمایش بیش از حد بافت لثه مارژینال.'
   }
 
   // 2. Incisal Display at Rest ("M" Sound)
@@ -91,36 +99,49 @@ export function evaluateSmileDynamics(input: PatientSmileInput): SmileAssessment
   const idealRestDisplayMax = input.gender === 'FEMALE' ? 4.0 : 2.5
 
   if (input.incisalDisplayAtRestMm < idealRestDisplayMin) {
-    interventions.push(`طول دندان‌های انسیزال در حالت استراحت کمتر از حد ایده‌آل است (${input.incisalDisplayAtRestMm}mm در برابر کف مجاز ${idealRestDisplayMin}mm). افزایش طول لبه انسیزال با ونیرهای پرسلنی یا رزین بیومیمتیک توصیه می‌شود.`)
+    interventions.push(
+      `طول دندان‌های انسیزال در حالت استراحت کمتر از حد ایده‌آل است (${input.incisalDisplayAtRestMm}mm در برابر کف مجاز ${idealRestDisplayMin}mm). افزایش طول لبه انسیزال با ونیرهای پرسلنی یا رزین بیومیمتیک توصیه می‌شود.`
+    )
   } else if (input.incisalDisplayAtRestMm > idealRestDisplayMax + 1.0) {
-    interventions.push(`طول بیش از حد لبه انسیزال در استراحت (${input.incisalDisplayAtRestMm}mm) که موجب تداخل با لب پایین و لبخند خرگوشی می‌شود.`)
+    interventions.push(
+      `طول بیش از حد لبه انسیزال در استراحت (${input.incisalDisplayAtRestMm}mm) که موجب تداخل با لب پایین و لبخند خرگوشی می‌شود.`
+    )
   }
 
   // 3. Incisal Canting & Midline
   if (input.incisalCantingDegrees > 2.0) {
-    interventions.push(`انحراف زاویه‌ای خط انسیزال (Incisal Canting: ${input.incisalCantingDegrees}°): فراتر از آستانه تشخیص چشم انسان (>۲ درجه)؛ نیازمند تصحیح ارتودنتیک اینتروژن/اکستروژن یا اصلاح تراش کانتور لبه ونیرها.`)
+    interventions.push(
+      `انحراف زاویه‌ای خط انسیزال (Incisal Canting: ${input.incisalCantingDegrees}°): فراتر از آستانه تشخیص چشم انسان (>۲ درجه)؛ نیازمند تصحیح ارتودنتیک اینتروژن/اکستروژن یا اصلاح تراش کانتور لبه ونیرها.`
+    )
   }
 
   if (input.dentalMidlineDeviationMm > 2.0) {
-    interventions.push(`انحراف خط وسط دندانی از خط تقارن صورت (${input.dentalMidlineDeviationMm}mm): بالاتر از آستانه ۲ میلی‌متر؛ نیازمند اصلاح مزیودیستال با ارتودنسی یا ونیر زیبایی.`)
+    interventions.push(
+      `انحراف خط وسط دندانی از خط تقارن صورت (${input.dentalMidlineDeviationMm}mm): بالاتر از آستانه ۲ میلی‌متر؛ نیازمند اصلاح مزیودیستال با ارتودنسی یا ونیر زیبایی.`
+    )
   }
 
   // 4. Smile Arc
   let smileArcGuidance = ''
   if (input.smileArc === 'CONSONANT') {
-    smileArcGuidance = 'قوس لبخند هماهنگ و موازی با انحنای لب پایین (Consonant Smile Arc)؛ حفظ روابط ایده‌آل دندانی-لبی.'
+    smileArcGuidance =
+      'قوس لبخند هماهنگ و موازی با انحنای لب پایین (Consonant Smile Arc)؛ حفظ روابط ایده‌آل دندانی-لبی.'
   } else if (input.smileArc === 'FLAT') {
-    smileArcGuidance = 'قوس لبخند صاف (Flat Smile Arc): کاهش انحنای انسیزال سانترال‌ها؛ توصیه به بازسازی انحنای انسیزال با ونیر یا کامپوزیت لیرینگ.'
+    smileArcGuidance =
+      'قوس لبخند صاف (Flat Smile Arc): کاهش انحنای انسیزال سانترال‌ها؛ توصیه به بازسازی انحنای انسیزال با ونیر یا کامپوزیت لیرینگ.'
     interventions.push('اصلاح قوس صاف با بلندتر کردن انسیزال دندان‌های سانترال ماگزیلا نسبت به لترال‌ها.')
   } else {
-    smileArcGuidance = 'قوس لبخند معکوس (Reverse/Inverted Smile Arc): افت لبه‌های دندان‌های لترال یا سایش شدید سانترال‌ها که منجر به نمای منفی خنده می‌شود.'
+    smileArcGuidance =
+      'قوس لبخند معکوس (Reverse/Inverted Smile Arc): افت لبه‌های دندان‌های لترال یا سایش شدید سانترال‌ها که منجر به نمای منفی خنده می‌شود.'
     interventions.push('اصلاح قوس معکوس از طریق بازسازی کامل لبه‌های انسیزال با ونیر ای-مکس یا کامپوزیت لایه‌ای.')
   }
 
   // 5. Phonetic Evaluation
   const phoneticAlerts: string[] = []
   if (input.fSoundLipContactQuality === 'TOO_LABIAL_IMPACT') {
-    phoneticAlerts.push('صدای F/V با لب لبیال‌تر از خط وت-درای لب پایین تداخل دارد (دندان‌ها بیش از حد برجسته/لبیالی شده‌اند).')
+    phoneticAlerts.push(
+      'صدای F/V با لب لبیال‌تر از خط وت-درای لب پایین تداخل دارد (دندان‌ها بیش از حد برجسته/لبیالی شده‌اند).'
+    )
   } else if (input.fSoundLipContactQuality === 'TOO_LINGUAL_DEFICIT') {
     phoneticAlerts.push('صدای F/V به حد کافی به لبه لب پایین نمی‌رسد (دندان‌ها بیش از حد لینگوالی شده‌اند).')
   } else {
@@ -128,7 +149,9 @@ export function evaluateSmileDynamics(input: PatientSmileInput): SmileAssessment
   }
 
   if (input.sSoundClosestSpeakingSpaceMm < 1.0) {
-    phoneticAlerts.push(`فضای تکلم حروف صفیری (S Sound Space) بسیار فشرده است (${input.sSoundClosestSpeakingSpaceMm}mm)؛ خطر سایش لبه‌های دندان و صدای سوت (Lisping).`)
+    phoneticAlerts.push(
+      `فضای تکلم حروف صفیری (S Sound Space) بسیار فشرده است (${input.sSoundClosestSpeakingSpaceMm}mm)؛ خطر سایش لبه‌های دندان و صدای سوت (Lisping).`
+    )
     interventions.push('اصلاح سطح پالاتال دندان‌های قدامی ماگزیلا جهت تامین حداقل ۱ میلی‌متر فضای تکلم سوت‌زنی.')
   }
 

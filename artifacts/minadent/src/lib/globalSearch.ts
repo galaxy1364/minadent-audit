@@ -7,8 +7,7 @@ import { fuzzyScore, normalizeText } from './fuzzySearch'
 
 /** Every kind of record reachable from the bar. Kept as a union so a new
  * entity cannot be added without also giving it a label and a route. */
-export type GlobalResultKind =
-  | 'patient' | 'appointment' | 'treatment' | 'labOrder' | 'payment' | 'page'
+export type GlobalResultKind = 'patient' | 'appointment' | 'treatment' | 'labOrder' | 'payment' | 'page'
 
 export interface GlobalResult {
   kind: GlobalResultKind
@@ -74,11 +73,7 @@ export function scoreRecord(query: string, rec: SearchableRecord): GlobalResult 
     if (s !== null && (keywordScore === null || s > keywordScore)) keywordScore = s
   }
 
-  const best = Math.max(
-    titleScore ?? -Infinity,
-    (subtitleScore ?? -Infinity) * 0.7,
-    (keywordScore ?? -Infinity) * 0.85,
-  )
+  const best = Math.max(titleScore ?? -Infinity, (subtitleScore ?? -Infinity) * 0.7, (keywordScore ?? -Infinity) * 0.85)
   if (!Number.isFinite(best)) return null
 
   return {
@@ -99,11 +94,7 @@ export interface RankOptions {
   kind?: GlobalResultKind | null
 }
 
-export function rankResults(
-  query: string,
-  records: SearchableRecord[],
-  options: RankOptions = {},
-): GlobalResult[] {
+export function rankResults(query: string, records: SearchableRecord[], options: RankOptions = {}): GlobalResult[] {
   const { limit = 8, kind = null } = options
   const out: GlobalResult[] = []
   for (const rec of records) {
@@ -119,12 +110,12 @@ export function rankResults(
  * prefix alone is treated as an empty query rather than a literal search
  * for the word, which would otherwise return nothing and look broken. */
 const KIND_PREFIXES: Record<string, GlobalResultKind> = {
-  'بیمار': 'patient',
-  'نوبت': 'appointment',
-  'درمان': 'treatment',
-  'لابراتوار': 'labOrder',
-  'پرداخت': 'payment',
-  'صفحه': 'page',
+  بیمار: 'patient',
+  نوبت: 'appointment',
+  درمان: 'treatment',
+  لابراتوار: 'labOrder',
+  پرداخت: 'payment',
+  صفحه: 'page',
 }
 
 export interface ParsedQuery {
@@ -152,9 +143,7 @@ export function parseQuery(raw: string): ParsedQuery {
  * ↓ made the highlight jump between sections instead of moving down one
  * row. Both the renderer and the keyboard handler read this instead.
  */
-export function flattenGroups(
-  groups: { kind: GlobalResultKind; items: GlobalResult[] }[],
-): GlobalResult[] {
+export function flattenGroups(groups: { kind: GlobalResultKind; items: GlobalResult[] }[]): GlobalResult[] {
   return groups.flatMap((g) => g.items)
 }
 
@@ -164,7 +153,10 @@ export function groupByKind(results: GlobalResult[]): { kind: GlobalResultKind; 
   const order: GlobalResultKind[] = []
   const buckets = new Map<GlobalResultKind, GlobalResult[]>()
   for (const r of results) {
-    if (!buckets.has(r.kind)) { buckets.set(r.kind, []); order.push(r.kind) }
+    if (!buckets.has(r.kind)) {
+      buckets.set(r.kind, [])
+      order.push(r.kind)
+    }
     buckets.get(r.kind)!.push(r)
   }
   return order.map((kind) => ({ kind, items: buckets.get(kind)! }))

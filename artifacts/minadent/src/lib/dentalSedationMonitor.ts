@@ -55,7 +55,9 @@ export function evaluateSedationSafety(record: PatientVitalsRecord): SedationSaf
   let npoStatus: 'VALID_NPO' | 'NPO_VIOLATION_ASPIRATION_RISK' = 'VALID_NPO'
   if (record.hoursSinceClearLiquids < 2 || record.hoursSinceSolidFood < 6) {
     npoStatus = 'NPO_VIOLATION_ASPIRATION_RISK'
-    alerts.push(`نقض پروتکل ناشتایی NPO: بیمار کمتر از ۶ ساعت از مصرف غذای جامد (${record.hoursSinceSolidFood} ساعت) فاصله دارد. خطر بحرانی آسپیراسیون ریوی محتویات معده و لارنگواسپاسم!`)
+    alerts.push(
+      `نقض پروتکل ناشتایی NPO: بیمار کمتر از ۶ ساعت از مصرف غذای جامد (${record.hoursSinceSolidFood} ساعت) فاصله دارد. خطر بحرانی آسپیراسیون ریوی محتویات معده و لارنگواسپاسم!`
+    )
   }
 
   // 2. Mean Arterial Pressure (MAP)
@@ -82,18 +84,24 @@ export function evaluateSedationSafety(record: PatientVitalsRecord): SedationSaf
     alerts.push('کپنوگرافی: از دست رفتن کامل موج تنفسی EtCO2 یا آپنه شدید! انسداد راه هوایی فوقانی یا وقفه تنفسی.')
     actions.push('ساکشن سریع ترشحات حلقی و بررسی انسداد با لارنگوسکوپ/ایروی دهانی فازینکس.')
   } else if (record.etco2MmHg > 50) {
-    alerts.push(`هیپرکاپنه و احتباس دی‌اکسید کربن (EtCO2: ${record.etco2MmHg} mmHg): هیپوونتیلاسیون ناشی از دوز بالای داروی خواب‌آور.`)
+    alerts.push(
+      `هیپرکاپنه و احتباس دی‌اکسید کربن (EtCO2: ${record.etco2MmHg} mmHg): هیپوونتیلاسیون ناشی از دوز بالای داروی خواب‌آور.`
+    )
   }
 
   // Hemodynamic Circulation (Heart Rate & MAP)
   if (record.heartRateBpm < 50) {
-    alerts.push(`برادی‌کاردی شدید قلبی (${record.heartRateBpm} bpm): خطر ایست سینوسی. آماده‌سازی آتروپین ۰.۵ میلی‌گرم IV.`)
+    alerts.push(
+      `برادی‌کاردی شدید قلبی (${record.heartRateBpm} bpm): خطر ایست سینوسی. آماده‌سازی آتروپین ۰.۵ میلی‌گرم IV.`
+    )
   } else if (record.heartRateBpm > 120) {
     alerts.push(`تاکی‌کاردی شدید (${record.heartRateBpm} bpm): بررسی درد، عمق ناکافی بی‌حسی موضعی یا عارضه اپی‌نفرین.`)
   }
 
   if (map < 65) {
-    alerts.push(`افت فشار خون و پرفیوژن بافتی (فشار میانگین شریانی MAP: ${map} mmHg کمتر از ۶۵). تزریق بلوس نرمال سالین.`)
+    alerts.push(
+      `افت فشار خون و پرفیوژن بافتی (فشار میانگین شریانی MAP: ${map} mmHg کمتر از ۶۵). تزریق بلوس نرمال سالین.`
+    )
   }
 
   // 4. Emergency Reversal Agents
@@ -102,10 +110,14 @@ export function evaluateSedationSafety(record: PatientVitalsRecord): SedationSaf
 
   if (airwayStatus === 'CRITICAL_AIRWAY_EMERGENCY') {
     if (hasBenzo) {
-      reversalOrders.push('تزریق داروی آنتاگونیست فلومازنیل (Flumazenil): ۰.۲ میلی‌گرم وریدی طی ۱۵ ثانیه؛ در صورت عدم پاسخ تکرار با دوز ۰.۱ میلی‌گرم تا سقف ۱.۰ میلی‌گرم.')
+      reversalOrders.push(
+        'تزریق داروی آنتاگونیست فلومازنیل (Flumazenil): ۰.۲ میلی‌گرم وریدی طی ۱۵ ثانیه؛ در صورت عدم پاسخ تکرار با دوز ۰.۱ میلی‌گرم تا سقف ۱.۰ میلی‌گرم.'
+      )
     }
     if (hasOpioid) {
-      reversalOrders.push('تزریق داروی آنتاگونیست نالوکسان (Naloxone): ۰.۴ میلی‌گرم وریدی یا عضلانی؛ تکرار هر ۲ تا ۳ دقیقه تا بازگشت کامل تهویه خودبخودی.')
+      reversalOrders.push(
+        'تزریق داروی آنتاگونیست نالوکسان (Naloxone): ۰.۴ میلی‌گرم وریدی یا عضلانی؛ تکرار هر ۲ تا ۳ دقیقه تا بازگشت کامل تهویه خودبخودی.'
+      )
     }
   }
 

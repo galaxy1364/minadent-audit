@@ -34,7 +34,7 @@ describe('Local Anesthetic MRD & Epinephrine Cardiac Safety Calculator (Malamed 
     expect(result.maxCartridgesByEpinephrine).toBe(2)
     expect(result.absoluteSafeCartridges).toBe(2)
     expect(result.isCardiacRiskRestricted).toBe(true)
-    expect(result.clinicalWarningsFa.some(w => w.includes('محدودیت قلبی-عروقی (ASA III/IV)'))).toBe(true)
+    expect(result.clinicalWarningsFa.some((w) => w.includes('محدودیت قلبی-عروقی (ASA III/IV)'))).toBe(true)
   })
 
   it('calculates Articaine 4% 1:100,000 with 7.0 mg/kg Malamed ceiling', () => {
@@ -65,7 +65,7 @@ describe('Local Anesthetic MRD & Epinephrine Cardiac Safety Calculator (Malamed 
     expect(result.maxSafeDoseMg).toBe(88)
     // 88 / 36 = 2 cartridges
     expect(result.absoluteSafeCartridges).toBe(2)
-    expect(result.clinicalWarningsFa.some(w => w.includes('بیمار اطفال/وزن کم'))).toBe(true)
+    expect(result.clinicalWarningsFa.some((w) => w.includes('بیمار اطفال/وزن کم'))).toBe(true)
   })
 
   it('supports plain Mepivacaine 3% without vasoconstrictor (no epinephrine restriction)', () => {

@@ -83,10 +83,12 @@ describe('MobilePatientsDemo — Unified Patient Hub Workflow', () => {
       <MemoryRouter>
         <MobilePatientsDemo
           patients={[pWithTreatment, pWithoutFollowUp]}
-          patientFinances={new Map([
-            ['p-1', { balance: 1_000_000, paid: 4_000_000, totalCost: 5_000_000 }],
-            ['p-2', { balance: 0, paid: 0, totalCost: 0 }],
-          ])}
+          patientFinances={
+            new Map([
+              ['p-1', { balance: 1_000_000, paid: 4_000_000, totalCost: 5_000_000 }],
+              ['p-2', { balance: 0, paid: 0, totalCost: 0 }],
+            ])
+          }
           patientChequesMap={new Map()}
           patientPlansMap={new Map()}
           patientImplantsMap={new Map()}
@@ -101,7 +103,7 @@ describe('MobilePatientsDemo — Unified Patient Hub Workflow', () => {
           onOpenEdit={onOpenEdit}
           onDeactivate={onDeactivate}
         />
-      </MemoryRouter>,
+      </MemoryRouter>
     )
 
   it('wires onOpenEdit on recent patient cards so staff can edit patient records directly', () => {

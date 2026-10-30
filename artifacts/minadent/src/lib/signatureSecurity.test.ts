@@ -4,12 +4,26 @@ import {
   sealDocumentSignature,
   verifyDocumentSignature,
   CryptographicSignatureEnvelope,
+  parseStoredSignature,
+  serializeSignatureEnvelope,
 } from './signatureSecurity'
 
-describe('Cryptographic Digital Signature & Tamper Evidence (HIPAA / Iran E-Commerce Art 10)', () => {
+describe('Consent document and image integrity checks', () => {
   const dummySignatureUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA'
   const validConsentText = 'من به عنوان بیمار، کلیه مخاطرات جراحی ایمپلنت و بی حسی را متوجه شده و رضایت کامل دارم.'
   const patientNationalId = '0012345678'
+
+  it('matches independent UTF-8 SHA-256 vectors for ASCII and Persian', () => {
+    expect(computeSha256Digest('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+    expect(computeSha256Digest('رضایت بیمار')).toBe('59eeeae9999eacfb3ed779472af7be1d4520f92e1c8f7c11017b529385d387eb')
+  })
+
+  it('rejects a replacement signature image with exactly the same length', () => {
+    const envelope = sealDocumentSignature('data:image/png;base64,AAAA', validConsentText, patientNationalId)
+    expect(
+      verifyDocumentSignature({ ...envelope, signatureDataUrl: 'data:image/png;base64,BBBB' }, validConsentText).isValid
+    ).toBe(false)
+  })
 
   it('computes deterministic and non-empty SHA-256 digests', () => {
     const hash1 = computeSha256Digest(validConsentText)
@@ -22,10 +36,10 @@ describe('Cryptographic Digital Signature & Tamper Evidence (HIPAA / Iran E-Comm
     expect(hash1).not.toBe(hash3)
   })
 
-  it('seals a document signature with HMAC token and valid RFC 3339 timestamp', () => {
+  it('records a checksum envelope and valid RFC 3339 timestamp without claiming HMAC', () => {
     const envelope = sealDocumentSignature(dummySignatureUrl, validConsentText, patientNationalId)
 
-    expect(envelope.algorithm).toBe('SHA-256/HMAC-VERIFIED')
+    expect(envelope.algorithm).toBe('SHA-256-INTEGRITY-V1')
     expect(envelope.documentHashSha256).toBe(computeSha256Digest(validConsentText.trim()))
     expect(envelope.signerNationalId).toBe(patientNationalId)
     expect(envelope.signatureDataUrl).toBe(dummySignatureUrl)
@@ -40,7 +54,7 @@ describe('Cryptographic Digital Signature & Tamper Evidence (HIPAA / Iran E-Comm
 
     expect(result.isValid).toBe(true)
     expect(result.tamperDetected).toBe(false)
-    expect(result.statusMessageFa).toContain('امضای معتبر و ضد‌جعل')
+    expect(result.statusMessageFa).toContain('تأیید هویت امضاکننده نیست')
     expect(result.signedAtPrettyFa).toBeDefined()
   })
 
@@ -52,7 +66,7 @@ describe('Cryptographic Digital Signature & Tamper Evidence (HIPAA / Iran E-Comm
 
     expect(result.isValid).toBe(false)
     expect(result.tamperDetected).toBe(true)
-    expect(result.statusMessageFa).toContain('هشدار امنیتی شدید')
+    expect(result.statusMessageFa).toContain('مطابقت ندارد')
   })
 
   it('detects tampering when signature base64 data is altered post-signature', () => {
@@ -67,5 +81,15 @@ describe('Cryptographic Digital Signature & Tamper Evidence (HIPAA / Iran E-Comm
 
     expect(result.isValid).toBe(false)
     expect(result.tamperDetected).toBe(true)
+  })
+
+  it('persists the document binding in the existing signature text and reads legacy images as unverified', () => {
+    const envelope = sealDocumentSignature(dummySignatureUrl, validConsentText, patientNationalId)
+    const loaded = parseStoredSignature(serializeSignatureEnvelope(envelope))
+    expect(loaded.image).toBe(dummySignatureUrl)
+    expect(loaded.envelope).toEqual(envelope)
+    expect(verifyDocumentSignature(loaded.envelope!, validConsentText).isValid).toBe(true)
+    expect(parseStoredSignature(dummySignatureUrl)).toEqual({ image: dummySignatureUrl, envelope: null })
+    expect(parseStoredSignature('javascript:alert(1)')).toEqual({ image: null, envelope: null })
   })
 })

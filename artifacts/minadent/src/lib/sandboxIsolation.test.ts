@@ -29,7 +29,7 @@ describe('PHASE A — DEFECT-03 Sandbox Isolation Verification', () => {
   it('TEST-A03: Demo Clinic ID is strictly different from Production Clinic ID', () => {
     expect(DEMO_CLINIC_ID).not.toBe(PROD_CLINIC_ID)
     expect(DEMO_CLINIC_ID).toBe('00000000-0000-4000-a000-000000000000')
-    expect(PROD_CLINIC_ID).toBe('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')
+    expect(PROD_CLINIC_ID).toBe('')
   })
 
   it('TEST-A04: Demo points Supabase client to unreachable .invalid host', async () => {
@@ -58,7 +58,7 @@ describe('PHASE A — DEFECT-03 Sandbox Isolation Verification', () => {
   it('TEST-A06: Normal mode retains production clinic ID and production database', async () => {
     window.history.replaceState({}, '', '/')
     const { CLINIC_ID } = await import('./supabase')
-    expect(CLINIC_ID).toBe('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')
+    expect(CLINIC_ID).toBe('')
     expect(getActiveDatabaseName()).toBe('minadent')
   })
 

@@ -71,7 +71,9 @@ export function assessImplantFailureRisk(input: ImplantRiskAssessmentInput): Imp
   } else if (input.insertionTorqueNcm > 60) {
     riskScore += 12
     stabilityStatus = 'excessive_compression_risk'
-    riskFactors.push(`گشتاور جاگذاری بیش از حد (${input.insertionTorqueNcm} N.cm): خطر نکروز ناشی از فشار به استخوان کورتیکال`)
+    riskFactors.push(
+      `گشتاور جاگذاری بیش از حد (${input.insertionTorqueNcm} N.cm): خطر نکروز ناشی از فشار به استخوان کورتیکال`
+    )
     precautions.push('استفاده از رزوه معکوس و آماده‌سازی کانترسینک جهت کاهش استرس مکانیکی کورتکس')
   }
 
@@ -187,8 +189,9 @@ export function assessEndodonticPrognosis(input: EndodonticPrognosisInput): Endo
     riskTier: finalFlareUp >= 20 ? 'high' : finalFlareUp >= 10 ? 'moderate' : 'low',
     favorableFactorsFa: favorable,
     unfavorableFactorsFa: unfavorable,
-    recommendedProtocolFa: finalFlareUp >= 15
-      ? 'درمان دو‌جلسه‌ای با پانسمان هیدروکسید کلسیم به مدت ۱ تا ۲ هفته، تجویز کورتیکواستروئید و مسکن قوی'
-      : 'درمان تک‌جلسه‌ای روت کانال با سیلر بایوسرامیک و پرکردگی کامل تا تنگه آپیکال',
+    recommendedProtocolFa:
+      finalFlareUp >= 15
+        ? 'درمان دو‌جلسه‌ای با پانسمان هیدروکسید کلسیم به مدت ۱ تا ۲ هفته، تجویز کورتیکواستروئید و مسکن قوی'
+        : 'درمان تک‌جلسه‌ای روت کانال با سیلر بایوسرامیک و پرکردگی کامل تا تنگه آپیکال',
   }
 }

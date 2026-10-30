@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  toothShape, hasRootFilling, hasCrownCap, toothKind,
-  isUpperTooth, toothVisualLabel,
-} from './toothVisual'
+import { toothShape, hasRootFilling, hasCrownCap, toothKind, isUpperTooth, toothVisualLabel } from './toothVisual'
 import type { ToothCondition } from './toothConditions'
 
 /**
@@ -15,9 +12,19 @@ import type { ToothCondition } from './toothConditions'
  * listed, which is a guarantee a hand-written array cannot give.
  */
 const CONDITION_SET: Record<ToothCondition, true> = {
-  healthy: true, caries: true, restored: true, rct: true, post: true,
-  pin: true, crown: true, implant: true, extraction: true, missing: true,
-  bridge: true, veneer: true, sealant: true,
+  healthy: true,
+  caries: true,
+  restored: true,
+  rct: true,
+  post: true,
+  pin: true,
+  crown: true,
+  implant: true,
+  extraction: true,
+  missing: true,
+  bridge: true,
+  veneer: true,
+  sealant: true,
 }
 const ALL_CONDITIONS = Object.keys(CONDITION_SET) as ToothCondition[]
 
@@ -34,9 +41,7 @@ describe('toothShape', () => {
   })
 
   it('draws everything else as a tooth', () => {
-    const drawnAsTooth = ALL_CONDITIONS.filter(
-      (c) => c !== 'implant' && c !== 'missing' && c !== 'extraction',
-    )
+    const drawnAsTooth = ALL_CONDITIONS.filter((c) => c !== 'implant' && c !== 'missing' && c !== 'extraction')
     for (const c of drawnAsTooth) {
       expect(toothShape(c)).toBe('tooth')
     }
@@ -116,7 +121,6 @@ describe('toothKind', () => {
   })
 })
 
-
 describe('isUpperTooth', () => {
   it('splits the permanent arches', () => {
     expect(isUpperTooth(11)).toBe(true)
@@ -132,7 +136,6 @@ describe('isUpperTooth', () => {
     expect(isUpperTooth(85)).toBe(false)
   })
 })
-
 
 describe('toothVisualLabel', () => {
   it('says what a screen reader cannot see from the shape', () => {

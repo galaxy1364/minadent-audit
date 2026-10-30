@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  if (req.method !== 'POST') return fail('روش درخواست مجاز نیست.', 405, 'method_not_allowed');
 
   try {
     const authHeader = req.headers.get('Authorization') || '';
@@ -95,15 +96,25 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
 
-    const { data: callerRow } = await admin.from('users').select('role, clinic_id').eq('id', caller.id).maybeSingle();
+    const { data: callerRow } = await admin.from('users').select('role, clinic_id, is_active').eq('id', caller.id).maybeSingle();
     if (!callerRow) {
       return fail('حساب شما به هیچ کلینیکی وصل نیست، پس نمی‌تواند حساب بسازد.', 403, 'no_profile');
     }
-    if (callerRow.role !== 'owner') {
+    if (callerRow.role !== 'owner' || callerRow.is_active !== true) {
       return fail(`فقط مدیر کلینیک می‌تواند حساب کاربری بسازد — نقش فعلی شما «${callerRow.role}» است.`, 403, 'not_owner');
     }
 
     const body: InviteRequest = await req.json();
+    if (!callerRow.clinic_id || (body.clinic_id && body.clinic_id !== callerRow.clinic_id)) {
+      return fail('ساخت حساب فقط برای کلینیک خودتان مجاز است.', 403, 'clinic_mismatch');
+    }
+    for (const [table, id] of [['staff', body.staff_id], ['doctors', body.doctor_id]] as const) {
+      if (!id) continue;
+      const { data: linked, error: linkedError } = await admin.from(table).select('id, clinic_id').eq('id', id).maybeSingle();
+      if (linkedError || !linked || linked.clinic_id !== callerRow.clinic_id) {
+        return fail('پرسنل یا پزشک انتخاب‌شده متعلق به کلینیک شما نیست.', 403, 'linked_clinic_mismatch');
+      }
+    }
     const email = body.email?.trim() || null;
     const phone = body.phone?.trim() || null;
 
@@ -142,7 +153,7 @@ Deno.serve(async (req) => {
 
     const { error: rowErr } = await admin.from('users').insert({
       id: created.user.id,
-      clinic_id: body.clinic_id || callerRow.clinic_id,
+      clinic_id: callerRow.clinic_id,
       full_name: body.full_name,
       role: body.access_role,
       doctor_id: body.access_role === 'doctor' ? (body.doctor_id || null) : null,

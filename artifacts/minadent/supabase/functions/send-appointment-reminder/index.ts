@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { authorizeDispatch, DispatchError } from '../_shared/authorize.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,14 +11,12 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
+  if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'POST required' }), { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    const { appointmentId, customMessage } = await req.json();
+    const { appointmentId, customMessage, clinic_id } = await req.json();
+    const context = await authorizeDispatch(req, '/appointments', clinic_id);
+    const supabaseClient = context.admin;
 
     if (!appointmentId) {
       return new Response(
@@ -37,6 +35,7 @@ Deno.serve(async (req: Request) => {
         unit:units (name)
       `)
       .eq('id', appointmentId)
+      .eq('clinic_id', context.clinicId)
       .single();
 
     if (appointmentError || !appointment) {
@@ -91,6 +90,7 @@ Deno.serve(async (req: Request) => {
         'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
       },
       body: JSON.stringify({
+        clinic_id: context.clinicId,
         to: appointment.patient.phone,
         message: message,
         type: 'reminder',
@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
     const smsResult = await smsResponse.json();
 
     // Update appointment reminder status
-    await supabaseClient
+    if (smsResponse.ok && smsResult.success) await supabaseClient
       .from('appointments')
       .update({
         last_reminder_sent: new Date().toISOString(),
@@ -113,6 +113,7 @@ Deno.serve(async (req: Request) => {
       .from('notification_logs')
       .insert({
         id: crypto.randomUUID(),
+        clinic_id: context.clinicId,
         appointment_id: appointmentId,
         patient_id: appointment.patient_id,
         type: 'sms_reminder',
@@ -135,7 +136,7 @@ Deno.serve(async (req: Request) => {
     console.error('Error processing reminder:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: error instanceof DispatchError ? error.status : 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

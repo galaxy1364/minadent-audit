@@ -62,37 +62,45 @@ export function evaluateSurgicalGuideCad(input: SurgicalGuideCadInput): Surgical
   // 1. Sleeve to Drill Clearance Gap
   const clearanceGap = Number((input.sleeveInnerDiameterMm - input.drillOuterDiameterMm).toFixed(3))
 
-  let toleranceStatus: 'OPTIMAL_TOLERANCE' | 'FRICTION_BINDING_RISK' | 'EXCESSIVE_WOBBLE_DEVIATION' = 'OPTIMAL_TOLERANCE'
+  let toleranceStatus: 'OPTIMAL_TOLERANCE' | 'FRICTION_BINDING_RISK' | 'EXCESSIVE_WOBBLE_DEVIATION' =
+    'OPTIMAL_TOLERANCE'
 
   if (clearanceGap < 0.03) {
     toleranceStatus = 'FRICTION_BINDING_RISK'
-    alerts.push(`فاصله اسلیو تا دریل (${clearanceGap}mm) بسیار اندک است. خطر قفل شدن دریل در حین جراحی و ساییدگی ذرات فلزی سمی تیتانیوم/فولاد به داخل سوکت استخوان!`)
-  } else if (clearanceGap > 0.20) {
+    alerts.push(
+      `فاصله اسلیو تا دریل (${clearanceGap}mm) بسیار اندک است. خطر قفل شدن دریل در حین جراحی و ساییدگی ذرات فلزی سمی تیتانیوم/فولاد به داخل سوکت استخوان!`
+    )
+  } else if (clearanceGap > 0.2) {
     toleranceStatus = 'EXCESSIVE_WOBBLE_DEVIATION'
-    alerts.push(`فاصله اسلیو تا دریل (${clearanceGap}mm) بیش از حد مجاز (۰.۲mm) است. لقی بیش از حد دریل موجب انحراف زاویه‌ای شدید مته از طرح درمان می‌شود.`)
+    alerts.push(
+      `فاصله اسلیو تا دریل (${clearanceGap}mm) بیش از حد مجاز (۰.۲mm) است. لقی بیش از حد دریل موجب انحراف زاویه‌ای شدید مته از طرح درمان می‌شود.`
+    )
   } else {
     toleranceStatus = 'OPTIMAL_TOLERANCE'
-    guidelines.push(`رواداری مکانیکی اسلیو و مته (${clearanceGap}mm) در محدوده طلایی استاندارد ITI (۰.۰۵ تا ۰.۱۵ میلی‌متر) است.`)
+    guidelines.push(
+      `رواداری مکانیکی اسلیو و مته (${clearanceGap}mm) در محدوده طلایی استاندارد ITI (۰.۰۵ تا ۰.۱۵ میلی‌متر) است.`
+    )
   }
 
   // 2. Intrinsic Support Type Deviations
   let baseAngularError = 2.8
   let baseCoronalError = 0.8
-  let baseApexError = 1.1
 
   if (input.supportType === 'MUCOSA_SUPPORTED') {
     baseAngularError = 4.5
     baseCoronalError = 1.4
-    baseApexError = 1.8
 
     if (input.anchorBonePinsCount < 3) {
-      alerts.push(`گاید با تکیه‌گاه مخاطی دارای ${input.anchorBonePinsCount} پین تثبیت است. حداقل ۳ عدد فیکساسیون پین در جهات مایل جهت جلوگیری از لغزش بافت نرم الزامی است.`)
+      alerts.push(
+        `گاید با تکیه‌گاه مخاطی دارای ${input.anchorBonePinsCount} پین تثبیت است. حداقل ۳ عدد فیکساسیون پین در جهات مایل جهت جلوگیری از لغزش بافت نرم الزامی است.`
+      )
     }
   } else if (input.supportType === 'BONE_SUPPORTED') {
     baseAngularError = 5.2
     baseCoronalError = 1.7
-    baseApexError = 2.2
-    guidelines.push('گاید با تکیه‌گاه استخوانی دارای بیشترین میزان انحراف خطاست؛ فلپ کامل و دید کافی بر لبه‌های کورتیکال الزامی است.')
+    guidelines.push(
+      'گاید با تکیه‌گاه استخوانی دارای بیشترین میزان انحراف خطاست؛ فلپ کامل و دید کافی بر لبه‌های کورتیکال الزامی است.'
+    )
   }
 
   // Additional angular error from loose sleeve
@@ -117,13 +125,17 @@ export function evaluateSurgicalGuideCad(input: SurgicalGuideCadInput): Surgical
       `هشدار بحرانی انحراف آپیکال: فاصله طراحی‌شده تا ${input.vitalStructureNameFa} برابر ${input.plannedDistanceToVitalStructureMm}mm است، اما حداکثر خطای پیش‌بینی‌شده نوک ایمپلنت ${expectedApicalDeviationMm}mm می‌باشد. حاشیه ایمنی باقیمانده (${effectiveSafetyBuffer}mm) کمتر از کف مجاز ۱.۵ میلی‌متر است! خطر آسیب به عصب یا پرفوراسیون دیواره.`
     )
   } else {
-    guidelines.push(`حاشیه ایمنی موثر آپیکال (${effectiveSafetyBuffer}mm) بالاتر از حداقل استاندارد ایمن ۱.۵mm تا ${input.vitalStructureNameFa} است.`)
+    guidelines.push(
+      `حاشیه ایمنی موثر آپیکال (${effectiveSafetyBuffer}mm) بالاتر از حداقل استاندارد ایمن ۱.۵mm تا ${input.vitalStructureNameFa} است.`
+    )
   }
 
   // 4. Inspection Windows Check
   let inspectionFa = `دارای ${input.inspectionWindowsCount} پنجره بازرسی چشمی است.`
   if (input.inspectionWindowsCount < 2) {
-    alerts.push('تعداد پنجره‌های بازرسی چشمی (Inspection Windows) کمتر از ۲ عدد است. ایجاد حداقل ۲ تا ۳ پنجره روی نوک کاسپ‌های باثبات جهت تایید نشست کامل گاید الزامی است.')
+    alerts.push(
+      'تعداد پنجره‌های بازرسی چشمی (Inspection Windows) کمتر از ۲ عدد است. ایجاد حداقل ۲ تا ۳ پنجره روی نوک کاسپ‌های باثبات جهت تایید نشست کامل گاید الزامی است.'
+    )
     inspectionFa = 'نقص در تعداد پنجره‌های بازرسی نشست گاید.'
   }
 

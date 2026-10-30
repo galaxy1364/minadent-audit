@@ -1,6 +1,6 @@
 // DentalRadiologyViewer.tsx — Advanced Diagnostic Dental Image & X-Ray Viewer
 // Features: Brightness/Contrast, Negative/Invert, Grayscale, Pan & Zoom, Digital Caliper measurement
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ZoomIn,
@@ -9,12 +9,9 @@ import {
   RotateCw,
   Sun,
   Contrast,
-  Sliders,
   Ruler,
   Maximize2,
   Minimize2,
-  Sparkles,
-  Eye,
   Crosshair,
   Search,
 } from 'lucide-react'
@@ -28,12 +25,7 @@ interface DentalRadiologyViewerProps {
   onClose?: () => void
 }
 
-export function DentalRadiologyViewer({
-  imageUrl,
-  title,
-  toothNumber,
-  onClose,
-}: DentalRadiologyViewerProps) {
+export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }: DentalRadiologyViewerProps) {
   // Image adjustments
   const [brightness, setBrightness] = useState<number>(100)
   const [contrast, setContrast] = useState<number>(100)
@@ -166,9 +158,9 @@ export function DentalRadiologyViewer({
     const dy = p1.y - p2.y
     const pixelDistance = Math.sqrt(dx * dx + dy * dy)
     // Magnification factors: CBCT=1.0x, PA=1.05x, OPG=1.25x
-    const magFactor = modalityMagnification === 'OPG' ? 1.25 : modalityMagnification === 'PA' ? 1.05 : 1.00
+    const magFactor = modalityMagnification === 'OPG' ? 1.25 : modalityMagnification === 'PA' ? 1.05 : 1.0
     // Calibrated physical mm = (raw pixels / (scale * 10)) / magFactor
-    const mm = ((pixelDistance / (10 * scale)) / magFactor).toFixed(1)
+    const mm = (pixelDistance / (10 * scale) / magFactor).toFixed(1)
     return mm
   }, [caliperPoints, scale, modalityMagnification])
 
@@ -188,9 +180,7 @@ export function DentalRadiologyViewer({
       {/* Top Toolbar */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-xs flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-200">
-            {title || 'نمایشگر تشخیصی رادیولوژی'}
-          </span>
+          <span className="font-bold text-slate-200">{title || 'نمایشگر تشخیصی رادیولوژی'}</span>
           {toothNumber && (
             <span className="px-2 py-0.5 rounded-lg bg-primary-950/80 text-primary-300 border border-primary-800 font-mono font-bold">
               دندان #{toothNumber}
@@ -235,7 +225,10 @@ export function DentalRadiologyViewer({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => { h.tap(); setIsFullscreen(!isFullscreen) }}
+            onClick={() => {
+              h.tap()
+              setIsFullscreen(!isFullscreen)
+            }}
             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all press-scale"
             title={isFullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'}
           >
@@ -244,7 +237,10 @@ export function DentalRadiologyViewer({
           {onClose && (
             <button
               type="button"
-              onClick={() => { h.cancel(); onClose() }}
+              onClick={() => {
+                h.cancel()
+                onClose()
+              }}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-400 transition-all press-scale"
             >
               ✕
@@ -286,15 +282,7 @@ export function DentalRadiologyViewer({
         {caliperPoints.length > 0 && (
           <svg className="absolute inset-0 w-full h-full pointer-events-none">
             {caliperPoints.map((pt, idx) => (
-              <circle
-                key={idx}
-                cx={pt.x}
-                cy={pt.y}
-                r={5}
-                fill="#38bdf8"
-                stroke="#0369a1"
-                strokeWidth={2}
-              />
+              <circle key={idx} cx={pt.x} cy={pt.y} r={5} fill="#38bdf8" stroke="#0369a1" strokeWidth={2} />
             ))}
             {caliperPoints.length === 2 && (
               <>
@@ -378,7 +366,10 @@ export function DentalRadiologyViewer({
             <div className="flex items-center gap-1 bg-slate-800/80 p-0.5 rounded-lg border border-slate-700">
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setModalityMagnification('PA') }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setModalityMagnification('PA')
+                }}
                 className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'PA' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
                 title="پری‌اپیکال با فاکتور بزرگنمایی ۱.۰۵"
               >
@@ -386,7 +377,10 @@ export function DentalRadiologyViewer({
               </button>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setModalityMagnification('OPG') }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setModalityMagnification('OPG')
+                }}
                 className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'OPG' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
                 title="پانورامیک با فاکتور بزرگنمایی ۱.۲۵"
               >
@@ -394,7 +388,10 @@ export function DentalRadiologyViewer({
               </button>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setModalityMagnification('CBCT_1TO1') }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setModalityMagnification('CBCT_1TO1')
+                }}
                 className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'CBCT_1TO1' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
                 title="اسکن ۳بعدی CBCT مقیاس حقیقی ۱:۱"
               >
@@ -420,18 +417,22 @@ export function DentalRadiologyViewer({
         <div className="absolute bottom-3 left-3 flex items-center gap-1.5 p-1 bg-slate-900/90 backdrop-blur-md rounded-xl border border-slate-800 text-xs">
           <button
             type="button"
-            onClick={() => { h.tap(); handleZoom(0.2) }}
+            onClick={() => {
+              h.tap()
+              handleZoom(0.2)
+            }}
             className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-200 transition-all press-scale"
             title="بزرگنمایی"
           >
             <ZoomIn size={14} />
           </button>
-          <span className="text-2xs font-mono px-1 text-slate-400">
-            {Math.round(scale * 100)}%
-          </span>
+          <span className="text-2xs font-mono px-1 text-slate-400">{Math.round(scale * 100)}%</span>
           <button
             type="button"
-            onClick={() => { h.tap(); handleZoom(-0.2) }}
+            onClick={() => {
+              h.tap()
+              handleZoom(-0.2)
+            }}
             className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-200 transition-all press-scale"
             title="کوچکنمایی"
           >
@@ -453,9 +454,7 @@ export function DentalRadiologyViewer({
               }
             }}
             className={`p-1.5 rounded-lg transition-all flex items-center gap-1 text-2xs press-scale ${
-              isCaliperActive
-                ? 'bg-sky-600 text-white font-bold'
-                : 'hover:bg-slate-800 text-slate-300'
+              isCaliperActive ? 'bg-sky-600 text-white font-bold' : 'hover:bg-slate-800 text-slate-300'
             }`}
             title="خط‌کش کالیپر تشخیصی"
           >
@@ -553,13 +552,18 @@ export function DentalRadiologyViewer({
               زاویه محور گرافی (Tilt)
             </span>
             <div className="flex items-center gap-1">
-              <span className={`font-mono text-2xs px-1 rounded ${rotation !== 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold' : 'text-slate-300'}`}>
+              <span
+                className={`font-mono text-2xs px-1 rounded ${rotation !== 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold' : 'text-slate-300'}`}
+              >
                 {rotation > 0 ? `+${rotation}°` : `${rotation}°`}
               </span>
               {rotation !== 0 && (
                 <button
                   type="button"
-                  onClick={() => { h.tap(); setRotation(0) }}
+                  onClick={() => {
+                    h.tap()
+                    setRotation(0)
+                  }}
                   className="text-3xs text-slate-400 hover:text-white px-1 py-0.2 rounded bg-slate-800 hover:bg-slate-700"
                   title="ریست به زاویه صفر"
                 >
@@ -571,7 +575,10 @@ export function DentalRadiologyViewer({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => { h.tap(); setRotation((r) => Math.max(r - 1, -180)) }}
+              onClick={() => {
+                h.tap()
+                setRotation((r) => Math.max(r - 1, -180))
+              }}
               className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-3xs font-mono text-slate-300 shrink-0 press-scale"
               title="۱ درجه چرخش پادساعتگرد"
             >
@@ -588,7 +595,10 @@ export function DentalRadiologyViewer({
             />
             <button
               type="button"
-              onClick={() => { h.tap(); setRotation((r) => Math.min(r + 1, 180)) }}
+              onClick={() => {
+                h.tap()
+                setRotation((r) => Math.min(r + 1, 180))
+              }}
               className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-3xs font-mono text-slate-300 shrink-0 press-scale"
               title="۱ درجه چرخش ساعتگرد"
             >

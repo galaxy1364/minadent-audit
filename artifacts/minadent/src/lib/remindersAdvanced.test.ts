@@ -16,7 +16,7 @@ import {
   aggregateAppointmentReminders,
   sortAggregatedReminders,
   computeDaysLeft,
-  type AggregatedReminder
+  type AggregatedReminder,
 } from './remindersAggregator'
 import type { Cheque, Treatment } from '../types'
 
@@ -107,13 +107,9 @@ describe('Ultra-Advanced Cheque Reminders (یادآوری‌های فوق پیش
       },
     ] as unknown as Treatment[]
 
-    const payments = [
-      { patient_id: 'pat-1', amount: 40_000_000 },
-    ]
+    const payments = [{ patient_id: 'pat-1', amount: 40_000_000 }]
 
-    const installments = [
-      { patient_id: 'pat-1', status: 'paid' },
-    ]
+    const installments = [{ patient_id: 'pat-1', status: 'paid' }]
 
     const reminders = aggregateChequeReminders(cheques, treatments, payments, installments, mockPatientName, today)
     expect(reminders).toHaveLength(1)

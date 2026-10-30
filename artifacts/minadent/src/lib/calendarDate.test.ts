@@ -44,9 +44,14 @@ describe('🔴 تبدیل تاریخ، رشته می‌دهد نه آرایه', 
 
 describe('🔴 تاریخ انتخاب‌شده دوباره نمایش داده می‌شود', () => {
   it('رفت و برگشت شمسی → میلادی → شمسی سالم است', () => {
-    for (const [jy, jm, jd] of [[1405, 1, 1], [1405, 6, 10], [1405, 12, 29], [1404, 11, 30]] as const) {
+    for (const [jy, jm, jd] of [
+      [1405, 1, 1],
+      [1405, 6, 10],
+      [1405, 12, 29],
+      [1404, 11, 30],
+    ] as const) {
       const iso = jalaliToGregorian(jy, jm, jd)
-      const [by, bm, bd] = toJalali(...iso.split('-').map(Number) as [number, number, number])
+      const [by, bm, bd] = toJalali(...(iso.split('-').map(Number) as [number, number, number]))
       expect([by, bm, bd], `${jy}/${jm}/${jd}`).toEqual([jy, jm, jd])
     }
   })

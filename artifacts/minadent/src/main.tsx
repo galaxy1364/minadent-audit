@@ -33,7 +33,9 @@ initMaterialSystem()
 // cause an infinite reload loop.
 function isStaleChunkError(message: string | undefined): boolean {
   if (!message) return false
-  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(message)
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(
+    message
+  )
 }
 
 function recoverFromStaleChunk() {
@@ -57,9 +59,12 @@ if ('serviceWorker' in navigator && !isDemoMode()) {
       .register('/sw.js')
       .then((registration) => {
         // Automatically check for service worker updates every 3 minutes
-        setInterval(() => {
-          registration.update().catch(() => {})
-        }, 3 * 60 * 1000)
+        setInterval(
+          () => {
+            registration.update().catch(() => {})
+          },
+          3 * 60 * 1000
+        )
 
         // Check for updates when the user returns to the tab
         window.addEventListener('focus', () => {
@@ -90,7 +95,7 @@ if ('serviceWorker' in navigator && !isDemoMode()) {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
+  </React.StrictMode>
 )
 
 if (isDemoMode()) {
@@ -100,8 +105,14 @@ if (isDemoMode()) {
   // which would otherwise loop.
   const seededKey = 'minadent-demo-seeded'
   if (!window.sessionStorage.getItem(seededKey)) {
-    window.sessionStorage.setItem(seededKey, '1')
-    seedDemoData().then(() => window.location.reload())
+    seedDemoData()
+      .then(() => {
+        window.sessionStorage.setItem(seededKey, '1')
+        window.location.reload()
+      })
+      .catch((error) => {
+        console.error('[demo] Fixture setup failed; reload to retry.', error)
+      })
   }
 }
 

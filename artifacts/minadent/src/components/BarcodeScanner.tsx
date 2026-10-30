@@ -22,28 +22,32 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const readerRef = useRef<BrowserMultiFormatReader | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [scanning, setScanning] = useState(true)
+  const onScanRef = useRef(onScan)
+  onScanRef.current = onScan
 
   useEffect(() => {
     const reader = new BrowserMultiFormatReader()
     readerRef.current = reader
     let cancelled = false
+    let captured = false
 
-    reader.decodeFromVideoDevice(null, videoRef.current!, (result, err) => {
-      if (cancelled) return
-      if (result && scanning) {
-        setScanning(false)
-        h.success()
-        chimes.playSuccess()
-        onScan(result.getText())
-      }
-      // NotFoundException fires continuously while no code is in frame —
-      // that's normal scanning, not a real error, so it's ignored here.
-    }).catch((err) => {
-      if (cancelled) return
-      chimes.playWarning()
-      setError(err?.name === 'NotAllowedError' ? 'اجازه‌ی دسترسی به دوربین داده نشد' : 'دوربین در دسترس نیست')
-    })
+    reader
+      .decodeFromVideoDevice(null, videoRef.current!, (result) => {
+        if (cancelled) return
+        if (result && !captured) {
+          captured = true
+          h.success()
+          chimes.playSuccess()
+          onScanRef.current(result.getText())
+        }
+        // NotFoundException fires continuously while no code is in frame —
+        // that's normal scanning, not a real error, so it's ignored here.
+      })
+      .catch((err) => {
+        if (cancelled) return
+        chimes.playWarning()
+        setError(err?.name === 'NotAllowedError' ? 'اجازه‌ی دسترسی به دوربین داده نشد' : 'دوربین در دسترس نیست')
+      })
 
     return () => {
       cancelled = true
@@ -52,7 +56,7 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
   }, [])
 
   return createPortal(
-      <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col">
+    <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col">
       <div className="flex items-center justify-between p-4">
         <button
           onClick={() => {

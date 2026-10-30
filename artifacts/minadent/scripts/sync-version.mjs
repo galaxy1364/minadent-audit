@@ -43,13 +43,13 @@ if (!currentVersionMatch) {
   process.exit(1)
 }
 const currentVersion = currentVersionMatch[1]
-const shouldBump = process.env.MINADENT_BUMP === 'true' || Boolean(process.env.VERCEL && process.env.MINADENT_NO_BUMP !== 'true')
+const shouldBump = process.env.MINADENT_BUMP === 'true'
 const newVersion = shouldBump ? bump(currentVersion) : currentVersion
 const buildDate = todayISO()
 const buildTimestamp = Date.now()
 
 // Keep the existing release notes (not auto-authored) unless overridden via env.
-const releaseNotesMatch = appVersionSrc.match(/RELEASE_NOTES = '([^]*?)'\n/)
+const releaseNotesMatch = appVersionSrc.match(/RELEASE_NOTES\s*=\s*'([^]*?)'\s*(?:\r?\n|;|$)/)
 const releaseNotes = process.env.MINADENT_RELEASE_NOTES || releaseNotesMatch?.[1] || ''
 
 // 2. Write src/lib/appVersion.ts

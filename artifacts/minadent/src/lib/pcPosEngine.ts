@@ -144,7 +144,7 @@ export function processPcPosTransaction(
       }
 
     case 'success':
-    default:
+    default: {
       const rrn = `RRN-${Math.floor(100000000000 + Math.random() * 900000000000)}`
       const traceNumber = String(Math.floor(100000 + Math.random() * 900000))
       return {
@@ -158,5 +158,6 @@ export function processPcPosTransaction(
         amountRials: request.amountRials,
         transactionTime: timeStr,
       }
+    }
   }
 }

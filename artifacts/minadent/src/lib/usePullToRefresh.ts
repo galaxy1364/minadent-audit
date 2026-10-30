@@ -24,38 +24,44 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
   const containerRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
 
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (isAtPageTop() && !isRefreshing) {
-      startYRef.current = e.touches[0].clientY
-      pullingRef.current = true
-    } else {
-      pullingRef.current = false
-    }
-  }, [isRefreshing])
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!pullingRef.current || isRefreshing) return
-    // Re-check on every move — if the page has scrolled away from the top,
-    // stop treating this as a pull gesture.
-    if (!isAtPageTop()) {
-      pullingRef.current = false
-      if (pullDistance !== 0) setPullDistance(0)
-      return
-    }
-    const delta = e.touches[0].clientY - startYRef.current
-    // Deadzone: require a deliberate downward swipe of at least 35px
-    // to prevent accidental triggering during normal horizontal/vertical scroll on Android.
-    if (delta <= 35) {
-      if (pullDistance !== 0) {
-        if (rafRef.current) cancelAnimationFrame(rafRef.current)
-        rafRef.current = requestAnimationFrame(() => setPullDistance(0))
+  const handleTouchStart = useCallback(
+    (e: React.TouchEvent) => {
+      if (isAtPageTop() && !isRefreshing) {
+        startYRef.current = e.touches[0].clientY
+        pullingRef.current = true
+      } else {
+        pullingRef.current = false
       }
-      return
-    }
-    const diminished = Math.min((delta - 35) * 0.45, MAX_PULL)
-    if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    rafRef.current = requestAnimationFrame(() => setPullDistance(diminished))
-  }, [isRefreshing, pullDistance])
+    },
+    [isRefreshing]
+  )
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      if (!pullingRef.current || isRefreshing) return
+      // Re-check on every move — if the page has scrolled away from the top,
+      // stop treating this as a pull gesture.
+      if (!isAtPageTop()) {
+        pullingRef.current = false
+        if (pullDistance !== 0) setPullDistance(0)
+        return
+      }
+      const delta = e.touches[0].clientY - startYRef.current
+      // Deadzone: require a deliberate downward swipe of at least 35px
+      // to prevent accidental triggering during normal horizontal/vertical scroll on Android.
+      if (delta <= 35) {
+        if (pullDistance !== 0) {
+          if (rafRef.current) cancelAnimationFrame(rafRef.current)
+          rafRef.current = requestAnimationFrame(() => setPullDistance(0))
+        }
+        return
+      }
+      const diminished = Math.min((delta - 35) * 0.45, MAX_PULL)
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      rafRef.current = requestAnimationFrame(() => setPullDistance(diminished))
+    },
+    [isRefreshing, pullDistance]
+  )
 
   const handleTouchEnd = useCallback(async () => {
     if (!pullingRef.current) return
@@ -86,7 +92,10 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
   }
 
   useEffect(() => {
-    return () => { pullingRef.current = false; if (rafRef.current) cancelAnimationFrame(rafRef.current) }
+    return () => {
+      pullingRef.current = false
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
   }, [])
 
   return { containerRef, pullDistance, pullProgress, isRefreshing, handlers }

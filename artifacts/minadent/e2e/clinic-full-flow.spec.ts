@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test'
-  import { signIn, seed, waitForAppReady, CLINIC_ID } from './support/harness'
-import { confirmHold, selectByLabel, wizardNext, wizardFinish, fillByLabel, selectOptionContaining, pickPersianDate } from './support/flow'
+import { signIn, seed, waitForAppReady, CLINIC_ID } from './support/harness'
+import {
+  confirmHold,
+  selectByLabel,
+  wizardNext,
+  wizardFinish,
+  fillByLabel,
+  selectOptionContaining,
+  pickPersianDate,
+} from './support/flow'
 
 /**
  * MOD-TEST-004 | صفر تا صد — روند واقعیِ نوشتن، نه فقط خواندن
@@ -26,13 +34,50 @@ const base = (id: string) => ({ id, clinic_id: CLINIC_ID, created_at: NOW, updat
 
 function scaffold() {
   return {
-    doctors: [{ ...base('22222222-2222-4222-8222-222222222222'), user_id: null, staff_id: null, name: 'سارا رضایی', specialty: 'ترمیمی', license_number: 'D-1001', color: '#7c3aed', is_active: true }],
+    doctors: [
+      {
+        ...base('22222222-2222-4222-8222-222222222222'),
+        user_id: null,
+        staff_id: null,
+        name: 'سارا رضایی',
+        specialty: 'ترمیمی',
+        license_number: 'D-1001',
+        color: '#7c3aed',
+        is_active: true,
+      },
+    ],
     units: [{ ...base('66666666-6666-4666-8666-666666666666'), name: 'یونیت ۱', number: 1, is_active: true }],
     procedures: [
-      { ...base('77777777-7777-4777-8777-777777777771'), code: 'D2140', name: 'ترمیم یک سطحی', category: 'restorative', default_price: 3_000_000, description: null, is_active: true },
-      { ...base('77777777-7777-4777-8777-777777777772'), code: 'D2750', name: 'روکش', category: 'prosthetics', default_price: 12_000_000, description: null, is_active: true },
+      {
+        ...base('77777777-7777-4777-8777-777777777771'),
+        code: 'D2140',
+        name: 'ترمیم یک سطحی',
+        category: 'restorative',
+        default_price: 3_000_000,
+        description: null,
+        is_active: true,
+      },
+      {
+        ...base('77777777-7777-4777-8777-777777777772'),
+        code: 'D2750',
+        name: 'روکش',
+        category: 'prosthetics',
+        default_price: 12_000_000,
+        description: null,
+        is_active: true,
+      },
     ],
-    laboratories: [{ ...base('55555555-5555-4555-8555-555555555555'), name: 'لابراتوار پارس', phone: '02188888888', address: null, contact_person: null, notes: null, is_active: true }],
+    laboratories: [
+      {
+        ...base('55555555-5555-4555-8555-555555555555'),
+        name: 'لابراتوار پارس',
+        phone: '02188888888',
+        address: null,
+        contact_person: null,
+        notes: null,
+        is_active: true,
+      },
+    ],
   } as Record<string, any[]>
 }
 
@@ -40,7 +85,24 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
   test('🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری', async ({ page }) => {
     test.setTimeout(240_000)
     const fatal: string[] = []
-    page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|ERR_TUNNEL|favicon|VITE_SUPABASE|DevTools|net::/.test(m.text())) fatal.push(m.text()) })
+    page.on('console', async (m) => {
+      if (m.type() === 'error' && !/ERR_FAILED|ERR_TUNNEL|favicon|VITE_SUPABASE|DevTools|net::/.test(m.text())) {
+        const detail = await Promise.all(
+          m
+            .args()
+            .map((arg) =>
+              arg
+                .evaluate((value) =>
+                  value && typeof value === 'object' && 'message' in value
+                    ? `${value.name}: ${value.message}`
+                    : String(value)
+                )
+                .catch(() => m.text())
+            )
+        )
+        fatal.push(detail.join(' '))
+      }
+    })
     page.on('pageerror', (e) => fatal.push('PAGEERROR: ' + String(e)))
 
     await signIn(page)
@@ -103,11 +165,17 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     // ۳. درمان مستقیم ─ دندان → رویه (قیمت خودکار ۱۲م) → ارسال به مالی
     await page.goto('/#/treatments')
     await page.waitForTimeout(600)
-    await page.getByRole('button', { name: /شروع درمان/ }).first().click()
+    await page
+      .getByRole('button', { name: /شروع درمان/ })
+      .first()
+      .click()
     await page.waitForTimeout(600)
     await selectOptionContaining(
-      page.locator('select').filter({ has: page.locator('option', { hasText: 'علی محمدی' }) }).first(),
-      'علی محمدی',
+      page
+        .locator('select')
+        .filter({ has: page.locator('option', { hasText: 'علی محمدی' }) })
+        .first(),
+      'علی محمدی'
     )
     await selectByLabel(page, 'پزشک (اختیاری)', 'سارا')
     await page.getByRole('button', { name: /ورود به ثبت درمان/ }).click()
@@ -116,11 +184,16 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await wizardNext(page)
     await page.waitForTimeout(400)
     await selectOptionContaining(
-      page.locator('select').filter({ has: page.locator('option', { hasText: 'روکش' }) }).first(),
-      'روکش',
+      page
+        .locator('select')
+        .filter({ has: page.locator('option', { hasText: 'روکش' }) })
+        .first(),
+      'روکش'
     )
     // قیمت پیش‌فرض رویه باید خودکار در «قیمت واحد» پر شود
-    const unitPrice = page.locator('xpath=//label[contains(normalize-space(.),"قیمت واحد")]/following-sibling::input').first()
+    const unitPrice = page
+      .locator('xpath=//label[contains(normalize-space(.),"قیمت واحد")]/following-sibling::input')
+      .first()
     await expect(unitPrice).toHaveValue(/12[,٬]?000[,٬]?000/)
     await wizardNext(page)
     await page.getByText('پس از ثبت، برای دریافت پرداخت به مالی بروم').click()
@@ -154,7 +227,11 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     // `finance_docs` tab (PatientDetail.tsx:4824), so the assertion has to
     // navigate there first — the old line asserted against the overview and
     // could only ever fail.
-    await page.getByRole('button', { name: /^مالی$/ }).first().click()
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: /^مالی$/ })
+      .first()
+      .click()
     await page.waitForTimeout(600)
     // «مالی» is a group, not a page: it opens a sub-menu whose first entry is
     // «خلاصه مالی و پرداخت‌ها» (PatientDetail.tsx:4824). The «پرداختی» line
@@ -168,12 +245,18 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     // ۶. سفارش لابراتوار ─ ویزارد + انتخاب موعد از تقویم شمسی
     await page.goto('/#/laboratory')
     await page.waitForTimeout(900)
-    await page.getByRole('button', { name: /^سفارش جدید$/ }).first().click()
+    await page
+      .getByRole('button', { name: /^سفارش جدید$/ })
+      .first()
+      .click()
     await page.waitForTimeout(600)
     await selectByLabel(page, 'لابراتوار *', 'لابراتوار پارس')
     await selectOptionContaining(
-      page.locator('select').filter({ has: page.locator('option', { hasText: 'علی محمدی' }) }).first(),
-      'علی محمدی',
+      page
+        .locator('select')
+        .filter({ has: page.locator('option', { hasText: 'علی محمدی' }) })
+        .first(),
+      'علی محمدی'
     )
     await wizardNext(page)
     await wizardNext(page)
@@ -187,26 +270,35 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     // ۷. ایمپلنت ─ فرم باز می‌شود، قوس دندانی درست می‌چیند
     await page.goto('/#/implants')
     await page.waitForTimeout(900)
-    await page.getByRole('button', { name: /مورد جدید/ }).first().click()
+    await page
+      .getByRole('button', { name: /مورد جدید/ })
+      .first()
+      .click()
     await page.waitForTimeout(700)
     await selectOptionContaining(
-      page.locator('select').filter({ has: page.locator('option', { hasText: 'علی محمدی' }) }).first(),
-      'علی محمدی',
+      page
+        .locator('select')
+        .filter({ has: page.locator('option', { hasText: 'علی محمدی' }) })
+        .first(),
+      'علی محمدی'
     )
     await page.locator('[aria-label="دندان ۶┐"]').first().click()
     await page.waitForTimeout(300)
     // دندان پایین-راستِ بیمار باید همان‌طور برچسب بخورد (قرارداد آینه)
     await expect(page.getByText(/پایین راست بیمار/).first()).toBeVisible()
-    await page.getByRole('button', { name: /^بستن$/ }).first().click().catch(() => {})
+    await page.getByRole('dialog').getByRole('button', { name: 'بستن پنجره', exact: true }).click()
 
     // ۸. یادآوری دستی ─ ساده‌ترین فرم، تاریخ سررسید اجباری
     await page.goto('/#/reminders')
     await page.waitForTimeout(900)
-    await page.getByRole('button', { name: /یادآوری دستی/ }).first().click()
+    await page
+      .getByRole('button', { name: /یادآوری دستی/ })
+      .first()
+      .click()
     await page.waitForTimeout(600)
-    await fillByLabel(page, 'عنوان یادآوری', 'قول پرداخت مانده')
+    await fillByLabel(page, 'عنوان یادآوری *', 'قول پرداخت مانده')
     await fillByLabel(page, 'مبلغ (تومان، اختیاری)', '7000000')
-    await pickPersianDate(page, 'تاریخ سررسید', '۲۵')
+    await pickPersianDate(page, 'تاریخ سررسید *', '۲۵')
     await page.getByRole('button', { name: 'ثبت یادآوری' }).click()
     await page.waitForTimeout(1200)
     await expect(page.getByText('قول پرداخت مانده').first()).toBeVisible()

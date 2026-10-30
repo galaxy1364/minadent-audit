@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  findDueCheques,
-  findPendingImplantStages,
-  findOverdueLabOrders,
-  getUrgentClinicAlarms,
-} from './smartReminders'
+import { findDueCheques, findPendingImplantStages, findOverdueLabOrders, getUrgentClinicAlarms } from './smartReminders'
 import type { Cheque, ImplantCase, LabOrder, Patient } from '../types'
 
 describe('Smart Clinic Alarms & Reminders Engine', () => {
@@ -64,7 +59,7 @@ describe('Smart Clinic Alarms & Reminders Engine', () => {
       const alarms = findDueCheques(cheques, [patient], todayStr)
       expect(alarms.length).toBe(1)
       expect(alarms[0].urgency).toBe('urgent')
-      expect(alarms[0].actionNeeded).toContain('سررسید امروز')
+      expect(alarms[0].detail).toContain('سررسید امروز')
     })
 
     it('detects overdue cheques', () => {
@@ -84,7 +79,7 @@ describe('Smart Clinic Alarms & Reminders Engine', () => {
       const alarms = findDueCheques(cheques, [patient], todayStr)
       expect(alarms.length).toBe(1)
       expect(alarms[0].urgency).toBe('urgent')
-      expect(alarms[0].actionNeeded).toContain('گذشته')
+      expect(alarms[0].detail).toContain('گذشته')
     })
 
     it('ignores cleared and cancelled cheques', () => {
@@ -144,8 +139,8 @@ describe('Smart Clinic Alarms & Reminders Engine', () => {
           clinic_id: 'c-1',
           patient_id: 'p-1',
           tooth_number: 21,
-          status: 'completed',
-          crown_delivered_at: '2026-08-01',
+          stage: 'completed',
+          crown_delivery_date: '2026-08-01',
           created_at: '2026-05-01T10:00:00Z',
           updated_at: '2026-08-01T10:00:00Z',
           sync_version: 1,

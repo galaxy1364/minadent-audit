@@ -91,10 +91,7 @@ export interface LabOrderLike {
  * `daysLate` counts from arrival, so a crown that landed three weeks ago
  * outranks one that came in yesterday.
  */
-export function findLabAwaitingDeliveryAppointment(
-  orders: LabOrderLike[],
-  todayISO: string,
-): ClinicalFollowUp[] {
+export function findLabAwaitingDeliveryAppointment(orders: LabOrderLike[], todayISO: string): ClinicalFollowUp[] {
   const out: ClinicalFollowUp[] = []
   for (const o of orders) {
     if (o.delivered || o.status === 'cancelled' || o.status === 'delivered') continue
@@ -109,19 +106,17 @@ export function findLabAwaitingDeliveryAppointment(
       key: `lab-delivery:${o.id}`,
       patientId: o.patient_id ?? null,
       title: o.description?.trim() || 'کار لابراتوار',
-      detail: waiting > 0
-        ? `${waiting} روز است در مطب مانده — نوبت تحویل گذاشته نشده`
-        : 'رسید به مطب — نوبت تحویل گذاشته نشده',
+      detail:
+        waiting > 0
+          ? `${waiting} روز است در مطب مانده — نوبت تحویل گذاشته نشده`
+          : 'رسید به مطب — نوبت تحویل گذاشته نشده',
       daysLate: waiting,
     })
   }
   return out
 }
 
-export function findOverdueLabOrders(
-  orders: LabOrderLike[],
-  todayISO: string,
-): ClinicalFollowUp[] {
+export function findOverdueLabOrders(orders: LabOrderLike[], todayISO: string): ClinicalFollowUp[] {
   const out: ClinicalFollowUp[] = []
   for (const o of orders) {
     if (o.delivered) continue
@@ -150,10 +145,7 @@ export interface ImplantCaseLike {
   updated_at?: string | null
 }
 
-export function findStalledImplants(
-  cases: ImplantCaseLike[],
-  todayISO: string,
-): ClinicalFollowUp[] {
+export function findStalledImplants(cases: ImplantCaseLike[], todayISO: string): ClinicalFollowUp[] {
   const out: ClinicalFollowUp[] = []
   for (const c of cases) {
     if (c.is_active === false) continue
@@ -187,10 +179,7 @@ export interface PhaseWithPatient extends PhaseLike {
   patient_id?: string | null
 }
 
-export function findOverduePhases(
-  phases: PhaseWithPatient[],
-  todayISO: string,
-): ClinicalFollowUp[] {
+export function findOverduePhases(phases: PhaseWithPatient[], todayISO: string): ClinicalFollowUp[] {
   const out: ClinicalFollowUp[] = []
   for (const p of phases) {
     const sched = phaseSchedule(p, todayISO)
@@ -235,7 +224,7 @@ export function snoozeUntil(todayISO: string, days: number): string {
 export function applyDismissals<T extends { key: string }>(
   items: T[],
   dismissals: Dismissal[],
-  todayISO: string,
+  todayISO: string
 ): { visible: T[]; hiddenCount: number; liveDismissals: Dismissal[] } {
   const live = dismissals.filter((d) => d.until > todayISO)
   const hidden = new Set(live.map((d) => d.key))
@@ -252,7 +241,7 @@ export function buildClinicalFollowUps(
   orders: LabOrderLike[],
   implants: ImplantCaseLike[],
   phases: PhaseWithPatient[],
-  todayISO: string,
+  todayISO: string
 ): ClinicalFollowUp[] {
   return [
     ...findOverdueLabOrders(orders, todayISO),

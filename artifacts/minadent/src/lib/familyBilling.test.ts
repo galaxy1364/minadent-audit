@@ -11,7 +11,7 @@ function makeMockPatient(
   firstName: string,
   lastName: string,
   familyHeadId?: string | null,
-  relation?: string | null,
+  relation?: string | null
 ): Patient {
   return {
     id,

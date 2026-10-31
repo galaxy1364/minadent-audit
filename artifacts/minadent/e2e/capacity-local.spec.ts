@@ -59,40 +59,50 @@ test('local capacity: bounded patient list and search across the entire dataset'
     status: 'pending',
   }))
   const seedStart = Date.now()
-  await seed(page, rows)
-  const persisted = await page.evaluate(async (names) => {
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('minadent')
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
-    })
-    try {
-      return await Promise.all(
-        names.map(
-          (name) =>
-            new Promise<[string, number]>((resolve, reject) => {
-              const transaction = database.transaction(name, 'readonly')
-              const keys = transaction.objectStore(name).getAllKeys()
-              keys.onsuccess = () => resolve([name, keys.result.filter((key) => String(key).startsWith('CAP-')).length])
-              keys.onerror = () => reject(keys.error)
-            })
-        )
-      )
-    } finally {
-      database.close()
-    }
-  }, Object.keys(rows))
-  expect(Object.fromEntries(persisted)).toEqual(
-    Object.fromEntries(Object.entries(rows).map(([name, records]) => [name, records.length]))
-  )
   const metrics: Record<string, unknown> = {
     patients: size,
     rows: Object.fromEntries(Object.entries(rows).map(([key, value]) => [key, value.length])),
-    seedMs: Date.now() - seedStart,
     project: testInfo.project.name,
     environment: 'local IndexedDB and intercepted HTTP; not a server load test',
+    stage: 'seeding',
   }
   try {
+    // Keep the browser automation bridge bounded as well as the rendered DOM.
+    // One 64k-record evaluate payload timed out in Firefox before UI measurement.
+    for (const [name, records] of Object.entries(rows)) {
+      for (let offset = 0; offset < records.length; offset += 1000) {
+        await seed(page, { [name]: records.slice(offset, offset + 1000) })
+      }
+    }
+    metrics.seedMs = Date.now() - seedStart
+    metrics.stage = 'readback'
+    const persisted = await page.evaluate(async (names) => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('minadent')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      try {
+        return await Promise.all(
+          names.map(
+            (name) =>
+              new Promise<[string, number]>((resolve, reject) => {
+                const transaction = database.transaction(name, 'readonly')
+                const keys = transaction.objectStore(name).getAllKeys()
+                keys.onsuccess = () =>
+                  resolve([name, keys.result.filter((key) => String(key).startsWith('CAP-')).length])
+                keys.onerror = () => reject(keys.error)
+              })
+          )
+        )
+      } finally {
+        database.close()
+      }
+    }, Object.keys(rows))
+    expect(Object.fromEntries(persisted)).toEqual(
+      Object.fromEntries(Object.entries(rows).map(([name, records]) => [name, records.length]))
+    )
+    metrics.stage = 'list-and-search'
     const cards = page.getByRole('button', { name: /^جزئیات مالی و درمانی / }).locator('..')
     const start = Date.now()
     await page.goto('/#/patients')

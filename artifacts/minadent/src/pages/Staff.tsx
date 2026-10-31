@@ -60,7 +60,14 @@ import {
   formatNumber,
   toPersianDigits,
 } from '../lib/persianDate'
-import type { Staff as StaffType, StaffInput, EncounterWithRelations, LabOrderWithRelations, Treatment } from '../types'
+import type {
+  Staff as StaffType,
+  StaffInput,
+  EncounterWithRelations,
+  LabOrderWithRelations,
+  Treatment,
+  Doctor,
+} from '../types'
 import { Wizard, Card, Button, Input, Select, Badge, Spinner, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
@@ -72,6 +79,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
+import { hasAgreedTreatmentFee } from '../lib/doctorShare'
 
 /**
  * MOD-FIX-017: برچسب‌ها از `permissions.ts` می‌آیند، نه از یک فهرست دوم.
@@ -164,6 +172,7 @@ export function normalizeIranPhone(raw: string): string | null {
 }
 
 interface ShareResult {
+  unpricedTreatmentCount: number
   doctorId: string
   doctorName: string
   totalProduction: number
@@ -178,6 +187,7 @@ export default function Staff() {
   const navigate = useNavigate()
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
   const [staff, setStaff] = useState<StaffType[]>([])
+  const [clinicalDoctors, setClinicalDoctors] = useState<Doctor[]>([])
   const [loading, setLoading] = useState(true)
   const [staffLoginMap, setStaffLoginMap] = useState<Map<string, { userId: string; isActive: boolean }>>(new Map())
   const [, setEncounters] = useState<EncounterWithRelations[]>([])
@@ -251,14 +261,16 @@ export default function Staff() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [s, enc, labs, trts, loginStatuses] = await Promise.all([
+      const [s, enc, labs, trts, loginStatuses, clinical] = await Promise.all([
         fetchStaff(),
         fetchEncounters().catch(() => []),
         fetchLabOrders().catch(() => []),
         fetchTreatments().catch(() => []),
         fetchStaffLoginStatuses().catch(() => new Map()),
+        fetchDoctors(),
       ])
       setStaff(s)
+      setClinicalDoctors(clinical)
       setEncounters(enc)
       setLabOrders(labs)
       setTreatments(trts)
@@ -348,6 +360,12 @@ export default function Staff() {
       const results: ShareResult[] = []
 
       for (const doc of doctors) {
+        // Clinical records reference doctors.id; contracts belong to staff.id.
+        // Use the explicit staff_id relation, never a matching display name.
+        const clinicalIds = new Set([
+          doc.id,
+          ...clinicalDoctors.filter((record) => record.staff_id === doc.id).map((record) => record.id),
+        ])
         // Production is the sum of actual billable treatment line-items
         // performed by this doctor — not encounters.total_amount, which
         // is a cached rollup that can drift out of sync with the real
@@ -361,12 +379,20 @@ export default function Staff() {
         // tell how much is owed for this month specifically).
         const inPeriod = (dateStr: string) => dateStr >= sharePeriodStart && dateStr <= `${sharePeriodEnd}T23:59:59`
         const docTreatments = treatments.filter(
-          (t) => t.doctor_id === doc.id && inPeriod(t.created_at) && t.status !== 'cancelled'
+          (t) =>
+            t.doctor_id != null && clinicalIds.has(t.doctor_id) && inPeriod(t.created_at) && t.status === 'completed'
         )
-        const totalProduction = docTreatments.reduce((sum, t) => sum + (t.total_price || 0), 0)
+        const unpricedTreatmentCount = docTreatments.filter((t) => !hasAgreedTreatmentFee(t)).length
+        const totalProduction = docTreatments
+          .filter(hasAgreedTreatmentFee)
+          .reduce((sum, t) => sum + (t.total_price || 0), 0)
 
         const docLabOrders = labOrders.filter(
-          (l) => (l.doctor_id === doc.id || l.doctor?.id === doc.id) && inPeriod(l.created_at)
+          (l) =>
+            ((l.doctor_id != null && clinicalIds.has(l.doctor_id)) ||
+              (l.doctor?.id != null && clinicalIds.has(l.doctor.id))) &&
+            inPeriod(l.created_at) &&
+            l.status !== 'cancelled'
         )
         const totalLabCost = docLabOrders.reduce((sum, l) => sum + (l.cost || 0), 0)
 
@@ -386,6 +412,7 @@ export default function Staff() {
         }
 
         results.push({
+          unpricedTreatmentCount,
           doctorId: doc.id,
           doctorName: doc.full_name,
           totalProduction,
@@ -405,7 +432,7 @@ export default function Staff() {
     } finally {
       setCalculating(false)
     }
-  }, [doctors, treatments, labOrders, sharePeriodStart, sharePeriodEnd])
+  }, [doctors, clinicalDoctors, treatments, labOrders, sharePeriodStart, sharePeriodEnd])
 
   // Records that a doctor's calculated share for this period was
   // actually paid out — creates a real Expense record (clinic paying
@@ -907,6 +934,14 @@ export default function Staff() {
           />
         ) : showSharePanel && shareResults.length > 0 ? (
           <div className="space-y-3">
+            {shareResults
+              .filter((result) => result.unpricedTreatmentCount > 0)
+              .map((result) => (
+                <p key={result.doctorId} role="alert" className="text-xs text-error-600">
+                  {result.doctorName}: {formatNumber(result.unpricedTreatmentCount)} درمان انجام‌شده قیمت معتبر ندارد و
+                  در کارکرد محاسبه نشده است. مبلغ نهایی این درمان‌ها را تکمیل کنید.
+                </p>
+              ))}
             {/* Summary */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="bg-slate-50 rounded-xl p-3">

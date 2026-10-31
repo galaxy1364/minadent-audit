@@ -38,7 +38,7 @@ import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmActi
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
-import { calcPatientBalance } from '../lib/finance'
+import { calcAllPatientBalances } from '../lib/finance'
 import { calculateAge } from '../lib/patientUtils'
 import { MobilePatientsDemo } from '../components/MobilePatientsDemo'
 
@@ -61,7 +61,6 @@ function getVipMeta(level: number | null) {
 
 // Shared with Dashboard/Billing (src/lib/finance.ts) so this number can
 // never silently diverge between pages again.
-const calcBalance = calcPatientBalance
 
 const emptyForm = {
   first_name: '',
@@ -163,12 +162,8 @@ export default function Patients() {
 
   const patientFinances = useMemo(() => {
     const map = new Map<string, { balance: number; paid: number; totalCost: number }>()
-    for (const p of patients) {
-      const pPays = payments.filter((py) => py.patient_id === p.id)
-      const pTrts = treatments.filter((t) => t.patient_id === p.id)
-      const pImpl = implantCases.filter((c) => c.patient_id === p.id)
-      map.set(p.id, calcBalance(pPays, pTrts, pImpl))
-    }
+    const balances = calcAllPatientBalances(payments, treatments, implantCases).byPatient
+    for (const p of patients) map.set(p.id, balances.get(p.id) || { balance: 0, paid: 0, totalCost: 0 })
     return map
   }, [patients, payments, treatments, implantCases])
 

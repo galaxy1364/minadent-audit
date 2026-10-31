@@ -3,6 +3,7 @@ import type { Patient, Treatment, Appointment, AppointmentWithRelations, Encount
 import { toPersianDigits, formatCurrency } from './persianDate'
 import { toothLabel } from './toothLabel'
 import type { SmartReminder } from './smartReminders'
+import { groupRowsByPatient } from './patientGrouping'
 
 const MS_PER_DAY = 86400000
 
@@ -387,6 +388,10 @@ export function calculateClinicRetentionSummary(params: {
 }): ClinicRetentionSummary {
   const activePatients = params.patients.filter((p) => p.is_active)
   const profiles: PatientRetentionProfile[] = []
+  const encounters = groupRowsByPatient(params.encounters || [])
+  const appointments = groupRowsByPatient(params.appointments || [])
+  const treatments = groupRowsByPatient(params.treatments || [])
+  const payments = groupRowsByPatient(params.payments || [])
 
   let loyal = 0
   let stable = 0
@@ -396,10 +401,10 @@ export function calculateClinicRetentionSummary(params: {
   for (const patient of activePatients) {
     const profile = computePatientRetentionProfile({
       patient,
-      encounters: params.encounters,
-      appointments: params.appointments,
-      treatments: params.treatments,
-      payments: params.payments,
+      encounters: encounters.get(patient.id),
+      appointments: appointments.get(patient.id),
+      treatments: treatments.get(patient.id),
+      payments: payments.get(patient.id),
     })
 
     profiles.push(profile)

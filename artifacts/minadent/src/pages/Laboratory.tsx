@@ -1,4 +1,5 @@
 import { useViewMode } from '../hooks/useViewMode'
+import { ListPagination, useListPagination } from '../components/ListPagination'
 
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -101,7 +102,7 @@ import {
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { PatientDebtBar } from '../components/PatientDebtBar'
-import { calcPatientBalance } from '../lib/finance'
+import { calcAllPatientBalances } from '../lib/finance'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
 import { ToothArchSelect } from '../components/ToothArchSelect'
 import { readChartHandoff } from '../lib/chartHandoff'
@@ -321,18 +322,10 @@ export default function Laboratory() {
   }, [])
 
   const patientBalancesMap = useMemo(() => {
-    const map = new Map<string, { totalCost: number; paid: number; balance: number }>()
-    for (const pat of patients) {
-      map.set(
-        pat.id,
-        calcPatientBalance(
-          payments.filter((p) => p.patient_id === pat.id),
-          treatments.filter((t) => t.patient_id === pat.id),
-          implantCases.filter((c) => c.patient_id === pat.id)
-        )
-      )
-    }
-    return map
+    const balances = calcAllPatientBalances(payments, treatments, implantCases).byPatient
+    return new Map(
+      patients.map((patient) => [patient.id, balances.get(patient.id) || { totalCost: 0, paid: 0, balance: 0 }])
+    )
   }, [patients, payments, treatments, implantCases])
 
   useEffect(() => {
@@ -520,6 +513,8 @@ export default function Laboratory() {
     getPatientName,
     getLabName,
   ])
+
+  const orderPagination = useListPagination(filteredOrders)
 
   const stats = useMemo(() => {
     const total = labOrders.length
@@ -1722,7 +1717,7 @@ export default function Laboratory() {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-          {filteredOrders.map((o) => {
+          {orderPagination.items.map((o) => {
             const p = patientMap.get(o.patient_id)
             const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ب' : 'ل'
             const statusMeta = labOrderStatuses.find((s) => s.value === o.status) || labOrderStatuses[0]
@@ -1949,6 +1944,7 @@ export default function Laboratory() {
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="جستجوی سفارش‌های لابراتوار"
             placeholder="جستجوی نام بیمار، شماره پرونده یا لابراتوار..."
             className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
@@ -2074,9 +2070,10 @@ export default function Laboratory() {
         renderOrdersTable()
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filteredOrders.map((o, idx) => renderOrderCard(o, idx))}
+          {orderPagination.items.map((o, idx) => renderOrderCard(o, idx))}
         </div>
       )}
+      <ListPagination pagination={orderPagination} label="سفارش‌های لابراتوار" />
     </div>
   )
 

@@ -420,30 +420,33 @@ export default function Settings() {
     showToast('success', v ? 'صدا فعال شد' : 'صدا غیرفعال شد')
   }
 
-  const handleCloudBackup = () => {
+  const handleServerSync = () => {
     confirmAction({
       type: 'create',
-      title: 'پشتیبان‌گیری ابری',
+      title: 'همگام‌سازی با سرور؛ بدون نسخهٔ پشتیبان مستقل',
       fields: [
         { label: 'کل رکوردها', value: toPersianDigits(totalRecords), icon: <Database size={16} />, highlight: true },
         { label: 'جداول', value: toPersianDigits(TABLE_NAMES.length), icon: <Cloud size={16} /> },
         { label: 'مقصد', value: 'Supabase Cloud', icon: <Wifi size={16} /> },
       ],
-      confirmLabel: 'شروع پشتیبان‌گیری',
+      confirmLabel: 'شروع همگام‌سازی',
       onConfirm: async () => {
         setBacking(true)
         try {
           const res = await syncNow()
+          if (!res.success || res.errors.length > 0 || res.heldLocallyOnly || res.blockedByRls || res.conflicts)
+            throw new Error('همگام‌سازی کامل نشد؛ موارد بخش همگام‌سازی را بررسی کنید')
           if (res.pushed > 0 || res.pulled > 0) {
             showToast(
               'success',
-              `پشتیبان‌گیری ابری انجام شد (${toPersianDigits(res.pushed)} ارسال، ${toPersianDigits(res.pulled)} دریافت)`
+              `همگام‌سازی انجام شد؛ نسخهٔ پشتیبان مستقل ساخته نشد (${toPersianDigits(res.pushed)} ارسال، ${toPersianDigits(res.pulled)} دریافت)`
             )
           } else {
-            showToast('success', 'پشتیبان‌گیری ابری انجام شد — تمام داده‌ها با سرور همگام هستند')
+            showToast('success', 'تغییر تازه‌ای برای همگام‌سازی گزارش نشد؛ نسخهٔ پشتیبان مستقل ساخته نشد')
           }
-        } catch {
-          showToast('error', 'خطا در پشتیبان‌گیری ابری')
+        } catch (error) {
+          showToast('error', error instanceof Error ? error.message : 'خطا در همگام‌سازی')
+          throw error
         } finally {
           setBacking(false)
         }
@@ -474,52 +477,32 @@ export default function Settings() {
     confirmAction({
       type: 'status',
       title: 'بازیابی از فایل',
-      warning: 'تمام داده‌های فعلی با محتوای فایل جایگزین می‌شود',
+      warning: 'داده‌های کلینیک فعال با محتوای معتبر فایل جایگزین می‌شود؛ ارسال به سرور نیازمند بررسی جداگانه است',
       fields: [
         { label: 'فایل', value: file.name, icon: <Upload size={16} />, highlight: true },
-        { label: 'حجم', value: `${toPersianDigits((file.size / 1024).toFixed(0))} KB`, icon: <Database size={16} /> },
+        { label: 'حجم', value: toPersianDigits((file.size / 1024).toFixed(0)) + ' KB', icon: <Database size={16} /> },
       ],
       confirmLabel: 'تایید بازیابی',
       onConfirm: async () => {
         setRestoring(true)
         try {
-          const text = await file.text()
-          const parsed = JSON.parse(text)
-          if (!parsed.data && !parsed.tables) throw new Error('invalid')
-
-          // MOD-ERR-002 | A failed restore used to be reported as a success,
-          // after destroying the data it failed to put back.
-          //
-          // The old line was, for every table:
-          //
-          //   try { await db[t].clear(); await db[t].bulkPut(rows) } catch {}
-          //   …then unconditionally: showToast('success', 'بازیابی انجام شد')
-          //
-          // `clear()` runs FIRST. If `bulkPut` then throws — quota exceeded, a
-          // record the schema rejects, a device out of space — that table is
-          // now empty, the error is swallowed, and the user is told the restore
-          // worked. The outcome is an empty patient list reported as a
-          // successful restore, with no record anywhere that data was lost.
-          //
-          // So: remember which tables failed, and never claim success if any
-          // did. A partially-applied restore must read as a partial restore,
-          // because that is the truth and the user needs it to know what is
-          // still missing.
-          // MOD-DATA-071: the per-table loop above could still leave a table
-          // empty on device (cleared, then bulkPut failed) — it was reported,
-          // but the data was gone. One read-write transaction over every
-          // table makes the restore all-or-nothing: any failure aborts it and
-          // IndexedDB rolls every table back to what it held before.
-          try {
-            await restoreClinicBackupPayload(parsed)
-            showToast('success', 'بازیابی محلی انجام شد؛ پیش از ارسال به سرور، موارد بخش همگام‌سازی را بررسی کنید')
-          } catch (err) {
-            console.error('[restore] aborted; transaction rolled back', err)
-            showToast('error', err instanceof Error ? err.message : 'بازیابی انجام نشد؛ هیچ داده‌ای تغییر نکرد')
-          }
+          const parsed = JSON.parse(await file.text())
+          if (!parsed.data && !parsed.tables) throw new Error('فایل پشتیبان نامعتبر است')
+          // The shared service validates tenant ownership and restores all tables
+          // in one paused transaction. Rejection must also reject the dialog.
+          await restoreClinicBackupPayload(parsed)
+          showToast('success', 'بازیابی محلی انجام شد؛ پیش از ارسال به سرور، موارد بخش همگام‌سازی را بررسی کنید')
           await loadData()
-        } catch {
-          showToast('error', 'فایل پشتیبان نامعتبر است')
+        } catch (error) {
+          showToast(
+            'error',
+            error instanceof SyntaxError
+              ? 'فایل پشتیبان نامعتبر است'
+              : error instanceof Error
+                ? error.message
+                : 'بازیابی انجام نشد؛ هیچ داده‌ای تغییر نکرد'
+          )
+          throw error
         } finally {
           setRestoring(false)
         }
@@ -1426,7 +1409,7 @@ export default function Settings() {
           </Card>
           <Card className="p-5">
             <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <Cloud size={18} className="text-primary-600" /> پشتیبان‌گیری ابری
+              <Cloud size={18} className="text-primary-600" /> همگام‌سازی با سرور؛ بدون نسخهٔ پشتیبان مستقل
             </h2>
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div className="p-3 rounded-xl bg-primary-50 text-center">
@@ -1438,9 +1421,9 @@ export default function Settings() {
                 <p className="text-3xs text-slate-500">جداول</p>
               </div>
             </div>
-            <Button variant="primary" onClick={handleCloudBackup} disabled={backing} className="w-full">
+            <Button variant="primary" onClick={handleServerSync} disabled={backing} className="w-full">
               {backing ? <Spinner size={16} /> : <Cloud size={16} className="inline ml-1" />}
-              {backing ? 'در حال پشتیبان‌گیری...' : 'پشتیبان‌گیری ابری'}
+              {backing ? 'در حال همگام‌سازی...' : 'همگام‌سازی تغییرات با سرور'}
             </Button>
           </Card>
           <Card className="p-5">
@@ -1474,8 +1457,7 @@ export default function Settings() {
               <Share2 size={18} className="text-emerald-600" /> پشتیبان سازگار با گوگل درایو (Google Drive)
             </h2>
             <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-              تولید و دانلود بسته‌ی کامل پشتیبان رمزگذاری‌شده تمام جداول در قالب استاندارد JSON جهت ذخیره در Google
-              Drive یا حافظه‌های خارجی.
+              این فایل JSON رمزگذاری نشده است؛ بارگذاری در Google Drive باید توسط شما انجام شود.
             </p>
             <Button
               variant="secondary"
@@ -1504,8 +1486,8 @@ export default function Settings() {
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
               رمزگذاری متقارن پیشرفته با استاندارد جهانی AES-256 و مشتق‌سازی کلید با PBKDF2 (۱۰۰٬۰۰۰ تکرار). خروجی به
-              فرمت اختصاصی <code className="text-indigo-600 font-mono font-bold">.minasafe</code> ذخیره شده و بدون
-              گذرواژه کلینیک حتی در صورت سرقت فایل به هیچ وجه قابل رمزگشایی نیست.
+              فرمت اختصاصی <code className="text-indigo-600 font-mono font-bold">.minasafe</code> ذخیره شده و برای
+              بازیابی آن به گذرواژه نیاز دارید.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Button

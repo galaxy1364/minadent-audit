@@ -5,7 +5,8 @@
  * Separates reminder generation, priority calculation, and status tracking
  * from UI rendering.
  */
-import type { Cheque, Treatment } from '../types'
+import type { Cheque, Treatment, Payment } from '../types'
+import { calcAllPatientBalances } from './finance'
 
 /**
  * Converts Latin digits to Persian digits natively
@@ -27,16 +28,27 @@ export function formatCurrency(amount?: number | null): string {
 /**
  * Converts ISO/Gregorian date string to Jalali string via standard Intl API
  */
+const formattedDueDates = new Map<string, string>()
 export function toJalaliString(dateStr?: string | null): string {
   if (!dateStr) return ''
   try {
     const d = new Date(dateStr)
     if (isNaN(d.getTime())) return String(dateStr)
-    return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    // The offset keeps cached output valid if the user's time zone changes.
+    const key = `${d.getTime()}|${d.getTimezoneOffset()}`
+    const cached = formattedDueDates.get(key)
+    if (cached !== undefined) return cached
+    const formatted = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
     }).format(d)
+    if (formattedDueDates.size >= 512) {
+      const oldest = formattedDueDates.keys().next().value
+      if (oldest !== undefined) formattedDueDates.delete(oldest)
+    }
+    formattedDueDates.set(key, formatted)
+    return formatted
   } catch {
     return String(dateStr)
   }
@@ -83,12 +95,19 @@ export function computeDaysLeft(dateStr: string, todayStr: string): number {
 export function aggregateChequeReminders(
   cheques: Cheque[],
   treatments: Treatment[],
-  payments: Array<{ patient_id?: string; amount?: number }>,
+  payments: Array<{ patient_id?: string; amount?: number; status?: string; implant_case_id?: string | null }>,
   installments: Array<{ patient_id?: string; status?: string }>,
   patientNameFn: (id: string | null | undefined) => string,
-  today: string
+  today: string,
+  implantCases: Array<{ patient_id: string; total_cost: number | null; paid_amount: number | null }> = []
 ): AggregatedReminder[] {
   const list: AggregatedReminder[] = []
+  // Guarantees use the same actual-receipts ledger as the patient balance.
+  // Build it once, instead of filtering every table again for every cheque.
+  const balances = calcAllPatientBalances(payments as Payment[], treatments, implantCases).byPatient
+  const patientsWithActiveInstallments = new Set(
+    installments.filter((i) => i.status === 'pending' || i.status === 'overdue').map((i) => i.patient_id)
+  )
 
   for (const c of cheques) {
     const dl = computeDaysLeft(c.due_date, today)
@@ -145,18 +164,9 @@ export function aggregateChequeReminders(
     if (c.purpose === 'guarantee') {
       if (c.guarantee_status === 'returned') continue
 
-      const patientTreatments = treatments.filter((t) => t.patient_id === c.patient_id && t.status !== 'cancelled')
-      const totalTreatmentCost = patientTreatments.reduce(
-        (sum, t: any) => sum + (t.patient_share ?? t.total_price ?? (t.cost || 0)),
-        0
-      )
-      const totalPaid = payments
-        .filter((p) => p.patient_id === c.patient_id)
-        .reduce((sum, p) => sum + (p.amount || 0), 0)
-      const activeInsts = installments.filter(
-        (i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue')
-      )
-      const isSettled = totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost && activeInsts.length === 0
+      const balance = balances.get(c.patient_id)
+      const isSettled =
+        !!balance && balance.totalCost > 0 && balance.balance <= 0 && !patientsWithActiveInstallments.has(c.patient_id)
 
       if (isSettled) {
         list.push({

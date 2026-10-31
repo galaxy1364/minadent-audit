@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { groupRowsByPatient } from '../lib/patientGrouping'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -156,6 +157,7 @@ export function MobilePatientsDemo({
   // Full-screen drilldown state
   const [activeFullScreen, setActiveFullScreen] = useState<FullScreenView>('none')
   const [searchQuery, setSearchQuery] = useState('')
+  const [patientPage, setPatientPage] = useState(0)
   const [expandedPatientId, setExpandedPatientId] = useState<string | null>(null)
   const todayISO = new Date().toISOString().slice(0, 10)
 
@@ -170,19 +172,33 @@ export function MobilePatientsDemo({
         receipts: Payment[]
       }
     >()
-    const byPatient = <T extends { patient_id: string }>(items: T[]) => {
-      const groups = new Map<string, T[]>()
-      for (const item of items) groups.set(item.patient_id, [...(groups.get(item.patient_id) || []), item])
-      return groups
+    const groupedCheques = groupRowsByPatient(cheques)
+    const groupedInstallments = groupRowsByPatient(installments)
+    const groupedLab = groupRowsByPatient(labOrders)
+    const groupedTreatments = groupRowsByPatient(treatments)
+    const groupedPayments = groupRowsByPatient(payments)
+    const groupedPlans = groupRowsByPatient(paymentPlans)
+    const emptySummary = {
+      cheques: summariseCheques([]),
+      plan: planProgress([], todayISO),
+      lab: summariseLab([], todayISO),
+      items: [] as Treatment[],
+      receipts: [] as Payment[],
     }
-    const groupedCheques = byPatient(cheques)
-    const groupedInstallments = byPatient(installments)
-    const groupedLab = byPatient(labOrders)
-    const groupedTreatments = byPatient(treatments)
-    const groupedPayments = byPatient(payments)
     for (const p of patients) {
+      if (
+        !groupedCheques.has(p.id) &&
+        !groupedInstallments.has(p.id) &&
+        !groupedLab.has(p.id) &&
+        !groupedTreatments.has(p.id) &&
+        !groupedPayments.has(p.id) &&
+        !groupedPlans.has(p.id)
+      ) {
+        map.set(p.id, emptySummary)
+        continue
+      }
       const activePlanIds = new Set(
-        paymentPlans.filter((plan) => plan.patient_id === p.id && plan.status === 'active').map((plan) => plan.id)
+        (groupedPlans.get(p.id) || []).filter((plan) => plan.status === 'active').map((plan) => plan.id)
       )
       map.set(p.id, {
         cheques: summariseCheques(groupedCheques.get(p.id) || [], p.id),
@@ -307,6 +323,14 @@ export function MobilePatientsDemo({
     patientLabOrdersMap,
     clinicalSummary,
   ])
+
+  const pageSize = 50
+  const pageCount = Math.max(1, Math.ceil(activeList.length / pageSize))
+  const currentPage = Math.min(patientPage, pageCount - 1)
+  const visiblePatients = activeList.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
+  useEffect(() => {
+    setPatientPage(0)
+  }, [activeFullScreen, searchQuery, patients.length])
 
   const hubCards: {
     id: FullScreenView
@@ -724,6 +748,35 @@ export function MobilePatientsDemo({
               </div>
             </div>
 
+            {pageCount > 1 && (
+              <nav
+                aria-label="صفحه‌بندی بیماران"
+                className="flex items-center justify-between gap-2 p-3 bg-white dark:bg-slate-900 shrink-0 border-b border-slate-200 dark:border-slate-700"
+              >
+                <button
+                  type="button"
+                  aria-label="صفحه قبلی بیماران"
+                  disabled={currentPage === 0}
+                  onClick={() => setPatientPage(currentPage - 1)}
+                  className="min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 disabled:opacity-50 text-slate-800 dark:text-slate-100"
+                >
+                  قبلی
+                </button>
+                <span role="status" className="text-xs text-slate-700 dark:text-slate-200">
+                  صفحه {toPersianDigits(currentPage + 1)} از {toPersianDigits(pageCount)} ·{' '}
+                  {toPersianDigits(activeList.length)} پرونده
+                </span>
+                <button
+                  type="button"
+                  aria-label="صفحه بعدی بیماران"
+                  disabled={currentPage >= pageCount - 1}
+                  onClick={() => setPatientPage(currentPage + 1)}
+                  className="min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 disabled:opacity-50 text-slate-800 dark:text-slate-100"
+                >
+                  بعدی
+                </button>
+              </nav>
+            )}
             {/* Fullscreen Scrollable Content List */}
             <div className="flex-1 overflow-y-auto p-3 sm:p-6">
               {activeList.length === 0 ? (
@@ -732,7 +785,7 @@ export function MobilePatientsDemo({
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 max-w-[1600px] mx-auto">
-                  {activeList.map((p) => {
+                  {visiblePatients.map((p) => {
                     const fin = patientFinances.get(p.id) || { balance: 0, paid: 0, totalCost: 0 }
                     const isDebtor = fin.balance > 0
                     const clinical = clinicalSummary.get(p.id)

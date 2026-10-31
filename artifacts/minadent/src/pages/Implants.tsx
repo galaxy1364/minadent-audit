@@ -1,4 +1,5 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
+import { ListPagination, useListPagination } from '../components/ListPagination'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
@@ -72,7 +73,7 @@ import {
   fetchTreatments,
   fetchCheques,
 } from '../lib/api'
-import { calcPatientBalance, type PatientBalance } from '../lib/finance'
+import { calcAllPatientBalances } from '../lib/finance'
 import { validateImplantCase, caseFinancials } from '../lib/implants'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CLINIC_ID } from '../lib/supabase'
@@ -231,19 +232,10 @@ export default function Implants() {
 
   // Fast O(1) patient balance map for immediate clinical and financial clarity
   const patientBalancesMap = useMemo(() => {
-    const map = new Map<string, PatientBalance>()
-    const patientIds = new Set(patients.map((p) => p.id))
-    for (const pid of patientIds) {
-      map.set(
-        pid,
-        calcPatientBalance(
-          payments.filter((p) => p.patient_id === pid),
-          treatments.filter((t) => t.patient_id === pid),
-          cases.filter((c) => c.patient_id === pid)
-        )
-      )
-    }
-    return map
+    const balances = calcAllPatientBalances(payments, treatments, cases).byPatient
+    return new Map(
+      patients.map((patient) => [patient.id, balances.get(patient.id) || { totalCost: 0, paid: 0, balance: 0 }])
+    )
   }, [patients, treatments, payments, cases])
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
@@ -481,6 +473,8 @@ export default function Implants() {
       return true
     })
   }, [cases, searchQuery, quickFilter, filterStage, filterBrand, filterSuccess])
+
+  const casePagination = useListPagination(filteredCases)
 
   const stats = useMemo(() => {
     const total = cases.length
@@ -1113,7 +1107,7 @@ export default function Implants() {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-          {filteredCases.map((c) => {
+          {casePagination.items.map((c) => {
             const today = new Date().toISOString().slice(0, 10)
             const meta = getStageMeta(implantPhase(c as never, today))
             const successMeta = getSuccessMeta(c.success_status)
@@ -1592,6 +1586,7 @@ export default function Implants() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="جستجوی پرونده‌های ایمپلنت"
               placeholder="جستجوی نام بیمار، شماره پرونده، دندان یا برند..."
               className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
@@ -1703,7 +1698,7 @@ export default function Implants() {
         renderCasesTable()
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {filteredCases.map((c) => {
+          {casePagination.items.map((c) => {
             // MOD-FIX-023: the badge says what the chain says, not the column.
             const meta = getStageMeta(implantPhase(c as never, new Date().toISOString().slice(0, 10)))
             const successMeta = getSuccessMeta(c.success_status)
@@ -2141,6 +2136,8 @@ export default function Implants() {
           })}
         </div>
       )}
+
+      <ListPagination pagination={casePagination} label="پرونده‌های ایمپلنت" />
 
       {/* Case Wizard */}
       <Wizard

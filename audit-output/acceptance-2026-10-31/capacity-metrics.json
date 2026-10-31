@@ -1,0 +1,38 @@
+{
+  "patients": 50000,
+  "rows": {
+    "patients": 50000,
+    "treatments": 5000,
+    "payments": 2000,
+    "lab_orders": 1000,
+    "implant_cases": 1000,
+    "manual_reminders": 5000
+  },
+  "seedMs": 18650,
+  "project": "desktop",
+  "environment": "local IndexedDB and intercepted HTTP; not a server load test",
+  "listOpenMs": 2028,
+  "persistedCounts": {
+    "patients": 50000,
+    "treatments": 5000,
+    "payments": 2000,
+    "lab_orders": 1000,
+    "implant_cases": 1000,
+    "manual_reminders": 5000
+  },
+  "renderedPatientCards": 50,
+  "searchMs": 89,
+  "searchSamplesMs": [
+    45,
+    69,
+    63,
+    45,
+    58,
+    52,
+    56,
+    69,
+    60,
+    60
+  ],
+  "searchP95Ms": 69
+}

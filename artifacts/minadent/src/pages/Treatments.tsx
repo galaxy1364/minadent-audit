@@ -1,6 +1,7 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { waitForOverlayHistoryIdle } from '../lib/useBackDismiss'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
@@ -1389,6 +1390,7 @@ export default function Treatments() {
             if (treatForm.go_to_billing) {
               // Billing is handed the freshly recomputed figure, not a
               // locally accumulated one — it prefills the payment amount.
+              await waitForOverlayHistoryIdle()
               navigate('/billing', {
                 state: {
                   openPaymentForPatientId: treatPatientId,
@@ -1748,6 +1750,7 @@ export default function Treatments() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="جستجوی درمان‌ها"
               placeholder={activeTab === 'encounters' ? 'جستجوی بیمار، پزشک یا تشخیص...' : 'جستجوی نام یا کد رویه...'}
               className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
             />

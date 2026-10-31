@@ -17,6 +17,7 @@ import { useEffect, useRef } from 'react'
 
 interface StackEntry {
   id: number
+  url: string
   onClose: () => void
 }
 
@@ -24,20 +25,51 @@ const overlayStack: StackEntry[] = []
 let nextId = 1
 let suppressNextPopstate = false
 let listenerAttached = false
+const idleWaiters = new Set<() => void>()
+
+/** A completed save may navigate after its old modal has asked history to unwind. */
+export function waitForOverlayHistoryIdle(): Promise<void> {
+  if (!suppressNextPopstate) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const ready = () => {
+      clearTimeout(timer)
+      idleWaiters.delete(ready)
+      resolve()
+    }
+    const timer = setTimeout(() => {
+      idleWaiters.delete(ready)
+      reject(new Error('بستن پنجره تکمیل نشد؛ انتقال به صفحهٔ بعد انجام نشد'))
+    }, 5000)
+    idleWaiters.add(ready)
+  })
+}
 
 function ensureListener() {
   if (listenerAttached) return
   listenerAttached = true
-  window.addEventListener('popstate', () => {
-    if (suppressNextPopstate) {
-      suppressNextPopstate = false
-      return
-    }
-    // A real back gesture/button only ever pops one entry — close just the
-    // top-most tracked overlay, not everything that happens to be open.
-    const top = overlayStack.pop()
-    if (top) top.onClose()
-  })
+  window.addEventListener(
+    'popstate',
+    (event) => {
+      if (suppressNextPopstate) {
+        suppressNextPopstate = false
+        event.stopImmediatePropagation()
+        for (const ready of [...idleWaiters]) ready()
+        return
+      }
+      // A real back gesture/button only ever pops one entry — close just the
+      // top-most tracked overlay, not everything that happens to be open.
+      // Hash navigation also emits popstate in Firefox/WebKit. It must reach
+      // the router instead of being mistaken for a back gesture in this view.
+      const current = overlayStack[overlayStack.length - 1]
+      if (current && current.url !== window.location.href) return
+      const top = overlayStack.pop()
+      if (top) {
+        event.stopImmediatePropagation()
+        top.onClose()
+      }
+    },
+    true
+  )
 }
 
 export function useBackDismiss(open: boolean, onClose: () => void) {
@@ -48,8 +80,9 @@ export function useBackDismiss(open: boolean, onClose: () => void) {
     if (!open) return
     ensureListener()
     const id = nextId++
-    window.history.pushState({ __overlayId: id }, '')
-    const entry: StackEntry = { id, onClose: () => onCloseRef.current() }
+    window.history.pushState({ ...window.history.state, __overlayId: id }, '')
+    const overlayUrl = window.location.href
+    const entry: StackEntry = { id, url: overlayUrl, onClose: () => onCloseRef.current() }
     overlayStack.push(entry)
 
     return () => {
@@ -65,7 +98,7 @@ export function useBackDismiss(open: boolean, onClose: () => void) {
       // overlay closed itself while also routing to a new screen), calling
       // history.back() here would undo that navigation instead of just
       // discarding our own bookkeeping entry.
-      if (window.history.state?.__overlayId === id) {
+      if (window.history.state?.__overlayId === id && window.location.href === overlayUrl) {
         suppressNextPopstate = true
         window.history.back()
       }

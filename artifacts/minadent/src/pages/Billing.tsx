@@ -1,4 +1,5 @@
 import { useViewMode } from '../hooks/useViewMode'
+import { ListPagination, useListPagination } from '../components/ListPagination'
 
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -94,6 +95,7 @@ import {
   fetchLabOrders,
 } from '../lib/api'
 import { calculateDoctorShare } from '../lib/doctorShare'
+import { currentDoctorWorkMonth, validateDoctorWorkPeriod } from '../lib/doctorWorkPeriod'
 import { buildSchedule, splitAmount, planProgress, reconcilePlan } from '../lib/installments'
 import { checkOverpayment } from '../lib/finance'
 import {
@@ -224,6 +226,8 @@ export default function Billing() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState('payments')
+  const [doctorWorkPeriod, setDoctorWorkPeriod] = useState(() => currentDoctorWorkMonth())
+  const [doctorAllTime, setDoctorAllTime] = useState(false)
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
   const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-billing-view', 'grid')
@@ -482,8 +486,11 @@ export default function Billing() {
     }))
     setPaymentWizardStep(0)
     setPaymentModalOpen(true)
-    window.history.replaceState({}, '')
-  }, [location.state])
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state: null }
+    )
+  }, [location.state, location.pathname, location.search, location.hash, navigate])
 
   // ===========================================================================
   // Derived Data
@@ -640,6 +647,10 @@ export default function Billing() {
       return true
     })
   }, [cheques, searchQuery, filterChequeStatus, chequeFilterTab, getPatientName])
+
+  const paymentPagination = useListPagination(filteredPayments)
+  const chequePagination = useListPagination(filteredCheques)
+  const planPagination = useListPagination(paymentPlans)
 
   // Patient balances list
   const patientBalanceList = useMemo(() => {
@@ -1456,7 +1467,7 @@ export default function Billing() {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-          {filteredPayments.map((p) => {
+          {paymentPagination.items.map((p) => {
             const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
             const statusMeta = paymentStatuses.find((s) => s.value === p.status) || paymentStatuses[0]
             const pat = patientMap.get(p.patient_id)
@@ -1805,7 +1816,7 @@ export default function Billing() {
         renderPaymentsTable()
       ) : (
         <div className="space-y-2">
-          {filteredPayments.map((p, idx) => {
+          {paymentPagination.items.map((p, idx) => {
             const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
             const statusMeta = paymentStatuses.find((s) => s.value === p.status) || paymentStatuses[0]
             const theme = tileThemes[getHashColor(p.patient_id)]
@@ -2077,6 +2088,7 @@ export default function Billing() {
           })}
         </div>
       )}
+      <ListPagination pagination={paymentPagination} label="پرداخت‌ها" />
     </div>
   )
 
@@ -2347,7 +2359,7 @@ export default function Billing() {
         </Card>
       ) : (
         <div className="space-y-2">
-          {filteredCheques.map((c, idx) => {
+          {chequePagination.items.map((c, idx) => {
             const statusMeta = chequeStatuses.find((s) => s.value === c.status) || chequeStatuses[0]
             const dueDate = new Date(c.due_date)
             const now = new Date()
@@ -2617,6 +2629,7 @@ export default function Billing() {
           })}
         </div>
       )}
+      <ListPagination pagination={chequePagination} label="چک‌ها" />
     </div>
   )
 
@@ -2646,7 +2659,7 @@ export default function Billing() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {paymentPlans.map((plan, idx) => {
+            {planPagination.items.map((plan, idx) => {
               const statusMeta = planStatuses.find((s) => s.value === plan.status) || planStatuses[0]
               const installments = plan.installments || []
               // Progress comes from the tested helper: it excludes
@@ -2866,6 +2879,7 @@ export default function Billing() {
             })}
           </div>
         )}
+        <ListPagination pagination={planPagination} label="طرح‌های قسطی" />
       </div>
     )
   }
@@ -3184,22 +3198,33 @@ export default function Billing() {
   )
 
   const renderDoctorShareTab = () => {
-    const shareCards = doctors.map((doc) => {
-      const isMina = (doc.name || '').includes('مینا')
-      const isMehdi = (doc.name || '').includes('مهدی')
-      const role: 'mehdi' | 'mina' | 'doctor' = isMehdi ? 'mehdi' : isMina ? 'mina' : 'doctor'
-      const breakdown = calculateDoctorShare(
-        {
-          doctorId: doc.id,
-          doctorName: doc.name || 'پزشک',
-          role,
-          commissionPercent: isMehdi ? 100 : isMina ? 50 : 50,
-        },
-        treatments,
-        labOrders
-      )
-      return { doc, breakdown, role }
-    })
+    let periodError = ''
+    if (!doctorAllTime) {
+      try {
+        validateDoctorWorkPeriod(doctorWorkPeriod)
+      } catch {
+        periodError = 'بازهٔ کارکرد معتبر نیست؛ تاریخ شروع و پایان را اصلاح کنید.'
+      }
+    }
+    const shareCards = periodError
+      ? []
+      : doctors.map((doc) => {
+          const isMina = (doc.name || '').includes('مینا')
+          const isMehdi = (doc.name || '').includes('مهدی')
+          const role: 'mehdi' | 'mina' | 'doctor' = isMehdi ? 'mehdi' : isMina ? 'mina' : 'doctor'
+          const breakdown = calculateDoctorShare(
+            {
+              doctorId: doc.id,
+              doctorName: doc.name || 'پزشک',
+              role,
+              commissionPercent: isMehdi ? 100 : isMina ? 50 : 50,
+            },
+            treatments,
+            labOrders,
+            doctorAllTime ? undefined : doctorWorkPeriod
+          )
+          return { doc, breakdown, role }
+        })
 
     const totalPayable = shareCards.reduce((sum, item) => sum + item.breakdown.finalDoctorShare, 0)
 
@@ -3207,10 +3232,10 @@ export default function Billing() {
       <div className="space-y-4">
         <div className="p-4 rounded-2xl bg-gradient-to-r from-primary-500/10 via-accent-500/10 to-primary-500/5 border border-primary-100 dark:border-primary-900/40 flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
               <DollarSign className="text-primary-600" size={18} />
-              <span>محاسبه کارانه و سهم پزشکان (قرارداد اجرایی مستر)</span>
-            </h3>
+              <span>کارکرد پزشکان؛ مستقل از وصول مطب</span>
+            </h2>
             <p className="text-xs text-slate-500 mt-1">
               فرمول قفل‌شده کلینیک: سهم مهدی (کل کارکرد − هزینه لابراتوار)، سهم دکتر مینا ((کارکرد − قطعات ایمپلنت −
               لابراتوار) ÷ ۲)
@@ -3218,13 +3243,67 @@ export default function Billing() {
           </div>
           <div className="flex items-center gap-3">
             <div className="text-left bg-white dark:bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-              <p className="text-3xs text-slate-400">مجموع سهم قابل پرداخت به پزشکان</p>
-              <p className="text-sm font-bold text-primary-600">{formatCurrency(totalPayable)} ت</p>
+              <p className="text-3xs text-slate-400">مجموع سهم محاسبه‌شدهٔ پزشکان</p>
+              <p className="text-sm font-bold text-primary-600">{periodError ? '—' : formatCurrency(totalPayable)} ت</p>
             </div>
           </div>
         </div>
 
-        {shareCards.length === 0 ? (
+        <Card className="p-4 space-y-3">
+          <p className="text-sm text-slate-700 dark:text-slate-200">
+            دریافتی بیمار، اقساط، چک و ضمانت متعلق به حساب مطب است و کارکرد پزشک را تغییر نمی‌دهد. این گزارش محاسبهٔ سهم
+            است؛ ثبت پرداخت مدیر به پزشک و بستن دوره، دفتر تسویهٔ مستقل می‌خواهد.
+          </p>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            برای تسویهٔ نهایی، حق‌الزحمهٔ جراحی و پروتز ثبت‌شده در پروندهٔ ایمپلنت را نیز جداگانه بررسی کنید؛ این جمع
+            مربوط به درمان‌های ثبت‌شده و هزینهٔ لابراتوار است.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PersianDateInput
+              label="از تاریخ کارکرد"
+              value={doctorWorkPeriod.start}
+              onChange={(start) => {
+                setDoctorAllTime(false)
+                setDoctorWorkPeriod((p) => ({ ...p, start }))
+              }}
+            />
+            <PersianDateInput
+              label="تا تاریخ کارکرد"
+              value={doctorWorkPeriod.end}
+              onChange={(end) => {
+                setDoctorAllTime(false)
+                setDoctorWorkPeriod((p) => ({ ...p, end }))
+              }}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setDoctorWorkPeriod(currentDoctorWorkMonth())
+                setDoctorAllTime(false)
+              }}
+            >
+              ماه جاری شمسی
+            </Button>
+            <Button variant="secondary" onClick={() => setDoctorAllTime(true)}>
+              کل سوابق کارکرد
+            </Button>
+          </div>
+          <p role="status" className="text-xs text-slate-600 dark:text-slate-300">
+            {doctorAllTime
+              ? 'بازه: کل سوابق'
+              : 'بازه: ' + toJalaliDisplay(doctorWorkPeriod.start) + ' تا ' + toJalaliDisplay(doctorWorkPeriod.end)}
+            {' — مبنا: تاریخ ثبت درمان و هزینهٔ لابراتوار، به وقت تهران؛ فقط درمان‌های انجام‌شده محاسبه می‌شوند.'}
+          </p>
+          {periodError && (
+            <p role="alert" className="text-error-700 dark:text-error-300">
+              {periodError}
+            </p>
+          )}
+        </Card>
+
+        {periodError ? null : shareCards.length === 0 ? (
           <Card className="p-6">
             <EmptyState
               icon={<Users size={56} />}
@@ -3237,6 +3316,8 @@ export default function Billing() {
             {shareCards.map(({ doc, breakdown, role }) => (
               <Card
                 key={doc.id}
+                role="region"
+                aria-label={`کارکرد ${doc.name || 'پزشک'}`}
                 className="p-5 space-y-4 relative overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
               >
                 <div className="flex items-center gap-3">
@@ -3245,7 +3326,7 @@ export default function Billing() {
                       {(doc.name || 'د')[0]}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">{doc.name || 'پزشک'}</h4>
+                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">{doc.name || 'پزشک'}</h3>
                       <p className="text-2xs text-slate-500">
                         {role === 'mehdi'
                           ? 'مالک کلینیک (فرمول ۱۰۰٪)'
@@ -3262,7 +3343,7 @@ export default function Billing() {
 
                 <div className="space-y-2 text-xs bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                    <span>کل کارکرد ثبت‌شده:</span>
+                    <span>مبلغ درمان‌های انجام‌شده:</span>
                     <span className="font-bold">{formatCurrency(breakdown.totalGrossWork)} ت</span>
                   </div>
                   {breakdown.implantPartsValue > 0 && (
@@ -3283,9 +3364,22 @@ export default function Billing() {
                   </div>
                 </div>
 
+                {breakdown.unpricedTreatmentCount > 0 && (
+                  <p role="alert" className="text-xs text-amber-800 dark:text-amber-200">
+                    {toPersianDigits(breakdown.unpricedTreatmentCount)} درمان قیمت نهایی معتبر ندارند؛ پیش از تسویه مبلغ
+                    خدمت را تکمیل کنید. سهم بیمار جایگزین قیمت خدمت نشده است.
+                  </p>
+                )}
+                {(breakdown.undatedTreatmentCount > 0 || breakdown.undatedLabCount > 0) && (
+                  <p role="alert" className="text-xs text-amber-800 dark:text-amber-200">
+                    {toPersianDigits(breakdown.undatedTreatmentCount)} درمان و{' '}
+                    {toPersianDigits(breakdown.undatedLabCount)} هزینهٔ لابراتوار تاریخ معتبر ندارند و در این بازه
+                    محاسبه نشده‌اند.
+                  </p>
+                )}
                 <div className="pt-2 flex items-center justify-between">
                   <div>
-                    <p className="text-3xs text-slate-400">سهم خالص قابل پرداخت</p>
+                    <p className="text-3xs text-slate-400">سهم خالص محاسبه‌شده</p>
                     <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(breakdown.finalDoctorShare)} تومان
                     </p>

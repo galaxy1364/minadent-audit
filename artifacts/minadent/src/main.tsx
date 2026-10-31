@@ -39,6 +39,9 @@ function isStaleChunkError(message: string | undefined): boolean {
 }
 
 function recoverFromStaleChunk() {
+  // Reloading without a connection discards the working shell and cannot fetch
+  // a replacement chunk. Keep the rendered app available until reconnection.
+  if (!navigator.onLine) return
   const key = 'minadent-stale-chunk-reload'
   if (sessionStorage.getItem(key)) return // already tried once this session — avoid a reload loop
   sessionStorage.setItem(key, '1')

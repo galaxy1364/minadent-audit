@@ -4004,16 +4004,19 @@ export default function PatientDetail() {
     return (
       <Card className="p-4">
         <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
-          <Stethoscope size={16} /> خلاصه حساب پزشکان معالج
+          <Stethoscope size={16} /> حساب بیمار با مطب به تفکیک درمانگر
         </h3>
+        <p className="text-xs text-slate-600 dark:text-slate-300 mb-3">
+          این جدول وصول و مطالبات مطب است؛ ماندهٔ آن طلب پزشک از مدیر نیست.
+        </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-slate-500 text-xs">
                 <th className="text-right font-medium pb-2">پزشک</th>
                 <th className="text-left font-medium pb-2">هزینه</th>
-                <th className="text-left font-medium pb-2">پرداختی</th>
-                <th className="text-left font-medium pb-2">مانده</th>
+                <th className="text-left font-medium pb-2">دریافتی مطب</th>
+                <th className="text-left font-medium pb-2">ماندهٔ بیمار</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

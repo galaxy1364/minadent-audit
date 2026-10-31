@@ -55,6 +55,12 @@ export interface DoctorShareBreakdown {
   clinicShare: number
 }
 
+export function hasAgreedTreatmentFee(treatment: Pick<ShareTreatment, 'total_price'>): boolean {
+  return (
+    typeof treatment.total_price === 'number' && Number.isFinite(treatment.total_price) && treatment.total_price >= 0
+  )
+}
+
 export function calculateDoctorShare(
   config: DoctorShareConfig,
   treatments: ShareTreatment[],
@@ -79,10 +85,8 @@ export function calculateDoctorShare(
     : 0
   const isDoctor = (t: ShareTreatment) => t.doctor_id === config.doctorId
   const earnedTreatments = treatments.filter((t) => isDoctor(t) && t.status === 'completed' && inPeriod(t.created_at))
-  const hasAgreedFee = (t: ShareTreatment) =>
-    typeof t.total_price === 'number' && Number.isFinite(t.total_price) && t.total_price >= 0
-  const unpricedTreatmentCount = earnedTreatments.filter((t) => !hasAgreedFee(t)).length
-  const billableTreatments = earnedTreatments.filter(hasAgreedFee)
+  const unpricedTreatmentCount = earnedTreatments.filter((t) => !hasAgreedTreatmentFee(t)).length
+  const billableTreatments = earnedTreatments.filter(hasAgreedTreatmentFee)
 
   let totalGrossWork = 0
   let implantPartsValue = 0

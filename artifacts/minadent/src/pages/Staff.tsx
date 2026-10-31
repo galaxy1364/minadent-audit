@@ -79,6 +79,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
+import { hasAgreedTreatmentFee } from '../lib/doctorShare'
 
 /**
  * MOD-FIX-017: برچسب‌ها از `permissions.ts` می‌آیند، نه از یک فهرست دوم.
@@ -171,6 +172,7 @@ export function normalizeIranPhone(raw: string): string | null {
 }
 
 interface ShareResult {
+  unpricedTreatmentCount: number
   doctorId: string
   doctorName: string
   totalProduction: number
@@ -380,13 +382,17 @@ export default function Staff() {
           (t) =>
             t.doctor_id != null && clinicalIds.has(t.doctor_id) && inPeriod(t.created_at) && t.status === 'completed'
         )
-        const totalProduction = docTreatments.reduce((sum, t) => sum + (t.total_price || 0), 0)
+        const unpricedTreatmentCount = docTreatments.filter((t) => !hasAgreedTreatmentFee(t)).length
+        const totalProduction = docTreatments
+          .filter(hasAgreedTreatmentFee)
+          .reduce((sum, t) => sum + (t.total_price || 0), 0)
 
         const docLabOrders = labOrders.filter(
           (l) =>
             ((l.doctor_id != null && clinicalIds.has(l.doctor_id)) ||
               (l.doctor?.id != null && clinicalIds.has(l.doctor.id))) &&
-            inPeriod(l.created_at)
+            inPeriod(l.created_at) &&
+            l.status !== 'cancelled'
         )
         const totalLabCost = docLabOrders.reduce((sum, l) => sum + (l.cost || 0), 0)
 
@@ -406,6 +412,7 @@ export default function Staff() {
         }
 
         results.push({
+          unpricedTreatmentCount,
           doctorId: doc.id,
           doctorName: doc.full_name,
           totalProduction,
@@ -927,6 +934,14 @@ export default function Staff() {
           />
         ) : showSharePanel && shareResults.length > 0 ? (
           <div className="space-y-3">
+            {shareResults
+              .filter((result) => result.unpricedTreatmentCount > 0)
+              .map((result) => (
+                <p key={result.doctorId} role="alert" className="text-xs text-error-600">
+                  {result.doctorName}: {formatNumber(result.unpricedTreatmentCount)} درمان انجام‌شده قیمت معتبر ندارد و
+                  در کارکرد محاسبه نشده است. مبلغ نهایی این درمان‌ها را تکمیل کنید.
+                </p>
+              ))}
             {/* Summary */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="bg-slate-50 rounded-xl p-3">

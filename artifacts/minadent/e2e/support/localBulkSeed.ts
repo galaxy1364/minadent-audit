@@ -33,6 +33,7 @@ export async function openLocalBulkSeed(page: Page) {
       })
   )
   return {
+    run: (writer: (db: IDBDatabase, input: any) => Promise<void>, input: any) => database.evaluate(writer, input),
     put: (rows: Record<string, any[]>) => database.evaluate(writeLocalSeedBatch, rows),
     close: async () => {
       try {

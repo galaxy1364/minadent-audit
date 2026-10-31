@@ -434,7 +434,7 @@ export function MobilePatientsDemo({
             h.select()
             setActiveFullScreen('directory')
           }}
-          className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-600 text-white text-xs font-bold shrink-0 press-scale shadow-xs"
+          className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-700 text-white text-xs font-bold shrink-0 press-scale shadow-xs"
         >
           <Search size={14} />
           <span>جستجوی پرونده</span>
@@ -755,7 +755,7 @@ export function MobilePatientsDemo({
                           className="flex items-start justify-between gap-2 w-full text-right"
                         >
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 min-w-[36px] rounded-xl bg-teal-600 text-white font-black text-xs flex items-center justify-center">
+                            <div className="w-9 h-9 min-w-[36px] rounded-xl bg-teal-700 text-white font-black text-xs flex items-center justify-center">
                               {p.first_name?.[0] || 'ب'}
                             </div>
                             <div>

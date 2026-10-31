@@ -42,6 +42,14 @@ test.describe('WCAG — dialogs and wizards', () => {
     const skipped: string[] = []
 
     for (const { screen, path, opener, expectDialog } of OPENERS) {
+      // Hash navigation to the same screen preserves its open wizard.
+      // Close the previous dialog through its public keyboard interaction.
+      const previousDialogs = page.getByRole('dialog')
+      while ((await previousDialogs.count()) > 0) {
+        const count = await previousDialogs.count()
+        await page.keyboard.press('Escape')
+        await expect(previousDialogs).toHaveCount(count - 1)
+      }
       await page.goto('/#' + path)
       await settleAndAssertTheme(page, 'light', screen)
 
@@ -60,7 +68,7 @@ test.describe('WCAG — dialogs and wizards', () => {
         skipped.push(`${screen}: no visible button matching ${opener}`)
         continue
       }
-      await button.click()
+      await button.click({ timeout: 20_000 })
 
       const dialog = page.getByRole('dialog').first()
       const hasDialog = await dialog

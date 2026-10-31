@@ -1,4 +1,4 @@
-import { reloadAppAfterSeeding } from './support/harness'
+import { refreshAppAfterSeeding } from './support/harness'
 import { test, expect, Page } from '@playwright/test'
 import AxeBuilder from './support/axeBuilder'
 import { signInWithDemoData, stubNetwork, waitForAppReady } from './support/harness'
@@ -88,7 +88,7 @@ test.describe('دسترس‌پذیری — نام قابل‌دسترس روی �
     test.setTimeout(60_000)
     await signInWithDemoData(page)
     await page.goto('/#/waiting-room')
-    await reloadAppAfterSeeding(page)
+    await refreshAppAfterSeeding(page)
 
     // MOD-E2E-006 | Do not wait for `networkidle` on a screen that polls.
     //

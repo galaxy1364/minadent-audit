@@ -2350,7 +2350,7 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('labOrders')
                 }}
-                className="px-2.5 py-1 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-3xs shrink-0 transition-colors press-scale"
+                className="px-2.5 py-1 rounded-xl bg-cyan-700 hover:bg-cyan-700 text-white font-bold text-3xs shrink-0 transition-colors press-scale"
               >
                 پیگیری کارتابل
               </button>
@@ -7092,7 +7092,7 @@ export default function PatientDetail() {
                   variant="primary"
                   onClick={handleSaveGuaranteeReturn}
                   disabled={savingGuaranteeReturn || !guaranteeReturnForm.guarantee_returned_at}
-                  className="bg-teal-600 hover:bg-teal-700"
+                  className="bg-teal-700 hover:bg-teal-700"
                 >
                   {savingGuaranteeReturn ? <Spinner size={16} /> : 'تایید عودت چک به بیمار'}
                 </Button>
@@ -7289,7 +7289,7 @@ export default function PatientDetail() {
           <div className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
             {/* File number badge */}
             <div className="patient-file-badge flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
-              <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold">
                 <FileText size={20} />
               </div>
               <div>

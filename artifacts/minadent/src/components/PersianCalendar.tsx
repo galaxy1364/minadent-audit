@@ -149,7 +149,7 @@ export function PersianCalendar({
                 ${isSelected ? 'bg-primary-700 text-white shadow-lg ring-2 ring-primary-300 ring-offset-2 scale-105 z-10' : ''}
                 ${!isSelected && isToday ? 'bg-primary-50 text-primary-700 ring-2 ring-primary-300 font-black' : ''}
                 ${!isSelected && !isToday && (holiday || isFriday) ? 'text-error-500 bg-error-50/30' : ''}
-                ${!isSelected && !isToday && !holiday && !isFriday ? 'text-slate-700 hover:bg-slate-50' : ''}
+                ${!isSelected && !isToday && !holiday && !isFriday ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800' : ''}
               `}
             >
               <span className={`text-sm font-bold ${isSelected ? 'text-white' : ''}`}>{toPersianDigitsLocal(day)}</span>

@@ -167,6 +167,29 @@ describe.each(contracts)(
   (tableName, createName, updateName, listName, cancelName, fields = {}) => {
     const call = (name: keyof typeof api, ...args: any[]) => (api[name] as (...values: any[]) => Promise<any>)(...args)
 
+    it('rolls back creation if its queue entry cannot be persisted', async () => {
+      const before = await db.table(tableName).toArray()
+      vi.mocked(queueOperation).mockRejectedValue(new Error('injected queue failure'))
+      await expect(
+        call(createName, { name: 'آیتم الف', patient_id: 'patient-A', is_active: true, notes: 'initial', ...fields })
+      ).rejects.toThrow('injected queue failure')
+      expect(await db.table(tableName).toArray()).toEqual(before)
+    })
+
+    it('retains the original record if an edit cannot be queued', async () => {
+      const row = await call(createName, {
+        name: 'آیتم الف',
+        patient_id: 'patient-A',
+        is_active: true,
+        notes: 'initial',
+        ...fields,
+      })
+      const before = await db.table(tableName).get(row.id)
+      vi.mocked(queueOperation).mockRejectedValue(new Error('injected queue failure'))
+      await expect(call(updateName, row.id, { notes: 'must roll back' })).rejects.toThrow('injected queue failure')
+      expect(await db.table(tableName).get(row.id)).toEqual(before)
+    })
+
     it('retains clinical history through edits and cancellation and hides foreign records', async () => {
       const row = await call(createName, {
         name: 'آیتم الف',
@@ -201,6 +224,22 @@ describe.each(contracts)(
 )
 
 describe('patient care and financial workflows', () => {
+  it('does not leave a patient behind when its queue insert fails', async () => {
+    vi.mocked(queueOperation).mockRejectedValue(new Error('injected queue failure'))
+    await expect(
+      api.createPatient({ first_name: 'آزمایشی', last_name: 'ثبت ناموفق', phone: '09000000000' } as any)
+    ).rejects.toThrow('injected queue failure')
+    expect(await db.patients.count()).toBe(2)
+    expect(await db.patient_timeline.count()).toBe(0)
+  })
+  it('retains patient details when an edit cannot be queued', async () => {
+    const before = await db.patients.get('patient-A')
+    vi.mocked(queueOperation).mockRejectedValue(new Error('injected queue failure'))
+    await expect(api.updatePatient('patient-A', { first_name: 'must roll back' })).rejects.toThrow(
+      'injected queue failure'
+    )
+    expect(await db.patients.get('patient-A')).toEqual(before)
+  })
   it('rolls back an edited payment and its parent totals when queue persistence fails', async () => {
     const encounter = await api.createEncounter({ patient_id: 'patient-A', paid_amount: 0 } as any)
     const payment = await api.createPayment({

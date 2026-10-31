@@ -7,6 +7,25 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+it('announces the confirmation as a dialog and keeps keyboard focus inside it', () => {
+  render(
+    <>
+      <button>خارج پنجره</button>
+      <ConfirmAction
+        config={{ type: 'create', title: 'ثبت آزمایشی', fields: [], onConfirm: vi.fn(async () => {}) }}
+        onClose={vi.fn()}
+      />
+    </>
+  )
+  const dialog = screen.getByRole('dialog', { name: 'تأیید ثبت آزمایشی' })
+  expect(document.activeElement).toBe(dialog)
+  fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+  expect(dialog.contains(document.activeElement)).toBe(true)
+  fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+  expect(dialog.contains(document.activeElement)).toBe(true)
+  expect(document.activeElement).not.toBe(screen.getByText('خارج پنجره'))
+})
+
 it('supports a deliberate keyboard hold exactly once and cancels an early release', async () => {
   vi.useFakeTimers()
   const onConfirm = vi.fn(async () => {})

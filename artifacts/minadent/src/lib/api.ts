@@ -5,7 +5,7 @@ import { toothLabel } from './toothLabel'
 import { supabase, CLINIC_ID } from './supabase'
 import { assertConsentSignatureIntegrity } from './signatureSecurity'
 import { validateConsentModification } from './consentValidation'
-import type { Table } from 'dexie'
+import Dexie, { type Table } from 'dexie'
 import { db } from './db'
 import type { PatientPolicy } from './insurance'
 import { DOCTOR_COLOR_PALETTE } from './doctorColors'
@@ -215,6 +215,10 @@ export async function fetchPatient(id: string): Promise<Patient | null> {
 }
 
 export async function createPatient(p: PatientInput): Promise<Patient> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPatient(p))
+
   requireClinicId()
   await assertTenantReferences(p)
   const fileNumber = p.file_number || (await generateFileNumber(p.file_number))
@@ -244,6 +248,10 @@ export async function createPatient(p: PatientInput): Promise<Patient> {
 }
 
 export async function updatePatient(id: string, updates: Partial<PatientInput>): Promise<Patient> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePatient(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.patients, id)
@@ -310,6 +318,10 @@ function assertAppointmentTimeOrder(start: string, end: string) {
 }
 
 export async function createAppointment(a: AppointmentInput): Promise<Appointment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createAppointment(a))
+
   requireClinicId()
   assertAppointmentTimeOrder(a.start_time, a.end_time)
   await assertTenantReferences(a)
@@ -339,6 +351,10 @@ export async function createAppointment(a: AppointmentInput): Promise<Appointmen
 }
 
 export async function updateAppointment(id: string, updates: Partial<AppointmentInput>): Promise<Appointment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateAppointment(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.appointments, id)
@@ -437,6 +453,10 @@ export async function fetchEncounters(patientId?: string): Promise<EncounterWith
 }
 
 export async function createEncounter(e: EncounterInput): Promise<Encounter> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createEncounter(e))
+
   requireClinicId()
   await assertTenantReferences(e)
   const { clinic_id, ...rest } = e
@@ -462,6 +482,10 @@ export async function createEncounter(e: EncounterInput): Promise<Encounter> {
 }
 
 export async function updateEncounter(id: string, updates: Partial<EncounterInput>): Promise<Encounter> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateEncounter(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.encounters, id)
@@ -486,6 +510,10 @@ export async function fetchTreatments(encounterId?: string, patientId?: string):
 }
 
 export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createTreatment(t))
+
   requireClinicId()
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
@@ -522,6 +550,10 @@ export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
 }
 
 export async function updateTreatment(id: string, updates: Partial<TreatmentInput>): Promise<Treatment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateTreatment(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.treatments, id)
@@ -558,6 +590,10 @@ export async function fetchPayments(patientId?: string): Promise<Payment[]> {
 }
 
 export async function createPayment(p: PaymentInput): Promise<Payment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPayment(p))
+
   requireClinicId()
   assertPositivePayment(p.amount)
   await assertTenantReferences(p)
@@ -656,6 +692,10 @@ export async function fetchLabs(): Promise<Laboratory[]> {
 }
 
 export async function createLab(l: LaboratoryInput): Promise<Laboratory> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createLab(l))
+
   requireClinicId()
   await assertTenantReferences(l)
   const { clinic_id, ...rest } = l
@@ -692,6 +732,10 @@ export async function fetchLabOrders(): Promise<LabOrderWithRelations[]> {
 }
 
 export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createLabOrder(l))
+
   requireClinicId()
   await assertTenantReferences(l)
   const { clinic_id, ...rest } = l
@@ -710,6 +754,10 @@ export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
 }
 
 export async function updateLabOrder(id: string, updates: Partial<LabOrderInput>): Promise<LabOrder> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateLabOrder(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.lab_orders, id)
@@ -755,6 +803,10 @@ export async function fetchPrescriptions(patientId?: string): Promise<Prescripti
 }
 
 export async function createPrescription(p: PrescriptionInput): Promise<Prescription> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPrescription(p))
+
   requireClinicId()
   await assertTenantReferences(p)
   const { clinic_id, ...rest } = p
@@ -805,6 +857,12 @@ export async function addTimelineEntry(
   description?: string,
   referenceId?: string | null
 ): Promise<PatientTimeline> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () =>
+      addTimelineEntry(patientId, eventType, title, description, referenceId)
+    )
+
   requireClinicId()
   const id = uid()
   const entry: PatientTimeline = {
@@ -877,6 +935,10 @@ export async function fetchWaitingList(): Promise<WaitingListEntryWithRelations[
 }
 
 export async function createWaitingEntry(w: WaitingListEntryInput): Promise<WaitingListEntry> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createWaitingEntry(w))
+
   requireClinicId()
   await assertTenantReferences(w)
   const { clinic_id, ...rest } = w
@@ -897,6 +959,10 @@ export async function updateWaitingEntry(
   id: string,
   updates: Partial<WaitingListEntryInput>
 ): Promise<WaitingListEntry> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateWaitingEntry(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.waiting_list, id)
@@ -916,6 +982,10 @@ export async function fetchStaff(): Promise<Staff[]> {
 }
 
 export async function createStaff(s: StaffInput): Promise<Staff> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createStaff(s))
+
   requireClinicId()
   await assertTenantReferences(s)
   const { clinic_id, ...rest } = s
@@ -995,6 +1065,10 @@ export async function fetchExpenses(): Promise<Expense[]> {
 }
 
 export async function createExpense(e: ExpenseInput): Promise<Expense> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createExpense(e))
+
   requireClinicId()
   await assertTenantReferences(e)
   const { clinic_id, ...rest } = e
@@ -1017,6 +1091,10 @@ export async function fetchToothRecords(patientId: string): Promise<ToothRecord[
 }
 
 export async function createToothRecord(t: ToothRecordInput): Promise<ToothRecord> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createToothRecord(t))
+
   requireClinicId()
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
@@ -1034,6 +1112,10 @@ export async function createToothRecord(t: ToothRecordInput): Promise<ToothRecor
 }
 
 export async function updateToothRecord(id: string, updates: Partial<ToothRecordInput>): Promise<ToothRecord> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateToothRecord(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.tooth_records, id)
@@ -1062,6 +1144,10 @@ export async function fetchInventoryCategories(): Promise<InventoryCategory[]> {
 }
 
 export async function createInventoryItem(i: InventoryItemInput): Promise<InventoryItem> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createInventoryItem(i))
+
   requireClinicId()
   await assertTenantReferences(i)
   const { clinic_id, ...rest } = i
@@ -1080,6 +1166,10 @@ export async function createInventoryItem(i: InventoryItemInput): Promise<Invent
 }
 
 export async function updateInventoryItem(id: string, updates: Partial<InventoryItemInput>): Promise<InventoryItem> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateInventoryItem(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.inventory_items, id)
@@ -1117,6 +1207,10 @@ export async function createPaymentPlan(
   installments: InstallmentInput[],
   guaranteeCheque?: Omit<ChequeInput, 'purpose' | 'payment_plan_id' | 'amount'>
 ): Promise<PaymentPlan> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPaymentPlan(p, installments, guaranteeCheque))
+
   requireClinicId()
   await assertTenantReferences(p)
   await assertTenantReferences(installments)
@@ -1176,6 +1270,10 @@ export async function createPaymentPlan(
 }
 
 export async function updateInstallment(id: string, updates: Partial<InstallmentInput>): Promise<Installment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateInstallment(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.installments, id)
@@ -1196,6 +1294,10 @@ export async function fetchCheques(patientId?: string): Promise<Cheque[]> {
 }
 
 export async function createCheque(c: ChequeInput): Promise<Cheque> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createCheque(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
@@ -1214,6 +1316,10 @@ export async function createCheque(c: ChequeInput): Promise<Cheque> {
 }
 
 export async function updateCheque(id: string, updates: Partial<ChequeInput>): Promise<Cheque> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateCheque(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.cheques, id)
@@ -1274,6 +1380,10 @@ export async function fetchImplantCostItems(implantCaseId?: string): Promise<Imp
 }
 
 export async function createImplantCostItem(item: ImplantCostItemInput): Promise<ImplantCostItem> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createImplantCostItem(item))
+
   requireClinicId()
   await assertTenantReferences(item)
   const { clinic_id, ...rest } = item
@@ -1292,6 +1402,10 @@ export async function createImplantCostItem(item: ImplantCostItemInput): Promise
 }
 
 export async function updateImplantCostItem(id: string, patch: Partial<ImplantCostItem>): Promise<void> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateImplantCostItem(id, patch))
+
   requireClinicId()
   await assertTenantReferences(patch, id)
   const existing = await tenantGet(db.implant_cost_items, id)
@@ -1308,6 +1422,10 @@ export async function deactivateImplantCostItem(id: string): Promise<void> {
 }
 
 export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCase> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createImplantCase(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
@@ -1333,6 +1451,10 @@ export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCas
 }
 
 export async function updateImplantCase(id: string, updates: Partial<ImplantCaseInput>): Promise<ImplantCase> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateImplantCase(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.implant_cases, id)
@@ -1345,6 +1467,10 @@ export async function updateImplantCase(id: string, updates: Partial<ImplantCase
 }
 
 export async function createImplantComponent(c: ImplantComponentInput): Promise<ImplantComponent> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createImplantComponent(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
@@ -1377,6 +1503,10 @@ export async function updateImplantComponent(
   id: string,
   updates: Partial<ImplantComponentInput>
 ): Promise<ImplantComponent> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateImplantComponent(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.implant_components, id)
@@ -1436,6 +1566,10 @@ export async function cancelImplantCase(id: string): Promise<void> {
   await updateImplantCase(id, { status: 'cancelled' } as never)
 }
 export async function deactivateImplantComponent(id: string): Promise<void> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => deactivateImplantComponent(id))
+
   requireClinicId()
   // Reverse the inventory deduction — removing a mistakenly-added
   // component (or one entered by mistake) shouldn't leave stock
@@ -1483,6 +1617,10 @@ export async function cancelWaitingEntry(id: string): Promise<void> {
   await updateWaitingEntry(id, { status: 'cancelled' } as never)
 }
 export async function updatePrescription(id: string, updates: Partial<PrescriptionInput>): Promise<Prescription> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePrescription(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.prescriptions, id)
@@ -1509,6 +1647,10 @@ export async function cancelCheque(id: string): Promise<void> {
   await updateCheque(id, { status: 'cancelled' } as never)
 }
 export async function updatePaymentPlan(id: string, updates: Partial<PaymentPlanInput>): Promise<PaymentPlan> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePaymentPlan(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.payment_plans, id)
@@ -1585,6 +1727,10 @@ export async function fetchPerioExams(patientId?: string): Promise<PerioExam[]> 
 }
 
 export async function createPerioExam(input: PerioExamInput): Promise<PerioExam> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPerioExam(input))
+
   requireClinicId()
   await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
@@ -1602,6 +1748,10 @@ export async function createPerioExam(input: PerioExamInput): Promise<PerioExam>
 }
 
 export async function updatePerioExam(id: string, updates: Partial<PerioExamInput>): Promise<PerioExam> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePerioExam(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.perio_exams, id)
@@ -1626,6 +1776,10 @@ export async function fetchOrthoExams(patientId?: string): Promise<OrthoExam[]> 
 }
 
 export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createOrthoExam(input))
+
   requireClinicId()
   await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
@@ -1643,6 +1797,10 @@ export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam>
 }
 
 export async function updateOrthoExam(id: string, updates: Partial<OrthoExamInput>): Promise<OrthoExam> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateOrthoExam(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.ortho_exams, id)
@@ -1667,6 +1825,10 @@ export async function fetchSmileDesignCases(patientId?: string): Promise<SmileDe
 }
 
 export async function createSmileDesignCase(input: SmileDesignCaseInput): Promise<SmileDesignCase> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createSmileDesignCase(input))
+
   requireClinicId()
   await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
@@ -1692,6 +1854,10 @@ export async function fetchPerioPlasticCases(patientId?: string): Promise<PerioP
 }
 
 export async function createPerioPlasticCase(input: PerioPlasticCaseInput): Promise<PerioPlasticCase> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPerioPlasticCase(input))
+
   requireClinicId()
   await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
@@ -1717,6 +1883,10 @@ export async function fetchTScanRecordings(patientId?: string): Promise<TScanRec
 }
 
 export async function createTScanRecording(input: TScanRecordingInput): Promise<TScanRecording> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createTScanRecording(input))
+
   requireClinicId()
   await assertTenantReferences(input)
   const { clinic_id, ...rest } = input
@@ -1789,6 +1959,10 @@ export async function fetchDoctorsForFilter(): Promise<Doctor[]> {
 
 // ── Doctors CRUD ─────────────────────────────────────────────
 export async function createDoctor(d: DoctorInput): Promise<Doctor> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createDoctor(d))
+
   requireClinicId()
   await assertTenantReferences(d)
   const { clinic_id, ...rest } = d
@@ -1807,6 +1981,10 @@ export async function createDoctor(d: DoctorInput): Promise<Doctor> {
 }
 
 export async function updateDoctor(id: string, updates: Partial<DoctorInput>): Promise<Doctor> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateDoctor(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.doctors, id)
@@ -1832,6 +2010,10 @@ export async function deactivateDoctor(id: string): Promise<void> {
 
 // ── Units CRUD ───────────────────────────────────────────────
 export async function createUnit(u: UnitInput): Promise<Unit> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createUnit(u))
+
   requireClinicId()
   await assertTenantReferences(u)
   const { clinic_id, ...rest } = u
@@ -1850,6 +2032,10 @@ export async function createUnit(u: UnitInput): Promise<Unit> {
 }
 
 export async function updateUnit(id: string, updates: Partial<UnitInput>): Promise<Unit> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateUnit(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.units, id)
@@ -1875,6 +2061,10 @@ export async function deactivateUnit(id: string): Promise<void> {
 
 // ── Procedures CRUD ──────────────────────────────────────────
 export async function createProcedure(p: ProcedureInput): Promise<Procedure> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createProcedure(p))
+
   requireClinicId()
   await assertTenantReferences(p)
   const { clinic_id, ...rest } = p
@@ -1893,6 +2083,10 @@ export async function createProcedure(p: ProcedureInput): Promise<Procedure> {
 }
 
 export async function updateProcedure(id: string, updates: Partial<ProcedureInput>): Promise<Procedure> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateProcedure(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.procedures, id)
@@ -1918,6 +2112,10 @@ export async function deactivateProcedure(id: string): Promise<void> {
 
 // ── Payment Update ───────────────────────────────────────────
 export async function updatePayment(id: string, updates: Partial<PaymentInput>): Promise<Payment> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePayment(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   return db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
@@ -1991,6 +2189,10 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
 
 // ── Lab Update ───────────────────────────────────────────────
 export async function updateLab(id: string, updates: Partial<LaboratoryInput>): Promise<Laboratory> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateLab(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.laboratories, id)
@@ -2004,6 +2206,10 @@ export async function updateLab(id: string, updates: Partial<LaboratoryInput>): 
 
 // ── Staff Update ─────────────────────────────────────────────
 export async function updateStaff(id: string, updates: Partial<StaffInput>): Promise<Staff> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateStaff(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.staff, id)
@@ -2018,6 +2224,10 @@ export async function updateStaff(id: string, updates: Partial<StaffInput>): Pro
 
 // ── Expenses Update & Delete ─────────────────────────────────
 export async function updateExpense(id: string, updates: Partial<ExpenseInput>): Promise<Expense> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateExpense(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.expenses, id)
@@ -2039,6 +2249,10 @@ export async function deactivateExpense(id: string): Promise<void> {
 
 // ── Insurance Companies CRUD ─────────────────────────────────
 export async function createInsuranceCompany(c: InsuranceCompanyInput): Promise<InsuranceCompany> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createInsuranceCompany(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
@@ -2059,6 +2273,10 @@ export async function updateInsuranceCompany(
   id: string,
   updates: Partial<InsuranceCompanyInput>
 ): Promise<InsuranceCompany> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateInsuranceCompany(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.insurance_companies, id)
@@ -2084,6 +2302,10 @@ export async function deactivateInsuranceCompany(id: string): Promise<void> {
 
 // ── Insurance Claims CRUD ────────────────────────────────────
 export async function createInsuranceClaim(c: InsuranceClaimInput): Promise<InsuranceClaim> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createInsuranceClaim(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
@@ -2101,6 +2323,10 @@ export async function createInsuranceClaim(c: InsuranceClaimInput): Promise<Insu
 }
 
 export async function updateInsuranceClaim(id: string, updates: Partial<InsuranceClaimInput>): Promise<InsuranceClaim> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateInsuranceClaim(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.insurance_claims, id)
@@ -2122,6 +2348,10 @@ export async function cancelInsuranceClaim(id: string): Promise<void> {
 
 // ── Radiology Images CRUD ────────────────────────────────────
 export async function createRadiologyImage(r: RadiologyImageInput): Promise<RadiologyImage> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createRadiologyImage(r))
+
   requireClinicId()
   await assertTenantReferences(r)
   const { clinic_id, ...rest } = r
@@ -2140,6 +2370,10 @@ export async function createRadiologyImage(r: RadiologyImageInput): Promise<Radi
 }
 
 export async function updateRadiologyImage(id: string, updates: Partial<RadiologyImageInput>): Promise<RadiologyImage> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateRadiologyImage(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.radiology_images, id)
@@ -2161,6 +2395,10 @@ export async function cancelRadiologyImage(id: string): Promise<void> {
 
 // ── Treatment Phases CRUD ────────────────────────────────────
 export async function createTreatmentPhase(t: TreatmentPhaseInput): Promise<TreatmentPhase> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createTreatmentPhase(t))
+
   requireClinicId()
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
@@ -2178,6 +2416,10 @@ export async function createTreatmentPhase(t: TreatmentPhaseInput): Promise<Trea
 }
 
 export async function updateTreatmentPhase(id: string, updates: Partial<TreatmentPhaseInput>): Promise<TreatmentPhase> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateTreatmentPhase(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.treatment_phases, id)
@@ -2199,6 +2441,10 @@ export async function cancelTreatmentPhase(id: string): Promise<void> {
 
 // ── SMS Templates CRUD ───────────────────────────────────────
 export async function createSmsTemplate(t: SmsTemplateInput): Promise<SmsTemplate> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createSmsTemplate(t))
+
   requireClinicId()
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
@@ -2210,6 +2456,10 @@ export async function createSmsTemplate(t: SmsTemplateInput): Promise<SmsTemplat
 }
 
 export async function updateSmsTemplate(id: string, updates: Partial<SmsTemplateInput>): Promise<SmsTemplate> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateSmsTemplate(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.sms_templates, id)
@@ -2235,6 +2485,10 @@ export async function deactivateSmsTemplate(id: string): Promise<void> {
 
 // ── Treatment Packages CRUD ──────────────────────────────────
 export async function createTreatmentPackage(t: TreatmentPackageInput): Promise<TreatmentPackage> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createTreatmentPackage(t))
+
   requireClinicId()
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
@@ -2249,6 +2503,10 @@ export async function updateTreatmentPackage(
   id: string,
   updates: Partial<TreatmentPackageInput>
 ): Promise<TreatmentPackage> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateTreatmentPackage(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.treatment_packages, id)
@@ -2274,6 +2532,10 @@ export async function deactivateTreatmentPackage(id: string): Promise<void> {
 
 // ── Inventory Categories CRUD ────────────────────────────────
 export async function createInventoryCategory(c: InventoryCategoryInput): Promise<InventoryCategory> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createInventoryCategory(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
@@ -2294,6 +2556,10 @@ export async function updateInventoryCategory(
   id: string,
   updates: Partial<InventoryCategoryInput>
 ): Promise<InventoryCategory> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateInventoryCategory(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.inventory_categories, id)
@@ -2319,6 +2585,10 @@ export async function deactivateInventoryCategory(id: string): Promise<void> {
 
 // ── Consent Forms CRUD ───────────────────────────────────────
 export async function createConsentForm(c: ConsentFormInput): Promise<ConsentForm> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createConsentForm(c))
+
   requireClinicId()
   await assertTenantReferences(c)
   assertConsentSignatureIntegrity(c)
@@ -2337,6 +2607,10 @@ export async function createConsentForm(c: ConsentFormInput): Promise<ConsentFor
 }
 
 export async function updateConsentForm(id: string, updates: Partial<ConsentFormInput>): Promise<ConsentForm> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateConsentForm(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.consent_forms, id)
@@ -2361,6 +2635,10 @@ export async function cancelConsentForm(id: string): Promise<void> {
 
 // ── Doctor Schedules CRUD ────────────────────────────────────
 export async function createDoctorSchedule(s: DoctorScheduleInput): Promise<DoctorSchedule> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createDoctorSchedule(s))
+
   requireClinicId()
   await assertTenantReferences(s)
   const { clinic_id, ...rest } = s
@@ -2378,6 +2656,10 @@ export async function createDoctorSchedule(s: DoctorScheduleInput): Promise<Doct
 }
 
 export async function updateDoctorSchedule(id: string, updates: Partial<DoctorScheduleInput>): Promise<DoctorSchedule> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateDoctorSchedule(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.doctor_schedules, id)
@@ -2409,6 +2691,10 @@ export async function fetchPersonalFinanceItems(): Promise<PersonalFinanceItem[]
 }
 
 export async function createPersonalFinanceItem(item: PersonalFinanceItemInput): Promise<PersonalFinanceItem> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPersonalFinanceItem(item))
+
   requireClinicId()
   await assertTenantReferences(item)
   const { clinic_id, ...rest } = item
@@ -2423,6 +2709,10 @@ export async function updatePersonalFinanceItem(
   id: string,
   updates: Partial<PersonalFinanceItemInput>
 ): Promise<PersonalFinanceItem> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePersonalFinanceItem(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.personal_finance_items, id)
@@ -2455,6 +2745,10 @@ export async function getOpenCashRegisterSession(): Promise<CashRegisterSession 
 }
 
 export async function openCashRegisterSession(openingBalance: number): Promise<CashRegisterSession> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => openCashRegisterSession(openingBalance))
+
   requireClinicId()
   // Defense in depth: the UI already hides the "open" form while a
   // session is open, but that alone doesn't stop it — e.g. two browser
@@ -2493,6 +2787,12 @@ export async function closeCashRegisterSession(
   countedBalance: number,
   notes: string | null
 ): Promise<CashRegisterSession> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () =>
+      closeCashRegisterSession(id, expectedBalance, countedBalance, notes)
+    )
+
   requireClinicId()
   const existing = await tenantGet(db.cash_register_sessions, id)
   if (!existing) throw new Error('صندوق یافت نشد')
@@ -2619,6 +2919,10 @@ export async function fetchCustomRoles(): Promise<CustomRole[]> {
 /** Toggles (or creates, if this role/module pair has never been saved
  * before — e.g. a brand-new custom role) a single permission cell. */
 export async function setRolePermission(roleKey: string, modulePath: string, allowed: boolean): Promise<void> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => setRolePermission(roleKey, modulePath, allowed))
+
   requireClinicId()
   const all = await db.role_permissions.where('clinic_id').equals(CLINIC_ID).toArray()
   const existing = all.find((r) => r.role_key === roleKey && r.module_path === modulePath)
@@ -2648,6 +2952,10 @@ export async function setRolePermission(roleKey: string, modulePath: string, all
  * here — a brand-new role starts fully locked down; the admin opts modules
  * in explicitly, which is the safer default for a just-created role). */
 export async function createCustomRole(roleKey: string, label: string, modulePaths: string[]): Promise<CustomRole> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createCustomRole(roleKey, label, modulePaths))
+
   requireClinicId()
   const id = uid()
   const role: CustomRole = {
@@ -2684,6 +2992,10 @@ export async function createCustomRole(roleKey: string, label: string, modulePat
  * passed to this function by construction — the UI only offers delete on
  * roles that came from fetchCustomRoles(). */
 export async function deactivateCustomRole(roleKey: string): Promise<void> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => deactivateCustomRole(roleKey))
+
   requireClinicId()
   const role = (await db.custom_roles.where('clinic_id').equals(CLINIC_ID).toArray()).find(
     (r) => r.role_key === roleKey
@@ -2723,6 +3035,10 @@ export async function fetchManualReminders(): Promise<ManualReminder[]> {
 }
 
 export async function createManualReminder(r: ManualReminderInput): Promise<ManualReminder> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createManualReminder(r))
+
   requireClinicId()
   await assertTenantReferences(r)
   const { clinic_id, ...rest } = r
@@ -2741,6 +3057,10 @@ export async function createManualReminder(r: ManualReminderInput): Promise<Manu
 }
 
 export async function updateManualReminder(id: string, updates: Partial<ManualReminderInput>): Promise<ManualReminder> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updateManualReminder(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.manual_reminders, id)
@@ -2766,6 +3086,10 @@ export async function fetchPatientPolicies(patientId: string): Promise<PatientPo
 export type PatientPolicyInput = Omit<PatientPolicy, 'id' | 'clinic_id' | 'created_at' | 'updated_at'>
 
 export async function createPatientPolicy(p: PatientPolicyInput): Promise<PatientPolicy> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => createPatientPolicy(p))
+
   requireClinicId()
   await assertTenantReferences(p)
   const id = uid()
@@ -2776,6 +3100,10 @@ export async function createPatientPolicy(p: PatientPolicyInput): Promise<Patien
 }
 
 export async function updatePatientPolicy(id: string, updates: Partial<PatientPolicyInput>): Promise<PatientPolicy> {
+  // Keep the local record and every dependent queue write in one commit.
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => updatePatientPolicy(id, updates))
+
   requireClinicId()
   await assertTenantReferences(updates, id)
   const existing = await tenantGet(db.patient_policies, id)

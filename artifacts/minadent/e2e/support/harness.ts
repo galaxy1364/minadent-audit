@@ -470,20 +470,16 @@ export async function waitForAppReady(page: Page) {
   await page.locator('#root > *').first().waitFor({ state: 'attached', timeout: 30_000 })
 }
 
-/** UI mocks run with service workers blocked; PWA behavior is tested separately. */
-export async function reloadAppAfterSeeding(page: Page) {
-  try {
-    await page.reload({ waitUntil: 'domcontentloaded' })
-  } catch (error) {
-    // Firefox may report an aborted navigation while the app's own navigation
-    // wins. Only accept that transport error if the authenticated UI follows.
-    if (!/NS_BINDING_ABORTED/.test(String(error))) throw error
-  }
+/** Fixtures use the same local invalidation as a completed sync. Cold boot and
+ * the actual service worker are exercised by separate startup/PWA tests. */
+export async function refreshAppAfterSeeding(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('minadent:data_changed', { detail: {} })))
   await waitForAppReady(page)
   if (new URL(page.url()).hash.startsWith('#/waiting-room')) {
     await page.getByText('سالن انتظار').first().waitFor({ state: 'visible', timeout: 30000 })
   } else {
     await page.locator('main').waitFor({ state: 'visible', timeout: 30000 })
+    await page.locator('main .skeleton').first().waitFor({ state: 'hidden', timeout: 30000 })
   }
   await page.locator('input[type="password"]').waitFor({ state: 'hidden' })
 }
@@ -493,7 +489,7 @@ export async function signInWithDemoData(page: Page) {
   await signIn(page)
   const demo = demoData()
   await seed(page, demo.rows)
-  await reloadAppAfterSeeding(page)
+  await refreshAppAfterSeeding(page)
   await page.locator('main').waitFor({ state: 'visible', timeout: 30000 })
   return demo
 }

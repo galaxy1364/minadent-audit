@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { isDemoMode } from '../lib/demoMode'
+import { observeHeaderHeight } from '../lib/headerHeight'
 import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import {
   MoreHorizontal,
@@ -997,20 +998,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const header = headerRef.current
     if (!header) return
-    const updateHeight = () =>
-      document.documentElement.style.setProperty(
-        '--app-header-measured-h',
-        `${header.getBoundingClientRect().height}px`
-      )
-    updateHeight()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateHeight)
-    observer?.observe(header)
-    window.addEventListener('resize', updateHeight)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', updateHeight)
-      document.documentElement.style.removeProperty('--app-header-measured-h')
-    }
+    return observeHeaderHeight(header)
   }, [])
 
   useEffect(() => {

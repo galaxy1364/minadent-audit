@@ -1,3 +1,5 @@
+import { doctorWorkDate, validateDoctorWorkPeriod, type DoctorWorkPeriod } from './doctorWorkPeriod'
+
 /**
  * doctorShare.ts — محاسبه‌ی سهم پزشکان طبق قرارداد اجرایی مستر (Section 6)
  *
@@ -9,6 +11,7 @@
  */
 
 export interface ShareTreatment {
+  created_at?: string | null
   id: string
   doctor_id: string | null
   procedure_name?: string | null
@@ -21,6 +24,7 @@ export interface ShareTreatment {
 }
 
 export interface ShareLabOrder {
+  created_at?: string | null
   id: string
   doctor_id?: string | null
   treatment_id?: string | null
@@ -36,6 +40,8 @@ export interface DoctorShareConfig {
 }
 
 export interface DoctorShareBreakdown {
+  undatedTreatmentCount: number
+  undatedLabCount: number
   doctorId: string
   doctorName: string
   totalGrossWork: number
@@ -51,10 +57,27 @@ export interface DoctorShareBreakdown {
 export function calculateDoctorShare(
   config: DoctorShareConfig,
   treatments: ShareTreatment[],
-  labOrders: ShareLabOrder[] = []
+  labOrders: ShareLabOrder[] = [],
+  period?: DoctorWorkPeriod
 ): DoctorShareBreakdown {
+  if (period) validateDoctorWorkPeriod(period)
+  const inPeriod = (createdAt?: string | null) => {
+    if (!period) return true
+    const date = doctorWorkDate(createdAt)
+    return date !== null && date >= period.start && date <= period.end
+  }
+  const undatedTreatmentCount = period
+    ? treatments.filter(
+        (t) => t.doctor_id === config.doctorId && t.status !== 'cancelled' && !doctorWorkDate(t.created_at)
+      ).length
+    : 0
+  const undatedLabCount = period
+    ? labOrders.filter(
+        (l) => l.doctor_id === config.doctorId && l.status !== 'cancelled' && !doctorWorkDate(l.created_at)
+      ).length
+    : 0
   const isDoctor = (t: ShareTreatment) => t.doctor_id === config.doctorId
-  const billableTreatments = treatments.filter((t) => isDoctor(t) && t.status !== 'cancelled')
+  const billableTreatments = treatments.filter((t) => isDoctor(t) && t.status !== 'cancelled' && inPeriod(t.created_at))
 
   let totalGrossWork = 0
   let implantPartsValue = 0
@@ -68,7 +91,9 @@ export function calculateDoctorShare(
   }
 
   // هزینه لابراتوار مرتبط با این پزشک (کارهای لغوشده حساب نمی‌شوند)
-  const activeLabs = labOrders.filter((l) => l.doctor_id === config.doctorId && l.status !== 'cancelled')
+  const activeLabs = labOrders.filter(
+    (l) => l.doctor_id === config.doctorId && l.status !== 'cancelled' && inPeriod(l.created_at)
+  )
   const totalLabCost = activeLabs.reduce((sum, l) => sum + (l.cost || 0), 0)
 
   let commissionPercent = config.commissionPercent ?? 50
@@ -80,6 +105,8 @@ export function calculateDoctorShare(
     const netBase = Math.max(0, totalGrossWork - totalLabCost)
     const finalDoctorShare = netBase
     return {
+      undatedTreatmentCount,
+      undatedLabCount,
       doctorId: config.doctorId,
       doctorName: config.doctorName,
       totalGrossWork,
@@ -100,6 +127,8 @@ export function calculateDoctorShare(
     const netBase = Math.max(0, billableWork - totalLabCost)
     const finalDoctorShare = Math.round(netBase / 2)
     return {
+      undatedTreatmentCount,
+      undatedLabCount,
       doctorId: config.doctorId,
       doctorName: config.doctorName,
       totalGrossWork,
@@ -119,6 +148,8 @@ export function calculateDoctorShare(
   const finalDoctorShare = Math.round((netBase * commissionPercent) / 100)
 
   return {
+    undatedTreatmentCount,
+    undatedLabCount,
     doctorId: config.doctorId,
     doctorName: config.doctorName,
     totalGrossWork,

@@ -1,3 +1,4 @@
+import { groupRowsByPatient } from './patientGrouping'
 import type { Payment, Treatment, Patient } from '../types'
 import { formatCurrency, toPersianDigits } from './persianDate'
 
@@ -154,18 +155,17 @@ export function calcAllPatientBalances(
   treatments: Treatment[],
   implantCases: ImplantCaseLike[] = []
 ): { byPatient: Map<string, PatientBalance>; totalOutstanding: number } {
-  const patientIds = new Set<string>([
-    ...treatments.map((t) => t.patient_id),
-    ...payments.map((p) => p.patient_id),
-    ...implantCases.map((c) => c.patient_id),
-  ])
+  const groupedPayments = groupRowsByPatient(payments)
+  const groupedTreatments = groupRowsByPatient(treatments)
+  const groupedImplants = groupRowsByPatient(implantCases)
+  const patientIds = new Set([...groupedTreatments.keys(), ...groupedPayments.keys(), ...groupedImplants.keys()])
   const byPatient = new Map<string, PatientBalance>()
   let totalOutstanding = 0
   for (const id of patientIds) {
     const fin = calcPatientBalance(
-      payments.filter((p) => p.patient_id === id),
-      treatments.filter((t) => t.patient_id === id),
-      implantCases.filter((c) => c.patient_id === id)
+      groupedPayments.get(id) || [],
+      groupedTreatments.get(id) || [],
+      groupedImplants.get(id) || []
     )
     byPatient.set(id, fin)
     if (fin.balance > 0) totalOutstanding += fin.balance

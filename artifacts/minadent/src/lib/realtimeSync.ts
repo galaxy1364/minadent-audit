@@ -195,8 +195,22 @@ export function initRealtimeSync(): () => void {
   }
 
   if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-    localBus = new BroadcastChannel(`minadent:${activeClinic}:invalidations`)
-    localBus.onmessage = (event) => handleIncomingChange(event.data)
+    localBus = new BroadcastChannel(`minadent:${activeClinic}:${activeUser}:invalidations`)
+    localBus.onmessage = (event) => {
+      const payload = event.data as DataChangePayload
+      if (
+        !stillCurrent() ||
+        !payload ||
+        payload.clinicId !== activeClinic ||
+        payload.senderId === DEVICE_SESSION_ID ||
+        !TABLE_NAMES.includes(payload.table as TableName)
+      )
+        return
+      // Same-principal tabs share IndexedDB. Refresh their authorized reads even
+      // when the server pull is empty or offline; never apply a peer's row data.
+      dispatchLocalEvent(metadata(payload))
+      handleIncomingChange(payload)
+    }
   }
   const onWake = () => {
     if (!stillCurrent()) {

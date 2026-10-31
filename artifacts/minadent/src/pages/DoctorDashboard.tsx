@@ -1,3 +1,6 @@
+import { calculateDoctorShare } from '../lib/doctorShare'
+import { currentDoctorWorkMonth } from '../lib/doctorWorkPeriod'
+import { useClinicDate } from '../lib/clinicDate'
 // DoctorDashboard.tsx — "داشبورد اختصاصی پزشک": A focused, world-class operational view
 // for the dentist in the operatory / mobile clinic app. Standardized to ISO/IEC 25010 & WCAG 2.2 AA.
 import { useState, useEffect, useCallback, useMemo } from 'react'
@@ -112,11 +115,8 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
   })
 
   // Date Markers
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), [])
-  const monthStart = useMemo(
-    () => new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10),
-    []
-  )
+  const todayStr = useClinicDate()
+  const workPeriod = useMemo(() => currentDoctorWorkMonth(todayStr), [todayStr])
 
   // Metrics
   const todayAppointments = useMemo(
@@ -137,11 +137,8 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
   const completedToday = useMemo(() => todayAppointments.filter((a) => a.status === 'completed'), [todayAppointments])
 
   const monthProduction = useMemo(
-    () =>
-      treatments
-        .filter((t) => (t.created_at || '').slice(0, 10) >= monthStart && t.status !== 'cancelled')
-        .reduce((sum, t) => sum + (t.total_price || 0), 0),
-    [treatments, monthStart]
+    () => calculateDoctorShare({ doctorId, doctorName }, treatments, [], workPeriod).totalGrossWork,
+    [treatments, doctorId, doctorName, workPeriod]
   )
 
   // Filtered Appointments
@@ -364,7 +361,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             </div>
             <span className="text-3xs text-emerald-600 font-bold">تومان</span>
           </div>
-          <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">کارکرد این ماه</p>
+          <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">کارکرد ثبت‌شدهٔ این ماه</p>
           <p className="text-base sm:text-lg font-black text-slate-800 dark:text-slate-100 mt-0.5 truncate">
             {formatCurrency(monthProduction)}
           </p>

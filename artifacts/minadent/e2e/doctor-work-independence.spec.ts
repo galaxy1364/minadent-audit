@@ -24,12 +24,23 @@ test('doctor work stays independent of clinic receipts, guarantee cheques and ov
   const amount = work.getByText('سهم خالص محاسبه‌شده', { exact: true }).locator('..')
   const expected = '۴,۰۰۰,۰۰۰'
   for (const scenario of [
-    { status: 'pending', amount: 10_000_000, cheque: 'pending', installment: 'overdue' },
-    { status: 'completed', amount: 500_000, cheque: 'pending', installment: 'pending' },
-    { status: 'completed', amount: 10_000_000, cheque: 'cleared', installment: 'paid' },
-    { status: 'refunded', amount: 10_000_000, cheque: 'bounced', installment: 'overdue' },
+    { status: 'pending', amount: 10_000_000, cheque: 'pending', installment: 'overdue', patientShare: 10_000_000 },
+    { status: 'completed', amount: 500_000, cheque: 'pending', installment: 'pending', patientShare: 2_000_000 },
+    { status: 'completed', amount: 10_000_000, cheque: 'cleared', installment: 'paid', patientShare: 0 },
+    { status: 'refunded', amount: 10_000_000, cheque: 'bounced', installment: 'overdue', patientShare: 5_000_000 },
   ]) {
     await seed(page, {
+      treatments: fixture.rows.treatments.map((row, index) =>
+        index === 0
+          ? {
+              ...row,
+              created_at: now,
+              total_price: 10_000_000,
+              patient_share: scenario.patientShare,
+              status: 'completed',
+            }
+          : { ...row, status: 'cancelled' }
+      ),
       payments: [{ ...fixture.rows.payments[0], amount: scenario.amount, status: scenario.status }],
       cheques: [
         {

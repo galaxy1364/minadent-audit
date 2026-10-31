@@ -1,6 +1,7 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { waitForOverlayHistoryIdle } from '../lib/useBackDismiss'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
@@ -1389,6 +1390,7 @@ export default function Treatments() {
             if (treatForm.go_to_billing) {
               // Billing is handed the freshly recomputed figure, not a
               // locally accumulated one — it prefills the payment amount.
+              await waitForOverlayHistoryIdle()
               navigate('/billing', {
                 state: {
                   openPaymentForPatientId: treatPatientId,

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { probeWorkerOfflineCapability } from './support/workerCapability'
 
 test.use({ serviceWorkers: 'allow' })
 
@@ -7,10 +8,17 @@ test('the actual service worker reopens the signed-out app after a real network 
   context,
   browserName,
 }) => {
-  test.skip(
-    process.platform === 'win32' && browserName === 'webkit',
-    'Windows WebKit fails offline reload even with a minimal constant-response worker; see minimal-worker-isolation.json. Actual iOS/macOS verification remains required.'
-  )
+  if (browserName === 'webkit') {
+    const capability = await probeWorkerOfflineCapability(context)
+    await test.info().attach('independent-worker-offline-capability', {
+      body: JSON.stringify(capability),
+      contentType: 'application/json',
+    })
+    test.skip(
+      !capability.supported,
+      'The engine fails offline reload even with an independent constant-response worker. This app scenario remains blocked; actual Safari/device verification is required.'
+    )
+  }
   await page.goto('/')
   await expect(page.locator('input[type="password"]')).toBeVisible()
   await page.evaluate(async () => {

@@ -1,6 +1,8 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 const fake = vi.hoisted(() => ({
+  localBus: null as any,
+  localBusName: '',
   principal: { id: 'user-1', clinic_id: 'clinic-1', role: 'doctor' } as any,
   session: { user: { id: 'user-1' }, access_token: 'real-token' } as any,
   callbacks: new Map<string, (event: any) => void>(),
@@ -69,6 +71,10 @@ beforeEach(() => {
     'BroadcastChannel',
     class {
       onmessage: any
+      constructor(name: string) {
+        fake.localBus = this
+        fake.localBusName = name
+      }
       postMessage() {}
       close() {}
     }
@@ -81,6 +87,63 @@ afterEach(() => {
 })
 
 describe('authorized realtime invalidation', () => {
+  it('scopes the shared-cache invalidation bus to the current principal', async () => {
+    initRealtimeSync()
+    await settle()
+    expect(fake.localBusName).toBe('minadent:clinic-1:user-1:invalidations')
+  })
+  it('refreshes the shared local cache without trusting peer rows or waiting for server changes', async () => {
+    initRealtimeSync()
+    await settle()
+    await vi.advanceTimersByTimeAsync(1000)
+    fake.pull.mockClear()
+    const listener = vi.fn()
+    window.addEventListener('minadent:data_changed', listener)
+    try {
+      fake.localBus.onmessage({
+        data: {
+          table: 'patients',
+          action: 'update',
+          recordId: 'p1',
+          clinicId: 'clinic-1',
+          senderId: 'another-tab',
+          timestamp: 123,
+          data: { medical_history: 'must not be copied' },
+        },
+      })
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect(listener.mock.calls[0][0].detail).toMatchObject({ table: 'patients', clinicId: 'clinic-1' })
+      expect(listener.mock.calls[0][0].detail.data).toBeUndefined()
+      expect(fake.put).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(fake.pull).toHaveBeenCalled()
+    } finally {
+      window.removeEventListener('minadent:data_changed', listener)
+    }
+  })
+  it('ignores local invalidations belonging to another clinic', async () => {
+    initRealtimeSync()
+    await settle()
+    await vi.advanceTimersByTimeAsync(1000)
+    fake.pull.mockClear()
+    fake.localBus.onmessage({
+      data: { table: 'patients', action: 'update', clinicId: 'clinic-other', senderId: 'another-tab' },
+    })
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fake.pull).not.toHaveBeenCalled()
+  })
+  it('does not use a stale local bus after the active principal changes', async () => {
+    initRealtimeSync()
+    await settle()
+    await vi.advanceTimersByTimeAsync(1000)
+    fake.pull.mockClear()
+    fake.principal = { ...fake.principal, id: 'different-user' }
+    fake.localBus.onmessage({
+      data: { table: 'patients', action: 'update', clinicId: 'clinic-1', senderId: 'another-tab' },
+    })
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fake.pull).not.toHaveBeenCalled()
+  })
   it('does not join any channel without an active authenticated principal', async () => {
     fake.principal = null
     initRealtimeSync()

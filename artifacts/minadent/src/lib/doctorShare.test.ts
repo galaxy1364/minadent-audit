@@ -2,6 +2,51 @@ import { describe, it, expect } from 'vitest'
 import { calculateDoctorShare, type ShareTreatment, type ShareLabOrder } from './doctorShare'
 
 describe('🔴 محاسبات سهم پزشکان — طبق قرارداد اجرایی مستر (بخش ۶)', () => {
+  it.each([null, Number.NaN, Number.POSITIVE_INFINITY, -1])(
+    'reports an invalid full service fee instead of substituting patient copay: %s',
+    (totalPrice) => {
+      const result = calculateDoctorShare({ doctorId: 'doc', doctorName: 'پزشک آزمون', commissionPercent: 50 }, [
+        { id: 'unknown-price', doctor_id: 'doc', total_price: totalPrice, patient_share: 200_000, status: 'completed' },
+      ])
+      expect(result.finalDoctorShare).toBe(0)
+      expect(result.unpricedTreatmentCount).toBe(1)
+    }
+  )
+  it('allows an explicitly recorded free treatment without a missing-price warning', () => {
+    const result = calculateDoctorShare({ doctorId: 'doc', doctorName: 'پزشک آزمون', commissionPercent: 50 }, [
+      { id: 'free', doctor_id: 'doc', total_price: 0, status: 'completed' },
+    ])
+    expect(result.finalDoctorShare).toBe(0)
+    expect(result.unpricedTreatmentCount).toBe(0)
+  })
+  it.each(['planned', 'in_progress', 'cancelled', 'draft', 'unknown'])(
+    'does not earn physician compensation for status %s',
+    (status) => {
+      const result = calculateDoctorShare({ doctorId: 'doc-a', doctorName: 'پزشک الف', commissionPercent: 50 }, [
+        { id: 'not-earned', doctor_id: 'doc-a', total_price: 9_000_000, status },
+        { id: 'another-physician', doctor_id: 'doc-b', total_price: 7_000_000, status: 'completed' },
+        { id: 'earned', doctor_id: 'doc-a', total_price: 1_000_000, status: 'completed' },
+      ])
+      expect(result.totalGrossWork).toBe(1_000_000)
+      expect(result.finalDoctorShare).toBe(500_000)
+    }
+  )
+  it.each([0, 200_000, 800_000, 1_000_000])(
+    'work uses the agreed service price, not patient copay %s',
+    (patientShare) => {
+      const result = calculateDoctorShare({ doctorId: 'doc', doctorName: 'پزشک آزمون', commissionPercent: 50 }, [
+        {
+          id: 'insured-work',
+          doctor_id: 'doc',
+          total_price: 1_000_000,
+          patient_share: patientShare,
+          status: 'completed',
+        },
+      ])
+      expect(result.totalGrossWork).toBe(1_000_000)
+      expect(result.finalDoctorShare).toBe(500_000)
+    }
+  )
   it('فرمول سهم مهدی: کل کارکرد منهای کل هزینه لابراتوار', () => {
     const treatments: ShareTreatment[] = [
       { id: 't1', doctor_id: 'doc-mehdi', total_price: 10_000_000, status: 'completed' },

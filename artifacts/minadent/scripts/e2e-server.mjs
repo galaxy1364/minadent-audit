@@ -14,14 +14,20 @@
  * then serve that build.
  */
 import { spawn } from 'node:child_process'
-import { resolve, dirname } from 'node:path'
+import { resolve, dirname, relative, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { computeE2EBuildFingerprint } from './e2e-build-fingerprint.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const port = process.env.E2E_PORT || '4173'
 const basePath = process.env.BASE_PATH || '/'
+const outputDirectory = resolve(root, process.env.E2E_DIST_DIR || 'dist/public')
+const withinDist = relative(resolve(root, 'dist'), outputDirectory)
+if (!withinDist || withinDist.startsWith('..') || isAbsolute(withinDist)) {
+  throw new Error('E2E_DIST_DIR must name a build directory inside this app’s dist directory')
+}
 
 process.env.PORT = port
 process.env.BASE_PATH = basePath
@@ -62,11 +68,14 @@ process.env.BASE_PATH = basePath
 const TSC = resolve(root, 'node_modules/typescript/bin/tsc')
 const VITE = resolve(root, 'node_modules/vite/bin/vite.js')
 
-for (const [label, bin] of [['tsc', TSC], ['vite', VITE]]) {
+for (const [label, bin] of [
+  ['tsc', TSC],
+  ['vite', VITE],
+]) {
   if (!existsSync(bin)) {
     console.error(
       `[e2e-server] ${label} is not installed at ${bin}.\n` +
-        '            Run `pnpm install` (or `corepack pnpm install`) first.',
+        '            Run `pnpm install` (or `corepack pnpm install`) first.'
     )
     process.exit(1)
   }
@@ -88,21 +97,36 @@ function node(bin, args) {
 // Mirrors the `build` script in package.json: type-check the app, type-check
 // the tests, then bundle. Keeping the order means e2e can never run against a
 // build that does not type-check.
+const sourceFingerprint = computeE2EBuildFingerprint(root, resolve(root, '../..'))
+const fingerprintPath = resolve(outputDirectory, '.minadent-e2e-build.json')
 if (!process.env.E2E_SKIP_BUILD) {
   await node(TSC, ['-p', 'tsconfig.json', '--noEmit'])
   await node(TSC, ['-p', 'tsconfig.test.json', '--noEmit'])
-  await node(VITE, ['build', '--config', 'vite.config.ts'])
+  await node(VITE, ['build', '--config', 'vite.config.ts', '--outDir', outputDirectory])
+  if (computeE2EBuildFingerprint(root, resolve(root, '../..')) !== sourceFingerprint)
+    throw new Error('Application source changed during the E2E build; rebuild before testing')
+  writeFileSync(fingerprintPath, JSON.stringify({ sourceFingerprint }))
 }
 
-if (!existsSync(resolve(root, 'dist/public/index.html'))) {
+if (
+  !existsSync(fingerprintPath) ||
+  JSON.parse(readFileSync(fingerprintPath, 'utf8')).sourceFingerprint !== sourceFingerprint
+)
+  throw new Error('Stale E2E build: source fingerprint differs. Run once without E2E_SKIP_BUILD.')
+
+if (!existsSync(resolve(outputDirectory, 'index.html'))) {
   console.error(
-    '[e2e-server] dist/public/index.html is missing — the build did not produce an app.\n' +
-      '            Run `pnpm run build` yourself to see the underlying error.',
+    `[e2e-server] ${outputDirectory}/index.html is missing — the build did not produce an app.\n` +
+      '            Run `pnpm run build` yourself to see the underlying error.'
   )
   process.exit(1)
 }
 
-console.log(`[e2e-server] serving dist/public on http://127.0.0.1:${port}${basePath}`)
+const expectedVersion = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version
+const builtVersion = JSON.parse(readFileSync(resolve(outputDirectory, 'version.json'), 'utf8')).version
+if (builtVersion !== expectedVersion)
+  throw new Error(`Stale E2E build: expected ${expectedVersion}, found ${builtVersion}. Build the app before testing.`)
+console.log(`[e2e-server] serving ${outputDirectory} (${builtVersion}) on http://127.0.0.1:${port}${basePath}`)
 // Same thing `pnpm run serve` does, for the same reason as the build above:
 // `vite preview` through node, with no package manager in the way.
-await node(VITE, ['preview', '--config', 'vite.config.ts', '--port', port])
+await node(VITE, ['preview', '--config', 'vite.config.ts', '--outDir', outputDirectory, '--port', port])

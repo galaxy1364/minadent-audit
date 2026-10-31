@@ -198,15 +198,18 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
       .locator('xpath=//label[contains(normalize-space(.),"قیمت واحد")]/following-sibling::input')
       .first()
     await expect(unitPrice).toHaveValue(/12[,٬]?000[,٬]?000/)
+    await selectByLabel(page, 'وضعیت', 'تکمیل شده')
     await wizardNext(page)
-    await page.getByText('پس از ثبت، برای دریافت پرداخت به مالی بروم').click()
+    await page.getByRole('checkbox', { name: 'پس از ثبت، برای دریافت پرداخت به مالی بروم', exact: true }).check()
     await wizardFinish(page, 'ثبت درمان')
     await page.waitForTimeout(400)
     await confirmHold(page, 'treatments')
-    await page.waitForTimeout(1500)
 
     // ۴. پرداخت جزئی ─ go_to_billing فرم پرداخت را با مبلغ کل باز می‌کند
-    await page.waitForTimeout(1200)
+    await expect(page).toHaveURL(/#\/billing$/)
+    await expect(
+      page.locator('xpath=//label[normalize-space(text())="مبلغ (تومان)"]/following-sibling::input').first()
+    ).toBeVisible({ timeout: 15000 })
     await fillByLabel(page, 'مبلغ (تومان)', '5000000')
     await wizardNext(page)
     await selectByLabel(page, 'روش پرداخت *', 'نقدی')

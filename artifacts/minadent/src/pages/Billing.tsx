@@ -485,8 +485,11 @@ export default function Billing() {
     }))
     setPaymentWizardStep(0)
     setPaymentModalOpen(true)
-    window.history.replaceState({}, '')
-  }, [location.state])
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state: null }
+    )
+  }, [location.state, location.pathname, location.search, location.hash, navigate])
 
   // ===========================================================================
   // Derived Data
@@ -3283,7 +3286,7 @@ export default function Billing() {
             {doctorAllTime
               ? 'بازه: کل سوابق'
               : 'بازه: ' + toJalaliDisplay(doctorWorkPeriod.start) + ' تا ' + toJalaliDisplay(doctorWorkPeriod.end)}
-            {' — مبنا: تاریخ ثبت درمان و هزینهٔ لابراتوار، به وقت تهران؛ کارهای لغوشده محاسبه نمی‌شوند.'}
+            {' — مبنا: تاریخ ثبت درمان و هزینهٔ لابراتوار، به وقت تهران؛ فقط درمان‌های انجام‌شده محاسبه می‌شوند.'}
           </p>
           {periodError && (
             <p role="alert" className="text-error-700 dark:text-error-300">
@@ -3332,7 +3335,7 @@ export default function Billing() {
 
                 <div className="space-y-2 text-xs bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                    <span>کل کارکرد ثبت‌شده:</span>
+                    <span>مبلغ درمان‌های انجام‌شده:</span>
                     <span className="font-bold">{formatCurrency(breakdown.totalGrossWork)} ت</span>
                   </div>
                   {breakdown.implantPartsValue > 0 && (
@@ -3353,6 +3356,12 @@ export default function Billing() {
                   </div>
                 </div>
 
+                {breakdown.unpricedTreatmentCount > 0 && (
+                  <p role="alert" className="text-xs text-amber-800 dark:text-amber-200">
+                    {toPersianDigits(breakdown.unpricedTreatmentCount)} درمان قیمت نهایی معتبر ندارند؛ پیش از تسویه مبلغ
+                    خدمت را تکمیل کنید. سهم بیمار جایگزین قیمت خدمت نشده است.
+                  </p>
+                )}
                 {(breakdown.undatedTreatmentCount > 0 || breakdown.undatedLabCount > 0) && (
                   <p role="alert" className="text-xs text-amber-800 dark:text-amber-200">
                     {toPersianDigits(breakdown.undatedTreatmentCount)} درمان و{' '}

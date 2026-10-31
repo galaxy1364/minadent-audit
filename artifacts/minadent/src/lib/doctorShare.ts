@@ -40,6 +40,7 @@ export interface DoctorShareConfig {
 }
 
 export interface DoctorShareBreakdown {
+  unpricedTreatmentCount: number
   undatedTreatmentCount: number
   undatedLabCount: number
   doctorId: string
@@ -68,7 +69,7 @@ export function calculateDoctorShare(
   }
   const undatedTreatmentCount = period
     ? treatments.filter(
-        (t) => t.doctor_id === config.doctorId && t.status !== 'cancelled' && !doctorWorkDate(t.created_at)
+        (t) => t.doctor_id === config.doctorId && t.status === 'completed' && !doctorWorkDate(t.created_at)
       ).length
     : 0
   const undatedLabCount = period
@@ -77,13 +78,19 @@ export function calculateDoctorShare(
       ).length
     : 0
   const isDoctor = (t: ShareTreatment) => t.doctor_id === config.doctorId
-  const billableTreatments = treatments.filter((t) => isDoctor(t) && t.status !== 'cancelled' && inPeriod(t.created_at))
+  const earnedTreatments = treatments.filter((t) => isDoctor(t) && t.status === 'completed' && inPeriod(t.created_at))
+  const hasAgreedFee = (t: ShareTreatment) =>
+    typeof t.total_price === 'number' && Number.isFinite(t.total_price) && t.total_price >= 0
+  const unpricedTreatmentCount = earnedTreatments.filter((t) => !hasAgreedFee(t)).length
+  const billableTreatments = earnedTreatments.filter(hasAgreedFee)
 
   let totalGrossWork = 0
   let implantPartsValue = 0
 
   for (const t of billableTreatments) {
-    const price = t.patient_share ?? (t.total_price || 0)
+    // Work is earned on the agreed service fee, not on the patient's copay
+    // or on which payer eventually supplies the clinic's cash.
+    const price = t.total_price || 0
     totalGrossWork += price
     if (t.is_implant_part) {
       implantPartsValue += price
@@ -105,6 +112,7 @@ export function calculateDoctorShare(
     const netBase = Math.max(0, totalGrossWork - totalLabCost)
     const finalDoctorShare = netBase
     return {
+      unpricedTreatmentCount,
       undatedTreatmentCount,
       undatedLabCount,
       doctorId: config.doctorId,
@@ -127,6 +135,7 @@ export function calculateDoctorShare(
     const netBase = Math.max(0, billableWork - totalLabCost)
     const finalDoctorShare = Math.round(netBase / 2)
     return {
+      unpricedTreatmentCount,
       undatedTreatmentCount,
       undatedLabCount,
       doctorId: config.doctorId,
@@ -148,6 +157,7 @@ export function calculateDoctorShare(
   const finalDoctorShare = Math.round((netBase * commissionPercent) / 100)
 
   return {
+    unpricedTreatmentCount,
     undatedTreatmentCount,
     undatedLabCount,
     doctorId: config.doctorId,

@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MobilePatientsDemo } from './MobilePatientsDemo'
 import type { Patient, Treatment } from '../types'
+import * as chequeSummary from '../lib/chequeSummary'
 
 afterEach(cleanup)
 
@@ -78,11 +79,16 @@ describe('MobilePatientsDemo — Unified Patient Hub Workflow', () => {
     },
   ]
 
-  const renderHub = (onOpenEdit = vi.fn(), onDeactivate = vi.fn(), onOpenCreate = vi.fn()) =>
+  const renderHub = (
+    onOpenEdit = vi.fn(),
+    onDeactivate = vi.fn(),
+    onOpenCreate = vi.fn(),
+    patientRows = [pWithTreatment, pWithoutFollowUp]
+  ) =>
     render(
       <MemoryRouter>
         <MobilePatientsDemo
-          patients={[pWithTreatment, pWithoutFollowUp]}
+          patients={patientRows}
           patientFinances={
             new Map([
               ['p-1', { balance: 1_000_000, paid: 4_000_000, totalCost: 5_000_000 }],
@@ -105,6 +111,23 @@ describe('MobilePatientsDemo — Unified Patient Hub Workflow', () => {
         />
       </MemoryRouter>
     )
+
+  it('does not allocate a full financial summary for every empty historical patient', () => {
+    const summary = vi.spyOn(chequeSummary, 'summariseCheques')
+    try {
+      const patients = [
+        pWithTreatment,
+        ...Array.from({ length: 999 }, (_, i) =>
+          makePatient({ id: `empty-${i}`, first_name: 'آزمون', last_name: String(i) })
+        ),
+      ]
+      renderHub(undefined, undefined, undefined, patients)
+      expect(screen.getByRole('button', { name: /پرونده بیماران/ })).toBeTruthy()
+      expect(summary.mock.calls.length).toBeLessThan(10)
+    } finally {
+      summary.mockRestore()
+    }
+  })
 
   it('wires onOpenEdit on recent patient cards so staff can edit patient records directly', () => {
     const onOpenEdit = vi.fn()

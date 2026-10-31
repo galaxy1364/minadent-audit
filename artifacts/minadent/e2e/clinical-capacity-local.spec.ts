@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { signInWithDemoData, seed, waitForAppReady } from './support/harness'
+import { signInWithDemoData, waitForAppReady } from './support/harness'
+import { openLocalBulkSeed } from './support/localBulkSeed'
 import { buildClinicalCapacityBatch } from './support/clinicalCapacity'
 import { freezeMotion } from './support/freezeMotion'
 import { formatCurrency } from '../src/lib/persianDate'
@@ -21,11 +22,16 @@ test('local linked capacity reconciles all clinical and clinic financial records
   }
   const started = Date.now()
   try {
-    for (let start = 0; start < size; start += 1000) {
-      const rows = buildClinicalCapacityBatch(fixture, start, Math.min(1000, size - start), now)
-      for (const [table, records] of Object.entries(rows))
-        for (let offset = 0; offset < records.length; offset += 1000)
-          await seed(page, { [table]: records.slice(offset, offset + 1000) })
+    const seeder = await openLocalBulkSeed(page)
+    try {
+      for (let start = 0; start < size; start += 1000) {
+        const rows = buildClinicalCapacityBatch(fixture, start, Math.min(1000, size - start), now)
+        for (const [table, records] of Object.entries(rows))
+          for (let offset = 0; offset < records.length; offset += 1000)
+            await seeder.put({ [table]: records.slice(offset, offset + 1000) })
+      }
+    } finally {
+      await seeder.close()
     }
     metrics.seedMs = Date.now() - started
     metrics.stage = 'readback-and-reconciliation'

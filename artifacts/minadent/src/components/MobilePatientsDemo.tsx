@@ -178,7 +178,25 @@ export function MobilePatientsDemo({
     const groupedTreatments = groupRowsByPatient(treatments)
     const groupedPayments = groupRowsByPatient(payments)
     const groupedPlans = groupRowsByPatient(paymentPlans)
+    const emptySummary = {
+      cheques: summariseCheques([]),
+      plan: planProgress([], todayISO),
+      lab: summariseLab([], todayISO),
+      items: [] as Treatment[],
+      receipts: [] as Payment[],
+    }
     for (const p of patients) {
+      if (
+        !groupedCheques.has(p.id) &&
+        !groupedInstallments.has(p.id) &&
+        !groupedLab.has(p.id) &&
+        !groupedTreatments.has(p.id) &&
+        !groupedPayments.has(p.id) &&
+        !groupedPlans.has(p.id)
+      ) {
+        map.set(p.id, emptySummary)
+        continue
+      }
       const activePlanIds = new Set(
         (groupedPlans.get(p.id) || []).filter((plan) => plan.status === 'active').map((plan) => plan.id)
       )

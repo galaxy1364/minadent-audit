@@ -1089,7 +1089,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
                 navigate('/patients')
               }}
               aria-label="بازگشت به فهرست بیماران"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-md press-scale btn-tactile-3d shrink-0 min-h-[44px]"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-md press-scale btn-tactile-3d shrink-0 min-w-[44px] min-h-[44px]"
             >
               <ChevronRight size={18} strokeWidth={2.6} />
               <span className="hidden sm:inline">فهرست بیماران</span>

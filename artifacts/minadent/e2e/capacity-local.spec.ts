@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { signInWithDemoData, seed } from './support/harness'
+import { signInWithDemoData } from './support/harness'
+import { openLocalBulkSeed } from './support/localBulkSeed'
 import { freezeMotion } from './support/freezeMotion'
 
 // Tracing serializes every bulk evaluate payload again. Capacity measurement
@@ -73,10 +74,15 @@ test('local capacity: bounded patient list and search across the entire dataset'
   try {
     // Keep the browser automation bridge bounded as well as the rendered DOM.
     // One 64k-record evaluate payload timed out in Firefox before UI measurement.
-    for (const [name, records] of Object.entries(rows)) {
-      for (let offset = 0; offset < records.length; offset += 1000) {
-        await seed(page, { [name]: records.slice(offset, offset + 1000) })
+    const seeder = await openLocalBulkSeed(page)
+    try {
+      for (const [name, records] of Object.entries(rows)) {
+        for (let offset = 0; offset < records.length; offset += 1000) {
+          await seeder.put({ [name]: records.slice(offset, offset + 1000) })
+        }
       }
+    } finally {
+      await seeder.close()
     }
     metrics.seedMs = Date.now() - seedStart
     metrics.stage = 'readback'

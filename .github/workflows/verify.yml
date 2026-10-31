@@ -70,19 +70,19 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @workspace/minadent exec playwright install --with-deps ${{ matrix.engine }}
 
-      - name: Run e2e (includes accessibility & layout checks)
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: ../../audit-output/ci/${{ matrix.project }}/browser.json
-          PLAYWRIGHT_HTML_OUTPUT_DIR: ../../audit-output/ci/${{ matrix.project }}/browser-html
-        run: pnpm --filter @workspace/minadent exec playwright test --project=${{ matrix.project }} --workers=1 --reporter=list,json,html --global-timeout=1800000
-
       - name: Verify local 50000-patient capacity separately
         env:
           E2E_CAPACITY: '1'
           E2E_CAPACITY_COUNT: '50000'
-          E2E_SKIP_BUILD: '1'
           PLAYWRIGHT_JSON_OUTPUT_NAME: ../../audit-output/ci/${{ matrix.project }}/capacity.json
         run: pnpm --filter @workspace/minadent exec playwright test e2e/capacity-local.spec.ts --project=${{ matrix.project }} --workers=1 --reporter=list,json --global-timeout=900000
+
+      - name: Run e2e (includes accessibility & layout checks)
+        env:
+          E2E_SKIP_BUILD: '1'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ../../audit-output/ci/${{ matrix.project }}/browser.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ../../audit-output/ci/${{ matrix.project }}/browser-html
+        run: pnpm --filter @workspace/minadent exec playwright test --project=${{ matrix.project }} --workers=1 --reporter=list,json,html --global-timeout=1800000
 
       - name: Upload Playwright report
         if: always()

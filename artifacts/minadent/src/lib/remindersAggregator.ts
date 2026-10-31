@@ -28,16 +28,27 @@ export function formatCurrency(amount?: number | null): string {
 /**
  * Converts ISO/Gregorian date string to Jalali string via standard Intl API
  */
+const formattedDueDates = new Map<string, string>()
 export function toJalaliString(dateStr?: string | null): string {
   if (!dateStr) return ''
   try {
     const d = new Date(dateStr)
     if (isNaN(d.getTime())) return String(dateStr)
-    return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    // The offset keeps cached output valid if the user's time zone changes.
+    const key = `${d.getTime()}|${d.getTimezoneOffset()}`
+    const cached = formattedDueDates.get(key)
+    if (cached !== undefined) return cached
+    const formatted = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
     }).format(d)
+    if (formattedDueDates.size >= 512) {
+      const oldest = formattedDueDates.keys().next().value
+      if (oldest !== undefined) formattedDueDates.delete(oldest)
+    }
+    formattedDueDates.set(key, formatted)
+    return formatted
   } catch {
     return String(dateStr)
   }

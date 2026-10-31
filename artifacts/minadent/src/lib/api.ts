@@ -1188,11 +1188,15 @@ export async function fetchPaymentPlans(patientId?: string): Promise<PaymentPlan
   if (patientId) plans = plans.filter((p) => p.patient_id === patientId)
   plans.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
   const allInstallments = await db.installments.where('clinic_id').equals(CLINIC_ID).toArray()
+  const byPlan = new Map<string, Installment[]>()
+  for (const installment of allInstallments) {
+    const group = byPlan.get(installment.payment_plan_id)
+    if (group) group.push(installment)
+    else byPlan.set(installment.payment_plan_id, [installment])
+  }
   return plans.map((p) => ({
     ...p,
-    installments: allInstallments
-      .filter((i) => i.payment_plan_id === p.id)
-      .sort((a, b) => (a.installment_number ?? 0) - (b.installment_number ?? 0)),
+    installments: (byPlan.get(p.id) || []).sort((a, b) => (a.installment_number ?? 0) - (b.installment_number ?? 0)),
   }))
 }
 
@@ -1339,13 +1343,19 @@ export async function fetchImplantCases(): Promise<ImplantCaseWithRelations[]> {
   const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
   const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const components = await db.implant_components.where('clinic_id').equals(CLINIC_ID).toArray()
+  const byCase = new Map<string, ImplantComponent[]>()
+  for (const component of components) {
+    const group = byCase.get(component.implant_case_id)
+    if (group) group.push(component)
+    else byCase.set(component.implant_case_id, [component])
+  }
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
   return items.map((c) => ({
     ...c,
     patient: pMap.get(c.patient_id as string) ?? null,
     doctor: dMap.get(c.doctor_id as string) ?? null,
-    components: components.filter((comp) => comp.implant_case_id === c.id),
+    components: byCase.get(c.id) || [],
   }))
 }
 

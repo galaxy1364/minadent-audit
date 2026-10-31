@@ -440,9 +440,10 @@ export default function Patients() {
           }
           setModalOpen(false)
           await loadData()
-        } catch {
+        } catch (error) {
           chimes.playWarning()
           showToast('error', 'خطا در ثبت اطلاعات بیمار')
+          throw error
         } finally {
           setSaving(false)
         }

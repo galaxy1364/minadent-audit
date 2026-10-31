@@ -86,8 +86,21 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   const [error, setError] = useState<string | null>(null)
   const holdTimer = useRef<ReturnType<typeof setInterval> | null>(null)
   const holdDone = useRef(false)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (!config) return
+    const previous = document.activeElement as HTMLElement | null
+    panelRef.current?.focus()
+    return () => {
+      if (previous?.isConnected) previous.focus({ preventScroll: true })
+    }
+  }, [config])
+
+  useEffect(() => {
+    if (holdTimer.current) clearInterval(holdTimer.current)
+    holdTimer.current = null
+    stopContinuousHaptic()
     if (config) {
       setStep('preview')
       setExecuting(false)
@@ -168,7 +181,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
   // ── Hold-to-commit gesture (iOS 27 "prepared" haptic) ──
   const startHold = useCallback(() => {
-    if (!config || holdDone.current) return
+    if (!config || holdDone.current || holdTimer.current) return
     holdDone.current = false
     setHoldProgress(0)
     startContinuousHaptic('soft', 60)
@@ -178,6 +191,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       setHoldProgress(p)
       if (p >= 100) {
         if (holdTimer.current) clearInterval(holdTimer.current)
+        holdTimer.current = null
         stopContinuousHaptic()
         h.confirm()
         handleExecute()
@@ -200,6 +214,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
   useEffect(() => {
     return () => {
       if (holdTimer.current) clearInterval(holdTimer.current)
+      stopContinuousHaptic()
     }
   }, [])
 
@@ -215,6 +230,33 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-md" onClick={executing ? undefined : onClose} />
 
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`تأیید ${config.title}`}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return
+          const panel = panelRef.current
+          if (!panel) return
+          const items = panel.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+          if (!items.length) {
+            event.preventDefault()
+            panel.focus()
+            return
+          }
+          const first = items[0],
+            last = items[items.length - 1]
+          if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault()
+            first.focus()
+          }
+        }}
         className="relative w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-dialog sm:rounded-dialog shadow-ios-xl border border-slate-200/60 dark:border-slate-800 overflow-hidden wizard-enter"
         onClick={(e) => e.stopPropagation()}
       >
@@ -381,10 +423,22 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             {/* Hold-to-commit button */}
             <div className="relative">
               <button
+                type="button"
                 onPointerDown={startHold}
                 onPointerUp={cancelHold}
                 onPointerLeave={cancelHold}
                 onPointerCancel={cancelHold}
+                onBlur={cancelHold}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  if (!event.repeat) startHold()
+                }}
+                onKeyUp={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  cancelHold()
+                }}
                 className={`relative w-full py-4 rounded-2xl font-bold text-sm text-white overflow-hidden transition-all-smooth bg-gradient-to-br ${meta.color} shadow-lg select-none touch-none ${holdProgress > 0 ? 'scale-[0.98]' : 'press-scale'}`}
               >
                 {/* Fill overlay */}

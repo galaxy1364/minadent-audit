@@ -37,10 +37,9 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
   const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
   const [isFullscreen, setIsFullscreen] = useState(false)
 
-  // Caliper measurement tool & True physical calibration
+  // Caliper measurement tool & Uncalibrated screen-pixel measurement
   const [isCaliperActive, setIsCaliperActive] = useState(false)
   const [caliperPoints, setCaliperPoints] = useState<{ x: number; y: number }[]>([])
-  const [modalityMagnification, setModalityMagnification] = useState<'CBCT_1TO1' | 'PA' | 'OPG'>('PA')
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   // Diagnostic Loupe tool (DEF-CL-08)
@@ -150,19 +149,12 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
     setIsDragging(false)
   }
 
-  // Distance calculation for Caliper with modality magnification compensation
-  const calculatedDistanceMm = useMemo(() => {
+  // Screen pixels are not physical units. No image-specific calibration is available.
+  const calculatedDistancePixels = useMemo(() => {
     if (caliperPoints.length < 2) return null
     const [p1, p2] = caliperPoints
-    const dx = p1.x - p2.x
-    const dy = p1.y - p2.y
-    const pixelDistance = Math.sqrt(dx * dx + dy * dy)
-    // Magnification factors: CBCT=1.0x, PA=1.05x, OPG=1.25x
-    const magFactor = modalityMagnification === 'OPG' ? 1.25 : modalityMagnification === 'PA' ? 1.05 : 1.0
-    // Calibrated physical mm = (raw pixels / (scale * 10)) / magFactor
-    const mm = (pixelDistance / (10 * scale) / magFactor).toFixed(1)
-    return mm
-  }, [caliperPoints, scale, modalityMagnification])
+    return Math.hypot(p1.x - p2.x, p1.y - p2.y).toFixed(1)
+  }, [caliperPoints])
 
   const filterStyle = `
     brightness(${brightness}%)
@@ -295,7 +287,7 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
                   strokeWidth={2}
                   strokeDasharray="4 2"
                 />
-                {calculatedDistanceMm && (
+                {calculatedDistancePixels && (
                   <text
                     x={(caliperPoints[0].x + caliperPoints[1].x) / 2 + 10}
                     y={(caliperPoints[0].y + caliperPoints[1].y) / 2 - 10}
@@ -304,7 +296,7 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
                     fontWeight="bold"
                     className="drop-shadow"
                   >
-                    ~{calculatedDistanceMm} mm
+                    {calculatedDistancePixels} px
                   </text>
                 )}
               </>
@@ -360,44 +352,10 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
               <span>
                 {caliperPoints.length === 0 && 'نقطه اول را روی تصویر کلیک کنید'}
                 {caliperPoints.length === 1 && 'نقطه دوم را کلیک کنید تا فاصله محاسبه شود'}
-                {caliperPoints.length === 2 && `طول دقیق کالیبره‌شده: ${calculatedDistanceMm} میلی‌متر`}
+                {caliperPoints.length === 2 && `فاصله روی نمایشگر: ${calculatedDistancePixels} پیکسل`}
               </span>
             </div>
-            <div className="flex items-center gap-1 bg-slate-800/80 p-0.5 rounded-lg border border-slate-700">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setModalityMagnification('PA')
-                }}
-                className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'PA' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
-                title="پری‌اپیکال با فاکتور بزرگنمایی ۱.۰۵"
-              >
-                PA (1.05×)
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setModalityMagnification('OPG')
-                }}
-                className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'OPG' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
-                title="پانورامیک با فاکتور بزرگنمایی ۱.۲۵"
-              >
-                OPG (1.25×)
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setModalityMagnification('CBCT_1TO1')
-                }}
-                className={`px-1.5 py-0.5 rounded text-3xs font-bold transition-colors ${modalityMagnification === 'CBCT_1TO1' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
-                title="اسکن ۳بعدی CBCT مقیاس حقیقی ۱:۱"
-              >
-                CBCT (1:1)
-              </button>
-            </div>
+            <span role="note">تصویر کالیبره نشده؛ اندازه‌گیری پیکسل برای تصمیم درمانی معتبر نیست.</span>
             {caliperPoints.length > 0 && (
               <button
                 type="button"
@@ -456,7 +414,7 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
             className={`p-1.5 rounded-lg transition-all flex items-center gap-1 text-2xs press-scale ${
               isCaliperActive ? 'bg-sky-600 text-white font-bold' : 'hover:bg-slate-800 text-slate-300'
             }`}
-            title="خط‌کش کالیپر تشخیصی"
+            title="خط‌کش کالیپر پیکسلی"
           >
             <Ruler size={14} />
             <span>خط‌کش</span>

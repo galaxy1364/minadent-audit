@@ -126,15 +126,15 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setMediaPlaybackRequiresUserGesture(true);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -142,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Custom User Agent identifier
         String defaultUa = settings.getUserAgentString();
-        settings.setUserAgentString(defaultUa + " MinadentAndroidApp/1.236.62");
+        settings.setUserAgentString(defaultUa + " MinadentAndroidApp");
 
         webView.setBackgroundColor(0xFF0F0826);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -151,16 +151,19 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                if (url.startsWith(APP_URL) || url.startsWith("https://minadent-audit.vercel.app")) {
+                if (TrustedOrigin.isTrusted(url)) {
                     return false;
                 }
-                // Open external links (e.g. WhatsApp, tel) in system apps
+                if (!request.isForMainFrame()) return true;
+                String scheme = request.getUrl().getScheme();
+                if (!("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)
+                        || "tel".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme))) return true;
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     startActivity(intent);
                     return true;
                 } catch (Exception ignored) {
-                    return false;
+                    return true;
                 }
             }
 
@@ -188,14 +191,29 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        request.grant(request.getResources());
+                    if (!TrustedOrigin.isTrusted(request.getOrigin().toString())
+                            || !TrustedOrigin.isTrusted(webView.getUrl())
+                            || ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                                != PackageManager.PERMISSION_GRANTED) {
+                        request.deny();
+                        return;
                     }
+                    for (String resource : request.getResources()) {
+                        if (!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                            request.deny();
+                            return;
+                        }
+                    }
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
                 });
             }
 
             @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (!TrustedOrigin.isTrusted(webView.getUrl())) {
+                    filePathCallback.onReceiveValue(null);
+                    return true;
+                }
                 if (MainActivity.this.filePathCallback != null) {
                     MainActivity.this.filePathCallback.onReceiveValue(null);
                 }

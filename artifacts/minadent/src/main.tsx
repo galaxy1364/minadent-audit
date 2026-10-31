@@ -58,6 +58,9 @@ if ('serviceWorker' in navigator && !isDemoMode()) {
     navigator.serviceWorker
       .register('/sw.js')
       .then((registration) => {
+        // Some embedded browsers and blocked-worker test environments expose
+        // register() without returning a usable registration.
+        if (!registration || typeof registration.update !== 'function') return
         // Automatically check for service worker updates every 3 minutes
         setInterval(
           () => {

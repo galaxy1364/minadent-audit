@@ -42,11 +42,8 @@ export function DemoBanner() {
       role="status"
       aria-live="polite"
       style={{
-        position: 'fixed',
-        insetInlineStart: 0,
-        insetInlineEnd: 0,
-        bottom: 0,
-        zIndex: 9999,
+        position: 'relative',
+        zIndex: 40,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -59,9 +56,7 @@ export function DemoBanner() {
         fontWeight: 700,
         lineHeight: 1.6,
         boxShadow: '0 -2px 12px rgba(0,0,0,.35)',
-        // The bar is information, not a control surface. Without this it would
-        // sit on top of the page's own bottom navigation and swallow taps.
-        pointerEvents: 'none',
+        // In document flow so the notice never hides patient actions or navigation.
       }}
     >
       <span>حالت نمایشی — داده‌ها ساختگی است و هیچ ارتباطی با سرور کلینیک برقرار نمی‌شود.</span>

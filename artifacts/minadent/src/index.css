@@ -2292,7 +2292,7 @@ select {
   color: color-mix(in srgb, var(--label-accent, #64748b) 50%, #183044);
 }
 .dark .tab-bar-label {
-  color: color-mix(in srgb, var(--label-accent, #94a3b8) 55%, #e2e8f0);
+  color: color-mix(in srgb, var(--label-accent, #94a3b8) 25%, #f8fafc);
 }
 
 /* ── Ultra-small screens: hide tab labels for touch-first icon-only nav ── */

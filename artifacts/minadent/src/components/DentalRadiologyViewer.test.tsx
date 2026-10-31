@@ -37,7 +37,7 @@ describe('DentalRadiologyViewer Component', () => {
 
   it('toggles caliper tool and applies reset', () => {
     render(<DentalRadiologyViewer {...defaultProps} />)
-    const caliperBtn = screen.getByTitle('خط‌کش کالیپر تشخیصی')
+    const caliperBtn = screen.getByTitle('خط‌کش کالیپر پیکسلی')
     expect(caliperBtn).toBeDefined()
 
     fireEvent.click(caliperBtn)
@@ -59,4 +59,11 @@ describe('DentalRadiologyViewer Component', () => {
     fireEvent.click(zoomOutBtn)
     expect(screen.getAllByText('100%').length).toBeGreaterThan(0)
   })
+})
+
+it('does not advertise uncalibrated pixels as diagnostic millimetres', () => {
+  render(<DentalRadiologyViewer imageUrl="/test.png" />)
+  fireEvent.click(screen.getByTitle(/کالیپر/i))
+  expect(screen.queryByText(/CBCT \(1:1\)/)).toBeNull()
+  expect(screen.getByText(/کالیبره نشده/)).toBeTruthy()
 })

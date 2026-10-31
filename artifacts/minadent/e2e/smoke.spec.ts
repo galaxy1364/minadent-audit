@@ -55,7 +55,7 @@ test('صفحه راست‌به‌چپ و فارسی است', async ({ page }) =>
 test('هیچ چیزی از عرض گوشی بیرون نمی‌زند', async ({ page }, testInfo) => {
   // MOD-FIX-012 بود: قوس دندانی نصف صفحه گیر کرده بود و هیچ تستی نگرفت،
   // چون jsdom عرض را نمی‌سنجد. این تست دقیقاً همان را می‌سنجد.
-  test.skip(testInfo.project.name !== 'iphone', 'فقط روی عرض گوشی معنی دارد')
+  test.skip(!testInfo.project.name.startsWith('iphone'), 'فقط روی عرض گوشی معنی دارد')
 
   await page.goto('/')
   await waitForAppReady(page)

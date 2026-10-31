@@ -1,101 +1,75 @@
-name: Build and Sync Android APK
+name: Build signed Android candidate
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'artifacts/minadent/src/**'
-      - 'artifacts/minadent/public/**'
-      - 'artifacts/minadent/package.json'
-      - 'android/**'
-      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-android-apk:
-    name: Build & Sync APK
+  signed-candidate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Extract App Version
-        id: get_version
-        run: |
-          VERSION=$(node -e "const p = require('./artifacts/minadent/public/version.json'); console.log(p.version || '1.0.0');")
-          echo "APP_VERSION=$VERSION" >> $GITHUB_ENV
-          echo "Version is $VERSION"
-
-      - name: Generate Signing Keystore
-        run: |
-          cd android/app
-          if [ ! -f keystore.jks ]; then
-            keytool -genkey -v \
-              -keystore keystore.jks \
-              -alias minadent \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass minadent123456 \
-              -keypass minadent123456 \
-              -dname "CN=Minadent, OU=Clinic, O=Minadental, L=Tehran, S=Tehran, C=IR"
-          fi
-
-      - name: Build Android Release APK
-        run: |
-          cd android
-          gradle assembleRelease --no-daemon
-
-      - name: Copy Built APK to Public Downloads
-        run: |
-          mkdir -p artifacts/minadent/public/downloads
-          cp android/app/build/outputs/apk/release/app-release.apk artifacts/minadent/public/downloads/minadent.apk
-          ls -lh artifacts/minadent/public/downloads/minadent.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: minadent-v${{ env.APP_VERSION }}.apk
-          path: artifacts/minadent/public/downloads/minadent.apk
-          retention-days: 30
-
-      - name: Release APK on GitHub Releases
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/heads/main')
-        with:
-          tag_name: v${{ env.APP_VERSION }}
-          name: "مینادنتال نسخه ${{ env.APP_VERSION }}"
-          body: "اپلیکیشن اندروید مینادنتال همگام با آخرین نسخه وب PWA و ورسل با لوگوی سه‌بعدی بنفش"
-          files: artifacts/minadent/public/downloads/minadent.apk
-          draft: false
-          prerelease: false
+      - uses: actions/checkout@v4
+      - name: Require existing release identity
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Commit and Push Updated APK to Repository
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add artifacts/minadent/public/downloads/minadent.apk
-          if git diff --staged --quiet; then
-            echo "No changes to APK binary."
-          else
-            git commit -m "build(apk): auto-update minadent.apk to v${{ env.APP_VERSION }} [skip ci]"
-            git push origin main
-          fi
+          for required in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!required}" ]; then
+              echo "Original Android release signing credentials are missing. No replacement key will be generated."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
+          chmod 600 android/app/keystore.jks
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - name: Build signed release
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          node artifacts/minadent/scripts/sync-version.mjs
+          gradle -p android assembleRelease --no-daemon
+      - name: Verify compatibility with distributed APK
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          baseline=artifacts/minadent/public/downloads/minadent.apk
+          candidate=android/app/build/outputs/apk/release/app-release.apk
+          "$tools/apksigner" verify "$candidate"
+          old_cert=$("$tools/apksigner" verify --print-certs "$baseline" | sed -n 's/Signer #1 certificate SHA-256 digest: //p')
+          new_cert=$("$tools/apksigner" verify --print-certs "$candidate" | sed -n 's/Signer #1 certificate SHA-256 digest: //p')
+          old_package=$("$tools/aapt" dump badging "$baseline" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          new_package=$("$tools/aapt" dump badging "$candidate" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          old_code=$("$tools/aapt" dump badging "$baseline" | sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p")
+          new_code=$("$tools/aapt" dump badging "$candidate" | sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p")
+          test -n "$old_cert" && test "$old_cert" = "$new_cert"
+          test -n "$old_package" && test "$old_package" = "$new_package"
+          test "$new_code" -gt "$old_code"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minadent-signed-compatible-candidate
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+      - name: Remove ephemeral signing key
+        if: always()
+        run: rm -f android/app/keystore.jks

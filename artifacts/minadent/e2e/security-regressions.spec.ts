@@ -80,8 +80,16 @@ test('print and share controls execute under the exact deployment CSP', async ({
     await popup.getByRole('button', { name: 'ارسال برای بیمار' }).click()
     expect(await popup.evaluate(() => (window as any).auditShared.text)).toBe('نام "ساختگی" <patient>')
     const closed = popup.waitForEvent('close')
-    await popup.getByRole('button', { name: /بازگشت/ }).click()
+    // Firefox can close this browsing context before the click reply arrives.
+    // Accept only that expected closure, while the opener must remain alive.
+    await popup
+      .getByRole('button', { name: /بازگشت/ })
+      .click({ noWaitAfter: true })
+      .catch((error) => {
+        if (!popup.isClosed() || page.isClosed() || !/closed/i.test(String(error))) throw error
+      })
     await closed
+    expect(page.isClosed()).toBe(false)
   } finally {
     server.closeAllConnections()
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))

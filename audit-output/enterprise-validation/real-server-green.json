@@ -1,0 +1,174 @@
+[
+  {
+    "results": [
+      {
+        "crud": "pass",
+        "module": "doctors"
+      },
+      {
+        "crud": "pass",
+        "module": "units"
+      },
+      {
+        "crud": "pass",
+        "module": "patients"
+      },
+      {
+        "crud": "pass",
+        "module": "staff"
+      },
+      {
+        "crud": "pass",
+        "module": "procedures"
+      },
+      {
+        "crud": "pass",
+        "module": "laboratories"
+      },
+      {
+        "crud": "pass",
+        "module": "insurance_companies"
+      },
+      {
+        "crud": "pass",
+        "module": "inventory_categories"
+      },
+      {
+        "crud": "pass",
+        "module": "inventory_items"
+      },
+      {
+        "crud": "pass",
+        "module": "appointments"
+      },
+      {
+        "crud": "pass",
+        "module": "encounters"
+      },
+      {
+        "crud": "pass",
+        "module": "treatments"
+      },
+      {
+        "crud": "pass",
+        "module": "lab_orders"
+      },
+      {
+        "crud": "pass",
+        "module": "implant_cases"
+      },
+      {
+        "crud": "pass",
+        "module": "implant_components"
+      },
+      {
+        "crud": "pass",
+        "module": "implant_cost_items"
+      },
+      {
+        "crud": "pass",
+        "module": "payment_plans"
+      },
+      {
+        "crud": "pass",
+        "module": "installments"
+      },
+      {
+        "crud": "pass",
+        "module": "cheques"
+      },
+      {
+        "crud": "pass",
+        "module": "payments"
+      },
+      {
+        "crud": "pass",
+        "module": "manual_reminders"
+      },
+      {
+        "crud": "pass",
+        "module": "insurance_claims"
+      },
+      {
+        "crud": "pass",
+        "module": "patient_policies"
+      },
+      {
+        "crud": "pass",
+        "module": "prescriptions"
+      },
+      {
+        "crud": "pass",
+        "module": "radiology_images"
+      },
+      {
+        "crud": "pass",
+        "module": "consent_forms"
+      },
+      {
+        "crud": "pass",
+        "module": "ortho_exams"
+      },
+      {
+        "crud": "pass",
+        "module": "perio_exams"
+      },
+      {
+        "crud": "pass",
+        "module": "perio_plastic_cases"
+      },
+      {
+        "crud": "pass",
+        "module": "smile_design_cases"
+      },
+      {
+        "crud": "pass",
+        "module": "tscan_recordings"
+      },
+      {
+        "crud": "pass",
+        "module": "treatment_packages"
+      },
+      {
+        "crud": "pass",
+        "module": "treatment_phases"
+      },
+      {
+        "crud": "pass",
+        "module": "patient_timeline"
+      },
+      {
+        "crud": "pass",
+        "module": "waiting_list"
+      },
+      {
+        "crud": "pass",
+        "module": "personal_finance_items"
+      },
+      {
+        "crud": "pass",
+        "module": "expenses"
+      },
+      {
+        "crud": "pass",
+        "module": "cash_register_sessions"
+      },
+      {
+        "crud": "pass",
+        "module": "tooth_records"
+      },
+      {
+        "crud": "pass",
+        "module": "linked_lifecycle_and_totals"
+      },
+      {
+        "crud": "pass",
+        "module": "reject_negative_payment"
+      },
+      {
+        "crud": "pass",
+        "module": "reject_reversed_appointment"
+      }
+    ]
+  }
+]

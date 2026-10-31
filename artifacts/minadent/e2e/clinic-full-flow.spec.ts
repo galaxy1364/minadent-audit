@@ -1,3 +1,5 @@
+import { freezeMotion } from './support/freezeMotion'
+import { refreshAppAfterSeeding } from './support/harness'
 import { test, expect } from '@playwright/test'
 import { signIn, seed, waitForAppReady, CLINIC_ID } from './support/harness'
 import {
@@ -107,7 +109,8 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
 
     await signIn(page)
     await seed(page, scaffold())
-    await page.reload()
+    await refreshAppAfterSeeding(page)
+    await freezeMotion(page)
     await waitForAppReady(page)
 
     // ۱. بیمار جدید ─ اعتبارسنجی فیلدهای اجباری، هشدار حساسیت
@@ -137,7 +140,7 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await page.getByPlaceholder('حساسیت به دارو، غذا و...').fill('پنی‌سیلین')
     await page.getByRole('button', { name: 'پیش‌نمایش و تایید' }).click()
     await page.waitForTimeout(400)
-    await confirmHold(page)
+    await confirmHold(page, 'patients')
     await expect(page.getByText('علی محمدی').first()).toBeVisible()
 
     // ۲. نوبت‌دهی ─ ویزارد چهارمرحله‌ای، انتخاب پزشک/یونیت/ساعت
@@ -158,7 +161,7 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await selectByLabel(page, 'نوع نوبت *', 'درمان')
     await page.getByRole('button', { name: 'ثبت نوبت' }).click()
     await page.waitForTimeout(400)
-    await confirmHold(page)
+    await confirmHold(page, 'appointments')
     await page.waitForTimeout(1500)
     await expect(page.getByText('علی محمدی').first()).toBeVisible()
 
@@ -199,7 +202,7 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await page.getByText('پس از ثبت، برای دریافت پرداخت به مالی بروم').click()
     await wizardFinish(page, 'ثبت درمان')
     await page.waitForTimeout(400)
-    await confirmHold(page)
+    await confirmHold(page, 'treatments')
     await page.waitForTimeout(1500)
 
     // ۴. پرداخت جزئی ─ go_to_billing فرم پرداخت را با مبلغ کل باز می‌کند
@@ -209,7 +212,7 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await selectByLabel(page, 'روش پرداخت *', 'نقدی')
     await wizardFinish(page, 'ثبت')
     await page.waitForTimeout(400)
-    await confirmHold(page)
+    await confirmHold(page, 'payments')
     await page.waitForTimeout(1500)
 
     // ۵. مانده ─ ۱۲م درمان − ۵م پرداخت = ۷م، در چند جای صفحه یکسان
@@ -263,7 +266,7 @@ test.describe('صفر تا صد — روند کامل مطب', () => {
     await pickPersianDate(page, 'موعد تحویل *', '۲۵')
     await wizardFinish(page, 'ثبت سفارش')
     await page.waitForTimeout(400)
-    await confirmHold(page)
+    await confirmHold(page, 'lab_orders')
     await page.waitForTimeout(1500)
     await expect(page.getByText('علی محمدی').first()).toBeVisible()
 

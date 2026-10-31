@@ -35,6 +35,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
+    // Network fixtures must not escape interception through a service worker.
+    // The dedicated PWA suite explicitly enables and verifies the real worker.
+    serviceWorkers: 'block',
     baseURL: `http://127.0.0.1:${port}${basePath}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -45,6 +48,12 @@ export default defineConfig({
     // layout/a11y checks here don't depend on engine-specific quirks.
     { name: 'iphone', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium' } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    ...(process.env.E2E_ALL_BROWSERS === '1'
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'iphone-webkit', use: { ...devices['iPhone 13'] } },
+        ]
+      : []),
   ],
   // The previous command was `PORT=${port} BASE_PATH=${basePath} pnpm run
   // build && …`, which is a Unix shell assignment and does not exist on

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { isDemoMode } from '../lib/demoMode'
 import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import {
   MoreHorizontal,
@@ -1100,6 +1101,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               <div className="text-right">
                 <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
                   مینادنتال
+                  {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
                 </p>
                 {currentItem && (
                   <p

@@ -1,0 +1,187 @@
+[
+  {
+    "role_matrix": [
+      {
+        "role": "owner",
+        "module": "/patients",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "owner",
+        "module": "/appointments",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "owner",
+        "module": "/billing",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "owner",
+        "module": "/implants",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "owner",
+        "module": "/laboratory",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "doctor",
+        "module": "/patients",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "doctor",
+        "module": "/appointments",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "doctor",
+        "module": "/billing",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "doctor",
+        "module": "/implants",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "doctor",
+        "module": "/laboratory",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "receptionist",
+        "module": "/patients",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "receptionist",
+        "module": "/appointments",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "receptionist",
+        "module": "/billing",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "receptionist",
+        "module": "/implants",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "receptionist",
+        "module": "/laboratory",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "assistant",
+        "module": "/patients",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "assistant",
+        "module": "/appointments",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "assistant",
+        "module": "/billing",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "assistant",
+        "module": "/implants",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "assistant",
+        "module": "/laboratory",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "lab_technician",
+        "module": "/patients",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "lab_technician",
+        "module": "/appointments",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "lab_technician",
+        "module": "/billing",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "lab_technician",
+        "module": "/implants",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "lab_technician",
+        "module": "/laboratory",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "accountant",
+        "module": "/patients",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "accountant",
+        "module": "/appointments",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "accountant",
+        "module": "/billing",
+        "result": "pass",
+        "expected_visible": 1
+      },
+      {
+        "role": "accountant",
+        "module": "/implants",
+        "result": "pass",
+        "expected_visible": 0
+      },
+      {
+        "role": "accountant",
+        "module": "/laboratory",
+        "result": "pass",
+        "expected_visible": 0
+      }
+    ],
+    "inactive_owner_blocked": true
+  }
+]

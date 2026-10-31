@@ -13,6 +13,7 @@ import {
   MapPin,
   Clock,
 } from 'lucide-react'
+import { publicClinicContact } from '../lib/publicClinicContact'
 import { MinadentLogo } from '../components/MinadentLogo'
 import { PersianCalendar } from '../components/PersianCalendar'
 import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
@@ -31,12 +32,12 @@ const publicClient = createClient(
   { auth: { persistSession: false } }
 )
 
-// مختصات کلینیک جهت مسیریابی (تهران، نمونه مطب مرکزی)
-const CLINIC_LAT = '35.7219'
-const CLINIC_LNG = '51.4056'
-const CLINIC_PHONE = '02188001122'
-const CLINIC_PHONE_DISPLAY = '۰۲۱-۸۸۰۰۱۱۲۲'
-const CLINIC_ADDRESS = 'تهران، خیابان ولیعصر، نرسیده به میدان ونک، مجتمع پزشکان، طبقه ۳'
+const contact = publicClinicContact(import.meta.env)
+const CLINIC_PHONE = contact.phone
+const CLINIC_PHONE_DISPLAY = contact.phone ? toPersianDigits(contact.phone) : ''
+const CLINIC_ADDRESS = contact.address
+const CLINIC_LAT = contact.coordinates?.lat
+const CLINIC_LNG = contact.coordinates?.lng
 
 function normalizePhone(str: string): string {
   return str
@@ -165,57 +166,62 @@ export default function PublicBooking() {
                 <Phone size={14} className="text-primary-600" />
                 تلفن پذیرش کلینیک:
               </span>
-              <a
-                href={`tel:${CLINIC_PHONE}`}
-                className="font-mono font-bold text-primary-700 hover:text-primary-800 underline dir-ltr"
-              >
-                {CLINIC_PHONE_DISPLAY}
-              </a>
+              {CLINIC_PHONE ? (
+                <a
+                  href={`tel:${CLINIC_PHONE}`}
+                  className="font-mono font-bold text-primary-700 hover:text-primary-800 underline dir-ltr"
+                >
+                  {CLINIC_PHONE_DISPLAY}
+                </a>
+              ) : (
+                <span>تلفن پذیرش هنوز ثبت نشده است</span>
+              )}
             </div>
             <div className="flex items-center gap-1.5 text-slate-600 text-2xs">
               <Clock size={14} className="text-slate-400" />
-              <span>شنبه تا چهارشنبه ۹:۰۰ الی ۲۰:۰۰ | پنجشنبه‌ها ۹:۰۰ الی ۱۴:۰۰</span>
+              <span>{contact.hours || 'ساعت کاری هنوز ثبت نشده است'}</span>
             </div>
             <div className="flex items-start gap-1.5 text-slate-600 text-2xs pt-1 border-t border-primary-100/60">
               <MapPin size={14} className="text-slate-400 shrink-0 mt-0.5" />
-              <span>{CLINIC_ADDRESS}</span>
+              <span>{CLINIC_ADDRESS || 'نشانی مطب هنوز ثبت نشده است'}</span>
             </div>
           </div>
 
           {/* دکمه‌های مسیریابی هوشمند */}
-          <div className="pt-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-              <Navigation size={14} className="text-primary-600" />
-              <span>مسیریابی سریع به کلینیک:</span>
+          {contact.coordinates && (
+            <div className="pt-1">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
+                <Navigation size={14} className="text-primary-600" />
+                <span>مسیریابی سریع به کلینیک:</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <a
+                  href={`https://nshn.ir/?lat=${CLINIC_LAT}&lng=${CLINIC_LNG}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-2 px-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors text-center border border-blue-200/60"
+                >
+                  نقشه نشان
+                </a>
+                <a
+                  href={`https://balad.ir/location?latitude=${CLINIC_LAT}&longitude=${CLINIC_LNG}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-2 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors text-center border border-emerald-200/60"
+                >
+                  نقشه بلد
+                </a>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${CLINIC_LAT},${CLINIC_LNG}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-2 px-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors text-center border border-slate-200"
+                >
+                  گوگل مپ
+                </a>
+              </div>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              <a
-                href={`https://nshn.ir/?lat=${CLINIC_LAT}&lng=${CLINIC_LNG}`}
-                target="_blank"
-                rel="noreferrer"
-                className="py-2 px-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors text-center border border-blue-200/60"
-              >
-                نقشه نشان
-              </a>
-              <a
-                href={`https://balad.ir/location?latitude=${CLINIC_LAT}&longitude=${CLINIC_LNG}`}
-                target="_blank"
-                rel="noreferrer"
-                className="py-2 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors text-center border border-emerald-200/60"
-              >
-                نقشه بلد
-              </a>
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${CLINIC_LAT},${CLINIC_LNG}`}
-                target="_blank"
-                rel="noreferrer"
-                className="py-2 px-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors text-center border border-slate-200"
-              >
-                گوگل مپ
-              </a>
-            </div>
-          </div>
-
+          )}
           <button
             onClick={resetForm}
             className="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5"

@@ -60,6 +60,25 @@ const OWNER_ROW = {
  * IndexedDB, not a fixture the server could silently overwrite.
  */
 export async function stubSupabase(page: Page) {
+  // Fixture identities must never open a connection to the production worker.
+  // Live authorization is checked separately against the real server.
+  await page.routeWebSocket(/wss?:\/\/[^/]+\.supabase\.co\//, (socket) => {
+    socket.onMessage((message) => {
+      // Realtime v2 broadcasts can be binary; this UI fixture does not relay them.
+      if (typeof message !== 'string') return
+      const frame = JSON.parse(String(message))
+      const event = Array.isArray(frame) ? frame[3] : frame.event
+      if (event !== 'phx_join' && event !== 'heartbeat') return
+      const payload = { status: 'ok', response: {} }
+      socket.send(
+        JSON.stringify(
+          Array.isArray(frame)
+            ? [frame[0], frame[1], frame[2], 'phx_reply', payload]
+            : { topic: frame.topic, ref: frame.ref, join_ref: frame.join_ref, event: 'phx_reply', payload }
+        )
+      )
+    })
+  })
   await page.route('**://*.supabase.co/**', async (route: Route) => {
     const url = route.request().url()
     const method = route.request().method()
@@ -451,12 +470,26 @@ export async function waitForAppReady(page: Page) {
   await page.locator('#root > *').first().waitFor({ state: 'attached', timeout: 30_000 })
 }
 
+/** Fixtures use the same local invalidation as a completed sync. Cold boot and
+ * the actual service worker are exercised by separate startup/PWA tests. */
+export async function refreshAppAfterSeeding(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('minadent:data_changed', { detail: {} })))
+  await waitForAppReady(page)
+  if (new URL(page.url()).hash.startsWith('#/waiting-room')) {
+    await page.getByText('سالن انتظار').first().waitFor({ state: 'visible', timeout: 30000 })
+  } else {
+    await page.locator('main').waitFor({ state: 'visible', timeout: 30000 })
+    await page.locator('main .skeleton').first().waitFor({ state: 'hidden', timeout: 30000 })
+  }
+  await page.locator('input[type="password"]').waitFor({ state: 'hidden' })
+}
+
 /** Signs in, seeds the demo clinic, and reloads so pages read it. */
 export async function signInWithDemoData(page: Page) {
   await signIn(page)
   const demo = demoData()
   await seed(page, demo.rows)
-  await page.reload()
-  await waitForAppReady(page)
+  await refreshAppAfterSeeding(page)
+  await page.locator('main').waitFor({ state: 'visible', timeout: 30000 })
   return demo
 }

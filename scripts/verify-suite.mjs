@@ -1728,44 +1728,19 @@ import {
   RvgSensorController,
 } from '../artifacts/minadent/src/lib/rvgTwainDriver.ts'
 
-describe('RVG & TWAIN Intraoral Dental Digital Radiography (درایور سنسور دیجیتال رادیوگرافی و دوز اشعه)', () => {
-  const sensor = new RvgSensorController({
-    sensorModel: 'Vatech_EzSensor_HD',
-    serialNumber: 'VAT-EZ-2026-9901',
-    resolutionDpi: 600,
+describe('RVG bridge unavailable without verified native integration', () => {
+  const sensor = new RvgSensorController({sensorModel:'Vatech_EzSensor_HD',serialNumber:'VAT-EZ-2026-9901',resolutionDpi:600})
+  it('does not treat a serial number as a successful USB connection', () => {
+    assert.equal(sensor.connect(), false)
+    assert.equal(sensor.getState(), 'DISCONNECTED')
   })
-
-  it('اتصال موفق به سنسور رادیوگرافی USB و قرارگیری در وضعیت READY', () => {
-    const ok = sensor.connect()
-    assert.equal(ok, true)
-    assert.equal(sensor.getState(), 'READY')
+  it('does not arm an unconnected sensor', () => assert.equal(sensor.armSensor(), false))
+  it('does not manufacture a radiograph or dose record', () => {
+    assert.equal(sensor.captureShot({toothNumber:16,patientId:'pat-99',exposureTimeMs:120,radiationDoseMicroGy:45,contrastPreset:'periapical_apex'}), null)
   })
-
-  it('آماده‌سازی سنسور جهت تابش اشعه ایکس (Armed for Exposure)', () => {
-    const armed = sensor.armSensor()
-    assert.equal(armed, true)
-    assert.equal(sensor.getState(), 'ARMED_FOR_EXPOSURE')
-  })
-
-  it('دریافت شات تصویر رادیوگرافی دندان با فیلتر شارپنینگ و محاسبه دوز اشعه میکروگری', () => {
-    const img = sensor.captureShot({
-      toothNumber: 16,
-      patientId: 'pat-99',
-      exposureTimeMs: 120,
-      radiationDoseMicroGy: 45,
-      contrastPreset: 'periapical_apex',
-    })
-    assert.ok(img)
-    assert.equal(img.toothNumber, 16)
-    assert.equal(img.exposureTimeMs, 120)
-    assert.equal(img.radiationDoseMicroGy, 45)
-    assert.ok(img.filterApplied.includes('periapical_apex'))
-    assert.ok(img.dataUrl.startsWith('data:image/png'))
-  })
-
-  it('بازنشانی سنسور به وضعیت آماده برای تصویربرداری دندان بعدی', () => {
+  it('reset does not claim a hardware connection', () => {
     sensor.resetToReady()
-    assert.equal(sensor.getState(), 'READY')
+    assert.equal(sensor.getState(), 'DISCONNECTED')
   })
 })
 

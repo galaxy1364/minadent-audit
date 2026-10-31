@@ -1,12 +1,12 @@
 /**
  * electronicPrescription.ts — Electronic Dental Prescription Standard (E-Rx)
  *
- * Implements official Iranian Ministry of Health (MOH) and Health Insurance
- * (Tamin ep.tamin.ir & Salamat eservices.ihio.gov.ir) electronic prescription standards.
+ * Local prescription formatting and FHIR R4 export. Insurance portal acceptance
+ * requires an independently verified provider integration.
  *
  * Features:
  * - Tracking code validation (کد رهگیری سامانه نسخه الکترونیک)
- * - FHIR / Iran MOH MedicationRequest JSON payload export
+ * - FHIR R4 collection export with one MedicationRequest per medication
  * - Formatted text token generation for direct portal clipboard insertion
  * - Patient SMS notification generation with tracking code
  */
@@ -138,66 +138,77 @@ export function validateElectronicTrackingCode(code: string | null | undefined):
   return { isValid: true, error: null }
 }
 
-export interface ElectronicPrescriptionExportPayload {
+export interface FhirMedicationRequest {
   resourceType: 'MedicationRequest'
   id: string
-  insuranceSystem: InsuranceSystemType
-  trackingCode: string | null
   status: string
+  intent: 'order'
+  contained: Array<{ resourceType: 'Patient' | 'Practitioner'; id: string; name: { text: string }[] }>
+  subject: { reference: string }
+  requester?: { reference: string }
+  medicationCodeableConcept: { text: string }
+  dosageInstruction: { text: string }[]
   authoredOn: string
-  authoredOnJalali: string
-  subject: {
-    id: string
-    fullName: string
-    nationalId: string | null
-    phone: string | null
-    insuranceNumber: string | null
-  }
-  requester: {
-    id: string | null
-    name: string | null
-    medicalCouncilNumber: string | null
-    specialty: string
-  }
-  medications: ParsedMedicationItem[]
-  notes: string | null
+  identifier?: { value: string }[]
+  note?: { text: string }[]
+}
+
+export interface ElectronicPrescriptionExportPayload {
+  resourceType: 'Bundle'
+  type: 'collection'
+  entry: { resource: FhirMedicationRequest }[]
 }
 
 /**
- * Generates an HL7 FHIR / Iran MOH compatible JSON export payload.
+ * FHIR R4 collection: one MedicationRequest per drug, with local contained
+ * references. Free-text instructions are preserved without guessing dose codes.
+ * Export alone does not submit to, or certify acceptance by, an insurer.
  */
 export function exportElectronicPrescriptionPayload(
   rx: Prescription,
   patient: Patient,
   doctor?: Doctor | null
 ): ElectronicPrescriptionExportPayload {
-  const medsText = extractMedicationsText(rx.medications)
-  const parsedMeds = parseMedicationsText(medsText)
-  const system = (rx.insurance_system as InsuranceSystemType) || 'tamin'
-
+  const statuses = new Set([
+    'active',
+    'on-hold',
+    'cancelled',
+    'completed',
+    'entered-in-error',
+    'stopped',
+    'draft',
+    'unknown',
+  ])
+  const status = statuses.has(rx.status || '') ? rx.status : 'unknown'
+  const id = (rx.id || 'prescription').replace(/[^A-Za-z0-9.-]/g, '-').slice(0, 54)
   return {
-    resourceType: 'MedicationRequest',
-    id: rx.id,
-    insuranceSystem: system,
-    trackingCode: rx.electronic_tracking_code || null,
-    status: rx.status || 'active',
-    authoredOn: rx.created_at,
-    authoredOnJalali: toJalaliStringPretty(rx.created_at),
-    subject: {
-      id: patient.id,
-      fullName: `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'نامشخص',
-      nationalId: patient.national_id || null,
-      phone: patient.phone || null,
-      insuranceNumber: patient.insurance_number || null,
-    },
-    requester: {
-      id: doctor?.id || null,
-      name: doctor?.name ? `دکتر ${doctor.name}` : null,
-      medicalCouncilNumber: doctor?.medical_council_number || doctor?.license_number || null,
-      specialty: doctor?.specialty || 'دندانپزشک',
-    },
-    medications: parsedMeds,
-    notes: rx.notes || null,
+    resourceType: 'Bundle',
+    type: 'collection',
+    entry: parseMedicationsText(extractMedicationsText(rx.medications)).map((med, index) => ({
+      resource: {
+        resourceType: 'MedicationRequest',
+        id: id + '-' + (index + 1),
+        status,
+        intent: 'order',
+        contained: [
+          {
+            resourceType: 'Patient',
+            id: 'patient',
+            name: [{ text: [patient.first_name, patient.last_name].filter(Boolean).join(' ') || 'نامشخص' }],
+          },
+          ...(doctor
+            ? [{ resourceType: 'Practitioner' as const, id: 'prescriber', name: [{ text: doctor.name || 'نامشخص' }] }]
+            : []),
+        ],
+        subject: { reference: '#patient' },
+        ...(doctor ? { requester: { reference: '#prescriber' } } : {}),
+        medicationCodeableConcept: { text: med.drugName },
+        dosageInstruction: [{ text: [med.dosage, med.frequency, med.instructions].filter(Boolean).join(' | ') }],
+        authoredOn: rx.created_at,
+        ...(rx.electronic_tracking_code ? { identifier: [{ value: rx.electronic_tracking_code }] } : {}),
+        ...(rx.notes ? { note: [{ text: rx.notes }] } : {}),
+      },
+    })),
   }
 }
 

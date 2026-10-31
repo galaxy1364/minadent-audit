@@ -52,15 +52,45 @@ export async function fillByLabel(page: Page, label: string, value: string) {
  * Drive the two-step ConfirmAction dialog: press «ادامه و تایید», then
  * press-and-hold the commit button (~550ms) until it fires onConfirm.
  */
-export async function confirmHold(page: Page) {
+export async function confirmHold(page: Page, tableName: string) {
+  const count = () =>
+    page.evaluate(
+      (name) =>
+        new Promise<number>((resolve, reject) => {
+          const request = indexedDB.open('minadent')
+          request.onerror = () => reject(request.error)
+          request.onsuccess = () => {
+            const database = request.result
+            const transaction = database.transaction(name, 'readonly')
+            const total = transaction.objectStore(name).count()
+            total.onsuccess = () => resolve(total.result)
+            transaction.oncomplete = () => database.close()
+            transaction.onerror = () => {
+              database.close()
+              reject(transaction.error)
+            }
+          }
+        }),
+      tableName
+    )
+  const before = await count()
   await page.getByRole('button', { name: 'ادامه و تایید' }).click()
   const commit = page.getByRole('button', { name: /نگه دارید/ })
   await commit.waitFor({ state: 'visible' })
+  const title = await commit.locator('xpath=ancestor::*[@role="dialog"][1]').getAttribute('aria-label')
+  if (!title) throw new Error('Confirmation dialog has no accessible name')
+  const confirmation = page.getByRole('dialog', { name: title, exact: true })
   const box = (await commit.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
-  await page.waitForTimeout(900)
-  await page.mouse.up()
+  try {
+    // Verify actual persistence, not a transient success animation or a name in
+    // the preview. Parent refreshes may unmount the confirmation after saving.
+    await expect.poll(count, { timeout: 15000 }).toBe(before + 1)
+  } finally {
+    await page.mouse.up()
+  }
+  await expect(confirmation).toBeHidden({ timeout: 10000 })
 }
 
 /** Select, in a given <select> locator, the option whose text contains `sub`. */

@@ -2,14 +2,17 @@ name: Verify
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       VITE_SUPABASE_URL: https://ci-fixture.supabase.co
       VITE_SUPABASE_ANON_KEY: ci-fixture-only-key
+      E2E_ALL_BROWSERS: '1'
     steps:
       - uses: actions/checkout@v4
 
@@ -34,16 +37,28 @@ jobs:
         run: pnpm --filter @workspace/minadent run lint && pnpm --filter @workspace/minadent run format:check
 
       - name: Install Playwright browsers
-        run: pnpm run e2e:install
+        run: pnpm --filter @workspace/minadent exec playwright install --with-deps chromium firefox webkit
 
       - name: Run e2e (includes accessibility & layout checks)
-        run: pnpm --filter @workspace/minadent run e2e
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ../../audit-output/ci/browser.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ../../audit-output/ci/browser-html
+        run: pnpm --filter @workspace/minadent exec playwright test --reporter=list,json,html --global-timeout=1800000
+
+      - name: Verify local 50000-patient capacity separately
+        env:
+          E2E_CAPACITY: '1'
+          E2E_CAPACITY_COUNT: '50000'
+          E2E_SKIP_BUILD: '1'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ../../audit-output/ci/capacity.json
+        run: pnpm --filter @workspace/minadent exec playwright test e2e/capacity-local.spec.ts --workers=1 --reporter=list,json --global-timeout=900000
 
       - name: Upload Playwright report
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: artifacts/minadent/playwright-report/
+          name: acceptance-evidence
+          path: |
+            audit-output/ci/
+            artifacts/minadent/test-results/
           retention-days: 14
-

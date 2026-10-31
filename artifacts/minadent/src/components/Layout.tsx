@@ -992,6 +992,26 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const currentItem = getModuleByPath(location.pathname)
   const [alarmCenterOpen, setAlarmCenterOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const updateHeight = () =>
+      document.documentElement.style.setProperty(
+        '--app-header-measured-h',
+        `${header.getBoundingClientRect().height}px`
+      )
+    updateHeight()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateHeight)
+    observer?.observe(header)
+    window.addEventListener('resize', updateHeight)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', updateHeight)
+      document.documentElement.style.removeProperty('--app-header-measured-h')
+    }
+  }, [])
 
   useEffect(() => {
     setModuleTheme(currentItem)
@@ -1068,11 +1088,12 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
         <div className="module-page-blob module-page-blob-4" />
       </div>
       <header
+        ref={headerRef}
         className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-colors duration-200 transform-gpu"
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
-        <div className="flex items-center justify-between px-3.5 h-[60px] sm:h-[64px] max-w-7xl mx-auto w-full">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 px-3.5 py-1.5 sm:py-0 min-h-[60px] sm:h-[64px] max-w-7xl mx-auto w-full">
           {isPatientDetailRoute ? (
             <button
               onClick={() => {
@@ -1083,7 +1104,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-md press-scale btn-tactile-3d shrink-0 min-h-[44px]"
             >
               <ChevronRight size={18} strokeWidth={2.6} />
-              <span>فهرست بیماران</span>
+              <span className="hidden sm:inline">فهرست بیماران</span>
             </button>
           ) : (
             <button
@@ -1098,7 +1119,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
                 size={36}
                 className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform"
               />
-              <div className="text-right">
+              <div className="hidden sm:block text-right">
                 <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
                   مینادنتال
                   {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
@@ -1148,7 +1169,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-300 dark:border-slate-600 shadow-md shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1.5 p-1 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-300 dark:border-slate-600 shadow-md shrink-0 max-w-full">
             {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
             <button
               onClick={() => {

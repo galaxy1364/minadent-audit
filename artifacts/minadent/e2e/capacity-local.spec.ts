@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test'
 import { signInWithDemoData, seed } from './support/harness'
 import { freezeMotion } from './support/freezeMotion'
 
+// Tracing serializes every bulk evaluate payload again. Capacity measurement
+// keeps count/timing attachments and failure screenshots, without that I/O.
+test.use({ trace: 'off' })
+
 test('local capacity: bounded patient list and search across the entire dataset', async ({ page }, testInfo) => {
   test.skip(process.env.E2E_CAPACITY !== '1', 'Explicit local synthetic capacity run; never seeds the clinic server')
   test.setTimeout(180_000)

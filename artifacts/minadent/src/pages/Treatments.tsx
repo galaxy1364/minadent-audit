@@ -1750,6 +1750,7 @@ export default function Treatments() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="جستجوی درمان‌ها"
               placeholder={activeTab === 'encounters' ? 'جستجوی بیمار، پزشک یا تشخیص...' : 'جستجوی نام یا کد رویه...'}
               className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
             />

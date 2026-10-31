@@ -1,4 +1,5 @@
 import { useViewMode } from '../hooks/useViewMode'
+import { ListPagination, useListPagination } from '../components/ListPagination'
 
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -646,6 +647,10 @@ export default function Billing() {
       return true
     })
   }, [cheques, searchQuery, filterChequeStatus, chequeFilterTab, getPatientName])
+
+  const paymentPagination = useListPagination(filteredPayments)
+  const chequePagination = useListPagination(filteredCheques)
+  const planPagination = useListPagination(paymentPlans)
 
   // Patient balances list
   const patientBalanceList = useMemo(() => {
@@ -1462,7 +1467,7 @@ export default function Billing() {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-          {filteredPayments.map((p) => {
+          {paymentPagination.items.map((p) => {
             const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
             const statusMeta = paymentStatuses.find((s) => s.value === p.status) || paymentStatuses[0]
             const pat = patientMap.get(p.patient_id)
@@ -1811,7 +1816,7 @@ export default function Billing() {
         renderPaymentsTable()
       ) : (
         <div className="space-y-2">
-          {filteredPayments.map((p, idx) => {
+          {paymentPagination.items.map((p, idx) => {
             const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
             const statusMeta = paymentStatuses.find((s) => s.value === p.status) || paymentStatuses[0]
             const theme = tileThemes[getHashColor(p.patient_id)]
@@ -2083,6 +2088,7 @@ export default function Billing() {
           })}
         </div>
       )}
+      <ListPagination pagination={paymentPagination} label="پرداخت‌ها" />
     </div>
   )
 
@@ -2353,7 +2359,7 @@ export default function Billing() {
         </Card>
       ) : (
         <div className="space-y-2">
-          {filteredCheques.map((c, idx) => {
+          {chequePagination.items.map((c, idx) => {
             const statusMeta = chequeStatuses.find((s) => s.value === c.status) || chequeStatuses[0]
             const dueDate = new Date(c.due_date)
             const now = new Date()
@@ -2623,6 +2629,7 @@ export default function Billing() {
           })}
         </div>
       )}
+      <ListPagination pagination={chequePagination} label="چک‌ها" />
     </div>
   )
 
@@ -2652,7 +2659,7 @@ export default function Billing() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {paymentPlans.map((plan, idx) => {
+            {planPagination.items.map((plan, idx) => {
               const statusMeta = planStatuses.find((s) => s.value === plan.status) || planStatuses[0]
               const installments = plan.installments || []
               // Progress comes from the tested helper: it excludes
@@ -2872,6 +2879,7 @@ export default function Billing() {
             })}
           </div>
         )}
+        <ListPagination pagination={planPagination} label="طرح‌های قسطی" />
       </div>
     )
   }

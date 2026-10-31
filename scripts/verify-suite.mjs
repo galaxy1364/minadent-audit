@@ -313,11 +313,13 @@ describe('Ultra-Advanced Cheque Reminders (مرکز یادآوری فوق پیش
         patient_id: 'pat-1',
         procedure_name: 'ایمپلنت اشترومن',
         cost: 60_000_000,
+        total_price: 60_000_000,
+        patient_share: 60_000_000,
         status: 'completed',
       },
     ]
 
-    const payments = [{ patient_id: 'pat-1', amount: 60_000_000 }]
+    const payments = [{ patient_id: 'pat-1', amount: 60_000_000, status: 'completed' }]
     const installments = [{ patient_id: 'pat-1', status: 'paid' }]
 
     const reminders = aggregateChequeReminders(cheques, treatments, payments, installments, mockPatientName, today)
@@ -343,8 +345,8 @@ describe('Ultra-Advanced Cheque Reminders (مرکز یادآوری فوق پیش
         guarantee_status: 'held',
       },
     ]
-    const treatments = [{ id: 't1', clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', patient_id: 'pat-1', cost: 60_000_000, status: 'completed' }]
-    const payments = [{ patient_id: 'pat-1', amount: 30_000_000 }] // Only half paid, 30m still owed!
+    const treatments = [{ id: 't1', clinic_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', patient_id: 'pat-1', total_price: 60_000_000, patient_share: 60_000_000, status: 'completed' }]
+    const payments = [{ patient_id: 'pat-1', amount: 30_000_000, status: 'completed' }] // Only half paid, 30m still owed!
     const installments = []
 
     const reminders = aggregateChequeReminders(cheques, treatments, payments, installments, mockPatientName, today)
@@ -577,7 +579,7 @@ describe('Clinical Financial Awareness & PatientDebtBar Integration (آگاهی 
 
   it('صفحه لابراتوار (Laboratory.tsx) نوار بدهی را به همراه مانده‌حساب واقعی بیمار در ثبت سفارش لود می‌کند', () => {
     assert.ok(labSrc.includes('PatientDebtBar'), 'لابراتوار باید PatientDebtBar داشته باشد')
-    assert.ok(labSrc.includes('calcPatientBalance'), 'لابراتوار باید مانده‌حساب بیمار را محاسبه کند')
+    assert.ok(labSrc.includes('calcAllPatientBalances'), 'لابراتوار باید مانده‌ها را با محاسبهٔ مشترک و تجمیعی بسازد')
     assert.ok(labSrc.includes('patientBalancesMap'), 'لابراتوار باید patientBalancesMap را محاسبه کند')
   })
 

@@ -1,3 +1,4 @@
+import { ListPagination, useListPagination } from '../components/ListPagination'
 // Reminders.tsx — مرکز یادآوری یکپارچه: aggregates every date-driven
 // reminder across the whole app (cheques due, installments due, lab
 // deadlines, implant surgeries) into one place, with real phone-
@@ -250,9 +251,10 @@ export default function Reminders() {
           payments,
         ]) => {
           setPatients(pats)
+          const loadedPatients = new Map(pats.map((patient) => [patient.id, patient]))
           const patientName = (id: string | null) => {
             if (!id) return 'بدون بیمار'
-            const p = pats.find((pp) => pp.id === id)
+            const p = loadedPatients.get(id)
             return p ? `${p.first_name} ${p.last_name}` : 'بیمار'
           }
           const daysLeft = (d: string) => Math.floor((new Date(d).getTime() - new Date(today).getTime()) / 86400000)
@@ -260,7 +262,9 @@ export default function Reminders() {
           const list: ReminderItem[] = []
 
           // 1. CHEQUES (Pending, Bounced, Transferred, Guarantee Release)
-          list.push(...aggregateChequeReminders(cheques, treatments, payments, installments, patientName, today))
+          list.push(
+            ...aggregateChequeReminders(cheques, treatments, payments, installments, patientName, today, implantCases)
+          )
 
           // 2. INSTALLMENTS (Pending & Overdue with exact delay calculation)
           list.push(...aggregateInstallmentReminders(installments, patientName, today))
@@ -551,6 +555,7 @@ export default function Reminders() {
     })
   }, [items, filter, searchQuery, patientMap])
 
+  const reminderPagination = useListPagination(filteredItems)
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length
 
   const providerConfigIssue = useMemo(() => {
@@ -781,7 +786,7 @@ export default function Reminders() {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
-          {filteredItems.map((it) => {
+          {reminderPagination.items.map((it) => {
             const meta = categoryMeta[it.category]
             const isUrgent = it.daysLeft <= Number(leadDays)
             const pat = it.patientId
@@ -1018,7 +1023,7 @@ export default function Reminders() {
   // ===========================================================================
   const renderRemindersGrid = () => (
     <div className="space-y-3">
-      {filteredItems.map((it) => {
+      {reminderPagination.items.map((it) => {
         const meta = categoryMeta[it.category]
         const isUrgent = it.daysLeft <= Number(leadDays)
         const pat = it.patientId
@@ -1483,6 +1488,7 @@ export default function Reminders() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="جستجوی یادآوری‌ها"
               placeholder="جستجوی نام بیمار، شماره پرونده #، موضوع یا یادداشت..."
               className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
@@ -1555,6 +1561,8 @@ export default function Reminders() {
         renderRemindersGrid()
       )}
 
+      <ListPagination pagination={reminderPagination} label="یادآوری‌ها" />
+
       {/* Lead days setting & SMS log collapsible */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="p-4 border border-slate-200/80 dark:border-slate-800">
@@ -1564,6 +1572,7 @@ export default function Reminders() {
           </div>
           <Select
             value={leadDays}
+            aria-label="آستانهٔ هشدار فوری"
             onChange={updateLeadDays}
             options={[
               { value: '1', label: '۱ روز قبل' },

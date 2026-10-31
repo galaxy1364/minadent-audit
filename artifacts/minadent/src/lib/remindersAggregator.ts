@@ -5,7 +5,8 @@
  * Separates reminder generation, priority calculation, and status tracking
  * from UI rendering.
  */
-import type { Cheque, Treatment } from '../types'
+import type { Cheque, Treatment, Payment } from '../types'
+import { calcAllPatientBalances } from './finance'
 
 /**
  * Converts Latin digits to Persian digits natively
@@ -83,12 +84,19 @@ export function computeDaysLeft(dateStr: string, todayStr: string): number {
 export function aggregateChequeReminders(
   cheques: Cheque[],
   treatments: Treatment[],
-  payments: Array<{ patient_id?: string; amount?: number }>,
+  payments: Array<{ patient_id?: string; amount?: number; status?: string; implant_case_id?: string | null }>,
   installments: Array<{ patient_id?: string; status?: string }>,
   patientNameFn: (id: string | null | undefined) => string,
-  today: string
+  today: string,
+  implantCases: Array<{ patient_id: string; total_cost: number | null; paid_amount: number | null }> = []
 ): AggregatedReminder[] {
   const list: AggregatedReminder[] = []
+  // Guarantees use the same actual-receipts ledger as the patient balance.
+  // Build it once, instead of filtering every table again for every cheque.
+  const balances = calcAllPatientBalances(payments as Payment[], treatments, implantCases).byPatient
+  const patientsWithActiveInstallments = new Set(
+    installments.filter((i) => i.status === 'pending' || i.status === 'overdue').map((i) => i.patient_id)
+  )
 
   for (const c of cheques) {
     const dl = computeDaysLeft(c.due_date, today)
@@ -145,18 +153,9 @@ export function aggregateChequeReminders(
     if (c.purpose === 'guarantee') {
       if (c.guarantee_status === 'returned') continue
 
-      const patientTreatments = treatments.filter((t) => t.patient_id === c.patient_id && t.status !== 'cancelled')
-      const totalTreatmentCost = patientTreatments.reduce(
-        (sum, t: any) => sum + (t.patient_share ?? t.total_price ?? (t.cost || 0)),
-        0
-      )
-      const totalPaid = payments
-        .filter((p) => p.patient_id === c.patient_id)
-        .reduce((sum, p) => sum + (p.amount || 0), 0)
-      const activeInsts = installments.filter(
-        (i) => i.patient_id === c.patient_id && (i.status === 'pending' || i.status === 'overdue')
-      )
-      const isSettled = totalTreatmentCost > 0 && totalPaid >= totalTreatmentCost && activeInsts.length === 0
+      const balance = balances.get(c.patient_id)
+      const isSettled =
+        !!balance && balance.totalCost > 0 && balance.balance <= 0 && !patientsWithActiveInstallments.has(c.patient_id)
 
       if (isSettled) {
         list.push({

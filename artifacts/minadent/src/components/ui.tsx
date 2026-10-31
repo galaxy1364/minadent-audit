@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X,
@@ -215,6 +215,11 @@ export function Button({
 }
 
 export function Input({
+  id,
+  name,
+  autoComplete,
+  inputMode,
+  'aria-label': ariaLabel,
   label,
   value,
   onChange,
@@ -227,6 +232,11 @@ export function Input({
   disabled,
   required,
 }: {
+  id?: string
+  name?: string
+  autoComplete?: string
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']
+  'aria-label'?: string
   label?: string
   value: string | number
   onChange: (v: string) => void
@@ -239,15 +249,25 @@ export function Input({
   disabled?: boolean
   required?: boolean
 }) {
+  const generatedId = useId()
+  const controlId = id || generatedId
+  const descriptionId = error || hint ? `${controlId}-description` : undefined
   return (
     <div className={className}>
       {label && (
-        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+        <label htmlFor={controlId} className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
           {label}
           {required && <span className="text-error-500 mr-1">*</span>}
         </label>
       )}
       <input
+        id={controlId}
+        name={name}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        aria-label={ariaLabel}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={descriptionId}
         type={type}
         value={value}
         disabled={disabled}
@@ -258,13 +278,22 @@ export function Input({
         dir={dir}
         className={`w-full px-3 py-2 rounded-input border bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all-smooth ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${error ? 'border-error-300 dark:border-error-600' : 'border-slate-200 dark:border-slate-600'}`}
       />
-      {error && <p className="text-xs text-error-500 mt-1">{error}</p>}
-      {!error && hint && <p className="text-2xs text-slate-400 dark:text-slate-500 mt-1">{hint}</p>}
+      {error && (
+        <p id={descriptionId} role="alert" className="text-xs text-error-500 mt-1">
+          {error}
+        </p>
+      )}
+      {!error && hint && (
+        <p id={descriptionId} className="text-2xs text-slate-400 dark:text-slate-500 mt-1">
+          {hint}
+        </p>
+      )}
     </div>
   )
 }
 
 export function Select({
+  'aria-label': ariaLabel,
   label,
   value,
   onChange,
@@ -272,6 +301,7 @@ export function Select({
   className = '',
   placeholder,
 }: {
+  'aria-label'?: string
   label?: string
   value: string
   onChange: (v: string) => void
@@ -279,10 +309,17 @@ export function Select({
   className?: string
   placeholder?: string
 }) {
+  const controlId = useId()
   return (
     <div className={className}>
-      {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
+      {label && (
+        <label htmlFor={controlId} className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+          {label}
+        </label>
+      )}
       <select
+        id={controlId}
+        aria-label={ariaLabel}
         value={value}
         onChange={(e) => {
           h.select()
@@ -316,10 +353,16 @@ export function Textarea({
   rows?: number
   className?: string
 }) {
+  const controlId = useId()
   return (
     <div className={className}>
-      {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
+      {label && (
+        <label htmlFor={controlId} className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+          {label}
+        </label>
+      )}
       <textarea
+        id={controlId}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => h.light()}

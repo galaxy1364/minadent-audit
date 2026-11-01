@@ -1,0 +1,57 @@
+{
+  "executedAt": "2026-11-01T20:35:36.345Z",
+  "runtimeBuildFingerprint": "281b349684ad24bd81de7304c562009f952302525310631eacec21e735731853",
+  "environment": "Actual local compiled app, two independent browser contexts, actual Auth/REST/Realtime; no intercepted API responses",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-LOCAL-UI-AUTH-001",
+      "variant": "owner",
+      "status": "passed"
+    },
+    {
+      "id": "MD-LOCAL-UI-AUTH-001",
+      "variant": "receptionist",
+      "status": "passed"
+    },
+    {
+      "id": "MD-LOCAL-UI-VALIDATION-001",
+      "status": "passed",
+      "observed": "Missing required national identifier rejected before confirmation"
+    },
+    {
+      "id": "MD-LOCAL-UI-PAT-001",
+      "status": "passed",
+      "observed": "Created via actual app form and confirmation"
+    },
+    {
+      "id": "MD-LOCAL-UI-SYNC-001",
+      "status": "passed",
+      "observed": {
+        "remoteAccountUiUpdatedWithoutReload": true,
+        "observedLatencyMs": 900
+      }
+    },
+    {
+      "id": "MD-LOCAL-UI-OFFLINE-001",
+      "status": "passed",
+      "observed": "Offline peer did not fabricate the newly created server record"
+    },
+    {
+      "id": "MD-LOCAL-UI-RECONNECT-001",
+      "status": "passed",
+      "observed": {
+        "caughtUpWithoutReload": true,
+        "observedLatencyMs": 2988
+      }
+    },
+    {
+      "id": "MD-LOCAL-UI-PERSIST-001",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentServerRows": 1
+      }
+    }
+  ]
+}

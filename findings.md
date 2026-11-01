@@ -1,5 +1,11 @@
 # Findings
 
+## Evidence correction — 2026-11-01
+
+Historical resolved/compliance assertions below are not a certification or current comprehensive acceptance. Consult `docs/acceptance/PRE-RELEASE-FA.md` and the latest acceptance reports. Doctor contract binding/monthly settlement, complete workflows, independent restore, provider delivery and physical devices remain open.
+
+Ruflo is now locally installed and exercised via actual stdio MCP. Structured memory persistence works; semantic memory is not accepted after timeout. The Docker logging collector is restarting with a Docker-source connection failure. Fifty thousand linked records were previously tested in IndexedDB, not on SQL/cloud servers. Additional patient API actions (49) and fresh two-context recovery (8) passed within their stated scope.
+
 ## Project Structure
 - Monorepo: pnpm workspace
 - Main app: Minadent-Audit/artifacts/minadent

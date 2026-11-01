@@ -1,0 +1,491 @@
+{
+  "executedAt": "2026-11-01T20:44:17.039Z",
+  "environment": "Actual local Auth/REST/Postgres, synthetic isolated records, no intercepted responses",
+  "expectation": "Explicit role fixture: four clinical roles allowed, lab/accountant/inactive denied; authenticated hard delete denied; tenant immutability enforced",
+  "limitations": "One table; API authorization rather than all-role UI workflows; archive uses is_active",
+  "results": [
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 201,
+        "independentlyStoredRows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyChanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyActive": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 201,
+        "independentlyStoredRows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyChanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyActive": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 201,
+        "independentlyStoredRows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyChanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyActive": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 201,
+        "independentlyStoredRows": 1,
+        "expectedAllowed": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyChanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": true,
+        "independentlyActive": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 0,
+        "expectedAllowed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "independentlyStoredRows": 0,
+        "expectedAllowed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": false,
+        "independentlyChanged": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": false,
+        "independentlyActive": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 0,
+        "expectedAllowed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "independentlyStoredRows": 0,
+        "expectedAllowed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": false,
+        "independentlyChanged": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": false,
+        "independentlyActive": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-READ-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 0,
+        "expectedAllowed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-INSERT-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "independentlyStoredRows": 0,
+        "expectedAllowed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-UPDATE-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": false,
+        "independentlyChanged": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-ARCHIVE-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "expectedAllowed": false,
+        "independentlyActive": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-TENANT-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "clinicUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-DELETE-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "independentlyPreserved": true,
+        "expectation": "No authenticated hard-delete policy; archive instead"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PAT-FOREIGN-001",
+      "actor": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "readbackHttp": 200,
+        "independentlyUnchanged": true
+      }
+    }
+  ]
+}

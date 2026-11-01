@@ -1,0 +1,93 @@
+{
+  "executedAt": "2026-11-01T20:46:20.309Z",
+  "sourceCommit": "4c07a3be4baa3a5038ecae25a701cc56aeaab1ea",
+  "scope": "Tooling and additional local synthetic evidence; no production changes or comprehensive approval",
+  "newPatientApiChecksPassed": 49,
+  "existingUiChecksRerunPassed": 8,
+  "rufloProtocolChecksPassed": 4,
+  "semanticMemory": "not_accepted_after_timeout",
+  "canonicalGate": {
+    "exitCode": 1,
+    "allowed": false,
+    "problems": 28
+  },
+  "priorSelectedEvidenceHashesVerified": 9,
+  "selected": [
+    {
+      "path": "audit-output/acceptance-2026-11-01/RUFLO-CONTINUATION-FA.md",
+      "sha256": "7a2f480c5f0551c5379594632d0751df4275877efb31f9fb3d81d38cd6d660de"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/ruflo-installation.json",
+      "sha256": "ef6aebf23074ff5ba561a3b1edb72e002a97b4230e447a5c0031dc28bf74c34c"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/ruflo-mcp-discovery.json",
+      "sha256": "abb6ba9d69afacf200036975c754651b0b59c4245da9b1c4b744f6ec3d2d6856"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/ruflo-mcp-exercise.json",
+      "sha256": "89d272ef7894b68bb414931d11ccd636d7b1581f6d20837994884de567e68f6f"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/ruflo-mcp-registered.json",
+      "sha256": "4bc00be960b0912a45b032a042076fe28d366e5e4b0ec58f20f7d8036074f866"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-patient-actions-2026-11-01T20-28-01.783Z.json",
+      "sha256": "fd1a2932d87cb3a0a9e32d4ab9c01eaafcf2a950f58bf26566e5edc9305d0c8e"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-patient-actions-2026-11-01T20-44-15.719Z.json",
+      "sha256": "503db009dded446cfc03dcedc75e3a45536c095ad1827f71be18c608fcd8d88f"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/continuation-two-browser-results.json",
+      "sha256": "a83446bd09dbb00c37667b835f16e38e47b26f2235b9685445bd7edc2449b701"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/continuation-toolchain.json",
+      "sha256": "da04635b8418f4bc03fa2d86d99fd2a93030a6c67f0518a1fc606a1d1a59ee20"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/continuation-release-decision.json",
+      "sha256": "f347e6f07ba1057992b0546338dbceb5eab06d779c830cfbd2474e9be2f5f285"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/test-local-patient-actions.mjs",
+      "sha256": "3497d0195d6a3da296ac8a91e6ab84001b073bb6ac75a427be0b38283cb0a2bf"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/verify-ruflo-mcp.mjs",
+      "sha256": "b9b9bc1b3d9c3a7569af1c6b76dac0e3bece86e9defa8cf0d139f75d1382e235"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/verify-test-toolchain.mjs",
+      "sha256": "e6744f4e0ca0e693279345e553d0e40e3c5d837ac9afffd6e6e3dce2339d8248"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/test-continuation-two-browser.mts",
+      "sha256": "80d4587eb20669f0717118c5f567a864371b8ad5683ee562b8e99f8a81cba2d1"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/build-continuation-evidence.mjs",
+      "sha256": "9dfd66190d2239b19c50808ee06a5a4df2adbc279b0d09f72a5568c6fc9b998e"
+    },
+    {
+      "path": "task_plan.md",
+      "sha256": "c2f1580992bf2c41bf247eae5589644dfc4d610a5dc9a07b8b0a7da16220fbef"
+    },
+    {
+      "path": "progress.md",
+      "sha256": "a4d1dae2380293e361171d9d4d4285ac74133177baeebc2935097b48f9346cdd"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "ce95026d405f956c6946401ae74bc3fd6e11560cce994be7c80a1555e8e4eef2"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-01-local-server-acceptance.md",
+      "sha256": "683e680373698983165888e396589d2f06f708031b9aa5d251ae19d327e5def6"
+    }
+  ]
+}

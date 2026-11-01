@@ -1,5 +1,14 @@
 # Progress Log
 
+## Current continuation — 2026-11-01
+
+Historical certification/compliance claims below are superseded by the repository acceptance policy and current reports; they are not verified certification. Twenty-seven comprehensive controls remain unapproved.
+
+- Installed pinned Ruflo 3.71.0 outside app dependencies; verified stdio discovery, structured memory persistence across independent processes and keyword routing. Semantic memory timed out; failure retained. Registered a six-tool Codex allow list with daemon autostart disabled.
+- Added 49 actual local patient API authorization/action checks: all passed. Reran the actual two-browser eight-check loop: all passed, 900 ms normal observation and 2,988 ms reconnect observation. These are not latency percentiles.
+- Three browser engines launched successfully; Docker log collection is restarting and remains open. No production mutation, provider delivery or physical-device claim.
+- Commit 4c07a3b pushed to draft PR #4; canonical comprehensive gate remains denied. Details: `audit-output/acceptance-2026-11-01/RUFLO-CONTINUATION-FA.md`.
+
 ## Session: 2026-10-09
 
 ### Actions Completed:

@@ -1,5 +1,16 @@
 # MinaDent World-Class Audit & Fix Plan
 
+> Superseded historical plan. The completion and certification claims below are not supported by the current comprehensive acceptance policy. See `docs/acceptance/PRE-RELEASE-FA.md`, `docs/acceptance/next-release-results.json`, and `audit-output/acceptance-2026-11-01/LOCAL-SERVER-LOOP-FA.md`. Twenty-seven comprehensive controls remain unapproved. No zero-defect or international certification is claimed.
+
+## Active continuation — 2026-11-01
+
+- [x] Install pinned Ruflo separately from application dependencies; verify real tool calls and structured memory readback. Semantic search remains unaccepted after timeout.
+- [x] Extend independent local Auth/API authorization evidence without modifying production or existing records: 49 patient-action checks passed.
+- [x] Record Docker logging limitations, new results and canonical release decision in `audit-output/acceptance-2026-11-01/RUFLO-CONTINUATION-FA.md`.
+- [x] Persist reviewed candidate to the existing draft PR; verify the remote commit: 4c07a3b on draft PR #4.
+
+The loop is: explicit input and independent expectation → actual execution → preserve failure → limited correction → same-case retest → related regression → evidence-backed decision. Missing provider, restore or physical-device evidence remains incomplete.
+
 ## Goal
 ارتقای کامل تمام بخش‌های برنامه MinaDent به 100/100 استاندارد جهانی، اصلاح تمام ایرادات با ۳ بار تست زنده و صحت‌سنجی کامل.
 

@@ -1,0 +1,333 @@
+{
+  "executedAt": "2026-11-01T20:31:45.858Z",
+  "package": "ruflo@3.71.0",
+  "scope": "Isolated local stdio MCP; no clinical data, provider calls or agent execution",
+  "results": [
+    {
+      "id": "MD-TOOL-RUFLO-MCP-001",
+      "status": "passed",
+      "observed": {
+        "connected": true,
+        "toolCount": 385
+      }
+    },
+    {
+      "id": "MD-TOOL-RUFLO-MCP-001",
+      "status": "failed",
+      "observed": "McpError: MCP error -32001: Request timed out"
+    }
+  ],
+  "toolCount": 385,
+  "tools": [
+    {
+      "name": "agent_spawn",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agentType": {
+            "type": "string",
+            "description": "Type of agent to spawn (a legacy `type` key is accepted as an alias)"
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Optional custom agent ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional display name for the agent (shown by agent_list, agent_status and ruflo-console)"
+          },
+          "swarmId": {
+            "type": "string",
+            "description": "Optional swarm to register the agent with (defaults to most-recent swarm)"
+          },
+          "config": {
+            "type": "object",
+            "description": "Agent configuration"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Agent domain"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "haiku",
+              "sonnet",
+              "opus",
+              "opus-4.7",
+              "inherit"
+            ],
+            "description": "Claude model alias (haiku=fast/cheap, sonnet=balanced, opus=current Opus 4.8, opus-4.7=prior Opus pin)"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task description for intelligent model routing"
+          },
+          "memoryBase": {
+            "type": "string",
+            "description": "Opt-in: base .rvf memory file to fork a per-agent Copy-On-Write branch from (agenticow). When set, the agent gets an isolated ~162-byte COW branch instead of a full copy — promote on success, discard on terminate. Requires the optional `agenticow` dep; degrades to a no-op when absent or when CLAUDE_FLOW_NO_COW_MEMORY=1."
+          },
+          "memoryDimension": {
+            "type": "integer",
+            "description": "Vector dimension for the COW base (required only when memoryBase does not exist yet)"
+          }
+        },
+        "required": [
+          "agentType"
+        ]
+      }
+    },
+    {
+      "name": "swarm_init",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topology": {
+            "type": "string",
+            "description": "Swarm topology type (hierarchical, mesh, hierarchical-mesh, ring, star, hybrid, adaptive, pheromone-adaptive)"
+          },
+          "maxAgents": {
+            "type": "number",
+            "description": "Maximum number of agents (1-50)"
+          },
+          "strategy": {
+            "type": "string",
+            "description": "Agent strategy (specialized, balanced, adaptive)"
+          },
+          "config": {
+            "type": "object",
+            "description": "Additional swarm configuration"
+          }
+        }
+      }
+    },
+    {
+      "name": "memory_store",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Memory key (unique within namespace)"
+          },
+          "value": {
+            "description": "Value to store (string or object)"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Namespace for organization (default: \"default\")"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional tags for filtering"
+          },
+          "ttl": {
+            "type": "number",
+            "description": "Time-to-live in seconds (optional)"
+          },
+          "upsert": {
+            "type": "boolean",
+            "description": "Update existing key instead of failing (default: true, matching CLI `memory store`; set false for strict-insert). #2775 parity."
+          },
+          "provenance_type": {
+            "type": "string",
+            "enum": [
+              "user_claim",
+              "agent_output",
+              "system_observation",
+              "tool_result",
+              "unknown"
+            ],
+            "description": "ADR-323: who/what produced this value, so shared-namespace retrieval can filter by trust level instead of conflating a user's stated claim with an agent's own output. Default: \"unknown\"."
+          },
+          "dbPath": {
+            "type": "string",
+            "description": "Explicit SQLite store to read/write; omit to use the MCP default (the native/AgentDB sibling)."
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ]
+      }
+    },
+    {
+      "name": "memory_retrieve",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Memory key"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Namespace (default: \"default\")"
+          },
+          "dbPath": {
+            "type": "string",
+            "description": "Explicit SQLite store to read/write; omit to use the MCP default (the native/AgentDB sibling)."
+          }
+        },
+        "required": [
+          "key"
+        ]
+      }
+    },
+    {
+      "name": "memory_search",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query (semantic similarity)"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Namespace to search (default: all namespaces — omit to search across every namespace)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum results (default: 10)"
+          },
+          "threshold": {
+            "type": "number",
+            "description": "Minimum raw retrieval relevance 0-1 for candidate admission, applied per query before SmartRetrieval ranking; not a floor on rankingScore (default: 0.2; calibrated for the bundled embedding model, pass 0 to see every match)"
+          },
+          "smart": {
+            "type": "boolean",
+            "description": "Enable SmartRetrieval — query expansion, RRF fusion, recency boost, MMR diversity; preserves raw similarity and adds rankingScore (default: false)"
+          },
+          "provenance_filter": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "user_claim",
+                "agent_output",
+                "system_observation",
+                "tool_result",
+                "unknown"
+              ]
+            },
+            "description": "ADR-323: restrict results to these provenance types (e.g. exclude user_claim when fact-checking). Omit for no filtering. Enforced for standard and SmartRetrieval searches."
+          },
+          "dbPath": {
+            "type": "string",
+            "description": "Explicit SQLite store to read/write; omit to use the MCP default (the native/AgentDB sibling)."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "memory_search_unified",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query (natural language)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max results (default: 10)"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Filter to a single namespace (mutually exclusive with `namespaces`)"
+          },
+          "namespaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit list of namespaces to fan out across (overrides defaults and env)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "hooks_route",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Task description"
+          },
+          "context": {
+            "type": "string",
+            "description": "Additional context"
+          },
+          "useSemanticRouter": {
+            "type": "boolean",
+            "description": "Use semantic similarity routing (default: true)"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    },
+    {
+      "name": "hooks_model-route",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Task description to analyze"
+          },
+          "preferSpeed": {
+            "type": "boolean",
+            "description": "Prefer faster models when possible"
+          },
+          "preferCost": {
+            "type": "boolean",
+            "description": "Prefer cheaper models when possible"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    },
+    {
+      "name": "hooks_coverage-route",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Task description to route"
+          },
+          "projectRoot": {
+            "type": "string",
+            "description": "Project root directory (defaults to cwd)"
+          },
+          "threshold": {
+            "type": "number",
+            "description": "Coverage threshold percentage (default: 80)"
+          },
+          "useRuvector": {
+            "type": "boolean",
+            "description": "Use ruvector integration if available (default: true)"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    }
+  ]
+}

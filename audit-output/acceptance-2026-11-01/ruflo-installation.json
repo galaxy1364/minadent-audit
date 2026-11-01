@@ -1,0 +1,26 @@
+{
+  "verifiedAt": "2026-11-01T20:42:20.309Z",
+  "package": "ruflo",
+  "version": "3.71.0",
+  "exitCode": 0,
+  "installationScope": "Private local tools, outside application workspace dependencies",
+  "optionalDependenciesOmitted": true,
+  "installScriptsDisabled": true,
+  "lockfileSha256": "cd8e5f2bbfa8ccab079467d9b369420b9ffc33a343efa25ca8767fc27f0c2b46",
+  "packageIntegrity": "sha512-GcAMcCE18UcRPq4+LkcV7bNOP55CGFoY8c402dR+YJL0eJvJSLD7xjkYTEsexddn+44mPKPSY0mB5L1PZ6QHBg==",
+  "registeredServer": "minadent-ruflo",
+  "allowedTools": [
+    "memory_store",
+    "memory_retrieve",
+    "memory_search",
+    "hooks_route",
+    "swarm_init",
+    "agent_spawn"
+  ],
+  "daemonAutostart": false,
+  "limitations": [
+    "Native optional integrations not accepted",
+    "Semantic memory store timed out",
+    "Structured CLI store and independent MCP retrieval passed"
+  ]
+}

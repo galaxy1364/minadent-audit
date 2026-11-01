@@ -1,0 +1,79 @@
+{
+  "executedAt": "2026-11-01T20:38:59.864Z",
+  "node": "v26.13.0",
+  "tools": {
+    "@playwright/test": "1.63.0",
+    "vitest": "5.0.3",
+    "axe-core": "4.13.0",
+    "typescript": "5.9.3",
+    "eslint": "9.39.5",
+    "@supabase/supabase-js": "2.117.2"
+  },
+  "results": [
+    {
+      "id": "MD-TOOL-BROWSER-001",
+      "engine": "chromium",
+      "status": "passed",
+      "version": "153.0.8010.12"
+    },
+    {
+      "id": "MD-TOOL-BROWSER-001",
+      "engine": "firefox",
+      "status": "passed",
+      "version": "155.0"
+    },
+    {
+      "id": "MD-TOOL-BROWSER-001",
+      "engine": "webkit",
+      "status": "passed",
+      "version": "26.6"
+    }
+  ],
+  "containers": [
+    {
+      "name": "supabase_db_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_studio_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_pg_meta_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_storage_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_rest_minadent",
+      "status": "Up 14 hours"
+    },
+    {
+      "name": "supabase_realtime_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_inbucket_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_auth_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_kong_minadent",
+      "status": "Up 14 hours (healthy)"
+    },
+    {
+      "name": "supabase_vector_minadent",
+      "status": "Restarting (0) 56 seconds ago"
+    },
+    {
+      "name": "supabase_analytics_minadent",
+      "status": "Up 14 hours (healthy)"
+    }
+  ],
+  "limitations": "Browser-engine launch check only, not physical-device or full application acceptance. Docker logging collector restart is reported separately."
+}

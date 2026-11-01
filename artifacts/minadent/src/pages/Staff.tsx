@@ -1789,8 +1789,12 @@ export default function Staff() {
                     outerRadius={90}
                     label={(entry: any) => `${entry.name}: ${toPersianDigits(entry.value)}`}
                   >
-                    {roleDistributionChart.map((_, i) => (
-                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                    {roleDistributionChart.map((entry, i) => (
+                      <Cell
+                        key={entry.name}
+                        fill={CHART_COLORS[i % CHART_COLORS.length]}
+                        aria-label={`${entry.name}: ${toPersianDigits(entry.value)} نفر`}
+                      />
                     ))}
                   </Pie>
                   <RTooltip

@@ -1,0 +1,17 @@
+{
+  "executedAt": "2026-11-01T15:51:47.567Z",
+  "environment": "Actual local UI, Auth/REST, independent persisted implant readback; no API interception",
+  "results": [
+    {
+      "id": "MD-LOCAL-IMPLANT-CREATE-001",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "records": 1,
+        "totalCost": 20000000,
+        "paidAmount": null,
+        "doctorLinked": true
+      }
+    }
+  ]
+}

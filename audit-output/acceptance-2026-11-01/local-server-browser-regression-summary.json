@@ -1,0 +1,418 @@
+{
+  "rawArtifact": {
+    "path": "audit-output/acceptance-2026-11-01/local-server-browser-regression.json",
+    "sha256": "5e1108b30c665ff6c2edcf83fd2ad0eb0b55949903c047491415356536fc4c99"
+  },
+  "rawAvailability": "local workstation; screenshots/traces not embedded",
+  "stats": {
+    "startTime": "2026-11-01T15:19:24.435Z",
+    "duration": 434490.915,
+    "expected": 39,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "executions": [
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "firefox",
+      "status": "timedOut",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-e7ffbc799ffaa3c9",
+      "file": "offline-startup.spec.ts",
+      "title": "با توکن ذخیره‌شده بدون پروفایل، مجوز مالک حدس زده نمی‌شود و اسپینر پایان می‌یابد",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-2e48c57afe102195",
+      "file": "offline-startup.spec.ts",
+      "title": "🔴 با توکن منقضی و سرور بی‌جواب، صفحه‌ی ورود می‌آید نه اسپینر ابدی",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-e7ffbc799ffaa3c9",
+      "file": "offline-startup.spec.ts",
+      "title": "با توکن ذخیره‌شده بدون پروفایل، مجوز مالک حدس زده نمی‌شود و اسپینر پایان می‌یابد",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-2e48c57afe102195",
+      "file": "offline-startup.spec.ts",
+      "title": "🔴 با توکن منقضی و سرور بی‌جواب، صفحه‌ی ورود می‌آید نه اسپینر ابدی",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-e7ffbc799ffaa3c9",
+      "file": "offline-startup.spec.ts",
+      "title": "با توکن ذخیره‌شده بدون پروفایل، مجوز مالک حدس زده نمی‌شود و اسپینر پایان می‌یابد",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-2e48c57afe102195",
+      "file": "offline-startup.spec.ts",
+      "title": "🔴 با توکن منقضی و سرور بی‌جواب، صفحه‌ی ورود می‌آید نه اسپینر ابدی",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-e7ffbc799ffaa3c9",
+      "file": "offline-startup.spec.ts",
+      "title": "با توکن ذخیره‌شده بدون پروفایل، مجوز مالک حدس زده نمی‌شود و اسپینر پایان می‌یابد",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-2e48c57afe102195",
+      "file": "offline-startup.spec.ts",
+      "title": "🔴 با توکن منقضی و سرور بی‌جواب، صفحه‌ی ورود می‌آید نه اسپینر ابدی",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-0c9574c6b1838cac",
+      "file": "security-regressions.spec.ts",
+      "title": "offline owner identifier cannot create an authenticated session",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4d95882349f0ab84",
+      "file": "security-regressions.spec.ts",
+      "title": "signout closes the waiting-room route even with patient rows cached",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4857b069c6f86a01",
+      "file": "security-regressions.spec.ts",
+      "title": "print and share controls execute under the exact deployment CSP",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-0c9574c6b1838cac",
+      "file": "security-regressions.spec.ts",
+      "title": "offline owner identifier cannot create an authenticated session",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4d95882349f0ab84",
+      "file": "security-regressions.spec.ts",
+      "title": "signout closes the waiting-room route even with patient rows cached",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4857b069c6f86a01",
+      "file": "security-regressions.spec.ts",
+      "title": "print and share controls execute under the exact deployment CSP",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-0c9574c6b1838cac",
+      "file": "security-regressions.spec.ts",
+      "title": "offline owner identifier cannot create an authenticated session",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4d95882349f0ab84",
+      "file": "security-regressions.spec.ts",
+      "title": "signout closes the waiting-room route even with patient rows cached",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4857b069c6f86a01",
+      "file": "security-regressions.spec.ts",
+      "title": "print and share controls execute under the exact deployment CSP",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-0c9574c6b1838cac",
+      "file": "security-regressions.spec.ts",
+      "title": "offline owner identifier cannot create an authenticated session",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4d95882349f0ab84",
+      "file": "security-regressions.spec.ts",
+      "title": "signout closes the waiting-room route even with patient rows cached",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-4857b069c6f86a01",
+      "file": "security-regressions.spec.ts",
+      "title": "print and share controls execute under the exact deployment CSP",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    }
+  ],
+  "environment": "Local compiled UI with intercepted Auth/API; emulated profiles, not physical devices"
+}

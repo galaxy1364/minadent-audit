@@ -1,0 +1,39 @@
+{
+  "executedAt": "2026-11-01T15:56:05.983Z",
+  "environment": "Actual local UI and Auth/REST; synthetic default 50% doctor fixture; no real agreed contract rate changed",
+  "results": [
+    {
+      "id": "MD-LOCAL-FIN-BALANCE-001",
+      "status": "passed",
+      "expected": 27000000,
+      "observed": "UI matches 12m treatment minus 5m receipt plus 20m unpaid implant"
+    },
+    {
+      "id": "MD-LOCAL-DOC-WORK-001",
+      "variant": "before extra clinic receipt",
+      "status": "passed",
+      "observed": {
+        "doctorWorkShare": 6000000,
+        "clinicReceipts": 5000000
+      }
+    },
+    {
+      "id": "MD-LOCAL-DOC-WORK-001",
+      "variant": "after actual extra receipt",
+      "status": "passed",
+      "observed": {
+        "doctorWorkShare": 6000000,
+        "clinicReceipts": 7000000,
+        "doctorShareUnchanged": true
+      }
+    },
+    {
+      "id": "MD-LOCAL-FIN-PERSIST-001",
+      "status": "passed",
+      "observed": {
+        "paymentRows": 2,
+        "total": 7000000
+      }
+    }
+  ]
+}

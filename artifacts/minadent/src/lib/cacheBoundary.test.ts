@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from './db'
 import { CACHE_OWNER_KEY, preparePrincipalCache } from './cacheBoundary'
 
@@ -9,6 +9,16 @@ beforeEach(async () => {
 })
 
 describe('cache identity boundary', () => {
+  it('MD-AUTH-002 overlapping profile loads clear a new principal cache only once', async () => {
+    const clear = vi.spyOn(Object.getPrototypeOf(db.patients), 'clear')
+    try {
+      await Promise.all([preparePrincipalCache(owner), preparePrincipalCache(owner)])
+      expect(clear.mock.contexts.filter((table) => table.name === 'patients')).toHaveLength(1)
+      expect(JSON.parse(localStorage.getItem(CACHE_OWNER_KEY)!)).toEqual(owner)
+    } finally {
+      clear.mockRestore()
+    }
+  })
   it('keeps queued work and denies a different user even in the same clinic', async () => {
     localStorage.setItem(CACHE_OWNER_KEY, JSON.stringify(owner))
     await db.patients.put({ id: 'patient-A', clinic_id: 'clinic-A' } as any)

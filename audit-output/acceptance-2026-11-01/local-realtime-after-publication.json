@@ -1,0 +1,40 @@
+{
+  "executedAt": "2026-11-01T15:30:15.858Z",
+  "environment": "Local real Auth and Realtime WebSocket, independent accounts; SDK transport test, not full application sync or physical devices",
+  "results": [
+    {
+      "id": "MD-LOCAL-RT-001",
+      "status": "passed",
+      "observed": {
+        "receiver": "SUBSCRIBED",
+        "sender": "SUBSCRIBED"
+      }
+    },
+    {
+      "id": "MD-LOCAL-RT-002",
+      "status": "passed",
+      "observed": {
+        "ack": "ok",
+        "received": true,
+        "latencyMs": 21,
+        "clinicalPayload": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RT-003",
+      "variant": "foreign_owner",
+      "status": "passed",
+      "observed": {
+        "joinStatus": "CHANNEL_ERROR"
+      }
+    },
+    {
+      "id": "MD-LOCAL-RT-003",
+      "variant": "inactive",
+      "status": "passed",
+      "observed": {
+        "joinStatus": "CHANNEL_ERROR"
+      }
+    }
+  ]
+}

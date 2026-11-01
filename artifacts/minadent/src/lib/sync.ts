@@ -763,6 +763,9 @@ export async function initialSync(): Promise<SyncResult> {
 }
 
 export async function syncNow(): Promise<SyncResult> {
+  // An invalidation may arrive after the active pass already read its table.
+  // Wait for that pass, then request a fresh one instead of returning stale work.
+  if (activeRun) await activeRun
   return await fullSync()
 }
 

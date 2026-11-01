@@ -1,0 +1,184 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/financial-value-visibility.spec.ts",
+      "--project=desktop",
+      "--grep",
+      "light 320",
+      "--reporter=json",
+      "--output=../../audit-output/acceptance-2026-11-01/financial-value-red-artifacts"
+    ],
+    "configFile": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\playwright.config.ts",
+    "rootDir": "C:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/mosta/Desktop/Minadent-Audit/audit-output/acceptance-2026-11-01/financial-value-red-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "iphone",
+        "name": "iphone",
+        "testDir": "C:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "C:/Users/mosta/Desktop/Minadent-Audit/audit-output/acceptance-2026-11-01/financial-value-red-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "C:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 4,
+    "webServer": {
+      "command": "node scripts/e2e-server.mjs",
+      "url": "http://127.0.0.1:4173/",
+      "reuseExistingServer": false,
+      "timeout": 300000
+    }
+  },
+  "suites": [
+    {
+      "title": "financial-value-visibility.spec.ts",
+      "file": "financial-value-visibility.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "MD-UX-007 complete financial summary values: light 320",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 917,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m66\u001b[39m\nReceived:    \u001b[31m145\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m66\u001b[39m\nReceived:    \u001b[31m145\u001b[39m\n    at C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\e2e\\financial-value-visibility.spec.ts:28:34",
+                    "location": {
+                      "file": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\e2e\\financial-value-visibility.spec.ts",
+                      "column": 34,
+                      "line": 28
+                    },
+                    "snippet": "  26 |       await testInfo.attach('financial-value-bounds', { body: JSON.stringify(bounds), contentType: 'application/json' })\n  27 |       expect(bounds.clientWidth).toBeGreaterThan(0)\n> 28 |       expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth + 1)\n     |                                  ^\n  29 |       expect(bounds.documentWidth).toBeLessThanOrEqual(bounds.viewport + 1)\n  30 |       await expect\n  31 |         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\e2e\\financial-value-visibility.spec.ts",
+                        "column": 34,
+                        "line": 28
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m66\u001b[39m\nReceived:    \u001b[31m145\u001b[39m\n\n  26 |       await testInfo.attach('financial-value-bounds', { body: JSON.stringify(bounds), contentType: 'application/json' })\n  27 |       expect(bounds.clientWidth).toBeGreaterThan(0)\n> 28 |       expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth + 1)\n     |                                  ^\n  29 |       expect(bounds.documentWidth).toBeLessThanOrEqual(bounds.viewport + 1)\n  30 |       await expect\n  31 |         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))\n    at C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\e2e\\financial-value-visibility.spec.ts:28:34"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-01T16:13:15.970Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "financial-value-bounds",
+                      "contentType": "application/json",
+                      "body": "eyJjbGllbnRXaWR0aCI6NjUsInNjcm9sbFdpZHRoIjoxNDUsImRvY3VtZW50V2lkdGgiOjMyMCwidmlld3BvcnQiOjMyMH0="
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\audit-output\\acceptance-2026-11-01\\financial-value-red-artifacts\\financial-value-visibility-5a8ca-al-summary-values-light-320-desktop\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\audit-output\\acceptance-2026-11-01\\financial-value-red-artifacts\\financial-value-visibility-5a8ca-al-summary-values-light-320-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\audit-output\\acceptance-2026-11-01\\financial-value-red-artifacts\\financial-value-visibility-5a8ca-al-summary-values-light-320-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\e2e\\financial-value-visibility.spec.ts",
+                    "column": 34,
+                    "line": 28
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a389097162b6aac8cfa3-557ac23b03c427d65572",
+          "file": "financial-value-visibility.spec.ts",
+          "line": 7,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-01T16:13:14.365Z",
+    "duration": 3049.311,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

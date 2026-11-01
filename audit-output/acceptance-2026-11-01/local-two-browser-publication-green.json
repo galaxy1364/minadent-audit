@@ -1,0 +1,35 @@
+{
+  "executedAt": "2026-11-01T15:07:07.704Z",
+  "environment": "Actual local compiled app, two independent browser contexts, actual Auth/REST/Realtime; no intercepted API responses",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-LOCAL-UI-AUTH-001",
+      "variant": "owner",
+      "status": "passed"
+    },
+    {
+      "id": "MD-LOCAL-UI-AUTH-001",
+      "variant": "receptionist",
+      "status": "passed"
+    },
+    {
+      "id": "MD-LOCAL-UI-VALIDATION-001",
+      "status": "passed",
+      "observed": "Missing required national identifier rejected before confirmation"
+    },
+    {
+      "id": "MD-LOCAL-UI-PAT-001",
+      "status": "passed",
+      "observed": "Created via actual app form and confirmation"
+    },
+    {
+      "id": "MD-LOCAL-UI-SYNC-001",
+      "status": "passed",
+      "observed": {
+        "remoteAccountUiUpdatedWithoutReload": true,
+        "observedLatencyMs": 852
+      }
+    }
+  ]
+}

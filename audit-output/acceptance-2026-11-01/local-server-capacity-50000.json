@@ -1,0 +1,274 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/capacity-local.spec.ts",
+      "e2e/clinical-capacity-local.spec.ts",
+      "--project=iphone",
+      "--project=desktop",
+      "--workers=1",
+      "--reporter=json",
+      "--output=../../audit-output/acceptance-2026-11-01/local-server-capacity-artifacts"
+    ],
+    "configFile": "C:\\Users\\mosta\\Desktop\\Minadent-Audit\\artifacts\\minadent\\playwright.config.ts",
+    "rootDir": "C:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/mosta/Desktop/Minadent-Audit/audit-output/acceptance-2026-11-01/local-server-capacity-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "iphone",
+        "name": "iphone",
+        "testDir": "C:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "C:/Users/mosta/Desktop/Minadent-Audit/audit-output/acceptance-2026-11-01/local-server-capacity-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "C:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node scripts/e2e-server.mjs",
+      "url": "http://127.0.0.1:4174/",
+      "reuseExistingServer": false,
+      "timeout": 300000
+    }
+  },
+  "suites": [
+    {
+      "title": "capacity-local.spec.ts",
+      "file": "capacity-local.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "local capacity: bounded patient list and search across the entire dataset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone",
+              "projectName": "iphone",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6189,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-01T15:31:47.027Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "capacity-metrics",
+                      "contentType": "application/json",
+                      "body": "ewogICJwYXRpZW50cyI6IDUwMDAwLAogICJyb3dzIjogewogICAgInBhdGllbnRzIjogNTAwMDAsCiAgICAidHJlYXRtZW50cyI6IDUwMDAsCiAgICAicGF5bWVudHMiOiAyMDAwLAogICAgImxhYl9vcmRlcnMiOiAxMDAwLAogICAgImltcGxhbnRfY2FzZXMiOiAxMDAwLAogICAgIm1hbnVhbF9yZW1pbmRlcnMiOiA1MDAwCiAgfSwKICAicHJvamVjdCI6ICJpcGhvbmUiLAogICJlbnZpcm9ubWVudCI6ICJsb2NhbCBJbmRleGVkREIgYW5kIGludGVyY2VwdGVkIEhUVFA7IG5vdCBhIHNlcnZlciBsb2FkIHRlc3QiLAogICJzdGFnZSI6ICJsaXN0LWFuZC1zZWFyY2giLAogICJzZWVkTXMiOiAzMTY4LAogICJsaXN0T3Blbk1zIjogMTQ5MywKICAicGVyc2lzdGVkQ291bnRzIjogewogICAgInBhdGllbnRzIjogNTAwMDAsCiAgICAidHJlYXRtZW50cyI6IDUwMDAsCiAgICAicGF5bWVudHMiOiAyMDAwLAogICAgImxhYl9vcmRlcnMiOiAxMDAwLAogICAgImltcGxhbnRfY2FzZXMiOiAxMDAwLAogICAgIm1hbnVhbF9yZW1pbmRlcnMiOiA1MDAwCiAgfSwKICAicmVuZGVyZWRQYXRpZW50Q2FyZHMiOiA1MCwKICAic2VhcmNoTXMiOiA2MywKICAic2VhcmNoU2FtcGxlc01zIjogWwogICAgMjMsCiAgICAyNywKICAgIDI1LAogICAgMjIsCiAgICAyMywKICAgIDI2LAogICAgMjMsCiAgICAyMywKICAgIDIxLAogICAgMjAKICBdLAogICJzZWFyY2hQOTVNcyI6IDI3Cn0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1be887278ec28be099a2-eebcf9ab5432709f74ad",
+          "file": "capacity-local.spec.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "local capacity: bounded patient list and search across the entire dataset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8066,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-01T15:33:43.455Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "capacity-metrics",
+                      "contentType": "application/json",
+                      "body": "ewogICJwYXRpZW50cyI6IDUwMDAwLAogICJyb3dzIjogewogICAgInBhdGllbnRzIjogNTAwMDAsCiAgICAidHJlYXRtZW50cyI6IDUwMDAsCiAgICAicGF5bWVudHMiOiAyMDAwLAogICAgImxhYl9vcmRlcnMiOiAxMDAwLAogICAgImltcGxhbnRfY2FzZXMiOiAxMDAwLAogICAgIm1hbnVhbF9yZW1pbmRlcnMiOiA1MDAwCiAgfSwKICAicHJvamVjdCI6ICJkZXNrdG9wIiwKICAiZW52aXJvbm1lbnQiOiAibG9jYWwgSW5kZXhlZERCIGFuZCBpbnRlcmNlcHRlZCBIVFRQOyBub3QgYSBzZXJ2ZXIgbG9hZCB0ZXN0IiwKICAic3RhZ2UiOiAibGlzdC1hbmQtc2VhcmNoIiwKICAic2VlZE1zIjogNDExMSwKICAibGlzdE9wZW5NcyI6IDE5MDAsCiAgInBlcnNpc3RlZENvdW50cyI6IHsKICAgICJwYXRpZW50cyI6IDUwMDAwLAogICAgInRyZWF0bWVudHMiOiA1MDAwLAogICAgInBheW1lbnRzIjogMjAwMCwKICAgICJsYWJfb3JkZXJzIjogMTAwMCwKICAgICJpbXBsYW50X2Nhc2VzIjogMTAwMCwKICAgICJtYW51YWxfcmVtaW5kZXJzIjogNTAwMAogIH0sCiAgInJlbmRlcmVkUGF0aWVudENhcmRzIjogNTAsCiAgInNlYXJjaE1zIjogNDUsCiAgInNlYXJjaFNhbXBsZXNNcyI6IFsKICAgIDM1LAogICAgMzcsCiAgICAzNSwKICAgIDM1LAogICAgMzQsCiAgICAzNywKICAgIDM0LAogICAgMzAsCiAgICAzNiwKICAgIDMxCiAgXSwKICAic2VhcmNoUDk1TXMiOiAzNwp9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1be887278ec28be099a2-b627ad17845c881e256e",
+          "file": "capacity-local.spec.ts",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "clinical-capacity-local.spec.ts",
+      "file": "clinical-capacity-local.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "local linked capacity reconciles all clinical and clinic financial records",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone",
+              "projectName": "iphone",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 109414,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-01T15:31:53.349Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "linked-capacity-metrics",
+                      "contentType": "application/json",
+                      "body": "ewogICJwYXRpZW50cyI6IDUwMDAwLAogICJwcm9qZWN0IjogImlwaG9uZSIsCiAgInN0YWdlIjogImNvbXBsZXRlIiwKICAiZW52aXJvbm1lbnQiOiAiTG9jYWwgSW5kZXhlZERCLCBzeW50aGV0aWMgbGlua2VkIGRhdGEsIGludGVyY2VwdGVkIHNlcnZlciBjYWxsczsgbm90IHNlcnZlci9kZXZpY2UgY2FwYWNpdHkiLAogICJzZWVkTXMiOiA3ODI0MCwKICAicmVhZGJhY2siOiB7CiAgICAiY291bnRzIjogewogICAgICAicGF0aWVudHMiOiA1MDAwMCwKICAgICAgImFwcG9pbnRtZW50cyI6IDUwMDAwLAogICAgICAidHJlYXRtZW50cyI6IDYwMDAwLAogICAgICAiaW1wbGFudF9jYXNlcyI6IDUwMDAsCiAgICAgICJwYXltZW50X3BsYW5zIjogMTAwMDAsCiAgICAgICJpbnN0YWxsbWVudHMiOiA0MDAwMCwKICAgICAgInBheW1lbnRzIjogMzAwMDAsCiAgICAgICJsYWJfb3JkZXJzIjogNTAwMCwKICAgICAgImNoZXF1ZXMiOiAyMDAwMCwKICAgICAgIm1hbnVhbF9yZW1pbmRlcnMiOiA1MDAwMAogICAgfSwKICAgICJ0b3RhbHMiOiB7CiAgICAgICJ0cmVhdG1lbnRDb3N0IjogNDAwMDAwMDAwMDAwLAogICAgICAiZG9jdG9yR3Jvc3MiOiA1MDAwMDAwMDAwMDAsCiAgICAgICJjbGluaWNSZWNlaXB0cyI6IDUwMDAwMDAwMDAwLAogICAgICAiaW1wbGFudENvc3QiOiAzMDAwMDAwMDAwMCwKICAgICAgImltcGxhbnRQYWlkIjogNTAwMDAwMDAwMCwKICAgICAgImxhYkNvc3QiOiA1MDAwMDAwMDAwLAogICAgICAicGxhbnMiOiA5NTAwMDAwMDAwMCwKICAgICAgImluc3RhbGxtZW50cyI6IDk1MDAwMDAwMDAwLAogICAgICAicGF5bWVudENoZXF1ZXMiOiAyMzc1MDAwMDAwMCwKICAgICAgImd1YXJhbnRlZXMiOiA5NTAwMDAwMDAwMAogICAgfSwKICAgICJyZWZlcmVuY2VEb2N0b3JDb3VudCI6IDEsCiAgICAib3JwaGFuQ291bnQiOiAwLAogICAgImNsaW5pY091dHN0YW5kaW5nIjogMzc1MDAwMDAwMDAwLAogICAgImNhbGN1bGF0ZWREb2N0b3JTaGFyZSI6IDI0NzUwMDAwMDAwMCwKICAgICJleHBlY3RlZERvY3RvclVpU2hhcmUiOiAyNDc1MDA1MDAwMDAKICB9LAogICJyb3V0ZSI6ICJyZW1pbmRlcnMiLAogICJwYXRpZW50c09wZW5NcyI6IDI2NDMsCiAgImJpbGxpbmdPcGVuTXMiOiAxOTU0LAogICJkb2N0b3JVaVJlY29uY2lsZWQiOiB0cnVlLAogICJjaGVxdWVBbmRQbGFuUGFnZXNSZWFjaGFibGUiOiB0cnVlLAogICJsYWJvcmF0b3J5T3Blbk1zIjogNTMwMCwKICAiaW1wbGFudHNPcGVuTXMiOiAyMzQ2LAogICJyZW1pbmRlcnNPcGVuTXMiOiAzMDQxCn0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e334a927d28c4e6a38c6-eade87f5a18c1248a2b7",
+          "file": "clinical-capacity-local.spec.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "local linked capacity reconciles all clinical and clinic financial records",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 107455,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-01T15:33:51.720Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "linked-capacity-metrics",
+                      "contentType": "application/json",
+                      "body": "ewogICJwYXRpZW50cyI6IDUwMDAwLAogICJwcm9qZWN0IjogImRlc2t0b3AiLAogICJzdGFnZSI6ICJjb21wbGV0ZSIsCiAgImVudmlyb25tZW50IjogIkxvY2FsIEluZGV4ZWREQiwgc3ludGhldGljIGxpbmtlZCBkYXRhLCBpbnRlcmNlcHRlZCBzZXJ2ZXIgY2FsbHM7IG5vdCBzZXJ2ZXIvZGV2aWNlIGNhcGFjaXR5IiwKICAic2VlZE1zIjogNzU5OTcsCiAgInJlYWRiYWNrIjogewogICAgImNvdW50cyI6IHsKICAgICAgInBhdGllbnRzIjogNTAwMDAsCiAgICAgICJhcHBvaW50bWVudHMiOiA1MDAwMCwKICAgICAgInRyZWF0bWVudHMiOiA2MDAwMCwKICAgICAgImltcGxhbnRfY2FzZXMiOiA1MDAwLAogICAgICAicGF5bWVudF9wbGFucyI6IDEwMDAwLAogICAgICAiaW5zdGFsbG1lbnRzIjogNDAwMDAsCiAgICAgICJwYXltZW50cyI6IDMwMDAwLAogICAgICAibGFiX29yZGVycyI6IDUwMDAsCiAgICAgICJjaGVxdWVzIjogMjAwMDAsCiAgICAgICJtYW51YWxfcmVtaW5kZXJzIjogNTAwMDAKICAgIH0sCiAgICAidG90YWxzIjogewogICAgICAidHJlYXRtZW50Q29zdCI6IDQwMDAwMDAwMDAwMCwKICAgICAgImRvY3Rvckdyb3NzIjogNTAwMDAwMDAwMDAwLAogICAgICAiY2xpbmljUmVjZWlwdHMiOiA1MDAwMDAwMDAwMCwKICAgICAgImltcGxhbnRDb3N0IjogMzAwMDAwMDAwMDAsCiAgICAgICJpbXBsYW50UGFpZCI6IDUwMDAwMDAwMDAsCiAgICAgICJsYWJDb3N0IjogNTAwMDAwMDAwMCwKICAgICAgInBsYW5zIjogOTUwMDAwMDAwMDAsCiAgICAgICJpbnN0YWxsbWVudHMiOiA5NTAwMDAwMDAwMCwKICAgICAgInBheW1lbnRDaGVxdWVzIjogMjM3NTAwMDAwMDAsCiAgICAgICJndWFyYW50ZWVzIjogOTUwMDAwMDAwMDAKICAgIH0sCiAgICAicmVmZXJlbmNlRG9jdG9yQ291bnQiOiAxLAogICAgIm9ycGhhbkNvdW50IjogMCwKICAgICJjbGluaWNPdXRzdGFuZGluZyI6IDM3NTAwMDAwMDAwMCwKICAgICJjYWxjdWxhdGVkRG9jdG9yU2hhcmUiOiAyNDc1MDAwMDAwMDAsCiAgICAiZXhwZWN0ZWREb2N0b3JVaVNoYXJlIjogMjQ3NTAwNTAwMDAwCiAgfSwKICAicm91dGUiOiAicmVtaW5kZXJzIiwKICAicGF0aWVudHNPcGVuTXMiOiAzMzM2LAogICJiaWxsaW5nT3Blbk1zIjogMjU2OCwKICAiZG9jdG9yVWlSZWNvbmNpbGVkIjogdHJ1ZSwKICAiY2hlcXVlQW5kUGxhblBhZ2VzUmVhY2hhYmxlIjogdHJ1ZSwKICAibGFib3JhdG9yeU9wZW5NcyI6IDkyOTUsCiAgImltcGxhbnRzT3Blbk1zIjogMTg5MCwKICAicmVtaW5kZXJzT3Blbk1zIjogNDgzOAp9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e334a927d28c4e6a38c6-ebca155478f4856d1aa5",
+          "file": "clinical-capacity-local.spec.ts",
+          "line": 10,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-01T15:31:32.375Z",
+    "duration": 247349.935,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

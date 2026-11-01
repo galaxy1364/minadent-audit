@@ -16,6 +16,10 @@ for (const offline of [false, true])
     await other.getByRole('button', { name: 'پذیرش', exact: true }).waitFor()
     await freezeMotion(page)
     await freezeMotion(other)
+    // Opening another authenticated tab can revalidate the shared session.
+    // Cut connectivity only after both user views are ready again.
+    await page.getByRole('button', { name: 'پذیرش', exact: true }).waitFor()
+    await other.getByRole('button', { name: 'پذیرش', exact: true }).waitFor()
     if (offline) await context.setOffline(true)
     await page.getByRole('button', { name: 'پذیرش', exact: true }).click()
     await page.getByPlaceholder('نام', { exact: true }).fill('آزمون دو تب')

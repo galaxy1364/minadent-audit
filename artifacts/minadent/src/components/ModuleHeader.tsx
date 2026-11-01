@@ -70,7 +70,9 @@ export function ModuleStatCard({
         </ModuleIconBadge>
         <div className="min-w-0">
           <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">{label}</p>
-          <p className="text-base font-black text-slate-900 dark:text-slate-100 truncate">{value}</p>
+          <p className="text-base font-black text-slate-900 dark:text-slate-100 whitespace-normal break-words tabular-nums">
+            {value}
+          </p>
         </div>
       </div>
     </div>
@@ -149,7 +151,7 @@ export function ReorderableStatGrid({
       </div>
       <div className={className} tabIndex={0} role="region" aria-label={RAIL_LABEL}>
         {sorted.map((item, i) => (
-          <div key={item.key} className="relative shrink-0 w-[min(168px,45vw)]">
+          <div key={item.key} className="relative shrink-0 w-max min-w-[220px] max-w-[calc(100vw-2rem)]">
             {item.node}
             {editing && (
               <div className="absolute inset-0 flex items-center justify-between px-1 pointer-events-none z-10">

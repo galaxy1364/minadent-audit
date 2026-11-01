@@ -1,0 +1,40 @@
+{
+  "executedAt": "2026-11-01T16:02:02.248Z",
+  "environment": "Actual local owner API seeds linked financial records; actual app reads and doctor work verified; creation forms of these three instruments not claimed tested",
+  "results": [
+    {
+      "id": "MD-LOCAL-INST-LINKS-001",
+      "status": "passed",
+      "observed": {
+        "installments": 5,
+        "total": 25000000
+      }
+    },
+    {
+      "id": "MD-LOCAL-CHQ-GUA-001",
+      "status": "passed",
+      "observed": {
+        "cheques": 2,
+        "paymentCheque": 5000000,
+        "heldGuarantee": 25000000
+      }
+    },
+    {
+      "id": "MD-LOCAL-FIN-NONCASH-001",
+      "status": "passed",
+      "observed": {
+        "receiptRows": 2,
+        "clinicReceipts": 7000000
+      }
+    },
+    {
+      "id": "MD-LOCAL-DOC-NONCASH-001",
+      "status": "passed",
+      "observed": {
+        "doctorWorkShare": 6000000,
+        "unchangedByPlanChequesAndGuarantee": true,
+        "clinicReceipts": 7000000
+      }
+    }
+  ]
+}

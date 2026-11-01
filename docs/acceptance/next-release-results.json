@@ -8,7 +8,7 @@
       "environment": "local_browser",
       "fingerprint": null,
       "expected": "CRUD، تکراری، بایگانی و پیوست با بازخوانی مستقل",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "observed": "Partial local real-server UI evidence: create, required-field rejection, independent SQL/REST readback and peer visibility passed. Full CRUD, duplicates, archive and attachments not completed; see LOCAL-SERVER-LOOP-FA.md.",
       "evidence": []
     },
     {
@@ -89,7 +89,7 @@
       "environment": "local_browser",
       "fingerprint": null,
       "expected": "تمام قراردادها و پزشک مالک؛ پرداخت مدیر، بستن ماه و ضدتسویه تکراری",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "observed": "Real local synthetic 50% fixture: doctor share 6m unchanged as clinic receipts rise 5m to 7m and linked installments/cheques/guarantee are added. Monthly manager payout ledger, period closing, duplicate prevention and full agreement-rate binding remain incomplete; no full acceptance.",
       "evidence": []
     },
     {
@@ -130,11 +130,11 @@
     },
     {
       "id": "MD-STAFF-ACCEPT-001",
-      "status": "blocked",
+      "status": "not_run",
       "environment": "live_test_backend",
       "fingerprint": null,
       "expected": "شش حساب مستقل، کلینیک دیگر، کاربر غیرفعال و درخواست مستقیم API",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "observed": "Independent local test accounts are now available: eight accounts/two clinics, 20 Auth/RLS probes and 127 configured module-decision/self-grant checks passed. Comprehensive per-table action, session expiry and inactive-user UI acceptance not completed; no full control approval.",
       "evidence": []
     },
     {
@@ -152,7 +152,7 @@
       "environment": "live_test_backend",
       "fingerprint": null,
       "expected": "دو دستگاه واردشده، قطع/وصل، تعارض و بازیابی صف",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "observed": "Local real app owner/reception contexts passed create, ordinary sync and reconnect after local publication066 and refresh-race fix. Physical devices, multiwriter conflict, interrupted financial queue and complete recovery acceptance remain unverified.",
       "evidence": []
     },
     {

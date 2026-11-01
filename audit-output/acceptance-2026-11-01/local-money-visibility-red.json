@@ -1,0 +1,42 @@
+{
+  "executedAt": "2026-11-01T16:08:51.332Z",
+  "viewport": 1280,
+  "clipped": [
+    {
+      "text": "مالی",
+      "clientWidth": 1,
+      "scrollWidth": 34,
+      "overflow": "hidden",
+      "textOverflow": "clip",
+      "title": null,
+      "fontSize": "16.999px"
+    },
+    {
+      "text": "۷,۰۰۰,۰۰۰ ت",
+      "clientWidth": 84,
+      "scrollWidth": 105,
+      "overflow": "hidden",
+      "textOverflow": "ellipsis",
+      "title": null,
+      "fontSize": "16.999px"
+    },
+    {
+      "text": "۷,۰۰۰,۰۰۰ ت",
+      "clientWidth": 84,
+      "scrollWidth": 105,
+      "overflow": "hidden",
+      "textOverflow": "ellipsis",
+      "title": null,
+      "fontSize": "16.999px"
+    },
+    {
+      "text": "۵,۰۰۰,۰۰۰ ت",
+      "clientWidth": 84,
+      "scrollWidth": 105,
+      "overflow": "hidden",
+      "textOverflow": "ellipsis",
+      "title": null,
+      "fontSize": "16.999px"
+    }
+  ]
+}

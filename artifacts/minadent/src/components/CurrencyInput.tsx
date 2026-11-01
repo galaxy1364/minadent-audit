@@ -3,7 +3,7 @@
 // (e.g. 8,000,000) so a mistyped extra zero is obvious at a glance,
 // while still emitting/accepting a plain numeric string ('8000000')
 // so all existing save/calculation logic needs zero changes.
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { toEnglishDigits } from '../lib/persianDate'
 
 interface CurrencyInputProps {
@@ -20,6 +20,7 @@ function formatWithCommas(digits: string): string {
 }
 
 export function CurrencyInput({ label, value, onChange, placeholder = '0', className = '' }: CurrencyInputProps) {
+  const inputId = useId()
   const [display, setDisplay] = useState(formatWithCommas(value))
 
   // Keep displayed formatting in sync if the value changes from outside
@@ -30,8 +31,13 @@ export function CurrencyInput({ label, value, onChange, placeholder = '0', class
 
   return (
     <div className={className}>
-      {label && <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">{label}</label>}
+      {label && (
+        <label htmlFor={inputId} className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+          {label}
+        </label>
+      )}
       <input
+        id={inputId}
         type="text"
         inputMode="numeric"
         dir="ltr"

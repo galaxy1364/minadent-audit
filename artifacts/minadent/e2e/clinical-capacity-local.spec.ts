@@ -13,6 +13,25 @@ test('local linked capacity reconciles all clinical and clinic financial records
   const size = Number(process.env.E2E_CAPACITY_COUNT || 1000)
   if (!Number.isInteger(size) || size < 100 || size > 50000) throw new Error('Expected 100..50000 patients')
   const fixture = await signInWithDemoData(page)
+  // Never spend minutes bulk-seeding a fixture whose principal setup erased
+  // its reference doctor. This is a prerequisite, not a replacement doctor.
+  const referenceDoctorCount = await page.evaluate(async (doctorId) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('minadent')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      return await new Promise<number>((resolve, reject) => {
+        const request = database.transaction('doctors', 'readonly').objectStore('doctors').count(doctorId)
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+    } finally {
+      database.close()
+    }
+  }, fixture.ids.doctorId)
+  expect(referenceDoctorCount, 'reference doctor survives authenticated cache setup').toBe(1)
   const now = new Date().toISOString()
   const metrics: Record<string, any> = {
     patients: size,
@@ -129,6 +148,7 @@ test('local linked capacity reconciles all clinical and clinic financial records
         return {
           counts,
           totals,
+          referenceDoctorCount: (await read('doctors', false)).filter((row) => row.id === doctorId).length,
           orphanCount,
           clinicOutstanding: totals.treatmentCost - totals.clinicReceipts + totals.implantCost - totals.implantPaid,
           calculatedDoctorShare: (totals.doctorGross - totals.labCost) / 2,
@@ -155,6 +175,7 @@ test('local linked capacity reconciles all clinical and clinic financial records
       manual_reminders: size,
     })
     expect(summary.orphanCount).toBe(0)
+    expect(summary.referenceDoctorCount).toBe(1)
     expect(summary.clinicOutstanding).toBe(size * 8_000_000 - evens * 2_000_000 + tenths * 5_000_000)
     expect(summary.calculatedDoctorShare).toBe((size * 10_000_000 - tenths * 1_000_000) / 2)
     expect(summary.totals.plans).toBe(tenths * 11_000_000 + (fifths - tenths) * 8_000_000)
@@ -163,6 +184,7 @@ test('local linked capacity reconciles all clinical and clinic financial records
     expect(summary.totals.paymentCheques).toBe(summary.totals.plans / 4)
     metrics.stage = 'user-interface'
     for (const route of ['patients', 'billing', 'laboratory', 'implants', 'reminders']) {
+      metrics.route = route
       const began = Date.now()
       await page.goto('/#/' + route)
       await waitForAppReady(page)

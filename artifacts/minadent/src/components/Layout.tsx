@@ -1451,7 +1451,9 @@ export function Layout() {
           </div>
         }
       >
-        <WaitingRoomDisplay />
+        <main>
+          <WaitingRoomDisplay />
+        </main>
       </React.Suspense>
     )
   }

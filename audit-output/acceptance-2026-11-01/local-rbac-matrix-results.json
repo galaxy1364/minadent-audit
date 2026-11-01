@@ -1,0 +1,1022 @@
+{
+  "executedAt": "2026-11-01T15:21:56.039Z",
+  "environment": "Actual local authenticated RPC/API; test clinic permissions explicitly configured by test owner to match current UI defaults",
+  "scope": "Module-decision parity and denied self-grant, not complete per-table CRUD authorization",
+  "results": [
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/patients",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/appointments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/treatments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/billing",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/laboratory",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/implants",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/insurance",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/inventory",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/prescriptions",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/radiology",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/staff",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/reports",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/waiting-list",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/settings",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/archive",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/calendar",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/sms",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/reminders",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "owner",
+      "module": "/roadmap",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/patients",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/appointments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/treatments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/billing",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/laboratory",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/implants",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/insurance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/inventory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/prescriptions",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/radiology",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/staff",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/reports",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/waiting-list",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/settings",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/archive",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/calendar",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/sms",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/reminders",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "doctor",
+      "module": "/roadmap",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/patients",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/appointments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/treatments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/billing",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/laboratory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/implants",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/insurance",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/inventory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/prescriptions",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/radiology",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/staff",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/reports",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/waiting-list",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/settings",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/archive",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/calendar",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/sms",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/reminders",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "receptionist",
+      "module": "/roadmap",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/patients",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/appointments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/treatments",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/billing",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/laboratory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/implants",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/insurance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/inventory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/prescriptions",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/radiology",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/staff",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/reports",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/waiting-list",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/settings",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/archive",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/calendar",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/sms",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/reminders",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "assistant",
+      "module": "/roadmap",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/patients",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/appointments",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/treatments",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/billing",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/laboratory",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/implants",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/insurance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/inventory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/prescriptions",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/radiology",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/staff",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/reports",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/waiting-list",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/settings",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/archive",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/calendar",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/sms",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/reminders",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "lab_technician",
+      "module": "/roadmap",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/patients",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/appointments",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/treatments",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/billing",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/laboratory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/implants",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/insurance",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/inventory",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/prescriptions",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/radiology",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/staff",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/reports",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/waiting-list",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/settings",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/archive",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/calendar",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/sms",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/reminders",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-LOCAL-RBAC-DECISION-001",
+      "role": "accountant",
+      "module": "/roadmap",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-LOCAL-RBAC-ESCALATE-001",
+      "status": "passed",
+      "observed": {
+        "http": 403
+      }
+    }
+  ]
+}

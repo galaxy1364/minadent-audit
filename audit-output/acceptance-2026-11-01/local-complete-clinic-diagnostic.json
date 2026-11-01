@@ -1,0 +1,30 @@
+{
+  "executedAt": "2026-11-01T15:39:51.131Z",
+  "environment": "Actual local compiled UI, actual Auth/REST, fresh synthetic clinic; reference doctor/unit/procedures/lab inserted using scoped API; no API response interception",
+  "sourceSpec": "artifacts/minadent/e2e/clinic-full-flow.spec.ts",
+  "sourceSha256": "1c86aebc86bd59675e0f2203d527f99b59aed6e48f851586acb2b080d307504f",
+  "productionAttemptsBlocked": 0,
+  "transportErrors": [
+    {
+      "path": "/functions/v1/send-sms",
+      "status": 500
+    },
+    {
+      "consoleText": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "location": {
+        "url": "http://127.0.0.1:54321/functions/v1/send-sms",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "MD-LOCAL-CLINICAL-UI-001",
+      "status": "failed",
+      "observed": "Error: خطای کنسول:\n\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"\",\n+ ]"
+    }
+  ]
+}

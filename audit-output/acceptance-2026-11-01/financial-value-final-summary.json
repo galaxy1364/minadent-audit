@@ -1,0 +1,658 @@
+{
+  "rawArtifact": {
+    "path": "audit-output/acceptance-2026-11-01/financial-value-final.json",
+    "sha256": "b240dd532152e39de3a8b09fea8f543a030e27b4ca265f9821ed78a7c1adafb4"
+  },
+  "rawAvailability": "local workstation; screenshots/traces not embedded",
+  "stats": {
+    "startTime": "2026-11-01T16:14:23.365Z",
+    "duration": 275212.572,
+    "expected": 40,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "executions": [
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-068a3ea71ddb9203",
+      "file": "clinic-full-flow.spec.ts",
+      "title": "🔴 بیمار → نوبت → درمان → پرداخت → مانده → لابراتوار → ایمپلنت → یادآوری",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "file": "doctor-work-independence.spec.ts",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 320",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 145,
+            "scrollWidth": 145,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 390",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 147,
+            "scrollWidth": 147,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 1280",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 164,
+            "scrollWidth": 164,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 320",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 145,
+            "scrollWidth": 145,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 390",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 147,
+            "scrollWidth": 147,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 1280",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 164,
+            "scrollWidth": 164,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 320",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 145,
+            "scrollWidth": 145,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 390",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 147,
+            "scrollWidth": 147,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 1280",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 164,
+            "scrollWidth": 164,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 320",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 145,
+            "scrollWidth": 145,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 390",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 147,
+            "scrollWidth": 147,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 1280",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 164,
+            "scrollWidth": 164,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 320",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 119,
+            "scrollWidth": 119,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 390",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 120,
+            "scrollWidth": 120,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 1280",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 134,
+            "scrollWidth": 134,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 320",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 119,
+            "scrollWidth": 119,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 390",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 120,
+            "scrollWidth": 120,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 1280",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 134,
+            "scrollWidth": 134,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 320",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 145,
+            "scrollWidth": 145,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 390",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 147,
+            "scrollWidth": 147,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: light 1280",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 165,
+            "scrollWidth": 165,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 320",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 145,
+            "scrollWidth": 145,
+            "documentWidth": 320,
+            "viewport": 320
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 390",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 147,
+            "scrollWidth": 147,
+            "documentWidth": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-UX-007",
+      "file": "financial-value-visibility.spec.ts",
+      "title": "MD-UX-007 complete financial summary values: dark 1280",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [
+        {
+          "name": "financial-value-bounds",
+          "value": {
+            "clientWidth": 165,
+            "scrollWidth": 165,
+            "documentWidth": 1280,
+            "viewport": 1280
+          }
+        }
+      ],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-77a517bcb7e6952d",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 320px",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-337b87154480c91e",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 390px",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-77a517bcb7e6952d",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 320px",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-337b87154480c91e",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 390px",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-77a517bcb7e6952d",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 320px",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-337b87154480c91e",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 390px",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-77a517bcb7e6952d",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 320px",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-337b87154480c91e",
+      "file": "header-fit.spec.ts",
+      "title": "all mobile header actions remain inside the screen at 390px",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    }
+  ],
+  "environment": "Local compiled UI with intercepted Auth/API; emulated profiles, not physical devices"
+}

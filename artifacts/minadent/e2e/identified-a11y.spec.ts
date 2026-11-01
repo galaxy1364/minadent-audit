@@ -27,6 +27,7 @@ test('MD-UX-001 filter controls expose native pressed buttons and valid ARIA hie
   await page.goto('/#/appointments')
   const today = page.getByRole('button', { name: 'امروز', exact: true })
   await expect(today).toHaveAttribute('aria-pressed', 'true')
+  expect((await today.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   const tomorrow = page.getByRole('button', { name: 'فردا', exact: true })
   await tomorrow.focus()
   await page.keyboard.press('Enter')
@@ -54,3 +55,24 @@ test('MD-UX-002 seven module searches have explicit accessible labels', async ({
   await page.getByText('ادعاها و مطالبات مالی', { exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'جستجوی مطالبات بیمه', exact: true })).toBeVisible()
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`MD-UX-004 staff chart sectors have accessible role counts: ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.addInitScript((dark) => localStorage.setItem('minadent-dark', String(dark)), theme === 'dark')
+    await signInWithDemoData(page)
+    await page.goto('/#/staff')
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
+      .toBe(theme === 'dark')
+    // WebKit defers the offscreen chart; inspect it after a user scrolls to it.
+    await page.getByRole('heading', { name: 'توزیع پرسنل بر اساس نقش', exact: true }).scrollIntoViewIfNeeded()
+    const sectors = page.locator('.recharts-sector[role="img"]')
+    await expect(sectors.first()).toBeVisible()
+    for (const sector of await sectors.all()) {
+      await expect(sector).toHaveAccessibleName(/.+: [۰-۹0-9]+ نفر/)
+    }
+    const result = await new AxeBuilder({ page }).withRules(['svg-img-alt']).analyze()
+    expect(result.violations).toEqual([])
+  })
+}

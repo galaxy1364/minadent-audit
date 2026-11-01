@@ -1,0 +1,24 @@
+{
+  "executedAt": "2026-11-01T15:30:01.746Z",
+  "scope": "Local only; service function execution rejected before side effects; no provider function installed",
+  "results": [
+    {
+      "id": "MD-LOCAL-PRIVILEGE-001",
+      "role": "anon",
+      "status": "passed",
+      "observed": {
+        "http": 401,
+        "code": "42501"
+      }
+    },
+    {
+      "id": "MD-LOCAL-PRIVILEGE-001",
+      "role": "authenticated",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "code": "42501"
+      }
+    }
+  ]
+}

@@ -130,6 +130,18 @@ export async function signIn(page: Page) {
   await page.locator('input[type="password"]').fill(OWNER.password)
   await page.locator('button[type="submit"]').click()
   await page.waitForSelector('input[type="password"]', { state: 'detached', timeout: 20_000 })
+  // The login form can disappear before the async principal cache transaction
+  // commits. Seed only after that boundary, or it can clear the new fixture.
+  await page.waitForFunction(
+    ({ id, clinicId }) => {
+      const raw = localStorage.getItem('minadent_cache_owner')
+      if (!raw) return false
+      const owner = JSON.parse(raw)
+      return owner.id === id && owner.clinic_id === clinicId && owner.role === 'owner'
+    },
+    { id: OWNER.id, clinicId: CLINIC_ID }
+  )
+  await page.getByRole('main').waitFor({ state: 'visible', timeout: 30_000 })
 }
 
 /**

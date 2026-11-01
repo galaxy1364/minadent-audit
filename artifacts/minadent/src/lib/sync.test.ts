@@ -25,6 +25,7 @@ const state = vi.hoisted(() => ({
   upserted: [] as Array<{ table: string; payload: any }>,
   /** Rows `pullTable` wrote back into IndexedDB, per table. */
   bulkPutCalls: [] as Array<{ table: string; rows: any[] }>,
+  afterBulkPut: null as null | ((table: string) => Promise<void>),
   pullData: {} as Record<string, any[]>,
   pullError: {} as Record<string, any>,
   /** Overridden per-test to simulate an RLS rejection or a version conflict. */
@@ -150,7 +151,7 @@ vi.mock('./db', () => {
     update: vi.fn(),
     bulkPut: (rows: any[]) => {
       state.bulkPutCalls.push({ table, rows })
-      return Promise.resolve()
+      return state.afterBulkPut ? state.afterBulkPut(table) : Promise.resolve()
     },
   })
 
@@ -261,6 +262,7 @@ beforeEach(() => {
   for (const k of Object.keys(pullData)) delete pullData[k]
   for (const k of Object.keys(pullError)) delete pullError[k]
   state.upsertImpl = null
+  state.afterBulkPut = null
   state.updateImpl = null
   state.pullRequests.length = 0
   state.syncMeta = {}
@@ -672,4 +674,34 @@ describe('audit regressions: complete pulls and preserved edits', () => {
     await tick()
     expect(bulkPutCalls.flatMap((x) => x.rows).some((row) => row.allergies === 'server-truth')).toBe(true)
   })
+})
+
+it('MD-SYNC-067 a refresh requested after a table was read must see a later server row', async () => {
+  const refreshNow = await isolatedSyncNow()
+  let release!: () => void
+  let reached!: () => void
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const read = new Promise<void>((resolve) => {
+    reached = resolve
+  })
+  state.pullData.patients = [{ id: 'old', clinic_id: state.CLINIC_ID, updated_at: '2026-11-01T10:00:00Z' }]
+  let first = true
+  state.afterBulkPut = async (table) => {
+    if (table === 'patients' && first) {
+      first = false
+      reached()
+      await blocked
+    }
+  }
+  const original = refreshNow()
+  await read
+  state.pullData.patients.push({ id: 'late', clinic_id: state.CLINIC_ID, updated_at: '2026-11-01T10:00:01Z' })
+  const refresh = refreshNow()
+  release()
+  await Promise.all([original, refresh])
+  expect(
+    state.bulkPutCalls.some((call) => call.table === 'patients' && call.rows.some((row) => row.id === 'late'))
+  ).toBe(true)
 })

@@ -1,0 +1,138 @@
+{
+  "rawArtifact": {
+    "path": "audit-output/acceptance-2026-11-01/local-tab-ready-final.json",
+    "sha256": "e04c601104dbf1fc3a6051d88584186acd0d0c1eec2c5518380539f70615a8d8"
+  },
+  "rawAvailability": "local workstation; screenshots/traces not embedded",
+  "stats": {
+    "startTime": "2026-11-01T15:29:22.216Z",
+    "duration": 68620.89,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "executions": [
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "iphone",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "desktop",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "firefox",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-3e0f7d3bddaced5b",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — online",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-9354a40d108477ce",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "a saved patient appears in another authenticated tab without reloading — offline",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    },
+    {
+      "id": "MD-E2E-cd7a699ff38e2901",
+      "file": "local-tab-refresh.spec.ts",
+      "title": "an offline preload error does not discard the already rendered app by reloading",
+      "project": "iphone-webkit",
+      "status": "passed",
+      "annotations": [],
+      "bounds": [],
+      "firefoxCancellationWarnings": 0
+    }
+  ],
+  "environment": "Local compiled UI with intercepted Auth/API; emulated profiles, not physical devices"
+}

@@ -1,0 +1,1253 @@
+{
+  "runtimeBuildFingerprint": "6300b32ff06b85f593f1b9f6072a51da1d24b1b533471197531468549639e283",
+  "rawArtifact": {
+    "path": "audit-output/acceptance-2026-11-01/visual-current-final/results.json",
+    "sha256": "4586e3a002f68b050de9830b90843e612fef639950064d80a133bcdb9d64ef8a"
+  },
+  "environment": "Real rendered local UI, synthetic IndexedDB records, intercepted server calls; Chromium only; not physical devices or live clinical server",
+  "rows": [
+    {
+      "route": "",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients/[synthetic-record]",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "appointments",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "treatments",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "billing",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "laboratory",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "implants",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "insurance",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "inventory",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "prescriptions",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "radiology",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "staff",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reports",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "settings",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-list",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "archive",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "calendar",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "personal-finance",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "sms",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reminders",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "roadmap",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-room",
+      "width": 320,
+      "theme": "light",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients/[synthetic-record]",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "appointments",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "treatments",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "billing",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "laboratory",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "implants",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "insurance",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "inventory",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "prescriptions",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "radiology",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "staff",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reports",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "settings",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-list",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "archive",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "calendar",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "personal-finance",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "sms",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reminders",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "roadmap",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-room",
+      "width": 390,
+      "theme": "light",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients/[synthetic-record]",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "appointments",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "treatments",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "billing",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "laboratory",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "implants",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "insurance",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "inventory",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "prescriptions",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "radiology",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "staff",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reports",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "settings",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-list",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "archive",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "calendar",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "personal-finance",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "sms",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reminders",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "roadmap",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-room",
+      "width": 1440,
+      "theme": "light",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients/[synthetic-record]",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "appointments",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "treatments",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "billing",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "laboratory",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "implants",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "insurance",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "inventory",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "prescriptions",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "radiology",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "staff",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reports",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "settings",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-list",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "archive",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "calendar",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "personal-finance",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "sms",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reminders",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "roadmap",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-room",
+      "width": 320,
+      "theme": "dark",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients/[synthetic-record]",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "appointments",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "treatments",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "billing",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "laboratory",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "implants",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "insurance",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "inventory",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "prescriptions",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "radiology",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "staff",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reports",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "settings",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-list",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "archive",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "calendar",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "personal-finance",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "sms",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reminders",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "roadmap",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-room",
+      "width": 390,
+      "theme": "dark",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "patients/[synthetic-record]",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "appointments",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "treatments",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "billing",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "laboratory",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "implants",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "insurance",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "inventory",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "prescriptions",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "radiology",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "staff",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reports",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "settings",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-list",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "archive",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "calendar",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "personal-finance",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "sms",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "reminders",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "roadmap",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    },
+    {
+      "route": "waiting-room",
+      "width": 1440,
+      "theme": "dark",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "visibleUnnamedControls": [],
+      "axeViolations": []
+    }
+  ],
+  "errors": []
+}

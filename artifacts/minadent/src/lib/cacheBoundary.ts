@@ -26,13 +26,15 @@ export async function preparePrincipalCache(
 ): Promise<void> {
   if (!isPrincipal(principal)) throw new Error('پروفایل معتبر کلینیک دریافت نشد')
   if (isDemoMode()) return // The demo uses a separate database and auth storage namespace.
-  const owner = readCacheOwner() ?? previous ?? null
-  if (samePrincipal(owner, principal)) {
-    // Old update/delete entries carried only changed fields, without a tenant.
-    // Attribute them only when both the original cache identity and its row
-    // prove ownership. Missing/deleted rows remain explicitly parked for review.
-    await withSyncPaused(() =>
-      db.transaction('rw', db.tables, async () => {
+  // Read ownership and publish the committed owner in the same serialized
+  // maintenance section. Concurrent profile loads must not both clear a cache.
+  await withSyncPaused(async () => {
+    const owner = readCacheOwner() ?? previous ?? null
+    if (samePrincipal(owner, principal)) {
+      // Old update/delete entries carried only changed fields, without a tenant.
+      // Attribute them only when both the original cache identity and its row
+      // prove ownership. Missing/deleted rows remain explicitly parked for review.
+      await db.transaction('rw', db.tables, async () => {
         for (const entry of await db.sync_queue.toArray()) {
           if (entry.clinic_id || entry.data?.clinic_id || !entry.id) continue
           const row = (TABLE_NAMES as readonly string[]).includes(entry.table_name)
@@ -49,12 +51,10 @@ export async function preparePrincipalCache(
           }
         }
       })
-    )
-    localStorage.setItem(CACHE_OWNER_KEY, JSON.stringify(principal))
-    return
-  }
-  await withSyncPaused(() =>
-    db.transaction('rw', db.tables, async () => {
+      localStorage.setItem(CACHE_OWNER_KEY, JSON.stringify(principal))
+      return
+    }
+    await db.transaction('rw', db.tables, async () => {
       if ((await db.sync_queue.count()) > 0) {
         throw new Error(
           'این دستگاه داده همگام‌نشده متعلق به حساب قبلی دارد؛ ابتدا با همان حساب وارد شوید و همگام‌سازی را کامل کنید'
@@ -62,9 +62,9 @@ export async function preparePrincipalCache(
       }
       for (const table of db.tables) await table.clear()
     })
-  )
-  // Persist only after the transaction succeeds. Failure leaves the old boundary intact.
-  localStorage.setItem(CACHE_OWNER_KEY, JSON.stringify(principal))
+    // Persist only after the transaction succeeds. Failure leaves the old boundary intact.
+    localStorage.setItem(CACHE_OWNER_KEY, JSON.stringify(principal))
+  })
 }
 
 export function canResumeCachedPrincipal(principal: ActivePrincipal): boolean {

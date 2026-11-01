@@ -40,8 +40,8 @@ input[type='reset'],
   touch-action: manipulation;
 }
 
-/* Minimum touch targets — WCAG 2.5.8 (Success Criterion 2.5.5 AAA = 44px)
-   We target 44px (WCAG AA) as the floor, 48px for sterile glove contexts */
+/* Project touch floor: 44px. WCAG 2.5.8 AA has a 24px minimum with exceptions;
+   2.5.5 enhanced uses 44px. This choice does not certify overall conformance. */
 button,
 [role='button'],
 input[type='button'],
@@ -54,11 +54,11 @@ textarea {
   min-height: 44px;
 }
 
-/* Exception: icon-only buttons still respect enclosing min sizing */
+/* Icon controls keep the same floor; do not override explicit 44px utilities. */
 button:has(> svg:only-child),
 [role='button']:has(> svg:only-child) {
-  min-height: 40px;
-  min-width: 40px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 8px;
 }
 
@@ -192,7 +192,7 @@ textarea:focus-visible {
 
 .filter-tab,
 .segmented-item {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

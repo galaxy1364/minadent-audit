@@ -141,7 +141,9 @@ export function StatCard({
         </div>
         <div className="min-w-0">
           <p className="text-xs font-bold text-slate-500 mb-0.5">{title}</p>
-          <p className="text-lg font-black text-slate-900 dark:text-slate-100 truncate">{value}</p>
+          <p className="text-lg font-black text-slate-900 dark:text-slate-100 whitespace-normal break-words tabular-nums">
+            {value}
+          </p>
           {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
         </div>
       </div>
@@ -1599,7 +1601,7 @@ export function FilterChip({
     onClick()
   }
 
-  const heightClass = size === 'sm' ? 'min-h-[36px] py-1 px-3 text-2xs' : 'min-h-[42px] py-2 px-3.5 text-xs'
+  const heightClass = size === 'sm' ? 'min-h-[44px] py-1 px-3 text-2xs' : 'min-h-[44px] py-2 px-3.5 text-xs'
 
   const activeStyles: Record<string, string> = {
     default: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm border-slate-900 dark:border-white',

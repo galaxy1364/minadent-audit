@@ -1,0 +1,42 @@
+{
+  "assessedOn": "2026-11-01",
+  "manifest": {
+    "path": "docs/acceptance/candidate-local-server-results.json",
+    "sha256": "6c4eecb51e9628280d3af0c9060f60d3b97e851878563fd9e8946e66c61f3406"
+  },
+  "selectedSources": [
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-auth-rls-reviewed-final.json",
+      "sha256": "037f2dfa4e53a3d490fc9801cd184a14b208874b19d045a11b1904b394ae423a"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-rbac-matrix-results.json",
+      "sha256": "79d4470103fd8c0615c03657c59c037550a400d3204cf1f2fb22622d1a2709b4"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-realtime-after-publication.json",
+      "sha256": "f1427544af0775e98f0b376aaf0bfac2689b9248772fd198d2efbccbb27ab7d2"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-two-browser-reviewed-final.json",
+      "sha256": "ee5431f414fdb8e50311e277950152635cfa45ecd79830d6d171107bb024535a"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-function-privilege-results.json",
+      "sha256": "8deaca082951cd8874117cc6b1c64885764b40fcb1253f4e096819e908038190"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-implant-create-scoped-final.json",
+      "sha256": "0b2961e363ebeff8af9536b2504bf9e09088ef5eae8ef1be3eb6c53d6c63722d"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-doctor-receipt-final.json",
+      "sha256": "4208a932be0166d8cd08dd03871b3bf5e626a8af7f97fda3167b988c114fa899"
+    },
+    {
+      "path": "audit-output/acceptance-2026-11-01/local-financial-instruments-final.json",
+      "sha256": "18a1d6504a69e1d7709a0245e1ae2e35d8060865dad2847db2e1d0e1c69dd93c"
+    }
+  ],
+  "comprehensiveRelease": false
+}

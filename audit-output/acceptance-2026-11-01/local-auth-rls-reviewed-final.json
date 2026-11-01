@@ -1,0 +1,164 @@
+{
+  "executedAt": "2026-11-01T16:07:45.319Z",
+  "environment": "Local real Supabase Auth/PostgREST/Postgres; synthetic accounts; no intercepted HTTP",
+  "results": [
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "owner",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "doctor",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "receptionist",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "assistant",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "lab_technician",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "accountant",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "foreign_owner",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-AUTH-001",
+      "variant": "inactive",
+      "status": "passed",
+      "observed": "Independent Auth password login HTTP 200"
+    },
+    {
+      "id": "MD-LOCAL-RLS-001",
+      "variant": "owner",
+      "status": "passed",
+      "observed": "Own clinic insert HTTP 201"
+    },
+    {
+      "id": "MD-LOCAL-RLS-001",
+      "variant": "foreign_owner",
+      "status": "passed",
+      "observed": "Own clinic insert HTTP 201"
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 13,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "doctor",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 13,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "receptionist",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 13,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "assistant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 13,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "lab_technician",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 0,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "accountant",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 0,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "foreign_owner",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 2,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-002",
+      "variant": "inactive",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "visibleCount": 0,
+        "foreignRowsExposed": false
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-003",
+      "variant": "cross-clinic insert",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "code": "42501"
+      }
+    },
+    {
+      "id": "MD-LOCAL-RLS-004",
+      "variant": "anonymous clinical read",
+      "status": "passed",
+      "observed": {
+        "http": 401,
+        "code": "42501"
+      }
+    }
+  ]
+}

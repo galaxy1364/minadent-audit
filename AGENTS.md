@@ -13,3 +13,7 @@ Stage only task files; this checkout contains unrelated agent/editor changes. Ap
 ## Ruflo integration
 
 For multi-file tasks or complex features, discover Ruflo MCP tools through ToolSearch when available: memory_store, memory_search, hooks_route, swarm_init, agent_spawn. Check system-reminder INTELLIGENCE suggestions. If the connector is unavailable, record that fact and continue with repository-backed memory; do not claim a Ruflo operation ran.
+
+## Identified acceptance — owner request of 2026-11-01
+
+Before approving another comprehensive release, read `docs/acceptance/PRE-RELEASE-FA.md`, `docs/acceptance/release-policy.json`, `docs/acceptance/next-release-results.json` and `docs/acceptance/READINESS-FA.md`. The 27 mandatory comprehensive controls are incomplete; unit/browser pass counts cannot substitute for missing live-role, independent-restore, provider or physical-device evidence. Use the canonical acceptance CLI and retain its decision; never silently lower the policy or convert blocked/not-run cases to passed. The CLI is a repository evidence decision tool, not an administrative Vercel lock or certification. Scores are conservative five-dimension evidence-readiness judgments, not reliability probabilities. `docs/acceptance/baseline-test-register.json` pins 2,123 test definitions to the 3.8.13 source; candidate UI evidence is separate.

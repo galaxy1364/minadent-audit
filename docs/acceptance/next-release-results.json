@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "fingerprint": null,
+  "cases": [
+    {
+      "id": "MD-PAT-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "CRUD، تکراری، بایگانی و پیوست با بازخوانی مستقل",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-APT-ACCEPT-001",
+      "status": "blocked",
+      "environment": "live_test_backend",
+      "fingerprint": null,
+      "expected": "رقابت رزرو، تداخل پزشک/یونیت، مرز روز تهران",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-TRT-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "برنامه‌ریزی تا تکمیل/لغو، قیمت، تاریخ قطعی و سابقه",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-LAB-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "تمام مراحل، بازسازی/برگشت، هزینه و ارسال تکراری",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-IMP-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "گردش جراحی تا پروتز، قطعات/لات و سهم بدون دوباره‌شماری",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-FIN-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "دریافت/استرداد، تطبیق مستقل، ضدثبت تکراری و ممیزی",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-INST-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "وصول جزئی/معوق/تسویه زودتر و تطبیق اصل قرارداد",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-CHQ-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "وصول/برگشت/ابطال/جایگزینی و یک بار ثبت اثر مالی",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-GUA-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "ضمانت درآمد نیست؛ استرداد واقعی و اقساط/ایمپلنت",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-DOC-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "تمام قراردادها و پزشک مالک؛ پرداخت مدیر، بستن ماه و ضدتسویه تکراری",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-INS-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "مطالبه/رد/اصلاح، سهم بیمار/بیمه و تطبیق مستقل",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-INV-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "مصرف/برگشت هم‌زمان، موجودی، انقضا و لات",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-RX-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "اعتبار داده، چاپ، مجوزها و بازخوانی پرونده",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-RAD-ACCEPT-001",
+      "status": "blocked",
+      "environment": "physical_device",
+      "fingerprint": null,
+      "expected": "فایل مجاز، دسترسی لینک، ذخیره/بازیابی و بازبینی انسانی",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-STAFF-ACCEPT-001",
+      "status": "blocked",
+      "environment": "live_test_backend",
+      "fingerprint": null,
+      "expected": "شش حساب مستقل، کلینیک دیگر، کاربر غیرفعال و درخواست مستقیم API",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-REM-ACCEPT-001",
+      "status": "blocked",
+      "environment": "external_provider",
+      "fingerprint": null,
+      "expected": "زمان‌بندی، لغو، retry، ضدتکرار و رسید تحویل واقعی",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-SYNC-ACCEPT-001",
+      "status": "blocked",
+      "environment": "live_test_backend",
+      "fingerprint": null,
+      "expected": "دو دستگاه واردشده، قطع/وصل، تعارض و بازیابی صف",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-BAK-ACCEPT-001",
+      "status": "blocked",
+      "environment": "independent_restore",
+      "fingerprint": null,
+      "expected": "بازیابی مستقل رمز‌شدهٔ ابری و محلی در محیط خالی با روابط/رسانه",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-RPT-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "جمع‌ها و خروجی‌ها در برابر دفتر مستقل و دادهٔ پایدار",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-WAIT-ACCEPT-001",
+      "status": "blocked",
+      "environment": "physical_device",
+      "fingerprint": null,
+      "expected": "حریم خصوصی، فراخوان، خوانایی، ساختار و ساعت موبایل",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-UX-ACCEPT-001",
+      "status": "blocked",
+      "environment": "physical_device",
+      "fingerprint": null,
+      "expected": "قواعد قابل‌اعمال WCAG2.2، دو تم، صفحه‌کلید و صفحه‌خوان/دستگاه",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-SEC-ACCEPT-001",
+      "status": "blocked",
+      "environment": "live_test_backend",
+      "fingerprint": null,
+      "expected": "کنترل‌به‌کنترل ASVS5 L2، دامنهٔ کاربرد، API، نشست، وابستگی و ماسک داده",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-ANDROID-ACCEPT-001",
+      "status": "blocked",
+      "environment": "physical_android",
+      "fingerprint": null,
+      "expected": "به‌روزرسانی با امضای اصلی و حفظ داده روی دستگاه واقعی",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-IOS-ACCEPT-001",
+      "status": "blocked",
+      "environment": "physical_ios",
+      "fingerprint": null,
+      "expected": "ساخت/امضای معتبر، نصب، مجوزها و داده روی آیفون واقعی",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-LOCAL50K-ACCEPT-001",
+      "status": "not_run",
+      "environment": "local_browser",
+      "fingerprint": null,
+      "expected": "۵۰هزار پرونده با سابقه مرتبط، رسانه، مقادیر مستقل و p95/p99",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-SERVER50K-ACCEPT-001",
+      "status": "blocked",
+      "environment": "server_staging",
+      "fingerprint": null,
+      "expected": "۵۰هزار پرونده فقط سرور آزمایشی، کاربران هم‌زمان، p95/p99 و خطا",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    },
+    {
+      "id": "MD-RELEASE-ACCEPT-001",
+      "status": "not_run",
+      "environment": "release_validation",
+      "fingerprint": null,
+      "expected": "همان کد و محیط تأییدشده، مهاجرت نام‌دار، smoke و rollback بدون از دست رفتن داده",
+      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
+      "evidence": []
+    }
+  ]
+}

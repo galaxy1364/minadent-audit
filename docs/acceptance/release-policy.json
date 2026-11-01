@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "assessedOn": "2026-11-01",
+  "scope": "Next comprehensive release; current production 3.8.13 remains unchanged",
+  "status": "mandatory_acceptance_incomplete",
+  "standards": [
+    {
+      "name": "OWASP ASVS",
+      "version": "5.0.0",
+      "target": "Applicable L2 controls individually assessed; not certified",
+      "url": "https://asvs.owasp.org/"
+    },
+    {
+      "name": "WCAG",
+      "version": "2.2 AA",
+      "target": "Automated and manual applicable criteria; not certified",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+      "name": "ISO/IEC 25010",
+      "version": "2023",
+      "target": "Quality model reference only; licensed full clauses not assessed",
+      "url": "https://www.iso.org/standard/78176.html"
+    }
+  ],
+  "required": [
+    {
+      "id": "MD-PAT-ACCEPT-001",
+      "module": "PAT",
+      "name": "پرونده و پذیرش",
+      "expected": "CRUD، تکراری، بایگانی و پیوست با بازخوانی مستقل",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-APT-ACCEPT-001",
+      "module": "APT",
+      "name": "نوبت و تقویم",
+      "expected": "رقابت رزرو، تداخل پزشک/یونیت، مرز روز تهران",
+      "environments": [
+        "live_test_backend"
+      ]
+    },
+    {
+      "id": "MD-TRT-ACCEPT-001",
+      "module": "TRT",
+      "name": "درمان و چارت",
+      "expected": "برنامه‌ریزی تا تکمیل/لغو، قیمت، تاریخ قطعی و سابقه",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-LAB-ACCEPT-001",
+      "module": "LAB",
+      "name": "لابراتوار",
+      "expected": "تمام مراحل، بازسازی/برگشت، هزینه و ارسال تکراری",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-IMP-ACCEPT-001",
+      "module": "IMP",
+      "name": "ایمپلنت",
+      "expected": "گردش جراحی تا پروتز، قطعات/لات و سهم بدون دوباره‌شماری",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-FIN-ACCEPT-001",
+      "module": "FIN",
+      "name": "مالی مطب",
+      "expected": "دریافت/استرداد، تطبیق مستقل، ضدثبت تکراری و ممیزی",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-INST-ACCEPT-001",
+      "module": "INST",
+      "name": "اقساط",
+      "expected": "وصول جزئی/معوق/تسویه زودتر و تطبیق اصل قرارداد",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-CHQ-ACCEPT-001",
+      "module": "CHQ",
+      "name": "چک پرداخت",
+      "expected": "وصول/برگشت/ابطال/جایگزینی و یک بار ثبت اثر مالی",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-GUA-ACCEPT-001",
+      "module": "GUA",
+      "name": "ضمانت",
+      "expected": "ضمانت درآمد نیست؛ استرداد واقعی و اقساط/ایمپلنت",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-DOC-ACCEPT-001",
+      "module": "DOC",
+      "name": "کارکرد و تسویه پزشک",
+      "expected": "تمام قراردادها و پزشک مالک؛ پرداخت مدیر، بستن ماه و ضدتسویه تکراری",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-INS-ACCEPT-001",
+      "module": "INS",
+      "name": "بیمه",
+      "expected": "مطالبه/رد/اصلاح، سهم بیمار/بیمه و تطبیق مستقل",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-INV-ACCEPT-001",
+      "module": "INV",
+      "name": "انبار",
+      "expected": "مصرف/برگشت هم‌زمان، موجودی، انقضا و لات",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-RX-ACCEPT-001",
+      "module": "RX",
+      "name": "نسخه",
+      "expected": "اعتبار داده، چاپ، مجوزها و بازخوانی پرونده",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-RAD-ACCEPT-001",
+      "module": "RAD",
+      "name": "رادیولوژی",
+      "expected": "فایل مجاز، دسترسی لینک، ذخیره/بازیابی و بازبینی انسانی",
+      "environments": [
+        "physical_device"
+      ]
+    },
+    {
+      "id": "MD-STAFF-ACCEPT-001",
+      "module": "STAFF",
+      "name": "پرسنل و نقش‌ها",
+      "expected": "شش حساب مستقل، کلینیک دیگر، کاربر غیرفعال و درخواست مستقیم API",
+      "environments": [
+        "live_test_backend"
+      ]
+    },
+    {
+      "id": "MD-REM-ACCEPT-001",
+      "module": "REM",
+      "name": "یادآوری و پیامک",
+      "expected": "زمان‌بندی، لغو، retry، ضدتکرار و رسید تحویل واقعی",
+      "environments": [
+        "external_provider"
+      ]
+    },
+    {
+      "id": "MD-SYNC-ACCEPT-001",
+      "module": "SYNC",
+      "name": "سینک و آفلاین",
+      "expected": "دو دستگاه واردشده، قطع/وصل، تعارض و بازیابی صف",
+      "environments": [
+        "live_test_backend"
+      ]
+    },
+    {
+      "id": "MD-BAK-ACCEPT-001",
+      "module": "BAK",
+      "name": "پشتیبان",
+      "expected": "بازیابی مستقل رمز‌شدهٔ ابری و محلی در محیط خالی با روابط/رسانه",
+      "environments": [
+        "independent_restore"
+      ]
+    },
+    {
+      "id": "MD-RPT-ACCEPT-001",
+      "module": "RPT",
+      "name": "گزارش‌ها",
+      "expected": "جمع‌ها و خروجی‌ها در برابر دفتر مستقل و دادهٔ پایدار",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-WAIT-ACCEPT-001",
+      "module": "WAIT",
+      "name": "سالن انتظار",
+      "expected": "حریم خصوصی، فراخوان، خوانایی، ساختار و ساعت موبایل",
+      "environments": [
+        "physical_device"
+      ]
+    },
+    {
+      "id": "MD-UX-ACCEPT-001",
+      "module": "UX",
+      "name": "طراحی و دسترس‌پذیری",
+      "expected": "قواعد قابل‌اعمال WCAG2.2، دو تم، صفحه‌کلید و صفحه‌خوان/دستگاه",
+      "environments": [
+        "physical_device"
+      ]
+    },
+    {
+      "id": "MD-SEC-ACCEPT-001",
+      "module": "SEC",
+      "name": "امنیت",
+      "expected": "کنترل‌به‌کنترل ASVS5 L2، دامنهٔ کاربرد، API، نشست، وابستگی و ماسک داده",
+      "environments": [
+        "live_test_backend"
+      ]
+    },
+    {
+      "id": "MD-ANDROID-ACCEPT-001",
+      "module": "ANDROID",
+      "name": "Android بومی",
+      "expected": "به‌روزرسانی با امضای اصلی و حفظ داده روی دستگاه واقعی",
+      "environments": [
+        "physical_android"
+      ]
+    },
+    {
+      "id": "MD-IOS-ACCEPT-001",
+      "module": "IOS",
+      "name": "iOS بومی",
+      "expected": "ساخت/امضای معتبر، نصب، مجوزها و داده روی آیفون واقعی",
+      "environments": [
+        "physical_ios"
+      ]
+    },
+    {
+      "id": "MD-LOCAL50K-ACCEPT-001",
+      "module": "LOCAL50K",
+      "name": "ظرفیت محلی",
+      "expected": "۵۰هزار پرونده با سابقه مرتبط، رسانه، مقادیر مستقل و p95/p99",
+      "environments": [
+        "local_browser"
+      ]
+    },
+    {
+      "id": "MD-SERVER50K-ACCEPT-001",
+      "module": "SERVER50K",
+      "name": "ظرفیت سرور",
+      "expected": "۵۰هزار پرونده فقط سرور آزمایشی، کاربران هم‌زمان، p95/p99 و خطا",
+      "environments": [
+        "server_staging"
+      ]
+    },
+    {
+      "id": "MD-RELEASE-ACCEPT-001",
+      "module": "RELEASE",
+      "name": "انتشار و برگشت",
+      "expected": "همان کد و محیط تأییدشده، مهاجرت نام‌دار، smoke و rollback بدون از دست رفتن داده",
+      "environments": [
+        "release_validation"
+      ]
+    }
+  ]
+}

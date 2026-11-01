@@ -581,6 +581,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="جستجوی خدمات"
                 placeholder="جستجوی سریع در خدمات، انبار، بیمه، رادیولوژی، گزارش‌ها..."
                 className="w-full h-11 pr-10 pl-9 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all"
               />
@@ -602,7 +603,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           {/* Categorized Filter Chips */}
           <div
             className="flex items-center gap-1.5 px-5 pb-3 shrink-0 overflow-x-auto no-scrollbar"
-            role="tablist"
+            role="group"
             aria-label="فیلتر دسته‌بندی خدمات"
           >
             {(

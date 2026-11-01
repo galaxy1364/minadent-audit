@@ -1624,8 +1624,7 @@ export function FilterChip({
     <button
       id={id}
       type="button"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       aria-label={ariaLabel || label}
       disabled={disabled}
       onClick={handleClick}

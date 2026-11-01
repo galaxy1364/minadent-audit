@@ -1535,6 +1535,7 @@ export default function Insurance() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label={activeTab === 'companies' ? 'جستجوی شرکت‌های بیمه' : 'جستجوی مطالبات بیمه'}
               placeholder={
                 activeTab === 'companies'
                   ? 'جستجوی نام، کد، تلفن یا نشانی شرکت بیمه...'

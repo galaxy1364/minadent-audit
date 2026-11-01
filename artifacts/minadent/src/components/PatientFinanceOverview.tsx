@@ -265,7 +265,7 @@ export function PatientFinanceOverview({
       {/* ── Chip Navigation ─────────────────────────────────────── */}
       <div
         className="flex items-center gap-2 overflow-x-auto py-1.5 -mx-4 px-4 sm:mx-0 sm:px-0 hide-scrollbar scroll-smooth"
-        role="tablist"
+        role="group"
         aria-label="فیلتر تراکنش‌های مالی"
       >
         <FilterChip

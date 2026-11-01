@@ -1,0 +1,127 @@
+{
+  "assessedOn": "2026-11-01",
+  "candidate": "unpublished working tree based on a034ca77e93e53fc2af5bb77491dd28dd4601ce5",
+  "productionUnchanged": "3.8.13",
+  "runtimeFingerprint": "bfc3f858c928110a030776f19ca5f4ea67f56ac3e827fb74f8814c6d3661eb9e",
+  "repositoryAndLocalBuildConfigurationFingerprint": "51a03d0165bd6e4e48b07ee6786cd2adcfd3ecc629883fc125e21f37618f70e3",
+  "artifact": {
+    "path": "audit-output/acceptance-2026-10-31/identified-ui-reviewed.json",
+    "sha256": "9a65554b18055d615f5bd9ff2a7bb2bd5e1923b7e41e5abedfcde74fb18a6cc7"
+  },
+  "stats": {
+    "startTime": "2026-11-01T04:01:25.013Z",
+    "duration": 93518.755,
+    "expected": 16,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "executions": [
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "iphone",
+      "status": "passed"
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "desktop",
+      "status": "passed"
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "firefox",
+      "status": "passed"
+    },
+    {
+      "id": "MD-E2E-932c6a0e90d5c0b6",
+      "title": "doctor work stays independent of clinic receipts, guarantee cheques and overdue installments",
+      "project": "iphone-webkit",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-003",
+      "title": "MD-UX-003 service drawer category filters have valid group semantics",
+      "project": "iphone",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-001",
+      "title": "MD-UX-001 filter controls expose native pressed buttons and valid ARIA hierarchy",
+      "project": "iphone",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-002",
+      "title": "MD-UX-002 seven module searches have explicit accessible labels",
+      "project": "iphone",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-003",
+      "title": "MD-UX-003 service drawer category filters have valid group semantics",
+      "project": "desktop",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-001",
+      "title": "MD-UX-001 filter controls expose native pressed buttons and valid ARIA hierarchy",
+      "project": "desktop",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-002",
+      "title": "MD-UX-002 seven module searches have explicit accessible labels",
+      "project": "desktop",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-003",
+      "title": "MD-UX-003 service drawer category filters have valid group semantics",
+      "project": "firefox",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-001",
+      "title": "MD-UX-001 filter controls expose native pressed buttons and valid ARIA hierarchy",
+      "project": "firefox",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-002",
+      "title": "MD-UX-002 seven module searches have explicit accessible labels",
+      "project": "firefox",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-003",
+      "title": "MD-UX-003 service drawer category filters have valid group semantics",
+      "project": "iphone-webkit",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-001",
+      "title": "MD-UX-001 filter controls expose native pressed buttons and valid ARIA hierarchy",
+      "project": "iphone-webkit",
+      "status": "passed"
+    },
+    {
+      "id": "MD-UX-002",
+      "title": "MD-UX-002 seven module searches have explicit accessible labels",
+      "project": "iphone-webkit",
+      "status": "passed"
+    }
+  ],
+  "scope": "Three UI regressions plus doctor-work independence in four browser projects; not live Auth/provider/device or comprehensive acceptance",
+  "reviewedUnits": {
+    "passed": 2073,
+    "failed": 0,
+    "artifact": {
+      "path": "audit-output/acceptance-2026-11-01/unit-reviewed.json",
+      "sha256": "eb22a7f5c96b103954bfdec0e6475660773e321614370eac1825ff8b8db6cca6"
+    }
+  },
+  "gate": "Comprehensive acceptance denied; not integrated with Vercel"
+}

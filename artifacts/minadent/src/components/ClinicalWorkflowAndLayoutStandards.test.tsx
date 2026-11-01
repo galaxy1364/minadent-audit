@@ -168,14 +168,14 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
     expect(handleBack).toHaveBeenCalledTimes(1)
   })
 
-  it('renders FilterChip with role="tab", aria-selected, Persian count, and fires onClick', () => {
+  it('renders FilterChip with native button semantics, aria-pressed, Persian count, and fires onClick', () => {
     const handleClick = vi.fn()
     const { rerender } = render(
       <FilterChip id="chip-test" label="پرداخت‌ها" count={12} active={false} onClick={handleClick} color="emerald" />
     )
 
-    const chip = screen.getByRole('tab', { name: /پرداخت‌ها/i })
-    expect(chip.getAttribute('aria-selected')).toBe('false')
+    const chip = screen.getByRole('button', { name: /پرداخت‌ها/i })
+    expect(chip.getAttribute('aria-pressed')).toBe('false')
     expect(screen.getByText('۱۲')).toBeDefined()
 
     fireEvent.click(chip)
@@ -185,14 +185,14 @@ describe('Enterprise Unified SubViewHeader & FilterChip System', () => {
     rerender(
       <FilterChip id="chip-test" label="پرداخت‌ها" count={12} active={true} onClick={handleClick} color="emerald" />
     )
-    expect(chip.getAttribute('aria-selected')).toBe('true')
+    expect(chip.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('prevents click when FilterChip is disabled', () => {
     const handleClick = vi.fn()
     render(<FilterChip label="غیرفعال" disabled={true} onClick={handleClick} />)
 
-    const chip = screen.getByRole('tab', { name: /غیرفعال/i })
+    const chip = screen.getByRole('button', { name: /غیرفعال/i })
     expect(chip.hasAttribute('disabled')).toBe(true)
     fireEvent.click(chip)
     expect(handleClick).not.toHaveBeenCalled()

@@ -1,0 +1,365 @@
+{
+  "assessedOn": "2026-11-01",
+  "version": "Production 3.8.13 baseline",
+  "meaning": "Conservative reviewer assessment of evidenced readiness, not reliability probability, certification or a count-derived quality grade",
+  "rubric": {
+    "dimensions": [
+      "workflow",
+      "data_and_finance",
+      "security",
+      "failure_and_recovery",
+      "performance_and_ux"
+    ],
+    "perDimension": {
+      "0": "No sufficient evidence",
+      "1": "Partial evidence or limited environment",
+      "2": "Positive and failure paths have relevant evidence; full domain can still be incomplete"
+    }
+  },
+  "sourceCommit": "64eb63f244e69d92c1f467969ae836e133ce92f9",
+  "evidence": [
+    "baseline-test-register.json",
+    "../../audit-output/acceptance-2026-10-31/CLINICAL-UPGRADE-FA.md",
+    "../../audit-output/acceptance-2026-10-31/UI-ALL-ROUTES-FA.md"
+  ],
+  "modules": [
+    {
+      "id": "PAT",
+      "name": "پرونده و پذیرش",
+      "dimensions": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "scoreOutOf10": 6,
+      "remainingAcceptance": "CRUD، تکراری، بایگانی و پیوست با بازخوانی مستقل"
+    },
+    {
+      "id": "APT",
+      "name": "نوبت و تقویم",
+      "dimensions": [
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 5,
+      "remainingAcceptance": "رقابت رزرو، تداخل پزشک/یونیت، مرز روز تهران"
+    },
+    {
+      "id": "TRT",
+      "name": "درمان و چارت",
+      "dimensions": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "scoreOutOf10": 6,
+      "remainingAcceptance": "برنامه‌ریزی تا تکمیل/لغو، قیمت، تاریخ قطعی و سابقه"
+    },
+    {
+      "id": "LAB",
+      "name": "لابراتوار",
+      "dimensions": [
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 5,
+      "remainingAcceptance": "تمام مراحل، بازسازی/برگشت، هزینه و ارسال تکراری"
+    },
+    {
+      "id": "IMP",
+      "name": "ایمپلنت",
+      "dimensions": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 4,
+      "remainingAcceptance": "گردش جراحی تا پروتز، قطعات/لات و سهم بدون دوباره‌شماری"
+    },
+    {
+      "id": "FIN",
+      "name": "مالی مطب",
+      "dimensions": [
+        2,
+        2,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 6,
+      "remainingAcceptance": "دریافت/استرداد، تطبیق مستقل، ضدثبت تکراری و ممیزی"
+    },
+    {
+      "id": "INST",
+      "name": "اقساط",
+      "dimensions": [
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 5,
+      "remainingAcceptance": "وصول جزئی/معوق/تسویه زودتر و تطبیق اصل قرارداد"
+    },
+    {
+      "id": "CHQ",
+      "name": "چک پرداخت",
+      "dimensions": [
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 5,
+      "remainingAcceptance": "وصول/برگشت/ابطال/جایگزینی و یک بار ثبت اثر مالی"
+    },
+    {
+      "id": "GUA",
+      "name": "ضمانت",
+      "dimensions": [
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 5,
+      "remainingAcceptance": "ضمانت درآمد نیست؛ استرداد واقعی و اقساط/ایمپلنت"
+    },
+    {
+      "id": "DOC",
+      "name": "کارکرد و تسویه پزشک",
+      "dimensions": [
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 5,
+      "remainingAcceptance": "تمام قراردادها و پزشک مالک؛ پرداخت مدیر، بستن ماه و ضدتسویه تکراری"
+    },
+    {
+      "id": "INS",
+      "name": "بیمه",
+      "dimensions": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "مطالبه/رد/اصلاح، سهم بیمار/بیمه و تطبیق مستقل"
+    },
+    {
+      "id": "INV",
+      "name": "انبار",
+      "dimensions": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "مصرف/برگشت هم‌زمان، موجودی، انقضا و لات"
+    },
+    {
+      "id": "RX",
+      "name": "نسخه",
+      "dimensions": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "اعتبار داده، چاپ، مجوزها و بازخوانی پرونده"
+    },
+    {
+      "id": "RAD",
+      "name": "رادیولوژی",
+      "dimensions": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "فایل مجاز، دسترسی لینک، ذخیره/بازیابی و بازبینی انسانی"
+    },
+    {
+      "id": "STAFF",
+      "name": "پرسنل و نقش‌ها",
+      "dimensions": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 4,
+      "remainingAcceptance": "شش حساب مستقل، کلینیک دیگر، کاربر غیرفعال و درخواست مستقیم API"
+    },
+    {
+      "id": "REM",
+      "name": "یادآوری و پیامک",
+      "dimensions": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "زمان‌بندی، لغو، retry، ضدتکرار و رسید تحویل واقعی"
+    },
+    {
+      "id": "SYNC",
+      "name": "سینک و آفلاین",
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "scoreOutOf10": 4,
+      "remainingAcceptance": "دو دستگاه واردشده، قطع/وصل، تعارض و بازیابی صف"
+    },
+    {
+      "id": "BAK",
+      "name": "پشتیبان",
+      "dimensions": [
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "بازیابی مستقل رمز‌شدهٔ ابری و محلی در محیط خالی با روابط/رسانه"
+    },
+    {
+      "id": "RPT",
+      "name": "گزارش‌ها",
+      "dimensions": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 4,
+      "remainingAcceptance": "جمع‌ها و خروجی‌ها در برابر دفتر مستقل و دادهٔ پایدار"
+    },
+    {
+      "id": "WAIT",
+      "name": "سالن انتظار",
+      "dimensions": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "حریم خصوصی، فراخوان، خوانایی، ساختار و ساعت موبایل"
+    },
+    {
+      "id": "UX",
+      "name": "طراحی و دسترس‌پذیری",
+      "dimensions": [
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "scoreOutOf10": 3,
+      "remainingAcceptance": "قواعد قابل‌اعمال WCAG2.2، دو تم، صفحه‌کلید و صفحه‌خوان/دستگاه"
+    },
+    {
+      "id": "SEC",
+      "name": "امنیت",
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "scoreOutOf10": 4,
+      "remainingAcceptance": "کنترل‌به‌کنترل ASVS5 L2، دامنهٔ کاربرد، API، نشست، وابستگی و ماسک داده"
+    },
+    {
+      "id": "ANDROID",
+      "name": "Android بومی",
+      "dimensions": [
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scoreOutOf10": 2,
+      "remainingAcceptance": "به‌روزرسانی با امضای اصلی و حفظ داده روی دستگاه واقعی"
+    },
+    {
+      "id": "IOS",
+      "name": "iOS بومی",
+      "dimensions": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scoreOutOf10": 0,
+      "remainingAcceptance": "ساخت/امضای معتبر، نصب، مجوزها و داده روی آیفون واقعی"
+    },
+    {
+      "id": "LOCAL50K",
+      "name": "ظرفیت محلی",
+      "dimensions": [
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "scoreOutOf10": 7,
+      "remainingAcceptance": "۵۰هزار پرونده با سابقه مرتبط، رسانه، مقادیر مستقل و p95/p99"
+    },
+    {
+      "id": "SERVER50K",
+      "name": "ظرفیت سرور",
+      "dimensions": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scoreOutOf10": 0,
+      "remainingAcceptance": "۵۰هزار پرونده فقط سرور آزمایشی، کاربران هم‌زمان، p95/p99 و خطا"
+    }
+  ]
+}

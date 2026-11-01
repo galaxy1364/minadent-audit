@@ -465,6 +465,7 @@ export default function PersonalFinance() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="جستجوی مالی شخصی"
               placeholder="جستجو در عنوان، طرف حساب، شماره چک یا بانک..."
               className="w-full pr-8 pl-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />

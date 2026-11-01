@@ -994,6 +994,7 @@ export default function Prescriptions() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="جستجوی نسخه‌ها"
               placeholder="جستجوی نام بیمار، شماره پرونده، دارو یا کدرهگیری بیمه..."
               className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />

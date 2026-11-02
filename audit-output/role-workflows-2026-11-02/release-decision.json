@@ -1,0 +1,33 @@
+{
+  "allowed": false,
+  "problems": [
+    "Evidence does not identify the current code fingerprint",
+    "MD-PAT-ACCEPT-001: not_run",
+    "MD-APT-ACCEPT-001: blocked",
+    "MD-TRT-ACCEPT-001: not_run",
+    "MD-LAB-ACCEPT-001: not_run",
+    "MD-IMP-ACCEPT-001: not_run",
+    "MD-FIN-ACCEPT-001: not_run",
+    "MD-INST-ACCEPT-001: not_run",
+    "MD-CHQ-ACCEPT-001: not_run",
+    "MD-GUA-ACCEPT-001: not_run",
+    "MD-DOC-ACCEPT-001: not_run",
+    "MD-INS-ACCEPT-001: not_run",
+    "MD-INV-ACCEPT-001: not_run",
+    "MD-RX-ACCEPT-001: not_run",
+    "MD-RAD-ACCEPT-001: blocked",
+    "MD-STAFF-ACCEPT-001: not_run",
+    "MD-REM-ACCEPT-001: blocked",
+    "MD-SYNC-ACCEPT-001: blocked",
+    "MD-BAK-ACCEPT-001: blocked",
+    "MD-RPT-ACCEPT-001: not_run",
+    "MD-WAIT-ACCEPT-001: blocked",
+    "MD-UX-ACCEPT-001: blocked",
+    "MD-SEC-ACCEPT-001: blocked",
+    "MD-ANDROID-ACCEPT-001: blocked",
+    "MD-IOS-ACCEPT-001: blocked",
+    "MD-LOCAL50K-ACCEPT-001: not_run",
+    "MD-SERVER50K-ACCEPT-001: blocked",
+    "MD-RELEASE-ACCEPT-001: not_run"
+  ]
+}

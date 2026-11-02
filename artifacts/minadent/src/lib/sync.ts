@@ -291,7 +291,9 @@ async function pullTable(tableName: TableName): Promise<number> {
     }
   }
   // Commit only after all pages succeed. A partial failure is safely re-read next tick.
-  if (maxCursor) await db.sync_meta.put({ table_name: metaKey, last_sync_at: maxCursor })
+  // Presence also records a successful empty pull. An empty cursor must stay
+  // empty: advancing it to wall-clock time could skip older later arrivals.
+  await db.sync_meta.put({ table_name: metaKey, last_sync_at: maxCursor || lastSync || '' })
   if (received > 0) notifyDataChanged(tableName, 'update')
   return received
 }

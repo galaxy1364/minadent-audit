@@ -1,0 +1,19 @@
+{
+  "executedAt": "2026-11-02T05:42:48.623Z",
+  "environment": "Actual local Auth/PostgREST; synthetic fixtures; no API stubs or clinic-data writes",
+  "results": [
+    {
+      "id": "MD-FIN-DIR-SERVER-001",
+      "status": "failed",
+      "observed": {
+        "http": 404,
+        "rows": 0
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-LOOP",
+      "status": "failed",
+      "observed": "Financial directory unavailable"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { assertConsentSignatureIntegrity } from './signatureSecurity'
 import { validateConsentModification } from './consentValidation'
 import Dexie, { type Table } from 'dexie'
 import { db } from './db'
+import { isVerifiedBillingPatientReference } from './billingPatientDirectory'
 import type { PatientPolicy } from './insurance'
 import { DOCTOR_COLOR_PALETTE } from './doctorColors'
 import { queueOperation } from './sync'
@@ -117,10 +118,14 @@ async function tenantGet<T extends { clinic_id: string }>(table: Table<T, string
   return row?.clinic_id === clinicId ? row : undefined
 }
 
-async function assertTenantReferences(input: unknown, expectedId?: string): Promise<void> {
+async function assertTenantReferences(
+  input: unknown,
+  expectedId?: string,
+  allowFinancialIdentity = false
+): Promise<void> {
   requireClinicId()
   if (Array.isArray(input)) {
-    for (const item of input) await assertTenantReferences(item)
+    for (const item of input) await assertTenantReferences(item, undefined, allowFinancialIdentity)
     return
   }
   if (!input || typeof input !== 'object') return
@@ -145,6 +150,7 @@ async function assertTenantReferences(input: unknown, expectedId?: string): Prom
     const id = values[key]
     if (typeof id !== 'string' || !id.trim()) continue
     const linked = await table.get(id)
+    if (!linked && key === 'patient_id' && allowFinancialIdentity && isVerifiedBillingPatientReference(id)) continue
     if (!linked || linked.clinic_id !== CLINIC_ID) throw new Error('رکورد مرتبط متعلق به کلینیک فعال نیست: ' + key)
   }
 }
@@ -596,7 +602,7 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
 
   requireClinicId()
   assertPositivePayment(p.amount)
-  await assertTenantReferences(p)
+  await assertTenantReferences(p, undefined, true)
   const { clinic_id, ...rest } = p
   const id = uid()
   const payment: Payment = {
@@ -1216,9 +1222,9 @@ export async function createPaymentPlan(
     return db.transaction('rw', db.tables, async () => createPaymentPlan(p, installments, guaranteeCheque))
 
   requireClinicId()
-  await assertTenantReferences(p)
-  await assertTenantReferences(installments)
-  await assertTenantReferences(guaranteeCheque)
+  await assertTenantReferences(p, undefined, true)
+  await assertTenantReferences(installments, undefined, true)
+  await assertTenantReferences(guaranteeCheque, undefined, true)
   return db.transaction('rw', db.payment_plans, db.installments, db.cheques, db.sync_queue, async () => {
     const { clinic_id, ...rest } = p
     const planId = uid()
@@ -1303,7 +1309,7 @@ export async function createCheque(c: ChequeInput): Promise<Cheque> {
     return db.transaction('rw', db.tables, async () => createCheque(c))
 
   requireClinicId()
-  await assertTenantReferences(c)
+  await assertTenantReferences(c, undefined, true)
   const { clinic_id, ...rest } = c
   const id = uid()
   const cheque: Cheque = {
@@ -1325,7 +1331,7 @@ export async function updateCheque(id: string, updates: Partial<ChequeInput>): P
     return db.transaction('rw', db.tables, async () => updateCheque(id, updates))
 
   requireClinicId()
-  await assertTenantReferences(updates, id)
+  await assertTenantReferences(updates, id, true)
   const existing = await tenantGet(db.cheques, id)
   if (!existing) throw new Error('چک یافت نشد')
   const { clinic_id, ...rest } = updates
@@ -1662,7 +1668,7 @@ export async function updatePaymentPlan(id: string, updates: Partial<PaymentPlan
     return db.transaction('rw', db.tables, async () => updatePaymentPlan(id, updates))
 
   requireClinicId()
-  await assertTenantReferences(updates, id)
+  await assertTenantReferences(updates, id, true)
   const existing = await tenantGet(db.payment_plans, id)
   if (!existing) throw new Error('طرح قسطی یافت نشد')
   const { clinic_id, ...rest } = updates
@@ -2127,7 +2133,7 @@ export async function updatePayment(id: string, updates: Partial<PaymentInput>):
     return db.transaction('rw', db.tables, async () => updatePayment(id, updates))
 
   requireClinicId()
-  await assertTenantReferences(updates, id)
+  await assertTenantReferences(updates, id, true)
   return db.transaction('rw', db.payments, db.encounters, db.implant_cases, db.sync_queue, async () => {
     const existing = await tenantGet(db.payments, id)
     if (!existing) throw new Error('پرداخت یافت نشد')

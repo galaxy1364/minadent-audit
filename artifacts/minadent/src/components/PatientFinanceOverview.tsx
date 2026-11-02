@@ -12,7 +12,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
-import { calcPatientBalance, isPaymentVoided } from '../lib/finance'
+import { calcPatientBalance, isPaymentVoided, type PatientBalance } from '../lib/finance'
 import { resolveAttribution } from '../lib/paymentAttribution'
 import { toothLabelWithWord } from '../lib/toothLabel'
 import { summariseCheques, type ChequeLike } from '../lib/chequeSummary'
@@ -44,6 +44,7 @@ export interface PatientFinanceOverviewProps {
   onTransferCheque?: (cheque: ChequeLike) => void
   onReturnGuarantee?: (cheque: ChequeLike) => void
   hasMedicalAlerts?: boolean
+  balanceOverride?: PatientBalance
   currentPatient?: Patient
   allPatients?: Patient[]
   allPayments?: Payment[]
@@ -68,6 +69,7 @@ export function PatientFinanceOverview({
   onTransferCheque,
   onReturnGuarantee,
   currentPatient,
+  balanceOverride,
   allPatients = [],
   allPayments,
   allTreatments,
@@ -111,12 +113,13 @@ export function PatientFinanceOverview({
 
   const balance = useMemo(
     () =>
+      balanceOverride ??
       calcPatientBalance(
         payments.filter((p) => p.patient_id === patientId),
         treatments.filter((t) => t.patient_id === patientId),
         implantCases.filter((c) => c.patient_id === patientId)
       ),
-    [payments, treatments, implantCases, patientId]
+    [payments, treatments, implantCases, patientId, balanceOverride]
   )
 
   const chq = useMemo(() => summariseCheques(cheques, patientId), [cheques, patientId])

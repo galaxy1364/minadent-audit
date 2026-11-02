@@ -218,7 +218,7 @@ export function computeDailyPosReconciliation(
  */
 export function generatePosReceiptHtml(
   payment: Payment,
-  patient: Patient,
+  patient: Pick<Patient, 'first_name' | 'last_name'> & Partial<Pick<Patient, 'file_number'>>,
   clinicInfo?: { name?: string; phone?: string; address?: string }
 ): string {
   const rrn = payment.pos_rrn || payment.reference || '—'

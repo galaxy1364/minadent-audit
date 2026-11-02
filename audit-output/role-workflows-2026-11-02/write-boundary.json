@@ -1,0 +1,26 @@
+{
+  "executedAt": "2026-11-02T06:02:44.191Z",
+  "environment": "Actual local accountant Auth/API, synthetic fixtures; independent administrator readback",
+  "results": [
+    {
+      "id": "MD-FIN-WRITE-BOUNDARY-001",
+      "status": "passed",
+      "observed": {
+        "http": 400,
+        "databaseCode": "23514",
+        "persistedRows": 0
+      },
+      "scope": "Own-clinic receipt referencing foreign-clinic patient"
+    },
+    {
+      "id": "MD-FIN-WRITE-BOUNDARY-002",
+      "status": "passed",
+      "observed": {
+        "http": 403,
+        "databaseCode": "42501",
+        "persistedRows": 0
+      },
+      "scope": "Spoofed foreign clinic on receipt"
+    }
+  ]
+}

@@ -122,6 +122,17 @@ import {
   LabOrder,
 } from '../types'
 import { calcAllPatientBalances } from '../lib/finance'
+import {
+  fetchBillingPatientDirectory,
+  projectedPatientBalances,
+  type PatientChoice,
+  type FinancialPatientCost,
+} from '../lib/billingPatientDirectory'
+import { getActivePrincipal } from '../lib/tenantSession'
+import { canAccess } from '../lib/permissions'
+import { isDemoMode } from '../lib/demoMode'
+import { subscribeSync } from '../lib/sync'
+import { db } from '../lib/db'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { fetchCashRegisterSessions, openCashRegisterSession, closeCashRegisterSession } from '../lib/api'
 import type { CashRegisterSession } from '../types'
@@ -220,9 +231,18 @@ export default function Billing() {
   const [cheques, setCheques] = useState<Cheque[]>([])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
-  const [patients, setPatients] = useState<Patient[]>([])
+  const [patients, setPatients] = useState<PatientChoice[]>([])
+  const [clinicalPatients, setClinicalPatients] = useState<Patient[]>([])
+  const [financialPatientCosts, setFinancialPatientCosts] = useState<FinancialPatientCost[] | null>(null)
+  const [financialProjectionPending, setFinancialProjectionPending] = useState(false)
+  const projectionSyncRef = useRef<string | null>(null)
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [loading, setLoading] = useState(true)
+  const [initialLoadError, setInitialLoadError] = useState(false)
+  const initialLoadSettledRef = useRef(false)
+  const financialReadinessWaitingRef = useRef(false)
+  const loadInFlightRef = useRef(false)
+  const reloadRequestedRef = useRef(false)
 
   // Tab state
   const [activeTab, setActiveTab] = useState('payments')
@@ -384,15 +404,23 @@ export default function Billing() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (): Promise<void> => {
+    if (loadInFlightRef.current) {
+      reloadRequestedRef.current = true
+      return
+    }
+    loadInFlightRef.current = true
+    setLoading(!initialLoadSettledRef.current)
+    setInitialLoadError(false)
     try {
       const [pays, encs, chqs, plans, pats, exps, trts, implCases, cashSess, docs, labs] = await Promise.all([
         fetchPayments(),
         fetchEncounters(),
         fetchCheques(),
         fetchPaymentPlans(),
-        fetchPatients(),
+        canAccess(getActivePrincipal()?.role, '/patients') || isDemoMode()
+          ? fetchPatients().then((patients) => ({ patients, clinicalPatients: patients, costs: null }))
+          : fetchBillingPatientDirectory().then((directory) => ({ ...directory, clinicalPatients: [] })),
         fetchExpenses(),
         fetchTreatments(),
         fetchImplantCases(),
@@ -400,11 +428,20 @@ export default function Billing() {
         fetchDoctors(),
         fetchLabOrders(),
       ])
-      setPayments(pays)
+      if (pats.costs !== null && !(await db.sync_meta.get(`${getActivePrincipal()?.clinic_id}:payments`))) {
+        financialReadinessWaitingRef.current = true
+        return
+      }
+      financialReadinessWaitingRef.current = false
+      // The directory request may span many pages. Re-read receipts after the
+      // successful-pull marker, not the earlier parallel cold-cache snapshot.
+      setPayments(pats.costs === null ? pays : await fetchPayments())
       setEncounters(encs)
       setCheques(chqs)
       setPaymentPlans(plans)
-      setPatients(pats)
+      setPatients(pats.patients)
+      setClinicalPatients(pats.clinicalPatients)
+      setFinancialPatientCosts(pats.costs)
       setExpenses(exps)
       setTreatments(trts)
       setImplantCases(implCases)
@@ -412,17 +449,43 @@ export default function Billing() {
       setCashSessions(cashSess)
       setOpenSession(cashSess.find((s) => s.status === 'open') || null)
       setLabOrders(labs)
+      initialLoadSettledRef.current = true
     } catch (err) {
+      financialReadinessWaitingRef.current = false
       console.error('Error loading billing data:', err)
       showToast('error', 'خطا در بارگذاری اطلاعات مالی')
+      if (!initialLoadSettledRef.current) setInitialLoadError(true)
     } finally {
-      setLoading(false)
+      setLoading(financialReadinessWaitingRef.current && !initialLoadSettledRef.current)
+      loadInFlightRef.current = false
+      if (reloadRequestedRef.current) {
+        reloadRequestedRef.current = false
+        queueMicrotask(() => {
+          void loadData()
+        })
+      }
     }
   }, [])
 
   useEffect(() => {
     loadData()
   }, [loadData])
+  useEffect(
+    () =>
+      subscribeSync((status, pending, lastSync, failed) => {
+        setFinancialProjectionPending(pending > 0 || failed > 0 || status === 'error' || status === 'offline')
+        const previous = projectionSyncRef.current
+        projectionSyncRef.current = lastSync
+        if (
+          (financialPatientCosts !== null || financialReadinessWaitingRef.current) &&
+          lastSync &&
+          previous !== lastSync &&
+          pending === 0
+        )
+          void loadData()
+      }),
+    [loadData, financialPatientCosts]
+  )
   useDataRefresh(
     [
       'payments',
@@ -497,7 +560,7 @@ export default function Billing() {
   // ===========================================================================
 
   const patientMap = useMemo(() => {
-    const map = new Map<string, Patient>()
+    const map = new Map<string, PatientChoice>()
     patients.forEach((p) => map.set(p.id, p))
     return map
   }, [patients])
@@ -514,8 +577,11 @@ export default function Billing() {
   // and the payment-form debt breakdown can both read the full
   // per-patient balance objects (not just the plain balance number).
   const patientBalancesMap = useMemo(
-    () => calcAllPatientBalances(payments, treatments, implantCases).byPatient,
-    [payments, treatments, implantCases]
+    () =>
+      financialPatientCosts === null
+        ? calcAllPatientBalances(payments, treatments, implantCases).byPatient
+        : projectedPatientBalances(financialPatientCosts, payments),
+    [payments, treatments, implantCases, financialPatientCosts]
   )
 
   const stats = useMemo(() => {
@@ -1582,9 +1648,11 @@ export default function Billing() {
                         onClick={() => {
                           chimes.playPop()
                           h.tap()
-                          const patient =
-                            patientMap.get(p.patient_id) ||
-                            ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
+                          const patient = patientMap.get(p.patient_id) || {
+                            id: p.patient_id,
+                            first_name: 'بیمار',
+                            last_name: 'محترم',
+                          }
                           const slipHtml = generatePosReceiptHtml(p, patient, { name: 'کلینیک تخصصی دندانپزشکی مینا' })
                           const win = window.open('', '_blank', 'width=420,height=600')
                           if (win) {
@@ -1979,9 +2047,11 @@ export default function Billing() {
                         onClick={() => {
                           chimes.playPop()
                           h.tap()
-                          const patient =
-                            patientMap.get(p.patient_id) ||
-                            ({ id: p.patient_id, first_name: 'بیمار', last_name: 'محترم' } as Patient)
+                          const patient = patientMap.get(p.patient_id) || {
+                            id: p.patient_id,
+                            first_name: 'بیمار',
+                            last_name: 'محترم',
+                          }
                           const slipHtml = generatePosReceiptHtml(p, patient, {
                             name: 'کلینیک تخصصی دندانپزشکی مینا',
                           })
@@ -4248,6 +4318,7 @@ export default function Billing() {
   if (loading) {
     return (
       <div className="space-y-4" aria-busy="true" aria-live="polite">
+        <p>در حال دریافت دفتر مالی؛ ثبت پرداخت پس از تکمیل دریافت فعال می‌شود.</p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="skeleton h-24 rounded-2xl" />
@@ -4259,6 +4330,21 @@ export default function Billing() {
             <div key={i} className="skeleton h-20 rounded-2xl" />
           ))}
         </div>
+      </div>
+    )
+  }
+
+  if (initialLoadError && !initialLoadSettledRef.current) {
+    return (
+      <div role="alert" className="space-y-3">
+        <p>دریافت اطلاعات مالی کامل نشد. اتصال و وضعیت همگام‌سازی را بررسی کنید.</p>
+        <Button
+          onClick={() => {
+            void loadData()
+          }}
+        >
+          تلاش دوباره
+        </Button>
       </div>
     )
   }
@@ -4279,6 +4365,16 @@ export default function Billing() {
       style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
       {...ptr.handlers}
     >
+      {financialPatientCosts !== null && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+        >
+          {financialProjectionPending
+            ? 'ماندهٔ ایمپلنت در انتظار همگام‌سازی است؛ تغییرات محلی هنوز در ماندهٔ سرور قطعی نشده‌اند.'
+            : 'هزینه و وصول ایمپلنت بر پایهٔ آخرین دریافت از سرور است؛ دریافت‌های عادی ثبت‌شده روی این دستگاه نیز در مانده لحاظ شده‌اند.'}
+        </p>
+      )}
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
@@ -4311,8 +4407,11 @@ export default function Billing() {
             patientName={getPatientName(financeOverviewPatientId)}
             payments={payments}
             treatments={treatments}
-            currentPatient={patients.find((x) => x.id === financeOverviewPatientId)}
-            allPatients={patients}
+            currentPatient={clinicalPatients.find((x) => x.id === financeOverviewPatientId)}
+            allPatients={clinicalPatients}
+            balanceOverride={
+              financialPatientCosts === null ? undefined : patientBalancesMap.get(financeOverviewPatientId)
+            }
             allPayments={payments}
             allTreatments={treatments}
             doctors={doctors as never}

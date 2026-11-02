@@ -1,0 +1,275 @@
+{
+  "assessedAt": "2026-11-02T06:08:17.726Z",
+  "baseCommit": "c02c74b90414300650f91cdaff9ed38565de48e7",
+  "baselineRuntimeSourceFingerprint": "c89ad0aee5d4853dbe65b92f2d19a546e94360b89383fa75fc0c6290b48e0ed0",
+  "runtimeSourceFingerprint": "e2331894a29897ea55a4df726fb0d765b4381a60ebf56d1e4b581fb45f88341a",
+  "repositorySourceFingerprint": "2b097b115a391fb98acf8dff13fc8ec049664bbb2a4c5bc5e02219548e6ae55d",
+  "scope": "Local accountant patient selection and ordinary synthetic cash receipt; production unchanged",
+  "passed": {
+    "unitTests": 2089,
+    "unitFiles": 186,
+    "browserChecks": 7,
+    "serverReadSecurityChecks": 10,
+    "serverWriteDenialChecks": 2,
+    "internalRepositoryRules": 303
+  },
+  "correctionId": "MD-FIN-ROLE-PATIENT-001",
+  "migrationsApplied": {
+    "local": [
+      "20261102053927_billing_patient_directory.sql"
+    ],
+    "hosted": []
+  },
+  "preservedFailures": [
+    "Initial empty patient selector",
+    "Cold-ledger readiness and modal refresh",
+    "Nested installment patient reference",
+    "Same-principal directory reference during background refresh"
+  ],
+  "notAccepted": [
+    "Comprehensive release",
+    "All cheque/installment/implant UI lifecycles",
+    "Interrupted/double-submit UI recovery",
+    "Physical devices",
+    "Hosted capacity",
+    "Provider delivery",
+    "Independent backup restore",
+    "Monthly doctor settlement"
+  ],
+  "canonicalDecision": {
+    "allowed": false,
+    "exitCode": 1,
+    "problems": 28
+  },
+  "rufloNativeConnectorAvailable": false,
+  "selected": [
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-payment-current-failure.png",
+      "sha256": "8ebd039e0b27a40bb1dfa55ce0a44787f0063fe3cf17f51601142cc9671a6850"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-payment-green.png",
+      "sha256": "f3d2ca264fec6816895c74e8539c2344ee0365ea671a481f0e58117fd055316e"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-payment.json",
+      "sha256": "cbca12307da8e8d43e65c8568c14587bce9fcc7eb63c4fa1b06dc43057214167"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-payment.png",
+      "sha256": "75845f8635c14edf454752048cce9cc70696dfdda934f9ea773b78261d605c85"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-receipt-before-ledger-readiness-fix.json",
+      "sha256": "d46393196b007d657d05735f5b55254d6e1d3c101ad949cfcd459a7e84ba500e"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-receipt-before-reference-refresh-fix.json",
+      "sha256": "9a8909a2ac76281708b807408200839262867c450e5d540325083ac3db860de1"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/accountant-receipt-green.json",
+      "sha256": "079570b7e82c51630be345b5239a260d37c419c4ec93726b9fcc760bf99195ae"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/apply-financial-directory-local.mjs",
+      "sha256": "c4b6c24fceca3414bc85d24a5d85f75c45cbf34e1200188b5794ed6b1a283c97"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/build-final.json",
+      "sha256": "fd14476a42495a248787849efbd6f2afffb6be2959f81cb3f0b1426d22712e7f"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/build-financial-candidate.mjs",
+      "sha256": "d2580cf0b0f769bf9765a7db00a0a55ce1547a10abc2011d206f393238ed4f5f"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/empty-ledger-red.json",
+      "sha256": "6532d84288d178239e3276117eec23f05f944bcb7fbe1cc784393edfbb0f00cb"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/finalize-workflow-evidence.mjs",
+      "sha256": "b173b66adabefa907b5ee1aa87a5ed93b16a2b5f8a7221bb2b4f1f288b31a634"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/focused-final.json",
+      "sha256": "82a5b271a7e757935cc19bea7306c4a4692c5b32960ccfb5c7f7b529101de777"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/full-unit-before-readiness-fix.json",
+      "sha256": "ed98bf500623a5dd587765d91f36643c03cc83ddc01675853cc0aba111f7c759"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/full-unit-final.json",
+      "sha256": "6452e510c6ab5bbaee29cfcc4bb1d41b3efe293791166379429352100e33b351"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/installments-reference-red.json",
+      "sha256": "b9b66c44781ee80d9d6593543aaa53d4a90aa4c06ec47bbde5bf882484d912c1"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/MD-FIN-BUILD-BUNDLE.log",
+      "sha256": "82e6df8292c335a1e4689713235e95f9d5f67960ad5bca0f6bba51a1add8f5f3"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/MD-FIN-BUILD-SOURCE.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/MD-FIN-BUILD-TESTS.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/MD-FIN-STATIC-FORMAT.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/MD-FIN-STATIC-LINT.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/overview-red.json",
+      "sha256": "b663bd1f028674e3ad9ce8078b6440d6d0f49d8b8621911d10b35d2096499cf2"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/probe-accountant-payment.mts",
+      "sha256": "cd3bdad0a6e65add2e23774645d7ca283256cf81e341f8e372d4c1c21d582e76"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/reference-red.json",
+      "sha256": "7e541f070e2b1cecdd55b50390368230d44d9ff878484ce9259c0af459036e75"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/reference-refresh-red.json",
+      "sha256": "b99c7da56cdacf12a1c346a4af9d967d0c3b89e68294d5c8307f7301b3544e2a"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/release-decision.json",
+      "sha256": "f347e6f07ba1057992b0546338dbceb5eab06d779c830cfbd2474e9be2f5f285"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/ROLE-WORKFLOWS-FA.md",
+      "sha256": "49074ee30768b7c63b345c61ed8aa0b3a2c30ae7d07cc1ee6d5195dd7c5f1866"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/root-rules-final.log",
+      "sha256": "c7acce56e99cb0e58a24f1f13982cbaddcb10a0634f1ab7e2575d1318d963646"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/server-green.json",
+      "sha256": "79acf65bfb4013e86fbb035f0f31481eb6a911e0bf01a56fd7d3e7a3f908ecd0"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/server-red.json",
+      "sha256": "2bd77df9569e49f7e6208cba1dd5eb4ed9fb161482ed9c92a7ac8740af6623d3"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/start-financial-candidate.mjs",
+      "sha256": "cd542350d680df00f3a6f6f45b926caae09a1b0248b4585ed7118b4c737a238d"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/static-final.json",
+      "sha256": "857d5c7e7595324c7aeaf6da9947dbeec4708fb54cebd22970076f79e65a72e1"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/test-accountant-receipt.mts",
+      "sha256": "cb1ce32b81fc55805686953c5b65befead2872af2d3bd0dca98970a92179a5c5"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/unit-green-initial.json",
+      "sha256": "43475b2c7cedf09603e8be9b0b2c24b1f4e0b167df985db3c51519fb85d0845c"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/unit-green.json",
+      "sha256": "4b11b75b876ba7798f47c3844d5f509a5abbbef7fc3032d0a7fc6286074065f6"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/unit-red.json",
+      "sha256": "6c532fa3b82e6bc7e1ef6b5e61848c638fa74f3ecf926ffedab255ca2d7060ed"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/verify-financial-directory.mjs",
+      "sha256": "f1e7b814a8e094d57c11eb6d0f319796d657ce731f4c13d5c95cea4a4e387509"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/verify-financial-write-boundary.mjs",
+      "sha256": "332e96ce97ae7d3c9810f0dc5bc6885e5f0f9c6900e41222fe8bf9a4b56d907f"
+    },
+    {
+      "path": "audit-output/role-workflows-2026-11-02/write-boundary.json",
+      "sha256": "a3aa2b2a41f156b0d48a1134165fd1f6aba3e4ee3a8fb83e3ef4ff8048cbff03"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/billingPatientDirectory.ts",
+      "sha256": "e1df74449d0893312933817af522658c05d606e3b262b9400e6dfbbd2ef03bf4"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/billingPatientDirectory.test.ts",
+      "sha256": "516cbaad5de36288a5cb296ef16286fee207e933e4e2fcbb0b86efef4097b536"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/apiFinancialIdentity.test.ts",
+      "sha256": "b887eecb4520d881ea8b927a644e0ff166a80f5b42e33d34acfd171faa75807f"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/api.ts",
+      "sha256": "712124a494a0ad2c6af0c4483f5e7e12576ab69162ba05355a3e963f18eddea5"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/posTerminal.ts",
+      "sha256": "46155d628e49e212dc4da833bfbb5d59bee58902e488d4da14fbcf60f53b3e62"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/sync.ts",
+      "sha256": "762f92a8b077f6a1c5810acf3b8a0bd0f85088fc5471e9bbc307cc2324c6c347"
+    },
+    {
+      "path": "artifacts/minadent/src/lib/sync.test.ts",
+      "sha256": "125e6917ab0a87a8aa0d9ed582aa614b4b2e7391c2e15b5b3d54bf27b02e4695"
+    },
+    {
+      "path": "artifacts/minadent/src/pages/Billing.tsx",
+      "sha256": "2d01996e8210269fe44efdc23a360ffc1f97033e9cbaf3a593a95897bd5cc409"
+    },
+    {
+      "path": "artifacts/minadent/src/components/PatientSelect.tsx",
+      "sha256": "eb4d2b72eeb002f7d03db56bbba8eaf81921be63b60233c15ca93ab9241714db"
+    },
+    {
+      "path": "artifacts/minadent/src/components/PatientSelect.test.tsx",
+      "sha256": "c00ee7e3080c5fd2f17095de0a12cff1aaeb3c67db5ef7be9a984a633dc99c4b"
+    },
+    {
+      "path": "artifacts/minadent/src/components/PatientFinanceOverview.tsx",
+      "sha256": "513d2f5d1fd4a3151451e707e39672b6dcb943c39e9cc41f85ba80c17485aae6"
+    },
+    {
+      "path": "artifacts/minadent/src/components/PatientFinanceOverview.projection.test.tsx",
+      "sha256": "1247d23ee10b497741bede86e1f9b960cc65dafb159965c285f1cf43a28b8302"
+    },
+    {
+      "path": "artifacts/minadent/supabase/migrations/20261102053927_billing_patient_directory.sql",
+      "sha256": "921d98d5baf1e97658bae306a6d0b8fa0cf8aaec23db151058f2181da35b89b9"
+    },
+    {
+      "path": "artifacts/minadent/supabase/local/README.md",
+      "sha256": "47274535401fddbf24d3b49bea7bfc2464b49fd5611b615649e248e4e78af12c"
+    },
+    {
+      "path": "artifacts/minadent/docs/PERMANENT_MEMORY.md",
+      "sha256": "97e1e3a321f3ffa94fff1df6fa5a8e3e2944d264b8203b56139937296e01f0d3"
+    },
+    {
+      "path": "artifacts/minadent/docs/CHANGELOG.md",
+      "sha256": "6782d9eb78c2f506b9eca45d978f4d16be0b507ee8245cf4c77f51f4c1c475af"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-02-role-workflow-repair.md",
+      "sha256": "0c8a59f513f29de27d29aba2294eeaa92cd3efb9d4566ad8792cbb351a218db4"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "b49baf32dc2170dfcbb1ff42ace7fce510ca444b2f9d46fef3a228c4e52e41b6"
+    }
+  ]
+}

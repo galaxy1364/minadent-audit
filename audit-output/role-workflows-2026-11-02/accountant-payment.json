@@ -1,0 +1,15 @@
+{
+  "executedAt": "2026-11-02T05:32:00.241Z",
+  "environment": "Actual local Auth/API and compiled app; synthetic clinic; no API stubs",
+  "role": "accountant",
+  "results": [
+    {
+      "id": "MD-FIN-ROLE-PATIENT-001",
+      "status": "failed",
+      "expected": "Authorized accountant can select a patient in the actual new-payment form without full clinical-file permission",
+      "observedSelectablePatients": 0,
+      "writesPerformed": false
+    }
+  ],
+  "errors": []
+}

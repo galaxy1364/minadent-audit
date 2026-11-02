@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Select } from './ui'
 import { formatCurrency, toPersianDigits } from '../lib/persianDate'
-import type { Patient } from '../types'
+import type { PatientChoice } from '../lib/billingPatientDirectory'
 import type { PatientBalance } from '../lib/finance'
 import { buildPatientAlerts, alertChips } from '../lib/patientAlerts'
 import { h } from '../lib/haptics'
@@ -30,7 +30,7 @@ export interface PatientSelectProps {
   label?: string
   value: string
   onChange: (patientId: string) => void
-  patients: Patient[]
+  patients: PatientChoice[]
   /** مانده‌حساب هر بیمار، اگر صفحه آن را دارد. */
   balances?: Map<string, PatientBalance>
   /** گزینه‌ی «بدون بیمار مشخص» — برای یادآورها. */
@@ -41,7 +41,7 @@ export interface PatientSelectProps {
 }
 
 /** «مهدی امیری — MD-1000» — یک قالب، همه‌جا. */
-export function patientLabel(p: Patient): string {
+export function patientLabel(p: PatientChoice): string {
   const name = `${p.first_name} ${p.last_name}`.trim()
   return p.file_number ? `${name} — ${p.file_number}` : name
 }
@@ -76,7 +76,10 @@ export function PatientSelect({
   }, [selectable, query])
 
   const options = useMemo(() => {
-    const rows = filtered.map((p) => {
+    const visible = filtered.slice(0, 50)
+    const selected = selectable.find((p) => p.id === value)
+    if (selected && !visible.some((p) => p.id === value)) visible.push(selected)
+    const rows = visible.map((p) => {
       const balance = balances?.get(p.id)?.balance ?? 0
       // The marker goes in the label rather than beside the field because
       // a native <select> renders only text — and this has to work the
@@ -94,7 +97,7 @@ export function PatientSelect({
       return { value: p.id, label: `${patientLabel(p)}${warn}${debt}` }
     })
     return allowEmpty ? [{ value: '', label: emptyLabel }, ...rows] : rows
-  }, [filtered, balances, allowEmpty, emptyLabel])
+  }, [filtered, selectable, value, balances, allowEmpty, emptyLabel])
 
   const showSearch = selectable.length > 8
 
@@ -113,6 +116,7 @@ export function PatientSelect({
       {showSearch && (
         <input
           type="text"
+          aria-label={`جستجوی ${label}`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`جستجو در ${toPersianDigits(selectable.length)} بیمار…`}
@@ -126,6 +130,9 @@ export function PatientSelect({
         options={options}
         placeholder={placeholder}
       />
+      {filtered.length > 50 && (
+        <p className="mt-1 text-xs text-slate-500">۵۰ نتیجهٔ اول نمایش داده می‌شود؛ برای یافتن بیمار جستجو کنید.</p>
+      )}
       {query && filtered.length === 0 && <p className="mt-1 text-xs text-slate-500">بیماری با این مشخصات پیدا نشد</p>}
     </div>
   )

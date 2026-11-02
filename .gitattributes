@@ -5,3 +5,6 @@ audit-output/acceptance-2026-11-01/*.json -text
 docs/acceptance/candidate-local-server-results.json -text
 
 audit-output/local-volume-2026-11-01/*.json -text
+audit-output/role-workflows-2026-11-02/*.json -text
+# Keep raw build-reporter whitespace as evidence; source checks stay enabled.
+audit-output/role-workflows-2026-11-02/MD-FIN-BUILD-BUNDLE.log -whitespace

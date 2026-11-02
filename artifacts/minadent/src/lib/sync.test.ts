@@ -301,6 +301,14 @@ const isolatedSyncNow = async (): Promise<typeof syncNow> => {
 /** What the server answers for a table that genuinely does not exist. */
 const MISSING_TABLE_ERROR = { code: '42P01', message: 'relation "perio_exams" does not exist' }
 
+it('MD-SYNC-068: an empty successful pull is distinguishable from not-yet-loaded without advancing its cursor', async () => {
+  await (
+    await isolatedSyncNow()
+  )()
+  expect(state.syncMeta['clinic-1:payments']).toEqual({ table_name: 'clinic-1:payments', last_sync_at: '' })
+  expect(state.pullRequests.filter((r) => r.table === 'payments').every((r) => !r.lowerBound)).toBe(true)
+})
+
 describe('🔴 پرونده‌ای که سرور ندارد، هرگز نباید حذف شود', () => {
   // The genuine earlier defect: when a table is absent server-side, the push
   // tick used to DELETE that table's queued writes, destroying a clinical

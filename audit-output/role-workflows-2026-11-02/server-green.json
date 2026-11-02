@@ -1,0 +1,82 @@
+{
+  "executedAt": "2026-11-02T05:47:16.767Z",
+  "environment": "Actual local Auth/PostgREST; synthetic fixtures; no API stubs or clinic-data writes",
+  "results": [
+    {
+      "id": "MD-FIN-DIR-SERVER-001",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 500
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-002",
+      "status": "passed",
+      "observed": {
+        "allowedFieldsOnly": true,
+        "checkedRows": 500
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-003",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "rows": 500
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-004",
+      "status": "passed",
+      "observed": {
+        "requested": 100000,
+        "returned": 500
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-005",
+      "status": "passed",
+      "observed": {
+        "http": 401
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-DOCTOR",
+      "status": "passed",
+      "observed": {
+        "http": 403
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-LAB_TECHNICIAN",
+      "status": "passed",
+      "observed": {
+        "http": 403
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-008",
+      "status": "passed",
+      "observed": {
+        "http": 403
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-009",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "onlyOwnClinic": true
+      }
+    },
+    {
+      "id": "MD-FIN-DIR-SERVER-010",
+      "status": "passed",
+      "observed": {
+        "http": 200,
+        "clinicalRowsVisible": 0
+      }
+    }
+  ]
+}

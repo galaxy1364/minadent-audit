@@ -1,0 +1,25 @@
+{
+  "executedAt": "2026-11-02T05:51:21.940Z",
+  "environment": "Actual local Auth/API/browser; no API stubs; synthetic fixture",
+  "sourceRuntimeFingerprint": "ed14ba7f18acc8e26a91091a04b097139b1380b0b0665b6a0d4dcb6706bf64f0",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-FIN-ROLE-PATIENT-001",
+      "status": "passed",
+      "visibleOptionsIncludingPlaceholder": 51,
+      "clinicalPermissionGranted": false
+    },
+    {
+      "id": "MD-FIN-ROLE-PATIENT-002",
+      "status": "passed",
+      "scope": "Search reaches the last of 50000 local patients"
+    },
+    {
+      "id": "MD-FIN-ROLE-LOOP-001",
+      "status": "failed",
+      "observed": "Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('dialog', { name: 'ثبت پرداخت جدید' })\nExpected substring: \"۲۸٬۰۰۰٬۰۰۰\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toContainText\" getByRole('dialog', { name: 'ثبت پرداخت جدید' }) with timeout 5000ms\n  - waiting for getByRole('dialog', { name: 'ثبت پرداخت جدید' })\n    3 × locator resolved to <div tabindex=\"-1\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":r5:\" class=\"w-full max-w-none bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto focus:outline-none h-[100dvh] rounded-none fullmodal-in\">…</div>\n      - unexpected value \"ثبت پرداخت جدید۱بیمار و مبلغ۲روش و تاریخ۳یادداشتبیمار *انتخاب بیمارSYNTHETIC Volume 00001 — VOL-00001 • بدهکار ۳۰,۰۰۰,۰۰۰ تبیمار بدهکارمانده حساب: ۳۰,۰۰۰,۰۰۰ تومانکل هزینه‌ی درمان۳۰,۰۰۰,۰۰۰ تقبلاً پرداخت‌شده۰ تمانده‌حساب۳۰,۰۰۰,۰۰۰ ت (بدهکار)پ"
+    }
+  ],
+  "errors": []
+}

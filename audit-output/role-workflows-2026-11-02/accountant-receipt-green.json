@@ -1,0 +1,49 @@
+{
+  "executedAt": "2026-11-02T06:00:25.411Z",
+  "environment": "Actual local Auth/API/browser; no API stubs; synthetic fixture",
+  "sourceRuntimeFingerprint": "e2331894a29897ea55a4df726fb0d765b4381a60ebf56d1e4b581fb45f88341a",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-FIN-ROLE-PATIENT-001",
+      "status": "passed",
+      "visibleOptionsIncludingPlaceholder": 51,
+      "clinicalPermissionGranted": false
+    },
+    {
+      "id": "MD-FIN-ROLE-PATIENT-002",
+      "status": "passed",
+      "scope": "Search reaches the last of 50000 local patients"
+    },
+    {
+      "id": "MD-FIN-ROLE-BALANCE-001",
+      "status": "passed",
+      "expectedIndependentSqlBalance": 27876544
+    },
+    {
+      "id": "MD-FIN-ROLE-REFRESH-001",
+      "status": "passed",
+      "scope": "Injected local refresh with actual data read; not remote transport proof"
+    },
+    {
+      "id": "MD-FIN-ROLE-RECEIPT-001",
+      "status": "passed",
+      "persistedRows": 1,
+      "amount": 123456,
+      "paymentMethod": "cash",
+      "expectedBalanceAfter": 27753088,
+      "scope": "Synthetic receipt in real local clinic ledger; not a bank transaction"
+    },
+    {
+      "id": "MD-FIN-ROLE-RELOAD-001",
+      "status": "passed",
+      "scope": "Reloaded authenticated form matches independent persisted ledger"
+    },
+    {
+      "id": "MD-FIN-ROLE-CLINICAL-001",
+      "status": "passed",
+      "clinicalRowsInLocalCache": 0
+    }
+  ],
+  "errors": []
+}

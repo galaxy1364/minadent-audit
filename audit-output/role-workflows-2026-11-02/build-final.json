@@ -1,0 +1,21 @@
+{
+  "executedAt": "2026-11-02T05:59:26.502Z",
+  "sourceFingerprint": "e2331894a29897ea55a4df726fb0d765b4381a60ebf56d1e4b581fb45f88341a",
+  "results": [
+    {
+      "id": "MD-FIN-BUILD-SOURCE",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-FIN-BUILD-TESTS",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-FIN-BUILD-BUNDLE",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ]
+}

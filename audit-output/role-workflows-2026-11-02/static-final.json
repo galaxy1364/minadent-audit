@@ -1,0 +1,15 @@
+{
+  "executedAt": "2026-11-02T06:08:14.370Z",
+  "results": [
+    {
+      "id": "MD-FIN-STATIC-LINT",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-FIN-STATIC-FORMAT",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ]
+}

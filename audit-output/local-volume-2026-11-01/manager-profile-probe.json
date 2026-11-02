@@ -1,0 +1,10 @@
+{
+  "executedAt": "2026-11-01T20:55:02.475Z",
+  "id": "MD-ROLE-MANAGER-CREATE-001",
+  "status": "failed",
+  "observed": {
+    "http": 400,
+    "code": "23514"
+  },
+  "expected": "Built-in manager role supported by UI and server module permissions can receive a profile"
+}

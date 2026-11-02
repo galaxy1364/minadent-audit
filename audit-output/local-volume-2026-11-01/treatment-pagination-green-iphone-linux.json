@@ -1,0 +1,17 @@
+{
+  "executedAt": "2026-11-02T05:18:32.730Z",
+  "environment": "Actual local Auth/API/compiled UI and real 1,000-group dataset, no API stubs",
+  "deviceProfile": "iphone",
+  "browserEngine": "webkit",
+  "browserHost": "Linux Docker on the same local computer",
+  "physicalDevice": false,
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-TREATMENT-LOOP-001",
+      "status": "failed",
+      "observed": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1000\nReceived: 0\n\nCall Log:\n- Timeout 90000ms exceeded while waiting on the predicate"
+    }
+  ],
+  "errors": []
+}

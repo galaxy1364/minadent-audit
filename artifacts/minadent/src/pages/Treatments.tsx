@@ -1,5 +1,6 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { ListPagination, useListPagination } from '../components/ListPagination'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { waitForOverlayHistoryIdle } from '../lib/useBackDismiss'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -250,6 +251,7 @@ export default function Treatments() {
   const [inventoryItems, setInventoryItems] = useState<InventoryItemWithRelations[]>([])
   const [expandedPatients, setExpandedPatients] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
+  const initialLoadSettled = useRef(false)
 
   // Filters
   const [searchQuery, setSearchQuery] = useState(
@@ -502,7 +504,7 @@ export default function Treatments() {
   // ── Data Fetching ─────────────────────────────────────────────
 
   const loadData = useCallback(async () => {
-    setLoading(true)
+    setLoading(!initialLoadSettled.current)
     try {
       const [encs, trets, procs, pats, docs, labsList, labOrdersList, pays, impl, chqs, insts, invs] =
         await Promise.all([
@@ -535,6 +537,7 @@ export default function Treatments() {
       console.error('Error loading treatments:', err)
       showToast('error', 'خطا در بارگذاری درمان‌ها')
     } finally {
+      initialLoadSettled.current = true
       setLoading(false)
     }
   }, [])
@@ -719,6 +722,7 @@ export default function Treatments() {
     patientMap,
     doctorMap,
   ])
+  const patientGroupPagination = useListPagination(patientGroups, 50, JSON.stringify([filterStatus, searchQuery]))
 
   const togglePatient = (id: string) =>
     setExpandedPatients((prev) => {
@@ -1831,7 +1835,7 @@ export default function Treatments() {
               />
             </Card>
           ) : (
-            patientGroups.map((g, idx) => {
+            patientGroupPagination.items.map((g, idx) => {
               const p = patientMap.get(g.patientId)
               const name = p ? `${p.first_name} ${p.last_name}` : 'نامشخص'
               const initials = p ? `${p.first_name?.[0] ?? ''}${p.last_name?.[0] ?? ''}` : '؟'
@@ -2166,6 +2170,7 @@ export default function Treatments() {
               )
             })
           )}
+          <ListPagination pagination={patientGroupPagination} label="پرونده‌های درمان" />
         </div>
       )}
 

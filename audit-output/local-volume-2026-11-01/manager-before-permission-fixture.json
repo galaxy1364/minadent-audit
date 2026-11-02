@@ -1,0 +1,44 @@
+{
+  "executedAt": "2026-11-01T21:04:47.019Z",
+  "environment": "Actual local Auth/API profile and module permission checks; synthetic manager",
+  "results": [
+    {
+      "id": "MD-ROLE-MANAGER-CREATE-001",
+      "status": "passed",
+      "observed": {
+        "http": 201
+      }
+    },
+    {
+      "id": "MD-ROLE-MANAGER-AUTH-001",
+      "status": "passed",
+      "observed": {
+        "http": 200
+      }
+    },
+    {
+      "id": "MD-ROLE-MANAGER-PERMISSION-001",
+      "module": "/staff",
+      "status": "failed",
+      "expected": true,
+      "observed": false
+    },
+    {
+      "id": "MD-ROLE-MANAGER-PERMISSION-001",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-ROLE-UNKNOWN-DENIED-001",
+      "status": "passed",
+      "observed": {
+        "http": 400,
+        "code": "23514",
+        "rolePreserved": true
+      }
+    }
+  ],
+  "limitations": "Admin fixture provisioning, not invite-staff Edge Function acceptance"
+}

@@ -1,0 +1,305 @@
+{
+  "executedAt": "2026-11-01T21:13:56.231Z",
+  "sourceRuntimeFingerprint": "281b349684ad24bd81de7304c562009f952302525310631eacec21e735731853",
+  "environment": "Actual local compiled app, real role login and network APIs; no API stubs; desktop Chromium, sequential contexts",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "owner",
+      "status": "passed",
+      "durationMs": 1847
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "owner",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 8560
+    },
+    {
+      "id": "MD-VOLUME-UI-CACHE-COUNTS-001",
+      "role": "owner",
+      "status": "passed",
+      "expected": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      },
+      "observed": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-FAIL-001",
+      "role": "owner",
+      "status": "failed",
+      "observed": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first() with timeout 10000ms\n  - waiting for getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\n",
+      "failedRequests": [],
+      "counts": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "manager",
+      "status": "passed",
+      "durationMs": 1536
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "manager",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 9688
+    },
+    {
+      "id": "MD-VOLUME-UI-FAIL-001",
+      "role": "manager",
+      "status": "failed",
+      "observed": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first() with timeout 10000ms\n  - waiting for getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\n",
+      "failedRequests": [],
+      "counts": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 2500,
+        "cheques": 0,
+        "lab_orders": 1000,
+        "implant_cases": 0,
+        "manual_reminders": 0
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "doctor",
+      "status": "passed",
+      "durationMs": 3130
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "doctor",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 11501
+    },
+    {
+      "id": "MD-VOLUME-UI-FAIL-001",
+      "role": "doctor",
+      "status": "failed",
+      "observed": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first() with timeout 10000ms\n  - waiting for getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\n",
+      "failedRequests": [],
+      "counts": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 0,
+        "payment_plans": 0,
+        "installments": 0,
+        "cheques": 0,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 1000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "receptionist",
+      "status": "passed",
+      "durationMs": 4016
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "receptionist",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 10941
+    },
+    {
+      "id": "MD-VOLUME-UI-FAIL-001",
+      "role": "receptionist",
+      "status": "failed",
+      "observed": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first() with timeout 10000ms\n  - waiting for getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\n",
+      "failedRequests": [],
+      "counts": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 0,
+        "lab_orders": 0,
+        "implant_cases": 0,
+        "manual_reminders": 0
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "assistant",
+      "status": "passed",
+      "durationMs": 4477
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "assistant",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 12529
+    },
+    {
+      "id": "MD-VOLUME-UI-FAIL-001",
+      "role": "assistant",
+      "status": "failed",
+      "observed": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first() with timeout 10000ms\n  - waiting for getByText('SYNTHETIC Volume ۵۰۰۰۰', { exact: true }).first()\n",
+      "failedRequests": [],
+      "counts": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 0,
+        "payment_plans": 0,
+        "installments": 0,
+        "cheques": 0,
+        "lab_orders": 0,
+        "implant_cases": 0,
+        "manual_reminders": 5000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "lab_technician",
+      "status": "passed",
+      "durationMs": 1570
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "lab_technician",
+      "route": "/laboratory",
+      "status": "passed",
+      "durationMs": 2487,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 414,
+        "mainTextLength": 274
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "lab_technician",
+      "route": "/implants",
+      "status": "passed",
+      "durationMs": 998,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 451,
+        "mainTextLength": 711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "lab_technician",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 829,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2069,
+        "mainTextLength": 5126
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-PATIENT-DENIAL-001",
+      "role": "lab_technician",
+      "status": "passed",
+      "observedPatientsInCache": 0
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-DENIAL-001",
+      "role": "lab_technician",
+      "route": "/patients",
+      "status": "passed"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "lab_technician",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "accountant",
+      "status": "passed",
+      "durationMs": 1515
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "accountant",
+      "route": "/billing",
+      "status": "passed",
+      "durationMs": 2197,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 428,
+        "mainTextLength": 279
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "accountant",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 556,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 371,
+        "mainTextLength": 886
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-PATIENT-DENIAL-001",
+      "role": "accountant",
+      "status": "passed",
+      "observedPatientsInCache": 0
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "accountant",
+      "status": "passed",
+      "failedRequests": []
+    }
+  ],
+  "errors": []
+}

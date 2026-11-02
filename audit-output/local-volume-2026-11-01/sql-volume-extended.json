@@ -1,0 +1,18 @@
+{
+  "executedAt": "2026-11-01T21:01:43.862Z",
+  "id": "MD-VOLUME-EXTENDED-FIXTURE-001",
+  "status": "passed",
+  "counts": {
+    "inventory_items": 1000,
+    "prescriptions": 1000,
+    "radiology_images": 1000,
+    "insurance_claims": 1000,
+    "patient_policies": 1000,
+    "waiting_list": 1000,
+    "treatment_phases": 1000,
+    "expenses": 1000,
+    "tooth_records": 1000,
+    "patient_timeline": 1000
+  },
+  "limitations": "Synthetic metadata and setup only; empty prescription medication arrays are drafts, no prescribing or radiology image-delivery acceptance. No provider sends."
+}

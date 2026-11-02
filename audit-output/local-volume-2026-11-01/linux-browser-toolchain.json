@@ -1,0 +1,11 @@
+{
+  "verifiedAt": "2026-11-02T05:08:38.261Z",
+  "image": "mcr.microsoft.com/playwright:v1.63.0-noble",
+  "imageId": "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27",
+  "repoDigests": [
+    "mcr.microsoft.com/playwright@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
+  ],
+  "playwrightVersion": "1.63.0",
+  "scope": "Local disposable Linux browser container, non-root pwuser, loopback-only automation port, no clinic records mounted",
+  "physicalDevice": false
+}

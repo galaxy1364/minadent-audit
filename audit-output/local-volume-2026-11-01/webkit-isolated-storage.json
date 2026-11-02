@@ -1,0 +1,48 @@
+{
+  "executedAt": "2026-11-02T04:45:34.974Z",
+  "environment": "Isolated native IndexedDB, WebKit iPhone emulation, no app code/API interception/clinic records; durability variants are diagnostics only and do not change application storage",
+  "results": [
+    {
+      "mode": "default",
+      "explicit": false,
+      "actualDurability": "default",
+      "lastRequestMs": 7554,
+      "completeMs": 7555
+    },
+    {
+      "mode": "default",
+      "explicit": true,
+      "actualDurability": "default",
+      "lastRequestMs": 7555,
+      "completeMs": 7557
+    },
+    {
+      "mode": "strict",
+      "explicit": false,
+      "actualDurability": "strict",
+      "lastRequestMs": 7544,
+      "completeMs": 7546
+    },
+    {
+      "mode": "strict",
+      "explicit": true,
+      "actualDurability": "strict",
+      "lastRequestMs": 7556,
+      "completeMs": 7556
+    },
+    {
+      "mode": "relaxed",
+      "explicit": false,
+      "actualDurability": "relaxed",
+      "lastRequestMs": 7575,
+      "completeMs": 7576
+    },
+    {
+      "mode": "relaxed",
+      "explicit": true,
+      "actualDurability": "relaxed",
+      "lastRequestMs": 7538,
+      "completeMs": 7539
+    }
+  ]
+}

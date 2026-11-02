@@ -1,0 +1,246 @@
+{
+  "executedAt": "2026-11-01T21:00:20.311Z",
+  "environment": "Actual local PostgreSQL EXPLAIN ANALYZE under authenticated role with each real account claim",
+  "results": [
+    {
+      "role": "owner",
+      "executionMs": 6442.261,
+      "planningMs": 0.41,
+      "plan": [
+        {
+          "Plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 596.74,
+            "Total Cost": 1539.71,
+            "Plan Rows": 1000,
+            "Plan Width": 898,
+            "Actual Startup Time": 6441.542,
+            "Actual Total Time": 6441.687,
+            "Actual Rows": 1000,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 101179,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 596.74,
+                "Total Cost": 16313.29,
+                "Plan Rows": 16667,
+                "Plan Width": 898,
+                "Actual Startup Time": 6441.541,
+                "Actual Total Time": 6441.59,
+                "Actual Rows": 1000,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "updated_at",
+                  "id"
+                ],
+                "Presorted Key": [
+                  "updated_at"
+                ],
+                "Full-sort Groups": {
+                  "Group Count": 1,
+                  "Sort Methods Used": [
+                    "quicksort"
+                  ],
+                  "Sort Space Memory": {
+                    "Average Sort Space Used": 33,
+                    "Peak Sort Space Used": 33
+                  }
+                },
+                "Pre-sorted Groups": {
+                  "Group Count": 1,
+                  "Sort Methods Used": [
+                    "top-N heapsort"
+                  ],
+                  "Sort Space Memory": {
+                    "Average Sort Space Used": 277,
+                    "Peak Sort Space Used": 277
+                  }
+                },
+                "Shared Hit Blocks": 101179,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Result",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 0.29,
+                    "Total Cost": 15331.92,
+                    "Plan Rows": 16667,
+                    "Plan Width": 898,
+                    "Actual Startup Time": 0.763,
+                    "Actual Total Time": 6387.891,
+                    "Actual Rows": 50000,
+                    "Actual Loops": 1,
+                    "One-Time Filter": "(app_clinic_id() = '[fixture UUID]'::uuid)",
+                    "Shared Hit Blocks": 101170,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "patients_sync_idx",
+                        "Relation Name": "patients",
+                        "Alias": "patients",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 15331.92,
+                        "Plan Rows": 16667,
+                        "Plan Width": 898,
+                        "Actual Startup Time": 0.321,
+                        "Actual Total Time": 6353.873,
+                        "Actual Rows": 50000,
+                        "Actual Loops": 1,
+                        "Index Cond": "(clinic_id = '[fixture UUID]'::uuid)",
+                        "Rows Removed by Index Recheck": 0,
+                        "Filter": "has_module_permission('/patients'::text)",
+                        "Rows Removed by Filter": 0,
+                        "Shared Hit Blocks": 100939,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 367,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 0.41,
+          "Triggers": [],
+          "Execution Time": 6442.261
+        }
+      ]
+    },
+    {
+      "role": "lab_technician",
+      "executionMs": 5192.031,
+      "planningMs": 1.039,
+      "plan": [
+        {
+          "Plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.29,
+            "Total Cost": 36.34,
+            "Plan Rows": 20,
+            "Plan Width": 32,
+            "Actual Startup Time": 5191.486,
+            "Actual Total Time": 5191.486,
+            "Actual Rows": 0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 300574,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "patients_pkey",
+                "Relation Name": "patients",
+                "Alias": "patients",
+                "Startup Cost": 0.29,
+                "Total Cost": 30041.51,
+                "Plan Rows": 16667,
+                "Plan Width": 32,
+                "Actual Startup Time": 5191.485,
+                "Actual Total Time": 5191.485,
+                "Actual Rows": 0,
+                "Actual Loops": 1,
+                "Filter": "(has_module_permission('/patients'::text) AND (clinic_id = app_clinic_id()))",
+                "Rows Removed by Filter": 50043,
+                "Shared Hit Blocks": 300574,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 438,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 1.039,
+          "Triggers": [],
+          "Execution Time": 5192.031
+        }
+      ]
+    }
+  ]
+}

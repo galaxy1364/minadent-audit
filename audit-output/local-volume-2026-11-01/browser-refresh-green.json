@@ -1,0 +1,83 @@
+{
+  "executedAt": "2026-11-02T03:49:15.844Z",
+  "sourceRuntimeFingerprint": "e6c0dfad40150f5f0aefcf0149e4c556d071d03f79b89ae8d92bf5a363777444",
+  "environment": "Actual local compiled app, real role login and network APIs; no API stubs; desktop Chromium, sequential contexts",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "owner",
+      "status": "passed",
+      "durationMs": 3973
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "owner",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 12029
+    },
+    {
+      "id": "MD-VOLUME-UI-CACHE-COUNTS-001",
+      "role": "owner",
+      "status": "passed",
+      "expected": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      },
+      "observed": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-001",
+      "role": "owner",
+      "status": "passed",
+      "fixtureFileNumberOrdinal": 50000,
+      "durationMs": 37
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-REFRESH-001",
+      "role": "owner",
+      "status": "passed",
+      "scope": "Real data read after app notification; event injected locally, not proof of remote transport"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/patients",
+      "status": "passed",
+      "durationMs": 3485,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 490,
+        "mainTextLength": 621
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "owner",
+      "status": "passed",
+      "failedRequests": []
+    }
+  ],
+  "errors": []
+}

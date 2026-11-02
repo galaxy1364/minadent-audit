@@ -1,0 +1,22 @@
+{
+  "executedAt": "2026-11-02T03:59:58.669Z",
+  "environment": "Actual local Auth/API/compiled UI and real 1,000-group dataset, no API stubs",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-TREATMENT-DOM-001",
+      "status": "passed",
+      "visiblePatientGroups": 50,
+      "metrics": {
+        "domNodes": 1335
+      },
+      "expected": "At most 50 groups and under 5,000 DOM nodes for the 1,000-group fixture"
+    },
+    {
+      "id": "MD-VOLUME-TREATMENT-LOOP-001",
+      "status": "failed",
+      "observed": "Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('navigation', { name: 'صفحه‌بندی پرونده‌های درمان' }).getByRole('status')\nExpected substring: \"صفحه ۱۰ از ۲۰\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toContainText\" getByRole('navigation', { name: 'صفحه‌بندی پرونده‌های درمان' }).getByRole('status') with timeout 5000ms\n  - waiting for getByRole('navigation', { name: 'صفحه‌بندی پرونده‌های درمان' }).getByRole('status')\n    11 × locator resolved to <span role=\"status\" aria-live=\"polite\" class=\"text-xs text-slate-700 dark:text-slate-200\">…</span>\n       - unexpected value \"صفحه ۲ از ۲۰ — ۱۰۰۰ مورد\"\n"
+    }
+  ],
+  "errors": []
+}

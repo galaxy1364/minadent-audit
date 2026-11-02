@@ -1,0 +1,33 @@
+{
+  "executedAt": "2026-11-02T04:37:37.743Z",
+  "results": [
+    {
+      "id": "MD-VOLUME-STATIC-SOURCE-001",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-VOLUME-STATIC-TESTS-001",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-VOLUME-STATIC-LINT-001",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-VOLUME-STATIC-FORMAT-001",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "id": "MD-VOLUME-ROOT-RULES-001",
+      "status": "passed",
+      "exitCode": 0,
+      "internalAssertionsPassed": 303,
+      "internalAssertionsTotal": 303
+    }
+  ],
+  "limitations": "Static/compiler/internal-rule checks, not clinical validation, bank transactions or provider delivery"
+}

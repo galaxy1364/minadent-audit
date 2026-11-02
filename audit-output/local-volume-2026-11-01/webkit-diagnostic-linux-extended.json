@@ -1,0 +1,190 @@
+{
+  "executedAt": "2026-11-02T05:28:44.282Z",
+  "environment": "Local Linux Docker WebKit iPhone emulation diagnostics, no API stubs; no physical phone",
+  "samples": [
+    {
+      "elapsedMs": 10164,
+      "state": {
+        "counts": {
+          "patients": 4000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 9,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 20201,
+      "state": {
+        "counts": {
+          "patients": 12500,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 26,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 30694,
+      "state": {
+        "counts": {
+          "patients": 22000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 45,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 40879,
+      "state": {
+        "counts": {
+          "patients": 29500,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 60,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 86171,
+      "state": {
+        "counts": {
+          "patients": 35000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 71,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 122283,
+      "state": {
+        "counts": {
+          "patients": 41500,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 84,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 158449,
+      "state": {
+        "counts": {
+          "patients": 42000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 85,
+        "clinic_settings:200": 1
+      }
+    },
+    {
+      "elapsedMs": 169358,
+      "state": {
+        "probeError": "Error: page.evaluate: Target page, context or browser has been closed"
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "patients:200": 86,
+        "clinic_settings:200": 1
+      }
+    }
+  ],
+  "failures": [],
+  "consoleMessages": [
+    {
+      "level": "warning",
+      "message": "Service Worker registration blocked by Playwright"
+    },
+    {
+      "level": "error",
+      "message": "Error loading dashboard: Error: Dashboard load timed out"
+    }
+  ]
+}

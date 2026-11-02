@@ -4,6 +4,23 @@ import { ListPagination, useListPagination } from './ListPagination'
 
 afterEach(cleanup)
 
+it('MD-UX-008 keeps the current page on background replacement when the filter key is unchanged', () => {
+  const items = Array.from({ length: 120 }, (_, i) => i)
+  const { result, rerender } = renderHook(({ rows, filter }) => useListPagination(rows, 50, filter), {
+    initialProps: { rows: items, filter: 'all' },
+  })
+  act(() => result.current.goToPage(2))
+  rerender({ rows: [...items], filter: 'all' })
+  expect(result.current.page).toBe(2)
+  expect(result.current.items).toEqual(items.slice(50, 100))
+  rerender({ rows: [...items], filter: 'changed search' })
+  expect(result.current.page).toBe(1)
+  act(() => result.current.goToPage(3))
+  rerender({ rows: [9], filter: 'changed search' })
+  expect(result.current.page).toBe(1)
+  expect(result.current.items).toEqual([9])
+})
+
 it('bounds visible rows while preserving the full collection and resets after filtering', () => {
   const items = Array.from({ length: 1001 }, (_, i) => i)
   const { result, rerender } = renderHook(({ rows }) => useListPagination(rows), { initialProps: { rows: items } })

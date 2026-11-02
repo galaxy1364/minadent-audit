@@ -1,0 +1,30 @@
+{
+  "executedAt": "2026-11-02T04:16:44.342Z",
+  "id": "MD-VOLUME-SQL-FIXTURE-001",
+  "status": "passed",
+  "environment": "Actual isolated local PostgreSQL, transactionally imported synthetic setup data, not UI submissions",
+  "counts": {
+    "patients": 50000,
+    "appointments": 1000,
+    "encounters": 1000,
+    "treatments": 1000,
+    "payments": 1000,
+    "payment_plans": 1000,
+    "installments": 5000,
+    "cheques": 1000,
+    "lab_orders": 1000,
+    "implant_cases": 1000,
+    "manual_reminders": 5000
+  },
+  "sums": {
+    "treatments": 10000000000,
+    "receipts": 2000000000,
+    "plans": 8000000000,
+    "installments": 8000000000,
+    "implants": 20000000000,
+    "orphans": 0
+  },
+  "actualAuthAccounts": 64,
+  "seedDurationMs": 3512,
+  "limitations": "Counts/selected sums only; full relationship/lifecycle and real browser behavior are separate tests. No provider delivery or hosted capacity claim."
+}

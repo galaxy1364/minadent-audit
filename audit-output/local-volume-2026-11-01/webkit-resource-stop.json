@@ -1,0 +1,20 @@
+{
+  "action": "Stop only the labeled disposable browser container; preserve database, fixture, application durability and acceptance threshold.",
+  "memoryEvents": [
+    "low 0",
+    "high 0",
+    "max 5619",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0"
+  ],
+  "browser": "Linux WebKit iPhone emulation",
+  "id": "MD-VOLUME-WEBKIT-RESOURCE-001",
+  "cpuLimit": 2,
+  "memoryCurrentBytes": 1284132864,
+  "physicalDevice": false,
+  "memoryLimitBytes": 2147483648,
+  "status": "blocked",
+  "observed": "90-second functional cold-sync deadline failed; extended diagnostic reached 41500 patients at 122283ms before resource stop. Cgroup max events indicate memory limit pressure; no OOM kill observed.",
+  "assessedAt": "2026-11-02T05:28:44.0961628Z"
+}

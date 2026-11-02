@@ -1,0 +1,192 @@
+{
+  "executedAt": "2026-11-02T03:51:29.414Z",
+  "environment": "Independent aggregate SQL readback of local synthetic fixture",
+  "results": [
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "appointments",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "encounters",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "treatments",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "payments",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "payment_plans",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "installments",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "cheques",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "lab_orders",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "implant_cases",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "manual_reminders",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "prescriptions",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "radiology_images",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "insurance_claims",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "patient_policies",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "waiting_list",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "treatment_phases",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "tooth_records",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-LINK-PATIENT-001",
+      "table": "patient_timeline",
+      "status": "passed",
+      "orphanOrForeignClinicLinks": 0
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "treatmentTotal",
+      "status": "passed",
+      "expected": 10000000000,
+      "observed": 10000000000
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "completedReceipts",
+      "status": "passed",
+      "expected": 2000000000,
+      "observed": 2000000000
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "implantCost",
+      "status": "passed",
+      "expected": 20000000000,
+      "observed": 20000000000
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "implantPaid",
+      "status": "passed",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "heldGuarantees",
+      "status": "passed",
+      "expected": 500,
+      "observed": 500
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "pendingPaymentCheques",
+      "status": "passed",
+      "expected": 500,
+      "observed": 500
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "badInstallmentLinks",
+      "status": "passed",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "badPlanTotals",
+      "status": "passed",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "duplicateInstallmentOrdinals",
+      "status": "passed",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "id": "MD-VOLUME-RECONCILE-001",
+      "variant": "appointmentConflicts",
+      "status": "passed",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "id": "MD-VOLUME-FIN-BALANCE-001",
+      "status": "passed",
+      "expected": 28000000000,
+      "observed": 28000000000,
+      "scope": "Independent seeded clinic balance; pending cheques and held guarantees excluded from completed collections"
+    }
+  ],
+  "limitations": "Selected invariants only. Appointment fixture conflict-free is not proof that concurrent booking races are prevented; monthly doctor settlement and complete clinical lifecycles remain separate."
+}

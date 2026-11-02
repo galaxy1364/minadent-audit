@@ -1,0 +1,1166 @@
+{
+  "executedAt": "2026-11-02T04:39:37.088Z",
+  "mode": "normal",
+  "environment": "Diagnostic WebKit iPhone-layout emulation with native fetch/JSON/IDB timing observers; low-raster mode changes DPR and reduced-motion preference, not an acceptance pass",
+  "timings": [
+    {
+      "kind": "fetch-headers",
+      "table": "token",
+      "ms": 94
+    },
+    {
+      "kind": "json",
+      "table": "token",
+      "rows": null,
+      "ms": 0
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "users",
+      "ms": 53
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments",
+        "audit_log",
+        "backup_snapshots",
+        "cash_register_sessions",
+        "cheques",
+        "consent_forms",
+        "custom_roles",
+        "doctor_schedules",
+        "doctors",
+        "encounters",
+        "expenses",
+        "implant_cases",
+        "implant_components",
+        "implant_cost_items",
+        "installments",
+        "insurance_claims",
+        "insurance_companies",
+        "inventory_categories",
+        "inventory_items",
+        "lab_orders",
+        "laboratories",
+        "manual_reminders",
+        "ortho_exams",
+        "patient_policies",
+        "patient_timeline",
+        "patients",
+        "payment_plans",
+        "payments",
+        "perio_exams",
+        "perio_plastic_cases",
+        "personal_finance_items",
+        "prescriptions",
+        "procedures",
+        "radiology_images",
+        "role_permissions",
+        "smile_design_cases",
+        "sms_templates",
+        "staff",
+        "sync_meta",
+        "sync_queue",
+        "tooth_records",
+        "treatment_packages",
+        "treatment_phases",
+        "treatments",
+        "tscan_recordings",
+        "units",
+        "waiting_list"
+      ],
+      "mode": "readonly",
+      "ms": 16
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments",
+        "audit_log",
+        "backup_snapshots",
+        "cash_register_sessions",
+        "cheques",
+        "consent_forms",
+        "custom_roles",
+        "doctor_schedules",
+        "doctors",
+        "encounters",
+        "expenses",
+        "implant_cases",
+        "implant_components",
+        "implant_cost_items",
+        "installments",
+        "insurance_claims",
+        "insurance_companies",
+        "inventory_categories",
+        "inventory_items",
+        "lab_orders",
+        "laboratories",
+        "manual_reminders",
+        "ortho_exams",
+        "patient_policies",
+        "patient_timeline",
+        "patients",
+        "payment_plans",
+        "payments",
+        "perio_exams",
+        "perio_plastic_cases",
+        "personal_finance_items",
+        "prescriptions",
+        "procedures",
+        "radiology_images",
+        "role_permissions",
+        "smile_design_cases",
+        "sms_templates",
+        "staff",
+        "sync_meta",
+        "sync_queue",
+        "tooth_records",
+        "treatment_packages",
+        "treatment_phases",
+        "treatments",
+        "tscan_recordings",
+        "units",
+        "waiting_list"
+      ],
+      "mode": "readwrite",
+      "ms": 744
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 58
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 57
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "cheques"
+      ],
+      "mode": "readonly",
+      "ms": 57
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "installments"
+      ],
+      "mode": "readonly",
+      "ms": 57
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "lab_orders"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_cases"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "treatments"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "payments"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "encounters"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "payments"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "treatments"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_cases"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "lab_orders"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "cheques"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "installments"
+      ],
+      "mode": "readonly",
+      "ms": 56
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "lab_orders"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_cases"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "treatments"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "payments"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "encounters"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "role_permissions"
+      ],
+      "mode": "readonly",
+      "ms": 55
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_meta"
+      ],
+      "mode": "readonly",
+      "ms": 25
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "laboratories"
+      ],
+      "mode": "readonly",
+      "ms": 25
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 24
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 24
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 24
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 24
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 23
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "laboratories"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "laboratories"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 28
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 28
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 28
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 27
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 27
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 31
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "encounters"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "payments"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "lab_orders"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_cases"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "payments"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "encounters"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "inventory_items"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "lab_orders"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "waiting_list"
+      ],
+      "mode": "readonly",
+      "ms": 31
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patient_timeline"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "installments"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "treatments"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_cases"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "cheques"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 28
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_meta"
+      ],
+      "mode": "readonly",
+      "ms": 26
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 26
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_components"
+      ],
+      "mode": "readonly",
+      "ms": 26
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "units"
+      ],
+      "mode": "readonly",
+      "ms": 26
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "clinic_settings",
+      "ms": 31
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "inventory_categories"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "laboratories"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_components"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 29
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "patients",
+      "ms": 28
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "units"
+      ],
+      "mode": "readonly",
+      "ms": 36
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 36
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_components"
+      ],
+      "mode": "readonly",
+      "ms": 36
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "units"
+      ],
+      "mode": "readonly",
+      "ms": 36
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 31
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 31
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 24
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "units"
+      ],
+      "mode": "readonly",
+      "ms": 23
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "doctors"
+      ],
+      "mode": "readonly",
+      "ms": 23
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "implant_components"
+      ],
+      "mode": "readonly",
+      "ms": 22
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "treatment_phases"
+      ],
+      "mode": "readonly",
+      "ms": 27
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments",
+        "cash_register_sessions",
+        "cheques",
+        "consent_forms",
+        "custom_roles",
+        "doctor_schedules",
+        "doctors",
+        "encounters",
+        "expenses",
+        "implant_cases",
+        "implant_components",
+        "implant_cost_items",
+        "installments",
+        "insurance_claims",
+        "insurance_companies",
+        "inventory_categories",
+        "inventory_items",
+        "lab_orders",
+        "laboratories",
+        "manual_reminders",
+        "ortho_exams",
+        "patient_policies",
+        "patient_timeline",
+        "patients",
+        "payment_plans",
+        "payments",
+        "perio_exams",
+        "perio_plastic_cases",
+        "personal_finance_items",
+        "prescriptions",
+        "procedures",
+        "radiology_images",
+        "role_permissions",
+        "smile_design_cases",
+        "sms_templates",
+        "staff",
+        "tooth_records",
+        "treatment_packages",
+        "treatment_phases",
+        "treatments",
+        "tscan_recordings",
+        "units",
+        "waiting_list"
+      ],
+      "mode": "readonly",
+      "ms": 744
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "appointments",
+        "cash_register_sessions",
+        "cheques",
+        "consent_forms",
+        "custom_roles",
+        "doctor_schedules",
+        "doctors",
+        "encounters",
+        "expenses",
+        "implant_cases",
+        "implant_components",
+        "implant_cost_items",
+        "installments",
+        "insurance_claims",
+        "insurance_companies",
+        "inventory_categories",
+        "inventory_items",
+        "lab_orders",
+        "laboratories",
+        "manual_reminders",
+        "ortho_exams",
+        "patient_policies",
+        "patient_timeline",
+        "patients",
+        "payment_plans",
+        "payments",
+        "perio_exams",
+        "perio_plastic_cases",
+        "personal_finance_items",
+        "prescriptions",
+        "procedures",
+        "radiology_images",
+        "role_permissions",
+        "smile_design_cases",
+        "sms_templates",
+        "staff",
+        "tooth_records",
+        "treatment_packages",
+        "treatment_phases",
+        "treatments",
+        "tscan_recordings",
+        "units",
+        "waiting_list"
+      ],
+      "mode": "readonly",
+      "ms": 741
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "backup_snapshots"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "backup_snapshots"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readwrite",
+      "ms": 8305
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "backup_snapshots"
+      ],
+      "mode": "readwrite",
+      "ms": 7699
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "patients",
+      "ms": 32
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "backup_snapshots"
+      ],
+      "mode": "readwrite",
+      "ms": 7729
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 30
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "backup_snapshots"
+      ],
+      "mode": "readonly",
+      "ms": 92
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "backup_snapshots"
+      ],
+      "mode": "readonly",
+      "ms": 78
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readwrite",
+      "ms": 7581
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "patients",
+      "ms": 19
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 36
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readwrite",
+      "ms": 7548
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "patients",
+      "ms": 14
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 33
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "patients"
+      ],
+      "mode": "readwrite",
+      "ms": 7594
+    },
+    {
+      "kind": "fetch-headers",
+      "table": "patients",
+      "ms": 14
+    },
+    {
+      "kind": "idb",
+      "stores": [
+        "sync_queue"
+      ],
+      "mode": "readonly",
+      "ms": 32
+    }
+  ],
+  "errors": []
+}

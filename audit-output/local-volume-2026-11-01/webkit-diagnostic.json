@@ -1,0 +1,289 @@
+{
+  "executedAt": "2026-11-02T04:30:30.696Z",
+  "environment": "Actual local WebKit iPhone emulation diagnostics, no API stubs; no physical phone",
+  "samples": [
+    {
+      "elapsedMs": 17333,
+      "state": {
+        "counts": {
+          "patients": 1000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 3
+      }
+    },
+    {
+      "elapsedMs": 32803,
+      "state": {
+        "counts": {
+          "patients": 2000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 5
+      }
+    },
+    {
+      "elapsedMs": 48199,
+      "state": {
+        "counts": {
+          "patients": 3000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 7
+      }
+    },
+    {
+      "elapsedMs": 64188,
+      "state": {
+        "counts": {
+          "patients": 4000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 9
+      }
+    },
+    {
+      "elapsedMs": 79546,
+      "state": {
+        "counts": {
+          "patients": 5000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 11
+      }
+    },
+    {
+      "elapsedMs": 94921,
+      "state": {
+        "counts": {
+          "patients": 6000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 13
+      }
+    },
+    {
+      "elapsedMs": 111811,
+      "state": {
+        "counts": {
+          "patients": 7000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 15
+      }
+    },
+    {
+      "elapsedMs": 127124,
+      "state": {
+        "counts": {
+          "patients": 8000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 17
+      }
+    },
+    {
+      "elapsedMs": 143014,
+      "state": {
+        "counts": {
+          "patients": 9000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 19
+      }
+    },
+    {
+      "elapsedMs": 158313,
+      "state": {
+        "counts": {
+          "patients": 10000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 21
+      }
+    },
+    {
+      "elapsedMs": 173567,
+      "state": {
+        "counts": {
+          "patients": 11000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 23
+      }
+    },
+    {
+      "elapsedMs": 190217,
+      "state": {
+        "counts": {
+          "patients": 12000,
+          "encounters": 0,
+          "manual_reminders": 0,
+          "sync_meta": 0,
+          "sync_queue": 0
+        },
+        "ownerPresent": true,
+        "sessionPresent": true,
+        "online": true,
+        "visibility": "visible",
+        "hash": ""
+      },
+      "responses": {
+        "token:200": 1,
+        "users:200": 1,
+        "clinic_settings:200": 1,
+        "patients:200": 25
+      }
+    }
+  ],
+  "failures": [],
+  "consoleMessages": [
+    {
+      "level": "warning",
+      "message": "Service Worker registration blocked by Playwright"
+    }
+  ]
+}

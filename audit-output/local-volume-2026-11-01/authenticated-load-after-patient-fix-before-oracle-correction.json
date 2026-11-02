@@ -1,0 +1,2662 @@
+{
+  "executedAt": "2026-11-01T21:03:29.849Z",
+  "environment": "Actual local Auth/REST/Postgres with 50k patient SQL fixture and 5k reminders; independent account per worker",
+  "scope": "Two paginated read routes only; not full interactive browser sessions, writes, hosted load or sustained endurance",
+  "accountLogins": 32,
+  "stages": [
+    {
+      "id": "MD-VOLUME-API-CONCURRENCY-001",
+      "concurrency": 1,
+      "actualIndependentAccounts": 1,
+      "status": "passed",
+      "expected": "Zero wrong counts/foreign rows/request failures; API p95 below 2 seconds for the two selected read routes",
+      "requests": 20,
+      "failures": 0,
+      "p50Ms": 7.4,
+      "p95Ms": 17.4,
+      "p99Ms": 54.1,
+      "durationMs": 221,
+      "requestsPerSecond": 90,
+      "freeBeforeMB": 3171,
+      "freeAfterMB": 3163,
+      "samples": [
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 54.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 13.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 15.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 17.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 11.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 14,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        }
+      ]
+    },
+    {
+      "id": "MD-VOLUME-API-CONCURRENCY-001",
+      "concurrency": 4,
+      "actualIndependentAccounts": 4,
+      "status": "passed",
+      "expected": "Zero wrong counts/foreign rows/request failures; API p95 below 2 seconds for the two selected read routes",
+      "requests": 80,
+      "failures": 0,
+      "p50Ms": 5.3,
+      "p95Ms": 13.1,
+      "p99Ms": 33.8,
+      "durationMs": 139,
+      "requestsPerSecond": 576,
+      "freeBeforeMB": 3163,
+      "freeAfterMB": 3134,
+      "samples": [
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 13.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 8.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 32.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 32.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 33.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 11.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 14.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 4.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 4.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        }
+      ]
+    },
+    {
+      "id": "MD-VOLUME-API-CONCURRENCY-001",
+      "concurrency": 8,
+      "actualIndependentAccounts": 8,
+      "status": "failed",
+      "expected": "Zero wrong counts/foreign rows/request failures; API p95 below 2 seconds for the two selected read routes",
+      "requests": 160,
+      "failures": 20,
+      "p50Ms": 7.1,
+      "p95Ms": 476.1,
+      "p99Ms": 583.6,
+      "durationMs": 5026,
+      "requestsPerSecond": 32,
+      "freeBeforeMB": 3134,
+      "freeAfterMB": 3132,
+      "samples": [
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 13.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 14.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 15.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 15.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 26,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 9.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 9.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 34.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 8.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 9.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 12.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 7.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 7.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 11.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 7.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 7.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 4.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 8.2,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 7.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.3,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 6.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 10.8,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 11.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 7.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 0,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 7.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 6.1,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 6,
+          "role": "owner",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.7,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 2,
+          "role": "receptionist",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.4,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 1,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 10.5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 3,
+          "role": "assistant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 5,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 3.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 5.6,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 7,
+          "role": "doctor",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 2.9,
+          "status": "passed",
+          "rows": 20,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 526,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 532.3,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 20.2,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 14.3,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 460.5,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.6,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 583.6,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 15.7,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 589.8,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.6,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 520.8,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.2,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 461,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.9,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 460.4,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 16,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 452.7,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.4,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 454,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.3,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 454.5,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.4,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 460.9,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.6,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 473.5,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 17.3,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 494,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 14,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 464.7,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 25.8,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 455.9,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 14.2,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 478.6,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.9,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 450.7,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 12.2,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 506.2,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "manual_reminders",
+          "http": 200,
+          "durationMs": 476.1,
+          "status": "failed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 4,
+          "role": "lab_technician",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 13.4,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        },
+        {
+          "actor": 5,
+          "role": "accountant",
+          "table": "patients",
+          "http": 200,
+          "durationMs": 11.7,
+          "status": "passed",
+          "rows": 0,
+          "foreignRowsExposed": false
+        }
+      ]
+    }
+  ]
+}

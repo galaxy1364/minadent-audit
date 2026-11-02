@@ -1,0 +1,70 @@
+{
+  "executedAt": "2026-11-01T21:10:03.126Z",
+  "sourceRuntimeFingerprint": "281b349684ad24bd81de7304c562009f952302525310631eacec21e735731853",
+  "environment": "Actual local compiled app, real role login and network APIs; no API stubs; desktop Chromium, sequential contexts",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "owner",
+      "status": "passed",
+      "durationMs": 2637
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "owner",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 9324
+    },
+    {
+      "id": "MD-VOLUME-UI-CACHE-COUNTS-001",
+      "role": "owner",
+      "status": "passed",
+      "expected": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      },
+      "observed": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-FAIL-001",
+      "role": "owner",
+      "status": "failed",
+      "observed": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByPlaceholder('جستجوی نام بیمار، کدملی، شماره پرونده یا تلفن...')\u001b[22m\n",
+      "failedRequests": [],
+      "counts": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      }
+    }
+  ],
+  "errors": []
+}

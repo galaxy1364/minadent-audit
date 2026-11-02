@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Phone, AlertCircle, FileText, User, Heart, Shield, MapPin } from 'lucide-react'
 import {
   fetchPatients,
@@ -113,6 +113,7 @@ export default function Patients() {
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [installments, setInstallments] = useState<Installment[]>([])
   const [loading, setLoading] = useState(true)
+  const initialLoadSettled = useRef(false)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null)
@@ -122,7 +123,9 @@ export default function Patients() {
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
 
   const loadData = useCallback(async () => {
-    setLoading(true)
+    // Keep the patient workspace mounted during sync refreshes, so an active
+    // search, expanded record or scroll position is not discarded.
+    setLoading(!initialLoadSettled.current)
     try {
       const [pats, docs, pays, trts, implCases, chqs, plans, labs, insts] = await Promise.all([
         fetchPatients(),
@@ -147,6 +150,7 @@ export default function Patients() {
     } catch {
       showToast('error', 'خطا در بارگذاری بیماران')
     } finally {
+      initialLoadSettled.current = true
       setLoading(false)
     }
   }, [])

@@ -1,0 +1,447 @@
+{
+  "assessedAt": "2026-11-02T05:30:26.764Z",
+  "baseCommit": "1207626b64a31cafd77ff09541feb05c204a405e",
+  "candidate": "Unpublished local volume candidate; comprehensive acceptance denied",
+  "repositorySourceFingerprint": "3200c604a17a29b7950ce4cb4e493eb394a10e5c3f0aaa4b791bbcede88e5044",
+  "runtimeSourceFingerprint": "c89ad0aee5d4853dbe65b92f2d19a546e94360b89383fa75fc0c6290b48e0ed0",
+  "passed": {
+    "unitTests": 2079,
+    "unitFiles": 182,
+    "roleUiExecutions": 66,
+    "extendedUiExecutions": 20,
+    "independentSqlChecks": 29,
+    "patientActionReruns": 49,
+    "paginationExecutions": {
+      "desktop": 4,
+      "androidEmulation": 4
+    },
+    "maxIndependentReadAccounts": 64,
+    "readTables": 43
+  },
+  "fullReadStage64": {
+    "requests": 9184,
+    "p95Ms": 1169.7,
+    "p99Ms": 2011.8,
+    "errors": 0
+  },
+  "failedUnaccepted": [
+    {
+      "scope": "Windows WebKit iPhone emulation cold import",
+      "evidence": "audit-output/local-volume-2026-11-01/treatment-pagination-green-iphone.json",
+      "reason": "Native isolated engine also takes about 7.55s per 500 writes; not physical-device evidence"
+    },
+    {
+      "scope": "Linux WebKit iPhone emulation cold import",
+      "evidence": "audit-output/local-volume-2026-11-01/treatment-pagination-green-iphone-linux.json",
+      "reason": "90-second functional deadline failed; extended diagnostic reached 42000 patients at 158449ms. Dedicated 2GiB/2CPU browser hit cgroup memory limits; stopped to preserve host headroom. No physical-device acceptance."
+    }
+  ],
+  "invalidInitialEvidence": [
+    "non-hash navigation",
+    "unopened search surface",
+    "incorrect Persian-digit expectation",
+    "unconfigured test manager permissions",
+    "unsupported synthetic implant stage",
+    "tsx observer serialization helper"
+  ],
+  "notRunOrIncomplete": [
+    "All role CRUD/lifecycles",
+    "All concurrent financial writes/conflicts",
+    "Physical iPhone/Android",
+    "Provider delivery",
+    "Independent cloud restore",
+    "Contract-effective monthly doctor settlement",
+    "Hosted capacity and endurance"
+  ],
+  "canonicalDecision": {
+    "allowed": false,
+    "exitCode": 1,
+    "problems": 28
+  },
+  "selected": [
+    {
+      "path": "audit-output/local-volume-2026-11-01/sql-volume-fixture-initial.json",
+      "sha256": "603ff9eca3c8e11e2bc48e93b9d374f2f187b75562e3f4cdca0f2085ed9ae862"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/sql-volume-fixture.json",
+      "sha256": "031d2dcf24f572676d17416e1260a94dfa5f73ba64cead830e11373f8f8c59f5"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/sql-volume-extended.json",
+      "sha256": "6ca62aa3e4fe012d974966ef93296ca0b05ad5336190f1269f173a28a6e07f72"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/volume-integrity.json",
+      "sha256": "b6795b0ddd4a50f9894499ef83abec8045d5d64eae6982e78c98243dc77f84a7"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/manager-profile-probe.json",
+      "sha256": "fdcd137d6a82a901cc3a913f8c2fd7f39d6ced9bdc981cd384375c88dde5919e"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/manager-before-permission-fixture.json",
+      "sha256": "bce5c67843ecbc5369c602215d4bb8f5fab2ea3a49d16a1da5877323db61b071"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/manager-profile-green.json",
+      "sha256": "d1ad1c304a502ca60c4943eaa643c994fc5f7048526e27d6de418a50ca68d7df"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/implant-fixture-correction.json",
+      "sha256": "bb154a9fb23d6db4fc5365b8299f4a5f6096e0d4d6eb472ea2f1bb91c4191fc5"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-rls-plan-red.json",
+      "sha256": "f1d9c720a8fdd0ee7e9312139ef9bebb5f442f07d65f132518a19f076fa46276"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-rls-plan-before-apply-probe.json",
+      "sha256": "eb40a0311cf0458a0722ce73a8e6e85eaa403b4ec2fa3d39c5639506f36e9d6a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-rls-plan-green.json",
+      "sha256": "3975a593460a6d1e2405d6f574dc2359d2de4a293d0120580779a8e16fb96cb3"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-keyset.json",
+      "sha256": "5db9c4a8ca0d938ad255be3888792d25b2609ede1c101333d9863c5f0316938c"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/authenticated-load-red.json",
+      "sha256": "6bc9ffb1225c268e9e10c41bbf30bbda2e3617157ed303c00c03e6b29ebf45ea"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/authenticated-load-after-patient-fix-before-oracle-correction.json",
+      "sha256": "d9f5a5597d02e679b060026cb4439edd015363c0c462f0d1616b0d642c1b8a0e"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/authenticated-load.json",
+      "sha256": "3023683945970c26dfe302f8a6789b1982affd58120619a4f1028d59bfdd1550"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/full-table-load.json",
+      "sha256": "6cacb33bba6ad5470368f4e7c0fd8d99862657e7facebc209cba42fe74cae078"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/full-table-load-64.json",
+      "sha256": "1e00341d6e10c8b74171e9363f993335d31d9ef5b21eb74cbea05b60f257912a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/local-patient-actions-2026-11-02T03-58-39.071Z.json",
+      "sha256": "f0ff6f9b01a872007c45600b599bf8e223348ba1be6505727addfa1b8b6cf8d3"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-owner-red.json",
+      "sha256": "ecb731a36978af22266cab54e682360a30aec8de4ae1cb384fb8413045c4857b"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-owner-route-harness-invalid.json",
+      "sha256": "8fbd68aae5f59ebc141b8681ed9103c685372eb64380bdd5e45316c8caf8d2b2"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-owner-search-harness-invalid.json",
+      "sha256": "3696a59f85b22e07a7555e82edeee27f795639c63c137047fe0431082d76022e"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-all-before-search-oracle-correction.json",
+      "sha256": "e01aa1c63dd7e6602c7aa43aabeab13c0cf1287ed6aa1e09e3393f77b73360a2"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-all-before-treatment-pagination.json",
+      "sha256": "919124f7fe69fdd808f39a12d24beed64e54c1cdd825074b1bf022ec55d875a9"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-all.json",
+      "sha256": "4f692b74c80684b05c5edc68ae381ed97c7a020b69900b08b7be0713d284e87a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-extended-owner.json",
+      "sha256": "e65c809d1ea3a5610377d1d647a27d896c0da24139f6e539015f817ad44848cf"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-refresh-red.json",
+      "sha256": "5460a35412b1e42632e069eb39066a865d6f9dd9296fdec2177c27cb24387057"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-refresh-green.json",
+      "sha256": "dfa5e698daed5dbc9587cf1e49d494cc906a5ae963361c93e1f726f57f56a6d7"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-refresh-unit-red.json",
+      "sha256": "ce28fda21580ea688800bc52558eb340729d4f46366e61cc3219f46ddda5d23c"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-refresh-unit-final.json",
+      "sha256": "aaef2af7626e7c4d3068989f72b8e39817504d6dd05d090f649c126991487d5a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/pagination-refresh-unit-red.json",
+      "sha256": "a9c7b3800a14f75e3900dd62c592b225a8c8956d824a80069325af66cdd12446"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/pagination-refresh-unit-green.json",
+      "sha256": "c6c3c22b498b45e8a542731addb550297ceaee68ea87cb7c584e072cacf3d854"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/full-unit-refresh-final.json",
+      "sha256": "d17ffa8c893e3550738eb405f56215bb72a211b2f4cc462f573e1b1419a60acc"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-red.json",
+      "sha256": "ee94d4114af29b8b8886954df7df160a431cb5da8017fd195cdf5fca888edc48"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-after-bounds-before-refresh-fix.json",
+      "sha256": "2bde8642cd046d993e6091c66838c771746de972d5e01d207ca8e63b61316ef6"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-refresh-red.json",
+      "sha256": "aae10d790e8680ef9412afad901e8ef5097c90d6f59380136c22e8516194f5b5"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-green.json",
+      "sha256": "134bba56d66e5fea351df2dc56e24ed972a833421e443d583bc1907661e17a03"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-green-android.json",
+      "sha256": "310fe6dee351746edd60701b779ab68999ba1d89d712039589113068b3aa2702"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-green-iphone.json",
+      "sha256": "0898fd6c2ab6140965fe77ea7e17017ecd6cbd230d93e3b7215424f91282889d"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/static-checks.json",
+      "sha256": "90cc1db4de9c08ae47492e0b33b051b7e45527c153e0d7648f56749fbcdf7bad"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/MD-VOLUME-ROOT-RULES-001.log",
+      "sha256": "78fbb8be3a5ee94559b48d469d89eed37a1bfa819ca1617d817b7b8de13a140e"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/ruflo-phase-check.json",
+      "sha256": "63338254f9e8d416d80b16898b3e47e0160f72f81169298f6b41bd909e29faa0"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-diagnostic.json",
+      "sha256": "f1760e98850094bf6fe97c3fa4877e7eac31792f18c7521f5f98a0b82665bedc"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-isolated-storage.json",
+      "sha256": "bda5737a20c5ace43b32e068367cef98c8b9e320fcc32bba6b3e155f6d50390f"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-observer-normal.json",
+      "sha256": "ec23bcbeae8e922a5c33cc53b5f48465c5e28c09ac880c15d07582ae2b46c9ee"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-timing-normal-invalid.json",
+      "sha256": "acf0706b3225ca8eb763cfd6448a44337bdc6a68a21381744ee614bd1956edd8"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-timing-normal-invalid-2.json",
+      "sha256": "eea7e03ec66cc2731e09e0c55685df7839269503867b75676adb956a8c8d2c75"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-timing-normal.json",
+      "sha256": "3b29eba7c4514072ee05aa1eeb0e1b920ecbc9df9953d8f8e65550cb21a8f8b4"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/linux-browser-toolchain.json",
+      "sha256": "a9c77afddefa5a5682bc618026ee9297e2a04aeeceeb4a920b7e17e765735ecf"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-diagnostic-linux.json",
+      "sha256": "6c35882ad50b248c344af261e19f69a630c6003d680c05b4f66886e4cdf257bb"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-diagnostic-linux-extended.json",
+      "sha256": "db796ee3c5a0a842e553186b5d23777e2ef986026dfdc5fa712679876c632307"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/webkit-resource-stop.json",
+      "sha256": "ce84eda67556c3bb620d487ddf756e9ea2bf671eff26480cf05b4aa24476dfe8"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-iphone-linux-before-login-precondition.json",
+      "sha256": "96032f32f9cc43c9df87bd84debbd49f33b3c75f0491807c1f30f2b1f20ba282"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-green-iphone-linux.json",
+      "sha256": "a34982ff5b72dc24a36c20f2e71d5ddd09ff5693a542a3bdb2e49eec343c5232"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/release-decision.json",
+      "sha256": "f347e6f07ba1057992b0546338dbceb5eab06d779c830cfbd2474e9be2f5f285"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/owner-patients.png",
+      "sha256": "1e0c6a51091ab35c599d2dd6d01fdd1091cf170601e7fa5e3b3c5b5398f614b1"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/owner-calendar.png",
+      "sha256": "d185903527ffff6e14a5591bb64d7aeab86d102dbb5b34afb1301cc1ae5c9b33"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/extended-owner-patient-detail.png",
+      "sha256": "9f952f5ff1df0203757c21673dbdabe58b1c3afcfb01370ae39739974563928d"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/treatment-pagination-green-android.png",
+      "sha256": "377817627e689111099ecd8ed766d976a0712553cc0c5bf65bf32991e5f1a3d8"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/LIVE-VOLUME-FA.md",
+      "sha256": "f24ea7d40814f57ebb91278c9c83d15349a9fe4a1a400cf6f38b3350fd9275eb"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/apply-named-local.mjs",
+      "sha256": "69a2aafde0ae71db58b8511c080596b115a3b97f4eedd490cf1745be92992120"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/authenticated-load.mjs",
+      "sha256": "3a57d264b77e862581b41a707d82e375b771aabadb260dfd3dd7d96175fc5f0a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/benchmark-webkit-storage.mjs",
+      "sha256": "10f1acda44fd3d9c7ec7849162302d8ec8dcea43f9cd6ea0acaa45d84f50aaea"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-extended-volume.mts",
+      "sha256": "6d1af780c3289d5092ffd993299bd2f18ebfb670465b43bca29f8e6f9e2fa4c5"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/browser-roles-volume.mts",
+      "sha256": "a6da91aa26acad883a40643174757824c6d128298c73bd8c38dcec0283ee4ff4"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/build-volume-evidence.mjs",
+      "sha256": "06613eccd2cfb9ff11f4c9c9e449fe19e9f279434ac86dbc0c65605b2621e3b5"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/correct-implant-fixture.mjs",
+      "sha256": "8c7cf2fe857aec2e0d281961c83bb56a8f6557afa6f0994c19a61c887e9fa5e6"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/diagnose-webkit-linux-extended.mts",
+      "sha256": "22bc3a02afb302a0053989ba80dbbbdb6764d11274b3e86764c50ac104a86e01"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/diagnose-webkit-linux.mts",
+      "sha256": "049ecc1c7f680824d3d820322c9f21a021ddbbc96be56ba178624a4c27af5000"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/diagnose-webkit-timing.mts",
+      "sha256": "1f0df4632b159ab86b88e907fc666e892a72f2f9172b593b954996ba34957328"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/diagnose-webkit.mts",
+      "sha256": "c24dbb648afd915523fd76a07ff5b244e817e4fec6a9936e38ad138cecae9816"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/docker-browser-server.mjs",
+      "sha256": "0311bd535d8e03e0fbe4ea641cef698f892cc2b3255748beedbeb3774d6373c1"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/explain-patient-rls.mjs",
+      "sha256": "cfe3c1542399b1359f49db697aa40a5de9995cfe1b6881c8b9985798ff5afc5f"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/extend-volume.mjs",
+      "sha256": "bad9db1bf48851d7c6c93f3be5199d6b72869d555d99bac53cc4adaac44b127a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/full-table-load.mjs",
+      "sha256": "9e3ce623726256da4f2e8ace539143a00d7b389492aeb3dc83f15f00721d3ea4"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/local-csp-diagnostic.mjs",
+      "sha256": "619750b7a086bc145f5130963d6772b1cf20b3d9b22dd0304ae4c850ad6a02da"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/local-csp-preview.mjs",
+      "sha256": "32889086934c06c5342262024f5b1faac0f31ac8c1e6c10f1a2bd3e8873b01ae"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/patient-role-regression.mjs",
+      "sha256": "cde4f4f7b52e335b5dceed28c7a65db75be2bcdcc8055f209f8542670c5e8e7d"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/setup-volume.mts",
+      "sha256": "5e03c1851b7ea87fd0e2792704ff5eb3ca614a7c724bfa2c25b92f94ecaa3ec5"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/start-volume-app.mjs",
+      "sha256": "f5e26e14427f1de8f26818ea2b160a379b35dd4d8d110b7e3d4bdbbf6ca4aaf1"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/test-patient-keyset.mjs",
+      "sha256": "057c08892a1107cc959ffeff3f706721df5d5b7a8d65452f6c642482f3933e70"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/test-treatment-pagination.mts",
+      "sha256": "df1473e7aa72deab4be39e0f384990898cdcc3798f5b159b286a7990026f2565"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/verify-manager.mjs",
+      "sha256": "8a88e3cb2bd866eeb3d3f078507d8ea50ef27b39b435feebf32d0321dfc73d8a"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/verify-static.mjs",
+      "sha256": "d9b1801175395008ba3ad878239784e6c412737cc85e8a7f4d33c75533d2acc2"
+    },
+    {
+      "path": "audit-output/local-volume-2026-11-01/verify-volume-integrity.mjs",
+      "sha256": "0d1e6628fcf8695f721d924c5c31f9a14304c41fd509f9baa892bc32b4d526ca"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "a3cbdddd2a3afc73025e60c1159fb53bdf5265b11ddf0da57ac78298ae476f71"
+    },
+    {
+      "path": "artifacts/minadent/src/pages/Patients.tsx",
+      "sha256": "28c3fdcd213a3e89e514acb528ad49983052f9ae6689b1d6704598aecc3778f0"
+    },
+    {
+      "path": "artifacts/minadent/src/pages/Patients.test.tsx",
+      "sha256": "37d458351d653b86e6d6c81a6b3343aa8d275d2d58adea8228ab8877e91a111f"
+    },
+    {
+      "path": "artifacts/minadent/src/pages/Treatments.tsx",
+      "sha256": "fe6a23de079163b73aa0bdd82b3aaacd0d5101b0c332a13baf3f9c1be6e31d66"
+    },
+    {
+      "path": "artifacts/minadent/src/components/ListPagination.tsx",
+      "sha256": "a4ee7c1ab9a6ccf9370fd7890cc073335ac40c5c15cca4ab886a18fcf65c55c6"
+    },
+    {
+      "path": "artifacts/minadent/src/components/ListPagination.test.tsx",
+      "sha256": "fd28e6911ffee857f7af08ee25ed67b0b10d0511dbda3e65360c848e0da73948"
+    },
+    {
+      "path": "artifacts/minadent/supabase/migrations/20261101210203_optimize_patient_rls_initplans.sql",
+      "sha256": "c5bcdd5f6a5dbe1f38d174f8618cc903bdab7dbfc82e43f22d7c0b86cdda1a3c"
+    },
+    {
+      "path": "artifacts/minadent/supabase/migrations/20261101210320_support_existing_manager_login_role.sql",
+      "sha256": "aba21e267f1f6067c57b4915d1cc96b4d5ce7ef3e0cea9ff0c1af11102ade938"
+    },
+    {
+      "path": "artifacts/minadent/supabase/local/README.md",
+      "sha256": "f69b7a24ef75d1e51af5be5518a19661b11e5813bd8e8dd20daa2446d90441cf"
+    },
+    {
+      "path": "artifacts/minadent/docs/PERMANENT_MEMORY.md",
+      "sha256": "e8b90b8cc24f457b57c2ba903145bb186aa00b43f9cd181f947ff27cfb3bcc02"
+    },
+    {
+      "path": "artifacts/minadent/docs/CHANGELOG.md",
+      "sha256": "3a4c8cf03a07266e0306666363d9ddaa9cc2951e535ceb8846b06179a425e100"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-01-real-local-volume.md",
+      "sha256": "d9b42f13efec29c606db048367cdac400226baf799f8b428c6a1b26b927a5f86"
+    }
+  ]
+}

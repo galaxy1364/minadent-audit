@@ -1,0 +1,676 @@
+{
+  "executedAt": "2026-11-02T04:09:32.936Z",
+  "sourceRuntimeFingerprint": "c89ad0aee5d4853dbe65b92f2d19a546e94360b89383fa75fc0c6290b48e0ed0",
+  "environment": "Actual local compiled app, real role login and network APIs; no API stubs; desktop Chromium, sequential contexts",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "owner",
+      "status": "passed",
+      "durationMs": 1810
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "owner",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 12120
+    },
+    {
+      "id": "MD-VOLUME-UI-CACHE-COUNTS-001",
+      "role": "owner",
+      "status": "passed",
+      "expected": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      },
+      "observed": {
+        "patients": 50000,
+        "appointments": 1000,
+        "treatments": 1000,
+        "payments": 1000,
+        "payment_plans": 1000,
+        "installments": 5000,
+        "cheques": 1000,
+        "lab_orders": 1000,
+        "implant_cases": 1000,
+        "manual_reminders": 5000
+      }
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-001",
+      "role": "owner",
+      "status": "passed",
+      "fixtureFileNumberOrdinal": 50000,
+      "durationMs": 22
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/patients",
+      "status": "passed",
+      "durationMs": 2750,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 490,
+        "mainTextLength": 621
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/appointments",
+      "status": "passed",
+      "durationMs": 6591,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1859,
+        "mainTextLength": 3711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/calendar",
+      "status": "passed",
+      "durationMs": 2582,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 899,
+        "mainTextLength": 3332
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/treatments",
+      "status": "passed",
+      "durationMs": 3354,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1337,
+        "mainTextLength": 4614
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-FINANCIAL-TABS-001",
+      "role": "owner",
+      "status": "passed",
+      "scope": "Opened actual plans and cheques tabs with 1,000 related records each; not all state transitions"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/billing",
+      "status": "passed",
+      "durationMs": 4126,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 3176,
+        "mainTextLength": 12516
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/laboratory",
+      "status": "passed",
+      "durationMs": 2078,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 4157,
+        "mainTextLength": 11069
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/implants",
+      "status": "passed",
+      "durationMs": 2234,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 4630,
+        "mainTextLength": 16252
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "owner",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 3559,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2390,
+        "mainTextLength": 6116
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "owner",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "manager",
+      "status": "passed",
+      "durationMs": 2030
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "manager",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 10173
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-001",
+      "role": "manager",
+      "status": "passed",
+      "fixtureFileNumberOrdinal": 50000,
+      "durationMs": 45
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/patients",
+      "status": "passed",
+      "durationMs": 2251,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 490,
+        "mainTextLength": 594
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/appointments",
+      "status": "passed",
+      "durationMs": 9072,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1858,
+        "mainTextLength": 3711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/calendar",
+      "status": "passed",
+      "durationMs": 2480,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 898,
+        "mainTextLength": 3332
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/treatments",
+      "status": "passed",
+      "durationMs": 3741,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1336,
+        "mainTextLength": 4564
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/billing",
+      "status": "passed",
+      "durationMs": 2447,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2481,
+        "mainTextLength": 9260
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/laboratory",
+      "status": "passed",
+      "durationMs": 3388,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 4156,
+        "mainTextLength": 11069
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/implants",
+      "status": "passed",
+      "durationMs": 2733,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 492,
+        "mainTextLength": 711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "manager",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 2739,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2376,
+        "mainTextLength": 6078
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-DENIAL-001",
+      "role": "manager",
+      "route": "/personal-finance",
+      "status": "passed"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "manager",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "doctor",
+      "status": "passed",
+      "durationMs": 1659
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "doctor",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 9849
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-001",
+      "role": "doctor",
+      "status": "passed",
+      "fixtureFileNumberOrdinal": 50000,
+      "durationMs": 20
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "doctor",
+      "route": "/patients",
+      "status": "passed",
+      "durationMs": 3518,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 481,
+        "mainTextLength": 594
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "doctor",
+      "route": "/treatments",
+      "status": "passed",
+      "durationMs": 3141,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1326,
+        "mainTextLength": 4614
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "doctor",
+      "route": "/implants",
+      "status": "passed",
+      "durationMs": 4053,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 482,
+        "mainTextLength": 711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "doctor",
+      "route": "/laboratory",
+      "status": "passed",
+      "durationMs": 1886,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 4149,
+        "mainTextLength": 11069
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "doctor",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 2746,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2360,
+        "mainTextLength": 6056
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-DENIAL-001",
+      "role": "doctor",
+      "route": "/billing",
+      "status": "passed"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "doctor",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "receptionist",
+      "status": "passed",
+      "durationMs": 1616
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "receptionist",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 9173
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-001",
+      "role": "receptionist",
+      "status": "passed",
+      "fixtureFileNumberOrdinal": 50000,
+      "durationMs": 33
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "receptionist",
+      "route": "/patients",
+      "status": "passed",
+      "durationMs": 3336,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 479,
+        "mainTextLength": 594
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "receptionist",
+      "route": "/appointments",
+      "status": "passed",
+      "durationMs": 4273,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1847,
+        "mainTextLength": 3711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "receptionist",
+      "route": "/calendar",
+      "status": "passed",
+      "durationMs": 1890,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 887,
+        "mainTextLength": 3332
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "receptionist",
+      "route": "/billing",
+      "status": "passed",
+      "durationMs": 4455,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2470,
+        "mainTextLength": 9260
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "receptionist",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 3030,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2349,
+        "mainTextLength": 6031
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "receptionist",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "assistant",
+      "status": "passed",
+      "durationMs": 1564
+    },
+    {
+      "id": "MD-VOLUME-UI-COLD-PATIENTS-001",
+      "role": "assistant",
+      "status": "passed",
+      "count": 50000,
+      "durationMs": 8317
+    },
+    {
+      "id": "MD-VOLUME-UI-SEARCH-001",
+      "role": "assistant",
+      "status": "passed",
+      "fixtureFileNumberOrdinal": 50000,
+      "durationMs": 22
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "assistant",
+      "route": "/patients",
+      "status": "passed",
+      "durationMs": 1935,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 470,
+        "mainTextLength": 594
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "assistant",
+      "route": "/treatments",
+      "status": "passed",
+      "durationMs": 1869,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 1315,
+        "mainTextLength": 4474
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "assistant",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 4265,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2339,
+        "mainTextLength": 6031
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-DENIAL-001",
+      "role": "assistant",
+      "route": "/billing",
+      "status": "passed"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "assistant",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "lab_technician",
+      "status": "passed",
+      "durationMs": 1667
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "lab_technician",
+      "route": "/laboratory",
+      "status": "passed",
+      "durationMs": 2292,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 414,
+        "mainTextLength": 274
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "lab_technician",
+      "route": "/implants",
+      "status": "passed",
+      "durationMs": 553,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 449,
+        "mainTextLength": 711
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "lab_technician",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 551,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2069,
+        "mainTextLength": 5126
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-PATIENT-DENIAL-001",
+      "role": "lab_technician",
+      "status": "passed",
+      "observedPatientsInCache": 0
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-DENIAL-001",
+      "role": "lab_technician",
+      "route": "/patients",
+      "status": "passed"
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "lab_technician",
+      "status": "passed",
+      "failedRequests": []
+    },
+    {
+      "id": "MD-VOLUME-UI-LOGIN-001",
+      "role": "accountant",
+      "status": "passed",
+      "durationMs": 1560
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "accountant",
+      "route": "/billing",
+      "status": "passed",
+      "durationMs": 2821,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 428,
+        "mainTextLength": 279
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-ROUTE-001",
+      "role": "accountant",
+      "route": "/reminders",
+      "status": "passed",
+      "durationMs": 534,
+      "metrics": {
+        "overflow": false,
+        "domNodes": 2063,
+        "mainTextLength": 5771
+      },
+      "scope": "Actual role route render with large server-synchronized cache, not full lifecycle interaction"
+    },
+    {
+      "id": "MD-VOLUME-UI-PATIENT-DENIAL-001",
+      "role": "accountant",
+      "status": "passed",
+      "observedPatientsInCache": 0
+    },
+    {
+      "id": "MD-VOLUME-UI-HTTP-001",
+      "role": "accountant",
+      "status": "passed",
+      "failedRequests": []
+    }
+  ],
+  "errors": []
+}

@@ -12,4 +12,6 @@ The initializer verifies the Docker project and refuses existing tables/accounts
 
 Apply separately reviewed named migrations deliberately; the local test used private Realtime policy migration `20261029_055_private_realtime_invalidations.sql` and publication correction `20261101_066_complete_clinical_realtime_publication.sql`. Do not replay the historical migration directory, which includes seed data and superseded permission changes.
 
+The subsequent real 50k SQL-volume loop also applied `20261101210203_optimize_patient_rls_initplans.sql` and `20261101210320_support_existing_manager_login_role.sql`, locally only. These preserve access checks and add the already supported manager profile value, respectively. See `audit-output/local-volume-2026-11-01/LIVE-VOLUME-FA.md`; neither fixture nor test evidence implies a hosted migration or comprehensive release approval.
+
 Create synthetic Auth accounts through the local Auth admin API and keep their passwords outside the repository. Configure role permissions explicitly in the synthetic clinic; an empty configuration intentionally gives non-owner roles no server module access. API/WebSocket tests and UI tests must use localhost without intercepted backend responses. Keep real clinic records and provider destinations out of fixtures/reports.

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toPersianDigits } from '../lib/persianDate'
 
-export function useListPagination<T>(rows: T[], pageSize = 50) {
+export function useListPagination<T>(rows: T[], pageSize = 50, resetKey: unknown = rows) {
   if (!Number.isInteger(pageSize) || pageSize < 1) throw new Error('Invalid page size')
   const [page, setPage] = useState(1)
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
   const visiblePage = Math.min(page, pageCount)
-  useEffect(() => setPage(1), [rows])
+  // Existing consumers reset on replacement rows. A stable filter key lets
+  // live lists preserve navigation during background data refreshes.
+  useEffect(() => setPage(1), [resetKey])
   const items = useMemo(
     () => rows.slice((visiblePage - 1) * pageSize, visiblePage * pageSize),
     [rows, visiblePage, pageSize]

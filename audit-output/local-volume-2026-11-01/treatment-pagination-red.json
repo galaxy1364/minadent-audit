@@ -1,0 +1,22 @@
+{
+  "executedAt": "2026-11-02T03:55:32.903Z",
+  "environment": "Actual local Auth/API/compiled UI and real 1,000-group dataset, no API stubs",
+  "productionRequestsBlocked": 0,
+  "results": [
+    {
+      "id": "MD-VOLUME-TREATMENT-DOM-001",
+      "status": "failed",
+      "visiblePatientGroups": 1000,
+      "metrics": {
+        "domNodes": 19381
+      },
+      "expected": "At most 50 groups and under 5,000 DOM nodes for the 1,000-group fixture"
+    },
+    {
+      "id": "MD-VOLUME-TREATMENT-LOOP-001",
+      "status": "failed",
+      "observed": "Error: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 50\nReceived:    1000"
+    }
+  ],
+  "errors": []
+}

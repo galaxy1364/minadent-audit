@@ -3,3 +3,5 @@
 # Preserve byte hashes of this acceptance evidence across Windows/Linux checkouts.
 audit-output/acceptance-2026-11-01/*.json -text
 docs/acceptance/candidate-local-server-results.json -text
+
+audit-output/local-volume-2026-11-01/*.json -text

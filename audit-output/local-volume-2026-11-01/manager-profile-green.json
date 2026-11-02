@@ -1,0 +1,37 @@
+{
+  "executedAt": "2026-11-01T21:05:24.996Z",
+  "environment": "Actual local Auth/API profile and module permission checks; synthetic manager; manager defaults explicitly configured by actual test owner",
+  "results": [
+    {
+      "id": "MD-ROLE-MANAGER-AUTH-001",
+      "status": "passed",
+      "observed": {
+        "http": 200
+      }
+    },
+    {
+      "id": "MD-ROLE-MANAGER-PERMISSION-001",
+      "module": "/staff",
+      "status": "passed",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "id": "MD-ROLE-MANAGER-PERMISSION-001",
+      "module": "/personal-finance",
+      "status": "passed",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "id": "MD-ROLE-UNKNOWN-DENIED-001",
+      "status": "passed",
+      "observed": {
+        "http": 400,
+        "code": "23514",
+        "rolePreserved": true
+      }
+    }
+  ],
+  "limitations": "Admin fixture provisioning, not invite-staff Edge Function acceptance. Original missing-manager-grants fixture failure retained separately."
+}

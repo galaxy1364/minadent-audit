@@ -1,0 +1,10 @@
+{
+  "executedAt": "2026-11-02T03:50:13.112Z",
+  "id": "MD-VOLUME-FIXTURE-STAGE-CORRECTION-001",
+  "status": "passed",
+  "observed": {
+    "planned": 1000,
+    "invalid": 0
+  },
+  "scope": "Corrected only generated implant IDs in the isolated synthetic clinic from an unsupported seed stage to actual UI stage planned; not an application bug fix or existing clinic update"
+}

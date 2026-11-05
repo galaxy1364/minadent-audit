@@ -51,6 +51,10 @@ import {
 } from '../lib/api'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { calcAllPatientBalances } from '../lib/finance'
+import { calculateDoctorShare, buildDoctorShareConfigFromRecord, type ShareTreatment } from '../lib/doctorShare'
+import { buildDoctorSettlementSummary, type DoctorSettlementEntry } from '../lib/doctorSettlementLedger'
+import { separateCashAndEndorsementFlows } from '../lib/chequeValidation'
+import { currentDoctorWorkMonth } from '../lib/doctorWorkPeriod'
 import { toothCode } from '../lib/toothLabel'
 import {
   toJalaliString,
@@ -281,6 +285,67 @@ export default function Reports() {
     const avgMonthlyRevenue = totalRevenue / 12
     return { totalRevenue, totalExpenses, profit, avgMonthlyRevenue }
   }, [payments, expenses])
+
+  const dualLedgerExecutiveSummary = useMemo(() => {
+    const { cashAndBankTotal, nonCashEndorsementTotal } = separateCashAndEndorsementFlows(payments)
+    const clinicOperatingExpenses = expenses
+      .filter((e) => e.category !== 'سهم پزشک')
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
+
+    const period = currentDoctorWorkMonth()
+    let totalEarnedDoctorShare = 0
+    let totalSettledToDoctors = 0
+    let totalUnpaidDoctorBalance = 0
+
+    for (const doc of doctors) {
+      const docTreatments = treatments.filter((t) => t.doctor_id === doc.id && t.status === 'completed')
+      const config = buildDoctorShareConfigFromRecord(doc)
+      const shareResult = calculateDoctorShare(
+        config,
+        docTreatments as unknown as ShareTreatment[],
+        [],
+        period
+      )
+      const entries: DoctorSettlementEntry[] = expenses
+        .filter(
+          (e) =>
+            e.category === 'سهم پزشک' &&
+            ((e as any).doctor_id === doc.id ||
+              (e.description && (e.description.includes(doc.id) || (doc.name && e.description.includes(doc.name)))))
+        )
+        .map((e) => ({
+          id: e.id,
+          clinic_id: (e as any).clinic_id || '',
+          doctor_id: doc.id,
+          period_start: period.start,
+          period_end: period.end,
+          entry_type: 'payout' as const,
+          amount: Number(e.amount) || 0,
+          payment_date: e.date,
+          status: 'completed' as const,
+        }))
+
+      const settlement = buildDoctorSettlementSummary({
+        doctorId: doc.id,
+        period,
+        earnedShare: shareResult.finalDoctorShare,
+        entries,
+      })
+      totalEarnedDoctorShare += settlement.earnedShare
+      totalSettledToDoctors += settlement.paidAmount
+      totalUnpaidDoctorBalance += settlement.unpaidBalance
+    }
+
+    return {
+      cashAndBankTotal,
+      nonCashEndorsementTotal,
+      clinicOperatingExpenses,
+      totalEarnedDoctorShare,
+      totalSettledToDoctors,
+      totalUnpaidDoctorBalance,
+      period,
+    }
+  }, [payments, expenses, doctors, treatments])
 
   // ===========================================================================
   // Patients Tab Data
@@ -1916,6 +1981,97 @@ export default function Reports() {
       {/* Revenue Tab */}
       {activeTab === 'revenue' && (
         <div className="space-y-6">
+          <div
+            data-testid="reports-dual-ledger-summary"
+            className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-800/70 bg-gradient-to-l from-indigo-50/80 via-white to-teal-50/70 dark:from-indigo-950/30 dark:via-slate-900 dark:to-teal-950/30"
+          >
+            <div
+              data-testid="reports-clinic-ledger-box"
+              className="p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-teal-200/70 dark:border-teal-800/60 space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-teal-800 dark:text-teal-300">
+                  ۱. دفتر صندوق، بانک و هزینه‌های عملیاتی مطب
+                </span>
+                <span className="text-3xs font-mono px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">
+                  MD-REP-CLINIC-LEDGER
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
+                  <div className="text-3xs text-slate-500">ورودی نقد و بانک</div>
+                  <div
+                    data-testid="reports-cash-bank-total"
+                    className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5"
+                  >
+                    {formatCurrency(dualLedgerExecutiveSummary.cashAndBankTotal)} ت
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
+                  <div className="text-3xs text-slate-500">واگذاری چک به غیر (غیرنقد)</div>
+                  <div
+                    data-testid="reports-noncash-endorsement-total"
+                    className="text-xs font-extrabold text-amber-700 dark:text-amber-300 mt-0.5"
+                  >
+                    {formatCurrency(dualLedgerExecutiveSummary.nonCashEndorsementTotal)} ت
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
+                  <div className="text-3xs text-slate-500">هزینه عملیاتی مطب</div>
+                  <div
+                    data-testid="reports-clinic-operating-expenses"
+                    className="text-xs font-extrabold text-rose-700 dark:text-rose-300 mt-0.5"
+                  >
+                    {formatCurrency(dualLedgerExecutiveSummary.clinicOperatingExpenses)} ت
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              data-testid="reports-doctor-ledger-box"
+              className="p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
+                  ۲. دفتر مستقل کارکرد و تسویه پزشکان با مدیر (بدون ارتباط با پرداخت بیمار)
+                </span>
+                <span className="text-3xs font-mono px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200">
+                  MD-REP-DOCTOR-LEDGER
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
+                  <div className="text-3xs text-slate-500">کارکرد قطعی پزشکان</div>
+                  <div
+                    data-testid="reports-doctor-earned-total"
+                    className="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-0.5"
+                  >
+                    {formatCurrency(dualLedgerExecutiveSummary.totalEarnedDoctorShare)} ت
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
+                  <div className="text-3xs text-slate-500">تسویه‌شده توسط مدیر</div>
+                  <div
+                    data-testid="reports-doctor-settled-total"
+                    className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5"
+                  >
+                    {formatCurrency(dualLedgerExecutiveSummary.totalSettledToDoctors)} ت
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
+                  <div className="text-3xs text-slate-500">مانده طلب پزشکان</div>
+                  <div
+                    data-testid="reports-doctor-unpaid-total"
+                    className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5"
+                  >
+                    {formatCurrency(dualLedgerExecutiveSummary.totalUnpaidDoctorBalance)} ت
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {viewMode === 'table' ? (
             renderRevenueTable()
           ) : (

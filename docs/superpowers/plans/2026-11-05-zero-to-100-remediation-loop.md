@@ -80,7 +80,8 @@
 | `artifacts/minadent/src/lib/sayadLiveEngine.ts` | `8a4151a0d6bd1950e9e2df3b165023a5e28341f4536b923c08cc6fdcb670af0d` |
 | `artifacts/minadent/src/pages/Staff.tsx` | `f855b984cbb1c45905226d7ed589133d8e9712ddef23e335bd8b3572dcaf107a` |
 | `artifacts/minadent/src/pages/Billing.tsx` | `12442ec00e9f48caea8265eaa2f70ea8d999df5e4353aecf63ab47579235fedf` |
-| `artifacts/minadent/src/pages/Roadmap.tsx` | `a4d6f3ff059eed59c8fea12302f2582f977bdaec0e637b135ed3bb1e404ccac0` |
+| `artifacts/minadent/src/pages/Reports.tsx` | `b61c9101521d9d2fbdef637c5cac0f2a4d296a7e40f2af11ef268b1c61636fd2` |
+| `artifacts/minadent/src/pages/Roadmap.tsx` | `0d0a224a84a81facfdfd414c8d2274f9baf5bf6c3174fb9b1025885c7f95ed11` |
 | `artifacts/minadent/src/lib/backupService.ts` | `23fb3c01c0a299878050c2ea48aab993930e6dd152fbbf6762c80d23b2886839` |
 | `artifacts/minadent/src/pages/Treatments.tsx` | `6cc980a6fb5cd482bf5cd42e11435fb24d89430e1b63e5c3f63a1a65c7e3bca3` |
 | `artifacts/minadent/src/pages/Patients.tsx` | `d636ea9546cf0156647b50568afc2498d91b43378e9a7f00e97c1f48078be078` |
@@ -100,3 +101,4 @@
 | `artifacts/minadent/src/lib/multiUserSupabaseSyncAndDualLedger.test.ts` | `7544bb1f37de112907f4b77cbc992c0295de6c6344302dd37ed359f86e21fc74` |
 | `artifacts/minadent/src/lib/autonomousUserLoopAndSupabaseFullSync.test.tsx` | `63ef152719e4489bcf71c536485960aeea27630d36a23f5a1dc5ec55da181273` |
 | `artifacts/minadent/src/lib/phase7BackupAndSettlementLoop.test.ts` | `2125636a90d1bb41ff30b365b2d0b76c8e4cb0b491c887383f3ffd2ace8ecfb1` |
+| `artifacts/minadent/src/lib/phase8FullClinicalWorkflowAndReportsLoop.test.tsx` | `3f4c551b582d87d7056a0b22ed01dd7746d4ffecf1d526d4028a06bcf07fdf04` |

@@ -226,6 +226,13 @@ const PILLARS: Pillar[] = [
         status: 'completed',
         highlight: 'MD-AUTONOMOUS-LOOP-06',
       },
+      {
+        name: 'چک‌سام رمزنگاری SHA-256 بکاپ و گزارش تفکیکی دو دفتر مالی (Phases 7 & 8)',
+        description:
+          'تأیید یکپارچگی فایل پشتیبان با SHA-256 پیش از بازیابی، باکس زنده تسویه پزشک در صندوق و بنر گزارش تفکیکی دو دفتر در گزارش‌ها.',
+        status: 'completed',
+        highlight: 'MD-REPORTS-E2E-LOOP-08',
+      },
     ],
   },
 ]

@@ -7,6 +7,17 @@
  */
 import type { Cheque, Treatment, Payment } from '../types'
 import { calcAllPatientBalances } from './finance'
+import {
+  calculateDoctorShare,
+  type DoctorShareConfig,
+  type ShareLabOrder,
+  type ShareTreatment,
+} from './doctorShare'
+import {
+  buildDoctorSettlementSummary,
+  type DoctorPeriodCloseRecord,
+  type DoctorSettlementEntry,
+} from './doctorSettlementLedger'
 
 /**
  * Converts Latin digits to Persian digits natively
@@ -54,11 +65,18 @@ export function toJalaliString(dateStr?: string | null): string {
   }
 }
 
+export type ReminderLedgerScope =
+  | 'clinic_receivables'
+  | 'doctor_settlement'
+  | 'clinical_care'
+  | 'clinic_operations'
+
 export interface AggregatedReminder {
   id: string
   category:
     | 'cheque'
     | 'installment'
+    | 'doctor_settlement'
     | 'lab'
     | 'implant'
     | 'manual'
@@ -67,6 +85,8 @@ export interface AggregatedReminder {
     | 'post_op'
     | 'suture'
     | 'hygiene'
+  ledgerScope?: ReminderLedgerScope
+  traceId?: string
   title: string
   patientName: string
   patientId?: string
@@ -118,6 +138,8 @@ export function aggregateChequeReminders(
       list.push({
         id: `cheque-bounced-${c.id}`,
         category: 'cheque',
+        ledgerScope: 'clinic_receivables',
+        traceId: `MD-REM-CHQ-BOUNCED-${c.id}`,
         title: `🚨 چک برگشت‌خورده — شماره ${c.cheque_number || 'بدون شماره'} (${c.bank_name || 'بانک'})`,
         patientName: pName,
         patientId: c.patient_id || undefined,
@@ -126,7 +148,7 @@ export function aggregateChequeReminders(
         daysLeft: dl,
         priority: 1,
         actionPath: '/billing',
-        actionNeeded: 'اقدام فوری وصول و پیگیری چک برگشتی',
+        actionNeeded: 'اقدام فوری وصول و پیگیری چک برگشتی (دفتر مطالبات مطب — مستقل از سهم پزشک)',
         smsTemplate: `${pName} گرامی، پیرو اعلام عدم وصول چک شماره ${c.cheque_number || ''} عهده بانک ${c.bank_name || ''}، خواهشمند است جهت تعیین تکلیف و پرداخت در اسرع وقت با کلینیک مینادنت تماس حاصل فرمایید.`,
       })
       continue
@@ -146,6 +168,8 @@ export function aggregateChequeReminders(
       list.push({
         id: `cheque-transferred-${c.id}`,
         category: 'cheque',
+        ledgerScope: 'clinic_receivables',
+        traceId: `MD-REM-CHQ-TRANSFERRED-${c.id}`,
         title: `چک خرج‌شده به ${c.transferred_to_name || 'طرف حساب'} (${recipientTypeLabel}) — پیگیری وصول`,
         patientName: pName,
         patientId: c.patient_id || undefined,
@@ -154,7 +178,7 @@ export function aggregateChequeReminders(
         daysLeft: dl,
         priority: dl <= 3 ? 2 : 5,
         actionPath: '/billing',
-        actionNeeded: 'پیگیری وصول چک واگذار شده به غیر',
+        actionNeeded: 'پیگیری وصول چک واگذار شده به غیر (دفتر مطالبات مطب — مستقل از کارکرد پزشک)',
         smsTemplate: `${pName} گرامی، یادآوری سررسید چک واگذار شده به شماره ${c.cheque_number || ''} به مبلغ ${formatCurrency(c.amount)} تومان در تاریخ ${toJalaliString(c.due_date)}. کلینیک مینادنت`,
       })
       continue
@@ -172,6 +196,8 @@ export function aggregateChequeReminders(
         list.push({
           id: `cheque-guarantee-return-${c.id}`,
           category: 'cheque',
+          ledgerScope: 'clinic_receivables',
+          traceId: `MD-REM-GUA-RETURN-${c.id}`,
           title: `🎯 استرداد چک ضمانت — تسویه کامل درمان بیمار (چک: ${c.cheque_number || 'امانی'})`,
           patientName: pName,
           patientId: c.patient_id || undefined,
@@ -180,7 +206,7 @@ export function aggregateChequeReminders(
           daysLeft: 0,
           priority: 1,
           actionPath: c.patient_id ? `/patients/${c.patient_id}` : '/billing',
-          actionNeeded: 'ثبت عودت لاشه چک ضمانت به بیمار',
+          actionNeeded: 'ثبت عودت لاشه چک ضمانت به بیمار (سند امانی مطب)',
           smsTemplate: `${pName} گرامی، با توجه به تسویه کامل هزینه‌های درمانی در کلینیک دندانپزشکی مینادنت، اصل چک ضمانت شما به شماره ${c.cheque_number || ''} آماده تحویل می‌باشد. لطفاً جهت دریافت لاشه چک مراجعه فرمایید.`,
         })
         continue
@@ -188,6 +214,8 @@ export function aggregateChequeReminders(
         list.push({
           id: `cheque-guarantee-held-${c.id}`,
           category: 'cheque',
+          ledgerScope: 'clinic_receivables',
+          traceId: `MD-REM-GUA-HELD-${c.id}`,
           title: `چک ضمانت نزد صندوق (امانی — شماره ${c.cheque_number || ''})`,
           patientName: pName,
           patientId: c.patient_id || undefined,
@@ -196,7 +224,7 @@ export function aggregateChequeReminders(
           daysLeft: dl,
           priority: 5,
           actionPath: c.patient_id ? `/patients/${c.patient_id}` : '/billing',
-          actionNeeded: 'بررسی وضعیت اقساط و امانت چک',
+          actionNeeded: 'بررسی وضعیت اقساط و امانت چک (سند امانی مطب)',
         })
       }
       continue
@@ -207,6 +235,8 @@ export function aggregateChequeReminders(
       list.push({
         id: `cheque-${c.id}`,
         category: 'cheque',
+        ledgerScope: 'clinic_receivables',
+        traceId: `MD-REM-CHQ-DUE-${c.id}`,
         title: `سررسید چک دریافتی — شماره ${c.cheque_number || ''} (${c.bank_name || 'بانک'})`,
         patientName: pName,
         patientId: c.patient_id || undefined,
@@ -215,7 +245,7 @@ export function aggregateChequeReminders(
         daysLeft: dl,
         priority: dl <= 0 ? 2 : dl <= 3 ? 3 : 5,
         actionPath: '/billing',
-        actionNeeded: 'اقدام به وصول یا خرج چک',
+        actionNeeded: 'اقدام به وصول یا خرج چک (دفتر مطالبات مطب — مستقل از سهم پزشک)',
         smsTemplate: `${pName} گرامی، یادآوری سررسید چک دریافتی به شماره ${c.cheque_number || ''} به مبلغ ${formatCurrency(c.amount)} تومان در تاریخ ${toJalaliString(c.due_date)}. کلینیک مینادنت`,
       })
     }
@@ -250,6 +280,8 @@ export function aggregateInstallmentReminders(
     list.push({
       id: `inst-${inst.id}`,
       category: 'installment',
+      ledgerScope: 'clinic_receivables',
+      traceId: `MD-REM-INST-${inst.id}`,
       title: isOverdue
         ? `قسط شماره ${toPersianDigits(inst.installment_number)} — ${toPersianDigits(Math.abs(dl))} روز تاخیر در پرداخت`
         : dl === 0
@@ -262,7 +294,7 @@ export function aggregateInstallmentReminders(
       daysLeft: dl,
       priority: isOverdue || dl === 0 ? 2 : dl <= 3 ? 3 : 5,
       actionPath: inst.patient_id ? `/patients/${inst.patient_id}` : '/billing',
-      actionNeeded: 'ثبت و دریافت قسط بیمار',
+      actionNeeded: 'ثبت و دریافت قسط بیمار (دفتر مطالبات مطب — مستقل از کارکرد پزشک)',
       smsTemplate: isOverdue
         ? `${pName} گرامی، سررسید قسط درمانی شماره ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(inst.amount)} تومان در تاریخ ${toJalaliString(inst.due_date)} بوده است (${toPersianDigits(Math.abs(dl))} روز تاخیر). خواهشمند است جهت تسویه اقدام فرمایید. کلینیک مینادنت`
         : dl === 0
@@ -336,6 +368,114 @@ export function aggregateAppointmentReminders(
   }
 
   return list
+}
+
+/**
+ * Generates independent Doctor Work & Settlement reminders (`ledgerScope: 'doctor_settlement'`).
+ *
+ * CRITICAL CLINIC RULE (2026-10-31 & 2026-11-05):
+ * Doctor share is calculated strictly from completed treatments (`status === 'completed'`)
+ * and the doctor's agreed contract formula (after lab & implant part deductions).
+ * It has ZERO dependence on patient cash payments, installments, payment cheques, or guarantees.
+ */
+export function aggregateDoctorSettlementReminders(params: {
+  doctors: Array<DoctorShareConfig & { is_active?: boolean }>
+  treatments: ShareTreatment[]
+  labOrders: ShareLabOrder[]
+  settlementEntries: DoctorSettlementEntry[]
+  closedPeriods?: DoctorPeriodCloseRecord[]
+  periodKey: string
+  periodStart: string
+  periodEnd: string
+  today: string
+}): AggregatedReminder[] {
+  const {
+    doctors,
+    treatments,
+    labOrders,
+    settlementEntries,
+    closedPeriods = [],
+    periodKey,
+    periodStart,
+    periodEnd,
+    today,
+  } = params
+  const list: AggregatedReminder[] = []
+  const dl = computeDaysLeft(periodEnd, today)
+  const cleanPeriod = periodKey.replace(/[^0-9]/g, '')
+  const period = { start: periodStart, end: periodEnd }
+
+  for (const doc of doctors) {
+    if (doc.is_active === false) continue
+    const shareResult = calculateDoctorShare(doc, treatments, labOrders, period)
+    const completedCount = treatments.filter(
+      (t) => t.doctor_id === doc.doctorId && t.status === 'completed'
+    ).length
+    const settlementSummary = buildDoctorSettlementSummary({
+      doctorId: doc.doctorId,
+      period,
+      earnedShare: shareResult.finalDoctorShare,
+      entries: settlementEntries,
+      closedPeriods,
+    })
+
+    if (settlementSummary.unpaidBalance > 0 && !settlementSummary.isPeriodClosed) {
+      list.push({
+        id: `doc-settle-${doc.doctorId}-${cleanPeriod}`,
+        category: 'doctor_settlement',
+        ledgerScope: 'doctor_settlement',
+        traceId: `MD-REM-DOC-SETTLE-${doc.doctorId}-${cleanPeriod}`,
+        title: `تسویه کارکرد پزشک (${doc.doctorName}) — دوره ${toPersianDigits(periodKey)} (${toPersianDigits(completedCount)} درمان تکمیل‌شده)`,
+        patientName: `پزشک: ${doc.doctorName}`,
+        dueDate: periodEnd,
+        amount: settlementSummary.unpaidBalance,
+        daysLeft: dl,
+        priority: dl <= 0 ? 2 : dl <= 5 ? 3 : 4,
+        actionPath: '/staff',
+        actionNeeded:
+          'دفتر مستقل تسویه پزشک با مدیر — محاسبه از کارکرد درمان تکمیل‌شده (کاملاً جدا و مستقل از نقد، قسط یا چک بیمار)',
+      })
+    }
+  }
+
+  return list
+}
+
+/**
+ * Partitions aggregated reminders into strictly isolated ledgers so that
+ * Clinic Patient Receivables (`clinic_receivables`) and Doctor Work Settlements (`doctor_settlement`)
+ * can never be mixed in UI summaries, badges, or financial follow-ups.
+ */
+export function separateRemindersByLedger<T extends AggregatedReminder>(items: T[]) {
+  const clinicReceivables: T[] = []
+  const doctorSettlements: T[] = []
+  const clinicalAndOperations: T[] = []
+
+  for (const item of items) {
+    const scope =
+      item.ledgerScope ??
+      (item.category === 'cheque' || item.category === 'installment'
+        ? 'clinic_receivables'
+        : item.category === 'doctor_settlement'
+          ? 'doctor_settlement'
+          : 'clinical_care')
+
+    if (scope === 'clinic_receivables') {
+      clinicReceivables.push(item)
+    } else if (scope === 'doctor_settlement') {
+      doctorSettlements.push(item)
+    } else {
+      clinicalAndOperations.push(item)
+    }
+  }
+
+  return {
+    clinicReceivables,
+    doctorSettlements,
+    clinicalAndOperations,
+    clinicReceivablesTotal: clinicReceivables.reduce((sum, r) => sum + (r.amount || 0), 0),
+    doctorSettlementsTotal: doctorSettlements.reduce((sum, r) => sum + (r.amount || 0), 0),
+  }
 }
 
 /**

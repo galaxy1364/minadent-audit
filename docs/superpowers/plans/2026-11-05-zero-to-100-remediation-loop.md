@@ -18,6 +18,7 @@
 | **فاز ۲: کالیبراسیون میلی‌متری رادیولوژی و قرارداد صادقانه درگاه‌ها** | `MD-CLINICAL-LOOP-02` | `MD-RAD-CALIB-001`, `MD-GATEWAY-HONESTY-002` | `src/lib/phase2ClinicalLoop.test.tsx` | `5 / 5 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 | **فاز ۳: پاکسازی تم‌های مرده، اتصال موتور تم و اتصال ایمنی بالینی** | `MD-ARCH-LOOP-03` | `MD-THEME-UNIFY-001`, `MD-CLINICAL-TOOLS-WIRE-002` | `src/lib/phase3ArchLoop.test.ts` | `4 / 4 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 | **فاز ۴: آمادگی PWA، APK/TWA، iOS WebClip و تست سراسری کل سامانه** | `MD-RELEASE-LOOP-04` | `MD-PWA-MOBILE-001`, `MD-VERIFY-GATE-002`, `MD-AUDIT-20261105-LOOP4` | `src/lib/phase4ReleaseLoop.test.ts` | `4 / 4 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۵: قفل دائمی تفکیک دو دفتر در یادآوری‌ها و تست اجرای هم‌زمان ۶ نقش و سینک سوپابیس** | `MD-DUAL-SYNC-LOOP-05` | `MD-DUAL-LEDGER-INDEPENDENCE-001`, `MD-DUAL-LEDGER-REMINDERS-TRACE-002`, `MD-MULTIUSER-CONCURRENT-SUPABASE-SYNC-003` | `src/lib/multiUserSupabaseSyncAndDualLedger.test.ts` | `3 / 3 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 
 ---
 
@@ -90,3 +91,6 @@
 | `artifacts/minadent/src/lib/phase2ClinicalLoop.test.tsx` | `1bfee713d12eaae1ef7444cc204555183654c596bafb62d915d97b65218bc093` |
 | `artifacts/minadent/src/lib/phase3ArchLoop.test.ts` | `d5724a8c5cea01b7fb564ec67274116f904265d2bcdb5413ea79f028ff8fe84c` |
 | `artifacts/minadent/src/lib/phase4ReleaseLoop.test.ts` | `980bb64604ca09c9f94ee8db7ec5a66c0b02909462cc1197b6f17bb347695106` |
+| `artifacts/minadent/src/lib/remindersAggregator.ts` | `e18b4848bd7fb9c7247ef04b4e87dbc73f412328f71725b2b9731bbda8e2260d` |
+| `artifacts/minadent/src/pages/Reminders.tsx` | `44cde1184fd92e3ff27a36c677d779d6285808b179b0989aead6425a70f2d258` |
+| `artifacts/minadent/src/lib/multiUserSupabaseSyncAndDualLedger.test.ts` | `7544bb1f37de112907f4b77cbc992c0295de6c6344302dd37ed359f86e21fc74` |

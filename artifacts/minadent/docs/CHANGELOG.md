@@ -1,5 +1,17 @@
 # CHANGELOG — مینادنت
 
+## MOD-AUDIT-20261105-02 | 2026-11-05 | قفل دائمی تفکیک دو دفتر (مطالبات بیمار در برابر کارکرد پزشک)، یادآوری‌های شناسه‌دار و تست اجرای هم‌زمان چندکاربره و سینک سوپابیس (`MD-AUDIT-20261105-LOOP4`) | **done ✓**
+
+- **تفکیک کامل یادآوری‌های دو دفتر مالی (`MD-DUAL-LEDGER-REMINDERS-TRACE-002` در `src/lib/remindersAggregator.ts` و `src/pages/Reminders.tsx`):**
+  - افزودن `ledgerScope` (`'clinic_receivables' | 'doctor_settlement' | 'clinical_care' | 'clinic_operations'`) و شناسهٔ رهگیری یکتا (`traceId`) به ساختار `AggregatedReminder`.
+  - پیاده‌سازی `aggregateDoctorSettlementReminders` برای تولید یادآوری‌های مستقل تسویه کارکرد پزشک (`MD-REM-DOC-SETTLE-...`) صرفاً از درمان‌های تکمیل‌شده (`status === 'completed'`) بدون هیچ‌گونه وابستگی به پرداخت نقد، اقساط یا چک بیمار.
+  - پیاده‌سازی `separateRemindersByLedger` و بنر دوگانهٔ تفکیک دفترها در صفحهٔ `Reminders.tsx` (`data-testid="dual-ledger-reminders-banner"`) به همراه نمایش بج `traceId` و برچسب دفتر روی هر کارت یادآوری.
+- **سوئیت تست دائمی استقلال دو دفتر، اجرای هم‌زمان ۶ نقش و سینک سوپابیس (`src/lib/multiUserSupabaseSyncAndDualLedger.test.ts`):**
+  - `MD-DUAL-LEDGER-INDEPENDENCE-001`: اثبات ناوردایی ۱۰۰٪ سهم پزشک و یادآوری تسویه پزشک در ۴ سناریوی متضاد پرداخت بیمار (صفر پرداخت، نقد+قسط معوق، چک برگشتی+ضمانت، تسویه کامل).
+  - `MD-DUAL-LEDGER-REMINDERS-TRACE-002`: اثبات یکتایی `traceId`ها و عدم تداخل جمع کل و اقلام دو دفتر.
+  - `MD-MULTIUSER-CONCURRENT-SUPABASE-SYNC-003`: اجرای هم‌زمان عملیات توسط هر ۶ نقش (`owner`, `manager`, `doctor`, `receptionist`, `assistant`, `accountant`) روی `db`، صف سوپابیس (`queueOperation` / `db.sync_queue` با `base_sync_version`)، انتشار بلادرنگ (`broadcastDataChange` / `minadent:data_changed`) و ضدتکرار پرداخت چک و تسویه پزشک.
+- **شواهد آزمون**: ۱۹۱ فایل تست Vitest (۲٬۱۱۳ تست واحد و یکپارچه‌سازی) و ۳۰۳ بررسی `verify-suite.mjs` با خطای صفر عبور کردند.
+
 ## MOD-AUDIT-20261105-01 | 2026-11-05 | تکمیل ۴ فاز حلقه ممیزی، یکپارچگی مالی/بالینی و آماده‌سازی چندپلتفرمه (`MD-AUDIT-20261105-LOOP4`) | **done ✓**
 
 تکمیل چرخهٔ ۴ فازی ممیزی مهندسی با شناسهٔ رهگیری `MD-AUDIT-20261105-LOOP4`:

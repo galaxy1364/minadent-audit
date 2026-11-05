@@ -57,7 +57,11 @@ import {
   fetchTreatments,
   fetchEncounters,
   fetchPayments,
+  fetchDoctors,
+  fetchExpenses,
 } from '../lib/api'
+import { currentDoctorWorkMonth } from '../lib/doctorWorkPeriod'
+import { getJalaliMonthYear } from '../lib/persianDate'
 import {
   findPostOpCheckups,
   findSutureRemovalReminders,
@@ -82,6 +86,8 @@ import {
   aggregateChequeReminders,
   aggregateInstallmentReminders,
   aggregateAppointmentReminders,
+  aggregateDoctorSettlementReminders,
+  separateRemindersByLedger,
   sortAggregatedReminders,
   type AggregatedReminder,
 } from '../lib/remindersAggregator'
@@ -197,9 +203,14 @@ export default function Reminders() {
       color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30',
     },
     installment: {
-      label: 'اقساط درمانی',
+      label: 'اقساط درمانی (مطب)',
       icon: <CreditCard size={14} />,
       color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30',
+    },
+    doctor_settlement: {
+      label: 'تسویه کارکرد پزشک (مستقل از وصول)',
+      icon: <Users size={14} />,
+      color: 'text-violet-700 bg-violet-50 dark:bg-violet-900/30 dark:text-violet-300',
     },
     appointment: {
       label: 'نوبت‌های نزدیک',
@@ -235,6 +246,8 @@ export default function Reminders() {
       fetchTreatments(),
       fetchEncounters(),
       fetchPayments(),
+      fetchDoctors(),
+      fetchExpenses(),
     ])
       .then(
         ([
@@ -249,6 +262,8 @@ export default function Reminders() {
           treatments,
           encounters,
           payments,
+          doctors,
+          expenses,
         ]) => {
           setPatients(pats)
           const loadedPatients = new Map(pats.map((patient) => [patient.id, patient]))
@@ -266,8 +281,48 @@ export default function Reminders() {
             ...aggregateChequeReminders(cheques, treatments, payments, installments, patientName, today, implantCases)
           )
 
-          // 2. INSTALLMENTS (Pending & Overdue with exact delay calculation)
+          // 2. INSTALLMENTS (Pending & Overdue with exact delay calculation — Clinic Receivables Ledger)
           list.push(...aggregateInstallmentReminders(installments, patientName, today))
+
+          // 2.5 DOCTOR WORK & SETTLEMENT REMINDERS (Independent Doctor Ledger — strictly from completed treatments)
+          const bounds = currentDoctorWorkMonth(today)
+          const jMonth = getJalaliMonthYear(today)
+          const periodKey = `${jMonth.year}-${String(jMonth.month).padStart(2, '0')}`
+          if (bounds && Array.isArray(doctors) && doctors.length > 0) {
+            const settlementEntries = (Array.isArray(expenses) ? expenses : [])
+              .filter((e) => e.category === 'سهم پزشک')
+              .map((e) => ({
+                id: e.id,
+                clinic_id: String((e as { clinic_id?: string }).clinic_id || ''),
+                doctor_id: String((e as { doctor_id?: string }).doctor_id || ''),
+                period_start: bounds.start,
+                period_end: bounds.end,
+                entry_type: 'payout' as const,
+                amount: Number(e.amount || 0),
+                payment_date: e.date || today,
+                description: e.description || '',
+                status: 'completed' as const,
+              }))
+            list.push(
+              ...aggregateDoctorSettlementReminders({
+                doctors: doctors.map((d) => ({
+                  doctorId: d.id,
+                  doctorName: d.name || 'پزشک',
+                  shareType: (d as { share_type?: 'percentage' | 'net_split' | 'fixed' }).share_type,
+                  commissionPercent: (d as { share_percentage?: number }).share_percentage,
+                  fixedAmount: (d as { fixed_salary?: number }).fixed_salary,
+                  is_active: (d as { is_active?: boolean }).is_active,
+                })),
+                treatments,
+                labOrders,
+                settlementEntries,
+                periodKey,
+                periodStart: bounds.start,
+                periodEnd: bounds.end,
+                today,
+              })
+            )
+          }
 
           // 3. LAB ORDERS
           for (const l of labOrders) {
@@ -516,6 +571,7 @@ export default function Reminders() {
       lab: 0,
       cheque: 0,
       installment: 0,
+      doctor_settlement: 0,
       appointment: 0,
       manual: 0,
       personal: 0,
@@ -557,6 +613,7 @@ export default function Reminders() {
 
   const reminderPagination = useListPagination(filteredItems)
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length
+  const ledgerSplit = useMemo(() => separateRemindersByLedger(items), [items])
 
   const providerConfigIssue = useMemo(() => {
     const configError = deliveryLogs.find(
@@ -568,8 +625,9 @@ export default function Reminders() {
   useEffect(() => {
     if (notifPermission !== 'granted') return
     const categoryLabel: Record<ReminderItem['category'], string> = {
-      cheque: 'چک',
-      installment: 'قسط',
+      cheque: 'چک (دفتر مطب)',
+      installment: 'قسط (دفتر مطب)',
+      doctor_settlement: 'تسویه کارکرد پزشک',
       lab: 'لابراتوار',
       implant: 'ایمپلنت',
       manual: 'یادآوری',
@@ -737,6 +795,7 @@ export default function Reminders() {
     const categoryLabel: Record<ReminderItem['category'], string> = {
       cheque: 'چک',
       installment: 'قسط',
+      doctor_settlement: 'تسویه کارکرد پزشک',
       lab: 'سفارش لابراتوار',
       implant: 'مرحله ایمپلنت',
       manual: 'یادآوری',
@@ -1066,6 +1125,33 @@ export default function Reminders() {
                     <span>{meta.label}</span>
                   </div>
 
+                  {it.ledgerScope === 'clinic_receivables' && (
+                    <span
+                      className="inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-3xs font-bold border border-blue-200 dark:border-blue-800"
+                      data-testid="badge-ledger-clinic-receivables"
+                    >
+                      دفتر مطالبات مطب (مستقل از سهم پزشک)
+                    </span>
+                  )}
+
+                  {it.ledgerScope === 'doctor_settlement' && (
+                    <span
+                      className="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-3xs font-bold border border-violet-200 dark:border-violet-800"
+                      data-testid="badge-ledger-doctor-settlement"
+                    >
+                      دفتر مستقل کارکرد و تسویه پزشک
+                    </span>
+                  )}
+
+                  {it.traceId && (
+                    <span
+                      className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-3xs"
+                      data-testid="reminder-trace-id"
+                    >
+                      {it.traceId}
+                    </span>
+                  )}
+
                   {it.patientId ? (
                     <button
                       type="button"
@@ -1253,13 +1339,46 @@ export default function Reminders() {
       <ModuleHeader
         moduleKey="reminders"
         title="مرکز یادآوری‌ها و پیگیری‌های بالینی"
-        subtitle="مدیریت یکپارچه سررسیدهای چک، اقساط، لابراتوار، ایمپلنت و فراخوان‌های دوره‌ای CRM"
+        subtitle="مدیریت یکپارچه سررسیدهای چک، اقساط، تسویه کارکرد پزشکان، لابراتوار، ایمپلنت و فراخوان‌های دوره‌ای CRM"
         action={
           <Button onClick={openCreateModal} variant="primary" size="sm" className="press-scale">
             <Plus size={16} className="inline ml-1" /> یادآوری دستی جدید
           </Button>
         }
       />
+
+      {/* Dual-Ledger Separation Banner (Clinic Receivables vs Independent Doctor Work Settlement) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="dual-ledger-reminders-banner">
+        <Card className="p-4 border border-blue-200/80 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/20">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-xs font-extrabold text-blue-800 dark:text-blue-200 flex items-center gap-1.5">
+              <CreditCard size={15} className="text-blue-600" /> دفتر مطالبات مطب از بیماران (نقد، اقساط، چک و ضمانت)
+            </span>
+            <Badge color="info">{toPersianDigits(ledgerSplit.clinicReceivables.length)} مورد</Badge>
+          </div>
+          <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+            جمع سررسیدهای وصول مطب: {formatCurrency(ledgerSplit.clinicReceivablesTotal)} تومان
+          </p>
+          <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1">
+            این مبالغ متعلق به حساب صندوق مطب است و هیچ تغییری در کارکرد یا سهم پزشک ایجاد نمی‌کند.
+          </p>
+        </Card>
+
+        <Card className="p-4 border border-violet-200/80 dark:border-violet-800/80 bg-violet-50/40 dark:bg-violet-950/20">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-xs font-extrabold text-violet-800 dark:text-violet-200 flex items-center gap-1.5">
+              <Users size={15} className="text-violet-600" /> دفتر کارکرد و تسویه پزشکان با مدیر (مستقل از وصول بیمار)
+            </span>
+            <Badge color="neutral">{toPersianDigits(ledgerSplit.doctorSettlements.length)} مورد</Badge>
+          </div>
+          <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+            مانده تسویه‌نشده کارکرد پزشکان: {formatCurrency(ledgerSplit.doctorSettlementsTotal)} تومان
+          </p>
+          <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1">
+            محاسبه‌شده صرفاً از درمان‌های تکمیل‌شده هر پزشک طبق قرارداد؛ کاملاً جدا از پرداخت نقد، قسط یا چک بیمار.
+          </p>
+        </Card>
+      </div>
 
       {providerConfigIssue && (
         <Card className="p-4 border-2 border-error-300 bg-error-50 dark:bg-error-900/10">

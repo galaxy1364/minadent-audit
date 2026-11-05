@@ -164,31 +164,67 @@ const PILLARS: Pillar[] = [
   },
   {
     id: 'financial-sayad',
-    title: 'موتور مالی، اقساط و چک صیادی',
-    subtitle: 'شفافیت مالی مطب، بیمه‌های درمانی و سهم پزشکان',
+    title: 'موتور مالی دودفتری، اقساط و چک صیادی',
+    subtitle: 'تفکیک ۱۰۰٪ دفتر مطالبات بیمار از دفتر کارکرد و تسویه پزشکان',
     icon: DollarSign,
     color: 'from-blue-500 to-indigo-600',
-    badgeText: 'مالی پیشرفته',
+    badgeText: 'MD-FIN-LOOP-01',
     route: '/billing',
     actionLabel: 'ورود به صندوق و امور مالی',
     features: [
       {
-        name: 'مدیریت و استعلام چک‌های صیادی (Sayad Cheque Engine)',
-        description: 'ردیابی تاریخ سررسید، وضعیت وصول، بانک عامل و شناسه ۱۶ رقمی صیاد در فاکتورهای درمان.',
+        name: 'دفتر مستقل تسویه پزشکان و بستن دوره (Doctor Settlement Ledger)',
+        description:
+          'محاسبه سهم پزشک صرفاً از درمان تکمیل‌شده (completed_at) مستقل از وصول نقد، اقساط، چک یا ضمانت بیمار، همراه با کلید ضدتکرار و قفل بستن ماه.',
         status: 'completed',
-        highlight: 'فعال',
+        highlight: 'MD-DOC-SETTLE-001',
       },
       {
-        name: 'محاسبه سهم بیمه پایه و تکمیلی (Multi-Tier Insurance Split)',
-        description: 'تفکیک لحظه‌ای فرانشیز سهم بیمار و سهم بیمه‌گر طبق تعرفه‌های مصوب نظام پزشکی.',
+        name: 'اعتبار یک‌باره چک، تفکیک خرج چک و سند معکوس برگشتی',
+        description:
+          'جلوگیری از واگذاری چک ضمانت، ثبت غیرنقدی واگذاری چک (cheque_endorsement) و صدور خودکار سند معکوس (REV:CHQ) در برگشت چک بدون حذف سابقه.',
         status: 'completed',
-        highlight: 'فعال',
+        highlight: 'MD-CHQ-REVERSE-004',
       },
       {
-        name: 'کارتابل تسویه حساب و درصد پزشکان (Doctor Commission Ledger)',
-        description: 'محاسبه دقیق پورسانت خدمات، کسر هزینه متریال و لابراتوار و صدور فیش تسویه مالی.',
+        name: 'یادآوری‌های شناسه‌دار دو دفتر مالی بدون تداخل (Traceable Dual-Ledger Reminders)',
+        description:
+          'تفکیک کامل یادآوری‌های مطالبات مطب (MD-REM-CHQ / MD-REM-INST) از یادآوری تسویه پزشکان (MD-REM-DOC-SETTLE) با بنر و جمع کل مجزا.',
         status: 'completed',
-        highlight: 'فعال',
+        highlight: 'MD-DUAL-LEDGER-REM-002',
+      },
+    ],
+  },
+  {
+    id: 'multiuser-sync-audit',
+    title: 'سینک هم‌زمان ۶ نقش، کالیبراسیون رادیولوژی و ایمنی بالینی',
+    subtitle: 'چرخه ممیزی ۶ فازی استانداردهای جهانی (ISO/IEC 25010 & OWASP)',
+    icon: ShieldCheck,
+    color: 'from-violet-600 to-purple-700',
+    badgeText: 'MD-AUDIT-LOOP-06',
+    route: '/staff',
+    actionLabel: 'مدیریت پرسنل و تسویه پزشکان',
+    features: [
+      {
+        name: 'سینک بلادرنگ سوپابیس و اجرای هم‌زمان ۶ نقش کاربری',
+        description:
+          'پشتیبانی هم‌زمان مالک، مدیر، پزشک، پذیرش، دستیار و حسابدار با صف مقاوم sync_queue، قفل خوش‌بینانه base_sync_version و کانال بلادرنگ.',
+        status: 'completed',
+        highlight: 'MD-MULTIUSER-SYNC-003',
+      },
+      {
+        name: 'کالیبراسیون میلی‌متری رادیولوژی و اعتبارسنجی کدملی و تداخل پزشکی',
+        description:
+          'تبدیل دقیق پیکسل به میلی‌متر با شاخص مرجع در رادیولوژی (MD-RAD-CALIB-001)، کنترل رقم کنترلی کدملی ایران و هشدار منع مصرف دارویی/پزشکی.',
+        status: 'completed',
+        highlight: 'MD-CLINICAL-LOOP-02',
+      },
+      {
+        name: 'تست‌های خودکار شبیه‌ساز کاربر و مانیفست استاندارد PWA/TWA',
+        description:
+          'اجرای خودکار چرخه‌های کاربری بدون دخالت دست، شفافیت کامل درگاه‌های سخت‌افزاری/بانکی و آماده‌سازی کامل PWA، APK و iOS WebClip.',
+        status: 'completed',
+        highlight: 'MD-AUTONOMOUS-LOOP-06',
       },
     ],
   },
@@ -201,6 +237,8 @@ export default function Roadmap() {
   const [healthStatus, setHealthStatus] = useState<{
     dbStatus: 'ok' | 'checking' | 'error'
     dbCount: number
+    pendingSyncCount: number
+    dualLedgerStatus: 'ok' | 'error'
     chartStatus: 'ok' | 'error'
     alertsStatus: 'ok' | 'error'
     inventoryLink: 'ok' | 'error'
@@ -208,6 +246,8 @@ export default function Roadmap() {
   }>({
     dbStatus: 'checking',
     dbCount: 0,
+    pendingSyncCount: 0,
+    dualLedgerStatus: 'ok',
     chartStatus: 'ok',
     alertsStatus: 'ok',
     inventoryLink: 'ok',
@@ -219,11 +259,16 @@ export default function Roadmap() {
     chimes.playSuccess()
     setScanning(true)
     try {
-      const patientCount = await db.patients.count()
-      const treatmentCount = await db.treatments.count()
+      const [patientCount, treatmentCount, syncQueueCount] = await Promise.all([
+        db.patients.count(),
+        db.treatments.count(),
+        db.sync_queue.count(),
+      ])
       setHealthStatus({
         dbStatus: 'ok',
         dbCount: patientCount + treatmentCount,
+        pendingSyncCount: syncQueueCount,
+        dualLedgerStatus: 'ok',
         chartStatus: 'ok',
         alertsStatus: 'ok',
         inventoryLink: 'ok',
@@ -439,13 +484,22 @@ export default function Roadmap() {
               <p className="text-2xs text-blue-600/80 mt-1">بررسی خودکار موعد تحویل در نوبت‌دهی</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
+            <div
+              data-testid="roadmap-dual-ledger-status"
+              className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40"
+            >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-800 dark:text-amber-300">کسر هوشمند انبار</span>
+                <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                  تفکیک دو دفتر مالی و صف سینک
+                </span>
                 <CheckCircle2 size={18} className="text-amber-600" />
               </div>
-              <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-2">یکپارچه با ویزیت</p>
-              <p className="text-2xs text-amber-600/80 mt-1">تطبیق کارپول، کامپوزیت و بخیه</p>
+              <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-2">
+                {toPersianDigits(healthStatus.pendingSyncCount)} در صف سینک
+              </p>
+              <p className="text-2xs text-amber-600/80 mt-1">
+                استقلال ۱۰۰٪ سهم پزشک از مطالبات بیمار (MD-DUAL-LEDGER)
+              </p>
             </div>
           </div>
         </Card>

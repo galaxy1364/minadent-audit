@@ -77,6 +77,77 @@ export function hasAgreedTreatmentFee(treatment: Pick<ShareTreatment, 'total_pri
   )
 }
 
+/**
+ * Resolves a canonical DoctorShareConfig from a Doctor database row (and optional Staff row),
+ * preserving the locked clinic formulas for Dr. Mehdi (100% net_split) and Dr. Mina (50% net_split
+ * minus implant parts & lab) while honoring explicit contract fields (`share_type`, `share_percentage`,
+ * `fixed_salary`, `agreements`) for all associate doctors without hardcoding 50%.
+ */
+export function buildDoctorShareConfigFromRecord(
+  doc: {
+    id: string
+    name?: string | null
+    share_type?: 'net_split' | 'percentage' | 'fixed' | string | null
+    share_percentage?: number | null
+    fixed_salary?: number | null
+    agreements?: DoctorContractAgreement[] | null
+  },
+  staffOverride?: {
+    share_type?: 'net_split' | 'percentage' | 'fixed' | string | null
+    share_percentage?: number | null
+    fixed_salary?: number | null
+    agreements?: DoctorContractAgreement[] | null
+  } | null
+): DoctorShareConfig {
+  const name = doc.name || 'پزشک'
+  const isMehdi = name.includes('مهدی')
+  const isMina = name.includes('مینا')
+  const rawShareType = (staffOverride?.share_type ?? doc.share_type) as
+    | 'net_split'
+    | 'percentage'
+    | 'fixed'
+    | undefined
+  const rawPct = staffOverride?.share_percentage ?? doc.share_percentage
+  const rawFixed = staffOverride?.fixed_salary ?? doc.fixed_salary
+  const agreements = staffOverride?.agreements ?? doc.agreements ?? undefined
+
+  const hasExplicitAssociateContract =
+    !isMehdi &&
+    !isMina &&
+    (rawShareType !== undefined ||
+      (typeof rawPct === 'number' && Number.isFinite(rawPct)) ||
+      (typeof rawFixed === 'number' && Number.isFinite(rawFixed) && rawFixed > 0) ||
+      (Array.isArray(agreements) && agreements.length > 0))
+
+  const role: 'mehdi' | 'mina' | 'doctor' = isMehdi ? 'mehdi' : isMina ? 'mina' : 'doctor'
+  const shareType: 'net_split' | 'percentage' | 'fixed' =
+    rawShareType === 'percentage' || rawShareType === 'fixed' || rawShareType === 'net_split'
+      ? rawShareType
+      : 'net_split'
+
+  const commissionPercent =
+    role === 'mehdi'
+      ? 100
+      : role === 'mina'
+        ? 50
+        : hasExplicitAssociateContract && typeof rawPct === 'number' && Number.isFinite(rawPct)
+          ? rawPct
+          : 50
+
+  const fixedAmount =
+    typeof rawFixed === 'number' && Number.isFinite(rawFixed) && rawFixed >= 0 ? rawFixed : 0
+
+  return {
+    doctorId: doc.id,
+    doctorName: name,
+    role,
+    shareType,
+    commissionPercent,
+    fixedAmount,
+    ...(agreements && agreements.length > 0 ? { agreements } : {}),
+  }
+}
+
 function resolveAgreementForDate(
   config: DoctorShareConfig,
   earnedDate: string | null

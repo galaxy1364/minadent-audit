@@ -19,6 +19,7 @@
 | **فاز ۳: پاکسازی تم‌های مرده، اتصال موتور تم و اتصال ایمنی بالینی** | `MD-ARCH-LOOP-03` | `MD-THEME-UNIFY-001`, `MD-CLINICAL-TOOLS-WIRE-002` | `src/lib/phase3ArchLoop.test.ts` | `4 / 4 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 | **فاز ۴: آمادگی PWA، APK/TWA، iOS WebClip و تست سراسری کل سامانه** | `MD-RELEASE-LOOP-04` | `MD-PWA-MOBILE-001`, `MD-VERIFY-GATE-002`, `MD-AUDIT-20261105-LOOP4` | `src/lib/phase4ReleaseLoop.test.ts` | `4 / 4 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 | **فاز ۵: قفل دائمی تفکیک دو دفتر در یادآوری‌ها و تست اجرای هم‌زمان ۶ نقش و سینک سوپابیس** | `MD-DUAL-SYNC-LOOP-05` | `MD-DUAL-LEDGER-INDEPENDENCE-001`, `MD-DUAL-LEDGER-REMINDERS-TRACE-002`, `MD-MULTIUSER-CONCURRENT-SUPABASE-SYNC-003` | `src/lib/multiUserSupabaseSyncAndDualLedger.test.ts` | `3 / 3 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۶: یکپارچه‌سازی قرارداد پزشکان در Billing، ارتقای نقشه راه زنده و تست شبیه‌ساز کاربر و سینک ابری کامل** | `MD-AUTONOMOUS-E2E-LOOP-06` | `MD-USER-SIM-BILLING-DOC-CONTRACT-001`, `MD-USER-SIM-SUPABASE-CLOUD-ROUNDTRIP-002`, `MD-USER-SIM-UI-ROADMAP-AND-REMINDERS-003` | `src/lib/autonomousUserLoopAndSupabaseFullSync.test.tsx` | `3 / 3 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 
 ---
 
@@ -70,14 +71,15 @@
 |---|---|
 | `artifacts/minadent/src/lib/doctorSettlementLedger.ts` | `183d5038767268d11c2649304f7edd29d073ad0168c6061aad3e06a7911b019f` |
 | `artifacts/minadent/src/lib/doctorWorkPeriod.ts` | `9df86b2cefa50c7205695857c561c8ffbc4d6b4d060b1ced092be17afce84f51` |
-| `artifacts/minadent/src/lib/doctorShare.ts` | `9a190a77f47e97c27f5580df916e767c4101e522431e764b6d7295ed6c63c9a6` |
+| `artifacts/minadent/src/lib/doctorShare.ts` | `bd9f13819f680ffd3840266681ae924b95c6fadc44f7f6edefe89bf48fbe1768` |
 | `artifacts/minadent/src/lib/chequeValidation.ts` | `54d2a2f61c872a7763b648982d31a4317acf454673e96474921698793c7f74b9` |
 | `artifacts/minadent/src/components/DentalRadiologyViewer.tsx` | `1dc30d9ecd011b0975ecdf4580fb4fa543111d0ec165f1537573c89dfdc37622` |
 | `artifacts/minadent/src/lib/pcPosEngine.ts` | `b21da8233b6f01e2a6dd35a08d3142769c11f361130895e73febe46aa4fb8d76` |
 | `artifacts/minadent/src/lib/electronicPrescriptionGateway.ts` | `b865161fc78be0d27d92cd2ec9047f1e3d6b8ad610a7fe3d7880a9f46e99f9c8` |
 | `artifacts/minadent/src/lib/sayadLiveEngine.ts` | `8a4151a0d6bd1950e9e2df3b165023a5e28341f4536b923c08cc6fdcb670af0d` |
 | `artifacts/minadent/src/pages/Staff.tsx` | `f855b984cbb1c45905226d7ed589133d8e9712ddef23e335bd8b3572dcaf107a` |
-| `artifacts/minadent/src/pages/Billing.tsx` | `03f828773c2a098cca52ac8c2e2a38a6c0dab760b13d2b2a7f37cd4591c5a751` |
+| `artifacts/minadent/src/pages/Billing.tsx` | `43d8e1b310fe26a067da6608792cf03a44b0e5d63f78b3c1654cd68de410ca1b` |
+| `artifacts/minadent/src/pages/Roadmap.tsx` | `a4d6f3ff059eed59c8fea12302f2582f977bdaec0e637b135ed3bb1e404ccac0` |
 | `artifacts/minadent/src/pages/Treatments.tsx` | `6cc980a6fb5cd482bf5cd42e11435fb24d89430e1b63e5c3f63a1a65c7e3bca3` |
 | `artifacts/minadent/src/pages/Patients.tsx` | `d636ea9546cf0156647b50568afc2498d91b43378e9a7f00e97c1f48078be078` |
 | `artifacts/minadent/src/pages/Settings.tsx` | `246272fcef1fcaed9bd63e857c46e2c6de4ab9595480f152074dfaf4deb675b7` |
@@ -94,3 +96,4 @@
 | `artifacts/minadent/src/lib/remindersAggregator.ts` | `e18b4848bd7fb9c7247ef04b4e87dbc73f412328f71725b2b9731bbda8e2260d` |
 | `artifacts/minadent/src/pages/Reminders.tsx` | `44cde1184fd92e3ff27a36c677d779d6285808b179b0989aead6425a70f2d258` |
 | `artifacts/minadent/src/lib/multiUserSupabaseSyncAndDualLedger.test.ts` | `7544bb1f37de112907f4b77cbc992c0295de6c6344302dd37ed359f86e21fc74` |
+| `artifacts/minadent/src/lib/autonomousUserLoopAndSupabaseFullSync.test.tsx` | `63ef152719e4489bcf71c536485960aeea27630d36a23f5a1dc5ec55da181273` |

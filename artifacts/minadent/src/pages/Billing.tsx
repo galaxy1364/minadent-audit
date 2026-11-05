@@ -95,7 +95,7 @@ import {
   fetchDoctors,
   fetchLabOrders,
 } from '../lib/api'
-import { calculateDoctorShare } from '../lib/doctorShare'
+import { buildDoctorShareConfigFromRecord, calculateDoctorShare } from '../lib/doctorShare'
 import { currentDoctorWorkMonth, validateDoctorWorkPeriod } from '../lib/doctorWorkPeriod'
 import { buildSchedule, splitAmount, planProgress, reconcilePlan } from '../lib/installments'
 import { checkOverpayment } from '../lib/finance'
@@ -121,6 +121,7 @@ import {
   ImplantCase,
   Installment,
   LabOrder,
+  Doctor,
 } from '../types'
 import { calcAllPatientBalances } from '../lib/finance'
 import {
@@ -227,7 +228,7 @@ export default function Billing() {
   const [encounters, setEncounters] = useState<Encounter[]>([])
   const [treatments, setTreatments] = useState<Treatment[]>([])
   // MOD-FEAT-020: needed to turn a payment's doctor_id into a name.
-  const [doctors, setDoctors] = useState<{ id: string; name: string | null }[]>([])
+  const [doctors, setDoctors] = useState<Array<{ id: string; name: string | null } & Partial<Doctor>>>([])
   const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
   const [cheques, setCheques] = useState<Cheque[]>([])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
@@ -3320,21 +3321,15 @@ export default function Billing() {
     const shareCards = periodError
       ? []
       : doctors.map((doc) => {
-          const isMina = (doc.name || '').includes('مینا')
-          const isMehdi = (doc.name || '').includes('مهدی')
-          const role: 'mehdi' | 'mina' | 'doctor' = isMehdi ? 'mehdi' : isMina ? 'mina' : 'doctor'
+          const shareConfig = buildDoctorShareConfigFromRecord(doc)
+          const role = shareConfig.role || 'doctor'
           const breakdown = calculateDoctorShare(
-            {
-              doctorId: doc.id,
-              doctorName: doc.name || 'پزشک',
-              role,
-              commissionPercent: isMehdi ? 100 : isMina ? 50 : 50,
-            },
+            shareConfig,
             treatments,
             labOrders,
             doctorAllTime ? undefined : doctorWorkPeriod
           )
-          return { doc, breakdown, role }
+          return { doc, breakdown, role, shareConfig }
         })
 
     const totalPayable = shareCards.reduce((sum, item) => sum + item.breakdown.finalDoctorShare, 0)

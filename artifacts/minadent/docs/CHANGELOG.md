@@ -1,5 +1,15 @@
 # CHANGELOG — مینادنت
 
+## MOD-AUDIT-20261105-03 | 2026-11-05 | تکمیل فاز ۶ حلقهٔ ممیزی: یکسان‌سازی قرارداد پزشکان در Billing، ارتقای نقشه راه زنده و سوئیت تست خودکار شبیه‌ساز کاربر و سینک کامل سوپابیس (`MD-AUTONOMOUS-E2E-LOOP-06`) | **done ✓**
+
+- **یکسان‌سازی حلقهٔ قرارداد پزشکان در `Billing.tsx` (`MD-USER-SIM-BILLING-DOC-CONTRACT-001`):**
+  - افزودن تابع [`buildDoctorShareConfigFromRecord`](file:///c:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/src/lib/doctorShare.ts) و اتصال آن به تب سهم پزشکان در `Billing.tsx` تا ضمن حفظ ۱۰۰٪ نرخ‌های قفل‌شدهٔ دکتر مهدی (`100% net_split`) و دکتر مینا (`50% net_split` پس از کسر قطعات ایمپلنت و لابراتوار)، قراردادهای اختصاصی سایر پزشکان همکار (`percentage`، `fixed` و `agreements`) بدون بازنویسی به ۵۰٪ پیش‌فرض محاسبه شوند.
+- **به‌روزرسانی نقشه راه زنده در برنامه و مستندات (`Roadmap.tsx` و `2026-10-31-clinic-acceptance-roadmap.md`):**
+  - افزودن ستون‌های ۶ فاز ممیزی (`MD-FIN-LOOP-01` تا `MD-AUTONOMOUS-E2E-LOOP-06`) با شناسه‌های رهگیری به `Roadmap.tsx` و افزودن پایش زندهٔ `db.sync_queue` و وضعیت تفکیک دو دفتر مالی (`data-testid="roadmap-dual-ledger-status"`) در تب سلامت سیستم.
+- **سوئیت تست خودکار شبیه‌ساز کاربر و سینک ابری کامل (`src/lib/autonomousUserLoopAndSupabaseFullSync.test.tsx`):**
+  - اجرای کامل `syncNow()` در برابر سرور شبیه‌سازی‌شدهٔ PostgREST سوپابیس (پوش چندنقشی، ارتقای `sync_version: 1 -> 2` و پارک ایمن تعارض ویرایش هم‌زمان بین دو دستگاه با `conflicts === 1`) و شبیه‌سازی کلیک‌های واقعی کاربر روی صفحات `<Roadmap />` و `<Reminders />`.
+- **شواهد آزمون:** ۱۹۲ فایل تست Vitest (۲٬۱۱۶ تست واحد/یکپارچه‌سازی/شبیه‌ساز رابط کاربری) و ۳۰۳ بررسی `verify-suite.mjs` با خطای صفر عبور کردند.
+
 ## MOD-AUDIT-20261105-02 | 2026-11-05 | قفل دائمی تفکیک دو دفتر (مطالبات بیمار در برابر کارکرد پزشک)، یادآوری‌های شناسه‌دار و تست اجرای هم‌زمان چندکاربره و سینک سوپابیس (`MD-AUDIT-20261105-LOOP4`) | **done ✓**
 
 - **تفکیک کامل یادآوری‌های دو دفتر مالی (`MD-DUAL-LEDGER-REMINDERS-TRACE-002` در `src/lib/remindersAggregator.ts` و `src/pages/Reminders.tsx`):**

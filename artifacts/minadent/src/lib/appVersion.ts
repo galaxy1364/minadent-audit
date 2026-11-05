@@ -3,7 +3,7 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.15'
+export const APP_VERSION = '3.8.16'
 export const BUILD_DATE = '2026-11-05'
 export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261105-LOOP4'
 export const AUDIT_LOOP_PHASES = [
@@ -20,6 +20,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-REPORTS-E2E-LOOP-08',
   'MD-AUTH-PROFILE-RESILIENCE-LOOP-09',
   'MD-ADVERSARIAL-STRESS-AND-RESILIENCE-LOOP-10',
+  'MD-UIUX-SAFE-EVOLUTION-LOOP-11',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۱۵ (شناسه ممیزی MD-AUDIT-20261105-LOOP4 / فاز ۱۰: MD-ADVERSARIAL-STRESS-AND-RESILIENCE-LOOP-10) — پایداری ورود مجدد پس از خروج در اختلال شبکه (LAST_VERIFIED_PROFILE_KEY)، تست‌های استرس ضدتکرار پرداخت و بستن دوره پزشک، چرخه کامل چک صیادی و ارتقای خودکار بیلد به ۳.۸.۱۵.'
+  'نسخه ۳.۸.۱۶ (شناسه ممیزی MD-AUDIT-20261105-LOOP4 / فاز ۱۱: MD-UIUX-SAFE-EVOLUTION-LOOP-11) — نقشه راه رسمی و ماتریس بازطراحی امن رابط کاربری طبق عکس‌های الگو، ایزولاسیون کامل لاجیک از ظاهر، قفل ۱۰۰٪ دیتابیس و تست‌ها، و ارتقای خودکار بیلد به ۳.۸.۱۶.'

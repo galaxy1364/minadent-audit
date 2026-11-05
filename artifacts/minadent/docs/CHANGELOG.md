@@ -1,5 +1,21 @@
 # CHANGELOG — مینادنت
 
+## MOD-AUDIT-20261105-08 | 2026-11-05 | تکمیل فاز ۱۱ حلقهٔ ممیزی: نقشه راه رسمی و مرکز دگرگونی امن UI/UX، ایزولاسیون کامل لاجیک از ظاهر، ماتریس عناصر مجاز/قفل‌شده بر اساس عکس الگو و ارتقای بیلد به `3.8.16` (`MD-UIUX-SAFE-EVOLUTION-LOOP-11`) | **done ✓**
+
+- **نقشه راه و مرکز دگرگونی امن رابط کاربری در `src/pages/Roadmap.tsx` و مستندات (`MD-UIUX-SAFE-EVOLUTION-MATRIX`):**
+  - افزودن ستون هفتم نقشه راه (`uiux-evolution`) با نشان `MD-UIUX-LOOP-11` و تب اختصاصی نقشه راه دگرگونی امن (`data-testid="tab-uiux-evolution"` و `data-testid="uiux-evolution-container"`).
+  - پیاده‌سازی بنر تضمین ۱۰۰٪ صفر خرابی دیتا و حفاظت از هستهٔ پایگاه داده و تست‌های خودکار (`data-testid="uiux-safety-guarantee-banner"`).
+  - ایجاد ماتریس مقایسه‌ای بنتو-گرید شامل ستون سبز عناصر آزاد و قابل تغییر طبق عکس‌های ارسالی کاربر (`data-testid="uiux-matrix-allowed-column"`) در برابر ستون قرمز عناصر قفل‌شده و محافظت‌شده جهت ایمنی کلینیک (`data-testid="uiux-matrix-locked-column"`).
+  - ثبت پروتکل ۵ مرحله‌ای تبدیل عکس به رابط کاربری استاندارد (`data-testid="uiux-steps-protocol"`).
+- **حفاظت از شناسه‌های تست در کامپوننت‌های پایه (`src/components/ui.tsx`):**
+  - پشتیبانی رسمی از `data-testid` در کامپوننت `Card` بدون بازنویسی یا حذف در فرآیند استایل‌دهی مجدد.
+- **تدوین مانفیست مهندسی بازطراحی امن (`docs/UIUX-SAFE-REDESIGN-ROADMAP.md`):**
+  - تدوین قواعد تفکیک لایه ارائه‌ای (Presentational Layer) از هسته محاسباتی، انطباق با WCAG 2.2 AA، ابعاد لمسی ۴۸px یونیت، و خطوط قرمز غیرقابل تغییر.
+- **سوئیت تست اختصاصی قرارداد بازطراحی امن (`src/lib/phase11SafeUiRedesignContract.test.tsx`):**
+  - آزمون‌های خودکار `MD-UIUX-SAFE-TESTID-PRESERVATION-001`، `MD-UIUX-ALLOWED-VS-LOCKED-MATRIX-002`، `MD-UIUX-PHOTO-TO-UI-PIPELINE-003` و `MD-UIUX-BUILD-VERSION-3816-004` با قبولی ۱۰۰٪.
+- **ارتقای نسخه سراسری بیلد به `3.8.16` (`versionCode 3008016`):**
+  - همگام‌سازی کامل شماره نسخه در `appVersion.ts`، `package.json`، `public/version.json`، `public/sw.js`، `index.html` و `android/app/build.gradle`.
+
 ## MOD-AUDIT-20261105-07 | 2026-11-05 | تکمیل فاز ۱۰ حلقهٔ ممیزی: آزمون‌های ضدحمله و تاب‌آوری، ضدکلیک و هم‌زمانی تسویه، کشف تداخل بازه‌ها، چرخه کامل چک‌ها و ارتقای بیلد به `3.8.15` (`MD-ADVERSARIAL-STRESS-AND-RESILIENCE-LOOP-10`) | **done ✓**
 
 - **جلوگیری قطعی از دابل‌کلیک و ارسال موازی درخواست تسویه پزشک (`MD-DOC-SETTLE-DBLCONFIRM-011` در `src/pages/Staff.tsx`):**

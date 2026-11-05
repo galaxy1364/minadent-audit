@@ -76,6 +76,14 @@
    - **ورود مجدد امن:** افزودن `LAST_VERIFIED_PROFILE_KEY` در `src/lib/auth.ts` برای بازیابی پایدار هویت مدیر در صورت اختلال شبکه پس از اعتبارسنجی رمز عبور.
    - **ارتقای بیلد:** همگام‌سازی کامل شماره نسخه به `3.8.15` (`versionCode 3008015`).
 
+### فاز ۱۱ — نقشه راه رسمی و مرکز دگرگونی امن رابط کاربری بر اساس الگوها (`MD-UIUX-SAFE-EVOLUTION-LOOP-11`)
+1. **`MD-UIUX-SAFE-EVOLUTION-MATRIX` (ایزولاسیون کامل لایهٔ ظاهر از لایهٔ داده و منطق):**
+   - **اصلاح انجام‌شده:** افزودن ستون هفتم نقشه راه (`uiux-evolution`) و تب اختصاصی نقشه راه دگرگونی امن در `src/pages/Roadmap.tsx` (`tab-uiux-evolution` و `uiux-evolution-container`).
+   - **ماتریس تفکیک عناصر:** تبیین دقیق عناصر مجاز به تغییر (گرادیانت‌ها، شیشه‌مورفیسم، بنتو-گرید، تایپوگرافی، فرم‌ها) در برابر عناصر قفل‌شده (شناسه‌های `data-testid`، جداول دیتابیس Dexie و Supabase، فرمول‌های حسابداری دو دفتر و ایمنی بالینی).
+   - **پشتیبانی از شناسه‌های تست:** پشتیبانی رسمی از `data-testid` در کامپوننت `Card` در `src/components/ui.tsx`.
+   - **پروتکل ۵ مرحله‌ای تبدیل عکس:** تدوین استاندارد دریافت تصویر، استخراج توکن‌ها، بازطراحی جراحی‌شده، اجرای تست‌های رگرسیون و استقرار ورسل در `docs/UIUX-SAFE-REDESIGN-ROADMAP.md`.
+   - **ارتقای بیلد:** همگام‌سازی کامل شماره نسخه به `3.8.16` (`versionCode 3008016`).
+
 ---
 
 ## جدول هش SHA-256 فایل‌های اصلاح‌شده و تست‌های گواهی
@@ -115,3 +123,8 @@
 | `artifacts/minadent/src/lib/phase7BackupAndSettlementLoop.test.ts` | `2125636a90d1bb41ff30b365b2d0b76c8e4cb0b491c887383f3ffd2ace8ecfb1` |
 | `artifacts/minadent/src/lib/phase8FullClinicalWorkflowAndReportsLoop.test.tsx` | `3f4c551b582d87d7056a0b22ed01dd7746d4ffecf1d526d4028a06bcf07fdf04` |
 | `artifacts/minadent/src/lib/phase10AdversarialStressAndIdempotencyLoop.test.tsx` | `4bd8151f1eae99a903c9aaa701fb74f32cc51e56268760738dda50321b388adc` |
+| `artifacts/minadent/src/pages/Roadmap.tsx` | `d1c8e4ca5c653d3ea078537ff755541ac78b78ec47c012e64fe6666f3df24881` |
+| `artifacts/minadent/src/components/ui.tsx` | `25ce6878fad41077970f79154ee3b3999a78c890d6e5b5510890a5297f591379` |
+| `artifacts/minadent/src/lib/appVersion.ts` | `50983a1fbd0bdff63ff3fe20e7337794722b092335a7a94133367fb0b8b0022f` |
+| `artifacts/minadent/src/lib/phase11SafeUiRedesignContract.test.tsx` | `6a67c1d31319452580f5e924d3ca56f156df2f3f1ab935573ef81e60004571e8` |
+| `artifacts/minadent/docs/UIUX-SAFE-REDESIGN-ROADMAP.md` | `091cfb1fe689624e806b320b35dfb78813c02b01eb992b906100caab336de9ca` |

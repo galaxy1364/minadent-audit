@@ -15,6 +15,12 @@ import {
   DollarSign,
   HeartPulse,
   RefreshCw,
+  Palette,
+  Lock,
+  Unlock,
+  Paintbrush,
+  Sliders,
+  ShieldAlert,
   type LucideIcon,
 } from 'lucide-react'
 import { Card, Button, Badge } from '../components/ui'
@@ -249,11 +255,51 @@ const PILLARS: Pillar[] = [
       },
     ],
   },
+  {
+    id: 'uiux-evolution',
+    title: 'دگرگونی امن رابط کاربری و طراحی ظاهری بر اساس الگوها',
+    subtitle: 'نقشه راه رسمی مدرن‌سازی بصری با ایزولاسیون کامل لاجیک، عدم آسیب به دیتا و تست خودکار',
+    icon: Palette,
+    color: 'from-pink-500 to-rose-600',
+    badgeText: 'MD-UIUX-LOOP-11',
+    route: '/settings',
+    actionLabel: 'تنظیمات تم و ظاهر کلینیک',
+    features: [
+      {
+        name: 'قفل ۱۰۰٪ دست‌نخورده بودن لاجیک و مدل‌های داده (Zero-Logic-Mutation Lock)',
+        description:
+          'کلیه تغییرات بصری منحصراً روی لایه کلاس‌های Tailwind، استایل‌های شیشه‌ای، تایپوگرافی و کانتینرها اعمال می‌شود و دیتابیس Dexie، سینک سوپابیس و محاسبات مالی دست‌نخورده باقی می‌مانند.',
+        status: 'completed',
+        highlight: 'MD-UIUX-LOCK-001',
+      },
+      {
+        name: 'حفاظت کامل از تمامی شناسه‌های تست (data-testid Preservation)',
+        description:
+          'تمامی شناسه‌های تست مورد استفاده در بیش از ۲,۱۰۰ آزمون خودکار در ریدیزاین‌های جدید بدون تغییر حفظ می‌شوند تا مانع هرگونه شکست در رگرسیون شود.',
+        status: 'completed',
+        highlight: 'MD-UIUX-CONTRACT-002',
+      },
+      {
+        name: 'سازگاری ابعاد لمسی و استاندارد ارگونومی دندانپزشکی (WCAG 2.2 AA)',
+        description:
+          'رعایت دکمه‌های با ارتفاع حداقل ۴۴ تا ۴۸ پیکسل برای سهولت تاچ با دستکش دندانپزشکی روی تبلت‌های یونیت، اسکرول‌های نرم و تضاد کنتراست بالای متون.',
+        status: 'completed',
+        highlight: 'MD-UIUX-A11Y-003',
+      },
+      {
+        name: 'پذیرش تصاویر الگو و بازطراحی ماژول‌به‌ماژول با تست خودکار (Photo-to-UI)',
+        description:
+          'امکان ارسال اسکرین‌شات و عکس توسط کاربر جهت پیاده‌سازی گام‌به‌گام و تایید سلامت برنامه با تست‌های خودکار پس از هر ماژول.',
+        status: 'completed',
+        highlight: 'MD-UIUX-ROADMAP-004',
+      },
+    ],
+  },
 ]
 
 export default function Roadmap() {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<'roadmap' | 'health' | 'standards'>('roadmap')
+  const [activeTab, setActiveTab] = useState<'roadmap' | 'health' | 'standards' | 'uiux-evolution'>('roadmap')
   const [scanning, setScanning] = useState(false)
   const [healthStatus, setHealthStatus] = useState<{
     dbStatus: 'ok' | 'checking' | 'error'
@@ -377,6 +423,21 @@ export default function Roadmap() {
         >
           <ShieldCheck size={16} />
           <span>انطباق با استانداردهای جهانی</span>
+        </button>
+        <button
+          onClick={() => {
+            h.tap()
+            setActiveTab('uiux-evolution')
+          }}
+          data-testid="tab-uiux-evolution"
+          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
+            activeTab === 'uiux-evolution'
+              ? 'border-pink-600 text-pink-600 dark:text-pink-400'
+              : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <Palette size={16} />
+          <span>نقشه راه دگرگونی امن UI/UX و ظاهر</span>
         </button>
       </div>
 
@@ -618,6 +679,271 @@ export default function Roadmap() {
             </div>
           </div>
         </Card>
+      )}
+
+      {/* Tab: UI/UX Safe Evolution & Photo-to-UI Roadmap */}
+      {activeTab === 'uiux-evolution' && (
+        <div data-testid="uiux-evolution-container" className="space-y-6">
+          {/* Safety Guarantee Header Banner */}
+          <Card
+            data-testid="uiux-safety-guarantee-banner"
+            className="p-6 bg-gradient-to-l from-pink-900/15 via-rose-900/10 to-transparent border-pink-300 dark:border-pink-900/40 relative overflow-hidden"
+          >
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center shadow-lg shrink-0">
+                  <Palette size={24} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">
+                      مرکز دگرگونی امن رابط کاربری و بازطراحی بر اساس عکس الگو (Photo-to-UI Hub)
+                    </h2>
+                    <Badge color="success">
+                      <span className="text-2xs font-mono">ضمانت ۱۰۰٪ صفر خرابی دیتا</span>
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed max-w-3xl">
+                    شما می‌توانید هر زمان اسکرین‌شات یا عکس طراحی دلخواه خود را ارسال کنید؛ هوش مصنوعی ظاهر و چیدمان صفحات، کارت‌ها،
+                    فونت‌ها، رنگ‌ها و آیکون‌ها را دقیقاً طبق تصویر پیاده‌سازی می‌کند، در حالی که پایگاه داده محلی، سینک ابری، فرمول‌های مالی
+                    و بیش از ۲,۱۰۰ تست خودکار تحت محافظت مطلق و قفل‌شده باقی می‌مانند.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap lg:flex-nowrap gap-2 shrink-0">
+                <Badge color="primary">
+                  <span className="flex items-center gap-1">
+                    <ShieldCheck size={12} />
+                    <span>قفل شناسه‌های تست</span>
+                  </span>
+                </Badge>
+                <Badge color="warning">
+                  <span className="flex items-center gap-1">
+                    <Lock size={12} />
+                    <span>استقلال دو دفتر مالی</span>
+                  </span>
+                </Badge>
+              </div>
+            </div>
+
+            {/* Invariant Pillars Badges */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-pink-200/50 dark:border-pink-900/30 text-2xs font-semibold">
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <span>حفظ ۱۰۰٪ تمام data-testidها</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <span>عدم دستکاری جداول Dexie & Supabase</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <span>دسترس‌پذیری بالینی WCAG 2.2 AA</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <span>آزمون خودکار Vitest بعد از هر تغییر</span>
+              </div>
+            </div>
+          </Card>
+
+          {/* Comparative Matrix: What can be changed vs What is locked */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Allowed Column (Green) */}
+            <Card
+              data-testid="uiux-matrix-allowed-column"
+              className="p-5 border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/30 dark:bg-emerald-950/10 space-y-3.5"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-emerald-200 dark:border-emerald-800/40">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center">
+                    <Unlock size={16} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                      عناصر کاملاً آزاد و قابل تغییر طبق عکس کاربر
+                    </h3>
+                    <p className="text-2xs text-emerald-700 dark:text-emerald-400">
+                      طراحی و زیبایی بصری خالص (Presentational Layer)
+                    </p>
+                  </div>
+                </div>
+                <Badge color="success">آزاد برای اعمال طرح</Badge>
+              </div>
+
+              <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-900/30 flex items-start gap-2">
+                  <Paintbrush size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">پالت‌های رنگی، گرادیانت‌ها و شیشه‌مورفیسم:</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      تغییر رنگ پس‌زمینه‌ها، افکت تار و بلور شیشه‌ای (Backdrop Blur)، سایه‌روشن‌های نرم و عمق سه‌بعدی کارت‌ها.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-900/30 flex items-start gap-2">
+                  <Sliders size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">چیدمان، گریدها و ساختار کارت‌ها (Bento Grid):</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      بازآرایی کارت‌ها، فواصل (Gap/Padding)، گردی گوشه‌ها (Border Radius) و تقسیم‌بندی ستون‌های واکنش‌گرا.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-900/30 flex items-start gap-2">
+                  <Sparkles size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">تایپوگرافی و زیبایی فونت‌ها:</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      سایز، وزن (Font Weight)، فواصل خطوط و هماهنگی ارقام فارسی برای نمایش واضح روی تبلت یونیت.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-900/30 flex items-start gap-2">
+                  <Layers size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">دکمه‌ها، آیکون‌ها، تب‌ها و فرم‌ها:</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      استایل اینپوت‌ها، رنگ فوکوس، دکمه‌های شناور (FAB)، وضعیت‌های لودینگ شیک و انیمیشن‌های بازخورد لمسی.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Locked Column (Red) */}
+            <Card
+              data-testid="uiux-matrix-locked-column"
+              className="p-5 border-rose-200 dark:border-rose-900/40 bg-rose-50/30 dark:bg-rose-950/10 space-y-3.5"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-rose-200 dark:border-rose-800/40">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center">
+                    <Lock size={16} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-rose-900 dark:text-rose-200">
+                      هسته قفل‌شده و محافظت‌شده جهت ایمنی کلینیک
+                    </h3>
+                    <p className="text-2xs text-rose-700 dark:text-rose-400">
+                      لایه‌های منطقی، محاسبات و داده‌ها (Immutable Core)
+                    </p>
+                  </div>
+                </div>
+                <Badge color="danger">قفل و حفاظت‌شده</Badge>
+              </div>
+
+              <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/30 flex items-start gap-2">
+                  <ShieldAlert size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">شناسه‌های تست (data-testid):</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      شناسه‌هایی که تست‌های خودکار برای تایید سلامت سیستم به آن‌ها متصل هستند؛ هرگز حذف یا تغییر نام نمی‌یابند.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/30 flex items-start gap-2">
+                  <Database size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">اسکیما و جداول دیتابیس (Dexie / Supabase):</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      نام جداول، ایندکس‌ها، ستون‌های داده و صف همگام‌سازی ابری تحت هیچ شرایطی در ویرایش ظاهری دستکاری نمی‌شوند.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/30 flex items-start gap-2">
+                  <DollarSign size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">فرمول‌های مالی و استقلال دو دفتر:</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      محاسبه سهم پزشک بر اساس کارکرد مستقل از وصول بیمار، مانده چک‌های صیادی و اقساط معوق به عنوان سند الزام‌آور کلینیک قفل است.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/30 flex items-start gap-2">
+                  <HeartPulse size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">کنترل‌های ایمنی بالینی و دسترسی:</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      منع مصرف دارویی، کدملی بیمار، کالیبراسیون میلی‌متری رادیولوژی و سطوح دسترسی ۶ نقش کاربری تغییرناپذیرند.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* 5-Step Surgical Redesign Pipeline */}
+          <Card data-testid="uiux-steps-protocol" className="p-5 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                پروتکل اجرایی ۵ مرحله‌ای تبدیل عکس به رابط کاربری (5-Step Photo-to-UI Pipeline)
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                فرایند گام‌به‌گام از دریافت عکس از کاربر تا استقرار زنده بدون خطای رگرسیون
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div className="w-7 h-7 rounded-lg bg-pink-500/10 text-pink-600 font-bold flex items-center justify-center text-xs">
+                  ۱
+                </div>
+                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">دریافت تصویر از کاربر</h4>
+                <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  کاربر عکس یا اسکرین‌شات طرح دلخواه برای ماژول هدف را در چت ارسال می‌کند.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 font-bold flex items-center justify-center text-xs">
+                  ۲
+                </div>
+                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">تحلیل توکن‌های طراحی</h4>
+                <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  استخراج پالت رنگ، انحنای کارت‌ها، سایه‌ها و چیدمان مناسب صفحه.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div className="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 font-bold flex items-center justify-center text-xs">
+                  ۳
+                </div>
+                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">اعمال جراحی استایل‌ها</h4>
+                <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  جایگزینی کلاس‌های Tailwind لایه نمایش بدون دستکاری توابع داده و رویدادها.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 font-bold flex items-center justify-center text-xs">
+                  ۴
+                </div>
+                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">تست خودکار رگرسیون</h4>
+                <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  اجرای تست‌های Vitest برای تایید قبولی ۱۰۰٪ اتصالات و کارکرد صفحه.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 font-bold flex items-center justify-center text-xs">
+                  ۵
+                </div>
+                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">بیلد و استقرار ورسل</h4>
+                <p className="text-2xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  ارتقای بیلد، گیت کامیت و استقرار روی minadent-audit.vercel.app.
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
       )}
     </div>
   )

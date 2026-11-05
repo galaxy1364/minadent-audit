@@ -85,6 +85,7 @@ export function Card({
   tabIndex,
   onKeyDown,
   'aria-label': ariaLabel,
+  'data-testid': dataTestId,
 }: {
   children: React.ReactNode
   className?: string
@@ -94,9 +95,11 @@ export function Card({
   tabIndex?: number
   onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>
   'aria-label'?: string
+  'data-testid'?: string
 }) {
   return (
     <div
+      data-testid={dataTestId}
       style={style}
       onClick={onClick}
       role={role}

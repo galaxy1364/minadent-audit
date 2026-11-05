@@ -121,13 +121,57 @@ export function buildDoctorSettlementSummary(params: {
   }
 }
 
+/** MD-DOC-SETTLE-OVERLAP-014: دو بازهٔ تاریخ ISO (شامل دو سر) هم‌پوشانی دارند؟ */
+export function settlementPeriodsOverlap(a: DoctorWorkPeriod, b: DoctorWorkPeriod): boolean {
+  return a.start <= b.end && b.start <= a.end
+}
+
+function samePeriod(a: DoctorWorkPeriod, b: DoctorWorkPeriod): boolean {
+  return a.start === b.start && a.end === b.end
+}
+
+/**
+ * MD-DOC-SETTLE-OVERLAP-014: پرداخت یا بستن دوره‌ای که با بازهٔ دیگرِ همان پزشک
+ * هم‌پوشانی دارد (مثلاً ۱ تا ۱۵ پرداخت شده و حالا ۱ تا ۳۰ انتخاب شده) باعث
+ * شمارش دوبارهٔ کارکرد و پرداخت تکراری می‌شد، چون خلاصه فقط بازهٔ دقیقاً یکسان را می‌دید.
+ */
+export function findOverlappingSettlementConflict(params: {
+  doctorId: string
+  period: DoctorWorkPeriod
+  existingEntries: DoctorSettlementEntry[]
+  closedPeriods?: DoctorPeriodCloseRecord[]
+}): string | null {
+  const { doctorId, period, existingEntries, closedPeriods = [] } = params
+  const closed = closedPeriods.find(
+    (c) =>
+      c.doctor_id === doctorId &&
+      settlementPeriodsOverlap(period, { start: c.period_start, end: c.period_end }) &&
+      !samePeriod(period, { start: c.period_start, end: c.period_end })
+  )
+  if (closed) {
+    return `این بازه با دورهٔ بسته‌شدهٔ ${closed.period_start} تا ${closed.period_end} هم‌پوشانی دارد؛ پرداخت عادی مجاز نیست و فقط سند اصلاحی همان دوره قابل ثبت است (MD-DOC-SETTLE-OVERLAP-014).`
+  }
+  const paid = existingEntries.find(
+    (e) =>
+      e.doctor_id === doctorId &&
+      e.status === 'completed' &&
+      settlementPeriodsOverlap(period, { start: e.period_start, end: e.period_end }) &&
+      !samePeriod(period, { start: e.period_start, end: e.period_end })
+  )
+  if (paid) {
+    return `برای بازهٔ هم‌پوشان ${paid.period_start} تا ${paid.period_end} قبلاً تسویه ثبت شده است؛ برای جلوگیری از پرداخت تکراری همان بازه را انتخاب کنید یا بازهٔ بعدی را از روز پس از آن شروع کنید (MD-DOC-SETTLE-OVERLAP-014).`
+  }
+  return null
+}
+
 export function validateDoctorPayout(params: {
   summary: DoctorSettlementSummary
   amount: number
   idempotencyKey?: string | null
   existingEntries: DoctorSettlementEntry[]
+  closedPeriods?: DoctorPeriodCloseRecord[]
 }): { valid: boolean; error?: string } {
-  const { summary, amount, idempotencyKey, existingEntries } = params
+  const { summary, amount, idempotencyKey, existingEntries, closedPeriods } = params
 
   if (summary.isPeriodClosed) {
     return {
@@ -135,6 +179,14 @@ export function validateDoctorPayout(params: {
       error: 'این دورهٔ مالی بسته شده است؛ ثبت پرداخت عادی مجاز نیست و هرگونه تغییر نیازمند سند اصلاحی دورهٔ بسته است.',
     }
   }
+
+  const overlap = findOverlappingSettlementConflict({
+    doctorId: summary.doctorId,
+    period: summary.period,
+    existingEntries,
+    closedPeriods,
+  })
+  if (overlap) return { valid: false, error: overlap }
 
   if (!Number.isFinite(amount) || amount <= 0) {
     return {
@@ -175,8 +227,10 @@ export function validateDoctorPayout(params: {
 export function validatePeriodClose(params: {
   summary: DoctorSettlementSummary
   closedBy?: string | null
+  existingEntries?: DoctorSettlementEntry[]
+  closedPeriods?: DoctorPeriodCloseRecord[]
 }): { valid: boolean; error?: string } {
-  const { summary, closedBy } = params
+  const { summary, closedBy, existingEntries = [], closedPeriods = [] } = params
   if (summary.isPeriodClosed) {
     return {
       valid: false,
@@ -189,6 +243,27 @@ export function validatePeriodClose(params: {
       error: 'شناسهٔ مدیر/مالک بستن دوره الزامی است.',
     }
   }
+  // MD-DOC-SETTLE-STRAND-010: بستن دوره با ماندهٔ پرداخت‌نشده، پرداخت عادی باقی‌مانده را
+  // قفل می‌کرد و طلب پزشک فقط با سند اصلاحی قابل پرداخت می‌ماند (طلب بلاتکلیف).
+  if (Math.round(summary.unpaidBalance) > 0) {
+    return {
+      valid: false,
+      error: `پیش از بستن دوره، ماندهٔ طلب پزشک (${Math.round(summary.unpaidBalance).toLocaleString('fa-IR')} تومان) باید تسویه شود؛ در غیر این صورت این مبلغ پس از قفل دوره بلاتکلیف می‌ماند (MD-DOC-SETTLE-STRAND-010).`,
+    }
+  }
+  if (Math.round(summary.unpaidBalance) < 0) {
+    return {
+      valid: false,
+      error: `پرداخت این دوره ${Math.round(-summary.unpaidBalance).toLocaleString('fa-IR')} تومان بیش از کارکرد قطعی است؛ پیش از بستن، اختلاف را با سند اصلاحی مستند کنید (MD-DOC-SETTLE-STRAND-010).`,
+    }
+  }
+  const overlap = findOverlappingSettlementConflict({
+    doctorId: summary.doctorId,
+    period: summary.period,
+    existingEntries,
+    closedPeriods,
+  })
+  if (overlap) return { valid: false, error: overlap }
   return { valid: true }
 }
 

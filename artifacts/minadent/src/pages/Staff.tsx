@@ -1,5 +1,5 @@
 // Staff.tsx - Persian RTL Dental Clinic Staff Management with Doctor Revenue Sharing
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -225,10 +225,12 @@ export default function Staff() {
   const todayStr = () => new Date().toISOString().slice(0, 10)
   const [sharePeriodStart, setSharePeriodStart] = useState(monthStart())
   const [sharePeriodEnd, setSharePeriodEnd] = useState(todayStr())
+  // MD-DOC-SETTLE-TENANT-013: ledger rows are device-local; only the active clinic's rows may be used.
   const [settlementEntries, setSettlementEntries] = useState<DoctorSettlementEntry[]>(() => {
     try {
       const raw = localStorage.getItem('minadent-doctor-settlement-entries')
-      return raw ? JSON.parse(raw) : []
+      const parsed: DoctorSettlementEntry[] = raw ? JSON.parse(raw) : []
+      return Array.isArray(parsed) ? parsed.filter((e) => e && e.clinic_id === CLINIC_ID) : []
     } catch {
       return []
     }
@@ -236,11 +238,30 @@ export default function Staff() {
   const [closedPeriods, setClosedPeriods] = useState<DoctorPeriodCloseRecord[]>(() => {
     try {
       const raw = localStorage.getItem('minadent-doctor-closed-periods')
-      return raw ? JSON.parse(raw) : []
+      const parsed: DoctorPeriodCloseRecord[] = raw ? JSON.parse(raw) : []
+      return Array.isArray(parsed) ? parsed.filter((c) => c && c.clinic_id === CLINIC_ID) : []
     } catch {
       return []
     }
   })
+  // MD-DOC-SETTLE-DBLCONFIRM-011: latest ledger + in-flight lock so a double tap on the
+  // confirm button (or two confirms opened before state refresh) cannot record two payouts.
+  const settlementEntriesRef = useRef(settlementEntries)
+  settlementEntriesRef.current = settlementEntries
+  const closedPeriodsRef = useRef(closedPeriods)
+  closedPeriodsRef.current = closedPeriods
+  const settlementInFlightRef = useRef<Set<string>>(new Set())
+
+  const persistLedgerRows = <T extends { clinic_id: string }>(key: string, rows: T[]) => {
+    try {
+      const raw = localStorage.getItem(key)
+      const all: T[] = raw ? JSON.parse(raw) : []
+      const others = Array.isArray(all) ? all.filter((r) => r && r.clinic_id !== CLINIC_ID) : []
+      localStorage.setItem(key, JSON.stringify([...others, ...rows]))
+    } catch {
+      /* ignore storage quota */
+    }
+  }
 
   // ── Clinical Audit Trail State ──────────────────────────────────
   const [showAuditPanel, setShowAuditPanel] = useState(false)
@@ -481,6 +502,7 @@ export default function Staff() {
       amount: payoutAmount,
       idempotencyKey,
       existingEntries: settlementEntries,
+      closedPeriods,
     })
     if (!check.valid) {
       showToast('error', check.error || 'امکان ثبت تسویه وجود ندارد')
@@ -501,6 +523,21 @@ export default function Staff() {
       ],
       confirmLabel: 'ثبت پرداخت',
       onConfirm: async () => {
+        if (settlementInFlightRef.current.has(idempotencyKey)) return
+        const latest = settlementEntriesRef.current
+        const recheck = validateDoctorPayout({
+          summary: r.settlementSummary,
+          amount: payoutAmount,
+          idempotencyKey,
+          existingEntries: latest,
+          closedPeriods: closedPeriodsRef.current,
+        })
+        if (!recheck.valid) {
+          showToast('error', recheck.error || 'این پرداخت قبلاً ثبت شده است')
+          chimes.playWarning()
+          return
+        }
+        settlementInFlightRef.current.add(idempotencyKey)
         try {
           const todayIso = new Date().toISOString().slice(0, 10)
           await createExpense({
@@ -509,7 +546,7 @@ export default function Staff() {
             amount: payoutAmount,
             date: todayIso,
             payment_method: 'cash',
-            description: `تسویه سهم ${r.doctorName} — بازه ${toJalaliStringPretty(sharePeriodStart)} تا ${toJalaliStringPretty(sharePeriodEnd)}`,
+            description: `تسویه سهم ${r.doctorName} — بازه ${toJalaliStringPretty(sharePeriodStart)} تا ${toJalaliStringPretty(sharePeriodEnd)} [${idempotencyKey}]`,
           })
           const newEntry: DoctorSettlementEntry = {
             id: `settle-${Date.now()}`,
@@ -524,18 +561,17 @@ export default function Staff() {
             idempotency_key: idempotencyKey,
             description: `تسویه دوره ${sharePeriodStart} تا ${sharePeriodEnd}`,
           }
-          const nextEntries = [...settlementEntries, newEntry]
+          const nextEntries = [...settlementEntriesRef.current, newEntry]
+          settlementEntriesRef.current = nextEntries
           setSettlementEntries(nextEntries)
-          try {
-            localStorage.setItem('minadent-doctor-settlement-entries', JSON.stringify(nextEntries))
-          } catch {
-            /* ignore storage quota */
-          }
+          persistLedgerRows('minadent-doctor-settlement-entries', nextEntries)
           showToast('success', 'تسویه در دفتر مستقل پزشک و هزینه‌های کلینیک ثبت شد')
           chimes.playSuccess()
         } catch {
           showToast('error', 'خطا در ثبت تسویه')
           chimes.playWarning()
+        } finally {
+          settlementInFlightRef.current.delete(idempotencyKey)
         }
       },
     })
@@ -543,7 +579,12 @@ export default function Staff() {
 
   const handleCloseDoctorPeriod = (r: ShareResult) => {
     h.tap()
-    const check = validatePeriodClose({ summary: r.settlementSummary, closedBy: 'manager' })
+    const check = validatePeriodClose({
+      summary: r.settlementSummary,
+      closedBy: 'manager',
+      existingEntries: settlementEntries,
+      closedPeriods,
+    })
     if (!check.valid) {
       showToast('error', check.error || 'امکان بستن دوره وجود ندارد')
       chimes.playWarning()
@@ -576,13 +617,10 @@ export default function Staff() {
           locked_earned_share: r.settlementSummary.earnedShare,
           locked_paid_amount: r.settlementSummary.paidAmount,
         }
-        const nextClosed = [...closedPeriods, record]
+        const nextClosed = [...closedPeriodsRef.current, record]
+        closedPeriodsRef.current = nextClosed
         setClosedPeriods(nextClosed)
-        try {
-          localStorage.setItem('minadent-doctor-closed-periods', JSON.stringify(nextClosed))
-        } catch {
-          /* ignore */
-        }
+        persistLedgerRows('minadent-doctor-closed-periods', nextClosed)
         showToast('success', 'دوره مالی پزشک با موفقیت بسته و قفل شد')
         chimes.playSuccess()
       },

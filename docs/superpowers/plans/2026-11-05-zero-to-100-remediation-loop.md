@@ -66,6 +66,16 @@
    - **`npm --prefix artifacts/minadent run build`:** بیلد کامل تولیدی در `27.71s` بدون خطا (`Exit Code 0`)
    - **`node artifacts/minadent/scripts/acceptance-gate.mjs docs/acceptance/next-release-results.json`:** حفظ تصمیم صادقانهٔ دروازهٔ پذیرش (`allowed: false` تا زمان تامین شواهد زیرساخت بیرونی شامل کلید امضای اصلی Android، گواهی Apple Developer برای IPA، پنل پیامک زنده، سرور Staging جدا و دستگاه فیزیکی واقعی).
 
+### فاز ۱۰ — آزمون‌های تاب‌آوری و ضدحمله، ضدکلیک تسویه، کشف تداخل بازه‌ها، چرخه چک‌ها و ارتقای بیلد به ۳.۸.۱۵ (`MD-ADVERSARIAL-STRESS-AND-RESILIENCE-LOOP-10`)
+1. **`MD-DOC-SETTLE-DBLCONFIRM-011` و `MD-DOC-SETTLE-OVERLAP-014` (ضد دابل‌کلیک و کشف تداخل بازه‌ها در تسویه پزشک):**
+   - **اصلاح انجام‌شده:** پیاده‌سازی قفل هم‌زمانی `settlementInFlightRef` و کش محلی `settlementEntriesRef` به همراه ایزولاسیون کامل چندمستاجره (`clinic_id`) در `src/pages/Staff.tsx` جهت جلوگیری قطعی از ثبت تکراری تسویه در کلیک‌های پیاپی.
+   - **کشف تداخل تاریخی:** افزودن توابع `settlementPeriodsOverlap` و `findOverlappingSettlementConflict` در `src/lib/doctorSettlementLedger.ts` برای انسداد بازه‌های زمانی هم‌پوشان و جلوگیری از دوباره‌پرداخت کارکردها.
+   - **جلوگیری از معلق‌ماندن سهم پزشک:** ممانعت از بستن دوره تا زمان تسویهٔ کامل ماندهٔ طلب (`MD-DOC-SETTLE-STRAND-010`).
+2. **`MD-STRESS-CHEQUE-LIFECYCLE-002` و `MD-STRESS-AUTH-SIGNOUT-RELOGIN-003` (چرخه اسناد تجاری و ورود مجدد پس از خروج):**
+   - **اصلاح انجام‌شده:** راستی‌آزمایی چرخه کامل چک صیادی و ضمانت (واگذاری بدون دخل، وصول بدون دوباره‌شماری، برگشت خودکار با سند معکوس `REV:CHQ` و ضدتکرار).
+   - **ورود مجدد امن:** افزودن `LAST_VERIFIED_PROFILE_KEY` در `src/lib/auth.ts` برای بازیابی پایدار هویت مدیر در صورت اختلال شبکه پس از اعتبارسنجی رمز عبور.
+   - **ارتقای بیلد:** همگام‌سازی کامل شماره نسخه به `3.8.15` (`versionCode 3008015`).
+
 ---
 
 ## جدول هش SHA-256 فایل‌های اصلاح‌شده و تست‌های گواهی
@@ -104,3 +114,4 @@
 | `artifacts/minadent/src/lib/autonomousUserLoopAndSupabaseFullSync.test.tsx` | `63ef152719e4489bcf71c536485960aeea27630d36a23f5a1dc5ec55da181273` |
 | `artifacts/minadent/src/lib/phase7BackupAndSettlementLoop.test.ts` | `2125636a90d1bb41ff30b365b2d0b76c8e4cb0b491c887383f3ffd2ace8ecfb1` |
 | `artifacts/minadent/src/lib/phase8FullClinicalWorkflowAndReportsLoop.test.tsx` | `3f4c551b582d87d7056a0b22ed01dd7746d4ffecf1d526d4028a06bcf07fdf04` |
+| `artifacts/minadent/src/lib/phase10AdversarialStressAndIdempotencyLoop.test.tsx` | `4bd8151f1eae99a903c9aaa701fb74f32cc51e56268760738dda50321b388adc` |

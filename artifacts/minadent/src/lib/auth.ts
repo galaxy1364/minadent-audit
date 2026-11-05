@@ -78,6 +78,9 @@ export function normalizeEmailIdentifier(raw: string): string {
 export const AuthContext = createContext<AuthState | null>(null)
 
 export const CACHED_PROFILE_KEY = isDemoMode() ? 'minadent_demo_cached_profile' : 'minadent_cached_profile'
+export const LAST_VERIFIED_PROFILE_KEY = isDemoMode()
+  ? 'minadent_demo_last_verified_profile'
+  : 'minadent_last_verified_profile'
 export const OFFLINE_AUTH_KEY = isDemoMode() ? 'minadent_demo_offline_auth_active' : 'minadent_offline_auth_active'
 /**
  * MOD-SEC-013: the last real (non-synthetic) refresh token Supabase issued
@@ -181,6 +184,29 @@ export function getCachedProfile(): StaffProfile | null {
         canResumeCachedPrincipal(profile)
       )
         return profile as StaffProfile
+    }
+  } catch {
+    // ignore parse error
+  }
+  return null
+}
+
+function getLastVerifiedProfileForUser(userId: string): StaffProfile | null {
+  const activeCached = getCachedProfile()
+  if (activeCached && activeCached.id === userId) return activeCached
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(LAST_VERIFIED_PROFILE_KEY) : null
+    if (raw) {
+      const profile: unknown = JSON.parse(raw)
+      if (
+        isPrincipal(profile) &&
+        profile.id === userId &&
+        !profile.id.startsWith('offline-') &&
+        profile.id !== 'owner-mostafa-001' &&
+        canResumeCachedPrincipal(profile)
+      ) {
+        return profile as StaffProfile
+      }
     }
   } catch {
     // ignore parse error
@@ -301,11 +327,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (error) {
           // Network failure, offline, timeout, or DB transient error:
-          // Restore matching cached profile into React state even when navigator.onLine is true!
-          const cached = getCachedProfile()
+          // Restore matching cached or last-verified profile into React state even when navigator.onLine is true!
+          const cached = getLastVerifiedProfileForUser(userId)
           if (cached && cached.id === userId) {
             setActivePrincipal(cached)
             setProfile(cached)
+            try {
+              localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(cached))
+            } catch (e) {
+              noteSwallow('restore cached profile from last verified', e)
+            }
             currentActor.name = cached.full_name
             currentActor.role = cached.role
             console.warn('[auth] loadProfile network error, restored matching cached profile:', error.message)
@@ -329,6 +360,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           try {
             localStorage.removeItem(CACHED_PROFILE_KEY)
+            localStorage.removeItem(LAST_VERIFIED_PROFILE_KEY)
             localStorage.removeItem('minadent-auth')
             localStorage.removeItem(OFFLINE_AUTH_KEY)
           } catch (e) {
@@ -346,7 +378,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (data) {
           const staffProf = data as StaffProfile
-          const previous = getCachedProfile()
+          const previous = getLastVerifiedProfileForUser(userId) ?? getCachedProfile()
           try {
             await preparePrincipalCache(staffProf, previous)
             if (epoch !== authEpoch.current) return null
@@ -367,6 +399,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(staffProf)
           try {
             localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(staffProf))
+            localStorage.setItem(LAST_VERIFIED_PROFILE_KEY, JSON.stringify(staffProf))
             localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
           } catch (e) {
             noteSwallow('cache staff profile', e)
@@ -387,6 +420,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(null)
           try {
             localStorage.removeItem(CACHED_PROFILE_KEY)
+            localStorage.removeItem(LAST_VERIFIED_PROFILE_KEY)
           } catch (e) {
             noteSwallow('clear profile cache on sign out', e)
           }
@@ -396,7 +430,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return null
         }
       } catch (err) {
-        const cached = getCachedProfile()
+        const cached = getLastVerifiedProfileForUser(userId)
         if (cached && cached.id === userId) {
           setActivePrincipal(cached)
           setProfile(cached)

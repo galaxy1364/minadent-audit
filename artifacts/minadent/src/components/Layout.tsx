@@ -1326,7 +1326,7 @@ function NotFound() {
 // and the role-based nav filtering read from that same flag.
 
 export function Layout() {
-  const { session, profile, loading, isOffline, signOut, notice } = useAuth()
+  const { session, profile, loading, isOffline, signOut, retryProfile, notice } = useAuth()
   const [locked, setLocked] = useState(isAppLockEnabled())
 
   // Re-lock when returning to the app after being backgrounded — the
@@ -1417,11 +1417,25 @@ export function Layout() {
 
   if (REQUIRE_LOGIN && (!profile || profile.id !== session?.user.id)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6" role="alert">
-        <p>{notice || 'پروفایل معتبر این حساب در دسترس نیست؛ اتصال را بررسی و دوباره وارد شوید'}</p>
-        <button className="btn-primary" onClick={() => void signOut()}>
-          خروج و ورود دوباره
-        </button>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center" role="alert">
+        <p className="max-w-md text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
+          {notice || 'پروفایل معتبر این حساب در دسترس نیست؛ اتصال را بررسی و دوباره وارد شوید'}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {typeof retryProfile === 'function' && (
+            <button
+              type="button"
+              data-testid="retry-profile-btn"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50"
+              onClick={() => void retryProfile()}
+            >
+              تلاش مجدد بارگذاری پروفایل
+            </button>
+          )}
+          <button type="button" className="btn-primary" onClick={() => void signOut()}>
+            خروج و ورود دوباره
+          </button>
+        </div>
       </div>
     )
   }

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Loader2, Mail, Phone, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { Button } from '../components/ui'
 import { MinadentLogo } from '../components/MinadentLogo'
-import { useAuth } from '../lib/auth'
+import { useAuth, normalizeEmailIdentifier } from '../lib/auth'
+import { clearDeviceCacheBoundary } from '../lib/cacheBoundary'
 import { supabase } from '../lib/supabase'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -26,11 +27,11 @@ function normalizeIranPhone(raw: string): string | null {
 }
 
 function normalizeEmail(raw: string): string {
-  return cleanDigits(raw).toLowerCase()
+  return normalizeEmailIdentifier(raw)
 }
 
 export default function Login() {
-  const { signIn, notice, isOffline } = useAuth()
+  const { signIn, notice, clearNotice, isOffline } = useAuth()
   const [mode, setMode] = useState<Mode>('email')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -233,9 +234,22 @@ export default function Login() {
               )}
 
               {notice && !error && (
-                <p className="text-xs text-warning-700 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400 rounded-xl px-3 py-2 leading-relaxed">
-                  {notice}
-                </p>
+                <div className="text-xs text-warning-700 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400 rounded-xl px-3 py-2 leading-relaxed space-y-2">
+                  <p>{notice}</p>
+                  {notice.includes('داده همگام‌نشده') && (
+                    <button
+                      type="button"
+                      data-testid="reset-local-cache-btn"
+                      onClick={async () => {
+                        await clearDeviceCacheBoundary()
+                        clearNotice?.()
+                      }}
+                      className="w-full py-1.5 px-2.5 rounded-lg bg-warning-600 text-white font-bold text-2xs hover:bg-warning-700 transition-colors"
+                    >
+                      پاک‌سازی کش محلی این دستگاه و ورود با حساب فعلی
+                    </button>
+                  )}
+                </div>
               )}
               {resetSent && (
                 <p className="text-xs text-success-700 bg-success-50 dark:bg-success-900/20 dark:text-success-400 rounded-xl px-3 py-2 flex items-center gap-1.5">

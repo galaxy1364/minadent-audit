@@ -1,5 +1,14 @@
 import { execSync } from 'node:child_process'
 
+if (process.argv.includes('--bump')) {
+  console.log('🔼 Auto-incrementing build version before deployment...')
+  execSync('node artifacts/minadent/scripts/sync-version.mjs && node artifacts/minadent/scripts/sync-sw-version.mjs', {
+    encoding: 'utf8',
+    env: { ...process.env, MINADENT_BUMP: 'true' },
+    stdio: 'inherit',
+  })
+}
+
 console.log('🚀 Triggering Vercel Production Deployment for project minadent-audit...')
 
 let deployed = false

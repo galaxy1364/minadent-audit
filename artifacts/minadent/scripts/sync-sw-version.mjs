@@ -63,3 +63,19 @@ if (previous === next) {
   writeFileSync(swPath, swSrc.replace(CACHE_LINE, next))
   console.log(`[sync-sw-version] ${prevVersion} -> ${appVersion} (service worker cache name)`)
 }
+
+// 3. Keep index.html manifest.json?v=... in sync with APP_VERSION if index.html exists.
+const indexHtmlPath = join(root, 'index.html')
+try {
+  const htmlSrc = readFileSync(indexHtmlPath, 'utf8')
+  const MANIFEST_QUERY = /href="\/manifest\.json\?v=[^"]*"/
+  if (MANIFEST_QUERY.test(htmlSrc)) {
+    const nextHtml = htmlSrc.replace(MANIFEST_QUERY, `href="/manifest.json?v=${appVersion}"`)
+    if (nextHtml !== htmlSrc) {
+      writeFileSync(indexHtmlPath, nextHtml)
+      console.log(`[sync-sw-version] Synced index.html manifest query to v${appVersion}`)
+    }
+  }
+} catch {
+  // index.html is optional in isolated unit test temp dirs
+}

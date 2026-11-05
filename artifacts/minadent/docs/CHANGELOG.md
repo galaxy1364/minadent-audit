@@ -1,5 +1,17 @@
 # CHANGELOG — مینادنت
 
+## MOD-AUDIT-20261105-06 | 2026-11-05 | تکمیل فاز ۹ حلقهٔ ممیزی: رفع کامل خطای بارگذاری پروفایل مدیریت (`mostafa.hasanvand@gmail.com`)، بازیابی خودکار پروفایل کش‌شده، اصلاح خودکار تایپ ایمیل و ارتقای خودکار بیلد به `3.8.14` (`MD-AUTH-PROFILE-RESILIENCE-LOOP-09`) | **done ✓**
+
+- **رفع کامل خطای «پروفایل معتبر این حساب در دسترس نیست؛ اتصال را بررسی و دوباره وارد شوید» در `src/lib/auth.ts`، `src/lib/cacheBoundary.ts` و `src/components/Layout.tsx`:**
+  - `MD-AUTH-RACE-002`: نگه‌داشتن حالت `profileLoading` حین اجرای `loadProfile` و جلوگیری از اجرای موازی تکراری (`inflightProfileRef`) تا در فاصلهٔ زمانی بین تایید رمز عبور و دریافت ردیف `public.users` هرگز صفحهٔ هشدار خطای پروفایل نمایش داده نشود.
+  - `MD-AUTH-NET-FALLBACK-003`: بازیابی خودکار پروفایل معتبر کش‌شده (`getCachedProfile()`) در استیت React حتی زمانی که `navigator.onLine === true` است اما کوئری جدول `users` به علت کندی یا اختلال شبکه ایران با خطا مواجه می‌شود.
+  - `MD-AUTH-JWT-REFRESH-004`: تشخیص خطای انقضای توکن (`401` / `PGRST301` / `JWT expired`) هنگام باز کردن برنامه و فراخوانی خودکار `supabase.auth.refreshSession()` پیش از تلاش مجدد بارگذاری پروفایل.
+  - `MD-AUTH-RETRY-BTN-005`: افزودن تابع `retryProfile` و دکمهٔ «تلاش مجدد بارگذاری پروفایل» (`data-testid="retry-profile-btn"`) در `Layout.tsx`.
+  - `MD-AUTH-CACHE-MIGRATION-006`: مهاجرت بدون خطای کش‌های قدیمی (`owner-mostafa-001` یا کش‌های فاقد `minadent_cache_owner`) در `cacheBoundary.ts` بدون مسدودسازی ورود مدیر.
+  - `MD-AUTH-TYPO-001`: افزودن تابع `normalizeEmailIdentifier` برای اصلاح خودکار خطاهای تایپی رایج کیبورد موبایل (`mosrafa.hasanvand@gmail.cim` -> `mostafa.hasanvand@gmail.com`، `@gmail.con`، `@gamil.com`).
+  - `MD-BUILD-VERSION-SYNC-007`: ارتقای نسخهٔ بیلد برنامه از `3.8.13` به `3.8.14` (`versionCode 3008014`) در `appVersion.ts`، `version.json`، `package.json`، `sw.js`، `index.html` و `android/app/build.gradle`.
+- **شواهد آزمون:** سوئیت تست خودکار شبیه‌ساز کاربر `src/lib/phase9AuthProfileAndBuildVersionLoop.test.tsx` (۷ تست)، تست‌های امنیتی احراز هویت و مرز کش (`authAccess.test.tsx`، `authOnlineReauth.test.tsx`، `authProfileCache.test.ts`، `cacheBoundary.test.ts`) و ۳۰۳ بررسی `verify-suite.mjs` با خطای صفر عبور کردند.
+
 ## MOD-AUDIT-20261105-05 | 2026-11-05 | تکمیل فاز ۸ حلقهٔ ممیزی: بنر گزارش تفکیکی دو دفتر مالی در Reports و سوئیت تست خودکار ۸ مرحله‌ای گردش کامل بالینی و مالی (`MD-REPORTS-E2E-LOOP-08`) | **done ✓**
 
 - **بنر گزارش تفکیکی دو دفتر مالی در `Reports.tsx` (`MD-REPORTS-DUAL-LEDGER-UI-002`):**

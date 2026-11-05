@@ -21,6 +21,8 @@
 | **فاز ۵: قفل دائمی تفکیک دو دفتر در یادآوری‌ها و تست اجرای هم‌زمان ۶ نقش و سینک سوپابیس** | `MD-DUAL-SYNC-LOOP-05` | `MD-DUAL-LEDGER-INDEPENDENCE-001`, `MD-DUAL-LEDGER-REMINDERS-TRACE-002`, `MD-MULTIUSER-CONCURRENT-SUPABASE-SYNC-003` | `src/lib/multiUserSupabaseSyncAndDualLedger.test.ts` | `3 / 3 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 | **فاز ۶: یکپارچه‌سازی قرارداد پزشکان در Billing، ارتقای نقشه راه زنده و تست شبیه‌ساز کاربر و سینک ابری کامل** | `MD-AUTONOMOUS-E2E-LOOP-06` | `MD-USER-SIM-BILLING-DOC-CONTRACT-001`, `MD-USER-SIM-SUPABASE-CLOUD-ROUNDTRIP-002`, `MD-USER-SIM-UI-ROADMAP-AND-REMINDERS-003` | `src/lib/autonomousUserLoopAndSupabaseFullSync.test.tsx` | `3 / 3 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 | **فاز ۷: هشینگ رمزنگاری SHA-256 پشتیبان، بازیابی در مرورگر پاک با برابری دودفتری و نمایش زندهٔ دفتر تسویه در Billing** | `MD-BACKUP-AND-BILLING-SETTLEMENT-LOOP-07` | `MD-BACKUP-CHECKSUM-001`, `MD-BILLING-SETTLEMENT-SUMMARY-002` | `src/lib/phase7BackupAndSettlementLoop.test.ts` | `1 / 1 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۸: بنر اجرایی تفکیک دو دفتر در Reports و تست شبیه‌ساز ۸ مرحله‌ای کلینیک** | `MD-REPORTS-E2E-LOOP-08` | `MD-E2E-CLINICAL-JOURNEY-001`, `MD-REPORTS-DUAL-LEDGER-UI-002` | `src/lib/phase8FullClinicalWorkflowAndReportsLoop.test.tsx` | `2 / 2 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۹: رفع کامل خطای بارگذاری پروفایل مدیریت، بازیابی پروفایل کش‌شده، اصلاح تایپ ایمیل و ارتقای خودکار بیلد (v3.8.14)** | `MD-AUTH-PROFILE-RESILIENCE-LOOP-09` | `MD-AUTH-TYPO-001` .. `MD-BUILD-VERSION-SYNC-007` | `src/lib/phase9AuthProfileAndBuildVersionLoop.test.tsx` | `7 / 7 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
 
 ---
 

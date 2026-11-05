@@ -19,6 +19,26 @@ function samePrincipal(a: ActivePrincipal | null, b: ActivePrincipal): boolean {
   return a?.id === b.id && a.clinic_id === b.clinic_id && a.role === b.role
 }
 
+function isLegacySyntheticOwnerForSameClinic(a: ActivePrincipal | null, b: ActivePrincipal): boolean {
+  if (!a) return false
+  const isSynthetic = a.id === 'owner-mostafa-001' || a.id.startsWith('offline-')
+  return isSynthetic && a.clinic_id === b.clinic_id && a.role === b.role
+}
+
+/** Explicit recovery action when an owner/admin chooses to reset a stale local device cache boundary. */
+export async function clearDeviceCacheBoundary(): Promise<void> {
+  await withSyncPaused(async () => {
+    await db.transaction('rw', db.tables, async () => {
+      for (const table of db.tables) await table.clear()
+    })
+    try {
+      localStorage.removeItem(CACHE_OWNER_KEY)
+    } catch {
+      // ignore storage errors
+    }
+  })
+}
+
 /** Retain unsent work for its original identity; never expose it to another login. */
 export async function preparePrincipalCache(
   principal: ActivePrincipal,
@@ -30,7 +50,7 @@ export async function preparePrincipalCache(
   // maintenance section. Concurrent profile loads must not both clear a cache.
   await withSyncPaused(async () => {
     const owner = readCacheOwner() ?? previous ?? null
-    if (samePrincipal(owner, principal)) {
+    if (samePrincipal(owner, principal) || isLegacySyntheticOwnerForSameClinic(owner, principal)) {
       // Old update/delete entries carried only changed fields, without a tenant.
       // Attribute them only when both the original cache identity and its row
       // prove ownership. Missing/deleted rows remain explicitly parked for review.
@@ -55,7 +75,33 @@ export async function preparePrincipalCache(
       return
     }
     await db.transaction('rw', db.tables, async () => {
-      if ((await db.sync_queue.count()) > 0) {
+      const queueCount = await db.sync_queue.count()
+      if (queueCount > 0) {
+        // If no previous cache owner was ever recorded on this device (legacy pre-boundary state),
+        // blocking login for "the previous account" would permanently deadlock the device because
+        // no account can match `owner === null`. If all queued items belong to this principal's clinic
+        // (and principal is owner), adopt them; otherwise clear orphan unowned cache so login succeeds.
+        if (owner === null) {
+          const entries = await db.sync_queue.toArray()
+          let allSameClinic = principal.role === 'owner'
+          for (const entry of entries) {
+            const entryClinic = entry.clinic_id ?? entry.data?.clinic_id
+            if (entryClinic === principal.clinic_id) continue
+            const row = (TABLE_NAMES as readonly string[]).includes(entry.table_name)
+              ? await db.table(entry.table_name).get(entry.record_id)
+              : undefined
+            if (row?.clinic_id === principal.clinic_id && entry.id) {
+              await db.sync_queue.update(entry.id, { clinic_id: principal.clinic_id })
+            } else {
+              allSameClinic = false
+              break
+            }
+          }
+          if (!allSameClinic) {
+            for (const table of db.tables) await table.clear()
+          }
+          return
+        }
         throw new Error(
           'این دستگاه داده همگام‌نشده متعلق به حساب قبلی دارد؛ ابتدا با همان حساب وارد شوید و همگام‌سازی را کامل کنید'
         )
@@ -70,5 +116,5 @@ export async function preparePrincipalCache(
 export function canResumeCachedPrincipal(principal: ActivePrincipal): boolean {
   const owner = readCacheOwner()
   // Legacy devices migrate the cached profile on their next successful online login.
-  return !owner || samePrincipal(owner, principal)
+  return !owner || samePrincipal(owner, principal) || isLegacySyntheticOwnerForSameClinic(owner, principal)
 }

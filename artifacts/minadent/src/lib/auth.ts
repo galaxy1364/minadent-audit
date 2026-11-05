@@ -25,6 +25,7 @@ interface AuthState {
   loading: boolean
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
+  retryProfile: () => Promise<void>
   /**
    * MOD-FIX-009: why the last session ended, when it ended for a reason
    * the password was not responsible for. A suspended account was signed
@@ -51,6 +52,27 @@ interface AuthState {
    * offlineFallbackSignIn) remains for the no-network case.
    */
   signInOffline: (role?: string, name?: string, email?: string) => boolean
+}
+
+/**
+ * Normalizes email input and auto-corrects common mobile keyboard typos
+ * (such as `@gmail.cim`, `@gamil.com`, or `mosrafa.hasanvand@gmail.cim`).
+ */
+export function normalizeEmailIdentifier(raw: string): string {
+  const cleaned = raw
+    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\s]/g, '')
+    .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1776 + 48))
+    .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632 + 48))
+    .toLowerCase()
+  if (!cleaned.includes('@')) return cleaned
+  const [localPart, domainPart] = cleaned.split('@')
+  const normalizedDomain = /^(gmail\.(cim|con|co|cm)|gamil\.com|gmial\.com|gmal\.com)$/i.test(domainPart || '')
+    ? 'gmail.com'
+    : domainPart
+  const normalizedLocal = /^(mosrafa\.hasanvand|mostafa\.hasanvad)$/i.test(localPart || '')
+    ? 'mostafa.hasanvand'
+    : localPart
+  return `${normalizedLocal}@${normalizedDomain}`
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
@@ -201,6 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
   const [profile, setProfile] = useState<StaffProfile | null>(() => (!navigator.onLine ? getCachedProfile() : null))
   const [loading, setLoading] = useState(true)
+  const [profileLoading, setProfileLoading] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [isOffline, setIsOffline] = useState<boolean>(typeof navigator !== 'undefined' ? !navigator.onLine : false)
   // Mirrors `session` synchronously so the 'online' handler can read the
@@ -209,101 +232,201 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // which let the reconnect check silently no-op — see MOD-SEC-013).
   const authEpoch = useRef(0)
   const sessionRef = useRef<Session | null>(session)
+  const inflightProfileRef = useRef<{ userId: string; epoch: number; promise: Promise<StaffProfile | null> } | null>(
+    null
+  )
   useEffect(() => {
     sessionRef.current = session
   }, [session])
 
-  async function loadProfile(userId: string) {
+  async function loadProfile(userId: string): Promise<StaffProfile | null> {
     const epoch = authEpoch.current
-    try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('id, clinic_id, full_name, role, doctor_id, is_active')
-        .eq('id', userId)
-        .maybeSingle()
-      if (epoch !== authEpoch.current) return
-      if (error) {
-        // Network failure, offline, timeout, or DB transient error:
-        // Do NOT clear the profile! Retain whatever valid profile is already cached.
-        if (getCachedProfile()?.id !== userId) {
+    if (inflightProfileRef.current?.userId === userId && inflightProfileRef.current.epoch === epoch) {
+      return inflightProfileRef.current.promise
+    }
+
+    const run = async (): Promise<StaffProfile | null> => {
+      setProfileLoading(true)
+      try {
+        let data: any = null
+        let error: any = null
+        const MAX_PROFILE_ATTEMPTS = 2
+
+        for (let attempt = 1; attempt <= MAX_PROFILE_ATTEMPTS; attempt++) {
+          const query = supabase
+            .from('users')
+            ?.select?.('id, clinic_id, full_name, role, doctor_id, is_active')
+            ?.eq?.('id', userId)
+          if (!query || typeof query.maybeSingle !== 'function') {
+            return null
+          }
+          const res = await query.maybeSingle()
+          data = res?.data ?? null
+          error = res?.error ?? null
+          if (epoch !== authEpoch.current) return null
+          if (!error) break
+
+          const errMsg = String(error?.message || error || '')
+          const isAuthExpired =
+            error?.status === 401 ||
+            error?.code === 'PGRST301' ||
+            /jwt|expired|unauthorized|pgrst301/i.test(errMsg)
+          if (isAuthExpired && attempt === 1 && typeof supabase.auth.refreshSession === 'function') {
+            try {
+              const refreshed = await supabase.auth.refreshSession()
+              if (refreshed?.data?.session) {
+                setSession(refreshed.data.session)
+                storeRealRefreshToken(refreshed.data.session)
+                continue
+              }
+            } catch (refreshErr) {
+              noteSwallow('refreshSession during loadProfile', refreshErr)
+            }
+          }
+
+          const isTransient =
+            /failed to fetch|network|load failed|timeout|connection|aborterror|500|502|503|504/i.test(errMsg) ||
+            error?.status === 0 ||
+            error?.status === 502 ||
+            error?.status === 503 ||
+            error?.status === 504
+          if (isTransient && attempt < MAX_PROFILE_ATTEMPTS) {
+            await new Promise((r) => setTimeout(r, 150))
+            continue
+          }
+          break
+        }
+
+        if (epoch !== authEpoch.current) return null
+
+        if (error) {
+          // Network failure, offline, timeout, or DB transient error:
+          // Restore matching cached profile into React state even when navigator.onLine is true!
+          const cached = getCachedProfile()
+          if (cached && cached.id === userId) {
+            setActivePrincipal(cached)
+            setProfile(cached)
+            currentActor.name = cached.full_name
+            currentActor.role = cached.role
+            console.warn('[auth] loadProfile network error, restored matching cached profile:', error.message)
+            return cached
+          }
           setActivePrincipal(null)
           setProfile(null)
+          setNotice(
+            'بارگذاری پروفایل کاربری به دلیل اختلال شبکه یا سرور ناموفق بود — اتصال اینترنت را بررسی و دوباره تلاش کنید'
+          )
+          console.warn('[auth] loadProfile network error with no matching cached profile:', error.message)
+          return null
         }
-        console.warn('[auth] loadProfile network error, keeping matching cached profile:', error.message)
-        return
-      }
-      if (data && (data.is_active === false || !isPrincipal(data) || data.id !== userId)) {
-        // Login access was suspended — clear session and storage immediately
-        // A failed local sign-out means the session may survive on this device even
-        // though the account is suspended. Worth a trace: this one is a
-        // security decision, not just a cache write.
-        try {
-          await supabase.auth.signOut({ scope: 'local' })
-        } catch (e) {
-          noteSwallow('signOut (suspended account)', e)
-        }
-        try {
-          localStorage.removeItem(CACHED_PROFILE_KEY)
-          localStorage.removeItem('minadent-auth')
-          localStorage.removeItem(OFFLINE_AUTH_KEY)
-        } catch (e) {
-          noteSwallow('clear caches after suspension', e)
-        }
-        setActivePrincipal(null)
-        setPermissionOverrides(null)
-        setSession(null)
-        setProfile(null)
-        setNotice('دسترسی این حساب غیرفعال شده است — با مدیر کلینیک تماس بگیرید')
-        currentActor.name = null
-        currentActor.role = null
-        return
-      }
-      if (data) {
-        const staffProf = data as StaffProfile
-        const previous = getCachedProfile()
-        setActivePrincipal(null)
-        setProfile(null)
-        try {
-          await preparePrincipalCache(staffProf, previous)
-          if (epoch !== authEpoch.current) return
-        } catch (cacheError) {
+
+        if (data && (data.is_active === false || !isPrincipal(data) || data.id !== userId)) {
+          // Login access was suspended — clear session and storage immediately
+          try {
+            await supabase.auth.signOut({ scope: 'local' })
+          } catch (e) {
+            noteSwallow('signOut (suspended account)', e)
+          }
+          try {
+            localStorage.removeItem(CACHED_PROFILE_KEY)
+            localStorage.removeItem('minadent-auth')
+            localStorage.removeItem(OFFLINE_AUTH_KEY)
+          } catch (e) {
+            noteSwallow('clear caches after suspension', e)
+          }
+          setActivePrincipal(null)
+          setPermissionOverrides(null)
           setSession(null)
-          setNotice(cacheError instanceof Error ? cacheError.message : 'تعویض حساب روی این دستگاه ممکن نیست')
-          return
+          setProfile(null)
+          setNotice('دسترسی این حساب غیرفعال شده است — با مدیر کلینیک تماس بگیرید')
+          currentActor.name = null
+          currentActor.role = null
+          return null
         }
-        setPermissionOverrides(null)
-        setActivePrincipal(staffProf)
-        setProfile(staffProf)
-        try {
-          localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(staffProf))
-          localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
-        } catch (e) {
-          // Without this cache the staff member loses offline access entirely,
-          // and the next launch has no profile to show.
-          noteSwallow('cache staff profile', e)
+
+        if (data) {
+          const staffProf = data as StaffProfile
+          const previous = getCachedProfile()
+          try {
+            await preparePrincipalCache(staffProf, previous)
+            if (epoch !== authEpoch.current) return null
+          } catch (cacheError) {
+            try {
+              await supabase.auth.signOut({ scope: 'local' })
+            } catch (e) {
+              noteSwallow('signOut after cacheBoundary conflict', e)
+            }
+            setActivePrincipal(null)
+            setProfile(null)
+            setSession(null)
+            setNotice(cacheError instanceof Error ? cacheError.message : 'تعویض حساب روی این دستگاه ممکن نیست')
+            return null
+          }
+          setPermissionOverrides(null)
+          setActivePrincipal(staffProf)
+          setProfile(staffProf)
+          try {
+            localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(staffProf))
+            localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
+          } catch (e) {
+            noteSwallow('cache staff profile', e)
+          }
+          setNotice(null)
+          currentActor.name = staffProf.full_name
+          currentActor.role = staffProf.role
+          return staffProf
+        } else {
+          // Query succeeded (200 OK) but no user row exists in `users`
+          try {
+            await supabase.auth.signOut({ scope: 'local' })
+          } catch (e) {
+            noteSwallow('signOut (missing user row)', e)
+          }
+          setActivePrincipal(null)
+          setSession(null)
+          setProfile(null)
+          try {
+            localStorage.removeItem(CACHED_PROFILE_KEY)
+          } catch (e) {
+            noteSwallow('clear profile cache on sign out', e)
+          }
+          setNotice('حساب شما به هیچ کلینیکی وصل نیست — با مدیر کلینیک تماس بگیرید')
+          currentActor.name = null
+          currentActor.role = null
+          return null
         }
-        setNotice(null)
-        currentActor.name = staffProf.full_name
-        currentActor.role = staffProf.role
-      } else {
-        // Query succeeded (200 OK) but no user row exists in `users`
+      } catch (err) {
         const cached = getCachedProfile()
-        void cached
-        setActivePrincipal(null)
-        setSession(null)
-        setProfile(null)
-        try {
-          localStorage.removeItem(CACHED_PROFILE_KEY)
-        } catch (e) {
-          noteSwallow('clear profile cache on sign out', e)
+        if (cached && cached.id === userId) {
+          setActivePrincipal(cached)
+          setProfile(cached)
+          currentActor.name = cached.full_name
+          currentActor.role = cached.role
+          console.warn('[auth] loadProfile unexpected error, restored matching cached profile:', err)
+          return cached
         }
-        setNotice('حساب شما به هیچ کلینیکی وصل نیست — با مدیر کلینیک تماس بگیرید')
-        currentActor.name = null
-        currentActor.role = null
+        console.warn('[auth] loadProfile unexpected error, keeping cached profile:', err)
+        return null
+      } finally {
+        if (inflightProfileRef.current?.userId === userId && inflightProfileRef.current.epoch === epoch) {
+          inflightProfileRef.current = null
+        }
+        if (epoch === authEpoch.current) {
+          setProfileLoading(false)
+        }
       }
-    } catch (err) {
-      console.warn('[auth] loadProfile unexpected error, keeping cached profile:', err)
     }
+
+    const promise = run()
+    inflightProfileRef.current = { userId, epoch, promise }
+    return promise
+  }
+
+  async function retryProfile(): Promise<void> {
+    const activeUserId = sessionRef.current?.user?.id
+    if (!activeUserId) return
+    setNotice(null)
+    await loadProfile(activeUserId)
   }
 
   useEffect(() => {
@@ -460,6 +583,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(async ({ data }) => {
         if (startupEpoch !== authEpoch.current) return
         if (data.session) {
+          if (data.session.user) {
+            setProfileLoading(true)
+          }
           setSession(data.session)
           storeRealRefreshToken(data.session)
           if (data.session.user) await loadProfile(data.session.user.id)
@@ -493,6 +619,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       if (newSession) {
+        if (newSession.user) {
+          setProfileLoading(true)
+        }
         setSession(newSession)
         storeRealRefreshToken(newSession)
         if (newSession.user) {
@@ -505,6 +634,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPermissionOverrides(null)
         setSession(null)
         setProfile(null)
+        setProfileLoading(false)
         currentActor.name = null
         currentActor.role = null
         try {
@@ -550,7 +680,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setNotice(null)
     const identifier = rawIdentifier.trim()
     const isPhone = identifier.startsWith('+')
-    const normalizedIdentifier = isPhone ? identifier : identifier.toLowerCase()
+    const normalizedIdentifier = isPhone ? identifier : normalizeEmailIdentifier(identifier)
 
     // If offline, enter offline mode immediately — but only into a role we
     // actually have evidence for (see offlineFallbackSignIn above).
@@ -587,11 +717,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.session?.user) {
+        setProfileLoading(true)
+        setSession(data.session)
+        storeRealRefreshToken(data.session)
         try {
           localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
         } catch (e) {
           noteSwallow('mark offline auth (password login)', e)
         }
+        await loadProfile(data.session.user.id)
       }
       return { error: null }
     } catch (err: any) {
@@ -604,6 +738,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut(): Promise<void> {
     authEpoch.current++
+    inflightProfileRef.current = null
+    setProfileLoading(false)
     setActivePrincipal(null)
     setPermissionOverrides(null)
     // 1. Attempt graceful Supabase sign out with local scope and a fast timeout
@@ -653,9 +789,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         user: session?.user ?? null,
         profile,
-        loading,
+        loading: loading || (Boolean(session) && profileLoading && !profile),
         signIn,
         signOut,
+        retryProfile,
         notice,
         clearNotice: () => setNotice(null),
         isOffline,

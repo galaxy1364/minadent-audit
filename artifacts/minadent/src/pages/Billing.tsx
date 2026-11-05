@@ -96,6 +96,7 @@ import {
   fetchLabOrders,
 } from '../lib/api'
 import { buildDoctorShareConfigFromRecord, calculateDoctorShare } from '../lib/doctorShare'
+import { buildDoctorSettlementSummary, type DoctorSettlementEntry } from '../lib/doctorSettlementLedger'
 import { currentDoctorWorkMonth, validateDoctorWorkPeriod } from '../lib/doctorWorkPeriod'
 import { buildSchedule, splitAmount, planProgress, reconcilePlan } from '../lib/installments'
 import { checkOverpayment } from '../lib/finance'
@@ -3329,7 +3330,37 @@ export default function Billing() {
             labOrders,
             doctorAllTime ? undefined : doctorWorkPeriod
           )
-          return { doc, breakdown, role, shareConfig }
+          const docSettlementEntries: DoctorSettlementEntry[] = doctorAllTime
+            ? []
+            : expenses
+                .filter(
+                  (e) =>
+                    e.category === 'سهم پزشک' &&
+                    ((e as { doctor_id?: string }).doctor_id === doc.id ||
+                      (e.description || '').includes(doc.name || '__none__'))
+                )
+                .map((e) => ({
+                  id: e.id,
+                  clinic_id: e.clinic_id,
+                  doctor_id: doc.id,
+                  period_start: doctorWorkPeriod.start,
+                  period_end: doctorWorkPeriod.end,
+                  entry_type: 'payout' as const,
+                  amount: Number(e.amount) || 0,
+                  payment_date: e.date,
+                  payment_method: e.payment_method,
+                  description: e.description,
+                  status: 'completed' as const,
+                }))
+          const settlementSummary = doctorAllTime
+            ? null
+            : buildDoctorSettlementSummary({
+                doctorId: doc.id,
+                period: doctorWorkPeriod,
+                earnedShare: breakdown.finalDoctorShare,
+                entries: docSettlementEntries,
+              })
+          return { doc, breakdown, role, shareConfig, settlementSummary }
         })
 
     const totalPayable = shareCards.reduce((sum, item) => sum + item.breakdown.finalDoctorShare, 0)
@@ -3419,7 +3450,7 @@ export default function Billing() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {shareCards.map(({ doc, breakdown, role }) => (
+            {shareCards.map(({ doc, breakdown, role, settlementSummary }) => (
               <Card
                 key={doc.id}
                 role="region"
@@ -3485,7 +3516,7 @@ export default function Billing() {
                 )}
                 <div className="pt-2 flex items-center justify-between">
                   <div>
-                    <p className="text-3xs text-slate-400">سهم خالص محاسبه‌شده</p>
+                    <p className="text-3xs text-slate-400">سهم خالص محاسبه‌شده (کارکرد درمان تکمیل‌شده)</p>
                     <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(breakdown.finalDoctorShare)} تومان
                     </p>
@@ -3497,6 +3528,27 @@ export default function Billing() {
                     </p>
                   </div>
                 </div>
+                {settlementSummary && (
+                  <div
+                    data-testid={`billing-doc-settlement-${doc.id}`}
+                    className="p-3 rounded-xl border border-violet-200/80 dark:border-violet-800/60 bg-violet-50/40 dark:bg-violet-950/20 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between font-bold text-violet-900 dark:text-violet-200">
+                      <span>دفتر تسویه مدیر با پزشک (مستقل از وصول بیمار)</span>
+                      <span className="font-mono text-3xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50">
+                        MD-SETTLE-DOC-{doc.id}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                      <span>پرداخت‌شده به پزشک در این دوره:</span>
+                      <span className="font-bold">{formatCurrency(settlementSummary.paidAmount)} تومان</span>
+                    </div>
+                    <div className="flex items-center justify-between text-violet-700 dark:text-violet-300 font-bold">
+                      <span>مانده قابل پرداخت به پزشک:</span>
+                      <span>{formatCurrency(settlementSummary.unpaidBalance)} تومان</span>
+                    </div>
+                  </div>
+                )}
               </Card>
             ))}
           </div>

@@ -25,6 +25,25 @@ export interface ClinicBackupPayload {
 const GDRIVE_EXPORT_KEY = 'minadent-last-gdrive-export'
 
 /**
+ * Computes a deterministic SHA-256 checksum (`sha256:<hex>`) over the backup tables map
+ * so corrupted or tampered backup files are rejected prior to database restore.
+ */
+export async function computeBackupChecksum(tables: Record<string, unknown[]>): Promise<string> {
+  const orderedKeys = Object.keys(tables).sort()
+  const canonical: Record<string, unknown[]> = {}
+  for (const k of orderedKeys) {
+    canonical[k] = tables[k]
+  }
+  const serialized = JSON.stringify(canonical)
+  const bytes = new TextEncoder().encode(serialized)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  const hex = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+  return `sha256:${hex}`
+}
+
+/**
  * Generate full clinic JSON payload for local, Google Drive, or cold storage backup.
  */
 export async function generateClinicBackupPayload(): Promise<ClinicBackupPayload> {
@@ -45,6 +64,7 @@ export async function generateClinicBackupPayload(): Promise<ClinicBackupPayload
   )
   if (requireBackupOwner() !== clinicId) throw new Error('کلینیک فعال هنگام تهیه پشتیبان تغییر کرد')
 
+  const checksum = await computeBackupChecksum(tables)
   const now = new Date()
   const payload: ClinicBackupPayload = {
     version: 2,
@@ -54,6 +74,7 @@ export async function generateClinicBackupPayload(): Promise<ClinicBackupPayload
     jalaliDate: toJalaliStringPretty(now.toISOString()),
     totalRecords,
     tables,
+    checksum,
   }
 
   return payload
@@ -124,6 +145,25 @@ export async function restoreClinicBackupPayload(payload: unknown): Promise<void
   if (statedClinic && statedClinic !== clinicId) throw new Error('فایل پشتیبان متعلق به کلینیک فعال نیست')
   const data = file.data ?? file.tables
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('داده‌های فایل پشتیبان نامعتبر است')
+
+  const tablesMap = data as Record<string, unknown[]>
+  if (typeof file.totalRecords === 'number' && Number.isFinite(file.totalRecords)) {
+    const actualCount = Object.values(tablesMap).reduce(
+      (sum, rows) => sum + (Array.isArray(rows) ? rows.length : 0),
+      0
+    )
+    if (actualCount !== file.totalRecords) {
+      throw new Error('تعداد رکوردهای داخل فایل با هدر پشتیبان همخوانی ندارد — فایل ناقص یا دستکاری شده است')
+    }
+  }
+
+  if (typeof file.checksum === 'string' && file.checksum.trim()) {
+    const expectedChecksum = await computeBackupChecksum(tablesMap)
+    if (file.checksum !== expectedChecksum) {
+      throw new Error('کنترل سلامت فایل پشتیبان ناموفق بود (Checksum Mismatch) — فایل دستکاری یا ناقص شده است')
+    }
+  }
+
   await restoreFromSnapshot({
     clinic_id: clinicId,
     date: '',

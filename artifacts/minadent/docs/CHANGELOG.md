@@ -1,5 +1,13 @@
 # CHANGELOG — مینادنت
 
+## MOD-AUDIT-20261105-04 | 2026-11-05 | تکمیل فاز ۷ حلقهٔ ممیزی: هشینگ SHA-256 پشتیبان، بازیابی در مرورگر پاک با برابری دودفتری و باکس زندهٔ دفتر تسویه در Billing (`MD-BACKUP-AND-BILLING-SETTLEMENT-LOOP-07`) | **done ✓**
+
+- **هشینگ رمزنگاری SHA-256 و اعتبارسنجی ضددستکاری فایل پشتیبان (`MD-BACKUP-CHECKSUM-001` در `src/lib/backupService.ts`):**
+  - افزودن تابع [`computeBackupChecksum`](file:///c:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/src/lib/backupService.ts) با Web Crypto (`SHA-256`) و درج خودکار `checksum` در [`generateClinicBackupPayload`](file:///c:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/src/lib/backupService.ts).
+  - مسدودسازی فایل‌های پشتیبان دستکاری‌شده (`Checksum Mismatch`) یا ناقص (`totalRecords mismatch`) در [`restoreClinicBackupPayload`](file:///c:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/src/lib/backupService.ts) پیش از هرگونه تغییر روی دیتابیس، و اثبات بازیابی کامل در دیتابیس پاک‌شده با برابری ۱۰۰٪ هر دو دفتر مالی در [`phase7BackupAndSettlementLoop.test.ts`](file:///c:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/src/lib/phase7BackupAndSettlementLoop.test.ts).
+- **باکس زندهٔ دفتر تسویه مدیر با پزشک در تب کارکرد پزشکان `Billing.tsx` (`MD-BILLING-SETTLEMENT-SUMMARY-002`):**
+  - اتصال [`buildDoctorSettlementSummary`](file:///c:/Users/mosta/Desktop/Minadent-Audit/artifacts/minadent/src/lib/doctorSettlementLedger.ts) به کارت هر پزشک در `Billing.tsx` (`data-testid="billing-doc-settlement-<id>"` و شناسهٔ `MD-SETTLE-DOC-<id>`) جهت نمایش هم‌زمان «کارکرد درمان تکمیل‌شده»، «پرداخت‌شده به پزشک در این دوره» و «مانده قابل پرداخت به پزشک».
+
 ## MOD-AUDIT-20261105-03 | 2026-11-05 | تکمیل فاز ۶ حلقهٔ ممیزی: یکسان‌سازی قرارداد پزشکان در Billing، ارتقای نقشه راه زنده و سوئیت تست خودکار شبیه‌ساز کاربر و سینک کامل سوپابیس (`MD-AUTONOMOUS-E2E-LOOP-06`) | **done ✓**
 
 - **یکسان‌سازی حلقهٔ قرارداد پزشکان در `Billing.tsx` (`MD-USER-SIM-BILLING-DOC-CONTRACT-001`):**

@@ -25,6 +25,26 @@ interface DentalRadiologyViewerProps {
   onClose?: () => void
 }
 
+export function calculateCalibratedMillimeters(
+  pixelDistance: number,
+  referencePixels: number | null | undefined,
+  referenceMm: number | null | undefined
+): number | null {
+  if (
+    !Number.isFinite(pixelDistance) ||
+    pixelDistance <= 0 ||
+    !referencePixels ||
+    !Number.isFinite(referencePixels) ||
+    referencePixels <= 0 ||
+    !referenceMm ||
+    !Number.isFinite(referenceMm) ||
+    referenceMm <= 0
+  ) {
+    return null
+  }
+  return Number(((pixelDistance / referencePixels) * referenceMm).toFixed(2))
+}
+
 export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }: DentalRadiologyViewerProps) {
   // Image adjustments
   const [brightness, setBrightness] = useState<number>(100)
@@ -37,9 +57,12 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
   const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
   const [isFullscreen, setIsFullscreen] = useState(false)
 
-  // Caliper measurement tool & Uncalibrated screen-pixel measurement
+  // Caliper measurement tool & Reference-calibrated millimeter measurement
   const [isCaliperActive, setIsCaliperActive] = useState(false)
   const [caliperPoints, setCaliperPoints] = useState<{ x: number; y: number }[]>([])
+  const [referenceMmInput, setReferenceMmInput] = useState<string>('')
+  const [referencePixels, setReferencePixels] = useState<number | null>(null)
+  const [referenceMm, setReferenceMm] = useState<number | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   // Diagnostic Loupe tool (DEF-CL-08)
@@ -149,12 +172,17 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
     setIsDragging(false)
   }
 
-  // Screen pixels are not physical units. No image-specific calibration is available.
+  // Screen pixels are not physical units unless calibrated against a known reference object in the radiograph.
   const calculatedDistancePixels = useMemo(() => {
     if (caliperPoints.length < 2) return null
     const [p1, p2] = caliperPoints
     return Math.hypot(p1.x - p2.x, p1.y - p2.y).toFixed(1)
   }, [caliperPoints])
+
+  const calculatedDistanceMm = useMemo(() => {
+    if (!calculatedDistancePixels) return null
+    return calculateCalibratedMillimeters(Number(calculatedDistancePixels), referencePixels, referenceMm)
+  }, [calculatedDistancePixels, referencePixels, referenceMm])
 
   const filterStyle = `
     brightness(${brightness}%)
@@ -346,16 +374,54 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
 
         {/* Measurement HUD */}
         {isCaliperActive && (
-          <div className="absolute top-3 left-3 px-3 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 backdrop-blur-md text-sky-300 text-xs font-mono flex flex-col sm:flex-row items-start sm:items-center gap-2.5 z-40 shadow-xl">
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            className="absolute top-3 left-3 px-3 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 backdrop-blur-md text-sky-300 text-xs font-mono flex flex-col sm:flex-row items-start sm:items-center gap-2.5 z-40 shadow-xl"
+          >
             <div className="flex items-center gap-2">
               <Crosshair size={14} className="animate-spin text-sky-400 flex-shrink-0" />
               <span>
                 {caliperPoints.length === 0 && 'نقطه اول را روی تصویر کلیک کنید'}
                 {caliperPoints.length === 1 && 'نقطه دوم را کلیک کنید تا فاصله محاسبه شود'}
-                {caliperPoints.length === 2 && `فاصله روی نمایشگر: ${calculatedDistancePixels} پیکسل`}
+                {caliperPoints.length === 2 &&
+                  (calculatedDistanceMm !== null
+                    ? `طول کالیبره‌شده: ${calculatedDistanceMm} mm (${calculatedDistancePixels} px)`
+                    : `فاصله روی نمایشگر: ${calculatedDistancePixels} پیکسل`)}
               </span>
             </div>
-            <span role="note">تصویر کالیبره نشده؛ اندازه‌گیری پیکسل برای تصمیم درمانی معتبر نیست.</span>
+            {referencePixels && referenceMm ? (
+              <span role="note" className="text-emerald-300">
+                کالیبره‌شده با مرجع {referenceMm} میلی‌متر
+              </span>
+            ) : (
+              <span role="note">تصویر کالیبره نشده؛ اندازه‌گیری پیکسل برای تصمیم درمانی معتبر نیست.</span>
+            )}
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                step="0.5"
+                min="1"
+                max="100"
+                aria-label="طول مرجع کالیبراسیون (mm)"
+                placeholder="مرجع (mm)"
+                value={referenceMmInput}
+                onChange={(e) => setReferenceMmInput(e.target.value)}
+                className="w-20 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 text-2xs"
+              />
+              {caliperPoints.length === 2 && Number(referenceMmInput) > 0 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setReferencePixels(Number(calculatedDistancePixels))
+                    setReferenceMm(Number(referenceMmInput))
+                  }}
+                  className="text-3xs bg-emerald-800 hover:bg-emerald-700 px-2 py-1 rounded text-emerald-100"
+                >
+                  ثبت مرجع
+                </button>
+              )}
+            </div>
             {caliperPoints.length > 0 && (
               <button
                 type="button"

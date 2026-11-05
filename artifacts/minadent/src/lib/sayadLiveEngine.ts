@@ -26,6 +26,8 @@ export interface SayadCreditInquiry {
   gradeTitleFa: string
   riskDescriptionFa: string
   recommendationFa: string
+  /** گواهی صریح اینکه استعلام برخط رنگ صیادی نیازمند اتصال به وب‌سرویس بانک مرکزی است */
+  requiresLiveCbiInquiry: boolean
 }
 
 /**
@@ -71,6 +73,7 @@ export function evaluateSayadCreditRisk(
       gradeTitleFa: 'نامعتبر',
       riskDescriptionFa: format.errorFa || 'شناسه صیادی نامعتبر است.',
       recommendationFa: 'از پذیرش این برگه چک اکیداً خودداری فرمایید.',
+      requiresLiveCbiInquiry: true,
     }
   }
 
@@ -119,5 +122,6 @@ export function evaluateSayadCreditRisk(
     gradeTitleFa,
     riskDescriptionFa,
     recommendationFa,
+    requiresLiveCbiInquiry: true,
   }
 }

@@ -79,7 +79,15 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
-import { hasAgreedTreatmentFee } from '../lib/doctorShare'
+import { calculateDoctorShare } from '../lib/doctorShare'
+import {
+  buildDoctorSettlementSummary,
+  validateDoctorPayout,
+  validatePeriodClose,
+  type DoctorSettlementEntry,
+  type DoctorPeriodCloseRecord,
+  type DoctorSettlementSummary,
+} from '../lib/doctorSettlementLedger'
 
 /**
  * MOD-FIX-017: برچسب‌ها از `permissions.ts` می‌آیند، نه از یک فهرست دوم.
@@ -181,6 +189,7 @@ interface ShareResult {
   shareAmount: number
   shareType: string
   sharePercentage: number
+  settlementSummary: DoctorSettlementSummary
 }
 
 export default function Staff() {
@@ -216,6 +225,22 @@ export default function Staff() {
   const todayStr = () => new Date().toISOString().slice(0, 10)
   const [sharePeriodStart, setSharePeriodStart] = useState(monthStart())
   const [sharePeriodEnd, setSharePeriodEnd] = useState(todayStr())
+  const [settlementEntries, setSettlementEntries] = useState<DoctorSettlementEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem('minadent-doctor-settlement-entries')
+      return raw ? JSON.parse(raw) : []
+    } catch {
+      return []
+    }
+  })
+  const [closedPeriods, setClosedPeriods] = useState<DoctorPeriodCloseRecord[]>(() => {
+    try {
+      const raw = localStorage.getItem('minadent-doctor-closed-periods')
+      return raw ? JSON.parse(raw) : []
+    } catch {
+      return []
+    }
+  })
 
   // ── Clinical Audit Trail State ──────────────────────────────────
   const [showAuditPanel, setShowAuditPanel] = useState(false)
@@ -358,69 +383,73 @@ export default function Staff() {
     setCalculating(true)
     try {
       const results: ShareResult[] = []
+      const period = { start: sharePeriodStart, end: sharePeriodEnd }
 
       for (const doc of doctors) {
-        // Clinical records reference doctors.id; contracts belong to staff.id.
-        // Use the explicit staff_id relation, never a matching display name.
         const clinicalIds = new Set([
           doc.id,
           ...clinicalDoctors.filter((record) => record.staff_id === doc.id).map((record) => record.id),
         ])
-        // Production is the sum of actual billable treatment line-items
-        // performed by this doctor — not encounters.total_amount, which
-        // is a cached rollup that can drift out of sync with the real
-        // itemized work (same class of bug fixed for patient balances
-        // in src/lib/finance.ts). Real money paid to a doctor must be
-        // based on the real ledger, not a stale summary field.
-        //
-        // Filtered to the selected settlement period — without this, the
-        // calculator summed a doctor's ENTIRE history every time, which
-        // is useless for actually running monthly payroll (you can't
-        // tell how much is owed for this month specifically).
-        const inPeriod = (dateStr: string) => dateStr >= sharePeriodStart && dateStr <= `${sharePeriodEnd}T23:59:59`
-        const docTreatments = treatments.filter(
-          (t) =>
-            t.doctor_id != null && clinicalIds.has(t.doctor_id) && inPeriod(t.created_at) && t.status === 'completed'
-        )
-        const unpricedTreatmentCount = docTreatments.filter((t) => !hasAgreedTreatmentFee(t)).length
-        const totalProduction = docTreatments
-          .filter(hasAgreedTreatmentFee)
-          .reduce((sum, t) => sum + (t.total_price || 0), 0)
+        const normalizedTreatments = treatments
+          .filter((t) => t.doctor_id != null && clinicalIds.has(t.doctor_id))
+          .map((t) => ({
+            ...t,
+            doctor_id: doc.id,
+            is_implant_part: /فیکسچر|اباتمنت|قطعه|fixture|abutment/i.test(t.procedure_name || ''),
+          }))
+        const normalizedLabs = labOrders
+          .filter(
+            (l) =>
+              (l.doctor_id != null && clinicalIds.has(l.doctor_id)) ||
+              (l.doctor?.id != null && clinicalIds.has(l.doctor.id))
+          )
+          .map((l) => ({
+            ...l,
+            doctor_id: doc.id,
+          }))
 
-        const docLabOrders = labOrders.filter(
-          (l) =>
-            ((l.doctor_id != null && clinicalIds.has(l.doctor_id)) ||
-              (l.doctor?.id != null && clinicalIds.has(l.doctor.id))) &&
-            inPeriod(l.created_at) &&
-            l.status !== 'cancelled'
-        )
-        const totalLabCost = docLabOrders.reduce((sum, l) => sum + (l.cost || 0), 0)
-
-        const netProduction = totalProduction - totalLabCost
-
-        const shareType = doc.share_type || 'net_split'
+        const shareType = (doc.share_type as 'net_split' | 'percentage' | 'fixed') || 'net_split'
         const sharePct = doc.share_percentage ?? 50
         const fixedAmount = doc.fixed_share_amount ?? 0
+        const roleType = doc.is_clinic_owner
+          ? 'mehdi'
+          : /مینا/i.test(doc.full_name || '') && sharePct === 50 && shareType === 'net_split'
+            ? 'mina'
+            : 'doctor'
 
-        let shareAmount = 0
-        if (shareType === 'net_split') {
-          shareAmount = netProduction * (sharePct / 100)
-        } else if (shareType === 'percentage') {
-          shareAmount = totalProduction * (sharePct / 100)
-        } else if (shareType === 'fixed') {
-          shareAmount = fixedAmount
-        }
+        const breakdown = calculateDoctorShare(
+          {
+            doctorId: doc.id,
+            doctorName: doc.full_name,
+            role: roleType,
+            shareType,
+            commissionPercent: sharePct,
+            fixedAmount,
+          },
+          normalizedTreatments,
+          normalizedLabs,
+          period
+        )
+
+        const settlementSummary = buildDoctorSettlementSummary({
+          doctorId: doc.id,
+          period,
+          earnedShare: breakdown.finalDoctorShare,
+          entries: settlementEntries,
+          closedPeriods,
+        })
 
         results.push({
-          unpricedTreatmentCount,
+          unpricedTreatmentCount: breakdown.unpricedTreatmentCount,
           doctorId: doc.id,
           doctorName: doc.full_name,
-          totalProduction,
-          totalLabCost,
-          netProduction,
-          shareAmount,
+          totalProduction: breakdown.totalGrossWork,
+          totalLabCost: breakdown.totalLabCost,
+          netProduction: breakdown.netBase,
+          shareAmount: breakdown.finalDoctorShare,
           shareType,
-          sharePercentage: sharePct,
+          sharePercentage: breakdown.commissionPercent,
+          settlementSummary,
         })
       }
 
@@ -432,15 +461,32 @@ export default function Staff() {
     } finally {
       setCalculating(false)
     }
-  }, [doctors, clinicalDoctors, treatments, labOrders, sharePeriodStart, sharePeriodEnd])
+  }, [
+    doctors,
+    clinicalDoctors,
+    treatments,
+    labOrders,
+    sharePeriodStart,
+    sharePeriodEnd,
+    settlementEntries,
+    closedPeriods,
+  ])
 
-  // Records that a doctor's calculated share for this period was
-  // actually paid out — creates a real Expense record (clinic paying
-  // the doctor IS a clinic expense) so it flows into the same
-  // Expenses/reports the rest of the app already reads from, instead of
-  // this panel being a number with no paper trail behind it.
   const handleSettleShare = (r: ShareResult) => {
     h.tap()
+    const payoutAmount = r.settlementSummary.unpaidBalance > 0 ? r.settlementSummary.unpaidBalance : r.shareAmount
+    const idempotencyKey = `${r.doctorId}:${sharePeriodStart}:${sharePeriodEnd}:${payoutAmount}`
+    const check = validateDoctorPayout({
+      summary: r.settlementSummary,
+      amount: payoutAmount,
+      idempotencyKey,
+      existingEntries: settlementEntries,
+    })
+    if (!check.valid) {
+      showToast('error', check.error || 'امکان ثبت تسویه وجود ندارد')
+      chimes.playWarning()
+      return
+    }
     confirmAction({
       type: 'create',
       title: 'ثبت تسویه سهم پزشک',
@@ -450,25 +496,95 @@ export default function Staff() {
           label: 'بازه',
           value: `${toJalaliStringPretty(sharePeriodStart)} تا ${toJalaliStringPretty(sharePeriodEnd)}`,
         },
-        { label: 'مبلغ سهم', value: `${formatCurrency(r.shareAmount)} ت`, highlight: true },
+        { label: 'کارکرد دوره', value: `${formatCurrency(r.shareAmount)} ت` },
+        { label: 'مانده پرداخت‌نشده', value: `${formatCurrency(payoutAmount)} ت`, highlight: true },
       ],
       confirmLabel: 'ثبت پرداخت',
       onConfirm: async () => {
         try {
+          const todayIso = new Date().toISOString().slice(0, 10)
           await createExpense({
             clinic_id: CLINIC_ID,
             category: 'سهم پزشک',
-            amount: r.shareAmount,
-            date: new Date().toISOString().slice(0, 10),
+            amount: payoutAmount,
+            date: todayIso,
             payment_method: 'cash',
             description: `تسویه سهم ${r.doctorName} — بازه ${toJalaliStringPretty(sharePeriodStart)} تا ${toJalaliStringPretty(sharePeriodEnd)}`,
           })
-          showToast('success', 'تسویه ثبت شد و در هزینه‌های کلینیک لحاظ شد')
+          const newEntry: DoctorSettlementEntry = {
+            id: `settle-${Date.now()}`,
+            clinic_id: CLINIC_ID,
+            doctor_id: r.doctorId,
+            period_start: sharePeriodStart,
+            period_end: sharePeriodEnd,
+            entry_type: 'payout',
+            amount: payoutAmount,
+            payment_date: todayIso,
+            status: 'completed',
+            idempotency_key: idempotencyKey,
+            description: `تسویه دوره ${sharePeriodStart} تا ${sharePeriodEnd}`,
+          }
+          const nextEntries = [...settlementEntries, newEntry]
+          setSettlementEntries(nextEntries)
+          try {
+            localStorage.setItem('minadent-doctor-settlement-entries', JSON.stringify(nextEntries))
+          } catch {
+            /* ignore storage quota */
+          }
+          showToast('success', 'تسویه در دفتر مستقل پزشک و هزینه‌های کلینیک ثبت شد')
           chimes.playSuccess()
         } catch {
           showToast('error', 'خطا در ثبت تسویه')
           chimes.playWarning()
         }
+      },
+    })
+  }
+
+  const handleCloseDoctorPeriod = (r: ShareResult) => {
+    h.tap()
+    const check = validatePeriodClose({ summary: r.settlementSummary, closedBy: 'manager' })
+    if (!check.valid) {
+      showToast('error', check.error || 'امکان بستن دوره وجود ندارد')
+      chimes.playWarning()
+      return
+    }
+    confirmAction({
+      type: 'status',
+      title: 'بستن قطعی دوره مالی پزشک',
+      warning:
+        'پس از بستن دوره، پرداخت عادی روی این بازه قفل می‌شود و هرگونه تغییر بعدی نیازمند ثبت سند اصلاحی (Adjustment) خواهد بود.',
+      fields: [
+        { label: 'پزشک', value: r.doctorName, highlight: true },
+        {
+          label: 'بازه',
+          value: `${toJalaliStringPretty(sharePeriodStart)} تا ${toJalaliStringPretty(sharePeriodEnd)}`,
+        },
+        { label: 'سهم قطعی دوره', value: `${formatCurrency(r.settlementSummary.earnedShare)} ت` },
+        { label: 'مجموع پرداختی دوره', value: `${formatCurrency(r.settlementSummary.paidAmount)} ت` },
+      ],
+      confirmLabel: 'بستن دوره',
+      onConfirm: async () => {
+        const record: DoctorPeriodCloseRecord = {
+          id: `close-${Date.now()}`,
+          clinic_id: CLINIC_ID,
+          doctor_id: r.doctorId,
+          period_start: sharePeriodStart,
+          period_end: sharePeriodEnd,
+          closed_at: new Date().toISOString(),
+          closed_by: 'manager',
+          locked_earned_share: r.settlementSummary.earnedShare,
+          locked_paid_amount: r.settlementSummary.paidAmount,
+        }
+        const nextClosed = [...closedPeriods, record]
+        setClosedPeriods(nextClosed)
+        try {
+          localStorage.setItem('minadent-doctor-closed-periods', JSON.stringify(nextClosed))
+        } catch {
+          /* ignore */
+        }
+        showToast('success', 'دوره مالی پزشک با موفقیت بسته و قفل شد')
+        chimes.playSuccess()
       },
     })
   }
@@ -973,7 +1089,8 @@ export default function Staff() {
                     <th className="text-right py-2 px-2">سود خالص</th>
                     <th className="text-right py-2 px-2">فرمول</th>
                     <th className="text-right py-2 px-2">سهم پزشک</th>
-                    <th className="text-right py-2 px-2"></th>
+                    <th className="text-right py-2 px-2">مانده تسویه</th>
+                    <th className="text-right py-2 px-2">عملیات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1003,15 +1120,37 @@ export default function Staff() {
                             : 'مبلغ ثابت'}
                       </td>
                       <td className="py-2 px-2 font-bold text-primary-700">{formatCurrency(r.shareAmount)} ت</td>
+                      <td className="py-2 px-2 text-xs">
+                        {r.settlementSummary.isPeriodClosed ? (
+                          <Badge color="slate">دوره بسته شده</Badge>
+                        ) : r.settlementSummary.isFullySettled ? (
+                          <Badge color="success">تسویه کامل</Badge>
+                        ) : (
+                          <span className="font-bold text-amber-700">
+                            {formatCurrency(r.settlementSummary.unpaidBalance)} ت
+                          </span>
+                        )}
+                      </td>
                       <td className="py-2 px-2">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleSettleShare(r)}
-                          disabled={r.shareAmount <= 0}
-                        >
-                          ثبت تسویه
-                        </Button>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => handleSettleShare(r)}
+                            disabled={
+                              r.shareAmount <= 0 ||
+                              r.settlementSummary.isFullySettled ||
+                              r.settlementSummary.isPeriodClosed
+                            }
+                          >
+                            ثبت تسویه
+                          </Button>
+                          {r.settlementSummary.isFullySettled && !r.settlementSummary.isPeriodClosed && (
+                            <Button size="sm" variant="ghost" onClick={() => handleCloseDoctorPeriod(r)}>
+                              <Lock size={12} className="inline ml-1" /> بستن ماه
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

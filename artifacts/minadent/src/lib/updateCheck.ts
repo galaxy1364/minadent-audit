@@ -1,4 +1,4 @@
-import { APP_VERSION } from './appVersion'
+import { APP_VERSION, AUDIT_RELEASE_ID } from './appVersion'
 
 export const AUTO_CHECK_KEY = 'minadent-auto-update-check'
 export const AUTO_APPLY_KEY = 'minadent-auto-apply-update'
@@ -30,6 +30,7 @@ export interface UpdateCheckResult {
   remoteVersion: string | null
   remoteBuildDate: string | null
   remoteTimestamp: number | null
+  remoteAuditReleaseId?: string | null
   apkUrl?: string | null
   ipaUrl?: string | null
   description?: string | null
@@ -76,11 +77,15 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
     if (!res.ok) throw new Error('version.json fetch failed')
     const data = await res.json()
     const remoteVersion = data.version as string
+    const remoteAuditReleaseId =
+      typeof data.auditReleaseId === 'string' && data.auditReleaseId ? data.auditReleaseId : null
+    const auditChanged = remoteAuditReleaseId !== null && remoteAuditReleaseId !== AUDIT_RELEASE_ID
     return {
-      updateAvailable: remoteVersion !== APP_VERSION,
+      updateAvailable: remoteVersion !== APP_VERSION || auditChanged,
       remoteVersion,
       remoteBuildDate: data.buildDate ?? null,
       remoteTimestamp: data.buildTimestamp ?? null,
+      remoteAuditReleaseId,
       // version.json is the single source of truth for the native package
       // URLs, and it is validated here rather than trusted blindly. Each value
       // must be a non-empty string; anything else (absent key, null, empty

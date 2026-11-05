@@ -54,6 +54,7 @@ import {
   prefersReducedTransparency,
   type MaterialLevel,
 } from '../lib/materials'
+import { CLINICAL_THEMES, applyTheme, getActiveTheme } from '../lib/themeSystem'
 import {
   fetchSmsTemplates,
   fetchTreatmentPackages,
@@ -151,7 +152,7 @@ import {
   adminRevokePushSubscription,
   type ClinicPushSubscription,
 } from '../lib/notifications'
-import { APP_VERSION, BUILD_DATE } from '../lib/appVersion'
+import { APP_VERSION, AUDIT_RELEASE_ID, BUILD_DATE } from '../lib/appVersion'
 import type { AuditLogEntry, BackupSnapshot } from '../lib/db'
 import type { SyncQueueEntry } from '../lib/db'
 
@@ -194,6 +195,7 @@ export default function Settings() {
 
   // MOD-UI-001 — سطح شفازیت فعلی برای نمایش انتخاب جاری در تب ظاهر
   const [materialLevel, setMaterialLevelState] = useState<MaterialLevel>(() => getMaterialLevel())
+  const [activeThemeId, setActiveThemeId] = useState<string>(() => getActiveTheme().id)
   const [smsTemplates, setSmsTemplates] = useState<SmsTemplate[]>([])
   const [packages, setPackages] = useState<TreatmentPackage[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
@@ -1579,6 +1581,47 @@ export default function Settings() {
                 ترجیح دسترس‌پذیری بر انتخاب بالا اولویت دارد.
               </p>
             )}
+          </Card>
+
+          <Card className="p-5">
+            <h2 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
+              <Sparkles size={18} className="text-primary-600" /> پالت رنگی و تم بالینی
+            </h2>
+            <p className="text-xs text-slate-500 mb-4">
+              انتخاب پوسته بصری برنامه بدون تغییر در منطق بالینی یا مالی کلینیک.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {Object.values(CLINICAL_THEMES).map((theme) => {
+                const isSelected = activeThemeId === theme.id
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => {
+                      h.select()
+                      const applied = applyTheme(theme.id)
+                      setActiveThemeId(applied.id)
+                    }}
+                    className={`flex items-center justify-between p-3.5 rounded-xl border-2 transition-all-smooth press-scale ${
+                      isSelected
+                        ? 'border-primary-500 bg-primary-50'
+                        : 'border-slate-200/70 bg-slate-50 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="w-5 h-5 rounded-full border border-white shadow-sm shrink-0"
+                        style={{ backgroundColor: theme.primary }}
+                      />
+                      <span className={`text-sm font-medium ${isSelected ? 'text-primary-700' : 'text-slate-700'}`}>
+                        {theme.persianName}
+                      </span>
+                    </div>
+                    {isSelected && <CheckCircle2 size={18} className="text-primary-600" />}
+                  </button>
+                )
+              })}
+            </div>
           </Card>
         </div>
       )}
@@ -3634,10 +3677,16 @@ function UpdatesTab() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
             <p className="text-2xs text-slate-400 mb-0.5">نسخه‌ی جاری نرم‌افزار</p>
             <p className="text-base font-extrabold text-slate-800 dark:text-slate-100">v{APP_VERSION}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <p className="text-2xs text-slate-400 mb-0.5">شناسه رهگیری ممیزی</p>
+            <p className="text-xs font-mono font-bold text-primary-600 dark:text-primary-400" data-testid="audit-release-id">
+              {AUDIT_RELEASE_ID}
+            </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
             <p className="text-2xs text-slate-400 mb-0.5">تاریخ ساخت و انتشار</p>

@@ -41,6 +41,7 @@ import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { calcAllPatientBalances } from '../lib/finance'
 import { calculateAge } from '../lib/patientUtils'
 import { MobilePatientsDemo } from '../components/MobilePatientsDemo'
+import { validateIranianNationalIdChecksum } from '../lib/biometricPatientIdentity'
 
 const vipLevels: { value: number; label: string; color: string; icon: string }[] = [
   { value: 0, label: 'عادی', color: 'slate', icon: '' },
@@ -360,6 +361,15 @@ export default function Patients() {
       fields.push({
         label: 'شماره تلفن مشترک',
         value: `این شماره برای بیمار «${dupPhone.first_name} ${dupPhone.last_name}» هم ثبت شده — اگر عضو خانواده‌ی دیگری‌ست، مشکلی نیست`,
+      })
+    }
+    const cleanNationalId = formData.national_id.trim()
+    const nationalIdChecksumOk = validateIranianNationalIdChecksum(cleanNationalId)
+    if (/^\d{10}$/.test(cleanNationalId) && !nationalIdChecksumOk) {
+      fields.push({
+        label: 'کنترل ثبت احوال کدملی',
+        value: 'رقم کنترلی کدملی با الگوریتم استاندارد ثبت احوال همخوانی ندارد (لطفاً صحت ارقام را بررسی کنید)',
+        highlight: true,
       })
     }
 

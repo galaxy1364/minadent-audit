@@ -51,6 +51,8 @@ const buildTimestamp = Date.now()
 // Keep the existing release notes (not auto-authored) unless overridden via env.
 const releaseNotesMatch = appVersionSrc.match(/RELEASE_NOTES\s*=\s*'([^]*?)'\s*(?:\r?\n|;|$)/)
 const releaseNotes = process.env.MINADENT_RELEASE_NOTES || releaseNotesMatch?.[1] || ''
+const auditReleaseIdMatch = appVersionSrc.match(/AUDIT_RELEASE_ID\s*=\s*'([^']+)'/)
+const auditReleaseId = auditReleaseIdMatch?.[1] || null
 
 // 2. Write src/lib/appVersion.ts
 const newAppVersionSrc = appVersionSrc
@@ -68,6 +70,9 @@ try {
 versionJson.version = newVersion
 versionJson.buildDate = buildDate
 versionJson.buildTimestamp = buildTimestamp
+if (auditReleaseId) {
+  versionJson.auditReleaseId = auditReleaseId
+}
 versionJson.description = releaseNotes
 versionJson.releaseNotes = releaseNotes
 // Native package URLs are carried through from version.json verbatim and are

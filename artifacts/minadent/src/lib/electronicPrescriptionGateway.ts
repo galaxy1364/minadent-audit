@@ -43,6 +43,8 @@ export interface PrescriptionSubmissionResult {
   itemsCount: number
   barcodePayload: string
   errorMessageFa?: string
+  /** گواهی صریح اینکه ثبت نهایی مستلزم اتصال به وب‌سرویس رسمی بیمه پایه است */
+  requiresLiveGateway: boolean
 }
 
 // Dental Drug Formulary with national IRC codes
@@ -121,6 +123,7 @@ export function submitElectronicPrescription(
       itemsCount: items.length,
       barcodePayload: '',
       errorMessageFa: 'شماره نظام پزشکی پزشک نامعتبر یا ثبت‌نشده است.',
+      requiresLiveGateway: true,
     }
   }
 
@@ -135,13 +138,20 @@ export function submitElectronicPrescription(
       itemsCount: 0,
       barcodePayload: '',
       errorMessageFa: 'نسخه الکترونیک باید حداقل دارای یک قلم داروی تجویز‌شده باشد.',
+      requiresLiveGateway: true,
     }
   }
 
-  // Generate deterministic digital tracking code
+  // Generate deterministic digital tracking code (no Math.random())
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
-  const randomSuffix = Math.floor(100000 + Math.random() * 900000)
-  const trackingCode = `EP-${doctor.medicalCouncilNumber}-${dateStr}-${randomSuffix}`
+  const seed = `${doctor.medicalCouncilNumber}:${patientNationalId}:${items.map((i) => `${i.genericCode}:${i.quantity}`).join('|')}`
+  let hash = 2166136261
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  const deterministicSuffix = String(100000 + (Math.abs(hash) % 900000))
+  const trackingCode = `EP-${doctor.medicalCouncilNumber}-${dateStr}-${deterministicSuffix}`
 
   return {
     success: true,
@@ -151,5 +161,6 @@ export function submitElectronicPrescription(
     medicalCouncilNumber: doctor.medicalCouncilNumber,
     itemsCount: items.length,
     barcodePayload: `https://ep.tamin.ir/verify?track=${trackingCode}&nid=${patientNationalId}`,
+    requiresLiveGateway: true,
   }
 }

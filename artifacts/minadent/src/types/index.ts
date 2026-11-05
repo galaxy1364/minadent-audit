@@ -158,6 +158,7 @@ export interface Treatment {
   status: string
   notes: string | null
   materials_used?: { item_id: string; quantity: number }[] | null
+  completed_at?: string | null
   created_at: string
   updated_at: string
   sync_version: number

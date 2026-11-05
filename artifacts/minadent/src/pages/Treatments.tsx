@@ -7,6 +7,7 @@ import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { toothLabel } from '../lib/toothLabel'
+import { evaluateProcedureContraindications } from '../lib/procedureContraindications'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -1236,6 +1237,8 @@ export default function Treatments() {
       lab_id: treatForm.has_lab && treatForm.lab_id ? treatForm.lab_id : null,
       lab_cost: treatForm.has_lab && treatForm.lab_cost ? Number(treatForm.lab_cost) : null,
       status: treatForm.status,
+      completed_at:
+        treatForm.status === 'completed' ? editingTreat?.completed_at || new Date().toISOString() : null,
       notes: treatForm.notes || null,
       doctor_share: null,
       doctor_share_calculated: false,
@@ -1280,10 +1283,25 @@ export default function Treatments() {
         value: treatForm.lab_cost ? `${formatCurrency(Number(treatForm.lab_cost))} ت` : '-',
       })
     }
+    const currentPatient = patientMap.get(treatPatientId)
+    const contraindications = currentPatient
+      ? evaluateProcedureContraindications(treatForm.procedure_name, currentPatient)
+      : []
+    for (const c of contraindications) {
+      fields.push({
+        label: `هشدار بالینی (${c.ruleTitle})`,
+        value: `${c.matchedCondition} — ${c.clinicalGuideline}`,
+        highlight: true,
+      })
+    }
+    const contraindicationWarning =
+      contraindications.length > 0 ? contraindications.map((c) => `${c.ruleTitle}: ${c.riskDescription}`).join(' | ') : ''
+    const combinedWarning = [insuranceSplit?.warning, contraindicationWarning].filter(Boolean).join(' — ') || undefined
+
     confirmAction({
       type: editingTreat ? 'edit' : 'create',
       title: editingTreat ? 'ویرایش درمان' : 'درمان جدید',
-      warning: insuranceSplit?.warning || undefined,
+      warning: combinedWarning,
       fields,
       confirmLabel: editingTreat ? 'ذخیره' : 'ثبت درمان',
       onConfirm: async () => {

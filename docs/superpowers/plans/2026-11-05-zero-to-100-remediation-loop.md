@@ -1,0 +1,92 @@
+# برنامهٔ اجرایی و گزارش تکمیل رفع چرخه‌ای ایرادات مینادنت (Zero-to-100 Remediation Loop) — ۵ نوامبر ۲۰۲۶
+
+**مرجع الزام‌آور:** `docs/CLINIC-RULES.md`، `docs/acceptance/PRE-RELEASE-FA.md`، `docs/acceptance/release-policy.json` و `docs/acceptance/OWNER-AUD-GATES-FA.md`.
+
+این سند، تمام ایرادات و کمبودهای استخراج‌شده در ممیزی جامع ۵ نوامبر ۲۰۲۶ را با شناسهٔ قابل رهگیری ثبت کرده و حلقهٔ مهندسی **«تست شکست (RED) ← اصلاح کد (GREEN) ← بازآزمایی مستقل ← ثبت شاهد و هش SHA-256»** را فازبه‌فاز تا تایید کامل اجرا نموده است.
+
+> **مرز صداقت مهندسی و قواعد مالک:**
+> - نرخ‌های توافقی پزشکان و استقلال کارکرد پزشک از وصول مطب تغییر نکرده است.
+> - سیاست ۲۷ کنترل جامع (`docs/acceptance/release-policy.json`) و ۸ گیت (`docs/acceptance/owner-aud-gates.json`) دست‌نخورده و معتبر باقی مانده است؛ موارد نیازمند زیرساخت بیرونی (کلید خصوصی اصلی Android Keystore، مک/گواهی امضای Apple Developer برای IPA، پنل پیامک زنده، سرور Staging ابری جدا و دستگاه فیزیکی واقعی) بدون شاهد واقعی به `passed` تبدیل نشده‌اند.
+
+---
+
+## خلاصهٔ وضعیت اجرای فازها و تایید شناختی
+
+| فاز اجرایی | شناسهٔ فاز | شناسه‌های ایرادات رفع‌شده | فایل تست اختصاصی | وضعیت تست‌ها | وضعیت نهایی |
+|---|---|---|---|---|---|
+| **فاز ۱: چرخهٔ مالی، کارکرد پزشک، دفتر مستقل تسویه و سند معکوس چک** | `MD-FIN-LOOP-01` | `MD-DOC-SETTLE-001`, `MD-TRT-EARNED-002`, `MD-DOC-UNIFY-003`, `MD-CHQ-REVERSE-004` | `src/lib/phase1FinancialLoop.test.ts` | `8 / 8 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۲: کالیبراسیون میلی‌متری رادیولوژی و قرارداد صادقانه درگاه‌ها** | `MD-CLINICAL-LOOP-02` | `MD-RAD-CALIB-001`, `MD-GATEWAY-HONESTY-002` | `src/lib/phase2ClinicalLoop.test.tsx` | `5 / 5 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۳: پاکسازی تم‌های مرده، اتصال موتور تم و اتصال ایمنی بالینی** | `MD-ARCH-LOOP-03` | `MD-THEME-UNIFY-001`, `MD-CLINICAL-TOOLS-WIRE-002` | `src/lib/phase3ArchLoop.test.ts` | `4 / 4 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+| **فاز ۴: آمادگی PWA، APK/TWA، iOS WebClip و تست سراسری کل سامانه** | `MD-RELEASE-LOOP-04` | `MD-PWA-MOBILE-001`, `MD-VERIFY-GATE-002`, `MD-AUDIT-20261105-LOOP4` | `src/lib/phase4ReleaseLoop.test.ts` | `4 / 4 PASSED` | **تکمیل و تایید شده (VERIFIED)** |
+
+---
+
+## جزئیات فنی اصلاحات انجام‌شده در هر فاز
+
+### فاز ۱ — چرخهٔ مالی، کارکرد پزشک و دفتر مستقل تسویه (`MD-FIN-LOOP-01`)
+1. **`MD-DOC-SETTLE-001` (ایجاد دفتر مستقل تسویه پزشک، بستن دوره و ضدتکرار پرداخت):**
+   - **ایراد پیشین:** در `src/pages/Staff.tsx`، دکمهٔ «ثبت تسویه» صرفاً یک هزینهٔ عمومی (`expenses` با دستهٔ `'سهم پزشک'`) ثبت می‌کرد و هیچ دفتر مستقلی برای رهگیری ماندهٔ پرداخت‌نشدهٔ پزشک، جلوگیری از پرداخت تکراری، بستن ماه شمسی و سند اصلاحی دورهٔ بسته وجود نداشت.
+   - **اصلاح انجام‌شده:** پیاده‌سازی ماژول `src/lib/doctorSettlementLedger.ts` شامل `buildDoctorSettlementSummary`، `validateDoctorPayout`، `validatePeriodClose` و `validateClosedPeriodAdjustment` و اتصال مستقیم آن به `src/pages/Staff.tsx` (نمایش ستون «مانده تسویه»، دکمهٔ «بستن ماه»، قفل پرداخت تکراری و قفل دورهٔ بسته).
+2. **`MD-TRT-EARNED-002` (پشتیبانی از تاریخ قطعی تکمیل درمان `completed_at` مستقل از `created_at`):**
+   - **ایراد پیشین:** درمان‌هایی که در یک ماه برنامه‌ریزی (`planned`) و در ماه بعد تکمیل (`completed`) می‌شدند، به دلیل فیلتر صرف روی `created_at` در ماه ثبت اولیه محاسبه می‌شدند.
+   - **اصلاح انجام‌شده:** افزودن فیلد `completed_at` به `Treatment` (`src/types/index.ts`) و `ShareTreatment` (`src/lib/doctorShare.ts`)، افزودن تابع `treatmentEarnedDate` در `src/lib/doctorWorkPeriod.ts` و ثبت خودکار `completed_at` هنگام تکمیل درمان در `src/pages/Treatments.tsx`.
+3. **`MD-DOC-UNIFY-003` (یکپارچه‌سازی فرمول محاسبهٔ سهم پزشک و پشتیبانی از تاریخ اثر قرارداد):**
+   - **ایراد پیشین:** `Staff.tsx` محاسبهٔ سهم را با حلقهٔ دستی و مقایسهٔ رشته‌ای تاریخ بدون کسر قطعات ایمپلنت (`is_implant_part`) انجام می‌داد.
+   - **اصلاح انجام‌شده:** ارتقای `calculateDoctorShare` در `src/lib/doctorShare.ts` برای پشتیبانی هم‌زمان از `net_split`، `percentage`، `fixed`، کسر قطعات ایمپلنت (`is_implant_part`) و تاریخچهٔ قراردادهای زمان‌دار (`agreements` با `effectiveFrom`) و جایگزینی حلقهٔ دستی `Staff.tsx` با `calculateDoctorShare`.
+4. **`MD-CHQ-REVERSE-004` (وصول/واگذاری یک‌باره چک، تفکیک غیرنقدی و سند معکوس برگشت چک):**
+   - **ایراد پیشین:** در `src/pages/Billing.tsx`، توابع `validateChequeTransfer` و `validateGuaranteeReturn` بدون پاس دادن شیء چک فراخوانی می‌شدند؛ واگذاری چک اعتبار یک‌بارهٔ غیرنقدی ایجاد نمی‌کرد و برگشت خوردن چکِ قبلاً منظورشده سند معکوس صادر نمی‌کرد.
+   - **اصلاح انجام‌شده:** پیاده‌سازی `planChequeStatusTransition` و `separateCashAndEndorsementFlows` در `src/lib/chequeValidation.ts` و اتصال کامل به `src/pages/Billing.tsx` (جلوگیری از واگذاری چک ضمانت، ثبت اعتبار یک‌باره با روش `cheque_endorsement` در واگذاری، جلوگیری از اعتبار مضاعف در پاس شدن بعدی، و صدور خودکار سند معکوس `REV:CHQ:...` هنگام برگشت خوردن چک بدون حذف سابقه).
+
+### فاز ۲ — چرخهٔ بالینی، کالیبراسیون رادیولوژی و شفافیت درگاه‌ها (`MD-CLINICAL-LOOP-02`)
+1. **`MD-RAD-CALIB-001` (کالیبراسیون میلی‌متری رادیولوژی با شاخص مرجع):**
+   - **اصلاح انجام‌شده:** افزودن تابع `calculateCalibratedMillimeters` و رابط کاربری ورود طول مرجع کالیبراسیون (`طول مرجع کالیبراسیون (mm)`) و دکمهٔ «ثبت مرجع» در `src/components/DentalRadiologyViewer.tsx`، همراه با حفظ هشدار صریح «تصویر کالیبره نشده» در حالت پیش‌فرض.
+2. **`MD-GATEWAY-HONESTY-002` (حذف `Math.random` و افزودن قرارداد صریح نیاز به درگاه زنده):**
+   - **اصلاح انجام‌شده:** حذف کامل `Math.random()` از `src/lib/pcPosEngine.ts` و `src/lib/electronicPrescriptionGateway.ts`، افزودن تابع `prepareLivePcPosDispatch` و پرچم‌های صریح `requiresLiveHardwareBridge: true`، `requiresLiveGateway: true` و `requiresLiveCbiInquiry: true` در `pcPosEngine.ts`، `electronicPrescriptionGateway.ts` و `sayadLiveEngine.ts`.
+
+### فاز ۳ — چرخهٔ معماری، حذف کدهای مرده و اتصال ایمنی بالینی (`MD-ARCH-LOOP-03`)
+1. **`MD-THEME-UNIFY-001` (حذف فایل‌های مردهٔ React Native و اتصال موتور تم به تنظیمات):**
+   - **اصلاح انجام‌شده:** حذف فیزیکی فایل‌های مردهٔ `src/theme/banketTheme.ts` و `src/theme/index.ts` و اتصال موتور تم بالینی (`CLINICAL_THEMES`، `applyTheme`، `getActiveTheme` از `src/lib/themeSystem.ts`) به تب ظاهر (`appearance`) در `src/pages/Settings.tsx`.
+2. **`MD-CLINICAL-TOOLS-WIRE-002` (اتصال اعتبارسنجی کدملی و منع مصرف‌های بالینی به صفحات اصلی):**
+   - **اصلاح انجام‌شده:** اتصال `validateIranianNationalIdChecksum` (`src/lib/biometricPatientIdentity.ts`) به مرحلهٔ تایید ثبت/ویرایش بیمار در `src/pages/Patients.tsx` و اتصال `evaluateProcedureContraindications` (`src/lib/procedureContraindications.ts`) به مرحلهٔ تایید ثبت/ویرایش درمان در `src/pages/Treatments.tsx`.
+
+### فاز ۴ — آمادگی PWA، بسته‌بندی موبایل و تست سراسری (`MD-RELEASE-LOOP-04`)
+1. **`MD-PWA-MOBILE-001` (تکمیل استانداردهای PWA، APK/TWA و iOS WebClip):**
+   - **اصلاح انجام‌شده:** ارتقای `artifacts/minadent/public/manifest.json` با افزودن `id: "/"`، `scope: "/"`، `categories: ["medical", "health", "productivity"]` و `shortcuts` چهارگانه، و افزودن متاتگ استاندارد `mobile-web-app-capable` در کنار `apple-mobile-web-app-capable` در `artifacts/minadent/index.html`.
+2. **`MD-VERIFY-GATE-002` (نتایج اجرای واقعی تست‌های سراسری و بیلد تولیدی):**
+   - **`npm --prefix artifacts/minadent run typecheck`:** بدون خطا (`Exit Code 0`)
+   - **`npm --prefix artifacts/minadent run typecheck:tests`:** بدون خطا (`Exit Code 0`)
+   - **`npm --prefix artifacts/minadent run lint`:** بدون خطا و بدون هشدار (`Exit Code 0`)
+   - **`npx tsx scripts/verify-suite.mjs`:** **`303 / 303 PASSED (100%)`**
+   - **`npm --prefix artifacts/minadent test`:** **`190 / 190 Test Files Passed — 2,109 / 2,109 Tests Passed (100%)`**
+   - **`npm --prefix artifacts/minadent run build`:** بیلد کامل تولیدی در `27.71s` بدون خطا (`Exit Code 0`)
+   - **`node artifacts/minadent/scripts/acceptance-gate.mjs docs/acceptance/next-release-results.json`:** حفظ تصمیم صادقانهٔ دروازهٔ پذیرش (`allowed: false` تا زمان تامین شواهد زیرساخت بیرونی شامل کلید امضای اصلی Android، گواهی Apple Developer برای IPA، پنل پیامک زنده، سرور Staging جدا و دستگاه فیزیکی واقعی).
+
+---
+
+## جدول هش SHA-256 فایل‌های اصلاح‌شده و تست‌های گواهی
+
+| مسیر فایل | هش SHA-256 |
+|---|---|
+| `artifacts/minadent/src/lib/doctorSettlementLedger.ts` | `183d5038767268d11c2649304f7edd29d073ad0168c6061aad3e06a7911b019f` |
+| `artifacts/minadent/src/lib/doctorWorkPeriod.ts` | `9df86b2cefa50c7205695857c561c8ffbc4d6b4d060b1ced092be17afce84f51` |
+| `artifacts/minadent/src/lib/doctorShare.ts` | `9a190a77f47e97c27f5580df916e767c4101e522431e764b6d7295ed6c63c9a6` |
+| `artifacts/minadent/src/lib/chequeValidation.ts` | `54d2a2f61c872a7763b648982d31a4317acf454673e96474921698793c7f74b9` |
+| `artifacts/minadent/src/components/DentalRadiologyViewer.tsx` | `1dc30d9ecd011b0975ecdf4580fb4fa543111d0ec165f1537573c89dfdc37622` |
+| `artifacts/minadent/src/lib/pcPosEngine.ts` | `b21da8233b6f01e2a6dd35a08d3142769c11f361130895e73febe46aa4fb8d76` |
+| `artifacts/minadent/src/lib/electronicPrescriptionGateway.ts` | `b865161fc78be0d27d92cd2ec9047f1e3d6b8ad610a7fe3d7880a9f46e99f9c8` |
+| `artifacts/minadent/src/lib/sayadLiveEngine.ts` | `8a4151a0d6bd1950e9e2df3b165023a5e28341f4536b923c08cc6fdcb670af0d` |
+| `artifacts/minadent/src/pages/Staff.tsx` | `f855b984cbb1c45905226d7ed589133d8e9712ddef23e335bd8b3572dcaf107a` |
+| `artifacts/minadent/src/pages/Billing.tsx` | `03f828773c2a098cca52ac8c2e2a38a6c0dab760b13d2b2a7f37cd4591c5a751` |
+| `artifacts/minadent/src/pages/Treatments.tsx` | `6cc980a6fb5cd482bf5cd42e11435fb24d89430e1b63e5c3f63a1a65c7e3bca3` |
+| `artifacts/minadent/src/pages/Patients.tsx` | `d636ea9546cf0156647b50568afc2498d91b43378e9a7f00e97c1f48078be078` |
+| `artifacts/minadent/src/pages/Settings.tsx` | `246272fcef1fcaed9bd63e857c46e2c6de4ab9595480f152074dfaf4deb675b7` |
+| `artifacts/minadent/src/lib/appVersion.ts` | `93a86b4f74a48062a09b0cbd0e2f13f811b906e0316e82fd4e884e474886eb4d` |
+| `artifacts/minadent/src/lib/updateCheck.ts` | `42350a7477aa93533c0a7d469edee01c1610d2a76e09323cc5c02bf6c1428223` |
+| `artifacts/minadent/scripts/sync-version.mjs` | `08e94755c47daf55fe3ab31d560ee1220e9f9698da870600cf6d3dd59ae0905c` |
+| `artifacts/minadent/public/version.json` | `dd1364800c3bcf1af0d2674cf286ad271f0ecec5ab7975f2024f269ad79d6ed1` |
+| `artifacts/minadent/public/manifest.json` | `e315dfc29c9c1ff791a362ff3e1621036cd40f5d9bc37112d634677317ff5f95` |
+| `artifacts/minadent/index.html` | `c98c89fd30baee4f106a41afa5b47b96597a92bce606849fae8bc1979f63f7da` |
+| `artifacts/minadent/src/lib/phase1FinancialLoop.test.ts` | `45ade6ddc80cbc1ae48a94614aec863c849c1355af9a57f90d665ada3b1f11b9` |
+| `artifacts/minadent/src/lib/phase2ClinicalLoop.test.tsx` | `1bfee713d12eaae1ef7444cc204555183654c596bafb62d915d97b65218bc093` |
+| `artifacts/minadent/src/lib/phase3ArchLoop.test.ts` | `d5724a8c5cea01b7fb564ec67274116f904265d2bcdb5413ea79f028ff8fe84c` |
+| `artifacts/minadent/src/lib/phase4ReleaseLoop.test.ts` | `980bb64604ca09c9f94ee8db7ec5a66c0b02909462cc1197b6f17bb347695106` |

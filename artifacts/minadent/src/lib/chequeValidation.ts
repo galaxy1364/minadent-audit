@@ -201,6 +201,9 @@ export function validateChequeTransfer(
   const draft = maybeDraft || chequeOrDraft || {}
 
   if (cheque) {
+    if (cheque.purpose === 'guarantee') {
+      return { isValid: false, valid: false, error: 'چک ضمانت امانی است و قابل واگذاری به غیر نیست' }
+    }
     if (cheque.status !== 'pending') {
       return { isValid: false, valid: false, error: 'تنها چک‌های موجود نزد صندوق قابل واگذاری هستند' }
     }
@@ -249,3 +252,173 @@ export function validateGuaranteeReturn(
   }
   return { isValid: true, valid: true, error: undefined }
 }
+
+export interface ChequeLedgerPayment {
+  id: string
+  patient_id: string
+  amount: number
+  payment_method: string
+  reference: string | null
+  status: string
+  notes?: string | null
+}
+
+export interface ChequeStatusTransitionPlan {
+  allowed: boolean
+  error: string | null
+  creditPaymentToCreate: Omit<ChequeLedgerPayment, 'id'> | null
+  reversalPaymentToCreate: Omit<ChequeLedgerPayment, 'id'> | null
+}
+
+function findActiveCreditedChequePayment(
+  cheque: { id: string; cheque_number?: string | null; patient_id: string },
+  existingPayments: ChequeLedgerPayment[]
+): ChequeLedgerPayment | null {
+  const refPrefix = `CHQ:${cheque.id}`
+  const reversedPaymentIds = new Set(
+    existingPayments
+      .filter(
+        (p) =>
+          p.status !== 'voided' &&
+          p.status !== 'cancelled' &&
+          typeof p.reference === 'string' &&
+          p.reference.startsWith(`REV:CHQ:${cheque.id}:`)
+      )
+      .map((p) => String(p.reference).split(':')[3])
+  )
+
+  for (const p of existingPayments) {
+    if (p.patient_id !== cheque.patient_id) continue
+    if (p.status === 'voided' || p.status === 'cancelled') continue
+    if (p.amount <= 0) continue
+    const matchesRef =
+      p.reference === refPrefix ||
+      (cheque.cheque_number && p.reference === cheque.cheque_number && p.payment_method.startsWith('cheque'))
+    if (matchesRef && !reversedPaymentIds.has(p.id)) {
+      return p
+    }
+  }
+  return null
+}
+
+/**
+ * برنامه‌ریزی گذار وضعیت چک پرداخت با تضمین:
+ * ۱. اعتبار یک‌باره به حساب بیمار (چه در حالت وصول `cleared` و چه در حالت واگذاری به غیر `transferred`)
+ * ۲. تفکیک روش پرداخت واگذاری غیرنقدی (`cheque_endorsement`) از ورودی نقد و بانک (`cheque`)
+ * ۳. صدور سند معکوس (`REV:CHQ:...`) هنگام برگشت خوردن (`bounced`) چکی که قبلاً در حساب بیمار منظور شده، بدون حذف سابقه
+ */
+export function planChequeStatusTransition(
+  cheque: {
+    id: string
+    patient_id: string
+    amount: number
+    cheque_number?: string | null
+    status: string
+    purpose?: 'payment' | 'guarantee' | string | null
+  },
+  newStatus: 'pending' | 'cleared' | 'transferred' | 'bounced' | 'returned',
+  existingPayments: ChequeLedgerPayment[],
+  transferDraft?: Partial<ChequeTransferDraft>
+): ChequeStatusTransitionPlan {
+  const isGuarantee = cheque.purpose === 'guarantee'
+
+  if (newStatus === 'transferred') {
+    const check = validateChequeTransfer(cheque, transferDraft)
+    if (!check.valid) {
+      return {
+        allowed: false,
+        error: check.error || 'واگذاری چک معتبر نیست',
+        creditPaymentToCreate: null,
+        reversalPaymentToCreate: null,
+      }
+    }
+  }
+
+  if (isGuarantee) {
+    // چک ضمانت هیچ‌گاه به عنوان پرداخت وصول یا منجربه سند مالی مستقیم نمی‌شود
+    return {
+      allowed: true,
+      error: null,
+      creditPaymentToCreate: null,
+      reversalPaymentToCreate: null,
+    }
+  }
+
+  const activeCredit = findActiveCreditedChequePayment(cheque, existingPayments)
+
+  if (newStatus === 'cleared' || newStatus === 'transferred') {
+    if (activeCredit) {
+      // قبلاً یک بار اعتبار این چک در دفتر بیمار ثبت شده است (مثلاً ابتدا واگذار شده و اکنون پاس شده)
+      return {
+        allowed: true,
+        error: null,
+        creditPaymentToCreate: null,
+        reversalPaymentToCreate: null,
+      }
+    }
+    const method = newStatus === 'transferred' ? 'cheque_endorsement' : 'cheque'
+    const note =
+      newStatus === 'transferred'
+        ? `واگذاری چک شماره ${cheque.cheque_number || cheque.id} به ${transferDraft?.transferred_to_name || 'طرف حساب'}`
+        : `وصول چک شماره ${cheque.cheque_number || cheque.id}`
+    return {
+      allowed: true,
+      error: null,
+      creditPaymentToCreate: {
+        patient_id: cheque.patient_id,
+        amount: Number(cheque.amount) || 0,
+        payment_method: method,
+        reference: `CHQ:${cheque.id}`,
+        status: 'completed',
+        notes: note,
+      },
+      reversalPaymentToCreate: null,
+    }
+  }
+
+  if (newStatus === 'bounced' || newStatus === 'returned' || newStatus === 'pending') {
+    if (activeCredit) {
+      return {
+        allowed: true,
+        error: null,
+        creditPaymentToCreate: null,
+        reversalPaymentToCreate: {
+          patient_id: cheque.patient_id,
+          amount: -Math.abs(activeCredit.amount),
+          payment_method: activeCredit.payment_method,
+          reference: `REV:CHQ:${cheque.id}:${activeCredit.id}`,
+          status: 'completed',
+          notes: `سند معکوس برگشت چک شماره ${cheque.cheque_number || cheque.id}`,
+        },
+      }
+    }
+  }
+
+  return {
+    allowed: true,
+    error: null,
+    creditPaymentToCreate: null,
+    reversalPaymentToCreate: null,
+  }
+}
+
+export function separateCashAndEndorsementFlows(payments: ChequeLedgerPayment[]): {
+  cashAndBankTotal: number
+  nonCashEndorsementTotal: number
+} {
+  let cashAndBankTotal = 0
+  let nonCashEndorsementTotal = 0
+
+  for (const p of payments) {
+    if (p.status === 'voided' || p.status === 'cancelled') continue
+    const amt = Number(p.amount) || 0
+    if (p.payment_method === 'cheque_endorsement') {
+      nonCashEndorsementTotal += amt
+    } else {
+      cashAndBankTotal += amt
+    }
+  }
+
+  return { cashAndBankTotal, nonCashEndorsementTotal }
+}
+

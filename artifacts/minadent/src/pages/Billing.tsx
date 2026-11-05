@@ -20,6 +20,7 @@ import {
   SAYAD_STATUS_CONFIG,
   validateChequeTransfer,
   validateGuaranteeReturn,
+  planChequeStatusTransition,
   type SayadCreditStatus,
   type ChequeTransferDraft,
   type GuaranteeReturnDraft,
@@ -1115,9 +1116,14 @@ export default function Billing() {
 
   const handleSaveTransfer = async () => {
     if (!chequeToTransfer) return
-    const check = validateChequeTransfer(transferForm)
+    const check = validateChequeTransfer(chequeToTransfer, transferForm)
     if (!check.isValid) {
       showToast('error', check.error || 'خطا در اطلاعات واگذاری')
+      return
+    }
+    const plan = planChequeStatusTransition(chequeToTransfer, 'transferred', payments, transferForm)
+    if (!plan.allowed) {
+      showToast('error', plan.error || 'واگذاری چک مجاز نیست')
       return
     }
     h.confirm()
@@ -1130,6 +1136,19 @@ export default function Billing() {
         transferred_date: transferForm.transferred_date,
         transferred_notes: transferForm.transferred_notes?.trim() || null,
       })
+      if (plan.creditPaymentToCreate) {
+        await createPayment({
+          patient_id: plan.creditPaymentToCreate.patient_id,
+          encounter_id: null,
+          amount: plan.creditPaymentToCreate.amount,
+          payment_method: plan.creditPaymentToCreate.payment_method,
+          reference: plan.creditPaymentToCreate.reference,
+          notes: plan.creditPaymentToCreate.notes || null,
+          status: plan.creditPaymentToCreate.status,
+          payment_date: new Date().toISOString().slice(0, 10),
+          created_by: null,
+        })
+      }
       chimes.playSuccess()
       showToast('success', `چک با موفقیت خرج شد و به ${transferForm.transferred_to_name} واگذار گردید`)
       setTransferModalOpen(false)
@@ -1155,7 +1174,7 @@ export default function Billing() {
 
   const handleSaveGuaranteeReturn = async () => {
     if (!chequeToReturn) return
-    const check = validateGuaranteeReturn(guaranteeReturnForm)
+    const check = validateGuaranteeReturn(chequeToReturn, guaranteeReturnForm)
     if (!check.isValid) {
       showToast('error', check.error || 'خطا در اطلاعات عودت چک')
       return
@@ -1187,8 +1206,18 @@ export default function Billing() {
       handleOpenTransferModal(cheque)
       return
     }
+    const plan = planChequeStatusTransition(
+      cheque,
+      newStatus as 'pending' | 'cleared' | 'transferred' | 'bounced' | 'returned',
+      payments
+    )
+    if (!plan.allowed) {
+      showToast('error', plan.error || 'تغییر وضعیت چک مجاز نیست')
+      return
+    }
     const meta = chequeStatuses.find((s) => s.value === newStatus) || chequeStatuses[0]
-    const willClear = newStatus === 'cleared' && cheque.status !== 'cleared'
+    const willCredit = !!plan.creditPaymentToCreate
+    const willReverse = !!plan.reversalPaymentToCreate
     confirmAction({
       type: 'status',
       title: 'تغییر وضعیت چک',
@@ -1197,35 +1226,27 @@ export default function Billing() {
         { label: 'مبلغ', value: `${formatCurrency(cheque.amount)} ت` },
         { label: 'وضعیت فعلی', value: chequeStatuses.find((s) => s.value === cheque.status)?.label || cheque.status },
         { label: 'وضعیت جدید', value: meta.label, highlight: true },
-        ...(willClear ? [{ label: 'اثر روی مانده‌حساب', value: 'مانده‌حساب بیمار به همین میزان کاهش می‌یابد' }] : []),
+        ...(willCredit ? [{ label: 'اثر روی مانده‌حساب', value: 'مانده‌حساب بیمار به همین میزان کاهش می‌یابد' }] : []),
+        ...(willReverse
+          ? [{ label: 'سند معکوس برگشت چک', value: 'سند معکوس صادر شده و بدهی به مانده بیمار بازمی‌گردد' }]
+          : []),
       ],
       confirmLabel: 'تایید',
       onConfirm: async () => {
         try {
           await updateCheque(cheque.id, { status: newStatus })
-          // Per clinic policy: a cheque only reduces the patient's balance
-          // once it actually clears/is cashed — not the moment it's
-          // handed over. So clearing it here is exactly when the matching
-          // Payment record (the thing calcPatientBalance actually counts)
-          // needs to be created; without this the balance stayed wrong
-          // even after a real cheque had legitimately cleared.
-          if (willClear) {
+          if (plan.creditPaymentToCreate) {
             await createPayment({
-              patient_id: cheque.patient_id,
+              patient_id: plan.creditPaymentToCreate.patient_id,
               encounter_id: null,
-              amount: cheque.amount,
-              payment_method: 'cheque',
-              reference: cheque.cheque_number || null,
-              notes: `وصول چک شماره ${cheque.cheque_number || '-'}`,
-              status: 'completed',
+              amount: plan.creditPaymentToCreate.amount,
+              payment_method: plan.creditPaymentToCreate.payment_method,
+              reference: plan.creditPaymentToCreate.reference,
+              notes: plan.creditPaymentToCreate.notes || `وصول چک شماره ${cheque.cheque_number || '-'}`,
+              status: plan.creditPaymentToCreate.status,
               payment_date: new Date().toISOString().slice(0, 10),
               created_by: null,
             })
-            // If this cheque was securing one specific installment (the
-            // "monthly post-dated cheque instead of cash" pattern), that
-            // installment is now genuinely paid too — without this it
-            // would sit forever marked 'pending' even though the money
-            // just landed, showing as a false overdue/upcoming reminder.
             if (cheque.installment_id) {
               await updateInstallment(cheque.installment_id, {
                 status: 'paid',
@@ -1233,8 +1254,28 @@ export default function Billing() {
               })
             }
           }
+          if (plan.reversalPaymentToCreate) {
+            await createPayment({
+              patient_id: plan.reversalPaymentToCreate.patient_id,
+              encounter_id: null,
+              amount: plan.reversalPaymentToCreate.amount,
+              payment_method: plan.reversalPaymentToCreate.payment_method,
+              reference: plan.reversalPaymentToCreate.reference,
+              notes: plan.reversalPaymentToCreate.notes || `سند معکوس برگشت چک شماره ${cheque.cheque_number || '-'}`,
+              status: plan.reversalPaymentToCreate.status,
+              payment_date: new Date().toISOString().slice(0, 10),
+              created_by: null,
+            })
+          }
           chimes.playSuccess()
-          showToast('success', willClear ? 'چک وصول شد و مانده‌حساب به‌روز شد' : 'وضعیت تغییر کرد')
+          showToast(
+            'success',
+            willCredit
+              ? 'چک وصول شد و مانده‌حساب به‌روز شد'
+              : willReverse
+                ? 'وضعیت چک به برگشتی تغییر یافت و سند معکوس ثبت شد'
+                : 'وضعیت تغییر کرد'
+          )
           await loadData()
         } catch {
           chimes.playWarning()

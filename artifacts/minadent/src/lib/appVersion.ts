@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.19'
+export const APP_VERSION = '3.8.20'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-11'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-12'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -24,6 +24,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-PHOTO-TO-UI-LOOP-12',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-14',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۱۹ (شناسه ممیزی MD-AUDIT-20261106-11 / فاز ۱۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-14) — تکمیل نهایی دگرگونی جهانی ظاهر تمام ماژول‌ها طبق تصاویر دریافتی: هدر هیرو و کارت‌های لابراتوار (تصویر ۷)، هدر و کانترهای سه‌گانه وضعیت یادآوری‌ها (تصویر ۸)، هدر و آواتارهای اسکویرکل پرسنل و پزشکان (تصویر ۱۰)، هدر نوبت‌دهی و تقویم (تصویر ۳) با حفظ صددرصدی منطق حسابداری دوگانه، ذخیره‌سازی، امنیت و سازگاری با تمامی استانداردها.'
+  'نسخه ۳.۸.۲۰ (شناسه ممیزی MD-AUDIT-20261106-12 / فاز ۱۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15) — بازطراحی کامل و ۱۰۰٪ منطبق با تصویر ۴ مینادنتال فلوپ برای داشبورد اصلی: هدر حساب کاربری و لینک‌های دسترسی سریع، بنر هشدار آزمون، هیرو بار «مرکز فرمان امروز»، نوار تیره وضعیت مرکز و دکمه نوبت جدید، شبکه ۸ کارتی میانبرهای ضروری با رنگ‌بندی پاستلی اصیل، کارت‌های بزرگ بخش‌های اصلی مطب (پذیرش و تقویم) همراه با حفظ تمام ویژگی‌های بالینی و حسابداری دوگانه.'

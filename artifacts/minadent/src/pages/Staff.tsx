@@ -974,6 +974,26 @@ export default function Staff() {
           </div>
         </div>
       )}
+      {/* DentalCare Photo 10 Style Hero Header Card */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-staff-hero">
+        <button
+          onClick={openCreateModal}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="پرسنل جدید"
+        >
+          <Plus size={20} />
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">پرسنل و پزشکان</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {toPersianDigits(filterCounts.active || stats.total)} نفر فعال
+          </p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Users size={22} strokeWidth={2.3} />
+        </div>
+      </div>
+
       <ModuleHeader
         moduleKey="staff"
         title="پرسنل"
@@ -1783,7 +1803,7 @@ export default function Staff() {
                       <div className="relative z-10">
                         <div className="flex items-start gap-3 mb-3">
                           <div
-                            className={`w-12 h-12 rounded-full flex items-center justify-center text-base font-black flex-shrink-0 shadow-xs ${
+                            className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black flex-shrink-0 shadow-xs ${
                               isDoctor
                                 ? 'bg-blue-600 text-white'
                                 : idx % 3 === 0

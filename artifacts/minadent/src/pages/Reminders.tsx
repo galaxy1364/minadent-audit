@@ -1337,6 +1337,55 @@ export default function Reminders() {
         </div>
       )}
 
+      {/* DentalCare Photo 8 Style Hero Header Card */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-reminders-hero">
+        <button
+          onClick={openCreateModal}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="یادآوری جدید"
+        >
+          <Plus size={20} />
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">یادآوری‌ها</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">یادآوری دقیق همه بخش‌ها</p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Bell size={22} strokeWidth={2.3} />
+        </div>
+      </div>
+
+      {/* DentalCare Photo 8 Stats Counters */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3" data-testid="dentalcare-reminder-stats">
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center mb-1">
+            <Bell size={16} />
+          </span>
+          <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
+            {toPersianDigits(items.filter((it) => it.daysLeft > 0 && it.daysLeft <= Number(leadDays)).length)}
+          </span>
+          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">فوری</span>
+        </div>
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mb-1">
+            <AlertTriangle size={16} />
+          </span>
+          <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
+            {toPersianDigits(items.filter((it) => it.daysLeft < 0).length)}
+          </span>
+          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">گذشته</span>
+        </div>
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-1">
+            <CalendarClock size={16} />
+          </span>
+          <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
+            {toPersianDigits(items.filter((it) => it.daysLeft === 0).length)}
+          </span>
+          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">امروز</span>
+        </div>
+      </div>
+
       <ModuleHeader
         moduleKey="reminders"
         title="مرکز یادآوری‌ها و پیگیری‌های بالینی"

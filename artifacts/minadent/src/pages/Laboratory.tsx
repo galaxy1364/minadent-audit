@@ -2756,6 +2756,28 @@ export default function Laboratory() {
           </div>
         </div>
       )}
+      {/* DentalCare Photo 7 Style Hero Header Card */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-lab-hero">
+        <button
+          onClick={() => {
+            h.tap()
+            openCreateOrderModal()
+            setOrderModalOpen(true)
+          }}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="سفارش جدید لابراتوار"
+        >
+          <Plus size={20} />
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">لابراتوار</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ارسال و دریافت کار لابراتوار</p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pink-500 text-white flex items-center justify-center shrink-0 shadow-md">
+          <FlaskConical size={22} strokeWidth={2.3} />
+        </div>
+      </div>
+
       <ModuleHeader
         moduleKey="laboratory"
         title="لابراتوار"

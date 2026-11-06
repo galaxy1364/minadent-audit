@@ -126,10 +126,10 @@ describe('PHASE 13 — MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13: Full Global U
     expect(dialog.textContent).toContain('محتوای داخلی مودال استاندارد')
   })
 
-  it('MD-UIUX-GLOBAL-BUILD-VERSION-3818-003: Version 3.8.18 unified across layers and Phase 13 recorded', () => {
-    expect(APP_VERSION).toBe('3.8.18')
-    expect(packageJson.version).toBe('3.8.18')
-    expect(versionJson.version).toBe('3.8.18')
+  it('MD-UIUX-GLOBAL-BUILD-VERSION-3818-003: Version 3.8.18+ unified across layers and Phase 13 recorded', () => {
+    expect(APP_VERSION).toMatch(/^3\.8\.(18|19)$/)
+    expect(packageJson.version).toMatch(/^3\.8\.(18|19)$/)
+    expect(versionJson.version).toMatch(/^3\.8\.(18|19)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13')
   })
 

@@ -1141,6 +1141,24 @@ export default function Appointments() {
           </div>
         </div>
       )}
+      {/* DentalCare Photo 3 Style Hero Header Card */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-appointments-hero">
+        <button
+          onClick={() => openWizard()}
+          className="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="ثبت جدید نوبت"
+        >
+          <Plus size={16} /> ثبت جدید
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">نوبت‌دهی و تقویم</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">زمان‌بندی و مدیریت نوبت</p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Calendar size={22} strokeWidth={2.3} />
+        </div>
+      </div>
+
       {/* ── Date header ── */}
       <ModuleHeader
         moduleKey="appointments"

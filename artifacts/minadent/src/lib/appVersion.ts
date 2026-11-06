@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.18'
+export const APP_VERSION = '3.8.19'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-10'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-11'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -23,6 +23,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-SAFE-EVOLUTION-LOOP-11',
   'MD-UIUX-PHOTO-TO-UI-LOOP-12',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-14',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۱۸ (شناسه ممیزی MD-AUDIT-20261106-10 / فاز ۱۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13) — دگرگونی کامل تمام بخش‌ها و پنجره‌های داخلی طبق تصاویر الگو: داشبورد مالی و صندوق کیوبانک با کارت مشکی نئون و تاگل مخفی‌سازی مانده، ارتقای کامپوننت پایه مودال‌ها و پنجره‌های بازشونده به گلس‌مورفیسم اعلا با گوشه‌های گرد rounded-3xl، بازطراحی فرم تنظیمات دنتال‌کیر، کارت‌های ایمپلنت و انبارداری، پرونده بیمار با حداکثر حفاظت از دیتا و تست‌ها.'
+  'نسخه ۳.۸.۱۹ (شناسه ممیزی MD-AUDIT-20261106-11 / فاز ۱۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-14) — تکمیل نهایی دگرگونی جهانی ظاهر تمام ماژول‌ها طبق تصاویر دریافتی: هدر هیرو و کارت‌های لابراتوار (تصویر ۷)، هدر و کانترهای سه‌گانه وضعیت یادآوری‌ها (تصویر ۸)، هدر و آواتارهای اسکویرکل پرسنل و پزشکان (تصویر ۱۰)، هدر نوبت‌دهی و تقویم (تصویر ۳) با حفظ صددرصدی منطق حسابداری دوگانه، ذخیره‌سازی، امنیت و سازگاری با تمامی استانداردها.'

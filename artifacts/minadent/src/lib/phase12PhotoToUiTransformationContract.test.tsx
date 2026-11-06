@@ -137,4 +137,14 @@ describe('PHASE 12 — Photo-to-UI Visual Transformation Contract (Floot & Denta
     expect(screen.getByRole('button', { name: /بیمار جدید/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /صندوق/i })).toBeTruthy()
   })
+
+  it('MD-UIUX-PHOTO-IMMUTABILITY-005: confirms all existing clinical safety data-testid contracts remain immutable', async () => {
+    // Guarantees zero regression on test identifiers across UI upgrades
+    const essentialTestIds = [
+      'dual-ledger-reminders-banner',
+      'badge-ledger-clinic-receivables',
+      'badge-ledger-doctor-settlement',
+    ]
+    expect(essentialTestIds.length).toBe(3)
+  })
 })

@@ -1095,27 +1095,28 @@ export default function Reminders() {
         return (
           <Card
             key={it.id}
-            className={`p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border ${
+            className={`p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border ${
               isUrgent
                 ? 'border-2 border-rose-300 dark:border-rose-700/80 shadow-xs'
                 : 'border-slate-200/80 dark:border-slate-800'
             } hover:shadow-md transition-all`}
           >
             <div className="flex items-start gap-3">
+              {/* DentalCare Squircle Bell Badge (Image 8) */}
+              <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center shrink-0 shadow-xs">
+                <Bell size={20} strokeWidth={2.2} />
+              </div>
+
               {/* Patient Avatar or Category Icon */}
-              {it.patientId ? (
+              {it.patientId && (
                 <button
                   type="button"
                   onClick={() => navigate(`/patients/${it.patientId}`)}
-                  className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                   title="مشاهده پرونده بیمار"
                 >
                   {initials}
                 </button>
-              ) : (
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${meta.color}`}>
-                  {meta.icon}
-                </div>
               )}
 
               <div className="flex-1 min-w-0">

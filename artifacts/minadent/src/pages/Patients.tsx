@@ -916,7 +916,7 @@ export default function Patients() {
         </Modal>
       )}
 
-      {ConfirmActionModal}
+      {typeof ConfirmActionModal === 'function' ? (ConfirmActionModal as any)() : ConfirmActionModal}
     </div>
   )
 }

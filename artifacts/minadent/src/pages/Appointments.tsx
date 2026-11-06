@@ -1531,7 +1531,7 @@ export default function Appointments() {
               return (
                 <div
                   key={appt.id}
-                  className={`stagger-item relative overflow-hidden p-3.5 rounded-2xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} transition-all duration-300 group`}
+                  className={`stagger-item relative overflow-hidden p-4 rounded-3xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} transition-all duration-300 group`}
                   style={{ animationDelay: `${Math.min(idx, 15) * 30}ms` }}
                   onClick={() => openWizard(appt)}
                 >
@@ -1539,6 +1539,10 @@ export default function Appointments() {
                     className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow opacity-50 group-hover:opacity-80 transition-opacity duration-700`}
                   />
                   <div className="flex items-start gap-3 relative z-10">
+                    {/* Floot / DentalCare Squircle Badge (Image 3) */}
+                    <div className="w-11 h-11 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300 border border-purple-200/50 flex items-center justify-center shrink-0 shadow-xs">
+                      <Calendar size={20} strokeWidth={2.2} />
+                    </div>
                     {/* Time badge — the keyboard-reachable control that opens the same
                       wizard a click on the tile does. `<span class="block">` rather
                       than `<div>` because a button may only contain phrasing content. */}

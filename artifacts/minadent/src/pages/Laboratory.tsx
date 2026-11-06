@@ -1291,7 +1291,7 @@ export default function Laboratory() {
     return (
       <Card
         key={order.id}
-        className={`p-4 relative overflow-hidden transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+        className={`p-4 relative overflow-hidden transition-all duration-300 stagger-item rounded-3xl bg-gradient-to-br ${theme.bg} ${theme.border}`}
         style={{ animationDelay: `${staggerDelay}s` }}
       >
         <div
@@ -1301,6 +1301,9 @@ export default function Laboratory() {
           {/* Header */}
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-pink-100/90 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-200/50 flex items-center justify-center shrink-0 shadow-xs">
+                <FlaskConical size={20} strokeWidth={2.2} />
+              </div>
               {(() => {
                 const p = patientMap.get(order.patient_id)
                 const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ب' : 'ل'
@@ -1313,7 +1316,7 @@ export default function Laboratory() {
                       if (order.patient_id)
                         appointmentNav(`/patients/${order.patient_id}`, { state: { initialTab: 'labOrders' } })
                     }}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-cyan-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                    className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-600 to-teal-700 text-white font-black text-2xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                     title="مشاهده پرونده بیمار"
                     aria-label={`پرونده ${getPatientName(order.patient_id)}`}
                   >

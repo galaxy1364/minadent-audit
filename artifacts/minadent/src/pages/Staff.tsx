@@ -1774,7 +1774,7 @@ export default function Staff() {
                   return (
                     <Card
                       key={s.id}
-                      className={`p-5 relative overflow-hidden transition-all duration-300 stagger-item ${!s.is_active ? 'opacity-60' : ''} bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                      className={`p-5 relative overflow-hidden transition-all duration-300 stagger-item rounded-3xl ${!s.is_active ? 'opacity-60' : ''} bg-gradient-to-br ${theme.bg} ${theme.border}`}
                       style={{ animationDelay: `${staggerDelay}s` }}
                     >
                       <div
@@ -1783,9 +1783,17 @@ export default function Staff() {
                       <div className="relative z-10">
                         <div className="flex items-start gap-3 mb-3">
                           <div
-                            className={`w-12 h-12 rounded-full flex items-center justify-center text-base font-bold flex-shrink-0 ${isDoctor ? 'bg-primary-100 text-primary-700' : 'bg-slate-100 text-slate-600'}`}
+                            className={`w-12 h-12 rounded-full flex items-center justify-center text-base font-black flex-shrink-0 shadow-xs ${
+                              isDoctor
+                                ? 'bg-blue-600 text-white'
+                                : idx % 3 === 0
+                                  ? 'bg-emerald-500 text-white'
+                                  : idx % 3 === 1
+                                    ? 'bg-amber-500 text-white'
+                                    : 'bg-rose-500 text-white'
+                            }`}
                           >
-                            {isDoctor ? <Stethoscope size={20} /> : toPersianDigits(s.full_name?.charAt(0) || '؟')}
+                            {isDoctor ? 'د' : toPersianDigits(s.full_name?.charAt(0) || 'پ')}
                           </div>
                           <div className="min-w-0 flex-1">
                             <h3 className="font-bold text-slate-800 dark:text-slate-100 truncate">{s.full_name}</h3>

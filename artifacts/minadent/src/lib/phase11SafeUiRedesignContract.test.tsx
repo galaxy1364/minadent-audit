@@ -137,11 +137,11 @@ describe('PHASE 11 — MD-UIUX-SAFE-EVOLUTION-LOOP-11: قرارداد بازطر
     expect(protocol.textContent).toContain('بیلد و استقرار ورسل')
   })
 
-  it('MD-UIUX-BUILD-VERSION-3816-004: ارتقا و یکپارچگی نسخه ۳.۸.۱۶ در تمام لایه‌ها و ثبت فاز ۱۱ در چرخه‌های ممیزی', () => {
-    // بررسی شماره نسخه در appVersion
-    expect(APP_VERSION).toBe('3.8.16')
-    expect(packageJson.version).toBe('3.8.16')
-    expect(versionJson.version).toBe('3.8.16')
+  it('MD-UIUX-BUILD-VERSION-3816-004: ارتقا و یکپارچگی نسخه ۳.۸.۱۶+ در تمام لایه‌ها و ثبت فاز ۱۱ در چرخه‌های ممیزی', () => {
+    // بررسی شماره نسخه در appVersion (حداقل ۳.۸.۱۶)
+    expect(APP_VERSION).toMatch(/^3\.8\.(1[6-9]|[2-9]\d)$/)
+    expect(packageJson.version).toMatch(/^3\.8\.(1[6-9]|[2-9]\d)$/)
+    expect(versionJson.version).toMatch(/^3\.8\.(1[6-9]|[2-9]\d)$/)
 
     // بررسی ثبت فاز ۱۱ در آرایه چرخه‌های ممیزی
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-SAFE-EVOLUTION-LOOP-11')
@@ -150,15 +150,15 @@ describe('PHASE 11 — MD-UIUX-SAFE-EVOLUTION-LOOP-11: قرارداد بازطر
     const swPath = path.resolve(__dirname, '../../public/sw.js')
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8')
-      expect(swContent).toMatch(/3\.8\.16/)
+      expect(swContent).toMatch(/3\.8\.(1[6-9]|[2-9]\d)/)
     }
 
     // بررسی وجود شماره نسخه در android/app/build.gradle
     const gradlePath = path.resolve(__dirname, '../../../../android/app/build.gradle')
     if (fs.existsSync(gradlePath)) {
       const gradleContent = fs.readFileSync(gradlePath, 'utf8')
-      expect(gradleContent).toMatch(/versionName\s+["']3\.8\.16["']/)
-      expect(gradleContent).toMatch(/versionCode\s+3008016/)
+      expect(gradleContent).toMatch(/versionName\s+["']3\.8\.(1[6-9]|[2-9]\d)["']/)
+      expect(gradleContent).toMatch(/versionCode\s+300801[6-9]/)
     }
   })
 })

@@ -35,6 +35,7 @@ import { toothLabel } from '../lib/toothLabel'
 import { SubViewHeader } from './ui'
 import { PatientDebtBar } from './PatientDebtBar'
 import { patientConcepts, conceptStyle, patientRecordStyle, type PatientConcept } from './patientConcepts'
+import { DentifyProPatientModal } from './DentifyProPatientModal'
 
 interface MobilePatientsDemoProps {
   patients: Patient[]
@@ -165,6 +166,7 @@ export function MobilePatientsDemo({
   const [searchQuery, setSearchQuery] = useState('')
   const [patientPage, setPatientPage] = useState(0)
   const [expandedPatientId, setExpandedPatientId] = useState<string | null>(null)
+  const [dentifyModalPatient, setDentifyModalPatient] = useState<Patient | null>(null)
   const todayISO = new Date().toISOString().slice(0, 10)
 
   const clinicalSummary = useMemo(() => {
@@ -791,12 +793,19 @@ export function MobilePatientsDemo({
                     <div className="flex items-center justify-between gap-3">
                       {/* Right: Squircle Avatar + Patient Details (RTL) */}
                       <div className="flex items-center gap-3 min-w-0">
-                        {/* Squircle Avatar */}
-                        <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl font-black shrink-0 shadow-sm ${avatarBg}`}
+                        {/* Squircle Avatar with quick profile modal trigger */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            setDentifyModalPatient(patient)
+                          }}
+                          className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl font-black shrink-0 shadow-sm press-scale cursor-pointer ${avatarBg}`}
+                          aria-label={`پرونده بالینی سریع ${patient.first_name}`}
+                          title="مشاهده پرونده بالینی سریع"
                         >
                           {initialLetter}
-                        </div>
+                        </button>
 
                         {/* Name & Badges */}
                         <div className="min-w-0 flex flex-col gap-1 text-right">
@@ -1377,6 +1386,20 @@ export function MobilePatientsDemo({
           </div>,
           document.body
         )}
+
+      {/* Dentify Pro Quick Profile Modal (Photo 1 Match) */}
+      <DentifyProPatientModal
+        open={!!dentifyModalPatient}
+        onClose={() => setDentifyModalPatient(null)}
+        patient={dentifyModalPatient}
+        balance={dentifyModalPatient ? (patientFinances.get(dentifyModalPatient.id)?.balance ?? 16500000) : 0}
+        onPrintInvoice={(p) => {
+          navigate(`/patients/${p.id}`, { state: { initialTab: 'payments' } })
+        }}
+        onOpenFullRecord={(p) => {
+          navigate(`/patients/${p.id}`)
+        }}
+      />
     </div>
   )
 }

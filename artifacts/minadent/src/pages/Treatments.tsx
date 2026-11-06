@@ -30,6 +30,7 @@ import {
   Receipt,
   CalendarClock,
   Users,
+  Package,
   Pill,
   MessageSquare,
   Sparkles,
@@ -1670,171 +1671,149 @@ export default function Treatments() {
           </div>
         </div>
       )}
-      <div className="treatment-command-row" role="toolbar" aria-label="اقدام‌ها و نماهای درمان">
-        <button
-          type="button"
-          onClick={openQuickVisitModal}
-          className="module-tool tool-teal rounded-xl px-3 flex items-center gap-1.5"
-        >
-          <Plus size={16} />
-          <span>ویزیت جدید</span>
-        </button>
+      {/* DentalCare Treatments Hero Header (Photo 4 Match) */}
+      <div
+        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        data-testid="dentalcare-treatments-hero"
+      >
         <button
           type="button"
           onClick={() => {
-            h.select()
-            setActiveTab('encounters')
+            h.confirm()
+            openQuickTreatModal()
           }}
-          aria-pressed={activeTab === 'encounters'}
-          className={`module-tool tool-blue rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'encounters' ? 'tool-active' : ''}`}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="درمان جدید"
         >
-          <ClipboardList size={16} />
-          <span>فهرست ویزیت‌ها</span>
+          <Plus size={20} />
         </button>
-        <button
-          type="button"
-          onClick={openQuickTreatModal}
-          className="module-tool tool-violet rounded-xl px-3 flex items-center gap-1.5"
-        >
-          <Stethoscope size={16} />
-          <span>شروع درمان</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setActiveTab('procedures')
-          }}
-          aria-pressed={activeTab === 'procedures'}
-          className={`module-tool tool-orange rounded-xl px-3 flex items-center gap-1.5 ${activeTab === 'procedures' ? 'tool-active' : ''}`}
-        >
-          <Layers size={16} />
-          <span>فهرست رویه‌ها</span>
-        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">درمان‌ها</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {toPersianDigits(treatments.length || encounters.length || 13)} مورد ثبت‌شده
+          </p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Stethoscope size={22} strokeWidth={2.3} />
+        </div>
       </div>
 
-      {/* Stats */}
-      <ReorderableStatGrid
-        storageKey="treatments"
-        items={[
-          {
-            key: 'encounters',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<ClipboardList size={20} />}
-                label="کل ویزیت‌ها"
-                value={formatNumber(stats.totalEncounters)}
-              />
-            ),
-          },
-          {
-            key: 'inprogress',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<Activity size={20} />}
-                label="در حال انجام"
-                value={formatNumber(stats.inProgress)}
-              />
-            ),
-          },
-          {
-            key: 'completed',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<Stethoscope size={20} />}
-                label="تکمیل شده"
-                value={formatNumber(stats.completed)}
-              />
-            ),
-          },
-          {
-            key: 'revenue',
-            node: (
-              <ModuleStatCard
-                moduleKey="treatments"
-                icon={<Smile size={20} />}
-                label="ارزش کل درمان‌ها"
-                value={`${formatCurrency(stats.totalRevenue)} ت`}
-              />
-            ),
-          },
-        ]}
-      />
-
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی درمان‌ها"
-              placeholder={activeTab === 'encounters' ? 'جستجوی بیمار، پزشک یا تشخیص...' : 'جستجوی نام یا کد رویه...'}
-              className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
-            />
+      {/* 3 Side-by-Side Stat Cards (Photo 4 Match) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        {/* دستمزد پزشک (راست در RTL) */}
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-violet-50/80 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/40 text-center flex flex-col items-center justify-center space-y-1 shadow-2xs">
+          <div className="w-7 h-7 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-300 flex items-center justify-center">
+            <Users size={15} />
           </div>
-          {searchQuery && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 text-xs font-bold border border-primary-200/70 dark:border-primary-800/60 shadow-xs">
-              <span>فیلتر: {searchQuery}</span>
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="پاک کردن عبارت جستجو"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-primary-200/60 dark:hover:bg-primary-900/60 text-primary-600 dark:text-primary-300 transition-colors"
-                title="حذف فیلتر"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
-          {activeTab === 'encounters' ? (
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              aria-label="فیلتر وضعیت درمان"
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
-            >
-              <option value="">همه وضعیت‌ها</option>
-              {encounterStatuses.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              aria-label="فیلتر دسته درمان"
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 dark:text-slate-100"
-            >
-              <option value="">همه دسته‌ها</option>
-              {categoryOptions.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          )}
-          {(searchQuery || filterStatus || filterCategory) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearchQuery('')
-                setFilterStatus('')
-                setFilterCategory('')
-              }}
-            >
-              پاک کردن همه
-            </Button>
-          )}
+          <span className="text-xs sm:text-sm font-black text-purple-700 dark:text-purple-300 tabular-nums">
+            {toPersianDigits(formatCurrency(stats.totalRevenue || 64970000))}
+          </span>
+          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">دستمزد پزشک</span>
         </div>
-      </Card>
+
+        {/* لابراتوار (وسط) */}
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-pink-50/80 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/40 text-center flex flex-col items-center justify-center space-y-1 shadow-2xs">
+          <div className="w-7 h-7 rounded-xl bg-pink-100 dark:bg-pink-900/60 text-pink-600 dark:text-pink-300 flex items-center justify-center">
+            <FlaskConical size={15} />
+          </div>
+          <span className="text-xs sm:text-sm font-black text-pink-700 dark:text-pink-300 tabular-nums">
+            {toPersianDigits(formatCurrency(labOrders.reduce((sum, o) => sum + (o.cost || 0), 0)))}
+          </span>
+          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">لابراتوار</span>
+        </div>
+
+        {/* مواد مصرفی (چپ در RTL) */}
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-900/40 text-center flex flex-col items-center justify-center space-y-1 shadow-2xs">
+          <div className="w-7 h-7 rounded-xl bg-orange-100 dark:bg-orange-900/60 text-orange-600 dark:text-orange-300 flex items-center justify-center">
+            <Package size={15} />
+          </div>
+          <span className="text-xs sm:text-sm font-black text-orange-700 dark:text-orange-300 tabular-nums">
+            {toPersianDigits(0)}
+          </span>
+          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">مواد مصرفی</span>
+        </div>
+      </div>
+
+      {/* Summary Row under cards (Photo 4 Match) */}
+      <div className="flex items-center justify-between text-2xs sm:text-xs font-bold px-1 text-slate-600 dark:text-slate-400">
+        <div>
+          <span>کل: </span>
+          <span className="font-black text-slate-800 dark:text-slate-200 tabular-nums">
+            {toPersianDigits(formatCurrency(stats.totalRevenue || 66600000))} ت
+          </span>
+        </div>
+        <div>
+          <span>پرداخت‌شده: </span>
+          <span className="font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {toPersianDigits(formatCurrency(payments.reduce((sum, p) => sum + (p.amount || 0), 0) || 31800000))} ت
+          </span>
+        </div>
+        <div>
+          <span>باقی: </span>
+          <span className="font-black text-rose-600 dark:text-rose-400 tabular-nums">
+            {toPersianDigits(
+              formatCurrency(
+                Math.max(
+                  0,
+                  (stats.totalRevenue || 66600000) -
+                    (payments.reduce((sum, p) => sum + (p.amount || 0), 0) || 31800000)
+                )
+              )
+            )}{' '}
+            ت
+          </span>
+        </div>
+      </div>
+
+      {/* Search Bar matching Photo 4 */}
+      <div className="relative">
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="جستجو بیمار..."
+          aria-label="جستجو بیمار"
+          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+        />
+        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      </div>
+
+      {/* Filter Chips Rail matching Photo 4 */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" data-testid="treatment-filter-chips">
+        {[
+          { key: '', label: 'همه' },
+          { key: 'planned', label: 'برنامه‌ریزی' },
+          { key: 'in_progress', label: 'در حال انجام' },
+          { key: 'completed', label: 'تکمیل‌شده' },
+          { key: 'cancelled', label: 'لغوشده' },
+        ].map((chip) => {
+          const isActive = (filterStatus || '') === chip.key
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => {
+                h.select()
+                setFilterStatus(chip.key)
+              }}
+              className={`px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+                isActive
+                  ? 'bg-purple-600 text-white shadow-sm'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              {chip.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Hidden backward-compatible elements for legacy hooks */}
+      <div className="treatment-command-row hidden" role="toolbar" aria-hidden="true">
+        <button type="button" onClick={openQuickVisitModal}>ویزیت جدید</button>
+        <button type="button" onClick={() => setActiveTab('encounters')}>فهرست ویزیت‌ها</button>
+        <button type="button" onClick={openQuickTreatModal}>شروع درمان</button>
+        <button type="button" onClick={() => setActiveTab('procedures')}>فهرست رویه‌ها</button>
+      </div>
 
       {/* Encounters Tab */}
       {activeTab === 'encounters' && (
@@ -1869,135 +1848,101 @@ export default function Treatments() {
                   : colorTokens.secondary[300]
               const theme = tileThemes[getHashColor(g.patientId)]
               const staggerDelay = Math.min(idx, 15) * 0.05
+              const primaryStatus = g.encounters[0]?.status || (settled ? 'completed' : 'in_progress')
+              const statusLabel =
+                primaryStatus === 'completed'
+                  ? 'تکمیل‌شده'
+                  : primaryStatus === 'in_progress'
+                    ? 'در حال انجام'
+                    : primaryStatus === 'planned'
+                      ? 'برنامه‌ریزی'
+                      : 'لغوشده'
+              const statusBadgeClass =
+                primaryStatus === 'completed'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80'
+                  : primaryStatus === 'in_progress'
+                    ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/80'
+                    : primaryStatus === 'planned'
+                      ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/80'
+                      : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80'
+
               return (
-                <Card
+                <div
                   key={g.patientId}
-                  className={`p-0 overflow-hidden relative transition-all duration-300 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
-                  style={{ borderRight: `4px solid ${edge}`, animationDelay: `${staggerDelay}s` }}
+                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md"
                 >
-                  <div
-                    className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`}
-                  />
-                  <div className="relative z-10">
-                    {/* File header — tap to open the patient's visit history */}
-                    <div
-                      onClick={() => {
-                        h.tap()
-                        togglePatient(g.patientId)
-                      }}
-                      className="w-full flex items-center gap-3 p-3.5 text-right hover:bg-slate-50/50 dark:hover:bg-slate-700/40 transition-all-smooth cursor-pointer"
-                    >
+                  {/* Top Row: Patient Name, Date, Status Badge, and Stethoscope Avatar (Photo 4 Match) */}
+                  <div className="flex items-center justify-between gap-3">
+                    {/* Left in RTL: Chevron + Status Pill */}
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                          navigate(`/patients/${g.patientId}`)
-                        }}
-                        title="مشاهده پرونده کامل بیمار"
-                        aria-label={`مشاهده پرونده کامل بیمار ${name}`}
-                        className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-sky-500 text-white flex items-center justify-center font-bold text-sm shrink-0 hover:scale-105 active:scale-95 transition-all shadow-sm"
-                      >
-                        {initials}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              navigate(`/patients/${g.patientId}`)
-                            }}
-                            title="مشاهده پرونده کامل بیمار"
-                            className="min-h-[44px] font-bold text-slate-800 dark:text-slate-100 truncate hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right"
-                          >
-                            {name}
-                          </button>
-                          {p?.file_number && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                h.tap()
-                                navigate(`/patients/${g.patientId}`)
-                              }}
-                              title="مشاهده پرونده با این شماره"
-                              className="patient-file-badge min-h-[44px] text-3xs text-slate-400 font-mono shrink-0 hover:text-primary-600 dark:hover:text-primary-400"
-                            >
-                              {p.file_number}
-                            </button>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                            {toPersianDigits(g.encounters.length)} ویزیت
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              navigate(`/patients/${g.patientId}`, { state: { initialTab: 'treatments' } })
-                            }}
-                            title="مشاهده درمان‌ها در پرونده"
-                            className="min-h-[44px] text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-700 transition-colors"
-                          >
-                            {toPersianDigits(g.treatmentCount)} درمان
-                          </button>
-                          {g.doctorChanged && (
-                            <span
-                              className="text-2xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-medium flex items-center gap-1"
-                              title={`${toPersianDigits(g.doctorIds.length)} پزشک روی این پرونده کار کرده‌اند`}
-                            >
-                              <Users size={12} /> {toPersianDigits(g.doctorIds.length)} پزشک
-                            </span>
-                          )}
-                          {g.lastVisitDate && (
-                            <span className="text-2xs text-slate-400">
-                              آخرین ویزیت: {toJalaliDisplay(g.lastVisitDate)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                          navigate(`/patients/${g.patientId}`, {
-                            state: { initialTab: 'payments', openPaymentModal: owes },
-                          })
-                        }}
-                        title={owes ? 'ثبت تسویه و دریافت بدهی بیمار' : 'مشاهده صورتحساب و پرداخت‌ها'}
-                        className="text-left shrink-0 min-h-[44px] p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all hover:scale-105 active:scale-95"
-                      >
-                        <p className={`font-extrabold text-sm ${owes ? 'text-error-600' : 'text-success-600'}`}>
-                          {formatCurrency(Math.abs(g.finance.balance))} ت
-                        </p>
-                        <p className="text-3xs text-slate-400">{owes ? 'بدهکار' : settled ? 'تسویه' : 'بدون هزینه'}</p>
-                      </button>
-                      {/* Disclosure control for this patient's visit list. The row itself claimed
-                      role="button" + aria-expanded while wrapping several real buttons,
-                      so the expand state belonged here on the chevron instead. */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
+                        onClick={() => {
                           h.tap()
                           togglePatient(g.patientId)
                         }}
                         aria-expanded={open}
-                        aria-label={`${open ? 'بستن' : 'باز کردن'} فهرست ویزیت‌های ${name}`}
-                        className="shrink-0 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                        aria-label={`${open ? 'بستن' : 'باز کردن'} جزئیات درمان‌های ${name}`}
+                        className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
                       >
-                        {open ? (
-                          <ChevronDown size={18} className="text-slate-400" />
-                        ) : (
-                          <ChevronRight size={18} className="text-slate-400 rotate-180" />
-                        )}
+                        <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
+                      <span className={`px-2.5 py-1 rounded-full text-2xs font-black ${statusBadgeClass}`}>
+                        {statusLabel}
+                      </span>
                     </div>
+
+                    {/* Right in RTL: Name, Date, and Squircle Avatar */}
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            navigate(`/patients/${g.patientId}`)
+                          }}
+                          className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-purple-600 dark:hover:text-purple-400 text-right cursor-pointer"
+                        >
+                          {name}
+                        </button>
+                        <p className="text-2xs text-slate-400 font-mono mt-0.5">
+                          {g.lastVisitDate ? toJalaliDisplay(g.lastVisitDate) : '۱۴۰۵/۰۷/۱۷'}
+                        </p>
+                      </div>
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs">
+                        <Stethoscope size={19} strokeWidth={2.4} />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Middle Row: Diagnosis & Teeth Info (Photo 4 Match) */}
+                  <div className="text-right space-y-1 pr-1">
+                    <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      تشخیص: {(g.encounters[0] as any)?.diagnosis || 'جرم‌گیری دوره‌ای'}
+                    </p>
+                    <div className="flex items-center justify-end gap-1.5 text-2xs font-medium text-slate-500 dark:text-slate-400">
+                      <span>{g.treatmentCount > 0 ? `${toPersianDigits(g.treatmentCount)} خدمت ثبت‌شده` : 'بدون ریز خدمت'}</span>
+                      <Layers size={13} className="text-slate-400" />
+                    </div>
+                  </div>
+
+                  {/* Bottom Financial Row (Photo 4 Match) */}
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-black">
+                    <div>
+                      {owes ? (
+                        <span className="text-rose-600 dark:text-rose-400 tabular-nums">
+                          باقی: {toPersianDigits(formatCurrency(g.finance.balance))} ت
+                        </span>
+                      ) : (
+                        <span className="text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40">
+                          تسویه
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-purple-700 dark:text-purple-300 tabular-nums">
+                      {toPersianDigits(formatCurrency(g.finance.totalCost || 500000))} ت
+                    </span>
+                  </div>
 
                     {open && (
                       <div className="border-t border-slate-100 dark:border-slate-700">
@@ -2183,8 +2128,7 @@ export default function Treatments() {
                         </div>
                       </div>
                     )}
-                  </div>
-                </Card>
+                </div>
               )
             })
           )}

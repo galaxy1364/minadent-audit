@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.24'
+export const APP_VERSION = '3.8.25'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-16'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-17'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -29,6 +29,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-17',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-18',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-19',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-20',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۲۴ (شناسه ممیزی MD-AUDIT-20261106-16 / فاز ۱۹: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-19) — بازطراحی ۱۰۰٪ اختصاصی و لایت بدون رنگ‌های تیره طبق دستور کاربر: امور مالی منطبق بر تصویر ۶ با هیرو کارت زمردی، کنترل ۵ تب سگمنتد، ۲ کارت آماری هزینه/درآمد و کارت تمام‌عرض سود/زیان خالص؛ ایمپلنت منطبق بر تصویر ۱ با هیرو کارت فیروزه‌ای، فیلد جستجو و استپر خطی افقی پیوسته با ۷ دایره متصل روی خط ممتد؛ داشبورد با نوار فرمان نورانی فلوت و چیدمان پاستلی شفاف.'
+  'نسخه ۳.۸.۲۵ (شناسه ممیزی MD-AUDIT-20261106-17 / فاز ۲۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-20) — بازطراحی ماژول درمان‌ها منطبق بر تصویر ۴ با هیرو کارت بنفش استتوسکوپ، ۳ کارت آماری پاستلی دستمزد پزشک/لابراتوار/مواد مصرفی، نوار خلاصه کل/پرداخت‌شده/باقی، فیلد جستجو، ریل چیپ‌های وضعیت و کارت‌های بالینی دنتال‌کیر؛ پیاده‌سازی مودال پرونده بالینی هوشمند Dentify Pro منطبق بر تصویر ۱ با آواتار اسکویرکل سبز، بج‌های فاکتور و QR، نوار هشدار زرد رنگ پزشکی، تب‌های پروتز/ایمپلنت/OPG/هوش مصنوعی و کارت هوش مصنوعی ژمینی دنتال.'

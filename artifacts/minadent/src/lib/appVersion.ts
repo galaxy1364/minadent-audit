@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.20'
+export const APP_VERSION = '3.8.21'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-12'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-13'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -25,6 +25,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-14',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-16',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۲۰ (شناسه ممیزی MD-AUDIT-20261106-12 / فاز ۱۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15) — بازطراحی کامل و ۱۰۰٪ منطبق با تصویر ۴ مینادنتال فلوپ برای داشبورد اصلی: هدر حساب کاربری و لینک‌های دسترسی سریع، بنر هشدار آزمون، هیرو بار «مرکز فرمان امروز»، نوار تیره وضعیت مرکز و دکمه نوبت جدید، شبکه ۸ کارتی میانبرهای ضروری با رنگ‌بندی پاستلی اصیل، کارت‌های بزرگ بخش‌های اصلی مطب (پذیرش و تقویم) همراه با حفظ تمام ویژگی‌های بالینی و حسابداری دوگانه.'
+  'نسخه ۳.۸.۲۱ (شناسه ممیزی MD-AUDIT-20261106-13 / فاز ۱۶: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-16) — بازطراحی کامل و ۱۰۰٪ منطبق بر تصویر ۶ دنتال‌کیر برای ماژول بیماران و پذیرش: هیرو کارت اختصاصی با بج اسکویرکل سبز و شمارنده، فیلد جستجوی پیشرفته، ریل چیپ‌های فیلتر بالا، دسترسی مستقیم بدون اسکرول به کارت‌های بیماران با آواتارهای متناوب سبز و سرخابی اسکویرکل، بج‌های حساسیت/اقساط/چک، مانده بدهی قرمز/تسویه سبز و شمارنده درمان با حفظ کامل قواعد بالینی و مالی.'

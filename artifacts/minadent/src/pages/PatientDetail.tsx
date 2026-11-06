@@ -2078,7 +2078,7 @@ export default function PatientDetail() {
     return (
       <div>
         <div
-          className={`rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-2 ${theme.border} p-4 sm:p-5 shadow-lg transition-all space-y-3`}
+          className={`rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-2 ${theme.border} p-5 sm:p-6 shadow-xl transition-all space-y-4`}
         >
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
@@ -2116,7 +2116,7 @@ export default function PatientDetail() {
             {/* Patient Profile & Demographics */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
               <div
-                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden ${patient.avatar_url ? '' : theme.iconBg} flex items-center justify-center text-white font-black text-xl sm:text-2xl shrink-0 shadow-md border-2 border-white/80 dark:border-slate-700`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden ${patient.avatar_url ? '' : theme.iconBg} flex items-center justify-center text-white font-black text-xl sm:text-2xl shrink-0 shadow-md border-2 border-white/80 dark:border-slate-700`}
               >
                 {patient.avatar_url ? (
                   <img src={patient.avatar_url} alt="" className="w-full h-full object-cover" />

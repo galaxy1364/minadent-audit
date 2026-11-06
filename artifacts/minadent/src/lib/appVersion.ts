@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.17'
+export const APP_VERSION = '3.8.18'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261105-LOOP4'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-10'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -22,6 +22,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-ADVERSARIAL-STRESS-AND-RESILIENCE-LOOP-10',
   'MD-UIUX-SAFE-EVOLUTION-LOOP-11',
   'MD-UIUX-PHOTO-TO-UI-LOOP-12',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۱۷ (شناسه ممیزی MD-AUDIT-20261105-LOOP4 / فاز ۱۲: MD-UIUX-PHOTO-TO-UI-LOOP-12) — پیاده‌سازی کامل طراحی فلوپ (Floot) و دنتال‌کیر (DentalCare) طبق عکس‌های ارسالی کاربر: داک شناور تاریک با پیل فعال سبز نعنایی، مرکز فرمان امروز با وضعیت آماده و دکمه نوبت جدید، گرید ۳ ستونه پاستلی بنتو با پیکان‌های گوشه‌ای، کارت‌های بیمار و نوبت لوکس با حفظ ۱۰۰٪ لاجیک بالینی و تست‌ها.'
+  'نسخه ۳.۸.۱۸ (شناسه ممیزی MD-AUDIT-20261106-10 / فاز ۱۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-13) — دگرگونی کامل تمام بخش‌ها و پنجره‌های داخلی طبق تصاویر الگو: داشبورد مالی و صندوق کیوبانک با کارت مشکی نئون و تاگل مخفی‌سازی مانده، ارتقای کامپوننت پایه مودال‌ها و پنجره‌های بازشونده به گلس‌مورفیسم اعلا با گوشه‌های گرد rounded-3xl، بازطراحی فرم تنظیمات دنتال‌کیر، کارت‌های ایمپلنت و انبارداری، پرونده بیمار با حداکثر حفاظت از دیتا و تست‌ها.'

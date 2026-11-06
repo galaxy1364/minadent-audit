@@ -1229,13 +1229,21 @@ export default function Settings() {
           ))}
       </div>
 
-      {/* General Tab */}
+      {/* General Tab — DentalCare Settings Aesthetic (تصویر شماره ۹) */}
       {subView === 'general' && canOpenSettingsSection(profile?.role, 'general') && (
-        <Card className="p-4">
-          <h2 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <Building2 size={16} className="text-primary-600" /> اطلاعات کلینیک
-          </h2>
-          <div className="space-y-2.5">
+        <Card className="p-5 sm:p-6 rounded-3xl bg-slate-50/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-slate-200/60 dark:border-slate-800/60">
+            <div className="w-10 h-10 rounded-2xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <Building2 size={18} />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+                اطلاعات کلینیک
+              </h2>
+              <p className="text-2xs text-slate-500">پیکربندی هویت و تماس مرکز درمانی</p>
+            </div>
+          </div>
+          <div className="space-y-3">
             <Input
               label="نام کلینیک"
               value={generalForm.clinic_name}
@@ -1265,9 +1273,14 @@ export default function Settings() {
                 dir="ltr"
               />
             </div>
-            <Button onClick={handleSaveGeneral} variant="primary" size="sm">
-              <Save size={14} className="inline ml-1" /> ذخیره تنظیمات
-            </Button>
+            <button
+              type="button"
+              onClick={handleSaveGeneral}
+              className="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-850 text-white font-extrabold flex items-center justify-center gap-2 shadow-md transition-all press-scale cursor-pointer"
+            >
+              <Save size={16} />
+              <span>ذخیره تنظیمات</span>
+            </button>
           </div>
         </Card>
       )}

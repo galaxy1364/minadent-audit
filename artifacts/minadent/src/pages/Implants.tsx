@@ -1705,7 +1705,7 @@ export default function Implants() {
             const remaining = (c.total_cost || 0) - (c.paid_amount || 0)
             const componentCount = c.components?.length || 0
             return (
-              <Card key={c.id} className="p-5 hover:card-shadow-lg transition-all-smooth">
+              <Card key={c.id} className="p-5 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all-smooth">
                 {/* Header */}
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
@@ -1721,7 +1721,7 @@ export default function Implants() {
                             if (c.patient_id)
                               navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
-                          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-sm flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-sm flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                           title="مشاهده پرونده ایمپلنت بیمار"
                           aria-label={`پرونده ${patientName(c)}`}
                         >

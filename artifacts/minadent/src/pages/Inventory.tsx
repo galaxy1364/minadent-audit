@@ -874,9 +874,9 @@ export default function Inventory() {
             categories.map((c) => {
               const count = items.filter((i) => i.category_id === c.id).length
               return (
-                <Card key={c.id} className="p-5">
+                <Card key={c.id} className="p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center text-accent-700">
+                    <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-amber-700 dark:text-amber-300 shadow-xs">
                       <Boxes size={20} />
                     </div>
                     <div>

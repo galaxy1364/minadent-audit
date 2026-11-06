@@ -60,6 +60,9 @@ import {
   Undo2,
   ArrowUpRight,
   Phone,
+  Eye,
+  EyeOff,
+  RotateCw,
 } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import {
@@ -222,6 +225,7 @@ export default function Billing() {
   // Closed on open: the payment list is why this page exists.
   const [chartsOpen, setChartsOpen] = useState(false)
   const [financeOverviewPatientId, setFinanceOverviewPatientId] = useState<string | null>(null)
+  const [showQBankBalance, setShowQBankBalance] = useState(true)
   const location = useLocation()
   const returnPatientRef = useRef<string | null>(null)
 
@@ -4476,6 +4480,122 @@ export default function Billing() {
           </div>
         </div>
       )}
+      {/* ── Q-Bank / Floot Luxury Financial Hero Card (تصویر شماره ۲) ── */}
+      <div
+        data-testid="qbank-financial-hero"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 border border-slate-800 shadow-2xl"
+      >
+        {/* Neon Glow & Mesh Dots Background Effect */}
+        <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-10 -left-10 w-64 h-64 rounded-full bg-lime-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(#84cc16_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
+
+        <div className="relative z-10 space-y-4">
+          {/* Top Line: Clinic Register / Account Header */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse" />
+              <span className="text-xs font-black text-slate-200">صندوق جامع و خزانه‌داری کلینیک مینادنت</span>
+            </div>
+            <div className="flex items-center gap-2 text-2xs font-mono text-lime-400 bg-lime-950/60 border border-lime-800/60 px-2.5 py-1 rounded-xl">
+              <span>IR100405842906</span>
+            </div>
+          </div>
+
+          {/* Middle: Maskable Live Revenue Display */}
+          <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
+            <div>
+              <p className="text-3xs text-slate-400 font-bold mb-1">موجودی وصول‌شده و در گردش صندوق</p>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  {showQBankBalance ? `${formatCurrency(stats.totalRevenue)} تومان` : '********* ریال'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    setShowQBankBalance(!showQBankBalance)
+                  }}
+                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors press-scale cursor-pointer"
+                  aria-label={showQBankBalance ? 'مخفی‌سازی موجودی' : 'نمایش موجودی'}
+                >
+                  {showQBankBalance ? <Eye size={16} /> : <EyeOff size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  loadData()
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-bold text-slate-200 transition-all press-scale cursor-pointer"
+              >
+                <RotateCw size={14} className="text-lime-400" />
+                <span>به‌روزرسانی</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom: 4 Quick Actions (انتقال وجه، کارتخوان، صورتحساب، چک و صیاد) */}
+          <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/80">
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                setActiveTab('register')
+              }}
+              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-lime-400/10 text-lime-400 flex items-center justify-center">
+                <ArrowRightLeft size={16} />
+              </div>
+              <span className="text-3xs font-extrabold text-slate-300">تسویه صندوق</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                setActiveTab('payments')
+              }}
+              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-emerald-400/10 text-emerald-400 flex items-center justify-center">
+                <CreditCard size={16} />
+              </div>
+              <span className="text-3xs font-extrabold text-slate-300">کارتخوان پوز</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                setActiveTab('plans')
+              }}
+              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-amber-400/10 text-amber-400 flex items-center justify-center">
+                <Calendar size={16} />
+              </div>
+              <span className="text-3xs font-extrabold text-slate-300">طرح اقساط</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                setActiveTab('cheques')
+              }}
+              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-purple-400/10 text-purple-400 flex items-center justify-center">
+                <Banknote size={16} />
+              </div>
+              <span className="text-3xs font-extrabold text-slate-300">چک صیادی</span>
+            </button>
+          </div>
+        </div>
+      </div>
       {renderStats()}
       {renderCharts()}
 

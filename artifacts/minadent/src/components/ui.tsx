@@ -543,7 +543,7 @@ export function Modal({
   // header visible above it / cause horizontal clipping.
   return createPortal(
     <div
-      className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-0 sm:p-4`}
+      className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xl p-0 sm:p-4 animate-in fade-in duration-200`}
       onClick={() => {
         h.cancel()
         onClose()
@@ -556,32 +556,34 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
-        className={`w-full ${sizes[size]} bg-white dark:bg-slate-800 card-shadow-lg dark:card-shadow-lg overflow-y-auto focus:outline-none ${
+        className={`w-full ${sizes[size]} bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl shadow-2xl border border-slate-200/60 dark:border-slate-800/80 overflow-y-auto focus:outline-none ${
           isFull
             ? 'h-[100dvh] rounded-none fullmodal-in'
-            : 'rounded-t-[30px] sm:rounded-2xl max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 transition-transform duration-200'
+            : 'rounded-t-[32px] sm:rounded-3xl max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 transition-transform duration-200'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Grab Handle Indicator */}
         {!isFull && (
-          <div className="w-full flex justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
-            <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full opacity-80" />
+          <div className="w-full flex justify-center pt-3 pb-1 sm:hidden" aria-hidden="true">
+            <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full opacity-80" />
           </div>
         )}
         <div
-          className={`flex items-center justify-between px-5 py-3 sm:py-4 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10 ${isFull ? '' : 'sm:rounded-t-2xl'}`}
+          className={`flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-slate-100/80 dark:border-slate-800/80 sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10 ${isFull ? '' : 'sm:rounded-t-3xl'}`}
         >
-          <h2 id={titleId} className="text-base font-bold text-slate-800 dark:text-slate-100">
-            {title}
-          </h2>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h2 id={titleId} className="text-base sm:text-lg font-black text-slate-850 dark:text-slate-100 truncate">
+              {title}
+            </h2>
+          </div>
           <button
             onClick={() => {
               h.cancel()
               onClose()
             }}
             aria-label="بستن پنجره"
-            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100/80 dark:bg-slate-700/60 hover:bg-error-50 dark:hover:bg-error-900/30 text-slate-500 dark:text-slate-400 hover:text-error-600 dark:hover:text-error-300 transition-all press-scale touch-manipulation"
+            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 transition-all press-scale touch-manipulation cursor-pointer shadow-xs"
           >
             <X size={18} strokeWidth={2.4} />
           </button>

@@ -66,11 +66,11 @@ vi.mock('../lib/sync', () => ({
 }))
 
 describe('Phase 15 — Full Floot Dashboard Transformation Contract (MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15)', () => {
-  it('MD-UIUX-VERSION-3820: verifies unified app version 3.8.20 across layers', () => {
-    expect(APP_VERSION).toMatch(/^3\.8\.(20|21|22)$/)
-    expect(packageJson.version).toMatch(/^3\.8\.(20|21|22)$/)
-    expect(versionJson.version).toMatch(/^3\.8\.(20|21|22)$/)
-    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(12|13|14)$/)
+  it('MD-UIUX-VERSION-3820: verifies unified app version 3.8.20+ across layers', () => {
+    expect(APP_VERSION).toMatch(/^3\.8\.(2[0-9]|[3-9]\d)$/)
+    expect(packageJson.version).toMatch(/^3\.8\.(2[0-9]|[3-9]\d)$/)
+    expect(versionJson.version).toMatch(/^3\.8\.(2[0-9]|[3-9]\d)$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(1[2-9]|[2-9]\d)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15')
   })
 

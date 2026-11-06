@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.25'
+export const APP_VERSION = '3.8.26'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-17'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-18'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -30,6 +30,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-18',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-19',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-20',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-21',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۲۵ (شناسه ممیزی MD-AUDIT-20261106-17 / فاز ۲۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-20) — بازطراحی ماژول درمان‌ها منطبق بر تصویر ۴ با هیرو کارت بنفش استتوسکوپ، ۳ کارت آماری پاستلی دستمزد پزشک/لابراتوار/مواد مصرفی، نوار خلاصه کل/پرداخت‌شده/باقی، فیلد جستجو، ریل چیپ‌های وضعیت و کارت‌های بالینی دنتال‌کیر؛ پیاده‌سازی مودال پرونده بالینی هوشمند Dentify Pro منطبق بر تصویر ۱ با آواتار اسکویرکل سبز، بج‌های فاکتور و QR، نوار هشدار زرد رنگ پزشکی، تب‌های پروتز/ایمپلنت/OPG/هوش مصنوعی و کارت هوش مصنوعی ژمینی دنتال.'
+  'نسخه ۳.۸.۲۶ (شناسه ممیزی MD-AUDIT-20261106-18 / فاز ۲۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-21) — بازطراحی کامل و قطعی داشبورد مینادنتال منطبق بر تصاویر فلوپ با هدر و داک بالایی بدون تکرار، حذف کامل بخش‌های اسکرول‌خورده و بیخیال، دسترسی ۱۰۰ درصدی در نگاه اول بدون هیچ‌گونه اسکرول، گرید ۸ تایی میانبرهای پاستلی و کارت‌های اسلایدی بخش‌های اصلی مطب (پذیرش، نوبت‌دهی، لابراتوار، اقساط، چک و هوش مصنوعی)'

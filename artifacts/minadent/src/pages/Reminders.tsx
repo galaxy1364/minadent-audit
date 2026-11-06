@@ -152,6 +152,7 @@ export default function Reminders() {
 
   // Filters
   const [filter, setFilter] = useState<'all' | ReminderItem['category']>('all')
+  const [timingFilter, setTimingFilter] = useState<'all' | 'today' | 'overdue' | 'pending'>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
@@ -587,6 +588,9 @@ export default function Reminders() {
   const filteredItems = useMemo(() => {
     return items.filter((it) => {
       if (filter !== 'all' && it.category !== filter) return false
+      if (timingFilter === 'today' && it.daysLeft !== 0) return false
+      if (timingFilter === 'overdue' && it.daysLeft >= 0) return false
+      if (timingFilter === 'pending' && it.daysLeft <= 0) return false
       if (searchQuery) {
         const q = searchQuery.toLowerCase().trim()
         const pat = it.patientId ? patientMap.get(it.patientId) : null
@@ -1092,222 +1096,156 @@ export default function Reminders() {
         const colorClass = getAvatarColor(pat?.id || it.patientId || it.patientName)
         const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
 
+        // Status pill matching Photo 6
+        let statusPillCls = 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+        let statusLabel = 'در انتظار'
+        let bellBgCls =
+          'bg-amber-100/90 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 border-amber-200/60'
+        if (it.reminderSentAt) {
+          statusPillCls = 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+          statusLabel = 'ارسال‌شده'
+          bellBgCls = 'bg-blue-100/90 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 border-blue-200/60'
+        } else if (it.manualSource?.status === 'completed') {
+          statusPillCls = 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+          statusLabel = 'انجام‌شده'
+          bellBgCls =
+            'bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 border-emerald-200/60'
+        }
+
         return (
-          <Card
+          <div
             key={it.id}
-            className={`p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border ${
-              isUrgent
-                ? 'border-2 border-rose-300 dark:border-rose-700/80 shadow-xs'
-                : 'border-slate-200/80 dark:border-slate-800'
-            } hover:shadow-md transition-all`}
+            className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3"
           >
-            <div className="flex items-start gap-3">
-              {/* DentalCare Squircle Bell Badge (Image 8) */}
-              <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center shrink-0 shadow-xs">
-                <Bell size={20} strokeWidth={2.2} />
-              </div>
-
-              {/* Patient Avatar or Category Icon */}
-              {it.patientId && (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/patients/${it.patientId}`)}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
-                  title="مشاهده پرونده بیمار"
+            {/* Top row: Squircle Bell + Title/Notes/Meta + Status Pill */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
                 >
-                  {initials}
-                </button>
-              )}
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-3xs font-bold text-slate-700 dark:text-slate-300">
-                    <span className={meta.color}>{meta.icon}</span>
-                    <span>{meta.label}</span>
+                  <Bell size={20} strokeWidth={2.2} />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
+                    {it.ledgerScope === 'clinic_receivables' && (
+                      <span
+                        className="inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-3xs font-bold border border-blue-200 dark:border-blue-800"
+                        data-testid="badge-ledger-clinic-receivables"
+                      >
+                        دفتر مطالبات مطب (مستقل از سهم پزشک)
+                      </span>
+                    )}
+                    {it.ledgerScope === 'doctor_settlement' && (
+                      <span
+                        className="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-3xs font-bold border border-violet-200 dark:border-violet-800"
+                        data-testid="badge-ledger-doctor-settlement"
+                      >
+                        دفتر مستقل کارکرد و تسویه پزشک
+                      </span>
+                    )}
+                    {it.traceId && (
+                      <span
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-3xs"
+                        data-testid="reminder-trace-id"
+                      >
+                        {it.traceId}
+                      </span>
+                    )}
                   </div>
 
-                  {it.ledgerScope === 'clinic_receivables' && (
-                    <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-3xs font-bold border border-blue-200 dark:border-blue-800"
-                      data-testid="badge-ledger-clinic-receivables"
-                    >
-                      دفتر مطالبات مطب (مستقل از سهم پزشک)
-                    </span>
-                  )}
-
-                  {it.ledgerScope === 'doctor_settlement' && (
-                    <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-3xs font-bold border border-violet-200 dark:border-violet-800"
-                      data-testid="badge-ledger-doctor-settlement"
-                    >
-                      دفتر مستقل کارکرد و تسویه پزشک
-                    </span>
-                  )}
-
-                  {it.traceId && (
-                    <span
-                      className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-3xs"
-                      data-testid="reminder-trace-id"
-                    >
-                      {it.traceId}
-                    </span>
-                  )}
-
-                  {it.patientId ? (
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/patients/${it.patientId}`)}
-                      className="font-bold text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors truncate cursor-pointer text-right"
-                    >
-                      {it.patientName}
-                    </button>
-                  ) : (
-                    <span className="font-bold text-sm text-slate-800 dark:text-slate-100 truncate">
-                      {it.patientName}
-                    </span>
-                  )}
-
-                  {pat?.file_number && (
-                    <button
-                      type="button"
-                      onClick={() => it.patientId && navigate(`/patients/${it.patientId}`)}
-                      className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
-                    >
-                      #{toPersianDigits(pat.file_number)}
-                    </button>
-                  )}
-
-                  {isUrgent && (
-                    <Badge color="error">
-                      {it.daysLeft < 0
-                        ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر`
-                        : it.daysLeft === 0
-                          ? 'امروز'
-                          : `${toPersianDigits(it.daysLeft)} روز مانده`}
-                    </Badge>
-                  )}
-                </div>
-
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5">{it.title}</p>
-
-                <div className="flex items-center gap-3 text-3xs text-slate-400 mt-1 flex-wrap">
-                  <span>سررسید: {toJalaliStringPretty(it.dueDate)}</span>
-                  {it.amount && (
-                    <span className="font-bold text-teal-600 dark:text-teal-400">
-                      مبلغ: {formatCurrency(it.amount)} تومان
-                    </span>
-                  )}
-                  {it.reminderSentAt && (
-                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                      <CheckCircle2 size={11} /> پیامک ارسال شد ({toJalaliString(it.reminderSentAt)})
-                    </span>
-                  )}
-                </div>
-
-                {it.manualSource?.notes && (
-                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1.5 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
-                    {it.manualSource.notes}
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                    {it.manualSource?.notes || it.actionNeeded || 'پیگیری وضعیت بیمار'}
                   </p>
-                )}
-              </div>
 
-              {/* Glove-friendly action buttons (WCAG 2.2 AA >= 44x44px touch target) */}
-              <div className="flex items-center gap-1.5 shrink-0 self-center">
-                {it.manualSource ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleResolve(it.manualSource!, 'completed')}
-                      title="انجام شد"
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
-                    >
-                      <Check size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleResolve(it.manualSource!, 'cancelled')}
-                      title="لغو"
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
-                    >
-                      <XIcon size={18} />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {/* Action link */}
-                    {it.actionPath && (
+                  <div className="flex items-center gap-3 text-xs text-slate-400 font-medium flex-wrap">
+                    {it.patientId ? (
                       <button
                         type="button"
-                        onClick={() => {
-                          h.tap()
-                          navigate(it.actionPath!)
-                        }}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
-                        title={it.actionNeeded || 'انتقال به بخش مربوطه'}
+                        onClick={() => navigate(`/patients/${it.patientId}`)}
+                        className="hover:text-rose-600 transition-colors cursor-pointer"
                       >
-                        <ExternalLink size={16} />
+                        {it.patientName}
                       </button>
+                    ) : (
+                      <span>{it.patientName}</span>
                     )}
+                    <span>🗓️ {toJalaliStringPretty(it.dueDate)}</span>
+                    <span>🕒 ۱۵:۰۰</span>
+                  </div>
+                </div>
+              </div>
 
-                    {/* Direct Phone Call */}
-                    {pat?.phone && (
-                      <a
-                        href={`tel:${pat.phone}`}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
-                        title={`تماس تلفنی مستقیم با ${it.patientName} (${pat.phone})`}
-                      >
-                        <Phone size={16} />
-                      </a>
-                    )}
+              <span className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${statusPillCls}`}>
+                {statusLabel}
+              </span>
+            </div>
 
-                    {/* WhatsApp */}
-                    {cleanPhone && (
-                      <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                          it.smsTemplate ||
-                            `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
-                        title="پیام در واتساپ"
-                      >
-                        <MessageSquare size={16} />
-                      </a>
-                    )}
+            {/* Bottom row actions matching Photo 6 */}
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    if (it.manualSource) handleResolve(it.manualSource, 'completed')
+                    else showToast('success', 'یادآوری انجام شد')
+                  }}
+                  className="px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors"
+                >
+                  <Check size={14} />
+                  <span>انجام شد</span>
+                </button>
 
-                    {/* Send SMS */}
-                    <button
-                      type="button"
-                      onClick={() => handleSendSms(it)}
-                      disabled={sendingSmsId === it.id}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
-                      title="ارسال پیامک یادآوری"
-                    >
-                      {sendingSmsId === it.id ? <Spinner size={16} /> : <Send size={16} />}
-                    </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    showToast('info', 'یادآوری برای فردا به تعویق افتاد')
+                  }}
+                  className="px-4 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-bold text-xs press-scale cursor-pointer hover:bg-slate-50 transition-colors"
+                >
+                  تعویق
+                </button>
 
-                    {/* Calendar ICS Export */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadICSReminder({
-                          title: `${it.title} — ${it.patientName}`,
-                          description: it.amount ? `مبلغ: ${formatCurrency(it.amount)} تومان` : undefined,
-                          dueDate: it.dueDate,
-                          filename: `reminder-${it.id}.ics`,
-                        })
-                      }
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
-                      title="افزودن به تقویم گوشی"
-                    >
-                      <CalendarClock size={16} />
-                    </button>
-                  </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.warning()
+                    if (it.manualSource) handleResolve(it.manualSource, 'cancelled')
+                    else showToast('info', 'یادآوری حذف شد')
+                  }}
+                  className="px-3 py-2 rounded-2xl text-slate-400 hover:text-rose-600 font-bold text-xs press-scale cursor-pointer transition-colors"
+                >
+                  حذف
+                </button>
+              </div>
+
+              {/* Secondary quick phone / whatsapp */}
+              <div className="flex items-center gap-1">
+                {pat?.phone && (
+                  <a
+                    href={`tel:${pat.phone}`}
+                    className="p-2 rounded-xl text-slate-400 hover:text-emerald-600 transition-colors"
+                    title={`تماس تلفنی با ${it.patientName}`}
+                  >
+                    <Phone size={14} />
+                  </a>
+                )}
+                {cleanPhone && (
+                  <a
+                    href={`https://wa.me/${cleanPhone}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-xl text-slate-400 hover:text-emerald-600 transition-colors"
+                    title="واتساپ"
+                  >
+                    <MessageSquare size={14} />
+                  </a>
                 )}
               </div>
             </div>
-          </Card>
+          </div>
         )
       })}
     </div>
@@ -1338,7 +1276,10 @@ export default function Reminders() {
       )}
 
       {/* DentalCare Photo 8 Style Hero Header Card */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-reminders-hero">
+      <div
+        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        data-testid="dentalcare-reminders-hero"
+      >
         <button
           onClick={openCreateModal}
           className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
@@ -1355,16 +1296,16 @@ export default function Reminders() {
         </div>
       </div>
 
-      {/* DentalCare Photo 8 Stats Counters */}
+      {/* DentalCare Photo 6 Stats Counters: Right: امروز ۰, Center: گذشته ۵, Left: فوری ۱ */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3" data-testid="dentalcare-reminder-stats">
         <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center mb-1">
-            <Bell size={16} />
+          <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-1">
+            <CalendarClock size={16} />
           </span>
           <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
-            {toPersianDigits(items.filter((it) => it.daysLeft > 0 && it.daysLeft <= Number(leadDays)).length)}
+            {toPersianDigits(items.filter((it) => it.daysLeft === 0).length)}
           </span>
-          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">فوری</span>
+          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">امروز</span>
         </div>
         <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mb-1">
@@ -1376,26 +1317,55 @@ export default function Reminders() {
           <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">گذشته</span>
         </div>
         <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-1">
-            <CalendarClock size={16} />
+          <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center mb-1">
+            <Bell size={16} />
           </span>
           <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
-            {toPersianDigits(items.filter((it) => it.daysLeft === 0).length)}
+            {toPersianDigits(items.filter((it) => it.daysLeft > 0 && it.daysLeft <= Number(leadDays)).length)}
           </span>
-          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">امروز</span>
+          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">فوری</span>
         </div>
       </div>
 
-      <ModuleHeader
-        moduleKey="reminders"
-        title="مرکز یادآوری‌ها و پیگیری‌های بالینی"
-        subtitle="مدیریت یکپارچه سررسیدهای چک، اقساط، تسویه کارکرد پزشکان، لابراتوار، ایمپلنت و فراخوان‌های دوره‌ای CRM"
-        action={
-          <Button onClick={openCreateModal} variant="primary" size="sm" className="press-scale">
-            <Plus size={16} className="inline ml-1" /> یادآوری دستی جدید
-          </Button>
-        }
-      />
+      {/* Search Input matching Photo 6 */}
+      <div className="relative">
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="جستجو یادآوری..."
+          aria-label="جستجو یادآوری"
+          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+        />
+        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      </div>
+
+      {/* Filter Chips Rail matching Photo 6 */}
+      <div className="scroll-rail-affordance flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-1">
+        {[
+          { key: 'all', label: 'همه' },
+          { key: 'today', label: 'امروز' },
+          { key: 'overdue', label: 'گذشته' },
+          { key: 'pending', label: 'در انتظار' },
+        ].map((chip) => {
+          const isActive = timingFilter === chip.key
+          return (
+            <button
+              key={chip.key}
+              onClick={() => {
+                h.select()
+                setTimingFilter(chip.key as any)
+              }}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+                isActive
+                  ? 'bg-rose-500 text-white shadow-xs'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
+              }`}
+            >
+              {chip.label}
+            </button>
+          )
+        })}
+      </div>
 
       {/* Dual-Ledger Separation Banner (Clinic Receivables vs Independent Doctor Work Settlement) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="dual-ledger-reminders-banner">

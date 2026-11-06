@@ -125,9 +125,9 @@ describe('Phase 17 UI/UX Global Full Transformation Contract Tests (MD-UIUX-GLOB
     vi.clearAllMocks()
   })
 
-  it('MD-UIUX-VERSION-3008022: verifies release ID MD-AUDIT-20261106-14 and version 3.8.22', () => {
-    expect(APP_VERSION).toBe('3.8.22')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-14')
+  it('MD-UIUX-VERSION-3008022: verifies release ID MD-AUDIT-20261106-14+ and version 3.8.22+', () => {
+    expect(APP_VERSION).toMatch(/^3\.8\.(2[2-9]|[3-9]\d)$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(1[4-9]|[2-9]\d)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-17')
   })
 

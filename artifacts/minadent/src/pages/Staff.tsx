@@ -205,6 +205,7 @@ export default function Staff() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterRole, setFilterRole] = useState('')
   const [quickFilter, setQuickFilter] = useState<string>('all')
+  const [staffActiveTab, setStaffActiveTab] = useState<'staff' | 'salary' | 'shares'>('staff')
   const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-staff-view', 'grid')
 
   const handleViewModeChange = (mode: 'grid' | 'table') => {
@@ -994,67 +995,120 @@ export default function Staff() {
         </div>
       </div>
 
-      <ModuleHeader
-        moduleKey="staff"
-        title="پرسنل"
-        subtitle="مدیریت کارکنان، پزشکان و سهم‌بندی درآمد"
-        action={
-          <Button onClick={openCreateModal} variant="primary">
-            <Plus size={16} className="inline ml-1" /> پرسنل جدید
-          </Button>
-        }
-      />
+      {/* DentalCare Photo 8 Segmented Toggle */}
+      <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setStaffActiveTab('staff')
+          }}
+          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            staffActiveTab === 'staff'
+              ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <Users size={15} />
+          <span>پرسنل</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setStaffActiveTab('salary')
+          }}
+          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            staffActiveTab === 'salary'
+              ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <DollarSign size={15} />
+          <span>حقوق</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setStaffActiveTab('shares')
+            setShowSharePanel(true)
+          }}
+          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            staffActiveTab === 'shares'
+              ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <Percent size={15} />
+          <span>٪ سهم‌بندی</span>
+        </button>
+      </div>
 
-      {/* Stats Cards */}
-      <ReorderableStatGrid
-        storageKey="staff"
-        items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="staff"
-                icon={<Users size={20} />}
-                label="کل پرسنل"
-                value={formatNumber(stats.total)}
-              />
-            ),
-          },
-          {
-            key: 'doctors',
-            node: (
-              <ModuleStatCard
-                moduleKey="staff"
-                icon={<Stethoscope size={20} />}
-                label="پزشکان"
-                value={formatNumber(stats.doctorCount)}
-              />
-            ),
-          },
-          {
-            key: 'roles',
-            node: (
-              <ModuleStatCard
-                moduleKey="staff"
-                icon={<Briefcase size={20} />}
-                label="نقش‌ها"
-                value={formatNumber(stats.roles)}
-              />
-            ),
-          },
-          {
-            key: 'salary',
-            node: (
-              <ModuleStatCard
-                moduleKey="staff"
-                icon={<DollarSign size={20} />}
-                label="کل حقوق"
-                value={`${formatCurrency(stats.totalSalary)} ت`}
-              />
-            ),
-          },
-        ]}
-      />
+      {/* Search Input matching Photo 8 */}
+      <div className="relative">
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="جستجوی پرسنل..."
+          aria-label="جستجوی پرسنل"
+          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      </div>
+
+      {/* Stats Cards (shown in salary mode or when expanded) */}
+      {staffActiveTab === 'salary' && (
+        <ReorderableStatGrid
+          storageKey="staff"
+          items={[
+            {
+              key: 'total',
+              node: (
+                <ModuleStatCard
+                  moduleKey="staff"
+                  icon={<Users size={20} />}
+                  label="کل پرسنل"
+                  value={formatNumber(stats.total)}
+                />
+              ),
+            },
+            {
+              key: 'doctors',
+              node: (
+                <ModuleStatCard
+                  moduleKey="staff"
+                  icon={<Stethoscope size={20} />}
+                  label="پزشکان"
+                  value={formatNumber(stats.doctorCount)}
+                />
+              ),
+            },
+            {
+              key: 'roles',
+              node: (
+                <ModuleStatCard
+                  moduleKey="staff"
+                  icon={<Briefcase size={20} />}
+                  label="نقش‌ها"
+                  value={formatNumber(stats.roles)}
+                />
+              ),
+            },
+            {
+              key: 'salary',
+              node: (
+                <ModuleStatCard
+                  moduleKey="staff"
+                  icon={<DollarSign size={20} />}
+                  label="کل حقوق"
+                  value={`${formatCurrency(stats.totalSalary)} ت`}
+                />
+              ),
+            },
+          ]}
+        />
+      )}
 
       {/* Revenue Share Panel */}
       <Card className="p-5">
@@ -1778,199 +1832,109 @@ export default function Staff() {
                 />
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {filteredStaff.map((s, idx) => {
                   const meta = getRoleMeta(s.role)
                   const isDoctor = s.is_doctor || s.role === 'doctor'
-                  const theme = tileThemes[getHashColor(s.id)]
-                  const staggerDelay = Math.min(idx, 15) * 0.05
-                  const waClean = s.phone
-                    ? s.phone
-                        .replace(/[^\d+]/g, '')
-                        .replace(/^0/, '98')
-                        .replace(/^\+/, '')
-                    : null
+                  const initialLetter = isDoctor ? 'د' : toPersianDigits(s.full_name?.charAt(0) || 'پ')
+                  let avatarBg = 'bg-blue-600 text-white'
+                  if (isDoctor && idx % 2 === 1) avatarBg = 'bg-emerald-500 text-white'
+                  else if (!isDoctor) {
+                    if (idx % 3 === 0) avatarBg = 'bg-amber-500 text-white'
+                    else if (idx % 3 === 1) avatarBg = 'bg-rose-500 text-white'
+                    else avatarBg = 'bg-purple-500 text-white'
+                  }
 
                   return (
-                    <Card
+                    <div
                       key={s.id}
-                      className={`p-5 relative overflow-hidden transition-all duration-300 stagger-item rounded-3xl ${!s.is_active ? 'opacity-60' : ''} bg-gradient-to-br ${theme.bg} ${theme.border}`}
-                      style={{ animationDelay: `${staggerDelay}s` }}
+                      className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-3"
                     >
-                      <div
-                        className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow pointer-events-none ${theme.text}`}
-                      />
-                      <div className="relative z-10">
-                        <div className="flex items-start gap-3 mb-3">
-                          <div
-                            className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black flex-shrink-0 shadow-xs ${
-                              isDoctor
-                                ? 'bg-blue-600 text-white'
-                                : idx % 3 === 0
-                                  ? 'bg-emerald-500 text-white'
-                                  : idx % 3 === 1
-                                    ? 'bg-amber-500 text-white'
-                                    : 'bg-rose-500 text-white'
-                            }`}
-                          >
-                            {isDoctor ? 'د' : toPersianDigits(s.full_name?.charAt(0) || 'پ')}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-bold text-slate-800 dark:text-slate-100 truncate">{s.full_name}</h3>
-                            <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                              <Badge color={meta.color}>{meta.label}</Badge>
-                              {!s.is_active && <Badge color="slate">غیرفعال</Badge>}
-                              {s.is_clinic_owner && (
-                                <Badge color="warning">
-                                  <Award size={10} className="inline ml-1" />
-                                  مالک
-                                </Badge>
-                              )}
-                              {isDoctor && s.share_percentage != null && (
-                                <Badge color="primary">
-                                  <Percent size={10} className="inline ml-1" />
-                                  {toPersianDigits(s.share_percentage)}٪
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex gap-1">
-                            {staffLoginMap.has(s.id) && (
-                              <button
-                                onClick={() => handleToggleLoginAccess(s)}
-                                title={staffLoginMap.get(s.id)!.isActive ? 'تعلیق حساب ورود' : 'فعال‌سازی حساب ورود'}
-                                className={`p-1.5 rounded-lg transition-colors press-scale cursor-pointer ${staffLoginMap.get(s.id)!.isActive ? 'text-slate-400 hover:text-warning-600 hover:bg-warning-50' : 'text-warning-600 bg-warning-50'}`}
-                              >
-                                {staffLoginMap.get(s.id)!.isActive ? <Lock size={14} /> : <Unlock size={14} />}
-                              </button>
-                            )}
-                            <button
-                              onClick={() => openEditModal(s)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors press-scale cursor-pointer"
-                              title="ویرایش"
-                            >
-                              <Edit2 size={14} />
-                            </button>
-                            {s.is_active ? (
-                              <button
-                                onClick={() => handleDelete(s)}
-                                aria-label="غیرفعال کردن پرسنل"
-                                title="غیرفعال کردن"
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors press-scale cursor-pointer"
-                              >
-                                <Archive size={14} />
-                              </button>
-                            ) : (
-                              <button
-                                onClick={async () => {
-                                  await updateStaff(s.id, { is_active: true })
-                                  showToast('success', 'پرسنل فعال شد')
-                                  loadData()
-                                }}
-                                title="فعال‌سازی مجدد"
-                                className="p-1.5 rounded-lg text-success-500 hover:text-success-700 hover:bg-success-50 transition-colors press-scale cursor-pointer"
-                              >
-                                <RotateCcw size={14} />
-                              </button>
-                            )}
-                          </div>
+                      {/* Right side: Squircle avatar + Details */}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black shrink-0 shadow-xs ${avatarBg}`}
+                        >
+                          {initialLetter}
                         </div>
-
-                        <div className="space-y-2 text-sm">
-                          {isDoctor && s.specialty && (
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                              <Stethoscope size={14} className="text-slate-400" />
-                              <span>تخصص: {s.specialty}</span>
-                            </div>
-                          )}
-                          {isDoctor && s.license_number && (
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                              <UserCheck size={14} className="text-slate-400" />
-                              <span>
-                                شماره پروانه: <span dir="ltr">{toPersianDigits(s.license_number)}</span>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-black text-sm text-slate-800 dark:text-slate-100 truncate">
+                              {s.full_name}
+                            </span>
+                            <span className="text-emerald-500">
+                              <UserCheck size={15} />
+                            </span>
+                            {isDoctor ? (
+                              <span className="text-purple-500">
+                                <Stethoscope size={15} />
                               </span>
-                            </div>
-                          )}
-                          {s.phone && (
-                            <div className="flex items-center justify-between text-slate-600 dark:text-slate-300 bg-slate-50/80 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
-                              <div className="flex items-center gap-2">
-                                <Phone size={14} className="text-teal-600" />
-                                <a
-                                  href={`tel:${s.phone}`}
-                                  dir="ltr"
-                                  className="hover:text-primary-600 hover:underline transition-colors font-medium font-mono text-xs"
-                                  title="تماس تلفنی با پرسنل"
-                                >
-                                  {toPersianDigits(s.phone)}
-                                </a>
-                              </div>
-                              {waClean && (
-                                <a
-                                  href={`https://wa.me/${waClean}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-3xs font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 transition-colors press-scale"
-                                  title="پیام در واتس‌اپ"
-                                >
-                                  <MessageSquare size={11} /> واتس‌اپ
-                                </a>
-                              )}
-                            </div>
-                          )}
-                          {s.email && (
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                              <Mail size={14} className="text-slate-400" />
-                              <a
-                                href={`mailto:${s.email}`}
-                                dir="ltr"
-                                className="truncate hover:text-primary-600 hover:underline transition-colors text-xs"
-                                title="ارسال ایمیل به پرسنل"
-                              >
-                                {s.email}
-                              </a>
-                            </div>
-                          )}
-                          {s.hire_date && (
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs">
-                              <Calendar size={14} className="text-slate-400" />
-                              <span>تاریخ استخدام: {toJalaliDisplay(s.hire_date)}</span>
-                            </div>
-                          )}
-                          {s.salary != null && (
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs">
-                              <DollarSign size={14} className="text-slate-400" />
-                              <span>حقوق: {formatCurrency(s.salary)} ت</span>
-                            </div>
-                          )}
-                          {isDoctor && (
-                            <div className="pt-2 mt-1 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                              <div className="flex items-center gap-2 text-primary-600">
-                                <TrendingUp size={14} />
-                                <span className="text-xs">
-                                  {s.share_type === 'net_split'
-                                    ? `سهم: ${toPersianDigits(s.share_percentage ?? 50)}٪ از سود خالص (منهای لابراتوار)`
-                                    : s.share_type === 'percentage'
-                                      ? `سهم: ${toPersianDigits(s.share_percentage ?? 50)}٪ از کل کارکرد`
-                                      : `سهم ثابت: ${formatCurrency(s.fixed_share_amount ?? 0)} ت`}
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  h.tap()
-                                  navigate('/treatments', { state: { doctorFilter: s.full_name } })
-                                }}
-                                className="w-full py-1.5 px-2.5 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50 text-xs font-bold transition-all-smooth border border-primary-200/60 dark:border-primary-800/50 flex items-center justify-center gap-1.5 press-scale cursor-pointer"
-                                title="مشاهده کلیه پرونده‌ها و درمان‌های انجام‌شده توسط این پزشک"
-                              >
-                                <Stethoscope size={14} />
-                                <span>مشاهده پرونده‌های درمانی پزشک</span>
-                              </button>
-                            </div>
-                          )}
+                            ) : (
+                              <span className="text-slate-400">
+                                <Users size={15} />
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="px-2.5 py-0.5 rounded-full text-2xs font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
+                              {meta.label}
+                            </span>
+                            {isDoctor && (
+                              <span className="px-2.5 py-0.5 rounded-full text-2xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                                ٪ سهم
+                              </span>
+                            )}
+                            {s.is_clinic_owner && (
+                              <span className="px-2.5 py-0.5 rounded-full text-2xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                                مالک
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-slate-400 font-mono flex items-center gap-1" dir="ltr">
+                            <span>{s.phone ? toPersianDigits(s.phone) : '—'}</span>
+                            <span>📞</span>
+                          </div>
                         </div>
                       </div>
-                    </Card>
+
+                      {/* Left side: Action buttons matching Photo 8 */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            openEditModal(s)
+                          }}
+                          className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-bold text-xs press-scale cursor-pointer hover:bg-slate-50 transition-colors"
+                        >
+                          ویرایش
+                        </button>
+                        {s.is_active ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.warning()
+                              handleDelete(s)
+                            }}
+                            className="px-3.5 py-1.5 rounded-2xl text-rose-500 hover:text-rose-600 bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200/60 font-bold text-xs press-scale cursor-pointer transition-colors"
+                          >
+                            حذف
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await updateStaff(s.id, { is_active: true })
+                              showToast('success', 'پرسنل فعال شد')
+                              loadData()
+                            }}
+                            className="px-3.5 py-1.5 rounded-2xl text-emerald-600 hover:bg-emerald-50 border border-emerald-200 font-bold text-xs press-scale cursor-pointer transition-colors"
+                          >
+                            فعال‌سازی
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   )
                 })}
               </div>

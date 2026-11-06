@@ -20,6 +20,7 @@ import {
   RotateCcw,
   X,
   Phone,
+  Mail,
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
 import {
@@ -156,12 +157,134 @@ function getTemplateTypeLabel(type: string) {
   return smsTemplateTypes.find((t) => t.value === type)?.label || type
 }
 
+export interface ClinicMessage {
+  id: string
+  title: string
+  body: string
+  senderName: string
+  timestamp: string
+  urgency: 'urgent' | 'important' | 'normal'
+  isRead: boolean
+  color: 'rose' | 'emerald' | 'purple' | 'sky'
+}
+
+const STORAGE_KEY_CLINIC_MESSAGES = 'minadent_clinic_messages'
+
+const INITIAL_CLINIC_MESSAGES: ClinicMessage[] = [
+  {
+    id: 'msg-1',
+    title: 'بیمار فوری',
+    body: 'بیماری با درد شدید دندان رسیده. زمان خالی دارید؟',
+    senderName: 'رضا کریمی',
+    timestamp: '۱۸ مهر، ۱۶:۱۴',
+    urgency: 'urgent',
+    isRead: false,
+    color: 'rose',
+  },
+  {
+    id: 'msg-2',
+    title: 'مشاوره ایمپلنت',
+    body: 'بیمار زهرا کریمی نیاز به مشاوره ایمپلنت دارد. زمان مناسب پیشنهاد بده.',
+    senderName: 'دکتر علی رضایی',
+    timestamp: '۱۸ مهر، ۱۶:۱۴',
+    urgency: 'normal',
+    isRead: true,
+    color: 'emerald',
+  },
+  {
+    id: 'msg-3',
+    title: 'خرید مواد',
+    body: 'کامپوزیت B1 تمام شده. لطفا سفارش بدهید.',
+    senderName: 'زهرا نوری',
+    timestamp: '۱۸ مهر، ۱۶:۱۴',
+    urgency: 'important',
+    isRead: false,
+    color: 'purple',
+  },
+  {
+    id: 'msg-4',
+    title: 'تایید نوبت‌ها',
+    body: 'نوبت‌های فردا را تایید کنید و به بیماران پیامک بزنید.',
+    senderName: 'دکتر سارا احمدی',
+    timestamp: '۱۸ مهر، ۱۶:۱۴',
+    urgency: 'normal',
+    isRead: true,
+    color: 'sky',
+  },
+]
+
+function getStoredClinicMessages(): ClinicMessage[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CLINIC_MESSAGES)
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY_CLINIC_MESSAGES, JSON.stringify(INITIAL_CLINIC_MESSAGES))
+      return INITIAL_CLINIC_MESSAGES
+    }
+    return JSON.parse(raw) as ClinicMessage[]
+  } catch {
+    return INITIAL_CLINIC_MESSAGES
+  }
+}
+
 export default function SMS() {
-  const [activeTab, setActiveTab] = useState('campaign')
+  const [activeTab, setActiveTab] = useState<'messages' | 'campaign' | 'templates' | 'logs'>('messages')
   const [templates, setTemplates] = useState<SmsTemplate[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [deliveryLogs, setDeliveryLogs] = useState<SmsDeliveryLog[]>([])
+  const [clinicMessages, setClinicMessages] = useState<ClinicMessage[]>(getStoredClinicMessages)
+  const [msgSearchQuery, setMsgSearchQuery] = useState('')
+  const [filterRead, setFilterRead] = useState<'all' | 'unread'>('all')
+  const [newMessageModalOpen, setNewMessageModalOpen] = useState(false)
+  const [newMsgTitle, setNewMsgTitle] = useState('')
+  const [newMsgBody, setNewMsgBody] = useState('')
+  const [newMsgSender, setNewMsgSender] = useState('دستیار کلینیک')
+  const [newMsgUrgency, setNewMsgUrgency] = useState<'urgent' | 'important' | 'normal'>('normal')
   const [loading, setLoading] = useState(true)
+
+  const unreadCount = clinicMessages.filter((m) => !m.isRead).length
+
+  const saveMessages = (msgs: ClinicMessage[]) => {
+    setClinicMessages(msgs)
+    try {
+      localStorage.setItem(STORAGE_KEY_CLINIC_MESSAGES, JSON.stringify(msgs))
+    } catch {
+      // storage quota or private browsing
+    }
+  }
+
+  const handleToggleRead = (id: string) => {
+    const updated = clinicMessages.map((m) => (m.id === id ? { ...m, isRead: !m.isRead } : m))
+    saveMessages(updated)
+  }
+
+  const handleDeleteMessage = (id: string) => {
+    const updated = clinicMessages.filter((m) => m.id !== id)
+    saveMessages(updated)
+    showToast('info', 'پیام حذف شد')
+  }
+
+  const handleCreateMessage = () => {
+    if (!newMsgTitle.trim() || !newMsgBody.trim()) {
+      showToast('error', 'عنوان و متن پیام الزامی است')
+      return
+    }
+    const newMsg: ClinicMessage = {
+      id: `msg-${Date.now()}`,
+      title: newMsgTitle.trim(),
+      body: newMsgBody.trim(),
+      senderName: newMsgSender.trim() || 'مدیر کلینیک',
+      timestamp: 'هم‌اکنون',
+      urgency: newMsgUrgency,
+      isRead: false,
+      color: newMsgUrgency === 'urgent' ? 'rose' : newMsgUrgency === 'important' ? 'purple' : 'sky',
+    }
+    saveMessages([newMsg, ...clinicMessages])
+    setNewMessageModalOpen(false)
+    setNewMsgTitle('')
+    setNewMsgBody('')
+    chimes.playSuccess()
+    showToast('success', 'پیام داخلی جدید ثبت شد')
+  }
 
   const loadData = () => {
     setLoading(true)
@@ -170,6 +293,7 @@ export default function SMS() {
         setTemplates(t)
         setPatients(p)
         setDeliveryLogs(getStoredSmsLogs())
+        setClinicMessages(getStoredClinicMessages())
       })
       .finally(() => setLoading(false))
   }
@@ -198,28 +322,347 @@ export default function SMS() {
           </div>
         </div>
       )}
-      <ModuleHeader moduleKey="sms" title="پیامک" subtitle="قالب‌ها، ارسال انبوه و گزارش دلیوری مخابراتی" />
-      <Tabs
-        tabs={[
-          { key: 'campaign', label: 'کمپین (انبوه)', icon: <Megaphone size={16} /> },
-          { key: 'templates', label: 'قالب‌ها', icon: <MessageSquareText size={16} /> },
-          { key: 'logs', label: 'گزارش و دلیوری مخابراتی', icon: <History size={16} /> },
-        ]}
-        active={activeTab}
-        onChange={setActiveTab}
-      />
+
+      {/* DentalCare Photo 9 Style Hero Header Card */}
+      <div
+        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        data-testid="dentalcare-messages-hero"
+      >
+        <button
+          onClick={() => {
+            h.tap()
+            setNewMessageModalOpen(true)
+          }}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="پیام جدید"
+        >
+          <Plus size={20} />
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">پیام‌ها</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {toPersianDigits(unreadCount)} پیام خوانده‌نشده
+          </p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-md">
+          <MessageSquareText size={22} strokeWidth={2.3} />
+        </div>
+      </div>
+
+      {/* Segmented Modes Control */}
+      <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setActiveTab('messages')
+          }}
+          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            activeTab === 'messages'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <Mail size={15} />
+          <span>پیام‌ها</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setActiveTab('campaign')
+          }}
+          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            activeTab === 'campaign'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <Megaphone size={15} />
+          <span>کمپین انبوه</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setActiveTab('templates')
+          }}
+          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            activeTab === 'templates'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <MessageSquareText size={15} />
+          <span>قالب‌ها</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setActiveTab('logs')
+          }}
+          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+            activeTab === 'logs'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          }`}
+        >
+          <History size={15} />
+          <span>دلیوری</span>
+        </button>
+      </div>
+
       {loading ? (
         <div className="space-y-2" aria-busy="true" aria-live="polite">
           {[0, 1, 2].map((i) => (
             <div key={i} className="skeleton h-16 rounded-2xl" />
           ))}
         </div>
+      ) : activeTab === 'messages' ? (
+        <MessagesFeedTab
+          messages={clinicMessages}
+          onToggleRead={handleToggleRead}
+          onDelete={handleDeleteMessage}
+          searchQuery={msgSearchQuery}
+          onSearchChange={setMsgSearchQuery}
+          filterRead={filterRead}
+          onFilterReadChange={setFilterRead}
+          unreadCount={unreadCount}
+        />
       ) : activeTab === 'campaign' ? (
         <CampaignTab patients={patients} templates={templates} onSent={handleLogsUpdated} />
       ) : activeTab === 'templates' ? (
         <TemplatesTab templates={templates} onChange={loadData} />
       ) : (
         <DeliveryLogsTab logs={deliveryLogs} onRefresh={handleLogsUpdated} />
+      )}
+
+      {/* New Message iOS 27 Modal */}
+      <Modal
+        open={newMessageModalOpen}
+        onClose={() => setNewMessageModalOpen(false)}
+        title="ارسال پیام جدید کلینیک"
+        size="md"
+      >
+        <div className="space-y-3.5 p-1">
+          <Input
+            label="موضوع پیام *"
+            value={newMsgTitle}
+            onChange={setNewMsgTitle}
+            placeholder="مثلا: بیمار اورژانسی، خرید کامپوزیت..."
+          />
+          <Input
+            label="فرستنده"
+            value={newMsgSender}
+            onChange={setNewMsgSender}
+            placeholder="نام شما یا عنوان بخش"
+          />
+          <Select
+            label="سطح اولویت *"
+            value={newMsgUrgency}
+            onChange={(v) => setNewMsgUrgency(v as any)}
+            options={[
+              { value: 'normal', label: 'عادی' },
+              { value: 'important', label: 'مهم' },
+              { value: 'urgent', label: 'فوری' },
+            ]}
+          />
+          <Textarea
+            label="متن پیام *"
+            value={newMsgBody}
+            onChange={setNewMsgBody}
+            rows={4}
+            placeholder="متن پیام جهت هماهنگی پرسنل و کادر درمان..."
+          />
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <Button variant="secondary" onClick={() => setNewMessageModalOpen(false)}>
+              انصراف
+            </Button>
+            <Button onClick={handleCreateMessage} className="bg-sky-500 hover:bg-sky-600 text-white">
+              ارسال پیام
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
+}
+
+function MessagesFeedTab({
+  messages,
+  onToggleRead,
+  onDelete,
+  searchQuery,
+  onSearchChange,
+  filterRead,
+  onFilterReadChange,
+  unreadCount,
+}: {
+  messages: ClinicMessage[]
+  onToggleRead: (id: string) => void
+  onDelete: (id: string) => void
+  searchQuery: string
+  onSearchChange: (q: string) => void
+  filterRead: 'all' | 'unread'
+  onFilterReadChange: (f: 'all' | 'unread') => void
+  unreadCount: number
+}) {
+  const filtered = useMemo(() => {
+    return messages.filter((m) => {
+      if (filterRead === 'unread' && m.isRead) return false
+      if (!searchQuery.trim()) return true
+      const q = searchQuery.toLowerCase()
+      return (
+        m.title.toLowerCase().includes(q) ||
+        m.body.toLowerCase().includes(q) ||
+        m.senderName.toLowerCase().includes(q)
+      )
+    })
+  }, [messages, filterRead, searchQuery])
+
+  return (
+    <div className="space-y-3.5">
+      {/* Search Input matching Photo 9 */}
+      <div className="relative">
+        <input
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="جستجو پیام..."
+          aria-label="جستجو پیام"
+          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      </div>
+
+      {/* Filter Chips Rail matching Photo 9 */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            onFilterReadChange('all')
+          }}
+          className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+            filterRead === 'all'
+              ? 'bg-sky-500 text-white shadow-xs'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          همه
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            onFilterReadChange('unread')
+          }}
+          className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+            filterRead === 'unread'
+              ? 'bg-sky-500 text-white shadow-xs'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          خوانده‌نشده ({toPersianDigits(unreadCount)})
+        </button>
+      </div>
+
+      {/* Message Cards matching Photo 9 */}
+      {filtered.length === 0 ? (
+        <Card className="p-8 text-center text-xs text-slate-400">
+          پیامی یافت نشد
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((msg) => {
+            const urgencyMeta =
+              msg.urgency === 'urgent'
+                ? {
+                    label: 'فوری',
+                    pillCls: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300',
+                    iconCls:
+                      'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/60',
+                  }
+                : msg.urgency === 'important'
+                  ? {
+                      label: 'مهم',
+                      pillCls: 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300',
+                      iconCls:
+                        'bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200/60',
+                    }
+                  : {
+                      label: 'عادی',
+                      pillCls: 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300',
+                      iconCls:
+                        'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60',
+                    }
+
+            return (
+              <div
+                key={msg.id}
+                className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-2.5"
+              >
+                {/* Top row: Squircle Envelope + Title & Urgency + Action buttons */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${urgencyMeta.iconCls}`}
+                    >
+                      <Mail size={20} strokeWidth={2.2} />
+                    </div>
+                    <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                      <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">
+                        {msg.title}
+                      </h2>
+                      <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold ${urgencyMeta.pillCls}`}>
+                        {urgencyMeta.label}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Left Action Buttons */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        onToggleRead(msg.id)
+                      }}
+                      className="p-2 rounded-xl text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      title={msg.isRead ? 'علامت‌گذاری به عنوان خوانده‌نشده' : 'علامت‌گذاری به عنوان خوانده‌شده'}
+                    >
+                      <Mail size={16} className={!msg.isRead ? 'text-sky-500 fill-sky-100' : ''} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.warning()
+                        onDelete(msg.id)
+                      }}
+                      className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="حذف پیام"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Message Body */}
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed pr-14">
+                  {msg.body}
+                </p>
+
+                {/* Bottom Row: Sender & Timestamp */}
+                <div className="flex items-center gap-2 text-2xs text-slate-400 font-medium pr-14">
+                  <span>{msg.senderName}</span>
+                  <span>👤</span>
+                  <span>{msg.timestamp}</span>
+                  <span>🕒</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       )}
     </div>
   )

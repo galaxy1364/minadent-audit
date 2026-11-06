@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.22'
+export const APP_VERSION = '3.8.23'
 export const BUILD_DATE = '2026-11-06'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-14'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-15'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -27,6 +27,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-15',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-16',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-17',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-18',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۲۲ (شناسه ممیزی MD-AUDIT-20261106-14 / فاز ۱۷: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-17) — بازطراحی کامل و ۱۰۰٪ منطبق بر تصاویر فلوت و دنتال‌کیر: نوبت‌دهی منطبق بر تصویر ۱ با نوار حساب، بنر آزمایشی، هیرو کارت بنفش با بج اسکویرکل تقویم، ریل کپسولی فیلترها (امروز، تقویم شمسی، همه نوبت‌ها، پزشکان و یونیت‌ها) و سربرگ امروز با دکمه افزودن بنفش؛ تنظیمات منطبق بر تصویر ۷ و ۹ با سوئیچ سگمنتد کلینیک/تبلیغات، فرم اطلاعات کلینیک با اینپوت‌های کپسولی ۲xl و دکمه تیره ذخیره، لیست کارت‌های تبلیغات و اطلاعیه‌ها با بج فعال/غیرفعال و حذف/نمایش؛ و قفل سراسری ساب‌ویو تمام‌صفحه iOS 27 با SubViewHeader و دکمه بازگشت استاندارد برای تمام بخش‌های پیشرفته مطب.'
+  'نسخه ۳.۸.۲۳ (شناسه ممیزی MD-AUDIT-20261106-15 / فاز ۱۸: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-18) — بازطراحی کامل و ۱۰۰٪ منطبق بر تصاویر فلوت و دنتال‌کیر: لابراتوار منطبق بر تصویر ۵ با هیرو کارت صورتی، ورودی جستجو، ریل چیپ‌های کپسولی (همه، ارسال‌شده، در حال ساخت، دریافت‌شده، تحویل بیمار) و کارت‌های سفارش با قیمت قرمز و دکمه‌های وضعیت؛ یادآوری‌ها منطبق بر تصویر ۶ با هیرو کارت قرمز، ۳ کارت شمارنده (امروز، گذشته، فوری)، ریل فیلتر و کارت‌های یادآوری با زنگوله اسکویرکل آبی/کهربایی و دکمه‌های انجام شد/تعویق/حذف؛ پرسنل و پزشکان منطبق بر تصویر ۸ با هیرو کارت سرمه‌ای، سوئیچ سگمنتد پرسنل/حقوق/سهم‌بندی، فیلد جستجو و کارت‌های پرسنل با آواتارهای حروفی رنگی، بج تایید و دکمه‌های ویرایش/حذف؛ پیام‌ها منطبق بر تصویر ۹ با هیرو کارت آبی، فید پیام‌های داخلی کلینیک با پاکت‌های اسکویرکل رنگی، بج‌های فوریت و پاپ‌آپ‌های تمام‌صفحه iOS 27 با SubViewHeader.'

@@ -3190,3 +3190,104 @@ select {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Floot & DentalCare Design System Tokens (Photos Adaptation)
+   ========================================================================== */
+
+:where(#root) .floot-dock-floating,
+.floot-dock-floating {
+  background: rgba(24, 21, 36, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+.dark .floot-dock-floating {
+  background: rgba(15, 18, 28, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+:where(#root) .dock-active-pill,
+.dock-active-pill {
+  background: #A7F3D0 !important;
+  color: #064E3B !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+}
+:where(#root) .dock-active-pill * {
+  color: #064E3B !important;
+}
+
+.card-floot-pastel-purple {
+  background: linear-gradient(135deg, #F5EEFF 0%, #EDE4FF 100%);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #581C87;
+}
+.dark .card-floot-pastel-purple {
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.25) 0%, rgba(59, 7, 100, 0.35) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.2);
+  color: #E9D5FF;
+}
+
+.card-floot-pastel-green {
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #065F46;
+}
+.dark .card-floot-pastel-green {
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.25) 0%, rgba(6, 78, 59, 0.35) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  color: #A7F3D0;
+}
+
+.card-floot-pastel-blue {
+  background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #075985;
+}
+.dark .card-floot-pastel-blue {
+  background: linear-gradient(135deg, rgba(7, 89, 133, 0.25) 0%, rgba(12, 74, 110, 0.35) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  color: #BAE6FD;
+}
+
+.card-floot-pastel-amber {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #92400E;
+}
+.dark .card-floot-pastel-amber {
+  background: linear-gradient(135deg, rgba(146, 64, 14, 0.25) 0%, rgba(120, 53, 15, 0.35) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  color: #FDE68A;
+}
+
+.card-floot-pastel-pink {
+  background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  color: #9D174D;
+}
+.dark .card-floot-pastel-pink {
+  background: linear-gradient(135deg, rgba(157, 23, 77, 0.25) 0%, rgba(131, 24, 67, 0.35) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.2);
+  color: #FBCFE8;
+}
+
+.corner-arrow-badge {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.dark .corner-arrow-badge {
+  background: rgba(15, 23, 42, 0.85);
+}

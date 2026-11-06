@@ -17,8 +17,9 @@ import {
   Eye,
   EyeOff,
   Search,
-  ChevronLeft,
   ChevronRight,
+  ArrowUpRight,
+  ArrowLeft,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
@@ -34,7 +35,6 @@ import { useAuth } from '../lib/auth'
 import { canAccess, REQUIRE_LOGIN, roleLabel } from '../lib/permissions'
 import { isAppLockEnabled } from '../lib/appLock'
 import { AppLockScreen } from './AppLockScreen'
-import { ModuleIconBadge } from './ModuleIconBadge'
 import { labOpenWork, appointmentsOpenWork, billingOpenWork, LEVEL_COLORS, type OpenWork } from '../lib/openWork'
 import { APP_VERSION } from '../lib/appVersion'
 import { toPersianDigits } from '../lib/persianDate'
@@ -476,8 +476,37 @@ const MODULE_METADATA: Record<string, { category: 'clinical' | 'operations' | 'i
   '/settings': { category: 'intelligence', description: 'پیکربندی کلینیک، پشتیبان‌گیری و امنیت' },
 }
 
+const PASTEL_CLASSES = [
+  'card-floot-pastel-purple',
+  'card-floot-pastel-green',
+  'card-floot-pastel-blue',
+  'card-floot-pastel-amber',
+  'card-floot-pastel-pink',
+]
+
+const MODULE_PASTEL_CLASS: Record<string, string> = {
+  '/laboratory': 'card-floot-pastel-blue',
+  '/implants': 'card-floot-pastel-pink',
+  '/billing': 'card-floot-pastel-amber',
+  '/cheques': 'card-floot-pastel-green',
+  '/inventory': 'card-floot-pastel-amber',
+  '/sms': 'card-floot-pastel-pink',
+  '/radiology': 'card-floot-pastel-blue',
+  '/calendar': 'card-floot-pastel-green',
+  '/prescriptions': 'card-floot-pastel-purple',
+  '/reminders': 'card-floot-pastel-pink',
+  '/staff': 'card-floot-pastel-green',
+  '/reports': 'card-floot-pastel-purple',
+  '/settings': 'card-floot-pastel-blue',
+  '/waiting-list': 'card-floot-pastel-green',
+  '/archive': 'card-floot-pastel-purple',
+  '/insurance': 'card-floot-pastel-amber',
+  '/roadmap': 'card-floot-pastel-purple',
+  '/personal-finance': 'card-floot-pastel-green',
+}
+
 // ── More drawer (Enterprise Services Hub) ─────────────────────────────
-function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate()
   const location = useLocation()
   const { profile, signOut } = useAuth()
@@ -533,12 +562,12 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           onClose()
         }}
       >
-        <div className="absolute inset-0 bg-black/40 backdrop-blur-md transition-opacity duration-300" />
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-md transition-opacity duration-300" />
         <div
           className="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto rounded-t-[32px] shadow-2xl pb-safe drawer-in flex flex-col overflow-hidden border-t border-white/80 dark:border-slate-700/80"
           style={{
-            maxHeight: '88dvh',
-            background: 'linear-gradient(165deg, rgba(255,255,255,0.98), rgba(248,250,252,0.95))',
+            maxHeight: '90dvh',
+            background: 'linear-gradient(165deg, rgba(255,255,255,0.98), rgba(248,250,252,0.96))',
           }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -549,17 +578,17 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
           </div>
 
-          {/* Header & Close */}
-          <div className="flex items-center justify-between px-5 pt-1 pb-3 shrink-0">
+          {/* Header & Close matching Floot */}
+          <div className="flex items-center justify-between px-5 pt-2 pb-3 shrink-0">
             <div>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                مرکز خدمات و ماژول‌های کلینیک
-                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300">
+              <h3 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                بیشتر • همه بخش‌ها
+                <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300">
                   {toPersianDigits(filteredModules.length)} ماژول
                 </span>
               </h3>
-              <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
-                دسترسی سریع و استاندارد به تمام بخش‌های بالینی، مدیریتی و هوشمندی مطب
+              <p className="text-2xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                دسترسی به تمام ماژول‌ها و ابزارهای یکپارچه مطب
               </p>
             </div>
             <button
@@ -568,36 +597,10 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 onClose()
               }}
               aria-label="بستن پنجره خدمات"
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all press-scale touch-manipulation"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all press-scale touch-manipulation"
             >
               <X size={18} />
             </button>
-          </div>
-
-          {/* Real-time Search Box */}
-          <div className="px-5 mb-2.5 shrink-0">
-            <div className="relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="جستجوی خدمات"
-                placeholder="جستجوی سریع در خدمات، انبار، بیمه، رادیولوژی، گزارش‌ها..."
-                className="w-full h-11 pr-10 pl-9 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all"
-              />
-              <Search
-                size={18}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
           </div>
 
           {/* Categorized Filter Chips */}
@@ -624,8 +627,8 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             ))}
           </div>
 
-          {/* Modules Grid — always 2-col on mobile to halve scroll length */}
-          <div className="grid grid-cols-2 gap-2 px-5 pb-4 overflow-y-auto min-h-0 flex-1">
+          {/* Modules Grid — 3-col Bento Grid matching Floot */}
+          <div className="grid grid-cols-3 gap-2 px-4 pb-3 overflow-y-auto min-h-0 flex-1">
             {filteredModules.length === 0 ? (
               <div className="col-span-full text-center py-12">
                 <Search size={32} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
@@ -635,10 +638,10 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 </p>
               </div>
             ) : (
-              filteredModules.map((item: ModuleIdentity) => {
+              filteredModules.map((item: ModuleIdentity, idx: number) => {
                 const Icon = item.icon
                 const active = isActive(item.path)
-                const meta = MODULE_METADATA[item.path]
+                const pastelClass = MODULE_PASTEL_CLASS[item.path] || PASTEL_CLASSES[idx % PASTEL_CLASSES.length]
                 return (
                   <button
                     key={item.path}
@@ -647,28 +650,26 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                       navigate(item.path)
                       onClose()
                     }}
-                    className={`card-tactile-3d min-h-[64px] p-3 rounded-2xl border transition-all press-scale text-right flex items-center justify-between gap-2 group touch-manipulation ${
-                      active
-                        ? 'bg-white dark:bg-slate-800 border-primary-500/60 ring-2 ring-primary-500/20 shadow-md'
-                        : 'bg-white/80 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs'
+                    className={`${pastelClass} relative min-h-[96px] p-2.5 rounded-2xl sm:rounded-3xl transition-all press-scale flex flex-col items-center justify-center text-center group touch-manipulation shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 ${
+                      active ? 'ring-2 ring-primary-500/70 shadow-md' : ''
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <ModuleIconBadge color={item.color} size={48}>
-                        <Icon size={32} strokeWidth={2.2} />
-                      </ModuleIconBadge>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
-                          {item.label}
-                          {active && <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />}
-                        </p>
-                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                          {meta?.description || 'امکانات و ابزارهای ماژول'}
-                        </p>
-                      </div>
+                    {/* Centered White Icon Container */}
+                    <div
+                      className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center group-hover:scale-110 transition-transform"
+                      style={{ color: item.color }}
+                    >
+                      <Icon size={24} strokeWidth={2.2} />
                     </div>
-                    <div className="text-slate-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors shrink-0">
-                      <ChevronLeft size={16} />
+
+                    {/* Title */}
+                    <p className="text-2xs sm:text-xs font-black text-slate-800 dark:text-slate-100 truncate w-full mt-1.5 leading-tight">
+                      {item.label}
+                    </p>
+
+                    {/* Corner arrow badge */}
+                    <div className="corner-arrow-badge text-slate-400 group-hover:text-primary-600 transition-colors">
+                      <ArrowUpRight size={10} strokeWidth={2.5} />
                     </div>
                   </button>
                 )
@@ -676,10 +677,38 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             )}
           </div>
 
+          {/* Floating Search Dock at Bottom matching Floot */}
+          <div className="px-4 py-2 shrink-0 bg-transparent">
+            <div className="floot-dock-floating rounded-full p-1.5 flex items-center gap-2 max-w-md mx-auto shadow-xl">
+              <div className="w-9 h-9 rounded-full bg-[#A7F3D0] text-emerald-950 flex items-center justify-center shrink-0 shadow-sm">
+                <ArrowLeft size={16} strokeWidth={2.5} />
+              </div>
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="جستجوی خدمات"
+                  placeholder="جستجو در همه بخش‌ها..."
+                  className="w-full bg-transparent text-white placeholder:text-slate-400 text-xs font-bold outline-none px-2"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute left-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+              <Search size={16} className="text-slate-400 shrink-0 ml-2 pointer-events-none" />
+            </div>
+          </div>
+
           {/* Profile and Logout Footer */}
-          <div className="mt-auto px-5 py-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md">
+          <div className="mt-auto px-5 py-2.5 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                 {profile?.full_name ? profile.full_name.charAt(0) : 'م'}
               </div>
               <div className="min-w-0">
@@ -696,10 +725,10 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 h.tap()
                 setLogoutConfirmOpen(true)
               }}
-              className="btn-tactile-3d flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 transition-all press-scale touch-manipulation"
+              className="btn-tactile-3d flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 transition-all press-scale touch-manipulation"
             >
-              <LogOut size={14} />
-              <span>خروج از حساب</span>
+              <LogOut size={13} />
+              <span>خروج</span>
             </button>
           </div>
         </div>
@@ -715,7 +744,7 @@ function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 // ── Bottom Tab Bar ──────────────────────────────────────
-function BottomTabBar() {
+export function BottomTabBar() {
   const navigate = useNavigate()
   const location = useLocation()
   const { profile } = useAuth()
@@ -784,18 +813,16 @@ function BottomTabBar() {
 
          Do not reintroduce a positioning transform on this element. */}
       <nav
-        className="bottom-dock raised-surface fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-2xl sm:pb-0"
+        className="bottom-dock floot-dock-floating fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0"
         role="navigation"
         aria-label="ناوبری اصلی"
       >
-        <div className="flex items-stretch h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
+        <div className="flex items-center justify-around h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
           {visiblePrimary.map((item: ModuleIdentity, index: number) => {
             const Icon = item.icon
             const active = isActive(item.path)
-            // Apple HIG & Google Material Design 3 ergonomics:
-            // Mobile viewports (< 640px / max-sm) limit bottom navigation to maximum 4 primary destinations + 1 More drawer tab (5 tabs total).
-            // Tablet & Desktop viewports (sm:) display all 6 primary destinations + More.
             const isDesktopOnly = index >= 4
+            const w = openWork[item.path]
             return (
               <button
                 key={item.path}
@@ -809,63 +836,43 @@ function BottomTabBar() {
                 }}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
-                className={`${isDesktopOnly ? 'hidden sm:flex' : 'flex'} flex-1 flex-col items-center justify-center gap-0.5 transition-all-smooth press-scale group min-h-[48px] touch-manipulation`}
-                style={{ color: `color-mix(in srgb, ${item.color} 50%, #183044)` }}
+                className={`${isDesktopOnly ? 'hidden sm:flex' : 'flex'} flex-1 flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation`}
               >
-                <div
-                  className={`dock-icon-badge relative transition-all duration-300 flex flex-col items-center justify-center ${
-                    active ? 'p-1.5 px-3 rounded-2xl scale-105' : 'p-1 px-2 rounded-xl hover:scale-105'
-                  }`}
-                  style={
-                    active
-                      ? {
-                          backgroundColor: `color-mix(in srgb, ${item.color} 18%, white)`,
-                          border: `1.5px solid color-mix(in srgb, ${item.color} 45%, transparent)`,
-                          boxShadow: `0 4px 16px color-mix(in srgb, ${item.color} 35%, transparent), 0 1px 3px rgba(0,0,0,0.06)`,
-                        }
-                      : {
-                          backgroundColor: `color-mix(in srgb, ${item.color} 18%, #f8f7f3)`,
-                          border: `1px solid color-mix(in srgb, ${item.color} 38%, transparent)`,
-                          boxShadow: `0 6px 11px -4px color-mix(in srgb, ${item.color} 42%, transparent), inset 0 1px 0 rgba(255,255,255,.9)`,
-                        }
-                  }
-                >
-                  <Icon size={active ? 29 : 26} strokeWidth={active ? 2.5 : 2.2} />
-                  {(() => {
-                    const w = openWork[item.path]
-                    if (!w || w.count === 0) return null
-                    return (
+                {active ? (
+                  <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
+                    <Icon size={20} strokeWidth={2.4} />
+                    <span className="tab-bar-label text-xs font-black leading-none">{item.label}</span>
+                    {w && w.count > 0 && (
                       <span
-                        className="absolute -top-1 -left-1 min-w-[17px] h-[17px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center border border-white dark:border-slate-900 shadow-sm animate-pulse"
+                        className="min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
                         style={{ backgroundColor: LEVEL_COLORS[w.level] }}
                         aria-label={`${w.count} کار باز`}
                       >
                         {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                       </span>
-                    )
-                  })()}
-                </div>
-                <span
-                  className={`tab-bar-label text-2xs leading-tight tracking-tight transition-all ${
-                    active ? 'font-black' : 'font-bold group-hover:opacity-100'
-                  }`}
-                  /* MOD-FIX-021 | The mix ratio is theme-dependent.
-                     This used to be an inline `color-mix(accent 50%, #183044)`,
-                     a mid-dark tone tuned for the light dock. On the dark dock
-                     that same tone falls under 4.5:1, so four tab labels failed
-                     WCAG 1.4.3 in dark mode. Hand the accent to CSS as a
-                     variable and let index.css pick a mix per theme — the same
-                     arrangement `.settings-tab` already uses for --tab-color. */
-                  style={{ '--label-accent': item.color } as React.CSSProperties}
-                  aria-hidden="true"
-                >
-                  {item.label}
-                </span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
+                    <Icon size={23} strokeWidth={2.1} />
+                    {w && w.count > 0 && (
+                      <span
+                        className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                        style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                        aria-label={`${w.count} کار باز`}
+                      >
+                        {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                      </span>
+                    )}
+                    <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                      {item.label}
+                    </span>
+                  </div>
+                )}
               </button>
             )
           })}
           {(() => {
-            const moreColor = '#c026d3' // Distinct Vivid Fuchsia (no two modules share this color)
             return (
               <button
                 onClick={() => {
@@ -874,42 +881,21 @@ function BottomTabBar() {
                 }}
                 aria-label="بخش‌های بیشتر"
                 aria-expanded={moreOpen}
-                className="flex-1 flex flex-col items-center justify-center gap-0.5 transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
-                style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }}
+                className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
               >
-                <div
-                  className={`dock-icon-badge transition-all duration-300 flex flex-col items-center justify-center ${
-                    isMoreActive ? 'p-1.5 px-3 rounded-2xl scale-105' : 'p-1 px-2 rounded-xl hover:scale-105'
-                  }`}
-                  style={
-                    isMoreActive
-                      ? {
-                          backgroundColor: `color-mix(in srgb, ${currentMod?.color || moreColor} 18%, white)`,
-                          border: `1.5px solid color-mix(in srgb, ${currentMod?.color || moreColor} 45%, transparent)`,
-                          boxShadow: `0 4px 16px color-mix(in srgb, ${currentMod?.color || moreColor} 35%, transparent)`,
-                        }
-                      : {
-                          backgroundColor: `color-mix(in srgb, ${moreColor} 18%, #f8f7f3)`,
-                          border: `1px solid color-mix(in srgb, ${moreColor} 38%, transparent)`,
-                          boxShadow: `0 6px 11px -4px color-mix(in srgb, ${moreColor} 42%, transparent), inset 0 1px 0 rgba(255,255,255,.9)`,
-                        }
-                  }
-                >
-                  <MoreHorizontal
-                    size={isMoreActive ? 29 : 26}
-                    strokeWidth={isMoreActive ? 2.5 : 2.2}
-                    style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }}
-                  />
-                </div>
-                <span
-                  className={`tab-bar-label text-2xs leading-tight tracking-tight transition-all ${
-                    isMoreActive ? 'font-black' : 'font-bold group-hover:opacity-100'
-                  }`}
-                  style={{ color: isMoreActive && currentMod ? currentMod.color : moreColor }}
-                  aria-hidden="true"
-                >
-                  بیشتر
-                </span>
+                {isMoreActive ? (
+                  <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
+                    <MoreHorizontal size={20} strokeWidth={2.4} />
+                    <span className="tab-bar-label text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                  </div>
+                ) : (
+                  <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
+                    <MoreHorizontal size={23} strokeWidth={2.1} />
+                    <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                      بیشتر
+                    </span>
+                  </div>
+                )}
               </button>
             )
           })()}

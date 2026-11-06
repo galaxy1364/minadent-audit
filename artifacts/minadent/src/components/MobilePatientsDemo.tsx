@@ -609,16 +609,22 @@ export function MobilePatientsDemo({
                     navigate(`/patients/${patient.id}`)
                   }}
                   aria-label={`مشاهده پرونده ${patient.first_name} ${patient.last_name}`}
-                  className="flex items-center gap-2.5 min-w-0 text-right rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                  className="flex items-center gap-3 min-w-0 text-right rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
                 >
-                  <div className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
+                  <div
+                    className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-white font-black text-base flex items-center justify-center shadow-xs shrink-0 ${
+                      (patient.first_name?.charCodeAt(0) || 0) % 2 === 0
+                        ? 'bg-emerald-500'
+                        : 'bg-pink-500'
+                    }`}
+                  >
                     {patient.first_name?.[0] || 'ب'}
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                    <span className="block text-sm font-black text-slate-900 dark:text-slate-100 truncate">
                       {patient.first_name} {patient.last_name}
                     </span>
-                    <span className="patient-file-badge block text-3xs font-bold text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded-lg px-1.5 py-0.5 mt-0.5">
+                    <span className="patient-file-badge block text-2xs font-bold text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                       #{toPersianDigits(patient.file_number || '')} ·{' '}
                       {privacyMode ? maskPhoneNumber(patient.phone || '') : toPersianDigits(patient.phone || '')}
                     </span>
@@ -807,15 +813,21 @@ export function MobilePatientsDemo({
                           aria-label={`جزئیات مالی و درمانی ${p.first_name} ${p.last_name}`}
                           className="flex items-start justify-between gap-2 w-full text-right"
                         >
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 min-w-[36px] rounded-xl bg-teal-700 text-white font-black text-xs flex items-center justify-center">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-white font-black text-base flex items-center justify-center shadow-xs shrink-0 ${
+                                (p.first_name?.charCodeAt(0) || 0) % 2 === 0
+                                  ? 'bg-emerald-500'
+                                  : 'bg-pink-500'
+                              }`}
+                            >
                               {p.first_name?.[0] || 'ب'}
                             </div>
                             <div>
-                              <p className="text-xs font-black text-slate-900 dark:text-slate-100">
+                              <p className="text-sm font-black text-slate-900 dark:text-slate-100">
                                 {p.first_name} {p.last_name}
                               </p>
-                              <p className="inline-block text-3xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-0.5 mt-1 font-mono">
+                              <p className="inline-block text-2xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-0.5 mt-0.5 font-mono">
                                 پرونده #{toPersianDigits(p.file_number || '')} ·{' '}
                                 {privacyMode ? maskPhoneNumber(p.phone || '') : toPersianDigits(p.phone || '')}
                               </p>
@@ -823,11 +835,11 @@ export function MobilePatientsDemo({
                           </div>
 
                           {isDebtor ? (
-                            <span className="text-3xs font-black px-2 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
-                              مانده {formatCurrency(fin.balance)}
+                            <span className="text-xs font-black px-2 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                              {formatCurrency(fin.balance)} ت
                             </span>
                           ) : (
-                            <span className="text-2xs font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
                               تسویه
                             </span>
                           )}

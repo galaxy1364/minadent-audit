@@ -415,6 +415,19 @@ function QuickAction({
   delay: number
 }) {
   const theme = tileThemes[color]
+  const pastelColorMap: Record<TileColor, string> = {
+    violet: 'card-floot-pastel-purple',
+    lime: 'card-floot-pastel-green',
+    sky: 'card-floot-pastel-blue',
+    amber: 'card-floot-pastel-amber',
+    pink: 'card-floot-pastel-pink',
+    teal: 'card-floot-pastel-green',
+    rose: 'card-floot-pastel-pink',
+    indigo: 'card-floot-pastel-purple',
+    emerald: 'card-floot-pastel-green',
+  }
+  const pastelClass = pastelColorMap[color] || 'card-floot-pastel-purple'
+
   return (
     <button
       onClick={() => {
@@ -423,17 +436,14 @@ function QuickAction({
       }}
       aria-label={label}
       style={{ animationDelay: `${delay}ms` }}
-      className={`tile-in card-lift card-tactile-3d relative overflow-hidden flex flex-col items-center justify-center gap-1.5 p-2 rounded-2xl bg-gradient-to-br ${theme.bg} border-t border-t-white/80 dark:border-t-white/10 border border-slate-200/60 dark:border-slate-700 shadow-md shadow-slate-900/5 min-h-[66px] flex-1 focus:outline-none focus:ring-4 ${theme.ring} press-scale hover:-translate-y-0.5 active:translate-y-0.5 transition-all`}
+      className={`tile-in ${pastelClass} relative overflow-hidden flex flex-col items-center justify-center gap-1.5 p-2 rounded-2xl sm:rounded-3xl shadow-xs hover:shadow-md min-h-[76px] flex-1 press-scale hover:-translate-y-0.5 active:translate-y-0.5 transition-all`}
     >
-      <div
-        className={`absolute -bottom-6 -left-6 w-16 h-16 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-lg pointer-events-none opacity-40`}
-      />
-      <ModuleIconBadge color={theme.solidColor} size={48}>
-        <div className="float-bounce">
-          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 40 }) : icon}
+      <div className="w-10 h-10 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center shrink-0">
+        <div style={{ color: theme.solidColor }}>
+          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 22, strokeWidth: 2.2 }) : icon}
         </div>
-      </ModuleIconBadge>
-      <span className={`relative text-2xs font-extrabold ${theme.text} truncate max-w-full drop-shadow-xs`}>
+      </div>
+      <span className="relative text-2xs font-black text-slate-800 dark:text-slate-100 truncate max-w-full">
         {label}
       </span>
     </button>
@@ -1551,6 +1561,41 @@ function AdminDashboard({ role }: { role: string }) {
             </div>
           </div>
         )}
+        {/* ═══ Floot Style Hero Header & Status Banner ══════════════ */}
+        <div className="flex items-center justify-between px-1 pt-1 pb-1">
+          <div>
+            <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              مرکز فرمان امروز
+              <Sparkles size={18} className="text-violet-500 animate-pulse" />
+            </h1>
+          </div>
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+            {toJalaliStringPretty(todayStr)}
+          </span>
+        </div>
+
+        {/* Floot Dark Status Banner */}
+        <div className="floot-dock-floating rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-lg">
+          <button
+            onClick={() => {
+              h.confirm()
+              navigate('/appointments')
+            }}
+            aria-label="نوبت جدید"
+            className="bg-[#A7F3D0] hover:bg-emerald-300 active:scale-95 text-emerald-950 font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all press-scale shrink-0"
+          >
+            <Plus size={16} strokeWidth={2.6} />
+            <span>نوبت جدید</span>
+          </button>
+
+          <div className="flex items-center gap-2 text-right">
+            <span className="text-xs font-bold text-slate-200">
+              مرکز آماده است · {toPersianDigits(currentApptCount)} نوبت امروز
+            </span>
+            <Activity size={18} className="text-emerald-400 animate-pulse" />
+          </div>
+        </div>
+
         {/* ═══ Clean 1-Row Compact Date & Toolbar Header ══════════════ */}
         <div
           className="tile-in flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200/60 dark:border-slate-700/60 shadow-xs"
@@ -1816,10 +1861,10 @@ function AdminDashboard({ role }: { role: string }) {
           )}
         </Card>
 
-        {/* ═══ Quick Actions ══════════════════════════════════════════ */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-2xs font-bold text-slate-400 dark:text-slate-500">دسترسی سریع</span>
+        {/* ═══ Quick Actions & Floot Bento Modules ══════════════════════════════════════════ */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-slate-800 dark:text-slate-200">شروع سریع و میانبرهای ضروری</span>
             <button
               onClick={() => {
                 h.tap()
@@ -1871,6 +1916,65 @@ function AdminDashboard({ role }: { role: string }) {
                 )}
               </div>
             ))}
+          </div>
+
+          {/* Floot Main Clinic Sections (بخش‌های اصلی مطب) */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-black text-slate-800 dark:text-slate-200">بخش‌های اصلی مطب</span>
+              <button
+                onClick={() => navigate('/appointments')}
+                className="text-2xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-0.5 hover:underline"
+              >
+                <span>همه بخش‌ها</span>
+                <ChevronLeft size={14} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* پذیرش و پرونده */}
+              <button
+                onClick={() => {
+                  h.select()
+                  navigate('/patients')
+                }}
+                className="card-floot-pastel-green relative p-4 rounded-3xl transition-all press-scale text-right flex items-center justify-between gap-3 shadow-xs hover:shadow-md min-h-[96px] group"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform shrink-0">
+                    <GlyphPatients size={26} strokeWidth={2.2} />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">پذیرش و پرونده</h4>
+                    <p className="text-2xs text-slate-600 dark:text-slate-300 mt-0.5">ثبت بیمار و پرونده هوشمند</p>
+                  </div>
+                </div>
+                <div className="corner-arrow-badge text-emerald-700 group-hover:scale-110 transition-transform">
+                  <ArrowUpRight size={11} strokeWidth={2.5} />
+                </div>
+              </button>
+
+              {/* نوبت‌دهی و تقویم */}
+              <button
+                onClick={() => {
+                  h.select()
+                  navigate('/appointments')
+                }}
+                className="card-floot-pastel-purple relative p-4 rounded-3xl transition-all press-scale text-right flex items-center justify-between gap-3 shadow-xs hover:shadow-md min-h-[96px] group"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center text-violet-600 group-hover:scale-110 transition-transform shrink-0">
+                    <GlyphAppointments size={26} strokeWidth={2.2} />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">نوبت‌دهی و تقویم</h4>
+                    <p className="text-2xs text-slate-600 dark:text-slate-300 mt-0.5">زمان‌بندی و مدیریت نوبت</p>
+                  </div>
+                </div>
+                <div className="corner-arrow-badge text-violet-700 group-hover:scale-110 transition-transform">
+                  <ArrowUpRight size={11} strokeWidth={2.5} />
+                </div>
+              </button>
+            </div>
           </div>
         </div>
 

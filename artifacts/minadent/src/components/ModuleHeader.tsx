@@ -5,7 +5,6 @@ import { ChevronLeft, Settings2 } from 'lucide-react'
 import { modules } from '../theme/modules'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-import { ModuleIconBadge } from './ModuleIconBadge'
 
 export function ModuleHeader({
   moduleKey,
@@ -23,20 +22,31 @@ export function ModuleHeader({
   const Icon = mod.icon
 
   return (
-    <div className="relative overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl card-tactile-3d shadow-md">
+    <div
+      className="relative overflow-hidden rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 border border-slate-200/70 dark:border-slate-700/60 shadow-xs"
+      style={{
+        background: `linear-gradient(135deg, color-mix(in srgb, ${mod.color} 10%, white) 0%, color-mix(in srgb, ${mod.color} 22%, white) 100%)`,
+      }}
+    >
+      <div className="dark:bg-slate-900/95 absolute inset-0 -z-10 dark:block hidden" />
       <div
-        className="absolute -top-12 -left-12 w-48 h-48 rounded-full blur-3xl pointer-events-none breathe-slow"
-        style={{ background: `radial-gradient(circle, ${mod.color}55, transparent 70%)` }}
+        className="absolute -top-10 -left-10 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-40 breathe-slow"
+        style={{ background: `radial-gradient(circle, ${mod.color}, transparent 70%)` }}
       />
       <div className="relative flex items-center gap-3.5">
-        <ModuleIconBadge color={mod.color} gradient={mod.gradient} size={56} rounded="rounded-2xl">
-          <Icon size={32} strokeWidth={2} />
-        </ModuleIconBadge>
+        <div
+          className="w-13 h-13 min-w-[52px] min-h-[52px] rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center shrink-0"
+          style={{ color: mod.color }}
+        >
+          <Icon size={28} strokeWidth={2.2} />
+        </div>
         <div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 leading-tight tracking-tight">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight tracking-tight">
             {title}
           </h1>
-          {subtitle && <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-2xs sm:text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">{subtitle}</p>
+          )}
         </div>
       </div>
       {action && <div className="relative shrink-0 flex items-center gap-2">{action}</div>}
@@ -59,15 +69,14 @@ export function ModuleStatCard({
   if (!mod) return null
 
   return (
-    <div className="relative overflow-hidden rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700/70 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md card-tactile-3d shadow-sm transition-all-smooth press-scale">
-      <div
-        className="absolute -top-8 -left-8 w-28 h-28 rounded-full blur-2xl pointer-events-none breathe-slow"
-        style={{ background: `radial-gradient(circle, ${mod.color}45, transparent 70%)` }}
-      />
+    <div className="relative overflow-hidden rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700/70 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-xs hover:shadow-md transition-all-smooth press-scale">
       <div className="relative flex items-center gap-3">
-        <ModuleIconBadge color={mod.color} gradient={mod.gradient} size={40} rounded="rounded-xl">
-          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 26 }) : icon}
-        </ModuleIconBadge>
+        <div
+          className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center shrink-0"
+          style={{ color: mod.color }}
+        >
+          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 22, strokeWidth: 2.2 }) : icon}
+        </div>
         <div className="min-w-0">
           <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">{label}</p>
           <p className="text-base font-black text-slate-900 dark:text-slate-100 whitespace-normal break-words tabular-nums">

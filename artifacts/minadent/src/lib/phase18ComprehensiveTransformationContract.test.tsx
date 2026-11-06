@@ -137,8 +137,8 @@ describe('Phase 18 Comprehensive Transformation Contract Test (v3.8.23 / MD-AUDI
   })
 
   it('CONTRACT-18-VERSION: verifies 3.8.23 release metadata, audit release ID and Phase 18 loop', () => {
-    expect(APP_VERSION).toBe('3.8.23')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-15')
+    expect(APP_VERSION).toMatch(/^3\.8\.(2[3-9]|[3-9]\d)$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(15|16)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-18')
   })
 

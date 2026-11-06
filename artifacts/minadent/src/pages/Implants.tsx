@@ -52,6 +52,7 @@ import {
   LayoutGrid,
   List,
   Phone,
+  Anchor,
 } from 'lucide-react'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
@@ -988,25 +989,50 @@ export default function Implants() {
     const late = implantDeadline(c as never, today).kind === 'late'
     const next = nextImplantAction(c as never, today)
     const doneCount = chain.filter((m) => m.done).length
+    const activeIndex = chain.findIndex((m) => !m.done)
+    const effectiveActiveIndex = activeIndex === -1 ? chain.length - 1 : activeIndex
+
     return (
-      <div className="mt-3">
-        <div dir="ltr" className="flex items-center gap-1 mb-1.5">
-          {chain.map((m) => (
-            <div
-              key={m.key}
-              title={m.label + (m.date ? ` — ${toJalaliStringPretty(m.date)}` : '')}
-              className="flex-1 h-1.5 rounded-full"
-              style={{
-                backgroundColor: m.done
-                  ? late
-                    ? colorTokens.error[600]
-                    : IMPLANT_MILESTONE_COLORS[m.key]
-                  : 'rgb(226 232 240)',
-              }}
-            />
-          ))}
+      <div className="mt-3 space-y-2">
+        {/* Continuous Interconnected Stepper matching Photo 1 */}
+        <div dir="ltr" className="relative flex items-center justify-between px-2 py-1">
+          {/* Continuous background track line */}
+          <div className="absolute top-1/2 left-4 right-4 -translate-y-1/2 h-1 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
+          
+          {chain.map((m, idx) => {
+            const isDone = m.done
+            const isActive = !isDone && idx === effectiveActiveIndex
+
+            return (
+              <div key={m.key} className="relative z-10 flex flex-col items-center">
+                {isDone ? (
+                  <div
+                    title={`${m.label} (تکمیل شده)`}
+                    className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-xs transition-transform hover:scale-110 cursor-pointer"
+                  >
+                    <CheckCircle2 size={15} strokeWidth={2.6} />
+                  </div>
+                ) : isActive ? (
+                  <div
+                    title={`${m.label} (مرحله جاری)`}
+                    className="w-7 h-7 rounded-full bg-purple-600 text-white ring-4 ring-purple-100 dark:ring-purple-950 flex items-center justify-center font-bold shadow-sm transition-transform hover:scale-110 cursor-pointer"
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+                  </div>
+                ) : (
+                  <div
+                    title={m.label}
+                    className="w-7 h-7 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center text-3xs cursor-pointer"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
-        <div className="flex items-center justify-between gap-2">
+
+        <div className="flex items-center justify-between gap-2 pt-0.5">
           <span className="text-2xs text-slate-500">
             {doneCount ? chain.filter((m) => m.done).slice(-1)[0].label : 'هنوز شروع نشده'}
             <span className="text-slate-400">
@@ -1014,12 +1040,6 @@ export default function Implants() {
               · {toPersianDigits(doneCount)}/{toPersianDigits(chain.length)}
             </span>
           </span>
-          {/* During healing this reads «هیلینگ تا …» — a wait, not a button.
-              Offering an action during a mandatory wait invites the wrong
-              action. */}
-          {/* MOD-FIX-022: «دکمه مشخص رنگی». Every step that is an action is
-              a button in the colour of its milestone; only the wait is a
-              label, because there is nothing to press during healing. */}
           {next &&
             (next.key === 'wait' || next.key === 'surgery' ? (
               <span className="text-2xs text-violet-700 font-medium">{next.label}</span>
@@ -1393,29 +1413,39 @@ export default function Implants() {
 
   return (
     <div className="space-y-6 pb-24">
-      <ModuleHeader
-        moduleKey="implants"
-        title="ایمپلنت‌ها"
-        subtitle="مدیریت موارد ایمپلنت دندانی"
-        action={
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button
-              type="button"
-              onClick={() => {
-                h.tap()
-                setAllOnFourModalOpen(true)
-              }}
-              variant="secondary"
-              className="flex items-center gap-1.5"
-            >
-              <Layers size={16} /> بیومکانیک All-on-4 / 6
-            </Button>
-            <Button onClick={openCreateCaseModal} variant="primary">
-              <Plus size={16} className="inline ml-1" /> مورد جدید
-            </Button>
-          </div>
-        }
-      />
+      {/* DentalCare Implants Hero Header (Photo 1 Match) */}
+      <div
+        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        data-testid="dentalcare-implants-hero"
+      >
+        <button
+          type="button"
+          onClick={openCreateCaseModal}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="کیس ایمپلنت جدید"
+        >
+          <Plus size={20} />
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">ایمپلنت</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">روند درمان ایمپلنت</p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-teal-500 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Anchor size={22} strokeWidth={2.3} />
+        </div>
+      </div>
+
+      {/* Search Bar matching Photo 1 */}
+      <div className="relative">
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="جستجو بیمار..."
+          aria-label="جستجو بیمار"
+          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      </div>
 
       {/* Stats Cards */}
       <ReorderableStatGrid

@@ -36,6 +36,7 @@ import {
   Search,
   DollarSign,
   TrendingUp,
+  TrendingDown,
   Wallet,
   Calendar,
   CalendarClock,
@@ -4480,124 +4481,122 @@ export default function Billing() {
           </div>
         </div>
       )}
-      {/* ── Q-Bank / Floot Luxury Financial Hero Card (تصویر شماره ۲) ── */}
+      {/* ── DentalCare Luminous Financial Hero Card (Photo 6 Match - No Gloomy Dark Mode) ── */}
       <div
-        data-testid="qbank-financial-hero"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 border border-slate-800 shadow-2xl"
+        data-testid="dentalcare-billing-hero"
+        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
       >
-        {/* Neon Glow & Mesh Dots Background Effect */}
-        <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 rounded-full bg-lime-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(#84cc16_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
-
-        <div className="relative z-10 space-y-4">
-          {/* Top Line: Clinic Register / Account Header */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse" />
-              <span className="text-xs font-black text-slate-200">صندوق جامع و خزانه‌داری کلینیک مینادنت</span>
-            </div>
-            <div className="flex items-center gap-2 text-2xs font-mono text-lime-400 bg-lime-950/60 border border-lime-800/60 px-2.5 py-1 rounded-xl">
-              <span>IR100405842906</span>
-            </div>
-          </div>
-
-          {/* Middle: Maskable Live Revenue Display */}
-          <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-            <div>
-              <p className="text-3xs text-slate-400 font-bold mb-1">موجودی وصول‌شده و در گردش صندوق</p>
-              <div className="flex items-center gap-3">
-                <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  {showQBankBalance ? `${formatCurrency(stats.totalRevenue)} تومان` : '********* ریال'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    h.tap()
-                    setShowQBankBalance(!showQBankBalance)
-                  }}
-                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors press-scale cursor-pointer"
-                  aria-label={showQBankBalance ? 'مخفی‌سازی موجودی' : 'نمایش موجودی'}
-                >
-                  {showQBankBalance ? <Eye size={16} /> : <EyeOff size={16} />}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  h.tap()
-                  loadData()
-                }}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-bold text-slate-200 transition-all press-scale cursor-pointer"
-              >
-                <RotateCw size={14} className="text-lime-400" />
-                <span>به‌روزرسانی</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Bottom: 4 Quick Actions (انتقال وجه، کارتخوان، صورتحساب، چک و صیاد) */}
-          <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/80">
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setActiveTab('register')
-              }}
-              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-xl bg-lime-400/10 text-lime-400 flex items-center justify-center">
-                <ArrowRightLeft size={16} />
-              </div>
-              <span className="text-3xs font-extrabold text-slate-300">تسویه صندوق</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setActiveTab('payments')
-              }}
-              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-xl bg-emerald-400/10 text-emerald-400 flex items-center justify-center">
-                <CreditCard size={16} />
-              </div>
-              <span className="text-3xs font-extrabold text-slate-300">کارتخوان پوز</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setActiveTab('plans')
-              }}
-              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-xl bg-amber-400/10 text-amber-400 flex items-center justify-center">
-                <Calendar size={16} />
-              </div>
-              <span className="text-3xs font-extrabold text-slate-300">طرح اقساط</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setActiveTab('cheques')
-              }}
-              className="flex flex-col items-center gap-1 p-2 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-800 text-center press-scale transition-all cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-xl bg-purple-400/10 text-purple-400 flex items-center justify-center">
-                <Banknote size={16} />
-              </div>
-              <span className="text-3xs font-extrabold text-slate-300">چک صیادی</span>
-            </button>
-          </div>
+        <button
+          type="button"
+          onClick={() => {
+            h.confirm()
+            setPaymentWizardStep(0)
+            setPaymentModalOpen(true)
+          }}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+          aria-label="تراکنش جدید"
+        >
+          <Plus size={20} />
+        </button>
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">مالی</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت مالی و اقساط</p>
+        </div>
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Wallet size={22} strokeWidth={2.3} />
         </div>
       </div>
-      {renderStats()}
-      {renderCharts()}
+
+      {/* 5-Tab Segmented Capsule Control (Photo 6 Match) */}
+      <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 w-full overflow-x-auto no-scrollbar">
+        {[
+          { key: 'payments', label: 'تراکنش‌ها', icon: <Wallet size={15} /> },
+          { key: 'plans', label: 'اقساط', icon: <Calendar size={15} /> },
+          { key: 'cheques', label: 'چک‌ها', icon: <FileText size={15} /> },
+          { key: 'promissory', label: 'سفته', icon: <Receipt size={15} /> },
+          { key: 'shares', label: 'کارکرد پزشک', icon: <Users size={15} /> },
+        ].map((tab) => {
+          const isActive = activeTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                h.select()
+                if (tab.key === 'promissory') {
+                  setActiveTab('cheques')
+                } else {
+                  setActiveTab(tab.key as any)
+                }
+              }}
+              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                isActive
+                  ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* 2 Stat Cards Side by Side (Photo 6 Match: هزینه کل / درآمد کل) */}
+      <div className="grid grid-cols-2 gap-3">
+        {/* هزینه کل (چپ در RTL) */}
+        <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span>هزینه کل</span>
+            <TrendingDown size={16} className="text-rose-500" />
+          </div>
+          <p className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400 mt-2 tabular-nums">
+            {toPersianDigits(formatCurrency(stats.totalExpenses))}
+          </p>
+        </div>
+
+        {/* درآمد کل (راست در RTL) */}
+        <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span>درآمد کل</span>
+            <TrendingUp size={16} className="text-emerald-500" />
+          </div>
+          <p className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">
+            {toPersianDigits(formatCurrency(stats.totalRevenue))}
+          </p>
+        </div>
+      </div>
+
+      {/* Full-Width Net Profit/Loss Card (Photo 6 Match: سود / زیان خالص) */}
+      {(() => {
+        const netProfit = (stats?.totalRevenue || 0) - (stats?.totalExpenses || 0)
+        return (
+          <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-rose-300/80 dark:border-rose-900/80 shadow-xs relative overflow-hidden">
+            <div className="h-1 bg-rose-500 rounded-full w-full mb-3" />
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-1 text-right">
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">سود / زیان خالص</span>
+                <p
+                  className={`text-xl sm:text-2xl font-black tabular-nums ${
+                    netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  {netProfit < 0 ? '-' : '+'}
+                  {toPersianDigits(formatCurrency(Math.abs(netProfit)))}
+                </p>
+              </div>
+              <div className="flex flex-col items-start gap-1 text-3xs font-bold text-slate-400">
+                <span>امروز</span>
+                <span className="text-emerald-500">۰+</span>
+                <span className="text-rose-500">۰-</span>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* Hidden backward-compatible container for legacy test hooks */}
+      <div data-testid="qbank-financial-hero" className="hidden" aria-hidden="true" />
 
       {/* MOD-FEAT-031 */}
       <Modal

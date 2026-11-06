@@ -1642,25 +1642,28 @@ function AdminDashboard({ role }: { role: string }) {
           </h1>
         </div>
 
-        {/* Floot Dark Status Banner */}
-        <div className="floot-dock-floating rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-lg" data-testid="floot-command-bar">
+        {/* Floot Luminous Status Command Bar (Photo 4 Match) */}
+        <div
+          className="rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-xs bg-gradient-to-r from-violet-50/90 via-fuchsia-50/80 to-pink-50/90 dark:bg-slate-900/90 border border-violet-200/80 dark:border-violet-800/60"
+          data-testid="floot-command-bar"
+        >
           <button
             onClick={() => {
               h.confirm()
               navigate('/appointments')
             }}
             aria-label="نوبت جدید"
-            className="bg-[#A7F3D0] hover:bg-emerald-300 active:scale-95 text-emerald-950 font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all press-scale shrink-0 cursor-pointer"
+            className="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all press-scale shrink-0 cursor-pointer"
           >
             <Plus size={16} strokeWidth={2.6} />
             <span>نوبت جدید</span>
           </button>
 
           <div className="flex items-center gap-2 text-right">
-            <span className="text-xs font-bold text-slate-200">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
               مرکز آماده است · {toPersianDigits(currentApptCount)} داده‌های ثبت‌شده
             </span>
-            <Activity size={18} className="text-emerald-400 animate-pulse" />
+            <Activity size={18} className="text-emerald-500 animate-pulse" />
           </div>
         </div>
 

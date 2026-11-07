@@ -1,3 +1,5 @@
+import React from 'react'
+
 export function MinadentLogo({ size = 36, className = '' }: { size?: number; className?: string }) {
   return (
     <svg

@@ -1,4 +1,5 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
+import React from 'react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'

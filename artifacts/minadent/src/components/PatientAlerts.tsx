@@ -2,7 +2,7 @@
 //
 // All the decisions about WHAT to show live in lib/patientAlerts.ts so
 // they can be tested. This file only decides how it looks.
-import { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { X, AlertTriangle, HeartPulse, Pill, Wallet, Volume2 } from 'lucide-react'
 import { buildPatientAlerts } from '../lib/patientAlerts'
 import type { PatientAlert, PatientAlertKind, AlertPatientFields, AlertBalance } from '../lib/patientAlerts'

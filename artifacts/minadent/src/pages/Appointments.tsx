@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Calendar,
@@ -1169,15 +1169,15 @@ export default function Appointments() {
           </div>
         </div>
       )}
-      {/* ═══ MinaDental Floot Account & Navigation Bar (Photo 1 Top) ══════════════ */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-3.5 py-1.5 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
-        <div className="text-right flex items-center gap-2">
-          <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
+      {/* ═══ MinaDental Floot Account & Navigation Bar ══════════════ */}
+      <div className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-3xs sm:text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
+        <div className="text-right flex items-center gap-1.5">
+          <span className="text-slate-400 font-medium">حساب: </span>
           <span className="font-extrabold text-slate-800 dark:text-slate-100">
             {profile?.full_name || 'Mostafa Hasanvand'}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-3xs sm:text-xs">
+        <div className="flex items-center gap-2 text-3xs">
           <button
             type="button"
             onClick={() => navigate('/staff')}
@@ -1204,21 +1204,21 @@ export default function Appointments() {
         </div>
       </div>
 
-      {/* ═══ Safety Testing Advisory Banner (Photo 1 Middle) ══════════════ */}
+      {/* ═══ Safety Testing Advisory Banner ══════════════ */}
       {showTestBanner && (
-        <div className="p-2.5 rounded-2xl bg-purple-50/60 dark:bg-slate-900/80 border border-purple-200/50 dark:border-purple-900/40 flex items-center justify-between gap-3 text-2xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
+        <div className="px-3 py-1.5 rounded-xl bg-purple-50/60 dark:bg-slate-900/80 border border-purple-200/50 dark:border-purple-900/40 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
           <button
             type="button"
             onClick={() => setShowTestBanner(false)}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
             aria-label="بستن اعلان آزمایشی"
           >
-            <X size={14} />
+            <X size={12} />
           </button>
-          <p className="flex-1 text-center font-medium leading-relaxed">
+          <p className="flex-1 text-center font-medium leading-tight truncate">
             نسخه در حال آزمون • تا تأیید امنیت و گردش کار، اطلاعات حساس بیماران را وارد نکنید.
           </p>
-          <Shield size={16} className="text-purple-600 dark:text-purple-400 shrink-0" />
+          <Shield size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
         </div>
       )}
 

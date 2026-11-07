@@ -1,5 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+// @vitest-environment jsdom
+import React from 'react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, within, fireEvent, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { APP_VERSION, AUDIT_RELEASE_ID, AUDIT_EXTENDED_LOOP_PHASES, RELEASE_NOTES } from './appVersion'
 import Dashboard from '../pages/Dashboard'
@@ -64,6 +66,10 @@ describe('Phase 21 Contract - Zero-Scroll Pure Floot Dashboard Transformation (M
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
   })
 
   it('CONTRACT-21-VERSION: verifies 3.8.26+ release metadata, audit release ID and Phase 21 loop', () => {

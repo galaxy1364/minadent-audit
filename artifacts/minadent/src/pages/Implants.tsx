@@ -1,4 +1,5 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
+import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'

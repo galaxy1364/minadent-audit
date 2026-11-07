@@ -6,6 +6,7 @@
 // register — exactly the complaint: "they all look the same." Flipped
 // the emphasis: the job-specific symbol carries the silhouette, a
 // small tooth mark (bottom-right) is the only shared brand accent.
+import React from 'react'
 
 type GlyphProps = { size?: number | string; strokeWidth?: number | string }
 

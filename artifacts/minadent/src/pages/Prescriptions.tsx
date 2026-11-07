@@ -1,4 +1,5 @@
 // Prescriptions.tsx - Persian RTL Dental Clinic Prescriptions Management
+import React from 'react'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'

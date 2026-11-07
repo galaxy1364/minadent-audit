@@ -81,6 +81,7 @@ import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptio
 import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
 import { DentifyProLabWorkOrderModal } from '../components/DentifyProLabWorkOrderModal'
 import { APP_VERSION } from '../lib/appVersion'
+import { useInLayout } from '../components/Layout'
 
 // ============================================================================
 // Quick Action Component (Exact Photo 6 Match)
@@ -155,6 +156,7 @@ export default function Dashboard() {
 function AdminDashboard({ role }: { role: string }) {
   const navigate = useNavigate()
   const { profile, signOut } = useAuth()
+  const { inLayout } = useInLayout()
   const [showTestBanner, setShowTestBanner] = useState(true)
   const [sectionSlide, setSectionSlide] = useState<0 | 1>(0)
   const [roleMenuOpen, setRoleMenuOpen] = useState(false)
@@ -330,7 +332,7 @@ function AdminDashboard({ role }: { role: string }) {
       )}
 
       {/* ═══ Floot MinaDental Top App Header (Photo 6 Match) ═════════ */}
-      <div className="flex items-center justify-between px-1 py-1" data-testid="floot-top-bar">
+      <div className={inLayout ? "sr-only" : "flex items-center justify-between px-1 py-1"} data-testid="floot-top-bar">
         <div className="flex items-center gap-2.5">
           {/* Purple Squircle with Tooth Icon */}
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] shadow-md flex items-center justify-center text-white shrink-0 group hover:scale-105 transition-transform">
@@ -402,16 +404,16 @@ function AdminDashboard({ role }: { role: string }) {
 
       {/* ═══ MinaDental Floot Account Bar (Photo 6) ══════════════════ */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-3.5 py-2 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 text-xs shadow-2xs"
+        className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 text-3xs sm:text-xs shadow-2xs"
         data-testid="floot-account-bar"
       >
-        <div className="text-right">
+        <div className="text-right flex items-center gap-1.5">
           <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
           <span className="font-black text-slate-800 dark:text-slate-100">
             {profile?.full_name || 'Mostafa Hasanvand'}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-3xs sm:text-xs">
+        <div className="flex items-center gap-2 text-3xs">
           <button
             onClick={() => navigate('/staff')}
             className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
@@ -438,19 +440,19 @@ function AdminDashboard({ role }: { role: string }) {
       {/* ═══ Safety Testing Advisory Banner (Photo 6) ════════════════ */}
       {showTestBanner && (
         <div
-          className="p-3 rounded-2xl bg-violet-50/70 dark:bg-slate-900/90 border border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-3 text-2xs text-slate-700 dark:text-slate-300 shadow-2xs"
+          className="px-3 py-1.5 rounded-xl bg-violet-50/70 dark:bg-slate-900/90 border border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs"
           data-testid="floot-safety-banner"
         >
           <button
             onClick={() => setShowTestBanner(false)}
-            className="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+            className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             aria-label="بستن پیام"
           >
-            <X size={14} />
+            <X size={12} />
           </button>
-          <div className="flex items-center gap-2 text-right flex-1">
+          <div className="flex items-center gap-1.5 text-right flex-1 truncate">
             <span>نسخه در حال آزمون · تا تأیید امنیت و گردش کار، اطلاعات حساس بیماران را وارد نکنید.</span>
-            <Shield size={16} className="text-violet-600 shrink-0" />
+            <Shield size={13} className="text-violet-600 shrink-0" />
           </div>
         </div>
       )}

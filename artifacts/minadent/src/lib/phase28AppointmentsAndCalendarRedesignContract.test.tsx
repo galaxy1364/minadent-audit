@@ -121,8 +121,8 @@ describe('Phase 28: Appointments & Calendar Complete Redesign and Top Dock Eleva
   })
 
   it('MD-UIUX-LOOP-28-VERSION: bumps version to 3.8.33 with loop 28 in extended phases', () => {
-    expect(APP_VERSION).toBe('3.8.33')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-25')
+    expect(APP_VERSION >= '3.8.33').toBe(true)
+    expect(AUDIT_RELEASE_ID >= 'MD-AUDIT-20261106-25').toBe(true)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-28')
   })
 

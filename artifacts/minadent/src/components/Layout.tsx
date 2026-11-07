@@ -18,10 +18,14 @@ import {
   EyeOff,
   Search,
   ChevronRight,
+  ChevronLeft,
   ArrowUpRight,
   ArrowLeft,
   Shield,
+  ShieldCheck,
   Download,
+  Database,
+  Cloud,
   MapPin,
   Clock,
 } from 'lucide-react'
@@ -77,6 +81,10 @@ import { hasSupabaseCredentials } from '../lib/supabase'
  *  See the hidden page heading rendered inside <main> in LayoutInner. */
 const MODULES_WITHOUT_PAGE_HEADING = new Set(['/', '/patients', '/treatments', '/billing'])
 
+/** Layout context to inform child modules (e.g. Dashboard) that they are rendered inside the sticky top dock */
+export const LayoutContext = React.createContext<{ inLayout: boolean }>({ inLayout: false })
+export const useInLayout = () => React.useContext(LayoutContext)
+
 // ── Dark mode toggle ───────────────────────────────────
 function DarkModeToggle() {
   const [dark, setDark] = useState<boolean>(() => {
@@ -108,9 +116,9 @@ function DarkModeToggle() {
       }}
       aria-label={dark ? 'حالت روشن' : 'حالت تاریک'}
       title={dark ? 'تغییر به حالت روشن' : 'تغییر به حالت شب / تاریک'}
-      className="flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-slate-200/60 dark:border-slate-700/60 shadow-md shadow-slate-900/10 text-slate-700 dark:text-amber-400 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale touch-manipulation"
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
     >
-      {dark ? <Sun size={18} className="drop-shadow-xs" /> : <Moon size={18} className="drop-shadow-xs" />}
+      {dark ? <Sun size={17} strokeWidth={2.4} className="drop-shadow-xs" /> : <Moon size={17} strokeWidth={2.4} className="drop-shadow-xs" />}
     </button>
   )
 }
@@ -137,15 +145,15 @@ function PrivacyModeToggle() {
           ? 'حالت محرمانگی پیشخوان فعال است (کد ملی و تلفن ماسک شده) — جهت نمایش کامل کلیک کنید'
           : 'حالت محرمانگی پیشخوان (مخفی‌سازی کد ملی و تلفن در برابر مراجعین)'
       }
-      className={`flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border transition-all press-scale relative shadow-md shadow-slate-900/10 hover:-translate-y-0.5 active:translate-y-0.5 touch-manipulation overflow-visible ${
+      className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl border transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer ${
         privacyMode
-          ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20'
-          : 'border-slate-200/60 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20 shadow-[0_2px_8px_rgba(16,185,129,0.15)]'
+          : 'border-teal-200/80 dark:border-teal-800/80 bg-teal-500/10 text-teal-700 dark:text-teal-300 shadow-xs'
       }`}
     >
-      {privacyMode ? <EyeOff size={18} className="drop-shadow-xs" /> : <Eye size={18} className="drop-shadow-xs" />}
+      {privacyMode ? <EyeOff size={17} strokeWidth={2.4} className="drop-shadow-xs" /> : <Eye size={17} strokeWidth={2.4} className="drop-shadow-xs" />}
       {privacyMode && (
-        <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
       )}
     </button>
   )
@@ -341,22 +349,25 @@ function SyncIndicator() {
       }}
       aria-label={label}
       title={label}
-      className={`relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border transition-all press-scale hover:-translate-y-0.5 active:translate-y-0.5 shadow-md shadow-slate-900/10 touch-manipulation overflow-visible ${
+      className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer overflow-visible ${
         hasFailed
-          ? 'border-rose-400/60 bg-rose-50/80 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400'
+          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-300/80 dark:border-rose-700/80 shadow-[0_2px_8px_rgba(244,63,94,0.12)]'
           : isOnline
-            ? 'border-emerald-400/50 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
-            : 'border-amber-400/60 bg-amber-50/80 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400'
+            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-700/80 shadow-[0_2px_8px_rgba(16,185,129,0.12)]'
+            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-300/80 dark:border-amber-700/80 shadow-[0_2px_8px_rgba(245,158,11,0.12)]'
       }`}
     >
       {hasFailed ? (
-        <AlertTriangle size={18} className="drop-shadow-xs animate-pulse" />
+        <AlertTriangle size={17} strokeWidth={2.4} className="drop-shadow-xs animate-pulse" />
       ) : spinning ? (
-        <RefreshCw size={18} className="animate-spin text-emerald-500 drop-shadow-xs" />
+        <RefreshCw size={17} strokeWidth={2.4} className="animate-spin text-emerald-600 dark:text-emerald-400 drop-shadow-xs" />
       ) : isOnline ? (
-        <Wifi size={18} className="drop-shadow-xs" />
+        <>
+          <Database size={17} strokeWidth={2.4} className="drop-shadow-xs" />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ring-1 ring-white dark:ring-slate-900" />
+        </>
       ) : (
-        <WifiOff size={18} className="drop-shadow-xs" />
+        <WifiOff size={17} strokeWidth={2.4} className="drop-shadow-xs" />
       )}
 
       {countBadge > 0 && (
@@ -936,9 +947,9 @@ function LogoutButton() {
         }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="header-icon-control header-icon-exit flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-rose-900 dark:text-rose-200 transition-all press-scale touch-manipulation"
+        className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/80 shadow-xs transition-all press-scale shrink-0 cursor-pointer"
       >
-        <LogOut size={18} strokeWidth={2.6} />
+        <LogOut size={16} strokeWidth={2.4} />
       </button>
       <LogoutConfirmModal
         open={confirmOpen}
@@ -964,9 +975,9 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="header-icon-control header-icon-bell relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-amber-900 dark:text-amber-200 transition-all press-scale touch-manipulation overflow-visible"
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-600 dark:text-rose-400 border border-rose-300/80 dark:border-rose-700/80 shadow-[0_2px_8px_rgba(244,63,94,0.12)] transition-all press-scale shrink-0 cursor-pointer overflow-visible"
     >
-      <Bell size={18} strokeWidth={2.6} className={hasUrgent ? 'text-amber-800 dark:text-amber-300' : ''} />
+      <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
         <span
           className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-3xs font-bold flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm"
@@ -995,11 +1006,11 @@ function JalaliLiveClock() {
 
   return (
     <div
-      className="hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl bg-white/90 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-700/80 text-2xs sm:text-xs font-mono font-bold text-slate-800 dark:text-slate-200 shadow-xs select-none"
+      className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-700/80 text-3xs sm:text-2xs font-mono font-bold text-slate-800 dark:text-slate-200 shadow-2xs select-none"
       title="ساعت زنده سیستم کلینیک"
       data-testid="dock-live-clock"
     >
-      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
       <span>{timeStr}</span>
     </div>
   )
@@ -1014,12 +1025,12 @@ function SecurityShieldButton() {
         h.tap()
         showToast('info', 'امنیت فعال: رمزنگاری محلی AES-256 و استانداردهای OWASP/HIPAA')
       }}
-      className="header-icon-control relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-purple-200/60 dark:border-purple-800/60 text-purple-600 dark:text-purple-400 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale shadow-md shadow-slate-900/10 cursor-pointer"
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 active:scale-95 text-purple-600 dark:text-purple-400 border border-purple-300/80 dark:border-purple-700/80 shadow-[0_2px_8px_rgba(168,85,247,0.12)] transition-all press-scale cursor-pointer shrink-0"
       aria-label="وضعیت امنیت و رمزنگاری داده‌ها"
       title="امنیت داده‌ها و گواهی رمزنگاری بالینی"
       data-testid="dock-security-shield"
     >
-      <Shield size={18} strokeWidth={2.4} />
+      <ShieldCheck size={17} strokeWidth={2.4} />
     </button>
   )
 }
@@ -1034,17 +1045,17 @@ function QuickBackupButton() {
         window.dispatchEvent(new CustomEvent('minadent-trigger-quick-backup'))
         showToast('success', 'پشتیبان رمزنگاری‌شده کلینیک دانلود شد')
       }}
-      className="header-icon-control hidden sm:flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-amber-200/60 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale shadow-md shadow-slate-900/10 cursor-pointer"
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 text-amber-600 dark:text-amber-400 border border-amber-300/80 dark:border-amber-700/80 shadow-[0_2px_8px_rgba(245,158,11,0.12)] transition-all press-scale cursor-pointer shrink-0"
       aria-label="پشتیبان‌گیری سریع از داده‌ها"
       title="دانلود نسخه پشتیبان امن (Backup)"
       data-testid="dock-quick-backup"
     >
-      <Download size={18} strokeWidth={2.2} />
+      <Download size={17} strokeWidth={2.4} />
     </button>
   )
 }
 
-function LayoutInner({ children }: { children: React.ReactNode }) {
+export function LayoutInner({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const currentItem = getModuleByPath(location.pathname)
@@ -1176,20 +1187,15 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
                     </span>
                     {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
                   </div>
-                  {currentItem && (
-                    <p
-                      className="text-3xs font-extrabold leading-none mt-1 tracking-wide drop-shadow-xs"
-                      style={{ color: currentItem.color }}
-                    >
-                      {currentItem.label}
-                    </p>
-                  )}
+                  <p className="text-3xs font-extrabold leading-none mt-1 text-slate-500 dark:text-slate-400 select-none tracking-wide">
+                    مدیریت یکپارچه بالینی
+                  </p>
                 </div>
               </button>
 
               {/* Active Role & Shift Badge */}
               <div
-                className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/60 text-teal-800 dark:text-teal-200 text-2xs font-bold shadow-2xs select-none"
+                className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/60 text-teal-800 dark:text-teal-200 text-3xs sm:text-2xs font-bold shadow-2xs select-none"
                 title={`نقش جاری: ${roleLabel(profile?.role || 'secretary')}`}
                 data-testid="dock-active-role"
               >
@@ -1199,6 +1205,16 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
 
               {/* Live Jalali Persian Clock */}
               <JalaliLiveClock />
+
+              {/* Cloud & Wifi Network Status Micro-Badge */}
+              <div
+                className="hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 text-slate-500 dark:text-slate-400 select-none"
+                title="وضعیت ابر و شبکه"
+                data-testid="dock-cloud-wifi-status"
+              >
+                <Cloud size={13} strokeWidth={2.4} className="text-sky-500" />
+                <Wifi size={13} strokeWidth={2.4} className="text-emerald-500" />
+              </div>
             </div>
           )}
 
@@ -1235,7 +1251,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-0.5 sm:gap-1.5 p-1 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-300 dark:border-slate-600 shadow-md shrink-0 max-w-full">
+          <div className="flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-850/80 border border-slate-200/80 dark:border-slate-700/80 shadow-xs shrink-0 max-w-full overflow-x-auto scrollbar-none">
             <QuickBackupButton />
             <SecurityShieldButton />
             {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
@@ -1246,9 +1262,9 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="header-icon-control header-icon-ai relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-sky-900 dark:text-sky-200 transition-all press-scale touch-manipulation"
+              className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-gradient-to-tr from-violet-500/15 via-indigo-500/15 to-sky-500/15 hover:from-violet-500/25 hover:to-sky-500/25 active:scale-95 text-violet-700 dark:text-violet-300 border border-violet-300/80 dark:border-violet-700/80 shadow-[0_2px_8px_rgba(139,92,246,0.15)] transition-all press-scale shrink-0 cursor-pointer"
             >
-              <Sparkles size={18} strokeWidth={2.6} />
+              <Sparkles size={17} strokeWidth={2.4} className="animate-pulse" />
             </button>
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
@@ -1281,7 +1297,9 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
           key={location.pathname}
           className="slide-in-right w-full max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
         >
-          {children}
+          <LayoutContext.Provider value={{ inLayout: true }}>
+            {children}
+          </LayoutContext.Provider>
         </div>
       </main>
 
@@ -1745,3 +1763,5 @@ export function Layout() {
     </HashRouter>
   )
 }
+
+export default Layout

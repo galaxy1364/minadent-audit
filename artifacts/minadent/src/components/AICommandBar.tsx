@@ -1,6 +1,6 @@
 // AICommandBar.tsx — Persian natural language command bar with voice input
 // Recognizes colloquial Persian commands and routes to the right page or action
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Sparkles, X, ArrowRight, Mic, MicOff } from 'lucide-react'
 import { h } from '../lib/haptics'

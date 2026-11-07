@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.37'
+export const APP_VERSION = '3.8.38'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-29'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-30'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -42,6 +42,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-30',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-31',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-32',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-33',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۳۷ (شناسه ممیزی MD-AUDIT-20261106-29 / فاز ۳۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-32) — استانداردهای مهندسی و هوشمند بین‌المللی: استقرار کامل ۳ ردیف ناوبری مستقیم پرونده بیمار (درمان‌های بیمار، امور مالی بیمار، روند ایمپلنت) با آیکون‌های بنفش و فلش‌های اریب منطبق دقیق بر عکس ۷؛ ارتقای کارت‌های یادآوری هوشمند در Reminders.tsx با فیلتر آلارم‌های هوشمند (۵)، شارژ ۲,۸۵۰، جعبه تفصیلی وضعیت و دکمه‌های دوگانه نارنجی ارسال پیامک و سبز انجام شد منطبق بر عکس ۵ و ۶؛ دکمه شناور لایتنینگ دسترسی سریع در گوشه پایین چپ؛ حفظ کامل ساختار یکپارچه بدون تکرار داک بالا.'
+  'نسخه ۳.۸.۳۸ (شناسه ممیزی MD-AUDIT-20261106-30 / فاز ۳۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-33) — استانداردهای مهندسی و هوشمند بین‌المللی: بازطراحی کامل ماژول درمان و چارت منطبق بر عکس ۹ (هیرو کارت درمان و چارت با دکمه آبی ثبت جدید و آیکون لایه‌ها در اسکویرکل، تب‌های کپسولی فلوپ طرح درمان، چارت FDI، در حال انجام، تکمیل‌شده و جستجو، نوار بخش طرح درمان با دکمه بنفش افزودن، کارت‌های طرح درمان با نشانه‌گذاری پالمر دندان و آیکون آبی لایه‌ها)؛ بازطراحی و ارتقای کامل تقویم شمسی و اسلات‌های زمانی نوبت‌دهی؛ ارتقای یکپارچه داک بالا با دکمه قفل امن و ذخیره خودکار داده‌ها بدون هرگونه تکرار در ماژول‌ها.'

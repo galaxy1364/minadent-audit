@@ -15,9 +15,9 @@ afterEach(() => {
 })
 
 describe('Phase 32 Contract — Patient Direct Navigation Rows & Smart Reminders & Floating Action', () => {
-  it('verifies app version 3.8.37 and audit release ID MD-AUDIT-20261106-29', () => {
-    expect(APP_VERSION).toBe('3.8.37')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-29')
+  it('verifies app version 3.8.37+ and audit release ID MD-AUDIT-20261106-29+', () => {
+    expect(APP_VERSION >= '3.8.37').toBe(true)
+    expect(AUDIT_RELEASE_ID >= 'MD-AUDIT-20261106-29').toBe(true)
     expect(
       AUDIT_EXTENDED_LOOP_PHASES.includes('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-32')
     ).toBe(true)

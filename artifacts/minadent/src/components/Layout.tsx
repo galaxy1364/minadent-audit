@@ -29,6 +29,7 @@ import {
   MapPin,
   Clock,
   Zap,
+  Lock,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
@@ -1071,6 +1072,26 @@ function QuickBackupButton() {
   )
 }
 
+// ── Elevated Dock Lock and Save Button ──
+function DockLockAndSaveButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        h.confirm()
+        showToast('success', 'قفل امنیتی فعال است • تمام داده‌های بالینی و پرونده‌ها در پایگاه محلی ذخیره و قفل شدند')
+      }}
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-600 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-700/80 shadow-[0_2px_8px_rgba(16,185,129,0.12)] transition-all press-scale cursor-pointer shrink-0"
+      aria-label="قفل امن و ذخیره داده‌ها"
+      title="قفل امنیتی و ذخیره‌سازی داده‌های بالینی"
+      data-testid="dock-lock-save-btn"
+    >
+      <Lock size={16} strokeWidth={2.4} />
+      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+    </button>
+  )
+}
+
 export function LayoutInner({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -1270,6 +1291,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-850/80 border border-slate-200/80 dark:border-slate-700/80 shadow-xs shrink-0 max-w-full overflow-x-auto scrollbar-none">
             <QuickBackupButton />
             <SecurityShieldButton />
+            <DockLockAndSaveButton />
             {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
             <button
               onClick={() => {

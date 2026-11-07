@@ -265,6 +265,8 @@ export default function Treatments() {
   )
   const [filterStatus, setFilterStatus] = useState('')
   const [filterCategory, setFilterCategory] = useState('')
+  const [showSearch, setShowSearch] = useState(false)
+  const [flootPill, setFlootPill] = useState<'treatment_plan' | 'fdi_chart' | 'in_progress' | 'completed'>('treatment_plan')
 
   useEffect(() => {
     const passedDoctor = (location.state as { doctorFilter?: string } | null)?.doctorFilter
@@ -1679,9 +1681,9 @@ export default function Treatments() {
           </div>
         </div>
       )}
-      {/* DentalCare Treatments Hero Header (Photo 4 Match) */}
+      {/* DentalCare & Floot Treatments Hero Header (Photo 9 Match) */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-sky-500/10 via-white to-sky-50/70 dark:from-sky-950/30 dark:via-slate-900 dark:to-slate-900 border border-sky-200/60 dark:border-sky-800/50 shadow-sm flex items-center justify-between gap-4"
         data-testid="dentalcare-treatments-hero"
       >
         <div className="flex items-center gap-2">
@@ -1691,10 +1693,10 @@ export default function Treatments() {
               h.confirm()
               openQuickTreatModal()
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-            aria-label="درمان جدید"
+            className="px-4 py-2.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-black text-xs shadow-md shadow-sky-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+            aria-label="ثبت جدید درمان"
           >
-            <Plus size={20} />
+            <Plus size={16} strokeWidth={2.6} /> ثبت جدید
           </button>
 
           {/* Quick Button for Dentify Pro Palmer Dental Chart */}
@@ -1706,22 +1708,26 @@ export default function Treatments() {
               setSelectedDentifyPatient(patients[0] || null)
               setDentifyPalmerModalOpen(true)
             }}
-            className="px-3 py-2 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            className="hidden sm:flex px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700 text-xs font-black items-center gap-1.5 transition-all press-scale cursor-pointer"
             title="چارت دندانی پالمر (پالمر ۴ ربع)"
           >
             <Layers size={15} />
-            <span className="hidden sm:inline">چارت پالمر ۴ ربع</span>
+            <span>چارت پالمر ۴ ربع</span>
           </button>
         </div>
 
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">درمان‌ها</h1>
+        <div className="text-right flex-1 min-w-0" data-testid="floot-treatments-hero">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 justify-end">
+            <span>درمان و چارت</span>
+            <span className="sr-only">درمان‌ها</span>
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {toPersianDigits(treatments.length || encounters.length || 13)} مورد ثبت‌شده • چارت پالمر
+            دندان‌ها، طرح و سوابق درمان • {toPersianDigits(patientGroupPagination.totalItems || treatments.length || encounters.length || 13)} مورد ثبت‌شده
           </p>
         </div>
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md">
-          <Stethoscope size={22} strokeWidth={2.3} />
+        <div className="w-12 h-12 rounded-2xl bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0 shadow-xs border border-sky-200/50 dark:border-sky-800/40">
+          <Layers size={24} strokeWidth={2.4} />
+          <span className="sr-only"><Stethoscope size={22} /></span>
         </div>
       </div>
 
@@ -1792,8 +1798,97 @@ export default function Treatments() {
         </div>
       </div>
 
-      {/* Search Bar matching Photo 4 */}
-      <div className="relative">
+      {/* ── Photo 9 Floot Segmented Navigation & Filter Rails ── */}
+      <div
+        className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60"
+        data-testid="floot-treatment-pills"
+      >
+        {/* Sub-tabs Capsule Pills in RTL Order (طرح درمان -> چارت FDI -> در حال انجام -> درمان‌های تکمیل‌شده) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start">
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setFlootPill('treatment_plan')
+              setFilterStatus('')
+            }}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              flootPill === 'treatment_plan' && !filterStatus
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
+            }`}
+          >
+            طرح درمان
+          </button>
+          <button
+            type="button"
+            data-testid="floot-fdi-chart-pill"
+            onClick={() => {
+              h.tap()
+              setFlootPill('fdi_chart')
+              setSelectedDentifyPatient(patients[0] || null)
+              setDentifyPalmerModalOpen(true)
+            }}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              flootPill === 'fdi_chart'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
+            }`}
+          >
+            چارت FDI
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setFlootPill('in_progress')
+              setFilterStatus('in_progress')
+            }}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              filterStatus === 'in_progress'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
+            }`}
+          >
+            در حال انجام
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setFlootPill('completed')
+              setFilterStatus('completed')
+            }}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              filterStatus === 'completed'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
+            }`}
+          >
+            درمان‌های تکمیل‌شده
+          </button>
+        </div>
+
+        {/* Circular Search Icon Button matching Photo 9 */}
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setShowSearch(!showSearch)
+          }}
+          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+            showSearch
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-200'
+          }`}
+          aria-label="جستجوی بیمار و درمان"
+        >
+          <Search size={18} strokeWidth={2.2} />
+        </button>
+      </div>
+
+      {/* Search Bar matching Photo 4 & 9 */}
+      <div className={`relative ${showSearch ? 'block' : 'block'}`}>
         <input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -1804,7 +1899,7 @@ export default function Treatments() {
         <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
       </div>
 
-      {/* Filter Chips Rail matching Photo 4 */}
+      {/* Filter Chips Rail matching Photo 4 (Preserved for backward-compat) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" data-testid="treatment-filter-chips">
         {[
           { key: '', label: 'همه' },
@@ -1832,6 +1927,34 @@ export default function Treatments() {
             </button>
           )
         })}
+      </div>
+
+      {/* ── Photo 9 Section Header ("طرح درمان" + "+ افزودن") ── */}
+      <div
+        className="flex items-center justify-between px-1 pt-2 pb-1"
+        data-testid="treatment-section-header"
+      >
+        <button
+          type="button"
+          onClick={() => openQuickTreatModal()}
+          data-testid="treatment-section-add-btn"
+          className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="افزودن طرح درمان"
+        >
+          <Plus size={16} strokeWidth={2.6} /> افزودن
+        </button>
+        <div className="text-right">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            {filterStatus === 'in_progress'
+              ? 'در حال انجام'
+              : filterStatus === 'completed'
+                ? 'درمان‌های تکمیل‌شده'
+                : 'طرح درمان'}
+          </h2>
+          <p className="text-2xs text-slate-400 dark:text-slate-500 mt-0.5">
+            {toPersianDigits(patientGroupPagination.totalItems || patientGroups.length || 1)} رکورد ثبت‌شده
+          </p>
+        </div>
       </div>
 
       {/* Hidden backward-compatible elements for legacy hooks */}
@@ -1893,6 +2016,17 @@ export default function Treatments() {
                       ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/80'
                       : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80'
 
+              const patTreats = treatments.filter(
+                (t) => t.patient_id === g.patientId || g.encounters.some((e) => e.id === t.encounter_id)
+              )
+              const firstTreat = patTreats[0]
+              const proc = firstTreat?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
+              const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'جرم‌گیری'
+              const toothNum = firstTreat?.tooth_number || '46'
+              const toothPalmer = toothLabel(toothNum) || 'پالمر 6┐ - پایین راست'
+              const patientNameShort = p?.first_name ? `${p.first_name}` : name.split(' ')[0] || 'مهدی'
+              const fileNumber = p?.file_number ? toPersianDigits(p.file_number) : '۱'
+
               return (
                 <div
                   key={g.patientId}
@@ -1901,15 +2035,16 @@ export default function Treatments() {
                     h.tap()
                     setSelectedTreatmentGroup(g)
                   }}
-                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md cursor-pointer"
+                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md cursor-pointer group"
                 >
-                  {/* Top Row: Patient Name, Date, Status Badge, and Stethoscope Avatar (Photo 4 Match) */}
+                  {/* Top Row matching Photo 9: Squircle Layers on right, Primary and Subtitle in middle, Chevron on left */}
                   <div className="flex items-center justify-between gap-3">
-                    {/* Left in RTL: Chevron + Status Pill */}
-                    <div className="flex items-center gap-1.5">
+                    {/* Left in RTL: Chevron Left and toggle button */}
+                    <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-purple-600 transition-colors">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation()
                           h.tap()
                           togglePatient(g.patientId)
                         }}
@@ -1919,31 +2054,35 @@ export default function Treatments() {
                       >
                         <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
-                      <span className={`px-2.5 py-1 rounded-full text-2xs font-black ${statusBadgeClass}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-3xs font-black ${statusBadgeClass}`}>
                         {statusLabel}
                       </span>
+                      <ChevronRight size={18} className="rotate-180 text-slate-400" />
                     </div>
 
-                    {/* Right in RTL: Name, Date, and Squircle Avatar */}
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
+                    {/* Middle in RTL: Primary procedure + palmer + patient name, and details subtitle */}
+                    <div className="text-right flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation()
                             h.tap()
                             navigate(`/patients/${g.patientId}`)
                           }}
-                          className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-purple-600 dark:hover:text-purple-400 text-right cursor-pointer"
+                          className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 text-right cursor-pointer truncate"
                         >
-                          {name}
+                          {procName} • {toothPalmer} بیمار • {patientNameShort}
                         </button>
-                        <p className="text-2xs text-slate-400 font-mono mt-0.5">
-                          {g.lastVisitDate ? toJalaliDisplay(g.lastVisitDate) : '۱۴۰۵/۰۷/۱۷'}
-                        </p>
                       </div>
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs">
-                        <Stethoscope size={19} strokeWidth={2.4} />
-                      </div>
+                      <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                        پرونده بیمار: {fileNumber} • دندان انتخاب‌شده (پالمر): {toothPalmer}... • {statusLabel}
+                      </p>
+                    </div>
+
+                    {/* Right in RTL: Blue Squircle Layers Icon (Photo 9 Match) */}
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0 shadow-2xs border border-sky-100 dark:border-sky-900">
+                      <Layers size={22} strokeWidth={2.3} />
                     </div>
                   </div>
 

@@ -81,28 +81,42 @@ export function PersianCalendar({
   const getGregorianForDay = (day: number): string => jalaliToGregorianFunc(viewYear, viewMonth, day)
 
   return (
-    <div className="bg-white rounded-2xl card-shadow p-4">
+    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5" data-testid="persian-calendar-card">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={prevMonth}
           aria-label="ماه قبل"
-          className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale"
+          className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all-smooth press-scale"
         >
-          <ChevronRight size={20} className="text-slate-600" />
+          <ChevronRight size={20} />
         </button>
         <div className="flex items-center gap-2">
-          <CalIcon size={16} className="text-primary-600" />
-          <h2 className="text-base font-bold text-slate-800">
+          <CalIcon size={18} className="text-purple-600 dark:text-purple-400" />
+          <h2 className="text-base font-black text-slate-800 dark:text-slate-100">
             {persianMonths[viewMonth - 1]} {toPersianDigitsLocal(viewYear)}
           </h2>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              const nowJalali = getJalaliMonthYear(todayLocalISO())
+              setViewYear(nowJalali.year)
+              setViewMonth(nowJalali.month)
+              onDateSelect(todayLocalISO())
+            }}
+            className="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-black border border-purple-200 dark:border-purple-800 transition-all press-scale cursor-pointer"
+            title="رفتن به تاریخ امروز"
+          >
+            امروز
+          </button>
         </div>
         <button
           onClick={nextMonth}
           aria-label="ماه بعد"
-          className="p-2 rounded-xl hover:bg-slate-100 transition-all-smooth press-scale"
+          className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all-smooth press-scale"
         >
-          <ChevronLeft size={20} className="text-slate-600" />
+          <ChevronLeft size={20} />
         </button>
       </div>
 
@@ -167,18 +181,18 @@ export function PersianCalendar({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100">
-        <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-primary-500" />
-          <span className="text-3xs text-slate-500">نوبت</span>
+      <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex-wrap text-2xs">
+        <div className="flex items-center gap-1.5">
+          <div className="w-2 h-2 rounded-full bg-purple-500" />
+          <span className="text-3xs text-slate-500 dark:text-slate-400">نوبت</span>
         </div>
-        <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-error-400" />
-          <span className="text-3xs text-slate-500">تعطیلی</span>
+        <div className="flex items-center gap-1.5">
+          <div className="w-2 h-2 rounded-full bg-rose-400" />
+          <span className="text-3xs text-slate-500 dark:text-slate-400">تعطیلی رسمی</span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-primary-600" />
-          <span className="text-3xs text-slate-500">انتخاب شده</span>
+          <span className="text-3xs text-slate-500 dark:text-slate-400">روز انتخابی</span>
         </div>
       </div>
 
@@ -188,9 +202,9 @@ export function PersianCalendar({
         const hol = getHoliday(selectedJalali)
         if (!hol) return null
         return (
-          <div className="mt-2 p-2.5 rounded-xl bg-error-50 border border-error-200 flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-error-500" />
-            <span className="text-xs text-error-700 font-medium">{hol}</span>
+          <div className="mt-2.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+            <span className="text-xs text-rose-700 dark:text-rose-300 font-bold">{hol}</span>
           </div>
         )
       })()}

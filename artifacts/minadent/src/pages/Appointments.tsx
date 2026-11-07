@@ -1468,7 +1468,7 @@ export default function Appointments() {
 
       {/* ── Calendar view ── */}
       {viewMode === 'calendar' && (
-        <div className="space-y-4">
+        <div className="space-y-4" data-testid="appointments-calendar-view">
           <PersianCalendar
             selectedDate={selectedCalDate}
             onDateSelect={(d) => {

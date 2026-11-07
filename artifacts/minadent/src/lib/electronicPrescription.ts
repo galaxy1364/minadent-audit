@@ -72,6 +72,16 @@ export function extractMedicationsText(meds: Prescription['medications']): strin
   if (!meds) return ''
   if (typeof meds === 'string') return meds
   if (typeof meds === 'object' && 'text' in meds && typeof meds.text === 'string') return meds.text
+  if (typeof meds === 'object' && 'items' in meds && Array.isArray((meds as any).items)) {
+    return (meds as any).items
+      .map((it: any) => `${it.name || it.drug_name || ''} | ${it.dose || it.dosage || ''} | ${it.frequency || ''}`)
+      .join('\n')
+  }
+  if (Array.isArray(meds)) {
+    return meds
+      .map((it: any) => `${it.name || it.drug_name || ''} | ${it.dose || it.dosage || ''} | ${it.frequency || ''}`)
+      .join('\n')
+  }
   return ''
 }
 
@@ -211,6 +221,9 @@ export function exportElectronicPrescriptionPayload(
     })),
   }
 }
+
+/** Alias for FHIR R4 standard collection export */
+export const exportPrescriptionToFhirCollection = exportElectronicPrescriptionPayload
 
 /**
  * Formats a clipboard text summary for quick copy-pasting into insurer web portals (Tamin / Salamat).

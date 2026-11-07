@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.30'
+export const APP_VERSION = '3.8.31'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-22'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-23'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -35,6 +35,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-23',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-24',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-25',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-26',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۳۰ (شناسه ممیزی MD-AUDIT-20261106-22 / فاز ۲۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-25) — ادغام عمیق و یکپارچه اکوسیستم دنتیفای پرو در تمام ماژول‌های اختصاصی: دسترسی ۱-لمسی به کارتخوان POS و صدور صورتحساب رسمی در ماژول مالی، کمپین‌های تبلیغاتی و وب‌سرویس پیامک کاوه‌نگار در ماژول پیام‌ها، چارت تعاملی پالمر ۴ ربع در ماژول درمان‌ها، و اتصال ۴ دکمه کپسولی عملیاتی و خط روند بالینی استپر ۵ مرحله‌ای در پرونده جامع بیمار.'
+  'نسخه ۳.۸.۳۱ (شناسه ممیزی MD-AUDIT-20261106-23 / فاز ۲۶: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-26) — استانداردهای مهندسی و هوشمند بین‌المللی: ادغام مودال نسخه رسمی دندانپزشکی DentifyProPrescriptionModal با پایش تداخلات و هشدارهای حساسیت دارویی، دکمه صادرات استاندارد بالینی FHIR R4 (JSON) در ماژول‌های نسخه‌نویسی و پرونده جامع بیمار، اتصال ۱-لمسی ماژول هاب به فارماکوپه، و سازگاری کامل با استانداردهای WCAG 2.2 AA و ISO/IEC 25010.'

@@ -60,6 +60,7 @@ import { DentifyProPaymentModal } from './DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from './DentifyProInvoiceModal'
 import { DentifyProNewPatientModal } from './DentifyProNewPatientModal'
 import { DentifyProQrKioskModal } from './DentifyProQrKioskModal'
+import { DentifyProPrescriptionModal } from './DentifyProPrescriptionModal'
 
 interface MobilePatientsDemoProps {
   patients: Patient[]
@@ -209,6 +210,8 @@ export function MobilePatientsDemo({
   const [posPaymentPatient, setPosPaymentPatient] = useState<Patient | null>(null)
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
   const [invoiceModalPatient, setInvoiceModalPatient] = useState<Patient | null>(null)
+  const [rxModalOpen, setRxModalOpen] = useState(false)
+  const [rxModalPatient, setRxModalPatient] = useState<Patient | null>(null)
   const [newPatientModalOpen, setNewPatientModalOpen] = useState(false)
   const [qrKioskModalOpen, setQrKioskModalOpen] = useState(false)
   const [expandedClinicalCardId, setExpandedClinicalCardId] = useState<string | null>(null)
@@ -1378,7 +1381,8 @@ export function MobilePatientsDemo({
                             onClick={(e) => {
                               e.stopPropagation()
                               h.tap()
-                              navigate('/prescriptions', { state: { patientId: patient.id } })
+                              setRxModalPatient(patient)
+                              setRxModalOpen(true)
                             }}
                             className="py-1.5 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 text-3xs font-black flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
                           >
@@ -2121,6 +2125,22 @@ export function MobilePatientsDemo({
       <DentifyProQrKioskModal
         open={qrKioskModalOpen}
         onClose={() => setQrKioskModalOpen(false)}
+      />
+
+      {/* Official Prescription Modal (Rx) */}
+      <DentifyProPrescriptionModal
+        open={rxModalOpen}
+        onClose={() => {
+          setRxModalOpen(false)
+          setRxModalPatient(null)
+        }}
+        patientName={rxModalPatient ? `${rxModalPatient.first_name} ${rxModalPatient.last_name}` : 'علی مرادی'}
+        patientFileCode={rxModalPatient?.file_number ? `D-${rxModalPatient.file_number}` : 'D-1048'}
+        nationalId={rxModalPatient?.national_id || '0012847591'}
+        phone={rxModalPatient?.phone || '09123456789'}
+        allergies={rxModalPatient?.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
+        doctorName="دکتر مهدی امیری"
+        doctorMedicalCode="۱۲۸۴۷"
       />
     </div>
   )

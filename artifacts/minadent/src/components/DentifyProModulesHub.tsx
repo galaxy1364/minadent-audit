@@ -16,6 +16,7 @@ import {
   Square,
   ArrowUpRight,
   ShieldAlert,
+  Pill,
 } from 'lucide-react'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -25,6 +26,7 @@ export interface DentifyProModulesHubProps {
   onOpenCampaigns?: () => void
   onOpenSmsSettings?: () => void
   onOpenPaymentModal?: () => void
+  onOpenPrescriptionModal?: () => void
 }
 
 interface ModuleCard {
@@ -47,6 +49,7 @@ export function DentifyProModulesHub({
   onOpenCampaigns,
   onOpenSmsSettings,
   onOpenPaymentModal,
+  onOpenPrescriptionModal,
 }: DentifyProModulesHubProps) {
   const navigate = useNavigate()
   const [layoutMode, setLayoutMode] = useState<'two_column' | 'full_width'>('two_column')
@@ -168,6 +171,19 @@ export function DentifyProModulesHub({
       textColor: 'text-pink-900 dark:text-pink-200',
       iconBg: 'bg-pink-600 text-white',
       onClickCustom: onOpenCampaigns,
+    },
+    {
+      id: 'prescriptions',
+      title: 'نسخه و فارماکوپه بالینی',
+      description: 'راهنمای مصرف دارو، کدرهگیری بیمه و تداخلات',
+      path: '/prescriptions',
+      badgeText: 'فارماکوپه دهان و دندان',
+      icon: Pill,
+      pastelBg: 'bg-[#E8F5E9]/80 dark:bg-emerald-950/30',
+      borderColor: 'border-[#C8E6C9] dark:border-emerald-800/60',
+      textColor: 'text-emerald-900 dark:text-emerald-200',
+      iconBg: 'bg-emerald-600 text-white',
+      onClickCustom: onOpenPrescriptionModal,
     },
   ]
 

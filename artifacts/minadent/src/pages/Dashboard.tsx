@@ -77,6 +77,8 @@ import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartM
 import { DentifyProCampaignsModal } from '../components/DentifyProCampaignsModal'
 import { DentifyProSmsSettingsModal } from '../components/DentifyProSmsSettingsModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
+import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptionModal'
+import { APP_VERSION } from '../lib/appVersion'
 
 // ============================================================================
 // Quick Action Component (Exact Photo 6 Match)
@@ -162,6 +164,7 @@ function AdminDashboard({ role }: { role: string }) {
   const [campaignsOpen, setCampaignsOpen] = useState(false)
   const [smsSettingsOpen, setSmsSettingsOpen] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+  const [prescriptionModalOpen, setPrescriptionModalOpen] = useState(false)
 
   const handleLogout = async () => {
     h.tap()
@@ -681,6 +684,7 @@ function AdminDashboard({ role }: { role: string }) {
           onOpenCampaigns={() => setCampaignsOpen(true)}
           onOpenSmsSettings={() => setSmsSettingsOpen(true)}
           onOpenPaymentModal={() => setPaymentModalOpen(true)}
+          onOpenPrescriptionModal={() => setPrescriptionModalOpen(true)}
         />
       </div>
 
@@ -738,7 +742,7 @@ function AdminDashboard({ role }: { role: string }) {
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
             <div className="flex justify-between">
               <span className="font-bold text-slate-800 dark:text-slate-200">نسخه هسته:</span>
-              <span className="font-mono text-purple-600">3.8.29</span>
+              <span className="font-mono text-purple-600">{APP_VERSION}</span>
             </div>
             <div className="flex justify-between">
               <span className="font-bold text-slate-800 dark:text-slate-200">وضعیت پایگاه:</span>
@@ -770,6 +774,12 @@ function AdminDashboard({ role }: { role: string }) {
       <DentifyProPaymentModal
         open={paymentModalOpen}
         onClose={() => setPaymentModalOpen(false)}
+      />
+
+      {/* 7. Dentify Pro Clinical Prescription Modal */}
+      <DentifyProPrescriptionModal
+        open={prescriptionModalOpen}
+        onClose={() => setPrescriptionModalOpen(false)}
       />
     </div>
   )

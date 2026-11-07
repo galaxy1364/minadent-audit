@@ -3,6 +3,7 @@ import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
+import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptionModal'
 import { formatSurfaces } from '../lib/toothSurfaces'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { toothLabel, toothCode } from '../lib/toothLabel'
@@ -391,6 +392,7 @@ export default function PatientDetail() {
   const [dentifyPalmerModalOpen, setDentifyPalmerModalOpen] = useState(false)
   const [dentifyInvoiceModalOpen, setDentifyInvoiceModalOpen] = useState(false)
   const [dentifyPaymentModalOpen, setDentifyPaymentModalOpen] = useState(false)
+  const [dentifyRxModalOpen, setDentifyRxModalOpen] = useState(false)
   const [dentifyTimelineExpanded, setDentifyTimelineExpanded] = useState(true)
 
   // Tab state
@@ -2387,13 +2389,7 @@ export default function PatientDetail() {
               type="button"
               onClick={() => {
                 h.tap()
-                navigate('/prescriptions', {
-                  state: {
-                    quickStartPatientId: patient.id,
-                    quickStartDoctorId: patient.primary_doctor_id,
-                    quickStartToothNumber: 'general',
-                  },
-                })
+                setDentifyRxModalOpen(true)
               }}
               className="py-2 px-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
             >
@@ -7886,6 +7882,22 @@ export default function PatientDetail() {
               patientFileCode={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
               onSuccess={() => {
                 setDentifyPaymentModalOpen(false)
+                loadTabData()
+              }}
+            />
+
+            <DentifyProPrescriptionModal
+              open={dentifyRxModalOpen}
+              onClose={() => setDentifyRxModalOpen(false)}
+              patientName={`${patient.first_name} ${patient.last_name}`}
+              patientFileCode={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
+              nationalId={patient.national_id || '0012847591'}
+              phone={patient.phone || '09123456789'}
+              allergies={patient.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
+              doctorName="دکتر مهدی امیری"
+              doctorMedicalCode="۱۲۸۴۷"
+              onSuccess={() => {
+                setDentifyRxModalOpen(false)
                 loadTabData()
               }}
             />

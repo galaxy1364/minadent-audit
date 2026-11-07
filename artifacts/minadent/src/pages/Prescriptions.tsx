@@ -36,6 +36,7 @@ import {
   formatPrescriptionForInsurancePortal,
   renderElectronicTrackingBadgeHtml,
   validateElectronicTrackingCode,
+  exportPrescriptionToFhirCollection,
   INSURANCE_SYSTEMS,
   INSURANCE_SYSTEM_OPTIONS,
   InsuranceSystemType,
@@ -52,6 +53,7 @@ import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components
 import { DENTAL_DRUG_PRESETS, DrugPreset } from '../lib/drugPresets'
 import { toothLabel } from '../lib/toothLabel'
 import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
+import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptionModal'
 
 // ============================================================================
 // Constants
@@ -105,6 +107,8 @@ export default function Prescriptions() {
   // Quick filter status pills rail
   const [quickFilter, setQuickFilter] = useState<'all' | 'active' | 'completed' | 'electronic' | 'cancelled'>('all')
   const [anestheticModalOpen, setAnestheticModalOpen] = useState(false)
+  const [dentifyRxModalOpen, setDentifyRxModalOpen] = useState(false)
+  const [dentifyRxPatient, setDentifyRxPatient] = useState<Patient | null>(null)
 
   // Fast O(1) Lookups
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
@@ -375,6 +379,28 @@ export default function Prescriptions() {
     chimes.playPop()
     h.confirm()
     showToast('success', 'مشخصات نسخه الکترونیک در حافظه کپی شد (آماده الصاق در سامانه)')
+  }
+
+  const handleCopyFhirR4 = (p: PrescriptionWithRelations) => {
+    h.tap()
+    try {
+      const pat = patientMap.get(p.patient_id) || {
+        id: p.patient_id,
+        first_name: 'بیمار',
+        last_name: 'کلینیک',
+        national_id: '0000000000',
+        birth_date: '1990-01-01',
+        gender: 'male',
+      }
+      const doc = p.doctor || { id: p.doctor_id || 'doc-1', name: doctorName(p), specialty: 'دندانپزشک' }
+      const bundle = exportPrescriptionToFhirCollection(p, pat as any, doc as any)
+      navigator.clipboard.writeText(JSON.stringify(bundle, null, 2))
+      chimes.playPop()
+      showToast('success', 'بسته استاندارد FHIR R4 (JSON) در کلیپ‌بورد کپی شد')
+    } catch {
+      chimes.playWarning()
+      showToast('error', 'خطا در صادرات استاندارد FHIR R4')
+    }
   }
 
   const handlePrintGuide = (p: PrescriptionWithRelations) => {
@@ -682,6 +708,15 @@ export default function Prescriptions() {
                       >
                         <Copy size={13} />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyFhirR4(p)}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-teal-600 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors press-scale cursor-pointer"
+                        title="صادرات بسته FHIR R4 به کلیپ‌بورد"
+                        aria-label="صادرات FHIR R4"
+                      >
+                        <FileText size={13} />
+                      </button>
                     </div>
                   ) : (
                     <span className="text-3xs text-slate-400">نسخه دستی (بدون کد)</span>
@@ -831,6 +866,20 @@ export default function Prescriptions() {
         subtitle="مدیریت نسخه‌های پزشکی"
         action={
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="dentify-rx-modal-button"
+              onClick={() => {
+                h.tap()
+                setDentifyRxPatient(patients[0] || null)
+                setDentifyRxModalOpen(true)
+              }}
+              className="px-3 py-2 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              title="صدور نسخه رسمی دنتیفای پرو"
+            >
+              <Pill size={15} />
+              <span className="hidden sm:inline">نسخه رسمی دنتیفای پرو</span>
+            </button>
             <Button
               onClick={() => {
                 h.tap()
@@ -1067,7 +1116,11 @@ export default function Prescriptions() {
           {filteredPrescriptions.map((p) => {
             const meta = getStatusMeta(p.status)
             return (
-              <Card key={p.id} className="p-5 hover:card-shadow-lg transition-all-smooth">
+              <Card
+                key={p.id}
+                data-testid="floot-prescription-card"
+                className="p-5 hover:card-shadow-lg transition-all-smooth"
+              >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
                     {(() => {
@@ -1197,6 +1250,14 @@ export default function Prescriptions() {
                       title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"
                     >
                       <Copy size={14} /> کپی پرتال
+                    </button>
+                    <button
+                      onClick={() => handleCopyFhirR4(p)}
+                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs flex items-center gap-1 font-bold transition-colors cursor-pointer"
+                      title="صادرات بسته استاندارد FHIR R4 به کلیپ‌بورد"
+                      data-testid="export-fhir-button"
+                    >
+                      <FileText size={14} /> FHIR R4
                     </button>
                     <button
                       onClick={() => openEditModal(p)}
@@ -1551,6 +1612,19 @@ export default function Prescriptions() {
       {ConfirmActionModal}
 
       <LocalAnestheticSafetyModal open={anestheticModalOpen} onClose={() => setAnestheticModalOpen(false)} />
+
+      <DentifyProPrescriptionModal
+        open={dentifyRxModalOpen}
+        onClose={() => setDentifyRxModalOpen(false)}
+        patientName={dentifyRxPatient ? `${dentifyRxPatient.first_name} ${dentifyRxPatient.last_name}` : 'علی مرادی'}
+        patientFileCode={dentifyRxPatient?.file_number ? `D-${dentifyRxPatient.file_number}` : 'D-1048'}
+        nationalId={dentifyRxPatient?.national_id || '0012847591'}
+        phone={dentifyRxPatient?.phone || '09123456789'}
+        allergies={dentifyRxPatient?.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
+        doctorName="دکتر مهدی امیری"
+        doctorMedicalCode="۱۲۸۴۷"
+        onSuccess={() => loadData()}
+      />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { waitForOverlayHistoryIdle } from '../lib/useBackDismiss'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -298,6 +299,10 @@ export default function Treatments() {
   const [treatWizardStep, setTreatWizardStep] = useState(0)
   const [editingTreat, setEditingTreat] = useState<Treatment | null>(null)
   const [treatEncounterId, setTreatEncounterId] = useState<string | null>(null)
+
+  // Dentify Pro Palmer Dental Chart Modal
+  const [dentifyPalmerModalOpen, setDentifyPalmerModalOpen] = useState(false)
+  const [selectedDentifyPatient, setSelectedDentifyPatient] = useState<any>(null)
   // The most recent tooth clicked on the chart (marking a condition
   // counts, not just the dedicated per-tooth button) — lets the general
   // '+ درمان جدید' button default to it too, per direct feedback that a
@@ -1678,21 +1683,40 @@ export default function Treatments() {
         className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
         data-testid="dentalcare-treatments-hero"
       >
-        <button
-          type="button"
-          onClick={() => {
-            h.confirm()
-            openQuickTreatModal()
-          }}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-          aria-label="درمان جدید"
-        >
-          <Plus size={20} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              h.confirm()
+              openQuickTreatModal()
+            }}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+            aria-label="درمان جدید"
+          >
+            <Plus size={20} />
+          </button>
+
+          {/* Quick Button for Dentify Pro Palmer Dental Chart */}
+          <button
+            type="button"
+            data-testid="dentify-palmer-button"
+            onClick={() => {
+              h.tap()
+              setSelectedDentifyPatient(patients[0] || null)
+              setDentifyPalmerModalOpen(true)
+            }}
+            className="px-3 py-2 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            title="چارت دندانی پالمر (پالمر ۴ ربع)"
+          >
+            <Layers size={15} />
+            <span className="hidden sm:inline">چارت پالمر ۴ ربع</span>
+          </button>
+        </div>
+
         <div className="text-right flex-1 min-w-0">
           <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">درمان‌ها</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {toPersianDigits(treatments.length || encounters.length || 13)} مورد ثبت‌شده
+            {toPersianDigits(treatments.length || encounters.length || 13)} مورد ثبت‌شده • چارت پالمر
           </p>
         </div>
         <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md">
@@ -3949,6 +3973,18 @@ export default function Treatments() {
       </Modal>
 
       {ConfirmActionModal}
+
+      {/* Dentify Pro Palmer Dental Chart Modal */}
+      <DentifyProPalmerChartModal
+        open={dentifyPalmerModalOpen}
+        onClose={() => setDentifyPalmerModalOpen(false)}
+        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
+        fileNumber={selectedDentifyPatient?.file_number ? `D-${selectedDentifyPatient.file_number}` : 'D-1048'}
+        onSaveTreatment={() => {
+          setDentifyPalmerModalOpen(false)
+          loadData()
+        }}
+      />
 
       {/* Floot Nested Opening Detail Drawer for Treatments */}
       {selectedTreatmentGroup && (

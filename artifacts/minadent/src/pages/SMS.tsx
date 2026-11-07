@@ -1,6 +1,8 @@
 // SMS.tsx — Dedicated پیامک module: template management + bulk campaign sending + delivery logs
 import { useState, useEffect, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { DentifyProCampaignsModal } from '../components/DentifyProCampaignsModal'
+import { DentifyProSmsSettingsModal } from '../components/DentifyProSmsSettingsModal'
 import {
   Megaphone,
   MessageSquareText,
@@ -241,6 +243,10 @@ export default function SMS() {
   const [newMsgUrgency, setNewMsgUrgency] = useState<'urgent' | 'important' | 'normal'>('normal')
   const [loading, setLoading] = useState(true)
 
+  // Dentify Pro Campaigns & Kavenegar Settings Modals
+  const [dentifyCampaignsModalOpen, setDentifyCampaignsModalOpen] = useState(false)
+  const [dentifySmsSettingsModalOpen, setDentifySmsSettingsModalOpen] = useState(false)
+
   const unreadCount = clinicMessages.filter((m) => !m.isRead).length
 
   const saveMessages = (msgs: ClinicMessage[]) => {
@@ -328,20 +334,52 @@ export default function SMS() {
         className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
         data-testid="dentalcare-messages-hero"
       >
-        <button
-          onClick={() => {
-            h.tap()
-            setNewMessageModalOpen(true)
-          }}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-          aria-label="پیام جدید"
-        >
-          <Plus size={20} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              h.tap()
+              setNewMessageModalOpen(true)
+            }}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+            aria-label="پیام جدید"
+          >
+            <Plus size={20} />
+          </button>
+
+          {/* Quick Buttons for Dentify Pro Campaigns & Kavenegar Settings */}
+          <button
+            type="button"
+            data-testid="dentify-campaigns-button"
+            onClick={() => {
+              h.tap()
+              setDentifyCampaignsModalOpen(true)
+            }}
+            className="px-3 py-2 rounded-2xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-300 dark:border-pink-800 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            title="تبلیغات و کمپین‌های کلینیک"
+          >
+            <Megaphone size={15} />
+            <span className="hidden sm:inline">کمپین‌های کلینیک</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="dentify-sms-settings-button"
+            onClick={() => {
+              h.tap()
+              setDentifySmsSettingsModalOpen(true)
+            }}
+            className="px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            title="تنظیمات درگاه کاوه‌نگار"
+          >
+            <Phone size={15} />
+            <span className="hidden sm:inline">درگاه کاوه‌نگار</span>
+          </button>
+        </div>
+
         <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">پیام‌ها</h1>
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">پیام‌ها و پیامک</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {toPersianDigits(unreadCount)} پیام خوانده‌نشده
+            {toPersianDigits(unreadCount)} پیام خوانده‌نشده • وب‌سرویس و کمپین‌ها
           </p>
         </div>
         <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-md">
@@ -485,6 +523,17 @@ export default function SMS() {
           </div>
         </div>
       </Modal>
+
+      {/* Dentify Pro Campaigns & Kavenegar Settings Modals */}
+      <DentifyProCampaignsModal
+        open={dentifyCampaignsModalOpen}
+        onClose={() => setDentifyCampaignsModalOpen(false)}
+      />
+
+      <DentifyProSmsSettingsModal
+        open={dentifySmsSettingsModalOpen}
+        onClose={() => setDentifySmsSettingsModalOpen(false)}
+      />
     </div>
   )
 }

@@ -1,5 +1,7 @@
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
+import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
 
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -256,6 +258,11 @@ export default function Billing() {
   const [activeTab, setActiveTab] = useState('payments')
   const [doctorWorkPeriod, setDoctorWorkPeriod] = useState(() => currentDoctorWorkMonth())
   const [doctorAllTime, setDoctorAllTime] = useState(false)
+
+  // Dentify Pro Unified Modals
+  const [dentifyPaymentModalOpen, setDentifyPaymentModalOpen] = useState(false)
+  const [dentifyInvoiceModalOpen, setDentifyInvoiceModalOpen] = useState(false)
+  const [selectedDentifyPatient, setSelectedDentifyPatient] = useState<any>(null)
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
   const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-billing-view', 'grid')
@@ -4486,21 +4493,55 @@ export default function Billing() {
         data-testid="dentalcare-billing-hero"
         className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
       >
-        <button
-          type="button"
-          onClick={() => {
-            h.confirm()
-            setPaymentWizardStep(0)
-            setPaymentModalOpen(true)
-          }}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-          aria-label="تراکنش جدید"
-        >
-          <Plus size={20} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              h.confirm()
+              setPaymentWizardStep(0)
+              setPaymentModalOpen(true)
+            }}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+            aria-label="تراکنش جدید"
+          >
+            <Plus size={20} />
+          </button>
+
+          {/* Dentify Pro POS & Invoice Quick Buttons */}
+          <button
+            type="button"
+            data-testid="dentify-pos-button"
+            onClick={() => {
+              h.tap()
+              setSelectedDentifyPatient(clinicalPatients[0] || null)
+              setDentifyPaymentModalOpen(true)
+            }}
+            className="px-3 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            title="ثبت پرداخت کارتخوان POS / نقد"
+          >
+            <CreditCard size={15} />
+            <span className="hidden sm:inline">کارتخوان POS</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="dentify-invoice-button"
+            onClick={() => {
+              h.tap()
+              setSelectedDentifyPatient(clinicalPatients[0] || null)
+              setDentifyInvoiceModalOpen(true)
+            }}
+            className="px-3 py-2 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            title="صدور و چاپ فاکتور رسمی"
+          >
+            <Printer size={15} />
+            <span className="hidden sm:inline">فاکتور رسمی</span>
+          </button>
+        </div>
+
         <div className="text-right flex-1 min-w-0">
           <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">مالی</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت مالی و اقساط</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت مالی، کارتخوان POS و فاکتور رسمی</p>
         </div>
         <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md">
           <Wallet size={22} strokeWidth={2.3} />
@@ -4918,6 +4959,27 @@ export default function Billing() {
           </div>
         )}
       </Modal>
+
+      {/* Dentify Pro Unified POS & Invoice Modals */}
+      <DentifyProPaymentModal
+        open={dentifyPaymentModalOpen}
+        onClose={() => setDentifyPaymentModalOpen(false)}
+        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
+        patientFileCode={selectedDentifyPatient?.file_number ? `D-${selectedDentifyPatient.file_number}` : 'D-1048'}
+        onSuccess={() => {
+          setDentifyPaymentModalOpen(false)
+          loadData()
+        }}
+      />
+
+      <DentifyProInvoiceModal
+        open={dentifyInvoiceModalOpen}
+        onClose={() => setDentifyInvoiceModalOpen(false)}
+        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
+        patientFileCode={selectedDentifyPatient?.file_number ? `D-${selectedDentifyPatient.file_number}` : 'D-1048'}
+        nationalId={selectedDentifyPatient?.national_id || '0012847591'}
+        phone={selectedDentifyPatient?.phone || '09123456789'}
+      />
 
       {ConfirmActionModal}
     </div>

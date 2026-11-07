@@ -294,7 +294,7 @@ describe('Phase 16 — DentalCare Patients Redesign Contract (Photo 6 / Photo 4 
     expect(screen.getByText('چک')).toBeTruthy()
 
     // Check Financial balance
-    expect(screen.getByText('۲,۰۰۰,۰۰۰ ت')).toBeTruthy()
+    expect(screen.getAllByText('۲,۰۰۰,۰۰۰ ت').length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText('تسویه').length).toBeGreaterThan(0)
 
     // Check Treatment counts

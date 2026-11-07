@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.29'
+export const APP_VERSION = '3.8.30'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-21'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-22'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -34,6 +34,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-22',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-23',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-24',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-25',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۲۹ (شناسه ممیزی MD-AUDIT-20261106-21 / فاز ۲۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-24) — پیاده‌سازی کامل و دقیق تصاویر جدید هر سه برنامه: چارت دندانی پالمر تعاملی با سطوح پنج‌گانه هندسی و تخفیف‌ها، صدور و چاپ فاکتور رسمی بیمه و بیمار با جزییات کارتخوان و تراز بدهی، ثبت پرداخت POS/نقد صندوق، تشکیل پرونده جدید با ۸ هشدار سیستمیک، کیوسک خودپذیرش سالن انتظار با بارکد QR اختصاصی، و ماژول تبلیغات و کمپین‌های پیامکی با تنظیمات درگاه کاوه‌نگار.'
+  'نسخه ۳.۸.۳۰ (شناسه ممیزی MD-AUDIT-20261106-22 / فاز ۲۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-25) — ادغام عمیق و یکپارچه اکوسیستم دنتیفای پرو در تمام ماژول‌های اختصاصی: دسترسی ۱-لمسی به کارتخوان POS و صدور صورتحساب رسمی در ماژول مالی، کمپین‌های تبلیغاتی و وب‌سرویس پیامک کاوه‌نگار در ماژول پیام‌ها، چارت تعاملی پالمر ۴ ربع در ماژول درمان‌ها، و اتصال ۴ دکمه کپسولی عملیاتی و خط روند بالینی استپر ۵ مرحله‌ای در پرونده جامع بیمار.'

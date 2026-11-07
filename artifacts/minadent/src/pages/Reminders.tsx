@@ -1419,6 +1419,7 @@ export default function Reminders() {
             setDeliveryLogsOpen((v) => !v)
           }}
           className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-200 transition-colors shrink-0"
+          data-testid="reminders-campaigns-button"
         >
           <FileCheck size={14} className="text-slate-500" />
           <span>گزارش ارسال‌ها</span>

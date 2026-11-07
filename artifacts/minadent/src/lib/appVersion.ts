@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.38'
+export const APP_VERSION = '3.8.39'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-30'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-31'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -43,6 +43,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-31',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-32',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-33',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-34',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۳۸ (شناسه ممیزی MD-AUDIT-20261106-30 / فاز ۳۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-33) — استانداردهای مهندسی و هوشمند بین‌المللی: بازطراحی کامل ماژول درمان و چارت منطبق بر عکس ۹ (هیرو کارت درمان و چارت با دکمه آبی ثبت جدید و آیکون لایه‌ها در اسکویرکل، تب‌های کپسولی فلوپ طرح درمان، چارت FDI، در حال انجام، تکمیل‌شده و جستجو، نوار بخش طرح درمان با دکمه بنفش افزودن، کارت‌های طرح درمان با نشانه‌گذاری پالمر دندان و آیکون آبی لایه‌ها)؛ بازطراحی و ارتقای کامل تقویم شمسی و اسلات‌های زمانی نوبت‌دهی؛ ارتقای یکپارچه داک بالا با دکمه قفل امن و ذخیره خودکار داده‌ها بدون هرگونه تکرار در ماژول‌ها.'
+  'نسخه ۳.۸.۳۹ (شناسه ممیزی MD-AUDIT-20261106-31 / فاز ۳۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-34) — استانداردهای مهندسی و هوشمند بین‌المللی: بازطراحی دقیق و کامل مدال ثبت سفارش لابراتوار پروتز منطبق بر عکس ۴ (فیلدهای انتخاب بیمار، نوع کار پروتزی، دندان و موقعیت UR6، شید و رنگ A2، لابراتوار همکار دیجیتال پیشرو، تاریخ مقرر تحویل، فیلد هزینه ساخت با معادل فارسی بنفش، دکمه بنفش ثبت و ارسال به لابراتوار و انصراف)؛ تثبیت کامل مدال صدور و چاپ صورتحساب رسمی درمان منطبق بر عکس ۱ (دکمه چاپ فیش، جدول تفصیلی ریز خدمات UR6/UR5/LL6، پرداخت‌ها و رسید کارتخوان، یادداشت چک‌های صیادی، بنر گرادیان زمردی با مانده بدهی طلایی و محل مهر پزشک).'

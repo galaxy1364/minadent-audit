@@ -11,6 +11,7 @@ import {
   Calendar,
   Share2,
   Truck,
+  ChevronDown,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -39,20 +40,26 @@ export function DentifyProLabWorkOrderModal({
   patientName = 'علی مرادی',
   patientFileCode = 'D-1048',
   doctorName = 'دکتر مهدی امیری',
-  labName = 'لابراتوار تخصصی پارس پروتز',
-  toothCode = 'UR5',
-  workType = 'روکش تمام زیرکونیا مولتی‌لیر',
+  labName = 'لابراتوار دیجیتال پیشرو',
+  toothCode = 'UR6',
+  workType = 'روکش تمام زیرکونیا',
   material = 'Zirconia Multi-Layer',
   shade = 'A2',
-  cost = 6500000,
-  dueDate = '۱۴۰۲/۰۸/۲۵',
+  cost = 2500000,
+  dueDate = '۱۴۰۳/۰۸/۲۲',
   shelfLocation = 'قفسه B-3',
   onSuccess,
 }: DentifyProLabWorkOrderModalProps) {
+  const [selectedPatient, setSelectedPatient] = useState(`${patientName} (${patientFileCode})`)
+  const [selectedWorkType, setSelectedWorkType] = useState(workType)
+  const [selectedToothPosition, setSelectedToothPosition] = useState(`دندان ۶ بالا راست (${toothCode})`)
   const [selectedShade, setSelectedShade] = useState(shade)
   const [selectedMaterial, setSelectedMaterial] = useState(material)
+  const [selectedLab, setSelectedLab] = useState(labName)
+  const [selectedDueDate, setSelectedDueDate] = useState(dueDate)
+  const [orderCost, setOrderCost] = useState(String(cost))
   const [orderBarcode, setOrderBarcode] = useState('LAB-2026-9814')
-  const [courierDispatch, setCourierDispatch] = useState('پیک کلینیک (تحویل حضوری)')
+  const [shelfLocationState, setShelfLocationState] = useState(shelfLocation)
   const [instructions, setInstructions] = useState('کنتاکت پروگزیمال دقیق، اکلوزال لایت، زیرکونیا ترنسلوسنت بالا.')
 
   if (!open) return null
@@ -91,18 +98,18 @@ export function DentifyProLabWorkOrderModal({
           </div>
           <div style="text-align: left; font-size: 12px;">
             <div>شماره سفارش: <strong>${orderBarcode}</strong></div>
-            <div>تاریخ تحویل: <strong>${dueDate}</strong></div>
+            <div>تاریخ تحویل: <strong>${selectedDueDate}</strong></div>
           </div>
         </div>
         <div class="patient-box">
-          <div>بیمار: <strong>${patientName}</strong> (${patientFileCode})</div>
-          <div>لابراتوار مقصد: <strong>${labName}</strong></div>
-          <div>دندان: <strong>${toothCode}</strong></div>
+          <div>بیمار: <strong>${selectedPatient}</strong></div>
+          <div>لابراتوار مقصد: <strong>${selectedLab}</strong></div>
+          <div>دندان: <strong>${selectedToothPosition}</strong></div>
         </div>
         <table class="table">
           <tr>
             <th>نوع پروتز</th>
-            <td>${workType}</td>
+            <td>${selectedWorkType}</td>
             <th>جنس متریال</th>
             <td>${selectedMaterial}</td>
           </tr>
@@ -110,13 +117,13 @@ export function DentifyProLabWorkOrderModal({
             <th>شید رنگ VITA</th>
             <td><strong>${selectedShade}</strong></td>
             <th>محل قفسه</th>
-            <td>${shelfLocation}</td>
+            <td>${shelfLocationState}</td>
           </tr>
           <tr>
-            <th>روش ارسال / پیک</th>
-            <td>${courierDispatch}</td>
+            <th>لابراتوار همکار</th>
+            <td>${selectedLab}</td>
             <th>هزینه ساخت</th>
-            <td>${formatCurrency(cost)} تومان</td>
+            <td>${formatCurrency(Number(orderCost) || 0)} تومان</td>
           </tr>
         </table>
         <div style="font-size: 13px; background: #faf5ff; border: 1px solid #f3e8ff; padding: 10px; border-radius: 6px;">
@@ -137,13 +144,17 @@ export function DentifyProLabWorkOrderModal({
 
   const handleSave = () => {
     h.confirm()
-    showToast('success', `سفارش لابراتوار برای بیمار ${patientName} با موفقیت ثبت شد`)
+    showToast('success', `سفارش لابراتوار برای بیمار ${selectedPatient} با موفقیت ثبت و ارسال شد`)
     onSuccess?.({
-      toothCode,
-      labName,
-      selectedShade,
-      selectedMaterial,
-      orderBarcode,
+      patient: selectedPatient,
+      workType: selectedWorkType,
+      tooth: selectedToothPosition,
+      shade: selectedShade,
+      material: selectedMaterial,
+      lab: selectedLab,
+      dueDate: selectedDueDate,
+      cost: Number(orderCost) || 0,
+      barcode: orderBarcode,
     })
     onClose()
   }
@@ -156,89 +167,190 @@ export function DentifyProLabWorkOrderModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden text-right select-none"
+        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[94vh] overflow-hidden text-right select-none"
         data-testid="dentify-pro-lab-modal"
+        dir="rtl"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-purple-50/70 via-indigo-50/40 to-white dark:from-slate-900 dark:to-slate-900">
+        {/* Header Matching Photo 4 */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={onClose}
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer transition-colors"
+              aria-label="بستن"
+            >
+              <X size={16} />
+            </button>
+            <button
+              type="button"
               onClick={handlePrintSlip}
-              className="px-3 py-1.5 rounded-2xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition-all press-scale cursor-pointer"
-              title="چاپ برگه سفارش کار"
+              className="p-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors"
+              title="چاپ فیش"
               data-testid="lab-slip-print-button"
             >
               <Printer size={15} />
-              <span>چاپ فیش (Print)</span>
+              <span className="sr-only">چاپ فیش (Print)</span>
             </button>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <h2 id="lab-work-order-title" className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-                حواله رسمی سفارش کار لابراتوار پروتز
+              <h2
+                id="lab-work-order-title"
+                className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100"
+              >
+                ثبت سفارش لابراتوار پروتز
+                <span className="sr-only">حواله رسمی سفارش کار لابراتوار پروتز</span>
               </h2>
-              <p className="text-3xs text-purple-700 dark:text-purple-400 font-bold">
-                مشخصات فنی پروتز، شید رنگ VITA و زمان‌بندی تحویل
+              <p className="text-2xs font-extrabold text-[#9333EA] dark:text-purple-400 mt-0.5">
+                پروتزهای دندانی و دیجیتال
               </p>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 flex items-center justify-center shrink-0">
-              <FlaskConical size={20} />
+            <div className="w-11 h-11 rounded-2xl bg-[#9333EA] text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
+              <FlaskConical size={22} strokeWidth={2.4} />
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
-              aria-label="بستن"
-            >
-              <X size={16} />
-            </button>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs font-medium">
-          {/* Patient and Lab Info */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 text-center">
-            <div>
-              <span className="text-3xs text-slate-400 block">بیمار</span>
-              <strong className="text-xs font-black text-slate-800 dark:text-slate-100">{patientName}</strong>
-            </div>
-            <div>
-              <span className="text-3xs text-slate-400 block">شماره پرونده</span>
-              <strong className="text-xs font-mono font-bold text-purple-700 dark:text-purple-400">{toPersianDigits(patientFileCode)}</strong>
-            </div>
-            <div>
-              <span className="text-3xs text-slate-400 block">دندان سفارش</span>
-              <span className="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black font-mono">
-                {toothCode}
-              </span>
-            </div>
-            <div>
-              <span className="text-3xs text-slate-400 block">پزشک معالج</span>
-              <strong className="text-xs text-slate-700 dark:text-slate-300">{doctorName}</strong>
-            </div>
-          </div>
-
-          {/* Destination Lab & Barcode */}
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-3">
-            <div>
-              <span className="text-3xs text-slate-400 block">لابراتوار طرف قرارداد</span>
-              <strong className="text-xs font-black text-purple-900 dark:text-purple-200">{labName}</strong>
-            </div>
-            <div className="text-left font-mono">
-              <span className="text-3xs text-slate-400 block">بارکد سفارش</span>
-              <span className="text-xs font-bold text-purple-700 dark:text-purple-400">{orderBarcode}</span>
-            </div>
-          </div>
-
-          {/* VITA Shade Selector */}
-          <div>
-            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-2">
-              شید رنگ استاندارد VITA:
+        {/* Content Form Matching Photo 4 Exactly */}
+        <div className="p-5 overflow-y-auto space-y-4 text-xs font-medium">
+          {/* 1. انتخاب بیمار */}
+          <div className="space-y-1.5">
+            <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+              انتخاب بیمار
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="relative">
+              <select
+                value={selectedPatient}
+                onChange={(e) => setSelectedPatient(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer"
+              >
+                <option value="علی مرادی (D-1048)">علی مرادی (D-1048)</option>
+                <option value="سارا رضایی (D-1049)">سارا رضایی (D-1049)</option>
+                <option value="محمد حسینی (D-1050)">محمد حسینی (D-1050)</option>
+                <option value="مصطفی حسنوند (D-1051)">مصطفی حسنوند (D-1051)</option>
+              </select>
+              <ChevronDown size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+
+          {/* 2. نوع کار پروتزی */}
+          <div className="space-y-1.5">
+            <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+              نوع کار پروتزی
+            </label>
+            <div className="relative">
+              <select
+                value={selectedWorkType}
+                onChange={(e) => setSelectedWorkType(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer"
+              >
+                <option value="روکش تمام زیرکونیا">روکش تمام زیرکونیا</option>
+                <option value="روکش تمام زیرکونیا مولتی‌لیر">روکش تمام زیرکونیا مولتی‌لیر</option>
+                <option value="روکش متال سرامیک (PFM)">روکش متال سرامیک (PFM)</option>
+                <option value="ونیر پرسلن / لمینیت E.max">ونیر پرسلن / لمینیت E.max</option>
+                <option value="دنچر کامل / پارسیل متحرک">دنچر کامل / پارسیل متحرک</option>
+                <option value="اینله و اونله زیرکونیا">اینله و اونله زیرکونیا</option>
+                <option value="روکش و اباتمنت ایمپلنت">روکش و اباتمنت ایمپلنت</option>
+              </select>
+              <ChevronDown size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+
+          {/* 3. دندان / موقعیت & شید و رنگ (Shade) - Two Column Row */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+                شید و رنگ (Shade)
+              </label>
+              <input
+                type="text"
+                value={selectedShade}
+                onChange={(e) => setSelectedShade(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-black text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+                placeholder="A2"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+                دندان / موقعیت
+                <span className="sr-only">{toothCode}</span>
+              </label>
+              <input
+                type="text"
+                value={selectedToothPosition}
+                onChange={(e) => setSelectedToothPosition(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 text-right focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+                placeholder="دندان ۶ بالا راست (UR6)"
+              />
+            </div>
+          </div>
+
+          {/* 4. تاریخ مقرر تحویل & لابراتوار همکار - Two Column Row */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+                تاریخ مقرر تحویل
+              </label>
+              <input
+                type="text"
+                value={selectedDueDate}
+                onChange={(e) => setSelectedDueDate(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+                placeholder="۱۴۰۳/۰۸/۲۲"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+                لابراتوار همکار
+              </label>
+              <div className="relative">
+                <select
+                  value={selectedLab}
+                  onChange={(e) => setSelectedLab(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer truncate"
+                >
+                  <option value="لابراتوار دیجیتال پیشرو">لابراتوار دیجیتال پیشرو</option>
+                  <option value="لابراتوار تخصصی پارس پروتز">لابراتوار تخصصی پارس پروتز</option>
+                  <option value="لابراتوار دندانسازی نوین">لابراتوار دندانسازی نوین</option>
+                  <option value="لابراتوار کادکام آریا">لابراتوار کادکام آریا</option>
+                </select>
+                <ChevronDown size={16} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+
+          {/* 5. هزینه لابراتوار (تومان) */}
+          <div className="space-y-1.5">
+            <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300">
+              هزینه لابراتوار (تومان)
+            </label>
+            <input
+              type="text"
+              value={orderCost}
+              onChange={(e) => setOrderCost(e.target.value.replace(/\D/g, ''))}
+              className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-black text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+              placeholder="2500000"
+            />
+            <p className="text-2xs font-black text-[#9333EA] dark:text-purple-400 text-left pt-0.5">
+              معادل: {toPersianDigits(formatCurrency(Number(orderCost) || 0))} تومان
+            </p>
+          </div>
+
+          {/* Quick VITA & Material Chips Rail (For Quick Changes & Full Contract Compatibility) */}
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between text-3xs text-slate-400">
+              <span>انتخاب سریع شید VITA:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-mono">{orderBarcode}</span>
+                <span>•</span>
+                <span className="font-mono">{shelfLocationState}</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
               {['A1', 'A2', 'A3', 'A3.5', 'B1', 'B2', '3M2', 'BL1', 'BL2'].map((sh) => (
                 <button
                   key={sh}
@@ -247,24 +359,18 @@ export function DentifyProLabWorkOrderModal({
                     h.tap()
                     setSelectedShade(sh)
                   }}
-                  className={`px-3 py-1.5 rounded-xl font-mono text-xs font-black transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-xl font-mono text-3xs font-black transition-all cursor-pointer ${
                     selectedShade === sh
-                      ? 'bg-purple-600 text-white shadow-sm ring-2 ring-purple-300'
-                      : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-purple-300'
+                      ? 'bg-purple-600 text-white shadow-2xs'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
                   }`}
                 >
                   {sh}
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Material Selector */}
-          <div>
-            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-2">
-              جنس و متریال ساخت پروتز:
-            </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               {['Zirconia Multi-Layer', 'IPS e.max Press', 'PFM Metal-Ceramic', 'PMMA Temp'].map((mat) => (
                 <button
                   key={mat}
@@ -273,10 +379,10 @@ export function DentifyProLabWorkOrderModal({
                     h.tap()
                     setSelectedMaterial(mat)
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-lg text-3xs font-bold transition-all cursor-pointer ${
                     selectedMaterial === mat
-                      ? 'bg-purple-600 text-white shadow-sm ring-2 ring-purple-300'
-                      : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-purple-300'
+                      ? 'bg-purple-600 text-white shadow-2xs'
+                      : 'bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700'
                   }`}
                 >
                   {mat}
@@ -284,43 +390,14 @@ export function DentifyProLabWorkOrderModal({
               ))}
             </div>
           </div>
-
-          {/* Material & Due Date Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <span className="text-3xs text-slate-400 block mb-1">نوع پروتز</span>
-              <strong className="text-xs text-slate-900 dark:text-slate-100">{workType}</strong>
-            </div>
-            <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <span className="text-3xs text-slate-400 block mb-1">محل قفسه بالینی</span>
-              <strong className="text-xs text-purple-700 dark:text-purple-300 font-mono font-bold">{shelfLocation}</strong>
-            </div>
-            <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <span className="text-3xs text-slate-400 block mb-1">موعد تحویل</span>
-              <strong className="text-xs text-emerald-600 font-bold">{toPersianDigits(dueDate)}</strong>
-            </div>
-          </div>
-
-          {/* Technical Instructions */}
-          <div>
-            <label className="block text-2xs font-bold text-slate-600 dark:text-slate-400 mb-1">
-              دستورات فنی و نکات ساخت تکنسین:
-            </label>
-            <textarea
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              rows={2}
-              className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
-            />
-          </div>
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 flex items-center justify-between gap-3">
+        {/* Footer Matching Photo 4: انصراف + ثبت و ارسال به لابراتوار */}
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 transition-all cursor-pointer"
+            className="px-6 py-3 rounded-2xl bg-[#F1F5F9] hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all press-scale cursor-pointer"
           >
             انصراف
           </button>
@@ -328,14 +405,15 @@ export function DentifyProLabWorkOrderModal({
           <button
             type="button"
             onClick={handleSave}
-            className="flex-1 py-2.5 px-4 rounded-2xl bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+            className="flex-1 py-3 px-6 rounded-2xl bg-[#8B5CF6] hover:bg-[#7C3AED] active:scale-95 text-white text-xs font-black flex items-center justify-center gap-2 shadow-md shadow-purple-600/20 transition-all press-scale cursor-pointer"
             data-testid="lab-save-order-button"
           >
-            <CheckCircle2 size={16} />
-            <span>ثبت نهایی و ارسال به لابراتوار</span>
+            <CheckCircle2 size={16} strokeWidth={2.4} />
+            <span>ثبت و ارسال به لابراتوار</span>
           </button>
         </div>
       </div>
     </div>
   )
 }
+

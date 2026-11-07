@@ -62,13 +62,13 @@ const DEFAULT_TREATMENTS = [
     tooth: 'LL6',
     description: 'ترمیم کامپوزیت زیبایی / بیلداپ',
     status: 'completed' as const,
-    fee: 2400000,
+    fee: 3400000,
   },
 ]
 
 const DEFAULT_PAYMENTS = [
-  { title: 'پیش‌پرداخت جراحی ایمپلنت', date: '۱۴۰۲/۰۷/۱۵', amount: 16000000 },
-  { title: 'قسط اول درمانی', date: '۱۴۰۲/۰۷/۲۵', amount: 6000000 },
+  { title: 'پیش‌پرداخت جراحی ایمپلنت', date: '۱۴۰۳/۰۷/۱۵', amount: 16000000 },
+  { title: 'قسط اول درمانی', date: '۱۴۰۳/۰۷/۲۵', amount: 6000000 },
 ]
 
 export function DentifyProInvoiceModal({
@@ -135,16 +135,21 @@ export function DentifyProInvoiceModal({
             </button>
           </div>
 
-          <div className="text-right">
-            <h2
-              id="invoice-modal-title"
-              className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100"
-            >
-              صدور و چاپ صورتحساب رسمی درمان
-            </h2>
-            <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              جهت ارائه به بیمار و بیمه‌های تکمیلی
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <h2
+                id="invoice-modal-title"
+                className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100"
+              >
+                صدور و چاپ صورتحساب رسمی درمان
+              </h2>
+              <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                جهت ارائه به بیمار و بیمه‌های تکمیلی
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-2xl bg-cyan-100 text-[#008ba3] dark:bg-cyan-950 dark:text-cyan-300 flex items-center justify-center shrink-0">
+              <Printer size={20} />
+            </div>
           </div>
         </div>
 
@@ -190,7 +195,7 @@ export function DentifyProInvoiceModal({
               <div>
                 <span className="text-3xs text-slate-400 block">شماره پرونده</span>
                 <strong className="text-xs font-mono font-black text-teal-700 dark:text-teal-300 mt-0.5 block">
-                  {toPersianDigits(patientFileCode)}
+                  {patientFileCode}
                 </strong>
               </div>
               <div>

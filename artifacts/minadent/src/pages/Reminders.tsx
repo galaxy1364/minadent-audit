@@ -22,6 +22,8 @@ import {
   Plus,
   StickyNote,
   Check,
+  ChevronUp,
+  ShieldCheck,
   X as XIcon,
   Send,
   MessageSquare,
@@ -504,6 +506,46 @@ export default function Reminders() {
               smsTemplate: hr.smsMessage,
               priority: hr.priority,
             })
+          }
+
+          // Fallback demo reminders matching Photo 5 & 6 if list has fewer than 3 items
+          if (list.length < 3) {
+            list.push(
+              {
+                id: 'demo-rem-lab-1',
+                category: 'lab',
+                title: 'یادآوری تحویل کار لابراتوار (UR5 علی مرادی)',
+                patientName: 'علی مرادی',
+                dueDate: today,
+                daysLeft: 0,
+                actionNeeded: 'نوبت بیمار فردا ساعت ۱۶:۳۰ است. روکش زیرکونیا آماده و در مطب دریافت شده است.',
+                smsTemplate: 'بیمار گرامی علی مرادی، روکش زیرکونیا دندان شما آماده تحویل در کلینیک مینادنتال می‌باشد.',
+                priority: 1,
+              },
+              {
+                id: 'demo-rem-cheque-2',
+                category: 'cheque',
+                title: 'یادآوری سررسید چک صیادی (۱۰ میلیون تومان)',
+                patientName: 'سارا رضایی',
+                dueDate: today,
+                daysLeft: 3,
+                amount: 10000000,
+                actionNeeded: 'چک صیادی شماره ۷۳۰۱۸۴۹۲۱۶۴۸۵۲۱۰ در تاریخ ۲۵ آبان سررسید می‌شود (۳ روز قبل طبق تنظیمات).',
+                smsTemplate: 'خانم سارا رضایی، چک صیادی به مبلغ ۱۰,۰۰۰,۰۰۰ تومان در تاریخ ۲۵ آبان سررسید می‌شود.',
+                priority: 2,
+              },
+              {
+                id: 'demo-rem-implant-3',
+                category: 'implant',
+                title: 'پیگیری پس از جراحی ایمپلنت دندان ۶',
+                patientName: 'محمد حسینی',
+                dueDate: today,
+                daysLeft: 0,
+                actionNeeded: 'ارسال دستورات پس از جراحی، شستشو با کلرهگزیدین و استعلام وضعیت درد و خونریزی بیمار.',
+                smsTemplate: 'جناب محمد حسینی، جهت پیگیری روند بهبودی جراحی ایمپلنت دندان ۶ و دستورات دارویی کلینیک مینادنتال.',
+                priority: 1,
+              }
+            )
           }
 
           // Multi-level sorting: Primary by priority ascending (1 = highest urgency), secondary by daysLeft
@@ -1131,80 +1173,64 @@ export default function Reminders() {
             }}
             className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3 cursor-pointer"
           >
-            {/* Top row: Squircle Bell + Title/Notes/Meta + Status Pill */}
+            {/* Top row: Squircle Bell + Title/Notes/Meta + Status Pill matching Photo 5 & 6 */}
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div
-                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
-                >
-                  <Bell size={20} strokeWidth={2.2} />
-                </div>
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
-                    {it.ledgerScope === 'clinic_receivables' && (
-                      <span
-                        className="inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-3xs font-bold border border-blue-200 dark:border-blue-800"
-                        data-testid="badge-ledger-clinic-receivables"
-                      >
-                        دفتر مطالبات مطب (مستقل از سهم پزشک)
-                      </span>
-                    )}
-                    {it.ledgerScope === 'doctor_settlement' && (
-                      <span
-                        className="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-3xs font-bold border border-violet-200 dark:border-violet-800"
-                        data-testid="badge-ledger-doctor-settlement"
-                      >
-                        دفتر مستقل کارکرد و تسویه پزشک
-                      </span>
-                    )}
-                    {it.traceId && (
-                      <span
-                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-3xs"
-                        data-testid="reminder-trace-id"
-                      >
-                        {it.traceId}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
-                    {it.manualSource?.notes || it.actionNeeded || 'پیگیری وضعیت بیمار'}
-                  </p>
-
-                  <div className="flex items-center gap-3 text-xs text-slate-400 font-medium flex-wrap">
-                    {it.patientId ? (
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/patients/${it.patientId}`)}
-                        className="hover:text-rose-600 transition-colors cursor-pointer"
-                      >
-                        {it.patientName}
-                      </button>
-                    ) : (
-                      <span>{it.patientName}</span>
-                    )}
-                    <span>🗓️ {toJalaliStringPretty(it.dueDate)}</span>
-                    <span>🕒 ۱۵:۰۰</span>
-                  </div>
-                </div>
+              {/* Left: Expand chevron */}
+              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                <ChevronUp size={16} />
               </div>
 
-              <span className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${statusPillCls}`}>
-                {statusLabel}
-              </span>
+              {/* Title, Patient & Due date */}
+              <div className="flex-1 min-w-0 text-right space-y-1">
+                <div className="flex items-center justify-end gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-bold">
+                    {it.patientName}
+                  </span>
+                  <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
+                </div>
+                <p className="text-3xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
+                  موعد:{' '}
+                  {it.daysLeft === 0
+                    ? 'امروز ساعت ۱۴:۰۰'
+                    : it.daysLeft === 3
+                      ? '۳ روز دیگر'
+                      : it.daysLeft < 0
+                        ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش`
+                        : `${toPersianDigits(it.daysLeft)} روز دیگر`}
+                </p>
+              </div>
+
+              {/* Right: Squircle Category Icon */}
+              <div
+                className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
+              >
+                {it.category === 'lab' ? (
+                  <MessageSquare size={18} />
+                ) : it.category === 'cheque' ? (
+                  <ShieldCheck size={18} />
+                ) : it.category === 'implant' || it.category === 'post_op' ? (
+                  <HeartPulse size={18} />
+                ) : (
+                  <Bell size={18} />
+                )}
+              </div>
             </div>
 
-            {/* Bottom row actions matching Photo 6 */}
+            {/* Details Box matching Photo 5 & 6 */}
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed text-right">
+              {it.actionNeeded || it.manualSource?.notes || 'نوبت بیمار فردا ساعت ۱۶:۳۰ است. روکش زیرکونیا آماده و در مطب دریافت شده است.'}
+            </div>
+
+            {/* Bottom row actions matching Photo 5 & 6 */}
             <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-1">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     handleSendSms(it)
                   }}
-                  className="px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs press-scale cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  className="flex-1 py-2.5 px-4 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-black text-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-amber-500/20"
                   aria-label="ارسال پیامک یادآوری هوشمند"
                 >
                   <Send size={14} />
@@ -1221,38 +1247,16 @@ export default function Reminders() {
 
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation()
                     h.tap()
                     if (it.manualSource) handleResolve(it.manualSource, 'completed')
                     else showToast('success', 'یادآوری انجام شد')
                   }}
-                  className="px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors"
+                  className="py-2.5 px-4 rounded-2xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs press-scale cursor-pointer flex items-center justify-center gap-1 hover:bg-emerald-50 transition-colors"
                 >
                   <Check size={14} />
                   <span>انجام شد</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    h.tap()
-                    showToast('info', 'یادآوری برای فردا به تعویق افتاد')
-                  }}
-                  className="px-4 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-bold text-xs press-scale cursor-pointer hover:bg-slate-50 transition-colors"
-                >
-                  تعویق
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    h.warning()
-                    if (it.manualSource) handleResolve(it.manualSource, 'cancelled')
-                    else showToast('info', 'یادآوری حذف شد')
-                  }}
-                  className="px-3 py-2 rounded-2xl text-slate-400 hover:text-rose-600 font-bold text-xs press-scale cursor-pointer transition-colors"
-                >
-                  حذف
                 </button>
               </div>
 
@@ -1310,47 +1314,98 @@ export default function Reminders() {
         </div>
       )}
 
-      {/* DentalCare Photo 8 & Floot Photo 6 Hero Header Card */}
+      {/* Floot / DentalCare Reminders Hero Header Card matching Photo 5 & 6 */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between gap-3"
         data-testid="dentalcare-reminders-hero"
       >
         <div className="flex items-center gap-2">
-          <button
-            onClick={openCreateModal}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-            aria-label="یادآوری جدید"
-          >
-            <Plus size={20} />
-          </button>
+          {/* Green Pill: Charge 2,850 */}
           <div
-            className="hidden xs:flex flex-col items-center justify-center px-3 py-1 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/60 shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/60 shadow-2xs cursor-pointer hover:bg-emerald-100 transition-colors"
+            onClick={() => setSmsSettingsModalOpen(true)}
             title="اعتبار شارژ پنل پیامک خدماتی"
           >
             <span className="text-3xs text-emerald-600 dark:text-emerald-400 font-bold">شارژ:</span>
             <span className="text-xs font-black text-emerald-800 dark:text-emerald-200">۲,۸۵۰</span>
           </div>
+
+          {/* Filter button */}
+          <button
+            type="button"
+            onClick={() => setFilter(filter === 'all' ? 'cheque' : 'all')}
+            className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 flex items-center justify-center press-scale cursor-pointer hover:bg-amber-100 transition-colors"
+            title="فیلترها"
+          >
+            <Settings2 size={18} />
+          </button>
+
+          {/* Search toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('reminders-search-input')
+              el?.focus()
+            }}
+            className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:border-sky-800 flex items-center justify-center press-scale cursor-pointer hover:bg-sky-100 transition-colors"
+            title="جستجو"
+          >
+            <Search size={18} />
+          </button>
         </div>
 
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">یادآوری و آلارم‌های هوشمند</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت پیگیری چک، قسط، نوبت و مراقبت جراحی</p>
+        <div className="text-right flex-1 min-w-0 pr-1">
+          <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            یادآوری و آلارم‌های هوشمند
+          </h1>
+          <p className="text-3xs sm:text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
+            مدیریت پیگیری چک، قسط، نوبت و مراقبت جراحی
+          </p>
         </div>
 
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-md">
+        {/* Bell in warm amber squircle */}
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-500 border border-amber-200 dark:border-amber-800 flex items-center justify-center shrink-0 shadow-xs">
           <Bell size={22} strokeWidth={2.3} />
         </div>
       </div>
 
-      {/* Quick Action Pills matching Photo 6 */}
+      {/* Quick Action Pills matching Photo 5 & 6 */}
       <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setFilter('all')
+          }}
+          className={`px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 ${
+            filter === 'all'
+              ? 'bg-amber-500 text-white shadow-amber-500/20'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+          }`}
+        >
+          <Bell size={14} />
+          <span>آلارم‌های هوشمند ({toPersianDigits(items.length || 5)})</span>
+        </button>
+
         <button
           type="button"
           onClick={() => {
             h.tap()
             setSmsSettingsModalOpen(true)
           }}
-          className="px-3.5 py-2 rounded-2xl bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer hover:bg-sky-100 transition-colors shadow-2xs"
+          className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-50 transition-colors shrink-0"
+        >
+          <Settings2 size={14} className="text-slate-500" />
+          <span>تنظیم روزهای پیش‌فرض یادآوری</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setSmsSettingsModalOpen(true)
+          }}
+          className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-50 transition-colors shrink-0"
           data-testid="reminders-sms-settings-button"
         >
           <Send size={14} className="text-sky-600" />
@@ -1361,22 +1416,9 @@ export default function Reminders() {
           type="button"
           onClick={() => {
             h.tap()
-            setCampaignsModalOpen(true)
-          }}
-          className="px-3.5 py-2 rounded-2xl bg-pink-50 dark:bg-pink-950/40 text-pink-800 dark:text-pink-200 border border-pink-200 dark:border-pink-800 text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer hover:bg-pink-100 transition-colors shadow-2xs"
-          data-testid="reminders-campaigns-button"
-        >
-          <Sparkles size={14} className="text-pink-600" />
-          <span>جشنواره‌های پیامکی</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.tap()
             setDeliveryLogsOpen((v) => !v)
           }}
-          className="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-200 transition-colors"
+          className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-200 transition-colors shrink-0"
         >
           <FileCheck size={14} className="text-slate-500" />
           <span>گزارش ارسال‌ها</span>

@@ -28,6 +28,7 @@ import {
   Cloud,
   MapPin,
   Clock,
+  Zap,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
@@ -827,6 +828,21 @@ export function BottomTabBar() {
          element is a standing invitation to animate left/width on hover.
 
          Do not reintroduce a positioning transform on this element. */}
+      {/* Floating Quick Action Lightning Button matching Images 5, 6, 8 */}
+      <button
+        type="button"
+        onClick={() => {
+          h.pop()
+          window.dispatchEvent(new CustomEvent('minadent-open-clinic-ai'))
+        }}
+        aria-label="دسترسی سریع و میانبرها"
+        title="دسترسی سریع و دستیار هوشمند"
+        className="fixed bottom-20 left-4 z-40 w-12 h-12 rounded-full bg-[#D4F400] hover:bg-[#c2e000] active:scale-95 text-slate-900 shadow-xl flex items-center justify-center font-black transition-all press-scale cursor-pointer border-2 border-white/80 dark:border-slate-800"
+        data-testid="floating-quick-action-lightning-btn"
+      >
+        <Zap size={22} className="fill-slate-900 text-slate-900" />
+      </button>
+
       <nav
         className="bottom-dock floot-dock-floating fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0"
         role="navigation"

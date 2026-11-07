@@ -207,6 +207,18 @@ export function DentifyProModulesHub({
       iconBg: 'bg-teal-600 text-white',
       onClickCustom: onOpenSelfBooking,
     },
+    {
+      id: 'insurance',
+      title: 'بیمه‌های پایه و تکمیلی',
+      description: 'کدهای کتابچه ارزش نسبی، اسناد خسارت و دیسکت',
+      path: '/insurance',
+      badgeText: 'ارزش نسبی سلامت',
+      icon: ShieldAlert,
+      pastelBg: 'bg-[#EBF5FB]/80 dark:bg-blue-950/30',
+      borderColor: 'border-[#AED6F1] dark:border-blue-800/60',
+      textColor: 'text-blue-900 dark:text-blue-200',
+      iconBg: 'bg-blue-600 text-white',
+    },
   ]
 
   return (

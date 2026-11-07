@@ -26,6 +26,7 @@ import {
   Wallet,
   Activity,
   ArrowUpRight,
+  ArrowUpLeft,
   Shield,
   Printer,
   Camera,
@@ -1346,6 +1347,75 @@ export function MobilePatientsDemo({
                           <div className="w-12 h-12 rounded-2xl bg-[#A5EED6] text-[#0D3B2E] font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
                             {initialLetter}
                           </div>
+                        </div>
+
+                        {/* 3 Floot Direct Navigation Rows matching Image 7 */}
+                        <div className="flex flex-col gap-1.5 pt-0.5">
+                          {/* Row 1: درمان‌های بیمار */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate(`/patients/${patient.id}?tab=treatments`)
+                            }}
+                            className="w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#F8F5FE] hover:bg-[#F0EBFC] dark:bg-slate-800/80 dark:hover:bg-slate-800 text-purple-900 dark:text-purple-200 border border-purple-100 dark:border-purple-900/40 transition-all press-scale cursor-pointer group"
+                            data-testid={`patient-card-treatments-link-${patient.id}`}
+                          >
+                            <ArrowUpLeft size={16} className="text-purple-600 dark:text-purple-400 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                درمان‌های بیمار
+                              </span>
+                              <div className="w-7 h-7 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                                <Stethoscope size={15} />
+                              </div>
+                            </div>
+                          </button>
+
+                          {/* Row 2: امور مالی بیمار */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate(`/patients/${patient.id}?tab=finance`)
+                            }}
+                            className="w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#F8F5FE] hover:bg-[#F0EBFC] dark:bg-slate-800/80 dark:hover:bg-slate-800 text-purple-900 dark:text-purple-200 border border-purple-100 dark:border-purple-900/40 transition-all press-scale cursor-pointer group"
+                            data-testid={`patient-card-finance-link-${patient.id}`}
+                          >
+                            <ArrowUpLeft size={16} className="text-purple-600 dark:text-purple-400 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                امور مالی بیمار
+                              </span>
+                              <div className="w-7 h-7 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                                <Wallet size={15} />
+                              </div>
+                            </div>
+                          </button>
+
+                          {/* Row 3: روند ایمپلنت */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate(`/patients/${patient.id}?tab=implants`)
+                            }}
+                            className="w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#F8F5FE] hover:bg-[#F0EBFC] dark:bg-slate-800/80 dark:hover:bg-slate-800 text-purple-900 dark:text-purple-200 border border-purple-100 dark:border-purple-900/40 transition-all press-scale cursor-pointer group"
+                            data-testid={`patient-card-implants-link-${patient.id}`}
+                          >
+                            <ArrowUpLeft size={16} className="text-purple-600 dark:text-purple-400 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                روند ایمپلنت
+                              </span>
+                              <div className="w-7 h-7 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                                <Activity size={15} />
+                              </div>
+                            </div>
+                          </button>
                         </div>
 
                         {/* Medical Condition Alert Banner (Matching Photo 3) */}

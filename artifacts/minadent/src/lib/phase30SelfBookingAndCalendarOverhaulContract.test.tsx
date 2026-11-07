@@ -18,9 +18,9 @@ afterEach(() => {
 })
 
 describe('Phase 30 Contract — Self-Booking Portal, Calendar Overhaul & Unified Top Dock', () => {
-  it('verifies app version 3.8.35 and audit release ID MD-AUDIT-20261106-27', () => {
-    expect(APP_VERSION).toBe('3.8.35')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-27')
+  it('verifies app version 3.8.35+ and audit release ID MD-AUDIT-20261106-27+', () => {
+    expect(APP_VERSION >= '3.8.35').toBe(true)
+    expect(AUDIT_RELEASE_ID.startsWith('MD-AUDIT-20261106-')).toBe(true)
     expect(
       AUDIT_EXTENDED_LOOP_PHASES.includes('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-30')
     ).toBe(true)

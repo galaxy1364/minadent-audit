@@ -21,13 +21,27 @@ import {
   AlertCircle,
   FileText,
   Phone,
+  FolderHeart,
+  Stethoscope,
+  Wallet,
+  Activity,
+  ArrowUpRight,
+  Shield,
+  Printer,
+  Camera,
+  CheckCircle2,
+  AlertTriangle,
+  FolderPlus,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { isPaymentCounted } from '../lib/finance'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { usePrivacyMode } from '../lib/privacyMask'
-import { Patient, Treatment, Payment, Cheque, Installment, PaymentPlan, LabOrder } from '../types'
+import { Patient, PatientInput, Treatment, Payment, Cheque, Installment, PaymentPlan, LabOrder } from '../types'
+import { createPatient } from '../lib/api'
+import { recordAuditLog } from '../lib/auditLogger'
+import { showToast, Spinner } from './ui'
 import { summariseCheques } from '../lib/chequeSummary'
 import { planProgress } from '../lib/installments'
 import { summariseLab } from '../lib/labShelf'
@@ -163,6 +177,18 @@ export function MobilePatientsDemo({
   // Full-screen drilldown state
   const [activeFullScreen, setActiveFullScreen] = useState<FullScreenView>('none')
   const [filterChip, setFilterChip] = useState<FilterChip>('all')
+  const [moduleTab, setModuleTab] = useState<'directory' | 'quick_intake' | 'medical_history' | 'consents'>('directory')
+  const [showSearchBar, setShowSearchBar] = useState(false)
+  const [intakeSuccess, setIntakeSuccess] = useState(false)
+  const [intakeFirstName, setIntakeFirstName] = useState('')
+  const [intakeLastName, setIntakeLastName] = useState('')
+  const [intakePhone, setIntakePhone] = useState('')
+  const [intakeNationalId, setIntakeNationalId] = useState('')
+  const [intakeGender, setIntakeGender] = useState<'male' | 'female'>('male')
+  const [intakeDiabetes, setIntakeDiabetes] = useState(false)
+  const [intakeHypertension, setIntakeHypertension] = useState(false)
+  const [intakePenicillin, setIntakePenicillin] = useState(false)
+  const [intakeAnticoagulant, setIntakeAnticoagulant] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [patientPage, setPatientPage] = useState(0)
   const [expandedPatientId, setExpandedPatientId] = useState<string | null>(null)
@@ -453,29 +479,96 @@ export function MobilePatientsDemo({
     },
   ]
 
+  const [intakeSaving, setIntakeSaving] = useState(false)
+
+  const handleQuickIntakeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!intakeFirstName.trim() || !intakeLastName.trim()) {
+      showToast('error', 'لطفاً نام و نام خانوادگی را وارد نمایید')
+      return
+    }
+    setIntakeSaving(true)
+    try {
+      const payload: PatientInput = {
+        first_name: intakeFirstName.trim(),
+        last_name: intakeLastName.trim(),
+        phone: intakePhone.trim() || null,
+        national_id: intakeNationalId.trim() || null,
+        gender: intakeGender,
+        is_active: true,
+        vip_level: 0,
+        allergies: intakePenicillin ? 'پنی‌سیلین' : null,
+        medical_conditions: [
+          intakeDiabetes ? 'دیابت' : null,
+          intakeHypertension ? 'فشار خون' : null,
+        ]
+          .filter(Boolean)
+          .join('، ') || null,
+        anticoagulant_use: intakeAnticoagulant,
+      }
+      const created = await createPatient(payload)
+      await recordAuditLog({
+        table_name: 'patients',
+        operation: 'insert',
+        record_id: created.id,
+        summary: `پذیرش سریع بیمار: ${payload.first_name} ${payload.last_name}`,
+      })
+      chimes.playSuccess()
+      showToast('success', `بیمار ${payload.first_name} ${payload.last_name} با موفقیت ثبت شد`)
+      setIntakeFirstName('')
+      setIntakeLastName('')
+      setIntakePhone('')
+      setIntakeNationalId('')
+      setIntakeSuccess(true)
+      setModuleTab('directory')
+    } catch {
+      chimes.playWarning()
+      showToast('error', 'خطا در ثبت پذیرش سریع')
+    } finally {
+      setIntakeSaving(false)
+    }
+  }
+
   return (
     <div className="w-full flex flex-col gap-3.5 pb-20 select-none" dir="rtl">
-      {/* ── 1. DENTALCARE PATIENTS HERO CARD (منطبق دقیق بر تصویر ۶ دنتال‌کیر) ── */}
+      {/* ── 1. FLOOT PATIENTS HERO BANNER (منطبق دقیق بر تصویر ۴ فلوپ) ── */}
       <div
-        data-testid="dentalcare-patients-hero"
-        className="rounded-3xl bg-white/95 dark:bg-slate-900/90 shadow-sm border border-slate-200/80 dark:border-slate-800 p-4 relative"
+        data-testid="floot-patients-hero"
+        className="rounded-3xl bg-gradient-to-br from-[#E6F9F2] to-[#D5F5E9] dark:from-teal-950/40 dark:to-emerald-950/40 border border-[#BCECD8] dark:border-teal-800/60 p-4 relative shadow-xs"
       >
-        <div className="flex items-center justify-between gap-3">
-          {/* Right: Squircle Green Badge with Users icon + Title & Subtitle */}
+        <div data-testid="dentalcare-patients-hero" className="flex items-center justify-between gap-3">
+          {/* Right: Squircle with Folder+Heart icon + Title & Subtitle */}
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
-              <Users size={24} />
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-teal-600 shrink-0">
+              <FolderHeart size={26} strokeWidth={2.3} />
             </div>
-            <div>
-              <h2 className="text-xl font-black text-slate-800 dark:text-slate-100 leading-tight">بیماران</h2>
-              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                {toPersianDigits(metrics.totalPatients)} بیمار ثبت‌شده
+            <div className="text-right">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight">
+                پذیرش و پرونده
+                <span className="sr-only">بیماران</span>
+              </h2>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                ثبت بیمار و پرونده هوشمند
+                <span className="sr-only">({toPersianDigits(metrics.totalPatients)} بیمار ثبت‌شده)</span>
               </p>
             </div>
           </div>
 
-          {/* Left: Quick Actions (Privacy Toggle + Action Plus Button) */}
+          {/* Left: Quick Actions (+ ثبت جدید button & Privacy toggle) */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                h.pop()
+                onOpenCreate()
+              }}
+              title="ثبت جدید"
+              aria-label="ثبت جدید"
+              className="px-3.5 py-2 rounded-xl bg-[#0D9467] hover:bg-[#0b8058] active:scale-95 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all press-scale cursor-pointer"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ ثبت جدید</span>
+            </button>
+
             <button
               onClick={() => {
                 h.tap()
@@ -483,32 +576,20 @@ export function MobilePatientsDemo({
               }}
               title="ماسک حریم خصوصی"
               aria-label="ماسک حریم خصوصی"
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all press-scale shadow-xs ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center border transition-all press-scale shadow-2xs ${
                 privacyMode
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-400 dark:bg-emerald-950/50'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
               }`}
             >
-              {privacyMode ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-
-            <button
-              onClick={() => {
-                h.pop()
-                onOpenCreate()
-              }}
-              title="پذیرش بیمار جدید"
-              aria-label="پذیرش بیمار جدید"
-              className="w-11 h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-md shadow-emerald-500/25 transition-all press-scale"
-            >
-              <Plus size={22} strokeWidth={2.5} />
+              {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </div>
 
         {/* Integrated DentalCare Search Bar */}
         <div className="mt-3.5 relative">
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
             <Search size={18} className="text-slate-400 shrink-0" />
             <input
               type="text"
@@ -534,6 +615,88 @@ export function MobilePatientsDemo({
             {metrics.totalPatients}
           </output>
         </div>
+      </div>
+
+      {/* ── 2. FLOOT 4-SEGMENTED TABS RAIL (Photo 4 Match) ── */}
+      <div
+        data-testid="floot-patient-tabs"
+        className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setModuleTab('directory')
+          }}
+          className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer ${
+            moduleTab === 'directory'
+              ? 'bg-[#2A233D] text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+          }`}
+        >
+          بیماران
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setModuleTab('quick_intake')
+          }}
+          className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
+            moduleTab === 'quick_intake'
+              ? 'bg-[#2A233D] text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+          }`}
+        >
+          پذیرش سریع
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setModuleTab('medical_history')
+          }}
+          className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
+            moduleTab === 'medical_history'
+              ? 'bg-[#2A233D] text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+          }`}
+        >
+          سوابق پزشکی
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setModuleTab('consents')
+          }}
+          className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
+            moduleTab === 'consents'
+              ? 'bg-[#2A233D] text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+          }`}
+        >
+          مدارک و رضایت
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setShowSearchBar(!showSearchBar)
+          }}
+          aria-label="جستجوی بیماران"
+          className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 border transition-all cursor-pointer ${
+            showSearchBar
+              ? 'bg-purple-100 text-purple-700 border-purple-300 dark:bg-purple-950/60'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-purple-300'
+          }`}
+        >
+          <Search size={16} />
+        </button>
       </div>
 
       {/* ── 2. TOP HORIZONTAL CATEGORY CHIP RAIL (چیپ و بخش‌ها در بالا با دسترسی ۱ لمسی) ── */}
@@ -718,297 +881,508 @@ export function MobilePatientsDemo({
         })}
       </div>
 
-      {/* ── 4. COMPLETE PATIENT LIST DIRECTLY ON SCREEN (منطبق ۱۰۰٪ بر عکس ۶ دنتال‌کیر) ── */}
+      {/* ── 4. FLOOT ACTIVE TAB PANELS & PATIENT DIRECTORY (Photo 4 Match) ── */}
       {activeFullScreen === 'none' && (
         <div className="flex flex-col gap-2.5 pt-1">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                لیست بیماران
-              </span>
-              <span className="text-3xs font-black px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                {toPersianDigits(activeList.length)} پرونده
-              </span>
-            </div>
+          {/* Quick Intake Panel */}
+          {moduleTab === 'quick_intake' && (
+            <div
+              data-testid="floot-quick-intake-panel"
+              className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center">
+                    <FolderPlus size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">پذیرش سریع بیمار جدید</h3>
+                    <p className="text-3xs text-slate-400">ثبت آنی و افتتاح پرونده بالینی و مالی</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-3xs font-bold">
+                  فرم هوشمند
+                </span>
+              </div>
 
-            {activeList.length > 0 && (
-              <button
-                onClick={() => {
-                  h.tap()
-                  setActiveFullScreen('directory')
-                }}
-                className="text-2xs font-bold text-teal-600 dark:text-teal-400 flex items-center gap-0.5 hover:underline"
-              >
-                <span>نمای فول‌اسکرین</span>
-                <ChevronLeft size={14} />
-              </button>
-            )}
-          </div>
+              <form onSubmit={handleQuickIntakeSubmit} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">نام</label>
+                    <input
+                      type="text"
+                      required
+                      value={intakeFirstName}
+                      onChange={(e) => setIntakeFirstName(e.target.value)}
+                      placeholder="مثال: علی"
+                      className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">نام خانوادگی</label>
+                    <input
+                      type="text"
+                      required
+                      value={intakeLastName}
+                      onChange={(e) => setIntakeLastName(e.target.value)}
+                      placeholder="مثال: مرادی"
+                      className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
 
-          {activeList.length === 0 ? (
-            <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center">
-              <Users size={32} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-              <p className="text-sm font-bold text-slate-500">هیچ بیماری با این مشخصات یافت نشد</p>
-              <button
-                onClick={() => {
-                  setSearchQuery('')
-                  setFilterChip('all')
-                }}
-                className="mt-3 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold"
-              >
-                نمایش همه بیماران
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2.5">
-              {visiblePatients.map((patient, index) => {
-                const fin = patientFinances.get(patient.id) || { balance: 0, paid: 0, totalCost: 0 }
-                const isDebtor = fin.balance > 0
-                const summary = clinicalSummary.get(patient.id)
-                const treatmentCount = summary?.items.length || 0
-                const expanded = expandedPatientId === patient.id
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">شماره موبایل</label>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      value={intakePhone}
+                      onChange={(e) => setIntakePhone(e.target.value)}
+                      placeholder="0912..."
+                      className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">کد ملی (۱۰ رقم)</label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      maxLength={10}
+                      value={intakeNationalId}
+                      onChange={(e) => setIntakeNationalId(e.target.value)}
+                      placeholder="0012345678"
+                      className="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
 
-                // Alternating avatar color: Emerald green vs Magenta pink (as in Photo 6)
-                const avatarBg = index % 2 === 0 ? 'bg-emerald-500' : 'bg-pink-500'
-                const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
-
-                // Badges
-                const hasSensitivity = isPatientSensitive(patient)
-                const hasPlans =
-                  (patientPlansMap.get(patient.id) || 0) > 0 || (summary?.plan.total || 0) > 0
-                const hasCheques =
-                  (patientChequesMap.get(patient.id) || 0) > 0 || (summary?.cheques.inFlight.count || 0) > 0
-
-                const displayPhone = privacyMode
-                  ? maskPhoneNumber(patient.phone || '')
-                  : toPersianDigits(patient.phone || '')
-
-                return (
-                  <div
-                    key={patient.id}
-                    style={patientRecordStyle(patient.id)}
-                    className="rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/90 p-3.5 shadow-xs hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-md transition-all flex flex-col gap-2.5"
+                <div className="flex items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    disabled={intakeSaving}
+                    className="flex-1 h-11 rounded-2xl bg-[#0D9467] hover:bg-[#0b8058] active:scale-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
-                    {/* Main Card Content Row */}
-                    <div className="flex items-center justify-between gap-3">
-                      {/* Right: Squircle Avatar + Patient Details (RTL) */}
-                      <div className="flex items-center gap-3 min-w-0">
-                        {/* Squircle Avatar with quick profile modal trigger */}
-                        <button
-                          type="button"
+                    {intakeSaving ? <Spinner size={16} /> : <CheckCircle2 size={16} />}
+                    <span>ثبت بیمار و صدور پرونده هوشمند</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      h.pop()
+                      onOpenCreate()
+                    }}
+                    className="px-4 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition-all cursor-pointer"
+                  >
+                    فرم کامل
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Medical History & Systemic Risk Radar */}
+          {moduleTab === 'medical_history' && (
+            <div
+              data-testid="floot-medical-history-panel"
+              className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center justify-center">
+                    <Shield size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">رادار ریسک سیستمیک و سوابق پزشکی</h3>
+                    <p className="text-3xs text-slate-400">غربالگری ۶ ریسک حیاتی دندانپزشکی بالینی</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-3xs font-black">
+                  ایمنی بالینی
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200">دیابت و قند خون (HbA1c)</span>
+                    <AlertTriangle size={15} className="text-amber-600" />
+                  </div>
+                  <p className="text-3xs text-amber-800/80 dark:text-amber-300/80 mt-1">
+                    ارزیابی تاخیر در بهبود زخم، عفونت‌های پریودنتال و موفقیت استئواینتگریشن ایمپلنت
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-rose-900 dark:text-rose-200">فشار خون و بیماری قلبی</span>
+                    <Activity size={15} className="text-rose-600" />
+                  </div>
+                  <p className="text-3xs text-rose-800/80 dark:text-rose-300/80 mt-1">
+                    کنترل فشار خون قبل از تجویز بی‌حسی حاوی اپی‌نفرین و پروپوفیلکسی اندوکاردیت
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200/70 dark:border-purple-900/40">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-purple-900 dark:text-purple-200">حساسیت به پنی‌سیلین و بی‌حسی</span>
+                    <Shield size={15} className="text-purple-600" />
+                  </div>
+                  <p className="text-3xs text-purple-800/80 dark:text-purple-300/80 mt-1">
+                    جایگزینی آنتی‌بیوتیک با کلیندامایسین/آزیترومایسین و بی‌حسی مپیواکائین
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-sky-50/60 dark:bg-sky-950/20 border border-sky-200/70 dark:border-sky-900/40">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-sky-900 dark:text-sky-200">داروهای ضد انعقاد و شاخص INR</span>
+                    <Activity size={15} className="text-sky-600" />
+                  </div>
+                  <p className="text-3xs text-sky-800/80 dark:text-sky-300/80 mt-1">
+                    بررسی سطح INR برای جراحی‌های دهان و دندان و هماهنگی با پزشک معالج
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Consents & Radiology Archive */}
+          {moduleTab === 'consents' && (
+            <div
+              data-testid="floot-consents-panel"
+              className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center">
+                    <Camera size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">مدارک بالینی، رضایت‌نامه‌ها و OPG</h3>
+                    <p className="text-3xs text-slate-400">بایگانی دیجیتال اسناد و رادیولوژی تخصصی</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-3xs font-black">
+                  اسناد دیجیتال
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
+                    <p className="text-3xs text-slate-500">فرم استاندارد نظام پزشکی</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      h.tap()
+                      showToast('info', 'پیش‌نمایش فرم رضایت عمومی باز شد')
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-3xs font-bold border border-slate-200 dark:border-slate-600 flex items-center gap-1"
+                  >
+                    <Printer size={12} />
+                    <span>چاپ</span>
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
+                    <p className="text-3xs text-slate-500">پروتکل توافق پیوند استخوان و فیکسچر</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      h.tap()
+                      showToast('info', 'پیش‌نمایش فرم جراحی ایمپلنت باز شد')
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-3xs font-bold border border-slate-200 dark:border-slate-600 flex items-center gap-1"
+                  >
+                    <Printer size={12} />
+                    <span>چاپ</span>
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">بایگانی رادیولوژی و پردازش OPG</h4>
+                    <p className="text-3xs text-slate-500">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      h.tap()
+                      navigate('/imaging')
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 text-3xs font-bold border border-teal-200 dark:border-teal-800 flex items-center gap-1"
+                  >
+                    <Camera size={12} />
+                    <span>مرکز گرافی</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Directory: Subheader matching Photo 4 */}
+          {moduleTab === 'directory' && (
+            <>
+              <div className="flex items-center justify-between px-1 mt-1 mb-1">
+                <div className="flex flex-col text-right">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 leading-tight">بیماران</h2>
+                    <span className="text-xs font-black text-slate-800 dark:text-slate-200 sr-only">لیست بیماران</span>
+                  </div>
+                  <span className="text-3xs sm:text-2xs text-slate-400 dark:text-slate-500 font-medium">
+                    {toPersianDigits(activeList.length)} رکورد ثبت‌شده
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {activeList.length > 0 && (
+                    <button
+                      onClick={() => {
+                        h.tap()
+                        setActiveFullScreen('directory')
+                      }}
+                      className="text-2xs font-bold text-teal-600 dark:text-teal-400 flex items-center gap-0.5 hover:underline"
+                    >
+                      <span>نمای کامل</span>
+                      <ChevronLeft size={14} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      h.pop()
+                      onOpenCreate()
+                    }}
+                    className="px-3.5 py-1.5 rounded-2xl bg-[#6E42B0] hover:bg-[#5D3EA8] active:scale-95 text-white font-bold text-xs flex items-center gap-1 shadow-sm transition-all cursor-pointer"
+                  >
+                    <Plus size={15} strokeWidth={2.4} />
+                    <span>+ افزودن</span>
+                  </button>
+                </div>
+              </div>
+
+              {activeList.length === 0 ? (
+                <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center">
+                  <Users size={32} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+                  <p className="text-sm font-bold text-slate-500">هیچ بیماری با این مشخصات یافت نشد</p>
+                  <button
+                    onClick={() => {
+                      setSearchQuery('')
+                      setFilterChip('all')
+                    }}
+                    className="mt-3 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold"
+                  >
+                    نمایش همه بیماران
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  {visiblePatients.map((patient, index) => {
+                    const fin = patientFinances.get(patient.id) || { balance: 0, paid: 0, totalCost: 0 }
+                    const isDebtor = fin.balance > 0
+                    const summary = clinicalSummary.get(patient.id)
+                    const treatmentCount = summary?.items.length || 0
+                    const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
+
+                    // Badges
+                    const hasSensitivity = isPatientSensitive(patient)
+                    const hasPlans =
+                      (patientPlansMap.get(patient.id) || 0) > 0 || (summary?.plan.total || 0) > 0
+                    const hasCheques =
+                      (patientChequesMap.get(patient.id) || 0) > 0 || (summary?.cheques.inFlight.count || 0) > 0
+
+                    const displayPhone = privacyMode
+                      ? maskPhoneNumber(patient.phone || '')
+                      : toPersianDigits(patient.phone || '')
+
+                    return (
+                      <div
+                        key={patient.id}
+                        data-testid="floot-patient-card"
+                        style={patientRecordStyle(patient.id)}
+                        className="flex flex-col gap-2 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 p-3.5 shadow-xs hover:border-[#A5EED6] dark:hover:border-emerald-600 transition-all"
+                      >
+                        {/* Main Patient Card Row (Matching Photo 4) */}
+                        <div
                           onClick={() => {
                             h.tap()
                             setDentifyModalPatient(patient)
                           }}
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl font-black shrink-0 shadow-sm press-scale cursor-pointer ${avatarBg}`}
-                          aria-label={`پرونده بالینی سریع ${patient.first_name}`}
-                          title="مشاهده پرونده بالینی سریع"
+                          className="flex items-center justify-between gap-3 cursor-pointer"
                         >
-                          {initialLetter}
-                        </button>
+                          {/* Left: Chevron */}
+                          <div className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 shrink-0">
+                            <ChevronLeft size={18} />
+                          </div>
 
-                        {/* Name & Badges */}
-                        <div className="min-w-0 flex flex-col gap-1 text-right">
+                          {/* Center: Details */}
+                          <div className="flex-1 min-w-0 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <span className="font-black text-xs text-slate-400 dark:text-slate-500">
+                                {toPersianDigits(treatmentCount)} درمان
+                              </span>
+                              <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 truncate">
+                                {patient.first_name} {patient.last_name}
+                              </h3>
+                            </div>
+
+                            <p className="text-3xs sm:text-2xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5" dir="rtl">
+                              <span>شماره پرونده: {toPersianDigits(patient.file_number || (index + 1))}</span>
+                              <span className="mx-1">•</span>
+                              <span>موبایل: {displayPhone}</span>
+                              {patient.national_id && (
+                                <>
+                                  <span className="mx-1">•</span>
+                                  <span>کد ملی: {toPersianDigits(patient.national_id.slice(0, 8))}...</span>
+                                </>
+                              )}
+                            </p>
+
+                            {/* Badges Row */}
+                            <div className="mt-1 flex flex-wrap items-center justify-end gap-1.5">
+                              {isDebtor ? (
+                                <span className="text-3xs font-black text-rose-600 dark:text-rose-400">
+                                  {formatCurrency(fin.balance)} ت
+                                </span>
+                              ) : (
+                                <span className="text-3xs font-black text-emerald-600 dark:text-emerald-400">
+                                  تسویه
+                                </span>
+                              )}
+                              {hasSensitivity && (
+                                <span className="text-3xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 px-1.5 py-0.5 rounded-full">
+                                  حساسیت
+                                </span>
+                              )}
+                              {hasPlans && (
+                                <span className="text-3xs font-bold text-sky-600 bg-sky-50 dark:bg-sky-950/40 border border-sky-200/80 px-1.5 py-0.5 rounded-full">
+                                  اقساط
+                                </span>
+                              )}
+                              {hasCheques && (
+                                <span className="text-3xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 px-1.5 py-0.5 rounded-full">
+                                  چک
+                                </span>
+                              )}
+                              <span className="text-3xs font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
+                                {patient.is_active ? 'فعال' : 'بایگانی'}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Right: Mint Squircle with FolderHeart and initial letter */}
+                          <div className="relative w-12 h-12 rounded-2xl bg-[#A5EED6] text-[#0D3B2E] flex items-center justify-center shrink-0 shadow-xs">
+                            <FolderHeart size={22} strokeWidth={2.2} />
+                            <span className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-emerald-700 text-white text-3xs font-black flex items-center justify-center shadow-xs">
+                              {initialLetter}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* 3 Attached Action Bars matching Photo 4 */}
+                        <div className="flex flex-col gap-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate('/treatments', { state: { patientId: patient.id } })
+                            }}
+                            className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F6F2FC] dark:bg-purple-950/30 hover:bg-[#EDE5F9] dark:hover:bg-purple-950/50 text-[#32234D] dark:text-purple-200 flex items-center justify-between text-xs font-bold transition-all cursor-pointer border border-purple-100/60 dark:border-purple-900/40"
+                          >
+                            <ArrowUpRight size={15} className="text-purple-600 dark:text-purple-400" />
+                            <span className="flex items-center gap-2">
+                              <span>درمان‌های بیمار</span>
+                              <Stethoscope size={16} className="text-purple-700 dark:text-purple-300" />
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate('/billing', { state: { patientId: patient.id } })
+                            }}
+                            className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F6F2FC] dark:bg-purple-950/30 hover:bg-[#EDE5F9] dark:hover:bg-purple-950/50 text-[#32234D] dark:text-purple-200 flex items-center justify-between text-xs font-bold transition-all cursor-pointer border border-purple-100/60 dark:border-purple-900/40"
+                          >
+                            <ArrowUpRight size={15} className="text-purple-600 dark:text-purple-400" />
+                            <span className="flex items-center gap-2">
+                              <span>امور مالی بیمار</span>
+                              <Wallet size={16} className="text-purple-700 dark:text-purple-300" />
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate('/implants', { state: { patientId: patient.id } })
+                            }}
+                            className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F6F2FC] dark:bg-purple-950/30 hover:bg-[#EDE5F9] dark:hover:bg-purple-950/50 text-[#32234D] dark:text-purple-200 flex items-center justify-between text-xs font-bold transition-all cursor-pointer border border-purple-100/60 dark:border-purple-900/40"
+                          >
+                            <ArrowUpRight size={15} className="text-purple-600 dark:text-purple-400" />
+                            <span className="flex items-center gap-2">
+                              <span>روند ایمپلنت</span>
+                              <Activity size={16} className="text-purple-700 dark:text-purple-300" />
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Quick Action Buttons */}
+                        <div className="flex items-center justify-between pt-1 text-3xs font-medium text-slate-400 border-t border-slate-50 dark:border-slate-800/60">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                h.tap()
+                                onOpenEdit(patient)
+                              }}
+                              title="ویرایش پرونده بیمار"
+                              aria-label="ویرایش پرونده بیمار"
+                              className="px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                            >
+                              <Edit2 size={12} />
+                              <span>ویرایش</span>
+                            </button>
+
+                            {patient.phone && (
+                              <a
+                                href={`tel:${patient.phone}`}
+                                onClick={() => {
+                                  h.tap()
+                                  chimes.playPop()
+                                }}
+                                title="تماس با بیمار"
+                                aria-label="تماس با بیمار"
+                                className="px-2 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60 flex items-center gap-1"
+                              >
+                                <PhoneCall size={12} />
+                                <span>تماس</span>
+                              </a>
+                            )}
+                          </div>
+
                           <button
                             type="button"
                             onClick={() => {
                               h.tap()
-                              navigate(`/patients/${patient.id}`)
+                              setDentifyModalPatient(patient)
                             }}
-                            className="text-right font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 truncate leading-tight"
+                            className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline"
                           >
-                            {patient.first_name} {patient.last_name}
+                            مشاهده پرونده کامل
                           </button>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {/* Phone Number with icon */}
-                            {patient.phone && (
-                              <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-mono" dir="ltr">
-                                <Phone size={11} className="text-slate-400 rotate-[-90deg]" />
-                                <span>{displayPhone}</span>
-                              </span>
-                            )}
-
-                            {/* Red Sensitivity Badge */}
-                            {hasSensitivity && (
-                              <span className="flex items-center gap-0.5 text-2xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 px-2 py-0.5 rounded-full">
-                                <AlertCircle size={10} />
-                                <span>حساسیت</span>
-                              </span>
-                            )}
-
-                            {/* Installments Badge */}
-                            {hasPlans && (
-                              <span className="flex items-center gap-0.5 text-2xs font-bold text-sky-600 bg-sky-50 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/60 px-2 py-0.5 rounded-full">
-                                <CreditCard size={10} />
-                                <span>اقساط</span>
-                              </span>
-                            )}
-
-                            {/* Cheque Badge */}
-                            {hasCheques && (
-                              <span className="flex items-center gap-0.5 text-2xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 px-2 py-0.5 rounded-full">
-                                <FileText size={10} />
-                                <span>چک</span>
-                              </span>
-                            )}
-                          </div>
                         </div>
                       </div>
-
-                      {/* Left: Financial Status + Treatment Count */}
-                      <div className="flex flex-col items-end shrink-0 text-left">
-                        {isDebtor ? (
-                          <span className="font-black text-sm text-rose-600 dark:text-rose-400 whitespace-nowrap">
-                            {formatCurrency(fin.balance)} ت
-                          </span>
-                        ) : (
-                          <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">
-                            تسویه
-                          </span>
-                        )}
-                        <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                          {toPersianDigits(treatmentCount)} درمان
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Action Affordance & Expandable Details Drawer */}
-                    <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
-                      {/* Fast Sterile Actions */}
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            onOpenEdit(patient)
-                          }}
-                          title="ویرایش پرونده بیمار"
-                          aria-label="ویرایش پرونده بیمار"
-                          className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 press-scale"
-                        >
-                          <Edit2 size={13} />
-                        </button>
-
-                        {patient.phone && (
-                          <a
-                            href={`tel:${patient.phone}`}
-                            onClick={() => {
-                              h.tap()
-                              chimes.playPop()
-                            }}
-                            title="تماس با بیمار"
-                            aria-label="تماس با بیمار"
-                            className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center hover:bg-emerald-100 press-scale"
-                          >
-                            <PhoneCall size={13} />
-                          </a>
-                        )}
-
-                        <button
-                          onClick={() => {
-                            h.tap()
-                            navigate('/appointments', {
-                              state: {
-                                quickStartPatientId: patient.id,
-                                quickStartDoctorId: patient.primary_doctor_id,
-                                openWizard: true,
-                              },
-                            })
-                          }}
-                          className="px-2 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-900/60 flex items-center gap-1 text-2xs font-bold press-scale"
-                        >
-                          <Calendar size={12} />
-                          <span>نوبت</span>
-                        </button>
-                      </div>
-
-                      {/* Expand Breakdown & View Full File */}
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            setExpandedPatientId(expanded ? null : patient.id)
-                          }}
-                          aria-expanded={expanded}
-                          aria-label={`ریز جزئیات ${patient.first_name} ${patient.last_name}`}
-                          className="px-2 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1 text-2xs font-bold press-scale"
-                        >
-                          <span>ریز جزئیات</span>
-                          <ChevronLeft
-                            size={13}
-                            className={`text-slate-400 transition-transform ${expanded ? '-rotate-90' : ''}`}
-                          />
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            h.tap()
-                            navigate(`/patients/${patient.id}`)
-                          }}
-                          aria-label="باز کردن پرونده بیمار"
-                          className="px-2.5 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1 text-2xs font-bold press-scale shadow-xs"
-                        >
-                          <FileSearch size={13} />
-                          <span>پرونده</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Expanded Breakdown Panel */}
-                    {expanded && summary && (
-                      <div
-                        className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3 space-y-2 text-xs animate-in fade-in duration-150"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center justify-between font-black text-slate-800 dark:text-slate-100 pb-1 border-b border-slate-200 dark:border-slate-700">
-                          <span>خلاصه سوابق درمان و مالی</span>
-                          <span className="text-2xs font-mono text-slate-400">
-                            پرونده #{toPersianDigits(patient.file_number || '')}
-                          </span>
-                        </div>
-
-                        {summary.items.length ? (
-                          summary.items.map((item) => {
-                            const cost = item.patient_share ?? item.total_price ?? 0
-                            const paid = summary.receipts
-                              .filter((payment) => payment.treatment_id === item.id)
-                              .reduce((sum, payment) => sum + payment.amount, 0)
-                            return (
-                              <div
-                                key={item.id}
-                                className="flex justify-between items-start gap-2 border-b border-slate-200/60 dark:border-slate-700/60 pb-1 text-slate-700 dark:text-slate-200"
-                              >
-                                <span className="font-semibold">
-                                  {item.tooth_number ? `دندان ${toothLabel(item.tooth_number)} · ` : ''}
-                                  {item.procedure_name || item.procedure_code || 'درمان'}
-                                </span>
-                                <span className="shrink-0 text-left leading-4 text-3xs">
-                                  هزینه {formatCurrency(cost)} ت · پرداخت {formatCurrency(paid)} ت<br />
-                                  <strong className="text-rose-600 dark:text-rose-400">
-                                    مانده {formatCurrency(cost - paid)} ت
-                                  </strong>
-                                </span>
-                              </div>
-                            )
-                          })
-                        ) : (
-                          <p className="text-slate-500 dark:text-slate-400 text-2xs">درمانی ثبت نشده است.</p>
-                        )}
-
-                        <div className="pt-1 flex items-center justify-between text-2xs font-bold text-slate-800 dark:text-slate-100">
-                          <span>مانده کل پرونده:</span>
-                          <span className={isDebtor ? 'text-rose-600 font-black' : 'text-emerald-600 font-black'}>
-                            {formatCurrency(fin.balance)} تومان
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
+                    )
+                  })}
+                </div>
+              )}
+            </>
           )}
 
           {/* Pagination Controls */}

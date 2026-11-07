@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.32'
+export const APP_VERSION = '3.8.33'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-24'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-25'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -37,6 +37,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-25',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-26',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-27',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-28',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۳۲ (شناسه ممیزی MD-AUDIT-20261106-24 / فاز ۲۷: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-27) — استانداردهای مهندسی و هوشمند بالینی: پیاده‌سازی و اتصال سراسری مودال پروتکل بیومکانیک و استئواینتگریشن ۵ مرحله‌ای ایمپلنت DentifyProImplantProtocolModal با چاپ شناسنامه و صادرات FHIR R4 Procedure/Device، مودال سفارش رسمی لابراتوار پروتز DentifyProLabWorkOrderModal با شید رنگ VITA و چاپ حواله کار، دکمه‌های سریع در ماژول‌های ایمپلنت و لابراتوار، پنل هوشمند آلارم و پیامک‌های خدماتی کاوه‌نگار در Reminders، و پایداری کامل دو دفتر مالی کلینیک و تسویه پزشک.'
+  'نسخه ۳.۸.۳۳ (شناسه ممیزی MD-AUDIT-20261106-25 / فاز ۲۸: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-28) — استانداردهای مهندسی و هوشمند بین‌المللی: بازطراحی کامل و بی‌نقص ماژول نوبت‌دهی و تقویم شمسی؛ یکپارچه‌سازی بدون تکرار داک بالا با سقف هر ماژول؛ ارتقای آیکون‌های داک بالا با ساعت زنده جلالی، نشانگر شیفت و نقش، دکمه شیلد امنیتی HIPAA/OWASP و پشتیبان‌گیری سریع؛ چیدمان استاندارد راست‌به‌چپ تب‌های نوبت‌دهی (امروز، تقویم شمسی، همه نوبت‌ها، پزشکان و یونیت‌ها)؛ نوار جستجو و دکمه اختصاصی افزودن؛ کارت‌های نوبت با اسکویرکل بنفش، دسترسی سریع تماس و واتساپ و زیرپیوندهای پرونده؛ و خط زمانی نوبت‌دهی ساعتی با رزرو تک‌کلیک اسلات‌های خالی در تقویم شمسی.'

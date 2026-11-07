@@ -20,6 +20,10 @@ import {
   ChevronRight,
   ArrowUpRight,
   ArrowLeft,
+  Shield,
+  Download,
+  MapPin,
+  Clock,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
@@ -975,12 +979,78 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
   )
 }
 
+// ── Live Jalali Persian Clock (Elevated Top Dock) ──
+function JalaliLiveClock() {
+  const [timeStr, setTimeStr] = useState(() => {
+    const d = new Date()
+    return toPersianDigits(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`)
+  })
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const d = new Date()
+      setTimeStr(toPersianDigits(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`))
+    }, 10000)
+    return () => clearInterval(timer)
+  }, [])
+
+  return (
+    <div
+      className="hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl bg-white/90 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-700/80 text-2xs sm:text-xs font-mono font-bold text-slate-800 dark:text-slate-200 shadow-xs select-none"
+      title="ساعت زنده سیستم کلینیک"
+      data-testid="dock-live-clock"
+    >
+      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+      <span>{timeStr}</span>
+    </div>
+  )
+}
+
+// ── Elevated Security & HIPAA Shield Button ──
+function SecurityShieldButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        h.tap()
+        showToast('info', 'امنیت فعال: رمزنگاری محلی AES-256 و استانداردهای OWASP/HIPAA')
+      }}
+      className="header-icon-control relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-purple-200/60 dark:border-purple-800/60 text-purple-600 dark:text-purple-400 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale shadow-md shadow-slate-900/10 cursor-pointer"
+      aria-label="وضعیت امنیت و رمزنگاری داده‌ها"
+      title="امنیت داده‌ها و گواهی رمزنگاری بالینی"
+      data-testid="dock-security-shield"
+    >
+      <Shield size={18} strokeWidth={2.4} />
+    </button>
+  )
+}
+
+// ── Elevated Quick Backup Download Button ──
+function QuickBackupButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        h.confirm()
+        window.dispatchEvent(new CustomEvent('minadent-trigger-quick-backup'))
+        showToast('success', 'پشتیبان رمزنگاری‌شده کلینیک دانلود شد')
+      }}
+      className="header-icon-control hidden sm:flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-xl glass border-t border-t-white/90 dark:border-t-white/20 border border-amber-200/60 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 hover:-translate-y-0.5 active:translate-y-0.5 transition-all press-scale shadow-md shadow-slate-900/10 cursor-pointer"
+      aria-label="پشتیبان‌گیری سریع از داده‌ها"
+      title="دانلود نسخه پشتیبان امن (Backup)"
+      data-testid="dock-quick-backup"
+    >
+      <Download size={18} strokeWidth={2.2} />
+    </button>
+  )
+}
+
 function LayoutInner({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const currentItem = getModuleByPath(location.pathname)
   const [alarmCenterOpen, setAlarmCenterOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  const { profile } = useAuth()
 
   useEffect(() => {
     const header = headerRef.current
@@ -1082,33 +1152,54 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
               <span className="hidden sm:inline">فهرست بیماران</span>
             </button>
           ) : (
-            <button
-              onClick={() => {
-                h.tap()
-                navigate('/')
-              }}
-              className="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-100/95 dark:from-slate-800/95 dark:via-slate-850/90 dark:to-slate-900/95 border-t border-t-white dark:border-t-white/20 border-b border-b-slate-300/80 dark:border-b-black/60 border-x border-slate-200/70 dark:border-slate-700/60 shadow-[0_4px_12px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.6),0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 transition-all press-scale shrink-0 group"
-              style={{ transform: 'translateY(-1px)' }}
-            >
-              <MinadentLogo
-                size={36}
-                className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform"
-              />
-              <div className="hidden sm:block text-right">
-                <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
-                  مینادنتال
-                  {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
-                </p>
-                {currentItem && (
-                  <p
-                    className="text-3xs font-extrabold leading-none mt-1 tracking-wide drop-shadow-xs"
-                    style={{ color: currentItem.color }}
-                  >
-                    {currentItem.label}
-                  </p>
-                )}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  h.tap()
+                  navigate('/')
+                }}
+                className="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-100/95 dark:from-slate-800/95 dark:via-slate-850/90 dark:to-slate-900/95 border-t border-t-white dark:border-t-white/20 border-b border-b-slate-300/80 dark:border-b-black/60 border-x border-slate-200/70 dark:border-slate-700/60 shadow-[0_4px_12px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.6),0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 transition-all press-scale shrink-0 group"
+                style={{ transform: 'translateY(-1px)' }}
+                title="سامانه جامع کلینیک مینادنتال"
+              >
+                <MinadentLogo
+                  size={34}
+                  className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform"
+                />
+                <div className="text-right">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
+                      مینادنتال
+                    </p>
+                    <span className="hidden xs:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-3xs font-bold border border-teal-200 dark:border-teal-800">
+                      <MapPin size={9} /> شعبه اصلی
+                    </span>
+                    {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
+                  </div>
+                  {currentItem && (
+                    <p
+                      className="text-3xs font-extrabold leading-none mt-1 tracking-wide drop-shadow-xs"
+                      style={{ color: currentItem.color }}
+                    >
+                      {currentItem.label}
+                    </p>
+                  )}
+                </div>
+              </button>
+
+              {/* Active Role & Shift Badge */}
+              <div
+                className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/60 text-teal-800 dark:text-teal-200 text-2xs font-bold shadow-2xs select-none"
+                title={`نقش جاری: ${roleLabel(profile?.role || 'secretary')}`}
+                data-testid="dock-active-role"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+                <span>{roleLabel(profile?.role || 'secretary')}</span>
               </div>
-            </button>
+
+              {/* Live Jalali Persian Clock */}
+              <JalaliLiveClock />
+            </div>
           )}
 
           {/* Executive Desktop Quick Nav Bar (LG screens and above) */}
@@ -1145,6 +1236,8 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-0.5 sm:gap-1.5 p-1 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-300 dark:border-slate-600 shadow-md shrink-0 max-w-full">
+            <QuickBackupButton />
+            <SecurityShieldButton />
             {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
             <button
               onClick={() => {

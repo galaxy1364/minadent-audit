@@ -29,6 +29,7 @@ import {
   FlaskConical,
   Phone,
   Shield,
+  CalendarCheck,
 } from 'lucide-react'
 import { useOptionalAuth } from '../lib/auth'
 import {
@@ -386,10 +387,22 @@ export default function Appointments() {
       list = list.filter((a) => a.date >= ws.toISOString().slice(0, 10) && a.date <= we.toISOString().slice(0, 10))
     }
     if (searchQuery) {
-      const q = searchQuery.toLowerCase()
+      const q = searchQuery.toLowerCase().trim()
       list = list.filter((a) => {
         const name = a.patient ? `${a.patient.first_name} ${a.patient.last_name}` : ''
-        return name.toLowerCase().includes(q)
+        const phone = a.patient?.phone || ''
+        const natId = a.patient?.national_id || ''
+        const doc = a.doctor?.name || ''
+        const notes = a.notes || ''
+        const typeLabel = getType(a.type).label
+        return (
+          name.toLowerCase().includes(q) ||
+          phone.includes(q) ||
+          natId.includes(q) ||
+          doc.toLowerCase().includes(q) ||
+          notes.toLowerCase().includes(q) ||
+          typeLabel.toLowerCase().includes(q)
+        )
       })
     }
 
@@ -1157,8 +1170,8 @@ export default function Appointments() {
         </div>
       )}
       {/* ═══ MinaDental Floot Account & Navigation Bar (Photo 1 Top) ══════════════ */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-3.5 py-2 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 text-xs shadow-2xs" data-testid="floot-account-bar">
-        <div className="text-right">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-3.5 py-1.5 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
+        <div className="text-right flex items-center gap-2">
           <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
           <span className="font-extrabold text-slate-800 dark:text-slate-100">
             {profile?.full_name || 'Mostafa Hasanvand'}
@@ -1168,7 +1181,7 @@ export default function Appointments() {
           <button
             type="button"
             onClick={() => navigate('/staff')}
-            className="text-slate-600 dark:text-slate-400 hover:text-primary-600 font-bold transition-colors cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
           >
             مدیریت کارکنان
           </button>
@@ -1176,7 +1189,7 @@ export default function Appointments() {
           <button
             type="button"
             onClick={() => navigate('/staff')}
-            className="text-slate-600 dark:text-slate-400 hover:text-primary-600 font-bold transition-colors cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
           >
             حساب پزشکان
           </button>
@@ -1193,7 +1206,7 @@ export default function Appointments() {
 
       {/* ═══ Safety Testing Advisory Banner (Photo 1 Middle) ══════════════ */}
       {showTestBanner && (
-        <div className="p-3 rounded-2xl bg-violet-50/70 dark:bg-slate-900/90 border border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-3 text-2xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
+        <div className="p-2.5 rounded-2xl bg-purple-50/60 dark:bg-slate-900/80 border border-purple-200/50 dark:border-purple-900/40 flex items-center justify-between gap-3 text-2xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
           <button
             type="button"
             onClick={() => setShowTestBanner(false)}
@@ -1205,25 +1218,25 @@ export default function Appointments() {
           <p className="flex-1 text-center font-medium leading-relaxed">
             نسخه در حال آزمون • تا تأیید امنیت و گردش کار، اطلاعات حساس بیماران را وارد نکنید.
           </p>
-          <Shield size={16} className="text-violet-600 dark:text-violet-400 shrink-0" />
+          <Shield size={16} className="text-purple-600 dark:text-purple-400 shrink-0" />
         </div>
       )}
 
       {/* DentalCare Photo 1 Style Hero Header Card */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-appointments-hero">
+      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-500/10 via-white to-purple-50/70 dark:from-purple-950/30 dark:via-slate-900 dark:to-slate-900 border border-purple-200/60 dark:border-purple-800/50 shadow-sm flex items-center justify-between gap-4" data-testid="dentalcare-appointments-hero">
         <button
           onClick={() => openWizard()}
-          className="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          className="px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
           aria-label="ثبت جدید نوبت"
         >
-          <Plus size={16} /> ثبت جدید
+          <Plus size={16} strokeWidth={2.6} /> ثبت جدید
         </button>
         <div className="text-right flex-1 min-w-0">
           <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">نوبت‌دهی و تقویم</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">زمان‌بندی و مدیریت نوبت</p>
         </div>
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md">
-          <Calendar size={22} strokeWidth={2.3} />
+        <div className="w-12 h-12 rounded-2xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-xs border border-purple-200/50 dark:border-purple-800/40">
+          <Calendar size={24} strokeWidth={2.4} />
         </div>
       </div>
 
@@ -1273,8 +1286,54 @@ export default function Appointments() {
 
       {/* ── Photo 1 Segmented Navigation & Filter Rails ── */}
       <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60" data-testid="dentalcare-appointments-nav">
-        {/* Search button on left */}
-        <div className="flex items-center gap-1.5">
+        {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم شمسی -> همه نوبت‌ها -> پزشکان و یونیت‌ها) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start">
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setViewMode('list')
+              setActiveFilter('today')
+            }}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'today' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+          >
+            امروز
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setViewMode('calendar')
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'calendar' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+          >
+            تقویم شمسی
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setViewMode('list')
+              setActiveFilter('all')
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+          >
+            همه نوبت‌ها
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setViewMode('operatory')
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'operatory' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+          >
+            پزشکان و یونیت‌ها
+          </button>
+        </div>
+
+        {/* Action icons on left (Search & Print) */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -1336,53 +1395,29 @@ export default function Appointments() {
             <Printer size={16} />
           </button>
         </div>
-
-        {/* Filter capsule pills on right (Photo 1 style) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-end">
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setViewMode('operatory')
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'operatory' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
-          >
-            پزشکان و یونیت‌ها
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setViewMode('list')
-              setActiveFilter('all')
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
-          >
-            همه نوبت‌ها
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setViewMode('calendar')
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'calendar' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
-          >
-            تقویم شمسی
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setViewMode('list')
-              setActiveFilter('today')
-            }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'today' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
-          >
-            امروز
-          </button>
-        </div>
       </div>
+
+      {showSearch && (
+        <div className="relative">
+          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجوی نوبت بر اساس نام بیمار، کد ملی، شماره موبایل یا پزشک..."
+            aria-label="جستجوی نوبت بر اساس نام بیمار"
+            className="w-full pr-10 pl-9 py-2.5 rounded-2xl border border-purple-200/80 dark:border-purple-800/60 bg-white/95 dark:bg-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-xs"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+              aria-label="پاک کردن متن جستجو"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* ── Photo 1 Section Header ("امروز" + "+ افزودن") ── */}
       {viewMode === 'list' && (
@@ -1390,10 +1425,11 @@ export default function Appointments() {
           <button
             type="button"
             onClick={() => openWizard()}
-            className="px-3.5 py-1.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1 shrink-0"
+            data-testid="appointments-quick-add"
+            className="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
             aria-label="افزودن نوبت"
           >
-            <Plus size={15} /> افزودن
+            <Plus size={16} strokeWidth={2.6} /> افزودن
           </button>
           <div className="text-right">
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
@@ -1406,22 +1442,9 @@ export default function Appointments() {
         </div>
       )}
 
-      {showSearch && (
-        <div className="relative">
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجوی بیمار..."
-            aria-label="جستجوی نوبت بر اساس نام بیمار"
-            className="w-full pr-10 pl-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-          />
-        </div>
-      )}
-
       {/* ── Calendar view ── */}
       {viewMode === 'calendar' && (
-        <>
+        <div className="space-y-4">
           <PersianCalendar
             selectedDate={selectedCalDate}
             onDateSelect={(d) => {
@@ -1430,122 +1453,189 @@ export default function Appointments() {
             }}
             appointments={appointments.map((a) => ({ date: a.date, status: a.status }))}
           />
-          {/* Appointments for selected calendar date */}
+
+          {/* Quick Date Navigation Toolbar */}
+          <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  const d = new Date(selectedCalDate)
+                  d.setDate(d.getDate() - 1)
+                  setSelectedCalDate(d.toISOString().slice(0, 10))
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                title="روز قبل"
+              >
+                روز قبل
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setSelectedCalDate(todayStr)
+                }}
+                className="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 hover:bg-purple-200 text-xs font-black text-purple-700 dark:text-purple-300 transition-colors cursor-pointer"
+                title="رفتن به امروز"
+              >
+                امروز
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  const d = new Date(selectedCalDate)
+                  d.setDate(d.getDate() + 1)
+                  setSelectedCalDate(d.toISOString().slice(0, 10))
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                title="روز بعد"
+              >
+                روز بعد
+              </button>
+            </div>
+
+            <div className="text-right">
+              <h3 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 flex items-center gap-1.5 justify-end">
+                <span>{toJalaliStringPretty(selectedCalDate)}</span>
+                {getHoliday(toJalaliString(selectedCalDate)) && (
+                  <span className="status-pill bg-error-50 text-error-600 text-3xs">
+                    {getHoliday(toJalaliString(selectedCalDate))}
+                  </span>
+                )}
+              </h3>
+              <p className="text-3xs text-slate-400 dark:text-slate-500 mt-0.5">
+                {toPersianDigits(appointments.filter((a) => a.date === selectedCalDate).length)} نوبت ثبت‌شده در این روز
+              </p>
+            </div>
+          </div>
+
+          {/* Daily Schedule Timeline Slots */}
           <div className="space-y-2">
-            <h3 className="text-sm font-bold text-slate-700">
-              نوبت‌های {toJalaliStringPretty(selectedCalDate)}
-              {getHoliday(toJalaliString(selectedCalDate)) && (
-                <span className="status-pill bg-error-50 text-error-600 mr-2">
-                  {getHoliday(toJalaliString(selectedCalDate))}
-                </span>
-              )}
-            </h3>
-            {appointments.filter((a) => a.date === selectedCalDate).length === 0 ? (
-              <Card className="p-4">
-                <EmptyState icon={<Calendar size={56} />} title="نوبتی در این روز نیست" />
-              </Card>
-            ) : (
-              appointments
-                .filter((a) => a.date === selectedCalDate)
-                .sort((a, b) => a.start_time.localeCompare(b.start_time))
-                .map((appt) => {
+            <div className="flex items-center justify-between px-1">
+              <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">
+                زمان‌بندی اسلات‌های کلینیک (۰۹:۰۰ الی ۲۰:۰۰)
+              </span>
+              <button
+                type="button"
+                onClick={() => openWizard(null, { date: selectedCalDate })}
+                className="text-xs font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1 cursor-pointer"
+              >
+                <Plus size={14} /> رزرو سفارشی
+              </button>
+            </div>
+
+            {(() => {
+              const dayAppts = appointments.filter((a) => a.date === selectedCalDate)
+              const timeSlots = [
+                '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+                '12:00', '12:30', '14:00', '14:30', '15:00', '15:30',
+                '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+                '19:00', '19:30', '20:00'
+              ]
+
+              return timeSlots.map((slot) => {
+                const appt = dayAppts.find((a) => {
+                  const s = a.start_time.slice(0, 5)
+                  const startMin = toMinutesSafe(a.start_time)
+                  const endMin = toMinutesSafe(a.end_time || addMinutes(a.start_time, 30))
+                  const slotMin = toMinutesSafe(slot)
+                  return s === slot || (startMin <= slotMin && endMin > slotMin)
+                })
+
+                if (appt) {
                   const tm = getType(appt.type)
                   const sm = getStatus(appt.status)
                   return (
                     <div
-                      key={appt.id}
-                      className="appt-card p-3.5"
-                      style={{
-                        borderRight: `3px solid ${doctorColor(doctors.find((d) => d.id === appt.doctor_id)?.color, 0)}`,
-                      }}
+                      key={`slot-${slot}-${appt.id}`}
+                      className="p-3 rounded-2xl bg-white dark:bg-slate-900 border-r-4 border-r-purple-600 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-3 cursor-pointer hover:shadow-md transition-all group"
                       onClick={() => openWizard(appt)}
                     >
-                      <div className="flex items-center gap-3">
-                        {/* A click anywhere on the card opens the wizard; the time badge is
-                          the keyboard-reachable control for the same action, so the card
-                          no longer nests one interactive control inside another. */}
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation()
                             openWizard(appt)
                           }}
-                          aria-label={`نوبت ${patientName(appt)} ساعت ${toPersianDigits(appt.start_time)}`}
-                          className="time-badge !min-w-[50px] !text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                          className="px-2.5 py-1 rounded-xl bg-purple-600 text-white font-mono font-bold text-xs shadow-xs"
                         >
                           {toPersianDigits(appt.start_time)}
                         </button>
-                        <div className="flex-1 min-w-0" onClick={(e) => e.stopPropagation()}>
-                          <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                h.tap()
-                                if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
-                              }}
-                              title="مشاهده پرونده کامل بیمار"
-                              className="font-bold text-sm text-slate-800 dark:text-slate-100 break-words leading-tight hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right cursor-pointer"
-                            >
-                              {patientName(appt)}
-                            </button>
-                            {appt.patient?.file_number && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  h.tap()
-                                  if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
-                                }}
-                                title="شماره پرونده بیمار"
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-200 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                                dir="ltr"
-                              >
-                                <FileText size={10} className="text-primary-400" />
-                                <span>{toPersianDigits(appt.patient.file_number)}</span>
-                              </button>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`status-pill ${tm.bg} ${tm.color}`}>{tm.label}</span>
-                            <span className={`status-pill ${sm.bg} ${sm.color}`}>{sm.label}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          {appt.patient?.phone && (
-                            <a
-                              href={`tel:${appt.patient.phone}`}
-                              className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-300 hover:bg-primary-100 transition-all-smooth press-scale"
-                              title={`تماس تلفنی سریع با ${patientName(appt)}`}
-                              aria-label={`تماس با ${patientName(appt)}`}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                chimes.playPop()
-                              }}
-                            >
-                              <Phone size={14} />
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleDelete(appt)
-                            }}
-                            aria-label="لغو نوبت"
-                            title="لغو نوبت"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 hover:bg-error-100 dark:hover:bg-error-900/50 border border-error-200/60 dark:border-error-800/40 press-scale touch-manipulation cursor-pointer"
+                        <span className={`status-pill ${sm.bg} ${sm.color} text-3xs`}>{sm.label}</span>
+                      </div>
+
+                      <div className="flex-1 min-w-0 text-right">
+                        <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 truncate group-hover:text-purple-600 transition-colors">
+                          {patientName(appt)} • {tm.label}
+                        </p>
+                        <p className="text-3xs text-slate-400 mt-0.5 truncate">
+                          پزشک: دکتر {doctorName(appt)} {unitName(appt) ? `• ${unitName(appt)}` : ''}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        {appt.patient?.phone && (
+                          <a
+                            href={`tel:${appt.patient.phone}`}
+                            className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-600 flex items-center justify-center hover:bg-primary-100"
+                            title="تماس با بیمار"
                           >
-                            <Ban size={15} />
-                          </button>
-                        </div>
+                            <Phone size={14} />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            setSelectedDrawerAppt(appt)
+                          }}
+                          className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 flex items-center justify-center hover:bg-purple-100 hover:text-purple-600"
+                          title="جزئیات پرونده و نوبت"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
                       </div>
                     </div>
                   )
-                })
-            )}
+                }
+
+                // Empty Slot Row
+                return (
+                  <div
+                    key={`empty-${slot}`}
+                    className="p-2.5 rounded-2xl bg-white/60 dark:bg-slate-900/40 border border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 hover:bg-purple-50/40 dark:hover:bg-purple-950/20 hover:border-purple-300 transition-all"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openWizard(null, { date: selectedCalDate, start_time: slot, end_time: addMinutes(slot, 30) })}
+                      className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold text-xs hover:bg-purple-600 hover:text-white transition-colors"
+                      title="رزرو این ساعت"
+                    >
+                      {toPersianDigits(slot)}
+                    </button>
+
+                    <div className="flex-1 text-right">
+                      <span className="text-3xs text-slate-400 dark:text-slate-500 font-medium">
+                        اسلات خالی — آماده پذیرش و رزرو نوبت
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openWizard(null, { date: selectedCalDate, start_time: slot, end_time: addMinutes(slot, 30) })}
+                      className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 hover:bg-purple-600 hover:text-white text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-3xs font-black shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus size={12} strokeWidth={2.4} /> رزرو این ساعت
+                    </button>
+                  </div>
+                )
+              })
+            })()}
           </div>
-        </>
+        </div>
       )}
 
       {/* ── Multi-Chair Operatory Grid view (نمای ستونی یونیت‌ها و صندلی‌ها) ── */}
@@ -1609,9 +1699,9 @@ export default function Appointments() {
                     className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow opacity-50 group-hover:opacity-80 transition-opacity duration-700`}
                   />
                   <div className="flex items-center gap-3 relative z-10 w-full">
-                    {/* Left Chevron affordance (Photo 1) */}
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 group-hover:text-purple-600 group-hover:-translate-x-1 transition-all shrink-0">
-                      <ChevronLeft size={20} strokeWidth={2.2} />
+                    {/* Right Squircle Calendar Badge (Photo 1) */}
+                    <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-center shrink-0 shadow-xs">
+                      <Calendar size={24} strokeWidth={2.3} />
                     </div>
 
                     {/* Content (Middle) */}
@@ -1886,10 +1976,49 @@ export default function Appointments() {
                       </button>
                     </div>
 
-                    {/* Right Squircle Calendar Badge (Photo 1) */}
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-center shrink-0 shadow-xs">
-                      <Calendar size={22} strokeWidth={2.3} />
+                    {/* Left Chevron affordance (Photo 1) */}
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 group-hover:text-purple-600 group-hover:-translate-x-1 transition-all shrink-0">
+                      <ChevronLeft size={20} strokeWidth={2.2} />
                     </div>
+                  </div>
+
+                  {/* Quick Action Sub-links Row matching Photo 1 */}
+                  <div
+                    className="mt-3 pt-2.5 border-t border-slate-100/70 dark:border-slate-800/70 flex items-center gap-2 overflow-x-auto no-scrollbar relative z-10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'treatments' } })
+                        else navigate('/treatments')
+                      }}
+                      className="px-2.5 py-1 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors"
+                    >
+                      درمان‌های بیمار ↗
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
+                        else navigate('/billing')
+                      }}
+                      className="px-2.5 py-1 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-3xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors"
+                    >
+                      امور مالی بیمار ↗
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        navigate('/implants')
+                      }}
+                      className="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-3xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors"
+                    >
+                      روند ایمپلنت ↗
+                    </button>
                   </div>
 
                   {/* Notes */}

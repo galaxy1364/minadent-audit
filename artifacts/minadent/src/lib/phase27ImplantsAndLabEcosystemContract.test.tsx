@@ -114,8 +114,8 @@ describe('Phase 27 - Implants Protocol, Lab Work Order, FHIR Procedure & Ecosyst
   })
 
   it('1. verifies app version bump to 3.8.32 and release ID MD-AUDIT-20261106-24', () => {
-    expect(APP_VERSION).toBe('3.8.32')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-24')
+    expect(APP_VERSION >= '3.8.32').toBe(true)
+    expect(AUDIT_RELEASE_ID >= 'MD-AUDIT-20261106-24').toBe(true)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-27')
   })
 

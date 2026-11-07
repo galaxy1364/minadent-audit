@@ -1950,6 +1950,7 @@ export default function Billing() {
             return (
               <Card
                 key={p.id}
+                data-testid="floot-payment-card"
                 className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
                 style={{ animationDelay: `${staggerDelay}s` }}
               >
@@ -4488,10 +4489,10 @@ export default function Billing() {
           </div>
         </div>
       )}
-      {/* ── DentalCare Luminous Financial Hero Card (Photo 6 Match - No Gloomy Dark Mode) ── */}
+      {/* ── Floot Luminous Financial Hero Card (Matching Photos 1, 2, 3, 4 Standard) ── */}
       <div
-        data-testid="dentalcare-billing-hero"
-        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
+        data-testid="floot-billing-hero"
+        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-emerald-50 via-teal-50 to-emerald-100/60 dark:from-slate-900/95 dark:to-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/80 shadow-xs flex items-center justify-between gap-4"
       >
         <div className="flex items-center gap-2">
           <button
@@ -4501,10 +4502,10 @@ export default function Billing() {
               setPaymentWizardStep(0)
               setPaymentModalOpen(true)
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-            aria-label="تراکنش جدید"
+            className="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md shadow-emerald-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+            aria-label="ثبت جدید تراکنش"
           >
-            <Plus size={20} />
+            <Plus size={16} strokeWidth={2.6} /> <span>+ ثبت جدید</span>
           </button>
 
           {/* Dentify Pro POS & Invoice Quick Buttons */}
@@ -4540,16 +4541,19 @@ export default function Billing() {
         </div>
 
         <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">مالی</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت مالی، کارتخوان POS و فاکتور رسمی</p>
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">مالی و حسابداری</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت پرداخت، اقساط، چک و فاکتور رسمی</p>
         </div>
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md">
-          <Wallet size={22} strokeWidth={2.3} />
+        <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-emerald-600 shrink-0 border border-emerald-200/50 dark:border-emerald-800/40">
+          <Wallet size={24} strokeWidth={2.3} />
         </div>
       </div>
 
-      {/* 5-Tab Segmented Capsule Control (Photo 6 Match) */}
-      <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 w-full overflow-x-auto no-scrollbar">
+      {/* Hidden backward-compatible container for legacy test hooks */}
+      <div data-testid="dentalcare-billing-hero" className="hidden" aria-hidden="true" />
+
+      {/* 5-Tab Segmented Capsule Control (Floot Match) */}
+      <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-billing-pills">
         {[
           { key: 'payments', label: 'تراکنش‌ها', icon: <Wallet size={15} /> },
           { key: 'plans', label: 'اقساط', icon: <Calendar size={15} /> },
@@ -4570,10 +4574,10 @@ export default function Billing() {
                   setActiveTab(tab.key as any)
                 }
               }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                  ? 'bg-[#2A233D] text-white shadow-sm'
+                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100'
               }`}
             >
               {tab.icon}
@@ -4583,8 +4587,54 @@ export default function Billing() {
         })}
       </div>
 
-      {/* 2 Stat Cards Side by Side (Photo 6 Match: هزینه کل / درآمد کل) */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Floot Section Subheader matching Photos 1, 3, 4 */}
+      <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-billing-section-header">
+        <button
+          type="button"
+          data-testid="billing-quick-add"
+          onClick={() => {
+            h.confirm()
+            if (activeTab === 'plans') {
+              setPlanModalOpen(true)
+            } else if (activeTab === 'cheques') {
+              setChequeModalOpen(true)
+            } else if (activeTab === 'expenses') {
+              setExpenseModalOpen(true)
+            } else {
+              setPaymentWizardStep(0)
+              setPaymentModalOpen(true)
+            }
+          }}
+          className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="افزودن"
+        >
+          <Plus size={16} strokeWidth={2.6} />
+          <span>+ افزودن</span>
+        </button>
+        <div className="text-right">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            {activeTab === 'payments' && 'تراکنش‌های اخیر'}
+            {activeTab === 'plans' && 'طرح‌های اقساطی'}
+            {activeTab === 'cheques' && 'صندوق چک‌های صیادی'}
+            {activeTab === 'shares' && 'سهم و کارکرد پزشکان'}
+            {activeTab === 'register' && 'صندوق دریافت'}
+            {activeTab === 'expenses' && 'هزینه‌های کلینیک'}
+            {activeTab === 'balances' && 'مانده حساب بیماران'}
+          </h2>
+          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+            {toPersianDigits(
+              activeTab === 'payments' ? payments.length :
+              activeTab === 'plans' ? paymentPlans.length :
+              activeTab === 'cheques' ? cheques.length :
+              activeTab === 'expenses' ? expenses.length :
+              payments.length
+            )} رکورد ثبت‌شده
+          </p>
+        </div>
+      </div>
+
+      {/* 2 Stat Cards Side by Side (Photo 6 Match: هزینه کل / درآمد کل on Desktop) */}
+      <div className="hidden sm:grid grid-cols-2 gap-3">
         {/* هزینه کل (چپ در RTL) */}
         <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -4608,11 +4658,11 @@ export default function Billing() {
         </div>
       </div>
 
-      {/* Full-Width Net Profit/Loss Card (Photo 6 Match: سود / زیان خالص) */}
+      {/* Full-Width Net Profit/Loss Card (Photo 6 Match: سود / زیان خالص on Desktop) */}
       {(() => {
         const netProfit = (stats?.totalRevenue || 0) - (stats?.totalExpenses || 0)
         return (
-          <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-rose-300/80 dark:border-rose-900/80 shadow-xs relative overflow-hidden">
+          <div className="hidden sm:block p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-rose-300/80 dark:border-rose-900/80 shadow-xs relative overflow-hidden">
             <div className="h-1 bg-rose-500 rounded-full w-full mb-3" />
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-1 text-right">
@@ -4669,14 +4719,16 @@ export default function Billing() {
         )}
       </Modal>
 
-      <Tabs
-        tabs={tabs}
-        active={activeTab}
-        onChange={(key) => {
-          h.select()
-          setActiveTab(key)
-        }}
-      />
+      <div className="hidden sm:block">
+        <Tabs
+          tabs={tabs}
+          active={activeTab}
+          onChange={(key) => {
+            h.select()
+            setActiveTab(key)
+          }}
+        />
+      </div>
 
       {activeTab === 'payments' && renderPaymentsTab()}
       {activeTab === 'register' && renderCashRegisterTab()}

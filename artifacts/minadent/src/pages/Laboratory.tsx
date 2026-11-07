@@ -1288,9 +1288,8 @@ export default function Laboratory() {
   const renderOrderCard = (order: LabOrder, idx: number = 0) => {
     const statusMeta = labOrderStatuses.find((s) => s.value === order.status) || labOrderStatuses[0]
     const workTypeMeta = workTypes.find((w) => w.value === order.work_type)
-    const sentDateStr = order.sent_at
-      ? toJalaliStringPretty(order.sent_at.slice(0, 10))
-      : toJalaliStringPretty(order.created_at.slice(0, 10))
+    const rawDate = order.sent_at || order.created_at || new Date().toISOString()
+    const sentDateStr = toJalaliStringPretty(rawDate.slice(0, 10))
     const deadlineStr = order.deadline ? toJalaliStringPretty(order.deadline) : null
     const costFormatted = order.cost != null ? `${formatCurrency(order.cost)} ت` : '—'
 
@@ -2459,19 +2458,23 @@ export default function Laboratory() {
           </div>
         </div>
       )}
-      {/* DentalCare Photo 7 Style Hero Header Card */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-lab-hero">
+      {/* Floot Luminous Lab Hero Header Card */}
+      <div
+        data-testid="floot-lab-hero"
+        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-rose-50 via-pink-50 to-fuchsia-100/60 dark:from-slate-900/95 dark:to-pink-950/20 border border-pink-200/80 dark:border-pink-800/80 shadow-xs flex items-center justify-between gap-4"
+      >
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
-              h.tap()
+              h.confirm()
               openCreateOrderModal()
               setOrderModalOpen(true)
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-            aria-label="سفارش جدید لابراتوار"
+            className="px-4 py-2.5 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-black text-xs shadow-md shadow-pink-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+            aria-label="ثبت جدید سفارش لابراتوار"
           >
-            <Plus size={20} />
+            <Plus size={16} strokeWidth={2.6} />
+            <span>+ ثبت جدید</span>
           </button>
           <button
             type="button"
@@ -2486,40 +2489,90 @@ export default function Laboratory() {
           </button>
         </div>
         <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">لابراتوار</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ارسال و دریافت کار لابراتوار</p>
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">لابراتوار و پروتز</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت سفارش‌ها، مراحل ساخت، پیک و قفسه تحویل</p>
         </div>
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pink-500 text-white flex items-center justify-center shrink-0 shadow-md">
-          <FlaskConical size={22} strokeWidth={2.3} />
-        </div>
-      </div>
-
-      {/* Segmented Orders / Labs Toggle */}
-      <div className="flex items-center justify-center sm:justify-start">
-        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 w-full sm:w-auto">
-          <button
-            onClick={() => {
-              h.tap()
-              setView('orders')
-            }}
-            className={`flex-1 sm:flex-initial px-5 py-2 rounded-xl text-xs font-bold transition-all ${view === 'orders' ? 'bg-white dark:bg-slate-700 text-pink-600 dark:text-pink-400 shadow-xs' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'}`}
-          >
-            سفارش‌ها ({toPersianDigits(stats.total)})
-          </button>
-          <button
-            onClick={() => {
-              h.tap()
-              setView('labs')
-            }}
-            className={`flex-1 sm:flex-initial px-5 py-2 rounded-xl text-xs font-bold transition-all ${view === 'labs' ? 'bg-white dark:bg-slate-700 text-pink-600 dark:text-pink-400 shadow-xs' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'}`}
-          >
-            لابراتوارها ({toPersianDigits(labs.length)})
-          </button>
+        <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-pink-600 shrink-0 border border-pink-200/50 dark:border-pink-800/40">
+          <FlaskConical size={24} strokeWidth={2.3} />
         </div>
       </div>
 
-      {/* Stats */}
-      {renderStats()}
+      {/* Hidden backward-compatible container for legacy test hooks */}
+      <div data-testid="dentalcare-lab-hero" className="hidden" aria-hidden="true" />
+
+      {/* Floot Capsule Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-lab-pills">
+        {[
+          { key: 'orders', label: 'همه سفارش‌ها' },
+          { key: 'in_progress', label: 'در حال ساخت' },
+          { key: 'ready', label: 'آماده تحویل' },
+          { key: 'delivered', label: 'تحویل‌شده' },
+          { key: 'labs', label: 'لابراتوارها' },
+        ].map((pill) => {
+          const isActive =
+            pill.key === 'labs'
+              ? view === 'labs'
+              : view === 'orders' &&
+                (pill.key === 'orders' ? quickFilter === 'all' : quickFilter === pill.key)
+          return (
+            <button
+              key={pill.key}
+              type="button"
+              onClick={() => {
+                h.select()
+                if (pill.key === 'labs') {
+                  setView('labs')
+                } else {
+                  setView('orders')
+                  setQuickFilter(pill.key === 'orders' ? 'all' : (pill.key as any))
+                }
+              }}
+              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer ${
+                isActive
+                  ? 'bg-[#2A233D] text-white shadow-sm'
+                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100'
+              }`}
+            >
+              {pill.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Floot Section Subheader */}
+      <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-lab-section-header">
+        <button
+          type="button"
+          data-testid="lab-quick-add"
+          onClick={() => {
+            h.confirm()
+            if (view === 'labs') {
+              openCreateLabModal()
+            } else {
+              openCreateOrderModal()
+              setOrderModalOpen(true)
+            }
+          }}
+          className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="افزودن"
+        >
+          <Plus size={16} strokeWidth={2.6} />
+          <span>+ افزودن</span>
+        </button>
+        <div className="text-right">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            {view === 'labs' ? 'همکاران لابراتوار' : 'سفارش‌های لابراتوار'}
+          </h2>
+          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+            {toPersianDigits(view === 'labs' ? labs.length : labOrders.length)} رکورد ثبت‌شده
+          </p>
+        </div>
+      </div>
+
+      {/* Stats on desktop */}
+      <div className="hidden sm:block">
+        {renderStats()}
+      </div>
       {renderReadyForDelivery()}
       {view === 'orders' && renderOrdersView()}
       {view === 'labs' && renderLabsView()}

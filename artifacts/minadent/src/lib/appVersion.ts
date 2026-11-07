@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.31'
+export const APP_VERSION = '3.8.32'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-23'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-24'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -36,6 +36,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-24',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-25',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-26',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-27',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۳۱ (شناسه ممیزی MD-AUDIT-20261106-23 / فاز ۲۶: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-26) — استانداردهای مهندسی و هوشمند بین‌المللی: ادغام مودال نسخه رسمی دندانپزشکی DentifyProPrescriptionModal با پایش تداخلات و هشدارهای حساسیت دارویی، دکمه صادرات استاندارد بالینی FHIR R4 (JSON) در ماژول‌های نسخه‌نویسی و پرونده جامع بیمار، اتصال ۱-لمسی ماژول هاب به فارماکوپه، و سازگاری کامل با استانداردهای WCAG 2.2 AA و ISO/IEC 25010.'
+  'نسخه ۳.۸.۳۲ (شناسه ممیزی MD-AUDIT-20261106-24 / فاز ۲۷: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-27) — استانداردهای مهندسی و هوشمند بالینی: پیاده‌سازی و اتصال سراسری مودال پروتکل بیومکانیک و استئواینتگریشن ۵ مرحله‌ای ایمپلنت DentifyProImplantProtocolModal با چاپ شناسنامه و صادرات FHIR R4 Procedure/Device، مودال سفارش رسمی لابراتوار پروتز DentifyProLabWorkOrderModal با شید رنگ VITA و چاپ حواله کار، دکمه‌های سریع در ماژول‌های ایمپلنت و لابراتوار، پنل هوشمند آلارم و پیامک‌های خدماتی کاوه‌نگار در Reminders، و پایداری کامل دو دفتر مالی کلینیک و تسویه پزشک.'

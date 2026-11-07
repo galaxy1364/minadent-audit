@@ -57,6 +57,7 @@ import {
 import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
 import { ImplantNestedDossierDrawer } from '../components/ImplantNestedDossierDrawer'
+import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
 import {
   fetchImplantCases,
   createImplantCase,
@@ -263,6 +264,7 @@ export default function Implants() {
   const [caseModalOpen, setCaseModalOpen] = useState(false)
   const [caseWizardStep, setCaseWizardStep] = useState(0)
   const [allOnFourModalOpen, setAllOnFourModalOpen] = useState(false)
+  const [dentifyImplantModalOpen, setDentifyImplantModalOpen] = useState(false)
   const [editingCase, setEditingCase] = useState<ImplantCaseWithRelations | null>(null)
   const [selectedDossierCase, setSelectedDossierCase] = useState<ImplantCaseWithRelations | null>(null)
   const [saving, setSaving] = useState(false)
@@ -1420,14 +1422,27 @@ export default function Implants() {
         className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
         data-testid="dentalcare-implants-hero"
       >
-        <button
-          type="button"
-          onClick={openCreateCaseModal}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-          aria-label="کیس ایمپلنت جدید"
-        >
-          <Plus size={20} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCreateCaseModal}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+            aria-label="کیس ایمپلنت جدید"
+          >
+            <Plus size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDentifyImplantModalOpen(true)}
+            className="px-3 py-2 rounded-2xl bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm press-scale cursor-pointer"
+            data-testid="dentify-implant-modal-button"
+            aria-label="شناسنامه بالینی دنتیفای پرو"
+          >
+            <Activity size={16} />
+            <span className="hidden sm:inline">شناسنامه بالینی دنتیفای پرو</span>
+            <span className="sm:hidden">دنتیفای</span>
+          </button>
+        </div>
         <div className="text-right flex-1 min-w-0">
           <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">ایمپلنت</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">روند درمان ایمپلنت</p>
@@ -2879,6 +2894,15 @@ export default function Implants() {
         }}
         onSettleProsthesis={() => {
           if (selectedDossierCase) handleSettleProsthesis(selectedDossierCase)
+        }}
+      />
+
+      {/* Dentify Pro Implant Biomechanics & Osseointegration Protocol Modal */}
+      <DentifyProImplantProtocolModal
+        open={dentifyImplantModalOpen}
+        onClose={() => {
+          setDentifyImplantModalOpen(false)
+          loadData()
         }}
       />
     </div>

@@ -78,6 +78,8 @@ import { DentifyProCampaignsModal } from '../components/DentifyProCampaignsModal
 import { DentifyProSmsSettingsModal } from '../components/DentifyProSmsSettingsModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
 import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptionModal'
+import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
+import { DentifyProLabWorkOrderModal } from '../components/DentifyProLabWorkOrderModal'
 import { APP_VERSION } from '../lib/appVersion'
 
 // ============================================================================
@@ -165,6 +167,8 @@ function AdminDashboard({ role }: { role: string }) {
   const [smsSettingsOpen, setSmsSettingsOpen] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const [prescriptionModalOpen, setPrescriptionModalOpen] = useState(false)
+  const [implantProtocolOpen, setImplantProtocolOpen] = useState(false)
+  const [labWorkOrderOpen, setLabWorkOrderOpen] = useState(false)
 
   const handleLogout = async () => {
     h.tap()
@@ -685,6 +689,8 @@ function AdminDashboard({ role }: { role: string }) {
           onOpenSmsSettings={() => setSmsSettingsOpen(true)}
           onOpenPaymentModal={() => setPaymentModalOpen(true)}
           onOpenPrescriptionModal={() => setPrescriptionModalOpen(true)}
+          onOpenImplantProtocolModal={() => setImplantProtocolOpen(true)}
+          onOpenLabWorkOrderModal={() => setLabWorkOrderOpen(true)}
         />
       </div>
 
@@ -780,6 +786,18 @@ function AdminDashboard({ role }: { role: string }) {
       <DentifyProPrescriptionModal
         open={prescriptionModalOpen}
         onClose={() => setPrescriptionModalOpen(false)}
+      />
+
+      {/* 8. Dentify Pro Implant Biomechanics & Osseointegration Modal */}
+      <DentifyProImplantProtocolModal
+        open={implantProtocolOpen}
+        onClose={() => setImplantProtocolOpen(false)}
+      />
+
+      {/* 9. Dentify Pro Laboratory Prosthetics Work Order Modal */}
+      <DentifyProLabWorkOrderModal
+        open={labWorkOrderOpen}
+        onClose={() => setLabWorkOrderOpen(false)}
       />
     </div>
   )

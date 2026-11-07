@@ -27,6 +27,8 @@ export interface DentifyProModulesHubProps {
   onOpenSmsSettings?: () => void
   onOpenPaymentModal?: () => void
   onOpenPrescriptionModal?: () => void
+  onOpenImplantProtocolModal?: () => void
+  onOpenLabWorkOrderModal?: () => void
 }
 
 interface ModuleCard {
@@ -50,6 +52,8 @@ export function DentifyProModulesHub({
   onOpenSmsSettings,
   onOpenPaymentModal,
   onOpenPrescriptionModal,
+  onOpenImplantProtocolModal,
+  onOpenLabWorkOrderModal,
 }: DentifyProModulesHubProps) {
   const navigate = useNavigate()
   const [layoutMode, setLayoutMode] = useState<'two_column' | 'full_width'>('two_column')
@@ -68,6 +72,7 @@ export function DentifyProModulesHub({
       borderColor: 'border-[#B2EBF2] dark:border-cyan-800/60',
       textColor: 'text-cyan-900 dark:text-cyan-200',
       iconBg: 'bg-cyan-600 text-white',
+      onClickCustom: onOpenImplantProtocolModal,
     },
     {
       id: 'laboratory',
@@ -81,6 +86,7 @@ export function DentifyProModulesHub({
       borderColor: 'border-[#D1C4E9] dark:border-indigo-800/60',
       textColor: 'text-indigo-900 dark:text-indigo-200',
       iconBg: 'bg-indigo-600 text-white',
+      onClickCustom: onOpenLabWorkOrderModal,
     },
     {
       id: 'cheques',

@@ -37,6 +37,8 @@ import {
   Search,
   X,
   CheckCircle2,
+  Sparkles,
+  FileCheck,
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
 import { Card, Button, Badge, Spinner, EmptyState, Select, Modal, Input, Textarea, showToast } from '../components/ui'
@@ -44,6 +46,8 @@ import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ReminderNestedDetailDrawer } from '../components/ReminderNestedDetailDrawer'
+import { DentifyProSmsSettingsModal } from '../components/DentifyProSmsSettingsModal'
+import { DentifyProCampaignsModal } from '../components/DentifyProCampaignsModal'
 import {
   fetchCheques,
   fetchAllInstallments,
@@ -142,6 +146,8 @@ export default function Reminders() {
   const [leadDays, setLeadDays] = useState(() => localStorage.getItem(LEAD_DAYS_KEY) || '3')
   const [deliveryLogs, setDeliveryLogs] = useState<ReminderDeliveryLog[]>([])
   const [deliveryLogsOpen, setDeliveryLogsOpen] = useState(false)
+  const [smsSettingsModalOpen, setSmsSettingsModalOpen] = useState(false)
+  const [campaignsModalOpen, setCampaignsModalOpen] = useState(false)
 
   // Dual View Mode (Persisted in localStorage)
   const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-reminders-view', 'grid')
@@ -1193,6 +1199,27 @@ export default function Reminders() {
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleSendSms(it)
+                  }}
+                  className="px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs press-scale cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  aria-label="ارسال پیامک یادآوری هوشمند"
+                >
+                  <Send size={14} />
+                  <span>
+                    {it.category === 'lab'
+                      ? 'ارسال پیامک آماده بودن روکش'
+                      : it.category === 'cheque'
+                        ? 'ارسال پیامک یادآوری چک'
+                        : it.category === 'post_op' || it.category === 'implant'
+                          ? 'پیگیری پس از جراحی'
+                          : 'ارسال پیامک یادآوری'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => {
                     h.tap()
                     if (it.manualSource) handleResolve(it.manualSource, 'completed')
@@ -1282,25 +1309,77 @@ export default function Reminders() {
         </div>
       )}
 
-      {/* DentalCare Photo 8 Style Hero Header Card */}
+      {/* DentalCare Photo 8 & Floot Photo 6 Hero Header Card */}
       <div
         className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4"
         data-testid="dentalcare-reminders-hero"
       >
-        <button
-          onClick={openCreateModal}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-          aria-label="یادآوری جدید"
-        >
-          <Plus size={20} />
-        </button>
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">یادآوری‌ها</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">یادآوری دقیق همه بخش‌ها</p>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={openCreateModal}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+            aria-label="یادآوری جدید"
+          >
+            <Plus size={20} />
+          </button>
+          <div
+            className="hidden xs:flex flex-col items-center justify-center px-3 py-1 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/60 shadow-2xs"
+            title="اعتبار شارژ پنل پیامک خدماتی"
+          >
+            <span className="text-3xs text-emerald-600 dark:text-emerald-400 font-bold">شارژ:</span>
+            <span className="text-xs font-black text-emerald-800 dark:text-emerald-200">۲,۸۵۰</span>
+          </div>
         </div>
+
+        <div className="text-right flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">یادآوری و آلارم‌های هوشمند</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت پیگیری چک، قسط، نوبت و مراقبت جراحی</p>
+        </div>
+
         <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-md">
           <Bell size={22} strokeWidth={2.3} />
         </div>
+      </div>
+
+      {/* Quick Action Pills matching Photo 6 */}
+      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setSmsSettingsModalOpen(true)
+          }}
+          className="px-3.5 py-2 rounded-2xl bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer hover:bg-sky-100 transition-colors shadow-2xs"
+          data-testid="reminders-sms-settings-button"
+        >
+          <Send size={14} className="text-sky-600" />
+          <span>ارسال پیامک و الگوها</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setCampaignsModalOpen(true)
+          }}
+          className="px-3.5 py-2 rounded-2xl bg-pink-50 dark:bg-pink-950/40 text-pink-800 dark:text-pink-200 border border-pink-200 dark:border-pink-800 text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer hover:bg-pink-100 transition-colors shadow-2xs"
+          data-testid="reminders-campaigns-button"
+        >
+          <Sparkles size={14} className="text-pink-600" />
+          <span>جشنواره‌های پیامکی</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setDeliveryLogsOpen((v) => !v)
+          }}
+          className="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-200 transition-colors"
+        >
+          <FileCheck size={14} className="text-slate-500" />
+          <span>گزارش ارسال‌ها</span>
+        </button>
       </div>
 
       {/* DentalCare Photo 6 Stats Counters: Right: امروز ۰, Center: گذشته ۵, Left: فوری ۱ */}
@@ -1951,6 +2030,18 @@ export default function Reminders() {
         onSendSms={() => {
           showToast('success', 'پیامک یادآوری ارسال گردید')
         }}
+      />
+
+      {/* Dentify Pro Kavenegar SMS Gateway & Patterns Modal */}
+      <DentifyProSmsSettingsModal
+        open={smsSettingsModalOpen}
+        onClose={() => setSmsSettingsModalOpen(false)}
+      />
+
+      {/* Dentify Pro Campaigns & Marketing Promotions Modal */}
+      <DentifyProCampaignsModal
+        open={campaignsModalOpen}
+        onClose={() => setCampaignsModalOpen(false)}
       />
     </div>
   )

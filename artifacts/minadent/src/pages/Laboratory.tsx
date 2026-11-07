@@ -34,6 +34,7 @@ import {
   Truck,
   LayoutGrid,
   List,
+  Layers,
 } from 'lucide-react'
 import {
   DISPATCH_TYPE_OPTIONS,
@@ -46,6 +47,7 @@ import {
 } from '../lib/labCourierTracking'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { LabOrderNestedDetailDrawer } from '../components/LabOrderNestedDetailDrawer'
+import { DentifyProLabWorkOrderModal } from '../components/DentifyProLabWorkOrderModal'
 import {
   fetchLabOrders,
   createLabOrder,
@@ -230,6 +232,7 @@ export default function Laboratory() {
 
   // Order modal
   const [orderModalOpen, setOrderModalOpen] = useState(false)
+  const [dentifyLabModalOpen, setDentifyLabModalOpen] = useState(false)
   const location = useLocation()
   const returnPatientRef = useRef<string | null>(null)
   /** MOD-FEAT-041: the implant case waiting for this order's id. */
@@ -2458,17 +2461,30 @@ export default function Laboratory() {
       )}
       {/* DentalCare Photo 7 Style Hero Header Card */}
       <div className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-4" data-testid="dentalcare-lab-hero">
-        <button
-          onClick={() => {
-            h.tap()
-            openCreateOrderModal()
-            setOrderModalOpen(true)
-          }}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
-          aria-label="سفارش جدید لابراتوار"
-        >
-          <Plus size={20} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              h.tap()
+              openCreateOrderModal()
+              setOrderModalOpen(true)
+            }}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-md press-scale cursor-pointer"
+            aria-label="سفارش جدید لابراتوار"
+          >
+            <Plus size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDentifyLabModalOpen(true)}
+            className="px-3 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm press-scale cursor-pointer"
+            data-testid="dentify-lab-modal-button"
+            aria-label="سفارش رسمی پروتز"
+          >
+            <Layers size={16} />
+            <span className="hidden sm:inline">سفارش رسمی پروتز دنتیفای</span>
+            <span className="sm:hidden">دنتیفای</span>
+          </button>
+        </div>
         <div className="text-right flex-1 min-w-0">
           <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">لابراتوار</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ارسال و دریافت کار لابراتوار</p>
@@ -2531,6 +2547,15 @@ export default function Laboratory() {
               .then(() => loadData())
               .catch(() => {})
           }
+        }}
+      />
+
+      {/* Dentify Pro Official Laboratory Prosthetics Work Order Modal */}
+      <DentifyProLabWorkOrderModal
+        open={dentifyLabModalOpen}
+        onClose={() => {
+          setDentifyLabModalOpen(false)
+          loadData()
         }}
       />
     </div>

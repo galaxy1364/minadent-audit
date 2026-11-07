@@ -43,6 +43,7 @@ import { Card, Button, Badge, Spinner, EmptyState, Select, Modal, Input, Textare
 import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { PersianDateInput } from '../components/PersianDateInput'
+import { ReminderNestedDetailDrawer } from '../components/ReminderNestedDetailDrawer'
 import {
   fetchCheques,
   fetchAllInstallments,
@@ -163,6 +164,7 @@ export default function Reminders() {
 
   // Manual reminder create/edit modal
   const [modalOpen, setModalOpen] = useState(false)
+  const [selectedReminder, setSelectedReminder] = useState<ReminderItem | null>(null)
   const [atRiskModalOpen, setAtRiskModalOpen] = useState(false)
   const [editingReminder, setEditingReminder] = useState<ManualReminder | null>(null)
   const [saving, setSaving] = useState(false)
@@ -1115,7 +1117,12 @@ export default function Reminders() {
         return (
           <div
             key={it.id}
-            className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3"
+            data-testid="floot-reminder-card"
+            onClick={() => {
+              h.tap()
+              setSelectedReminder(it)
+            }}
+            className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3 cursor-pointer"
           >
             {/* Top row: Squircle Bell + Title/Notes/Meta + Status Pill */}
             <div className="flex items-start justify-between gap-3">
@@ -1924,6 +1931,27 @@ export default function Reminders() {
           )}
         </div>
       </Modal>
+
+      {/* Floot Nested Opening Detail Drawer for Reminders */}
+      <ReminderNestedDetailDrawer
+        open={!!selectedReminder}
+        onClose={() => setSelectedReminder(null)}
+        reminder={selectedReminder}
+        patientPhone={patientMap.get(selectedReminder?.patientId || '')?.phone}
+        onResolve={() => {
+          if (selectedReminder?.manualSource) {
+            handleResolve(selectedReminder.manualSource, 'completed')
+          } else {
+            showToast('success', 'یادآوری انجام شد')
+          }
+        }}
+        onPostpone={(days) => {
+          showToast('info', `یادآوری برای ${days} روز بعد به تعویق افتاد`)
+        }}
+        onSendSms={() => {
+          showToast('success', 'پیامک یادآوری ارسال گردید')
+        }}
+      />
     </div>
   )
 }

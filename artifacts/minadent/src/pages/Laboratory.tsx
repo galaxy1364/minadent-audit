@@ -45,6 +45,7 @@ import {
   generateLabDispatchSlip,
 } from '../lib/labCourierTracking'
 import { downloadICSReminder } from '../lib/icsReminder'
+import { LabOrderNestedDetailDrawer } from '../components/LabOrderNestedDetailDrawer'
 import {
   fetchLabOrders,
   createLabOrder,
@@ -204,6 +205,7 @@ export default function Laboratory() {
 
   // View toggle: 'orders' or 'labs'
   const [view, setView] = useState<'orders' | 'labs'>('orders')
+  const [selectedLabOrder, setSelectedLabOrder] = useState<LabOrder | null>(null)
 
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
   const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-lab-view', 'grid')
@@ -1309,7 +1311,12 @@ export default function Laboratory() {
     return (
       <div
         key={order.id}
-        className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3"
+        data-testid="floot-lab-card"
+        onClick={() => {
+          h.tap()
+          setSelectedLabOrder(order)
+        }}
+        className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3 cursor-pointer"
       >
         {/* Top line: Pink squircle icon + Patient & Lab Name + Status Pill */}
         <div className="flex items-center justify-between gap-3">
@@ -2505,6 +2512,27 @@ export default function Laboratory() {
       {renderOrderModal()}
       {renderLabModal()}
       {ConfirmActionModal}
+
+      {/* Floot Nested Opening Detail Drawer for Lab Orders */}
+      <LabOrderNestedDetailDrawer
+        open={!!selectedLabOrder}
+        onClose={() => setSelectedLabOrder(null)}
+        order={selectedLabOrder}
+        patientName={selectedLabOrder ? getPatientName(selectedLabOrder.patient_id) : undefined}
+        labName={selectedLabOrder ? getLabName(selectedLabOrder.lab_id) : undefined}
+        onStatusChange={(newStatus) => {
+          if (selectedLabOrder) {
+            quickStatusChange(selectedLabOrder, newStatus)
+          }
+        }}
+        onUpdateShade={(newShade) => {
+          if (selectedLabOrder) {
+            updateLabOrder(selectedLabOrder.id, { shade: newShade } as any)
+              .then(() => loadData())
+              .catch(() => {})
+          }
+        }}
+      />
     </div>
   )
 }

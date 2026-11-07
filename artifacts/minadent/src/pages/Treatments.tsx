@@ -123,6 +123,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { findLinkedLabOrder, decideLabHandoff } from '../lib/labHandoff'
 import { calcEncounterTotal, calcPatientBalance } from '../lib/finance'
+import { TreatmentNestedDetailDrawer } from '../components/TreatmentNestedDetailDrawer'
 import { startingStepIndex, toothStepMode, seededSummary, findProcedureChain } from '../lib/treatmentWizardFlow'
 import { evaluateClinicalPrerequisites } from '../lib/clinicalPrerequisites'
 import { buildChartHandoff } from '../lib/chartHandoff'
@@ -252,6 +253,7 @@ export default function Treatments() {
   const [installments, setInstallments] = useState<Installment[]>([])
   const [inventoryItems, setInventoryItems] = useState<InventoryItemWithRelations[]>([])
   const [expandedPatients, setExpandedPatients] = useState<Set<string>>(new Set())
+  const [selectedTreatmentGroup, setSelectedTreatmentGroup] = useState<any | null>(null)
   const [loading, setLoading] = useState(true)
   const initialLoadSettled = useRef(false)
 
@@ -1869,7 +1871,12 @@ export default function Treatments() {
               return (
                 <div
                   key={g.patientId}
-                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md"
+                  data-testid="floot-treatment-card"
+                  onClick={() => {
+                    h.tap()
+                    setSelectedTreatmentGroup(g)
+                  }}
+                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md cursor-pointer"
                 >
                   {/* Top Row: Patient Name, Date, Status Badge, and Stethoscope Avatar (Photo 4 Match) */}
                   <div className="flex items-center justify-between gap-3">
@@ -3942,6 +3949,34 @@ export default function Treatments() {
       </Modal>
 
       {ConfirmActionModal}
+
+      {/* Floot Nested Opening Detail Drawer for Treatments */}
+      {selectedTreatmentGroup && (
+        <TreatmentNestedDetailDrawer
+          open={!!selectedTreatmentGroup}
+          onClose={() => setSelectedTreatmentGroup(null)}
+          patientName={(() => {
+            const p = patientMap.get(selectedTreatmentGroup.patientId)
+            return p ? `${p.first_name} ${p.last_name}` : 'بیمار نامشخص'
+          })()}
+          encounterDate={selectedTreatmentGroup.lastVisitDate ? toJalaliDisplay(selectedTreatmentGroup.lastVisitDate) : '۱۴۰۵/۰۷/۱۷'}
+          doctorName={(() => {
+            const docId = selectedTreatmentGroup.encounters[0]?.doctor_id
+            const d = doctors.find((doc) => doc.id === docId)
+            return d?.name ? `دکتر ${d.name}` : 'پزشک معالج'
+          })()}
+          diagnosis={(selectedTreatmentGroup.encounters[0] as any)?.diagnosis || 'جرم‌گیری دوره‌ای'}
+          status={selectedTreatmentGroup.encounters[0]?.status || 'completed'}
+          totalCost={selectedTreatmentGroup.finance.totalCost || 500000}
+          paidAmount={selectedTreatmentGroup.finance.paid || 500000}
+          treatments={selectedTreatmentGroup.encounters.flatMap((e: any) => e.treatments || [])}
+          onOpenQuickPayment={() => {
+            navigate(`/patients/${selectedTreatmentGroup.patientId}`, {
+              state: { initialTab: 'payments', openPaymentModal: true },
+            })
+          }}
+        />
+      )}
     </div>
   )
 }

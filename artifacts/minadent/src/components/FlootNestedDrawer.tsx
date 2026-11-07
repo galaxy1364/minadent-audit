@@ -1,0 +1,170 @@
+// FlootNestedDrawer.tsx — Reusable Multi-Level Nested Opening Drawer
+// Designed for Floot / MinaDental nested opening experiences (صفحه های باز شونده تو در تو)
+// Zero-scroll compact view, luminous pastel styling, keyboard and haptic enabled.
+
+import React, { useEffect, useRef } from 'react'
+import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { h } from '../lib/haptics'
+
+export interface FlootNestedDrawerProps {
+  open: boolean
+  onClose: () => void
+  title: string
+  subtitle?: string
+  icon?: React.ReactNode
+  badge?: {
+    label: string
+    variant?: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral'
+  }
+  children: React.ReactNode
+  footerActions?: React.ReactNode
+  level?: number // 1 for primary drawer, 2 for nested sub-drawer
+  onBack?: () => void
+  maxWidthClass?: string
+  'data-testid'?: string
+}
+
+const BADGE_STYLES: Record<string, string> = {
+  primary: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
+  success: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+  warning: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+  danger: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+  info: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
+  neutral: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+}
+
+export function FlootNestedDrawer({
+  open,
+  onClose,
+  title,
+  subtitle,
+  icon,
+  badge,
+  children,
+  footerActions,
+  level = 1,
+  onBack,
+  maxWidthClass = 'max-w-2xl',
+  'data-testid': testId,
+}: FlootNestedDrawerProps) {
+  const drawerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        h.cancel()
+        if (onBack) onBack()
+        else onClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [open, onBack, onClose])
+
+  if (!open) return null
+
+  const zIndex = level > 1 ? 'z-[60]' : 'z-50'
+  const backdropOpacity = level > 1 ? 'bg-black/35' : 'bg-black/45'
+
+  return (
+    <div
+      className={`fixed inset-0 ${zIndex} flex flex-col justify-end`}
+      role="dialog"
+      aria-modal="true"
+      data-testid={testId || `floot-nested-drawer-level-${level}`}
+    >
+      {/* Backdrop */}
+      <div
+        className={`fixed inset-0 ${backdropOpacity} backdrop-blur-xs transition-opacity duration-200`}
+        onClick={() => {
+          h.cancel()
+          onClose()
+        }}
+      />
+
+      {/* Drawer Surface */}
+      <div
+        ref={drawerRef}
+        onClick={(e) => e.stopPropagation()}
+        className={`relative w-full ${maxWidthClass} mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-t-[28px] sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-800 shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden transition-transform duration-300 transform translate-y-0`}
+      >
+        {/* Grab Handle */}
+        <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+          <div className="w-12 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
+
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  onBack()
+                }}
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition-colors shrink-0"
+                aria-label="بازگشت به سطح قبلی"
+              >
+                <ChevronRight size={18} />
+              </button>
+            )}
+
+            {icon && (
+              <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-300 border border-teal-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                {icon}
+              </div>
+            )}
+
+            <div className="min-w-0 text-right">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 truncate">
+                  {title}
+                </h2>
+                {badge && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-3xs font-extrabold border ${
+                      BADGE_STYLES[badge.variant || 'primary']
+                    }`}
+                  >
+                    {badge.label}
+                  </span>
+                )}
+              </div>
+              {subtitle && (
+                <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.cancel()
+              onClose()
+            }}
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors shrink-0 press-scale cursor-pointer"
+            aria-label="بستن پنجره"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Drawer Content Body */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-right">
+          {children}
+        </div>
+
+        {/* Drawer Footer Actions (Optional) */}
+        {footerActions && (
+          <div className="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70 shrink-0">
+            {footerActions}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

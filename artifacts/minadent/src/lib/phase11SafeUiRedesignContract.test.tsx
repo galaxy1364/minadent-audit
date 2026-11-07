@@ -158,7 +158,7 @@ describe('PHASE 11 — MD-UIUX-SAFE-EVOLUTION-LOOP-11: قرارداد بازطر
     if (fs.existsSync(gradlePath)) {
       const gradleContent = fs.readFileSync(gradlePath, 'utf8')
       expect(gradleContent).toMatch(/versionName\s+["']3\.8\.(1[6-9]|[2-9]\d)["']/)
-      expect(gradleContent).toMatch(/versionCode\s+300801[6-9]/)
+      expect(gradleContent).toMatch(/versionCode\s+30080(1[6-9]|[2-9]\d)/)
     }
   })
 })

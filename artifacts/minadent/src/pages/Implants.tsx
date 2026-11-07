@@ -56,6 +56,7 @@ import {
 } from 'lucide-react'
 import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
+import { ImplantNestedDossierDrawer } from '../components/ImplantNestedDossierDrawer'
 import {
   fetchImplantCases,
   createImplantCase,
@@ -263,6 +264,7 @@ export default function Implants() {
   const [caseWizardStep, setCaseWizardStep] = useState(0)
   const [allOnFourModalOpen, setAllOnFourModalOpen] = useState(false)
   const [editingCase, setEditingCase] = useState<ImplantCaseWithRelations | null>(null)
+  const [selectedDossierCase, setSelectedDossierCase] = useState<ImplantCaseWithRelations | null>(null)
   const [saving, setSaving] = useState(false)
 
   // Component modal
@@ -1735,7 +1737,15 @@ export default function Implants() {
             const remaining = (c.total_cost || 0) - (c.paid_amount || 0)
             const componentCount = c.components?.length || 0
             return (
-              <Card key={c.id} className="p-5 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all-smooth">
+              <Card
+                key={c.id}
+                data-testid="floot-implant-card"
+                onClick={() => {
+                  h.tap()
+                  setSelectedDossierCase(c)
+                }}
+                className="p-5 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all-smooth cursor-pointer"
+              >
                 {/* Header */}
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
@@ -2149,6 +2159,18 @@ export default function Implants() {
                   >
                     <Archive size={14} />
                     آرشیو
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      h.tap()
+                      setSelectedDossierCase(c)
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-xs font-black hover:bg-teal-100 transition-all-smooth press-scale cursor-pointer"
+                  >
+                    <Anchor size={14} />
+                    پرونده تخصصی
                   </button>
                   <button
                     onClick={() => {
@@ -2835,6 +2857,30 @@ export default function Implants() {
       {ConfirmActionModal}
 
       <AllOnFourBiomechanicsModal open={allOnFourModalOpen} onClose={() => setAllOnFourModalOpen(false)} />
+
+      {/* Floot Nested Opening Dossier Drawer */}
+      <ImplantNestedDossierDrawer
+        open={!!selectedDossierCase}
+        onClose={() => setSelectedDossierCase(null)}
+        implantCase={selectedDossierCase}
+        patient={selectedDossierCase?.patient}
+        surgeon={doctors.find((d) => d.id === selectedDossierCase?.doctor_id)}
+        prosthesisDoctor={doctors.find((d) => d.id === selectedDossierCase?.prosthesis_doctor_id)}
+        onAdvanceMilestone={(key) => {
+          if (selectedDossierCase) advanceImplantStep(selectedDossierCase, key)
+        }}
+        onOpenAddComponent={() => {
+          if (selectedDossierCase) {
+            openComponentModal(selectedDossierCase.id)
+          }
+        }}
+        onSettleSurgery={() => {
+          if (selectedDossierCase) handleSettleSurgery(selectedDossierCase)
+        }}
+        onSettleProsthesis={() => {
+          if (selectedDossierCase) handleSettleProsthesis(selectedDossierCase)
+        }}
+      />
     </div>
   )
 }

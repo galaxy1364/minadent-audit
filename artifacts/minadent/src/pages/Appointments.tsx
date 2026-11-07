@@ -108,6 +108,7 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { PersianCalendar } from '../components/PersianCalendar'
+import { AppointmentNestedDetailDrawer } from '../components/AppointmentNestedDetailDrawer'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { MultiChairGrid } from '../components/MultiChairGrid'
 import { buildPrintDocument } from '../lib/printDocument'
@@ -189,6 +190,7 @@ export default function Appointments() {
   }
 
   const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
+  const [selectedDrawerAppt, setSelectedDrawerAppt] = useState<AppointmentWithRelations | null>(null)
   const [patients, setPatients] = useState<Patient[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [units, setUnits] = useState<Unit[]>([])
@@ -1595,9 +1597,13 @@ export default function Appointments() {
               return (
                 <div
                   key={appt.id}
+                  data-testid="floot-appointment-card"
                   className={`stagger-item relative overflow-hidden p-4 rounded-3xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} transition-all duration-300 group`}
                   style={{ animationDelay: `${Math.min(idx, 15) * 30}ms` }}
-                  onClick={() => openWizard(appt)}
+                  onClick={() => {
+                    h.tap()
+                    setSelectedDrawerAppt(appt)
+                  }}
                 >
                   <div
                     className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow opacity-50 group-hover:opacity-80 transition-opacity duration-700`}
@@ -2860,6 +2866,35 @@ export default function Appointments() {
       )}
 
       {ConfirmActionModal}
+
+      {/* Floot Nested Opening Detail Drawer for Appointments */}
+      <AppointmentNestedDetailDrawer
+        open={!!selectedDrawerAppt}
+        onClose={() => setSelectedDrawerAppt(null)}
+        appointment={selectedDrawerAppt}
+        patientName={selectedDrawerAppt ? patientName(selectedDrawerAppt) : undefined}
+        doctorName={selectedDrawerAppt?.doctor?.name ? `دکتر ${selectedDrawerAppt.doctor.name}` : undefined}
+        unitName={selectedDrawerAppt?.unit?.name}
+        onStatusChange={(status) => {
+          if (selectedDrawerAppt) {
+            updateAppointment(selectedDrawerAppt.id, { status } as any)
+              .then(() => loadData())
+              .catch(() => {})
+          }
+        }}
+        onReschedule={() => {
+          if (selectedDrawerAppt) {
+            openWizard(selectedDrawerAppt)
+          }
+        }}
+        onStartEncounter={() => {
+          if (selectedDrawerAppt?.patient_id) {
+            navigate('/treatments', {
+              state: { quickTreatPatientId: selectedDrawerAppt.patient_id },
+            })
+          }
+        }}
+      />
     </div>
   )
 }

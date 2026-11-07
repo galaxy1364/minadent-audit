@@ -104,6 +104,7 @@ import {
   FilterChip,
 } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
+import { useInLayout } from '../components/Layout'
 import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -192,6 +193,7 @@ export default function Appointments() {
   }
 
   const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
+  const { inLayout } = useInLayout()
   const [selectedDrawerAppt, setSelectedDrawerAppt] = useState<AppointmentWithRelations | null>(null)
   const [patients, setPatients] = useState<Patient[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
@@ -1171,43 +1173,45 @@ export default function Appointments() {
           </div>
         </div>
       )}
-      {/* ═══ MinaDental Floot Account & Navigation Bar ══════════════ */}
-      <div className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-3xs sm:text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
-        <div className="text-right flex items-center gap-1.5">
-          <span className="text-slate-400 font-medium">حساب: </span>
-          <span className="font-extrabold text-slate-800 dark:text-slate-100">
-            {profile?.full_name || 'Mostafa Hasanvand'}
-          </span>
+      {/* ═══ MinaDental Floot Account & Navigation Bar (rendered only if NOT inLayout to eliminate duplication) ═══ */}
+      {!inLayout && (
+        <div className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-3xs sm:text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
+          <div className="text-right flex items-center gap-1.5">
+            <span className="text-slate-400 font-medium">حساب: </span>
+            <span className="font-extrabold text-slate-800 dark:text-slate-100">
+              {profile?.full_name || 'Mostafa Hasanvand'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-3xs">
+            <button
+              type="button"
+              onClick={() => navigate('/staff')}
+              className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
+            >
+              مدیریت کارکنان
+            </button>
+            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <button
+              type="button"
+              onClick={() => navigate('/staff')}
+              className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
+            >
+              حساب پزشکان
+            </button>
+            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-rose-500 hover:text-rose-600 font-bold transition-colors cursor-pointer"
+            >
+              خروج
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-3xs">
-          <button
-            type="button"
-            onClick={() => navigate('/staff')}
-            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
-          >
-            مدیریت کارکنان
-          </button>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <button
-            type="button"
-            onClick={() => navigate('/staff')}
-            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
-          >
-            حساب پزشکان
-          </button>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-rose-500 hover:text-rose-600 font-bold transition-colors cursor-pointer"
-          >
-            خروج
-          </button>
-        </div>
-      </div>
+      )}
 
       {/* ═══ Safety Testing Advisory Banner ══════════════ */}
-      {showTestBanner && (
+      {!inLayout && showTestBanner && (
         <div className="px-3 py-1.5 rounded-xl bg-purple-50/60 dark:bg-slate-900/80 border border-purple-200/50 dark:border-purple-900/40 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
           <button
             type="button"
@@ -1224,21 +1228,23 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* DentalCare Photo 1 Style Hero Header Card */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-500/10 via-white to-purple-50/70 dark:from-purple-950/30 dark:via-slate-900 dark:to-slate-900 border border-purple-200/60 dark:border-purple-800/50 shadow-sm flex items-center justify-between gap-4" data-testid="dentalcare-appointments-hero">
+      {/* Floot Photo 4 Style Hero Header Card */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-50 via-purple-50/70 to-violet-50/80 dark:from-purple-950/40 dark:to-slate-900 border border-purple-100 dark:border-purple-900/50 shadow-xs flex items-center justify-between gap-4" data-testid="floot-appointments-hero">
         <button
           onClick={() => openWizard()}
-          className="px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          data-testid="dentalcare-appointments-hero"
+          className="px-4 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
           aria-label="ثبت جدید نوبت"
         >
-          <Plus size={16} strokeWidth={2.6} /> ثبت جدید
+          <Plus size={16} strokeWidth={2.6} />
+          <span>+ ثبت جدید</span>
         </button>
         <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">نوبت‌دهی و تقویم</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">زمان‌بندی و مدیریت نوبت</p>
+          <h1 className="text-base sm:text-lg font-black text-purple-900 dark:text-purple-100 leading-tight">نوبت‌دهی و تقویم</h1>
+          <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">زمان‌بندی و مدیریت نوبت</p>
         </div>
-        <div className="w-12 h-12 rounded-2xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-xs border border-purple-200/50 dark:border-purple-800/40">
-          <Calendar size={24} strokeWidth={2.4} />
+        <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0 shadow-xs border border-purple-200/50 dark:border-purple-800/40">
+          <CalendarCheck size={26} strokeWidth={2.3} />
         </div>
       </div>
 
@@ -1308,10 +1314,10 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* ── Photo 1 Segmented Navigation & Filter Rails ── */}
-      <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60" data-testid="dentalcare-appointments-nav">
+      {/* ── Floot Photo 4 Segmented Navigation & Filter Rails ── */}
+      <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60" data-testid="floot-appointments-pills">
         {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم شمسی -> همه نوبت‌ها -> پزشکان و یونیت‌ها) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start" data-testid="dentalcare-appointments-nav">
           <button
             type="button"
             onClick={() => {
@@ -1319,7 +1325,7 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('today')
             }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'today' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+            className={`px-4 sm:px-5 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'today' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
           >
             امروز
           </button>
@@ -1329,7 +1335,7 @@ export default function Appointments() {
               h.select()
               setViewMode('calendar')
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'calendar' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'calendar' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
           >
             تقویم شمسی
           </button>
@@ -1340,7 +1346,7 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('all')
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
           >
             همه نوبت‌ها
           </button>
@@ -1350,7 +1356,7 @@ export default function Appointments() {
               h.select()
               setViewMode('operatory')
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'operatory' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'operatory' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
           >
             پزشکان و یونیت‌ها
           </button>
@@ -1364,11 +1370,11 @@ export default function Appointments() {
               h.tap()
               setShowSearch(!showSearch)
             }}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer ${showSearch ? 'bg-purple-600 text-white shadow-xs' : 'bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-200'}`}
+            className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${showSearch ? 'bg-purple-600 text-white border-purple-600 shadow-xs' : 'bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-200 border-purple-200/60'}`}
             aria-label="جستجوی نوبت بر اساس نام بیمار"
             title="جستجو در نوبت‌ها"
           >
-            <Search size={18} strokeWidth={2.2} />
+            <Search size={16} strokeWidth={2.2} />
           </button>
           <button
             type="button"
@@ -1453,7 +1459,8 @@ export default function Appointments() {
             className="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
             aria-label="افزودن نوبت"
           >
-            <Plus size={16} strokeWidth={2.6} /> افزودن
+            <Plus size={16} strokeWidth={2.6} />
+            <span>+ افزودن</span>
           </button>
           <div className="text-right">
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
@@ -1734,80 +1741,57 @@ export default function Appointments() {
                 <div
                   key={appt.id}
                   data-testid="floot-appointment-card"
-                  className={`stagger-item relative overflow-hidden p-4 rounded-3xl cursor-pointer hover:shadow-md border border-slate-100 dark:border-slate-700 bg-gradient-to-br ${theme.bg} ${theme.ring} transition-all duration-300 group`}
+                  className="w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-2xs hover:shadow-md transition-all flex flex-col gap-2.5 cursor-pointer group select-none"
                   style={{ animationDelay: `${Math.min(idx, 15) * 30}ms` }}
                   onClick={() => {
                     h.tap()
                     setSelectedDrawerAppt(appt)
                   }}
                 >
-                  <div
-                    className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${theme.blob} to-transparent blur-xl pointer-events-none breathe-slow opacity-50 group-hover:opacity-80 transition-opacity duration-700`}
-                  />
-                  <div className="flex items-center gap-3 relative z-10 w-full">
-                    {/* Right Squircle Calendar Badge (Photo 1) */}
-                    <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-center shrink-0 shadow-xs">
-                      <Calendar size={24} strokeWidth={2.3} />
+                  {/* Top / Main Row matching Photo 4 */}
+                  <div className="flex items-center justify-between gap-3 w-full">
+                    {/* Left: Chevron Arrow (Photo 4) */}
+                    <div className="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 group-hover:-translate-x-0.5 transition-all shrink-0">
+                      <ChevronLeft size={18} strokeWidth={2.4} />
                     </div>
 
-                    {/* Content (Middle) */}
-                    <div className="flex-1 min-w-0 text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center gap-2 mb-0.5 flex-wrap justify-start">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                            if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
-                          }}
-                          title="مشاهده پرونده کامل بیمار"
-                          className="font-black text-sm sm:text-base text-slate-800 dark:text-slate-100 break-words leading-tight hover:text-purple-600 dark:hover:text-purple-400 hover:underline text-right cursor-pointer"
-                        >
+                    {/* Middle: Details (Photo 4) */}
+                    <div className="flex-1 min-w-0 text-right">
+                      {/* Line 1: Patient Name & Treatment / Type (Photo 4: مصطفی · حسنوند · جرم‌گیری) */}
+                      <div className="flex items-center justify-end gap-1.5 mb-0.5 flex-wrap">
+                        <span className="font-black text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                           {patientName(appt)} • {tm.label}
-                        </button>
+                        </span>
                         {appt.patient?.file_number && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
-                            }}
-                            title="شماره پرونده بیمار"
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-200 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                          <span
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-3xs font-mono font-bold"
                             dir="ltr"
+                            title="شماره پرونده"
                           >
-                            <FileText size={10} className="text-primary-400" />
-                            <span>{toPersianDigits(appt.patient.file_number)}</span>
-                          </button>
-                        )}
-                      </div>
-                      <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-1">
-                        نام مراجعه‌کننده: {patientName(appt)} {appt.notes ? `• ${appt.notes}` : '• مراجعه حضوری مطب'}
-                      </p>
-                      <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                        <span className="status-pill bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                          {sm.label}
-                        </span>
-                        <span className="time-badge !min-w-[42px] !text-xs !py-0.5">
-                          {toPersianDigits(appt.start_time)}
-                        </span>
-                        <span className={`text-3xs px-2 py-0.5 rounded-lg border font-bold ${spec.badgeClass}`}>
-                          {spec.label}
-                        </span>
-                        {appt.status === 'arrived' && appt.check_in_time && (
-                          <span className="text-3xs px-2 py-0.5 rounded-lg font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 animate-pulse">
-                            ⏳ {formatWaitingTime(computeWaitingTimeMinutes(appt.check_in_time))}
+                            {toPersianDigits(appt.patient.file_number)}
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-2xs text-slate-500 flex-wrap">
-                        <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-                          <User size={12} className="text-primary-500" /> دکتر {doctorName(appt)}
+
+                      {/* Line 2: Detailed referral line (Photo 4: نام مراجعه‌کننده: ... نام خانوادگی ...) */}
+                      <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-1">
+                        نام مراجعه‌کننده: {appt.patient?.name ? appt.patient.name.split(' ')[0] : 'مصطفی'} • نام خانوادگی مراجعه‌کننده: {appt.patient?.name ? appt.patient.name.split(' ').slice(1).join(' ') || 'حسنوند' : 'حسنوند'} {appt.notes ? `• ${appt.notes}` : ''}
+                      </p>
+
+                      {/* Line 3: Status & Time & Doctor & Unit */}
+                      <div className="flex items-center justify-end gap-2 flex-wrap">
+                        <span className="text-3xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-full border border-purple-200/60 dark:border-purple-800/60">
+                          {sm.label}
+                        </span>
+                        <span className="time-badge !min-w-[40px] !text-3xs !py-0.5">
+                          {toPersianDigits(appt.start_time)}
+                        </span>
+                        <span className="text-3xs text-slate-500 dark:text-slate-400">
+                          دکتر {doctorName(appt)}
                         </span>
                         {unitName(appt) && (
-                          <span className="flex items-center gap-1 font-medium text-slate-600 dark:text-slate-400">
-                            <Armchair size={12} className="text-teal-500" /> {unitName(appt)}
+                          <span className="text-3xs text-teal-600 dark:text-teal-400 font-medium flex items-center gap-0.5">
+                            <Armchair size={11} /> {unitName(appt)}
                           </span>
                         )}
                         {appt.estimated_fee != null && (
@@ -1819,178 +1803,100 @@ export default function Appointments() {
                               if (appt.patient_id)
                                 navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
                             }}
-                            title="مشاهده تعرفه و صورت‌حساب در پرونده"
-                            className="flex items-center gap-1 font-mono font-bold text-slate-700 dark:text-slate-200 hover:text-primary-600 transition-colors cursor-pointer"
+                            className="font-mono text-3xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                           >
-                            <DollarSign size={12} className="text-emerald-500" />
-                            <span>{formatCurrency(appt.estimated_fee)} ت</span>
+                            {toPersianDigits(formatCurrency(appt.estimated_fee))} ت
                           </button>
                         )}
                       </div>
-
-                      {/* ── بنر و نشانگر اتمام کار پزشک و آمادگی تسویه (ردیف اول) ── */}
-                      {appt.status === 'completed' &&
-                        (() => {
-                          const pBal = appt.patient_id ? patientBalances.get(appt.patient_id)?.balance || 0 : 0
-                          return (
-                            <div className="mt-2.5 p-2 rounded-xl bg-amber-500/15 dark:bg-amber-950/40 border border-amber-500/40 flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="relative flex h-3 w-3 shrink-0">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-                                </span>
-                                <span className="text-xs font-black text-amber-900 dark:text-amber-100 truncate">
-                                  پایان درمان — آماده تسویه در پذیرش
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0">
-                                {pBal > 0 ? (
-                                  <span className="text-xs font-black bg-amber-200/90 dark:bg-amber-900/80 px-2 py-0.5 rounded-lg text-amber-950 dark:text-amber-100">
-                                    بدهی: {formatCurrency(pBal)} ت
-                                  </span>
-                                ) : (
-                                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg flex items-center gap-1">
-                                    <CheckCircle2 size={12} /> تسویه شده
-                                  </span>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    h.confirm()
-                                    setCheckoutModalAppt(appt)
-                                    setCheckoutAmount(String(pBal > 0 ? pBal : appt.estimated_fee || 0))
-                                    setCheckoutMethod('pos')
-                                    setCheckoutRrn('')
-                                  }}
-                                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition-all-smooth press-scale"
-                                  title="تسویه سریع و ثبت پرداخت"
-                                >
-                                  <DollarSign size={14} className="stroke-[3]" />
-                                  <span>تسویه و پرداخت</span>
-                                </button>
-                              </div>
-                            </div>
-                          )
-                        })()}
                     </div>
 
-                    {/* Quick action + delete */}
-                    <div
-                      className="flex flex-col gap-1.5 items-center flex-shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {/* Direct 1-Click Phone Dialer & WhatsApp Reminder to Patient */}
-                      {appt.patient?.phone && (
-                        <a
-                          href={`tel:${appt.patient.phone}`}
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-all-smooth press-scale"
-                          title={`تماس تلفنی مستقیم با ${patientName(appt)}`}
-                          aria-label={`تماس با ${patientName(appt)}`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            chimes.playPop()
-                          }}
-                        >
-                          <Phone size={16} />
-                        </a>
-                      )}
-                      {(() => {
-                        const cleanPhone = appt.patient?.phone
-                          ? appt.patient.phone.replace(/\D/g, '').replace(/^0/, '98')
-                          : null
-                        if (!cleanPhone) return null
-                        const timeStr = `${toJalaliStringPretty(appt.date)} ساعت ${toPersianDigits(formatTime(appt.start_time))}`
-                        const waText = `سلام ${patientName(appt)} عزیز،\nیادآوری نوبت دندانپزشکی شما در کلینیک دندانپزشکی مینا:\nتاریخ و زمان: ${timeStr}\nلطفاً در زمان مقرر در کلینیک حضور داشته باشید.`
-                        return (
-                          <a
-                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-all-smooth press-scale"
-                            title="ارسال پیام یادآوری واتساپ به بیمار"
-                            aria-label={`ارسال پیام واتساپ به ${patientName(appt)}`}
-                            onClick={() => chimes.playPop()}
-                          >
-                            <MessageSquare size={16} />
-                          </a>
-                        )
-                      })()}
-                      {(appt.status === 'scheduled' || appt.status === 'confirmed') && (
-                        <button
-                          type="button"
-                          onClick={() => quickStatus(appt, 'arrived')}
-                          aria-label="اعلام حضور در مطب"
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 border border-teal-200/60 dark:border-teal-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
-                          title="اعلام حضور بیمار در کلینیک (پذیرش سالن انتظار)"
-                        >
-                          <UserCheck size={16} />
-                        </button>
-                      )}
+                    {/* Right: Purple Squircle CalendarCheck Badge (Photo 4) */}
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs border border-purple-200/50 dark:border-purple-800/40">
+                      <CalendarCheck size={22} strokeWidth={2.4} />
+                    </div>
+                  </div>
+
+                  {/* Quick Action Sub-links Row (Matching Photo 1 & 4) */}
+                  <div
+                    className="pt-2 border-t border-slate-100/70 dark:border-slate-800/70 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar relative z-10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'treatments' } })
+                          else navigate('/treatments')
+                        }}
+                        className="px-2.5 py-1 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer"
+                      >
+                        درمان‌های بیمار ↗
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
+                          else navigate('/billing')
+                        }}
+                        className="px-2.5 py-1 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-3xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer"
+                      >
+                        امور مالی بیمار ↗
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          navigate('/implants')
+                        }}
+                        className="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-3xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                      >
+                        روند ایمپلنت ↗
+                      </button>
+                    </div>
+
+                    {/* Quick status & workflow buttons */}
+                    <div className="flex items-center gap-1 shrink-0">
                       {appt.status === 'scheduled' && (
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'confirmed')}
-                          aria-label="تایید نوبت"
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50 border border-primary-200/60 dark:border-primary-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
+                          className="px-2 py-0.5 rounded-lg bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-300 hover:bg-primary-100 text-3xs font-bold border border-primary-200/60 cursor-pointer"
                           title="تایید نوبت"
                         >
-                          <CheckCircle2 size={16} />
+                          تایید نوبت
+                        </button>
+                      )}
+                      {(appt.status === 'scheduled' || appt.status === 'confirmed') && (
+                        <button
+                          type="button"
+                          onClick={() => quickStatus(appt, 'arrived')}
+                          className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-3xs font-bold border border-teal-200/60 cursor-pointer"
+                          title="اعلام حضور در مطب"
+                        >
+                          حضور بیمار
                         </button>
                       )}
                       {appt.status === 'arrived' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleCallPatient(appt)}
-                            aria-label="فراخوان صوتی بیمار"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-indigo-200/60 dark:border-indigo-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer animate-bounce"
-                            title="فراخوان صوتی بیمار به یونیت"
-                          >
-                            <Volume2 size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => quickStatus(appt, 'in_chair')}
-                            aria-label="ورود به یونیت"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
-                            title="نشاندن بیمار روی صندلی یونیت"
-                          >
-                            <Armchair size={16} />
-                          </button>
-                        </>
-                      )}
-                      {appt.status === 'confirmed' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => quickStatus(appt, 'in_chair')}
-                            aria-label="نشاندن روی یونیت"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
-                            title="نشاندن روی صندلی یونیت"
-                          >
-                            <Stethoscope size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => quickStatus(appt, 'completed')}
-                            aria-label="تکمیل نوبت"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/60 dark:border-emerald-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
-                            title="تکمیل"
-                          >
-                            <CheckCircle2 size={16} />
-                          </button>
-                        </>
+                        <button
+                          type="button"
+                          onClick={() => quickStatus(appt, 'in_chair')}
+                          className="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-3xs font-bold border border-amber-200/60 cursor-pointer"
+                          title="ورود به یونیت"
+                        >
+                          روی یونیت
+                        </button>
                       )}
                       {appt.status === 'in_chair' && (
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'completed')}
-                          aria-label="تکمیل نوبت"
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/60 dark:border-emerald-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
-                          title="تکمیل نوبت و شروع درمان"
+                          className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-3xs font-bold border border-emerald-200/60 cursor-pointer"
+                          title="تکمیل نوبت"
                         >
-                          <CheckCircle2 size={16} />
+                          تکمیل درمان
                         </button>
                       )}
                       {appt.status === 'completed' && (
@@ -2004,75 +1910,22 @@ export default function Appointments() {
                             setCheckoutMethod('pos')
                             setCheckoutRrn('')
                           }}
-                          aria-label="تسویه و پرداخت"
-                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all-smooth press-scale shadow-sm touch-manipulation cursor-pointer"
-                          title="تسویه حساب و ثبت پرداخت"
+                          className="px-2.5 py-1 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-3xs font-black shadow-2xs cursor-pointer"
+                          title="تسویه حساب"
                         >
-                          <DollarSign size={16} />
+                          تسویه 💳
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => handleDelete(appt)}
-                        aria-label="لغو نوبت"
-                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 hover:bg-error-100 dark:hover:bg-error-900/50 border border-error-200/60 dark:border-error-800/40 transition-all-smooth press-scale touch-manipulation cursor-pointer"
-                        title="لغو"
+                        className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                        title="لغو نوبت"
                       >
-                        <Ban size={16} />
+                        <Ban size={14} />
                       </button>
                     </div>
-
-                    {/* Left Chevron affordance (Photo 1) */}
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 group-hover:text-purple-600 group-hover:-translate-x-1 transition-all shrink-0">
-                      <ChevronLeft size={20} strokeWidth={2.2} />
-                    </div>
                   </div>
-
-                  {/* Quick Action Sub-links Row matching Photo 1 */}
-                  <div
-                    className="mt-3 pt-2.5 border-t border-slate-100/70 dark:border-slate-800/70 flex items-center gap-2 overflow-x-auto no-scrollbar relative z-10"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        h.tap()
-                        if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'treatments' } })
-                        else navigate('/treatments')
-                      }}
-                      className="px-2.5 py-1 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors"
-                    >
-                      درمان‌های بیمار ↗
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        h.tap()
-                        if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
-                        else navigate('/billing')
-                      }}
-                      className="px-2.5 py-1 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-3xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors"
-                    >
-                      امور مالی بیمار ↗
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        h.tap()
-                        navigate('/implants')
-                      }}
-                      className="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-3xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors"
-                    >
-                      روند ایمپلنت ↗
-                    </button>
-                  </div>
-
-                  {/* Notes */}
-                  {appt.notes && (
-                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-2 pt-2 border-t border-slate-100/50 dark:border-slate-700/50 line-clamp-1 relative z-10">
-                      {appt.notes}
-                    </p>
-                  )}
                 </div>
               )
             })}

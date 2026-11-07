@@ -402,43 +402,45 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
       </div>
 
-      {/* ═══ MinaDental Floot Account Bar (Photo 6) ══════════════════ */}
-      <div
-        className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 text-3xs sm:text-xs shadow-2xs"
-        data-testid="floot-account-bar"
-      >
-        <div className="text-right flex items-center gap-1.5">
-          <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
-          <span className="font-black text-slate-800 dark:text-slate-100">
-            {profile?.full_name || 'Mostafa Hasanvand'}
-          </span>
+      {/* ═══ MinaDental Floot Account Bar (rendered only if NOT inLayout to eliminate duplication) ═══ */}
+      {!inLayout && (
+        <div
+          className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 text-3xs sm:text-xs shadow-2xs"
+          data-testid="floot-account-bar"
+        >
+          <div className="text-right flex items-center gap-1.5">
+            <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
+            <span className="font-black text-slate-800 dark:text-slate-100">
+              {profile?.full_name || 'Mostafa Hasanvand'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-3xs">
+            <button
+              onClick={() => navigate('/staff')}
+              className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
+            >
+              مدیریت کارکنان
+            </button>
+            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <button
+              onClick={() => navigate('/staff')}
+              className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
+            >
+              حساب پزشکان
+            </button>
+            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <button
+              onClick={handleLogout}
+              className="text-rose-500 hover:text-rose-600 font-bold transition-colors cursor-pointer"
+            >
+              خروج
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-3xs">
-          <button
-            onClick={() => navigate('/staff')}
-            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
-          >
-            مدیریت کارکنان
-          </button>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <button
-            onClick={() => navigate('/staff')}
-            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
-          >
-            حساب پزشکان
-          </button>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <button
-            onClick={handleLogout}
-            className="text-rose-500 hover:text-rose-600 font-bold transition-colors cursor-pointer"
-          >
-            خروج
-          </button>
-        </div>
-      </div>
+      )}
 
-      {/* ═══ Safety Testing Advisory Banner (Photo 6) ════════════════ */}
-      {showTestBanner && (
+      {/* ═══ Safety Testing Advisory Banner ════════════════ */}
+      {!inLayout && showTestBanner && (
         <div
           className="px-3 py-1.5 rounded-xl bg-violet-50/70 dark:bg-slate-900/90 border border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs"
           data-testid="floot-safety-banner"

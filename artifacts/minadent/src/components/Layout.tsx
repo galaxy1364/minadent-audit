@@ -19,6 +19,7 @@ import {
   Search,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   ArrowUpRight,
   ArrowLeft,
   Shield,
@@ -57,6 +58,7 @@ import {
   markAutoApplyAttempted,
 } from '../lib/updateCheck'
 import {
+  modules,
   primaryModules,
   secondaryModules,
   getModuleByPath,
@@ -804,31 +806,17 @@ export function BottomTabBar() {
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [])
 
+  const mobileNavItems: { path: string; label: string; icon: any }[] = [
+    { path: '/', label: 'داشبورد', icon: modules.dashboard.icon },
+    { path: '/appointments', label: 'نوبت‌ها', icon: modules.appointments.icon },
+    { path: '/treatments', label: 'درمان', icon: modules.treatments.icon },
+    { path: '/patients', label: 'بیماران', icon: modules.patients.icon },
+  ]
+
   return (
     <>
       {/* MOD-FIX-023 | The dock is centred with auto margins, never with a
-         translate. It used to carry `sm:left-1/2 sm:-translate-x-1/2`, and
-         `transform` is one property, not a list: the moment the pointer
-         entered the dock, `.raised-surface:hover` (index.css) declares
-         `transform: translateY(-2px)` at a specificity its `:hover` buys it
-         over that utility, so the whole declaration was REPLACED and the
-         `translateX(-50%)` that held the dock on the centre line disappeared
-         with it. `left: 50%` then meant what it says, and the dock jumped
-         half its own width to the right over the 220ms `transition: transform`
-         — the reported "page slides sideways when the mouse reaches the dock".
-
-         `left: 0; right: 0; margin-inline: auto` centres a width-capped box on
-         its own, with no transform for anything to clobber. `.tab-bar` already
-         declared exactly that, so the two translate utilities were fighting it:
-         `left: 50%` also made the box over-constrained against `.tab-bar`'s
-         `right: 0`, and the negative slack landed in its `margin-left: auto`,
-         parking the resting dock ~74px left of true centre.
-
-         The dead `transition-all` went with it. `.raised-surface` (later in
-         index.css) already overrides it, and `transition: all` on a fixed
-         element is a standing invitation to animate left/width on hover.
-
-         Do not reintroduce a positioning transform on this element. */}
+         translate. */}
       {/* Floating Quick Action Lightning Button matching Images 5, 6, 8 */}
       <button
         type="button"
@@ -849,88 +837,162 @@ export function BottomTabBar() {
         role="navigation"
         aria-label="ناوبری اصلی"
       >
-        <div className="flex items-center justify-around h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2">
-          {visiblePrimary.map((item: ModuleIdentity, index: number) => {
-            const Icon = item.icon
-            const active = isActive(item.path)
-            const isDesktopOnly = index >= 4
-            const w = openWork[item.path]
-            return (
-              <button
-                key={item.path}
-                onPointerEnter={() => prefetchRoute(item.path)}
-                onTouchStart={() => prefetchRoute(item.path)}
-                onClick={() => {
-                  h.select()
-                  // Always return to the module index, including when this tab is
-                  // already active on a detail route. Replace avoids a back-loop.
-                  navigate(item.path, { replace: active && location.pathname !== item.path })
-                }}
-                aria-label={item.label}
-                aria-current={active ? 'page' : undefined}
-                className={`${isDesktopOnly ? 'hidden sm:flex' : 'flex'} flex-1 flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation`}
-              >
-                {active ? (
-                  <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
-                    <Icon size={20} strokeWidth={2.4} />
-                    <span className="tab-bar-label text-xs font-black leading-none">{item.label}</span>
-                    {w && w.count > 0 && (
-                      <span
-                        className="min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
-                        style={{ backgroundColor: LEVEL_COLORS[w.level] }}
-                        aria-label={`${w.count} کار باز`}
-                      >
-                        {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+        <div className="flex items-center justify-around h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2 w-full">
+          {/* Mobile Bottom Dock (sm:hidden) matching Photos 1-4 */}
+          <div className="flex sm:hidden items-center justify-around w-full">
+            {mobileNavItems.map((item) => {
+              const Icon = item.icon
+              const active = isActive(item.path)
+              const w = openWork[item.path]
+              return (
+                <button
+                  key={item.path}
+                  onPointerEnter={() => prefetchRoute(item.path)}
+                  onTouchStart={() => prefetchRoute(item.path)}
+                  onClick={() => {
+                    h.select()
+                    navigate(item.path, { replace: active && location.pathname !== item.path })
+                  }}
+                  aria-label={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
+                >
+                  {active ? (
+                    <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
+                      <Icon size={20} strokeWidth={2.4} />
+                      <span className="tab-bar-label text-xs font-black leading-none">{item.label}</span>
+                      {w && w.count > 0 && (
+                        <span
+                          className="min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          aria-label={`${w.count} کار باز`}
+                        >
+                          {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
+                      <Icon size={23} strokeWidth={2.1} />
+                      {w && w.count > 0 && (
+                        <span
+                          className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          aria-label={`${w.count} کار باز`}
+                        >
+                          {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                        </span>
+                      )}
+                      <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                        {item.label}
                       </span>
-                    )}
-                  </div>
-                ) : (
-                  <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
-                    <Icon size={23} strokeWidth={2.1} />
-                    {w && w.count > 0 && (
-                      <span
-                        className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
-                        style={{ backgroundColor: LEVEL_COLORS[w.level] }}
-                        aria-label={`${w.count} کار باز`}
-                      >
-                        {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+            <button
+              onClick={() => {
+                h.pop()
+                setMoreOpen(true)
+              }}
+              aria-label="بخش‌های بیشتر"
+              aria-expanded={moreOpen}
+              className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
+            >
+              {isMoreActive ? (
+                <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
+                  <MoreHorizontal size={20} strokeWidth={2.4} />
+                  <span className="tab-bar-label text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                </div>
+              ) : (
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
+                  <MoreHorizontal size={23} strokeWidth={2.1} />
+                  <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                    بیشتر
+                  </span>
+                </div>
+              )}
+            </button>
+          </div>
+
+          {/* Desktop/Tablet Tab Bar (hidden sm:flex) */}
+          <div className="hidden sm:flex items-center justify-around w-full">
+            {visiblePrimary.map((item: ModuleIdentity) => {
+              const Icon = item.icon
+              const active = isActive(item.path)
+              const w = openWork[item.path]
+              return (
+                <button
+                  key={item.path}
+                  onPointerEnter={() => prefetchRoute(item.path)}
+                  onTouchStart={() => prefetchRoute(item.path)}
+                  onClick={() => {
+                    h.select()
+                    navigate(item.path, { replace: active && location.pathname !== item.path })
+                  }}
+                  aria-label={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
+                >
+                  {active ? (
+                    <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
+                      <Icon size={20} strokeWidth={2.4} />
+                      <span className="tab-bar-label text-xs font-black leading-none">{item.label}</span>
+                      {w && w.count > 0 && (
+                        <span
+                          className="min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          aria-label={`${w.count} کار باز`}
+                        >
+                          {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
+                      <Icon size={23} strokeWidth={2.1} />
+                      {w && w.count > 0 && (
+                        <span
+                          className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          aria-label={`${w.count} کار باز`}
+                        >
+                          {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                        </span>
+                      )}
+                      <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                        {item.label}
                       </span>
-                    )}
-                    <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
-                      {item.label}
-                    </span>
-                  </div>
-                )}
-              </button>
-            )
-          })}
-          {(() => {
-            return (
-              <button
-                onClick={() => {
-                  h.pop()
-                  setMoreOpen(true)
-                }}
-                aria-label="بخش‌های بیشتر"
-                aria-expanded={moreOpen}
-                className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
-              >
-                {isMoreActive ? (
-                  <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
-                    <MoreHorizontal size={20} strokeWidth={2.4} />
-                    <span className="tab-bar-label text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
-                  </div>
-                ) : (
-                  <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
-                    <MoreHorizontal size={23} strokeWidth={2.1} />
-                    <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
-                      بیشتر
-                    </span>
-                  </div>
-                )}
-              </button>
-            )
-          })()}
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+            <button
+              onClick={() => {
+                h.pop()
+                setMoreOpen(true)
+              }}
+              aria-label="بخش‌های بیشتر"
+              aria-expanded={moreOpen}
+              className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
+            >
+              {isMoreActive ? (
+                <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
+                  <MoreHorizontal size={20} strokeWidth={2.4} />
+                  <span className="tab-bar-label text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                </div>
+              ) : (
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
+                  <MoreHorizontal size={23} strokeWidth={2.1} />
+                  <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                    بیشتر
+                  </span>
+                </div>
+              )}
+            </button>
+          </div>
         </div>
       </nav>
       <MoreDrawer open={moreOpen} onClose={() => setMoreOpen(false)} />
@@ -1168,6 +1230,21 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
   }, [])
 
   const isPatientDetailRoute = location.pathname.startsWith('/patients/') && location.pathname !== '/patients'
+  const [showTestBanner, setShowTestBanner] = useState(true)
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true)
+    try {
+      await signOut()
+      navigate('/login')
+    } finally {
+      setLoggingOut(false)
+      setLogoutConfirmOpen(false)
+    }
+  }
 
   return (
     <div
@@ -1206,38 +1283,64 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   h.tap()
                   navigate('/')
                 }}
-                className="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-100/95 dark:from-slate-800/95 dark:via-slate-850/90 dark:to-slate-900/95 border-t border-t-white dark:border-t-white/20 border-b border-b-slate-300/80 dark:border-b-black/60 border-x border-slate-200/70 dark:border-slate-700/60 shadow-[0_4px_12px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.6),0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 transition-all press-scale shrink-0 group"
-                style={{ transform: 'translateY(-1px)' }}
-                title="سامانه جامع کلینیک مینادنتال"
+                className="flex items-center gap-2 sm:gap-2.5 px-2 sm:px-2.5 py-1 rounded-2xl bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-100/95 dark:from-slate-800/95 dark:via-slate-850/90 dark:to-slate-900/95 border border-slate-200/70 dark:border-slate-700/60 shadow-xs active:scale-95 transition-all press-scale shrink-0 group"
+                title="سامانه جامع کلینیک مینادنتال فلوپ"
               >
-                <MinadentLogo
-                  size={34}
-                  className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform"
-                />
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] shadow-md flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+                  <MinadentLogo
+                    size={28}
+                    className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] text-white"
+                  />
+                </div>
                 <div className="text-right">
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
                       مینادنتال
                     </p>
-                    <span className="hidden xs:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-3xs font-bold border border-teal-200 dark:border-teal-800">
-                      <MapPin size={9} /> شعبه اصلی
+                    <span className="text-3xs font-black bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded-full">
+                      فلوپ
                     </span>
                     {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
                   </div>
                   <p className="text-3xs font-extrabold leading-none mt-1 text-slate-500 dark:text-slate-400 select-none tracking-wide">
-                    مدیریت یکپارچه بالینی
+                    مدیریت یکپارچه مطب
                   </p>
                 </div>
               </button>
 
-              {/* Active Role & Shift Badge */}
-              <div
-                className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/60 text-teal-800 dark:text-teal-200 text-3xs sm:text-2xs font-bold shadow-2xs select-none"
-                title={`نقش جاری: ${roleLabel(profile?.role || 'secretary')}`}
-                data-testid="dock-active-role"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
-                <span>{roleLabel(profile?.role || 'secretary')}</span>
+              {/* Interactive Floot Role Dropdown Pill */}
+              <div className="relative" data-testid="floot-role-selector">
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    setRoleMenuOpen(!roleMenuOpen)
+                  }}
+                  className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-purple-50 dark:bg-purple-950/50 border border-purple-200/60 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 font-black text-3xs sm:text-xs flex items-center gap-1 shadow-2xs hover:bg-purple-100 dark:hover:bg-purple-900/40 transition cursor-pointer select-none"
+                  aria-label="تغییر نقش"
+                  data-testid="dock-active-role"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
+                  <span>{roleLabel(profile?.role || 'owner')}</span>
+                  <ChevronDown size={13} className="text-purple-500" />
+                </button>
+                {roleMenuOpen && (
+                  <div className="absolute right-0 sm:right-auto sm:left-0 mt-1.5 w-36 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-right">
+                    {['owner', 'doctor', 'receptionist', 'assistant', 'accountant'].map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => {
+                          h.select()
+                          setRoleMenuOpen(false)
+                        }}
+                        className="w-full px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/50 text-right block font-bold cursor-pointer"
+                      >
+                        {roleLabel(r)}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Live Jalali Persian Clock */}
@@ -1314,6 +1417,74 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
+      {/* ═══ Integrated MinaDental Floot Account Bar (Unified Top Dock) ══════════════ */}
+      <div
+        className="flex items-center justify-between gap-1.5 px-3.5 py-1.5 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/60 dark:border-slate-800/60 text-3xs sm:text-xs shadow-2xs backdrop-blur-xs max-w-7xl mx-auto w-full select-none"
+        data-testid="floot-account-bar"
+      >
+        <div className="text-right flex items-center gap-1.5">
+          <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
+          <span className="font-black text-slate-800 dark:text-slate-100">
+            {profile?.full_name || 'Mostafa Hasanvand'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 text-3xs">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              navigate('/staff')
+            }}
+            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
+          >
+            مدیریت کارکنان
+          </button>
+          <span className="text-slate-300 dark:text-slate-600">•</span>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              navigate('/staff')
+            }}
+            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
+          >
+            حساب پزشکان
+          </button>
+          <span className="text-slate-300 dark:text-slate-600">•</span>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setLogoutConfirmOpen(true)
+            }}
+            className="text-rose-500 hover:text-rose-600 font-bold transition-colors cursor-pointer"
+          >
+            خروج
+          </button>
+        </div>
+      </div>
+
+      {/* ═══ Integrated Safety Testing Advisory Banner ══════════════ */}
+      {showTestBanner && (
+        <div
+          className="px-3.5 py-1.5 bg-violet-50/70 dark:bg-slate-900/90 border-b border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs max-w-7xl mx-auto w-full select-none"
+          data-testid="floot-safety-banner"
+        >
+          <button
+            type="button"
+            onClick={() => setShowTestBanner(false)}
+            className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            aria-label="بستن پیام"
+          >
+            <X size={12} />
+          </button>
+          <div className="flex items-center gap-1.5 text-right flex-1 truncate">
+            <span>نسخه در حال آزمون · تا تأیید امنیت و گردش کار، اطلاعات حساس بیماران را وارد نکنید.</span>
+            <Shield size={13} className="text-violet-600 shrink-0" />
+          </div>
+        </div>
+      )}
+
       <OfflineBanner />
       <UpdateBanner />
 
@@ -1347,6 +1518,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
       <DynamicIsland />
       <ClinicalAlarmCenter open={alarmCenterOpen} onClose={() => setAlarmCenterOpen(false)} />
       <PersianClinicAiAssistant />
+      <LogoutConfirmModal open={logoutConfirmOpen} onClose={() => setLogoutConfirmOpen(false)} onConfirm={handleConfirmLogout} loading={loggingOut} />
     </div>
   )
 }

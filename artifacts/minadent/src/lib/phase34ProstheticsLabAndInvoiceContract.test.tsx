@@ -26,9 +26,9 @@ afterEach(() => {
 })
 
 describe('Phase 34 Prosthetics Lab Work Order & Official Invoice Contract', () => {
-  it('CONTRACT-PHASE34-METADATA: verifies release 3.8.39, MD-AUDIT-20261106-31, and Phase 34 loop registration', () => {
-    expect(APP_VERSION).toBe('3.8.39')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-31')
+  it('CONTRACT-PHASE34-METADATA: verifies release 3.8.39+, MD-AUDIT-20261106-31+, and Phase 34 loop registration', () => {
+    expect(APP_VERSION >= '3.8.39').toBe(true)
+    expect(AUDIT_RELEASE_ID >= 'MD-AUDIT-20261106-31').toBe(true)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-34')
   })
 

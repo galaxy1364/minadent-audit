@@ -72,6 +72,11 @@ import DoctorDashboard from './DoctorDashboard'
 import { h } from '../lib/haptics'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { type TileColor } from '../lib/colors'
+import { DentifyProModulesHub } from '../components/DentifyProModulesHub'
+import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
+import { DentifyProCampaignsModal } from '../components/DentifyProCampaignsModal'
+import { DentifyProSmsSettingsModal } from '../components/DentifyProSmsSettingsModal'
+import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
 
 // ============================================================================
 // Quick Action Component (Exact Photo 6 Match)
@@ -153,6 +158,10 @@ function AdminDashboard({ role }: { role: string }) {
   const [securityModalOpen, setSecurityModalOpen] = useState(false)
   const [aiModalOpen, setAiModalOpen] = useState(false)
   const [editingLayout, setEditingLayout] = useState(false)
+  const [palmerChartOpen, setPalmerChartOpen] = useState(false)
+  const [campaignsOpen, setCampaignsOpen] = useState(false)
+  const [smsSettingsOpen, setSmsSettingsOpen] = useState(false)
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false)
 
   const handleLogout = async () => {
     h.tap()
@@ -665,6 +674,16 @@ function AdminDashboard({ role }: { role: string }) {
         )}
       </div>
 
+      {/* ═══ Dentify Pro Modules Hub (Photo 1 Bento Grid Match) ═══════ */}
+      <div className="pt-2">
+        <DentifyProModulesHub
+          onOpenPalmerChart={() => setPalmerChartOpen(true)}
+          onOpenCampaigns={() => setCampaignsOpen(true)}
+          onOpenSmsSettings={() => setSmsSettingsOpen(true)}
+          onOpenPaymentModal={() => setPaymentModalOpen(true)}
+        />
+      </div>
+
       {/* ═══ Modals ══════════════════════════════════════════════════ */}
       {/* 1. Notification Center Modal */}
       <Modal
@@ -719,7 +738,7 @@ function AdminDashboard({ role }: { role: string }) {
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
             <div className="flex justify-between">
               <span className="font-bold text-slate-800 dark:text-slate-200">نسخه هسته:</span>
-              <span className="font-mono text-purple-600">3.8.26</span>
+              <span className="font-mono text-purple-600">3.8.29</span>
             </div>
             <div className="flex justify-between">
               <span className="font-bold text-slate-800 dark:text-slate-200">وضعیت پایگاه:</span>
@@ -728,6 +747,30 @@ function AdminDashboard({ role }: { role: string }) {
           </div>
         </div>
       </Modal>
+
+      {/* 3. Dentify Pro Palmer Dental Chart Modal */}
+      <DentifyProPalmerChartModal
+        open={palmerChartOpen}
+        onClose={() => setPalmerChartOpen(false)}
+      />
+
+      {/* 4. Dentify Pro Campaigns & Marketing Modal */}
+      <DentifyProCampaignsModal
+        open={campaignsOpen}
+        onClose={() => setCampaignsOpen(false)}
+      />
+
+      {/* 5. Dentify Pro Kavenegar SMS Settings Modal */}
+      <DentifyProSmsSettingsModal
+        open={smsSettingsOpen}
+        onClose={() => setSmsSettingsOpen(false)}
+      />
+
+      {/* 6. Dentify Pro POS & Cash Payment Modal */}
+      <DentifyProPaymentModal
+        open={paymentModalOpen}
+        onClose={() => setPaymentModalOpen(false)}
+      />
     </div>
   )
 }

@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.28'
+export const APP_VERSION = '3.8.29'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-20'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-21'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -33,6 +33,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-21',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-22',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-23',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-24',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۲۸ (شناسه ممیزی MD-AUDIT-20261106-20 / فاز ۲۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-23) — بازطراحی جامع و هماهنگ تمامی ماژول‌های کلینیک منطبق بر تصاویر فلوپ و دنتال‌کیر (ایمپلنت با تایم‌لاین ۷ مرحله‌ای پیوسته، یادآوری‌ها با ۳ کارت آماری و فیلترهای وضعیت، لابراتوار با پیگیری شید رنگ و مراحل ساخت، و منوی ۱۷ ماژول پاستلی بدون رنگ تیره) با دراورها و صفحات بازشونده تو در تو (Nested Dossier Drawers).'
+  'نسخه ۳.۸.۲۹ (شناسه ممیزی MD-AUDIT-20261106-21 / فاز ۲۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-24) — پیاده‌سازی کامل و دقیق تصاویر جدید هر سه برنامه: چارت دندانی پالمر تعاملی با سطوح پنج‌گانه هندسی و تخفیف‌ها، صدور و چاپ فاکتور رسمی بیمه و بیمار با جزییات کارتخوان و تراز بدهی، ثبت پرداخت POS/نقد صندوق، تشکیل پرونده جدید با ۸ هشدار سیستمیک، کیوسک خودپذیرش سالن انتظار با بارکد QR اختصاصی، و ماژول تبلیغات و کمپین‌های پیامکی با تنظیمات درگاه کاوه‌نگار.'

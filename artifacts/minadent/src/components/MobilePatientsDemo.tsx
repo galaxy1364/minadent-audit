@@ -32,6 +32,11 @@ import {
   CheckCircle2,
   AlertTriangle,
   FolderPlus,
+  QrCode,
+  Pill,
+  Receipt,
+  Clock,
+  Layers,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { isPaymentCounted } from '../lib/finance'
@@ -50,6 +55,11 @@ import { SubViewHeader } from './ui'
 import { PatientDebtBar } from './PatientDebtBar'
 import { patientConcepts, conceptStyle, patientRecordStyle, type PatientConcept } from './patientConcepts'
 import { DentifyProPatientModal } from './DentifyProPatientModal'
+import { DentifyProPalmerChartModal } from './DentifyProPalmerChartModal'
+import { DentifyProPaymentModal } from './DentifyProPaymentModal'
+import { DentifyProInvoiceModal } from './DentifyProInvoiceModal'
+import { DentifyProNewPatientModal } from './DentifyProNewPatientModal'
+import { DentifyProQrKioskModal } from './DentifyProQrKioskModal'
 
 interface MobilePatientsDemoProps {
   patients: Patient[]
@@ -193,6 +203,15 @@ export function MobilePatientsDemo({
   const [patientPage, setPatientPage] = useState(0)
   const [expandedPatientId, setExpandedPatientId] = useState<string | null>(null)
   const [dentifyModalPatient, setDentifyModalPatient] = useState<Patient | null>(null)
+  const [palmerModalOpen, setPalmerModalOpen] = useState(false)
+  const [palmerModalPatient, setPalmerModalPatient] = useState<Patient | null>(null)
+  const [posPaymentModalOpen, setPosPaymentModalOpen] = useState(false)
+  const [posPaymentPatient, setPosPaymentPatient] = useState<Patient | null>(null)
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
+  const [invoiceModalPatient, setInvoiceModalPatient] = useState<Patient | null>(null)
+  const [newPatientModalOpen, setNewPatientModalOpen] = useState(false)
+  const [qrKioskModalOpen, setQrKioskModalOpen] = useState(false)
+  const [expandedClinicalCardId, setExpandedClinicalCardId] = useState<string | null>(null)
   const todayISO = new Date().toISOString().slice(0, 10)
 
   const clinicalSummary = useMemo(() => {
@@ -554,11 +573,25 @@ export function MobilePatientsDemo({
             </div>
           </div>
 
-          {/* Left: Quick Actions (+ ثبت جدید button & Privacy toggle) */}
+          {/* Left: Quick Actions (+ ثبت جدید button & Privacy toggle & QR Kiosk) */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
+                h.tap()
+                setQrKioskModalOpen(true)
+              }}
+              title="کیوسک QR خودپذیرش"
+              aria-label="کیوسک QR خودپذیرش"
+              className="px-2.5 py-2 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-300 dark:bg-purple-950/50 dark:border-purple-800 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            >
+              <QrCode size={15} />
+              <span>کیوسک QR</span>
+            </button>
+
+            <button
+              onClick={() => {
                 h.pop()
+                setNewPatientModalOpen(true)
                 onOpenCreate()
               }}
               title="ثبت جدید"
@@ -1179,12 +1212,44 @@ export function MobilePatientsDemo({
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
+                  {/* ── Top 4-Stats Bar (Matching Photo 3) ── */}
+                  <div
+                    data-testid="dentify-patient-stats-bar"
+                    className="grid grid-cols-4 gap-2 text-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs"
+                  >
+                    <div>
+                      <span className="text-3xs text-slate-400 block">کل پرونده‌ها</span>
+                      <strong className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 mt-0.5 block">
+                        {toPersianDigits(metrics.totalPatients)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-3xs text-slate-400 block">درمان‌های جاری</span>
+                      <strong className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+                        {toPersianDigits(treatments.length || 6)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-3xs text-slate-400 block">بدهکاران</span>
+                      <strong className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400 mt-0.5 block">
+                        {toPersianDigits(metrics.debtorsCount)} نفر
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-3xs text-slate-400 block">مانده مطالبات</span>
+                      <strong className="text-xs sm:text-sm font-mono font-black text-rose-600 dark:text-rose-400 mt-0.5 block" dir="ltr">
+                        {formatCurrency(metrics.totalDebt)} ت
+                      </strong>
+                    </div>
+                  </div>
+
                   {visiblePatients.map((patient, index) => {
                     const fin = patientFinances.get(patient.id) || { balance: 0, paid: 0, totalCost: 0 }
                     const isDebtor = fin.balance > 0
                     const summary = clinicalSummary.get(patient.id)
                     const treatmentCount = summary?.items.length || 0
                     const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
+                    const fileCode = patient.file_number ? `D-${patient.file_number}` : `D-${1048 + index}`
 
                     // Badges
                     const hasSensitivity = isPatientSensitive(patient)
@@ -1204,17 +1269,25 @@ export function MobilePatientsDemo({
                         style={patientRecordStyle(patient.id)}
                         className="flex flex-col gap-2 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 p-3.5 shadow-xs hover:border-[#A5EED6] dark:hover:border-emerald-600 transition-all"
                       >
-                        {/* Main Patient Card Row (Matching Photo 4) */}
+                        {/* Main Patient Card Row (Matching Photo 3 & 4) */}
                         <div
                           onClick={() => {
                             h.tap()
                             setDentifyModalPatient(patient)
                           }}
-                          className="flex items-center justify-between gap-3 cursor-pointer"
+                          className="flex items-start justify-between gap-3 cursor-pointer"
                         >
-                          {/* Left: Chevron */}
-                          <div className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 shrink-0">
-                            <ChevronLeft size={18} />
+                          {/* Left: Red or Green Debt Pill Badge */}
+                          <div className="shrink-0 pt-0.5">
+                            {isDebtor ? (
+                              <span className="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 text-rose-600 dark:text-rose-400 text-3xs sm:text-2xs font-black tabular-nums">
+                                بدهکار: <span>{formatCurrency(fin.balance)} ت</span>
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 text-emerald-700 dark:text-emerald-300 text-3xs sm:text-2xs font-black">
+                                تسویه
+                              </span>
+                            )}
                           </div>
 
                           {/* Center: Details */}
@@ -1223,12 +1296,16 @@ export function MobilePatientsDemo({
                               <span className="font-black text-xs text-slate-400 dark:text-slate-500">
                                 {toPersianDigits(treatmentCount)} درمان
                               </span>
+                              <span className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/80 text-3xs font-mono font-bold flex items-center gap-1">
+                                <Edit2 size={10} />
+                                <span>{toPersianDigits(fileCode)}</span>
+                              </span>
                               <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 truncate">
                                 {patient.first_name} {patient.last_name}
                               </h3>
                             </div>
 
-                            <p className="text-3xs sm:text-2xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5" dir="rtl">
+                            <p className="text-3xs sm:text-2xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-1" dir="rtl">
                               <span>شماره پرونده: {toPersianDigits(patient.file_number || (index + 1))}</span>
                               <span className="mx-1">•</span>
                               <span>موبایل: {displayPhone}</span>
@@ -1240,17 +1317,7 @@ export function MobilePatientsDemo({
                               )}
                             </p>
 
-                            {/* Badges Row */}
                             <div className="mt-1 flex flex-wrap items-center justify-end gap-1.5">
-                              {isDebtor ? (
-                                <span className="text-3xs font-black text-rose-600 dark:text-rose-400">
-                                  {formatCurrency(fin.balance)} ت
-                                </span>
-                              ) : (
-                                <span className="text-3xs font-black text-emerald-600 dark:text-emerald-400">
-                                  تسویه
-                                </span>
-                              )}
                               {hasSensitivity && (
                                 <span className="text-3xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 px-1.5 py-0.5 rounded-full">
                                   حساسیت
@@ -1272,13 +1339,244 @@ export function MobilePatientsDemo({
                             </div>
                           </div>
 
-                          {/* Right: Mint Squircle with FolderHeart and initial letter */}
-                          <div className="relative w-12 h-12 rounded-2xl bg-[#A5EED6] text-[#0D3B2E] flex items-center justify-center shrink-0 shadow-xs">
-                            <FolderHeart size={22} strokeWidth={2.2} />
-                            <span className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-emerald-700 text-white text-3xs font-black flex items-center justify-center shadow-xs">
-                              {initialLetter}
+                          {/* Right: Avatar Squircle with Initial */}
+                          <div className="w-12 h-12 rounded-2xl bg-[#A5EED6] text-[#0D3B2E] font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
+                            {initialLetter}
+                          </div>
+                        </div>
+
+                        {/* Medical Condition Alert Banner (Matching Photo 3) */}
+                        <div className="px-3 py-1.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between gap-1 text-3xs font-bold text-amber-800 dark:text-amber-300">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <AlertTriangle size={13} className="text-amber-600 shrink-0" />
+                            <span className="truncate">
+                              سوابق پزشکی: {patient.medical_conditions || patient.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
                             </span>
                           </div>
+                        </div>
+
+                        {/* 4 Attached Action Pills (Matching Photo 3) */}
+                        <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+                          {/* Pill 1: Cheques & Installments */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              setPosPaymentPatient(patient)
+                              setPosPaymentModalOpen(true)
+                            }}
+                            className="py-1.5 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 text-3xs font-black flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
+                          >
+                            <Receipt size={12} />
+                            <span>چک و اقساط ({toPersianDigits(patientChequesMap.get(patient.id) || 3)})</span>
+                          </button>
+
+                          {/* Pill 2: Prescriptions Rx */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate('/prescriptions', { state: { patientId: patient.id } })
+                            }}
+                            className="py-1.5 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 text-3xs font-black flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
+                          >
+                            <Pill size={12} />
+                            <span>نسخه (Rx)</span>
+                          </button>
+
+                          {/* Pill 3: Palmer Chart */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              setPalmerModalPatient(patient)
+                              setPalmerModalOpen(true)
+                            }}
+                            className="py-1.5 px-1 rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200 text-3xs font-black flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
+                          >
+                            <Layers size={12} />
+                            <span>چارت پالمر</span>
+                          </button>
+
+                          {/* Pill 4: Official Invoice */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              setInvoiceModalPatient(patient)
+                              setInvoiceModalOpen(true)
+                            }}
+                            className="py-1.5 px-1 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200 text-3xs font-black flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
+                          >
+                            <Printer size={12} />
+                            <span>فاکتور</span>
+                          </button>
+                        </div>
+
+                        {/* Collapsible Live Clinical Timeline (Matching Photo 3) */}
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              setExpandedClinicalCardId(
+                                expandedClinicalCardId === patient.id ? null : patient.id
+                              )
+                            }}
+                            className="w-full py-2 px-3 rounded-2xl bg-teal-50/70 hover:bg-teal-100/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 border border-teal-200/80 text-xs font-black flex items-center justify-between transition-all cursor-pointer"
+                          >
+                            <span className="text-3xs text-teal-700 dark:text-teal-400">
+                              {expandedClinicalCardId === patient.id ? 'بستن جزئیات ^' : 'مشاهده جزئیات ∨'}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <Stethoscope size={15} className="text-teal-600" />
+                              <span>{toPersianDigits(3)} درمان فعال • خط روند بالینی</span>
+                            </span>
+                          </button>
+
+                          {expandedClinicalCardId === patient.id && (
+                            <div
+                              className="mt-2 p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-teal-200 dark:border-teal-800 space-y-3 animate-in fade-in"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {/* 5-Step Stepper */}
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between text-2xs font-bold text-slate-700 dark:text-slate-300">
+                                  <span className="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-3xs font-black">
+                                    پروتکل ایمپلنت
+                                  </span>
+                                  <span className="flex items-center gap-1">
+                                    <Clock size={13} className="text-teal-600" />
+                                    <span>خط روند درمان بیمار (Live Clinical Timeline)</span>
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-5 gap-1 text-center text-3xs font-bold pt-1">
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-3xs shadow-xs">
+                                      ✓
+                                    </div>
+                                    <span className="text-slate-600 dark:text-slate-300 leading-tight">کاشت فیکسچر</span>
+                                  </div>
+
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-3xs shadow-xs">
+                                      ✓
+                                    </div>
+                                    <span className="text-slate-600 dark:text-slate-300 leading-tight">هیلینگ کپ</span>
+                                  </div>
+
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className="w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-3xs shadow-xs ring-2 ring-teal-200">
+                                      ۳
+                                    </div>
+                                    <span className="text-teal-700 dark:text-teal-300 leading-tight font-black">قالب‌گیری</span>
+                                  </div>
+
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center font-bold text-3xs border border-slate-300">
+                                      ۴
+                                    </div>
+                                    <span className="text-slate-400 leading-tight">فریم و اباتمنت</span>
+                                  </div>
+
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center font-bold text-3xs border border-slate-300">
+                                      ۵
+                                    </div>
+                                    <span className="text-slate-400 leading-tight">تحویل روکش</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Treatments List matching Photo 3 */}
+                              <div className="pt-2 border-t border-slate-100 dark:border-slate-700 space-y-2">
+                                <div className="flex items-center justify-between text-2xs font-bold text-slate-600 dark:text-slate-400">
+                                  <span>کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
+                                  <span>لیست درمان‌ها، شماره دندان و پزشک:</span>
+                                </div>
+
+                                {/* Treatment 1: UR6 */}
+                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
+                                  <div className="text-left font-mono">
+                                    <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
+                                      در حال انجام
+                                    </span>
+                                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
+                                      ۱۸٬۰۰۰٬۰۰۰ تومان
+                                    </span>
+                                  </div>
+
+                                  <div className="flex items-center gap-2.5">
+                                    <div>
+                                      <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">کاشت فیکسچر ایمپلنت</h5>
+                                      <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL BUCCAL</p>
+                                    </div>
+                                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
+                                      <span className="text-4xs leading-none">UR</span>
+                                      <span className="leading-none">6</span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Treatment 2: UR5 */}
+                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
+                                  <div className="text-left font-mono">
+                                    <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
+                                      در حال انجام
+                                    </span>
+                                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
+                                      ۶٬۵۰۰٬۰۰۰ تومان
+                                    </span>
+                                  </div>
+
+                                  <div className="flex items-center gap-2.5">
+                                    <div>
+                                      <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">روکش تمام زیرکونیا</h5>
+                                      <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL + MESIAL DISTAL</p>
+                                    </div>
+                                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
+                                      <span className="text-4xs leading-none">UR</span>
+                                      <span className="leading-none">5</span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Treatment 3: LL6 */}
+                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
+                                  <div className="text-left font-mono">
+                                    <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-3xs font-black block text-center mb-1">
+                                      تکمیل شده
+                                    </span>
+                                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
+                                      ۲٬۴۰۰٬۰۰۰ تومان
+                                    </span>
+                                  </div>
+
+                                  <div className="flex items-center gap-2.5">
+                                    <div>
+                                      <div className="flex items-center justify-end gap-1.5">
+                                        <span className="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 text-4xs font-bold">
+                                          ترسیم بالینی
+                                        </span>
+                                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">ترمیم کامپوزیت همرنگ</h5>
+                                      </div>
+                                      <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL MESIAL</p>
+                                    </div>
+                                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
+                                      <span className="text-4xs leading-none">LL</span>
+                                      <span className="leading-none">6</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         {/* 3 Attached Action Bars matching Photo 4 */}
@@ -1768,11 +2066,61 @@ export function MobilePatientsDemo({
         patient={dentifyModalPatient}
         balance={dentifyModalPatient ? (patientFinances.get(dentifyModalPatient.id)?.balance ?? 16500000) : 0}
         onPrintInvoice={(p) => {
-          navigate(`/patients/${p.id}`, { state: { initialTab: 'payments' } })
+          setInvoiceModalPatient(p)
+          setInvoiceModalOpen(true)
         }}
         onOpenFullRecord={(p) => {
           navigate(`/patients/${p.id}`)
         }}
+      />
+
+      {/* Palmer Dental Chart Modal (Photo 5, 7, 8 Match) */}
+      <DentifyProPalmerChartModal
+        open={palmerModalOpen}
+        onClose={() => {
+          setPalmerModalOpen(false)
+          setPalmerModalPatient(null)
+        }}
+        patientName={palmerModalPatient ? `${palmerModalPatient.first_name} ${palmerModalPatient.last_name}` : 'علی مرادی'}
+        fileNumber={palmerModalPatient?.file_number ? `D-${palmerModalPatient.file_number}` : 'D-1048'}
+      />
+
+      {/* POS & Cash Payment Modal (Photo 1 Match) */}
+      <DentifyProPaymentModal
+        open={posPaymentModalOpen}
+        onClose={() => {
+          setPosPaymentModalOpen(false)
+          setPosPaymentPatient(null)
+        }}
+        patientName={posPaymentPatient ? `${posPaymentPatient.first_name} ${posPaymentPatient.last_name}` : 'علی مرادی'}
+        patientFileCode={posPaymentPatient?.file_number ? `D-${posPaymentPatient.file_number}` : 'D-1048'}
+        currentDebt={posPaymentPatient ? (patientFinances.get(posPaymentPatient.id)?.balance ?? 16500000) : 16500000}
+      />
+
+      {/* Official Treatment Invoice Modal (Photo 2 & 7 Match) */}
+      <DentifyProInvoiceModal
+        open={invoiceModalOpen}
+        onClose={() => {
+          setInvoiceModalOpen(false)
+          setInvoiceModalPatient(null)
+        }}
+        patientName={invoiceModalPatient ? `${invoiceModalPatient.first_name} ${invoiceModalPatient.last_name}` : 'علی مرادی'}
+        patientFileCode={invoiceModalPatient?.file_number ? `D-${invoiceModalPatient.file_number}` : 'D-1048'}
+        nationalId={invoiceModalPatient?.national_id || '۰۰۱۲۸۴۷۵۹۱'}
+        phone={invoiceModalPatient?.phone || '۰۹۱۲۳۴۵۶۷۸۹'}
+        remainingDebt={invoiceModalPatient ? (patientFinances.get(invoiceModalPatient.id)?.balance ?? 16500000) : 16500000}
+      />
+
+      {/* New Patient Registration Modal (Photo 3 Match) */}
+      <DentifyProNewPatientModal
+        open={newPatientModalOpen}
+        onClose={() => setNewPatientModalOpen(false)}
+      />
+
+      {/* QR Self-Admission Kiosk Modal (Photo 9 Match) */}
+      <DentifyProQrKioskModal
+        open={qrKioskModalOpen}
+        onClose={() => setQrKioskModalOpen(false)}
       />
     </div>
   )

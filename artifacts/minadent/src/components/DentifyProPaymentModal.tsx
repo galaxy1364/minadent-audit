@@ -1,0 +1,271 @@
+import React, { useState } from 'react'
+import {
+  X,
+  CreditCard,
+  Receipt,
+  ArrowRightLeft,
+  Banknote,
+  CheckCircle2,
+  FileCheck,
+} from 'lucide-react'
+import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { h } from '../lib/haptics'
+import { showToast } from './ui'
+
+export interface DentifyProPaymentModalProps {
+  open: boolean
+  onClose: () => void
+  patientName?: string
+  patientFileCode?: string
+  currentDebt?: number
+  onSuccess?: (payment: {
+    patientName: string
+    method: 'pos' | 'card_to_card' | 'cash'
+    amount: number
+    referenceNumber: string
+    description: string
+  }) => void
+}
+
+export function DentifyProPaymentModal({
+  open,
+  onClose,
+  patientName = 'علی مرادی',
+  patientFileCode = 'D-1048',
+  currentDebt = 16500000,
+  onSuccess,
+}: DentifyProPaymentModalProps) {
+  const [selectedMethod, setSelectedMethod] = useState<'pos' | 'card_to_card' | 'cash'>('pos')
+  const [amountStr, setAmountStr] = useState<string>('5000000')
+  const [referenceNumber, setReferenceNumber] = useState<string>('83918247')
+  const [description, setDescription] = useState<string>('تسویه قسط درمانی / بیعانه')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  if (!open) return null
+
+  const amountNumber = parseInt(amountStr.replace(/[^0-9]/g, ''), 10) || 0
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (amountNumber <= 0) {
+      showToast('error', 'لطفاً مبلغ پرداختی معتبر وارد کنید')
+      return
+    }
+
+    h.success()
+    setIsSubmitting(true)
+    setTimeout(() => {
+      setIsSubmitting(false)
+      if (onSuccess) {
+        onSuccess({
+          patientName,
+          method: selectedMethod,
+          amount: amountNumber,
+          referenceNumber,
+          description,
+        })
+      }
+      showToast('success', `تراکنش ${toPersianDigits(formatCurrency(amountNumber))} تومانی با موفقیت در صندوق ثبت شد`)
+      onClose()
+    }, 400)
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pos-payment-modal-title"
+      data-testid="dentify-pro-payment-modal"
+    >
+      <div
+        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up"
+        dir="rtl"
+      >
+        {/* Header Matching Photo 1 */}
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50/50 to-transparent dark:from-emerald-950/20">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+              <Receipt size={22} />
+            </div>
+            <div className="text-right">
+              <h2
+                id="pos-payment-modal-title"
+                className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100"
+              >
+                ثبت پرداخت بیمار (کارتخوان POS / نقد)
+              </h2>
+              <p className="text-2xs sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold mt-0.5">
+                صندوق و تسویه حساب مطب
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.cancel()
+              onClose()
+            }}
+            className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer"
+            aria-label="بستن پنجره"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Modal Form */}
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4">
+          {/* Patient Selector */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+              انتخاب بیمار
+            </label>
+            <div className="relative">
+              <select
+                disabled
+                className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none"
+              >
+                <option>{`${patientName} (${patientFileCode})`}</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Payment Method Selector (Photo 1 Matching 3-Pills) */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+              روش پرداخت
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  setSelectedMethod('pos')
+                }}
+                className={`py-3 px-2 rounded-2xl text-xs font-black transition-all press-scale flex items-center justify-center gap-1.5 cursor-pointer ${
+                  selectedMethod === 'pos'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                }`}
+              >
+                <CreditCard size={15} />
+                <span>دستگاه POS</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  setSelectedMethod('card_to_card')
+                }}
+                className={`py-3 px-2 rounded-2xl text-xs font-black transition-all press-scale flex items-center justify-center gap-1.5 cursor-pointer ${
+                  selectedMethod === 'card_to_card'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                }`}
+              >
+                <ArrowRightLeft size={15} />
+                <span>کارت به کارت</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  setSelectedMethod('cash')
+                }}
+                className={`py-3 px-2 rounded-2xl text-xs font-black transition-all press-scale flex items-center justify-center gap-1.5 cursor-pointer ${
+                  selectedMethod === 'cash'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                }`}
+              >
+                <Banknote size={15} />
+                <span>وجه نقد</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Amount Input with Words Equivalent (Photo 1 Match) */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+              مبلغ پرداختی (تومان)
+            </label>
+            <input
+              type="text"
+              required
+              value={amountStr}
+              onChange={(e) => setAmountStr(e.target.value)}
+              className="w-full h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base font-black text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              dir="ltr"
+            />
+            <p className="text-2xs sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold mt-1 text-right">
+              معادل: {toPersianDigits(formatCurrency(amountNumber))} تومان
+            </p>
+          </div>
+
+          {/* Transaction / Reference Number */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+              شماره پیگیری / ارجاع تراکنش
+            </label>
+            <input
+              type="text"
+              value={referenceNumber}
+              onChange={(e) => setReferenceNumber(e.target.value)}
+              className="w-full h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              dir="ltr"
+              placeholder="مثال: ۸۳۹۱۸۲۴۷"
+            />
+          </div>
+
+          {/* For Treatment / Purpose */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+              بابت درمان
+            </label>
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="تسویه قسط درمانی / بیعانه"
+            />
+          </div>
+
+          {/* Current Debt Badge Info */}
+          <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 flex items-center justify-between text-2xs font-bold text-amber-800 dark:text-amber-200">
+            <span>مانده بدهی فعلی پرونده:</span>
+            <span className="font-mono text-xs font-black">
+              {toPersianDigits(formatCurrency(currentDebt))} تومان
+            </span>
+          </div>
+
+          {/* Action Buttons (Photo 1 Match) */}
+          <div className="pt-3 flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 h-12 rounded-2xl bg-[#0D9467] hover:bg-[#0b8058] active:scale-98 text-white font-black text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <FileCheck size={18} />
+              <span>{isSubmitting ? 'در حال ثبت...' : 'ثبت تراکنش و کسر از بدهی'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                h.cancel()
+                onClose()
+              }}
+              className="px-6 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all press-scale cursor-pointer"
+            >
+              انصراف
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

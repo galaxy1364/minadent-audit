@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.40'
+export const APP_VERSION = '3.8.41'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-32'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-33'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -45,6 +45,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-33',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-34',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-35',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-36',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۰ (شناسه ممیزی MD-AUDIT-20261106-32 / فاز ۳۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-35) — استانداردهای مهندسی و هوشمند بین‌المللی: یکپارچه‌سازی و حذف کامل تکرار داک بالا در تمام ماژول‌ها همراه با هدر رسمی فلوپ، بار حساب کاربری و اعلان آزمایشی یکپارچه؛ ارتقای دکمه‌های کنترلی داک بالا شامل دکمه قفل و ذخیره ایمن داک (با پالس سبز و بازخورد صوتی/لمسی)، منوی انتخابگر نقش، زنگ اعلان و سپر امنیت؛ بازطراحی جامع ماژول نوبت‌دهی و تقویم منطبق بر عکس ۴ (هیرو کارت بنفش با آیکون CalendarCheck، ریل کپسولی امروز/تقویم شمسی/همه نوبت‌ها/پزشکان و یونیت‌ها، ساب‌هدر با دکمه بنفش افزودن و کارت‌های نوبت فلوپ)؛ همگام‌سازی داک ۵ زبانه موبایل در چیدمان راست‌به‌چپ (داشبورد، نوبت‌ها، درمان، بیماران، بیشتر) همراه با استایل پیل فعال نعنایی زمردی.'
+  'نسخه ۳.۸.۴۱ (شناسه ممیزی MD-AUDIT-20261106-33 / فاز ۳۶: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-36) — بازطراحی جامع و استاندارد جهانی ۴ ماژول موبایل منطبق دقیق بر ۴ عکس کاربر: نوبت‌دهی و تقویم، پذیرش و پرونده بیماران (هیرو نعنایی، ریل کپسولی بیماران/پذیرش سریع/سوابق/مدارک و رضایت، کارت بیمار با ۳ سطر مستقیم درمان‌های بیمار، امور مالی بیمار و روند ایمپلنت)، درمان و چارت (هیرو آبی آسمانی با آیکون لایه‌ها، ریل کپسولی طرح درمان/چارت FDI/در حال انجام/تکمیل‌شده، ساب‌هدر و کارت درمان پالمر)، داشبورد مرکز فرمان امروز (بار فرمان اسلیت تیره با دکمه نوبت جدید نعنایی و چیدمان استاندارد بخش‌های اصلی مطب).'

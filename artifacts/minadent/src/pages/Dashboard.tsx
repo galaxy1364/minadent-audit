@@ -470,9 +470,9 @@ function AdminDashboard({ role }: { role: string }) {
         </h1>
       </div>
 
-      {/* ═══ Floot Command Bar Dock (Photo 6 Match) ══════════════════ */}
+      {/* ═══ Floot Command Bar Dock (Photo 2 Match) ══════════════════ */}
       <div
-        className="rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-xs bg-gradient-to-r from-violet-50/90 via-fuchsia-50/80 to-pink-50/90 dark:bg-slate-900/90 border border-violet-200/80 dark:border-violet-800/60"
+        className="rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-xs bg-[#2A233D] text-white border border-slate-800"
         data-testid="floot-command-bar"
       >
         <button
@@ -481,17 +481,17 @@ function AdminDashboard({ role }: { role: string }) {
             navigate('/appointments')
           }}
           aria-label="نوبت جدید"
-          className="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all press-scale shrink-0 cursor-pointer"
+          className="bg-[#A7F3D0] hover:bg-[#86efac] active:scale-95 text-[#064e3b] font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-all press-scale shrink-0 cursor-pointer"
         >
           <Plus size={16} strokeWidth={2.6} />
-          <span>نوبت جدید</span>
+          <span>+ نوبت جدید</span>
         </button>
 
         <div className="flex items-center gap-2 text-right">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+          <span className="text-xs font-bold text-slate-100">
             مرکز آماده است · {toPersianDigits(currentApptCount)} داده‌های ثبت‌شده
           </span>
-          <Activity size={18} className="text-emerald-500 animate-pulse" />
+          <Activity size={18} className="text-emerald-400 animate-pulse" />
         </div>
       </div>
 
@@ -592,29 +592,7 @@ function AdminDashboard({ role }: { role: string }) {
 
         {sectionSlide === 0 ? (
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            {/* پذیرش و پرونده */}
-            <button
-              onClick={() => {
-                h.select()
-                navigate('/patients')
-              }}
-              className="bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/40 dark:to-emerald-950/40 border border-teal-200/70 dark:border-teal-800/60 relative p-3.5 sm:p-4 rounded-3xl transition-all press-scale text-right flex flex-col justify-between gap-3 shadow-xs hover:shadow-md min-h-[105px] group cursor-pointer"
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-sm flex items-center justify-center text-teal-600 group-hover:scale-110 transition-transform shrink-0">
-                  <GlyphPatients size={26} strokeWidth={2.3} />
-                </div>
-                <div className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300 group-hover:scale-110 transition-transform">
-                  <ArrowUpRight size={15} strokeWidth={2.6} />
-                </div>
-              </div>
-              <div>
-                <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">پذیرش و پرونده</h4>
-                <p className="text-3xs text-slate-600 dark:text-slate-400 mt-0.5">ثبت بیمار و پرونده هوشمند</p>
-              </div>
-            </button>
-
-            {/* نوبت‌دهی و تقویم */}
+            {/* نوبت‌دهی و تقویم (راست در RTL) */}
             <button
               onClick={() => {
                 h.select()
@@ -633,6 +611,28 @@ function AdminDashboard({ role }: { role: string }) {
               <div>
                 <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">نوبت‌دهی و تقویم</h4>
                 <p className="text-3xs text-slate-600 dark:text-slate-400 mt-0.5">زمان‌بندی و مدیریت نوبت</p>
+              </div>
+            </button>
+
+            {/* پذیرش و پرونده (چپ در RTL) */}
+            <button
+              onClick={() => {
+                h.select()
+                navigate('/patients')
+              }}
+              className="bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/40 dark:to-emerald-950/40 border border-teal-200/70 dark:border-teal-800/60 relative p-3.5 sm:p-4 rounded-3xl transition-all press-scale text-right flex flex-col justify-between gap-3 shadow-xs hover:shadow-md min-h-[105px] group cursor-pointer"
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-sm flex items-center justify-center text-teal-600 group-hover:scale-110 transition-transform shrink-0">
+                  <GlyphPatients size={26} strokeWidth={2.3} />
+                </div>
+                <div className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300 group-hover:scale-110 transition-transform">
+                  <ArrowUpRight size={15} strokeWidth={2.6} />
+                </div>
+              </div>
+              <div>
+                <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">پذیرش و پرونده</h4>
+                <p className="text-3xs text-slate-600 dark:text-slate-400 mt-0.5">ثبت بیمار و پرونده هوشمند</p>
               </div>
             </button>
           </div>

@@ -1696,7 +1696,7 @@ export default function Treatments() {
             className="px-4 py-2.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-black text-xs shadow-md shadow-sky-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
             aria-label="ثبت جدید درمان"
           >
-            <Plus size={16} strokeWidth={2.6} /> ثبت جدید
+            <Plus size={16} strokeWidth={2.6} /> <span>+ ثبت جدید</span>
           </button>
 
           {/* Quick Button for Dentify Pro Palmer Dental Chart */}
@@ -1731,8 +1731,8 @@ export default function Treatments() {
         </div>
       </div>
 
-      {/* 3 Side-by-Side Stat Cards (Photo 4 Match) */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+      {/* 3 Side-by-Side Stat Cards (Photo 4 Match on Desktop) */}
+      <div className="hidden sm:grid grid-cols-3 gap-2.5 sm:gap-3">
         {/* دستمزد پزشک (راست در RTL) */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-violet-50/80 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/40 text-center flex flex-col items-center justify-center space-y-1 shadow-2xs">
           <div className="w-7 h-7 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-300 flex items-center justify-center">
@@ -1767,8 +1767,8 @@ export default function Treatments() {
         </div>
       </div>
 
-      {/* Summary Row under cards (Photo 4 Match) */}
-      <div className="flex items-center justify-between text-2xs sm:text-xs font-bold px-1 text-slate-600 dark:text-slate-400">
+      {/* Summary Row under cards (Photo 4 Match on Desktop) */}
+      <div className="hidden sm:flex items-center justify-between text-2xs sm:text-xs font-bold px-1 text-slate-600 dark:text-slate-400">
         <div>
           <span>کل: </span>
           <span className="font-black text-slate-800 dark:text-slate-200 tabular-nums">
@@ -1899,8 +1899,8 @@ export default function Treatments() {
         <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
       </div>
 
-      {/* Filter Chips Rail matching Photo 4 (Preserved for backward-compat) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" data-testid="treatment-filter-chips">
+      {/* Filter Chips Rail matching Photo 4 (Preserved for desktop backward-compat) */}
+      <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" data-testid="treatment-filter-chips">
         {[
           { key: '', label: 'همه' },
           { key: 'planned', label: 'برنامه‌ریزی' },
@@ -1941,7 +1941,8 @@ export default function Treatments() {
           className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
           aria-label="افزودن طرح درمان"
         >
-          <Plus size={16} strokeWidth={2.6} /> افزودن
+          <Plus size={16} strokeWidth={2.6} />
+          <span>+ افزودن</span>
         </button>
         <div className="text-right">
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">

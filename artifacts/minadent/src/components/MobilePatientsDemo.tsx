@@ -560,11 +560,54 @@ export function MobilePatientsDemo({
         className="rounded-3xl bg-gradient-to-br from-[#E6F9F2] to-[#D5F5E9] dark:from-teal-950/40 dark:to-emerald-950/40 border border-[#BCECD8] dark:border-teal-800/60 p-4 relative shadow-xs"
       >
         <div data-testid="dentalcare-patients-hero" className="flex items-center justify-between gap-3">
-          {/* Right: Squircle with Folder+Heart icon + Title & Subtitle */}
+          {/* Left: + ثبت جدید button (Photo 1) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => {
+                h.pop()
+                setNewPatientModalOpen(true)
+                onOpenCreate()
+              }}
+              title="ثبت جدید"
+              aria-label="ثبت جدید"
+              className="px-4 py-2.5 rounded-2xl bg-[#0D9467] hover:bg-[#0b8058] active:scale-95 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all press-scale cursor-pointer"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ ثبت جدید</span>
+            </button>
+
+            <button
+              onClick={() => {
+                h.tap()
+                setQrKioskModalOpen(true)
+              }}
+              title="کیوسک QR خودپذیرش"
+              aria-label="کیوسک QR خودپذیرش"
+              className="hidden sm:flex px-2.5 py-2 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-300 dark:bg-purple-950/50 dark:border-purple-800 text-xs font-black items-center gap-1.5 transition-all press-scale cursor-pointer"
+            >
+              <QrCode size={15} />
+              <span>کیوسک QR</span>
+            </button>
+
+            <button
+              onClick={() => {
+                h.tap()
+                togglePrivacyMode()
+              }}
+              title="ماسک حریم خصوصی"
+              aria-label="ماسک حریم خصوصی"
+              className={`hidden sm:flex w-9 h-9 rounded-xl items-center justify-center border transition-all press-scale shadow-2xs ${
+                privacyMode
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-400 dark:bg-emerald-950/50'
+                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+
+          {/* Right: Title, Subtitle, and Mint Squircle with FolderHeart (Photo 1) */}
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-teal-600 shrink-0">
-              <FolderHeart size={26} strokeWidth={2.3} />
-            </div>
             <div className="text-right">
               <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight">
                 پذیرش و پرونده
@@ -575,52 +618,9 @@ export function MobilePatientsDemo({
                 <span className="sr-only">({toPersianDigits(metrics.totalPatients)} بیمار ثبت‌شده)</span>
               </p>
             </div>
-          </div>
-
-          {/* Left: Quick Actions (+ ثبت جدید button & Privacy toggle & QR Kiosk) */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                h.tap()
-                setQrKioskModalOpen(true)
-              }}
-              title="کیوسک QR خودپذیرش"
-              aria-label="کیوسک QR خودپذیرش"
-              className="px-2.5 py-2 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-300 dark:bg-purple-950/50 dark:border-purple-800 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
-            >
-              <QrCode size={15} />
-              <span>کیوسک QR</span>
-            </button>
-
-            <button
-              onClick={() => {
-                h.pop()
-                setNewPatientModalOpen(true)
-                onOpenCreate()
-              }}
-              title="ثبت جدید"
-              aria-label="ثبت جدید"
-              className="px-3.5 py-2 rounded-xl bg-[#0D9467] hover:bg-[#0b8058] active:scale-95 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all press-scale cursor-pointer"
-            >
-              <Plus size={16} strokeWidth={2.6} />
-              <span>+ ثبت جدید</span>
-            </button>
-
-            <button
-              onClick={() => {
-                h.tap()
-                togglePrivacyMode()
-              }}
-              title="ماسک حریم خصوصی"
-              aria-label="ماسک حریم خصوصی"
-              className={`w-9 h-9 rounded-xl flex items-center justify-center border transition-all press-scale shadow-2xs ${
-                privacyMode
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-400 dark:bg-emerald-950/50'
-                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-              }`}
-            >
-              {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-teal-600 shrink-0">
+              <FolderHeart size={26} strokeWidth={2.3} />
+            </div>
           </div>
         </div>
 
@@ -736,10 +736,10 @@ export function MobilePatientsDemo({
         </button>
       </div>
 
-      {/* ── 2. TOP HORIZONTAL CATEGORY CHIP RAIL (چیپ و بخش‌ها در بالا با دسترسی ۱ لمسی) ── */}
+      {/* ── 2. TOP HORIZONTAL CATEGORY CHIP RAIL (نمایش دسکتاپ برای دسترسی سریع) ── */}
       <div
         data-testid="dentalcare-patient-chips"
-        className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5"
+        className="hidden sm:flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5"
       >
         <button
           onClick={() => {
@@ -873,8 +873,8 @@ export function MobilePatientsDemo({
         </button>
       </div>
 
-      {/* ── 3. BENTO CATEGORY LAUNCHER CARDS (بخش‌های اصلی و دسترسی‌های اختصاصی) ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-0.5">
+      {/* ── 3. BENTO CATEGORY LAUNCHER CARDS (بخش‌های اصلی و دسترسی‌های اختصاصی دسکتاپ) ── */}
+      <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-0.5">
         {hubCards.map((card) => {
           const Icon = patientConcepts[card.concept].icon
           return (
@@ -1216,10 +1216,10 @@ export function MobilePatientsDemo({
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  {/* ── Top 4-Stats Bar (Matching Photo 3) ── */}
+                  {/* ── Top 4-Stats Bar (Matching Photo 3 on Desktop) ── */}
                   <div
                     data-testid="dentify-patient-stats-bar"
-                    className="grid grid-cols-4 gap-2 text-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs"
+                    className="hidden sm:grid grid-cols-4 gap-2 text-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs"
                   >
                     <div>
                       <span className="text-3xs text-slate-400 block">کل پرونده‌ها</span>
@@ -1273,43 +1273,33 @@ export function MobilePatientsDemo({
                         style={patientRecordStyle(patient.id)}
                         className="flex flex-col gap-2 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 p-3.5 shadow-xs hover:border-[#A5EED6] dark:hover:border-emerald-600 transition-all"
                       >
-                        {/* Main Patient Card Row (Matching Photo 3 & 4) */}
+                        {/* Main Patient Card Row (Matching Photo 1) */}
                         <div
                           onClick={() => {
                             h.tap()
                             setDentifyModalPatient(patient)
                           }}
-                          className="flex items-start justify-between gap-3 cursor-pointer"
+                          className="flex items-center justify-between gap-3 cursor-pointer group/card"
                         >
-                          {/* Left: Red or Green Debt Pill Badge */}
-                          <div className="shrink-0 pt-0.5">
-                            {isDebtor ? (
-                              <span className="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 text-rose-600 dark:text-rose-400 text-3xs sm:text-2xs font-black tabular-nums">
-                                بدهکار: <span>{formatCurrency(fin.balance)} ت</span>
-                              </span>
-                            ) : (
-                              <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 text-emerald-700 dark:text-emerald-300 text-3xs sm:text-2xs font-black">
-                                تسویه
-                              </span>
-                            )}
+                          {/* Left: Chevron Arrow (Photo 1) */}
+                          <div className="text-slate-400 group-hover/card:text-teal-600 dark:group-hover/card:text-teal-400 group-hover/card:-translate-x-0.5 transition-all shrink-0">
+                            <ChevronLeft size={18} strokeWidth={2.4} />
                           </div>
 
                           {/* Center: Details */}
                           <div className="flex-1 min-w-0 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <span className="font-black text-xs text-slate-400 dark:text-slate-500">
-                                {toPersianDigits(treatmentCount)} درمان
-                              </span>
-                              <span className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/80 text-3xs font-mono font-bold flex items-center gap-1">
-                                <Edit2 size={10} />
-                                <span>{toPersianDigits(fileCode)}</span>
-                              </span>
-                              <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 truncate">
+                            <div className="flex items-center justify-end gap-2 mb-0.5 flex-wrap">
+                              {isDebtor && (
+                                <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 text-rose-600 dark:text-rose-400 text-3xs font-black tabular-nums">
+                                  بدهکار: <span>{formatCurrency(fin.balance)} ت</span>
+                                </span>
+                              )}
+                              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 group-hover/card:text-teal-600 transition-colors">
                                 {patient.first_name} {patient.last_name}
                               </h3>
                             </div>
 
-                            <p className="text-3xs sm:text-2xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-1" dir="rtl">
+                            <p className="text-3xs sm:text-2xs font-semibold text-slate-500 dark:text-slate-400 truncate mb-1" dir="rtl">
                               <span>شماره پرونده: {toPersianDigits(patient.file_number || (index + 1))}</span>
                               <span className="mx-1">•</span>
                               <span>موبایل: {displayPhone}</span>
@@ -1321,7 +1311,10 @@ export function MobilePatientsDemo({
                               )}
                             </p>
 
-                            <div className="mt-1 flex flex-wrap items-center justify-end gap-1.5">
+                            <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                              <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">
+                                {patient.is_active ? 'فعال' : 'بایگانی'}
+                              </span>
                               {hasSensitivity && (
                                 <span className="text-3xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 px-1.5 py-0.5 rounded-full">
                                   حساسیت
@@ -1337,15 +1330,12 @@ export function MobilePatientsDemo({
                                   چک
                                 </span>
                               )}
-                              <span className="text-3xs font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
-                                {patient.is_active ? 'فعال' : 'بایگانی'}
-                              </span>
                             </div>
                           </div>
 
-                          {/* Right: Avatar Squircle with Initial */}
-                          <div className="w-12 h-12 rounded-2xl bg-[#A5EED6] text-[#0D3B2E] font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
-                            {initialLetter}
+                          {/* Right: Teal/Mint Squircle FolderHeart Icon Badge (Photo 1) */}
+                          <div className="w-12 h-12 rounded-2xl bg-[#A7F3D0] dark:bg-emerald-950/80 text-[#065F46] dark:text-emerald-300 flex items-center justify-center shrink-0 shadow-2xs border border-emerald-200/50 dark:border-emerald-800/40">
+                            <FolderHeart size={24} strokeWidth={2.3} />
                           </div>
                         </div>
 

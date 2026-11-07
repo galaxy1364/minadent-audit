@@ -110,6 +110,7 @@ import { chimes } from '../lib/chimes'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { PersianCalendar } from '../components/PersianCalendar'
 import { AppointmentNestedDetailDrawer } from '../components/AppointmentNestedDetailDrawer'
+import { DentifyProSelfBookingModal } from '../components/DentifyProSelfBookingModal'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { MultiChairGrid } from '../components/MultiChairGrid'
 import { buildPrintDocument } from '../lib/printDocument'
@@ -211,6 +212,7 @@ export default function Appointments() {
   const [backfillModalOpen, setBackfillModalOpen] = useState(false)
   const [freedSlotInfo, setFreedSlotInfo] = useState<SlotInfo | null>(null)
   const [assigningBackfill, setAssigningBackfill] = useState(false)
+  const [selfBookingModalOpen, setSelfBookingModalOpen] = useState(false)
 
   // Quick Checkout Modal state for finished appointments
   const [checkoutModalAppt, setCheckoutModalAppt] = useState<AppointmentWithRelations | null>(null)
@@ -1240,6 +1242,28 @@ export default function Appointments() {
         </div>
       </div>
 
+      {/* ── Patient Self-Booking Portal Trigger (Matching Image 4) ── */}
+      <div className="flex items-center justify-between gap-2 p-3 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-50/70 dark:from-emerald-950/30 dark:via-teal-950/20 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs" data-testid="appointments-self-booking-banner">
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            setSelfBookingModalOpen(true)
+          }}
+          className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs shadow-md shadow-emerald-600/20 press-scale flex items-center gap-1.5 cursor-pointer transition-all"
+          data-testid="appointments-self-booking-button"
+        >
+          <Sparkles size={15} className="animate-pulse" />
+          <span>پورتال نوبت‌دهی آنلاین اختصاصی بیمار</span>
+        </button>
+        <div className="flex items-center gap-2 text-3xs text-emerald-800 dark:text-emerald-300 font-bold">
+          <span className="hidden sm:inline">رزرو سریع ۲۴ ساعته • بیعانه آنلاین</span>
+          <span className="px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-mono font-black border border-emerald-300/40">
+            Self-Booking
+          </span>
+        </div>
+      </div>
+
       {/* ── Online booking requests (نوبت‌دهی آنلاین) ── */}
       {bookingRequests.length > 0 && (
         <div className="p-3.5 rounded-2xl bg-gradient-to-l from-primary-50 to-white dark:from-primary-900/20 dark:to-transparent border border-primary-100 dark:border-primary-800">
@@ -1662,8 +1686,30 @@ export default function Appointments() {
       )}
 
       {/* ── Appointment list ── */}
-      {viewMode === 'list' &&
-        (filtered.length === 0 ? (
+      {viewMode === 'list' && (
+        <div className="space-y-3">
+          {/* Section Header (Matching Image 10: "امروز - ۱ رکورد ثبت‌شده" + "+ افزودن") */}
+          <div className="flex items-center justify-between px-1" data-testid="appointments-list-section-header">
+            <button
+              type="button"
+              onClick={() => openWizard()}
+              className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-xs press-scale flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <Plus size={14} strokeWidth={2.6} />
+              <span>افزودن</span>
+            </button>
+
+            <div className="text-right">
+              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+                {activeFilter === 'today' ? 'امروز' : 'همه نوبت‌ها'}
+              </h2>
+              <p className="text-3xs text-slate-400 mt-0.5">
+                {toPersianDigits(filtered.length)} رکورد ثبت‌شده
+              </p>
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
           <Card className="p-6">
             <EmptyState
               icon={<Calendar size={56} />}
@@ -2031,7 +2077,9 @@ export default function Appointments() {
               )
             })}
           </div>
-        ))}
+        )}
+        </div>
+      )}
 
       {/* ── 4-Step Wizard ── */}
       {wizardOpen && (
@@ -3022,6 +3070,15 @@ export default function Appointments() {
               state: { quickTreatPatientId: selectedDrawerAppt.patient_id },
             })
           }
+        }}
+      />
+
+      {/* World-Class Online Self-Booking Modal (Matching Image 4) */}
+      <DentifyProSelfBookingModal
+        open={selfBookingModalOpen}
+        onClose={() => setSelfBookingModalOpen(false)}
+        onSuccess={() => {
+          loadData()
         }}
       />
     </div>

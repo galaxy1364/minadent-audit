@@ -16,6 +16,7 @@ import {
 import { publicClinicContact } from '../lib/publicClinicContact'
 import { MinadentLogo } from '../components/MinadentLogo'
 import { PersianCalendar } from '../components/PersianCalendar'
+import { DentifyProSelfBookingModal } from '../components/DentifyProSelfBookingModal'
 import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -58,6 +59,7 @@ export default function PublicBooking() {
   const [trackingCode, setTrackingCode] = useState('')
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
+  const [selfBookingModalOpen, setSelfBookingModalOpen] = useState(false)
 
   const timeSlots = ['۰۹:۰۰', '۱۰:۰۰', '۱۱:۰۰', '۱۲:۰۰', '۱۵:۰۰', '۱۶:۰۰', '۱۷:۰۰', '۱۸:۰۰']
 
@@ -243,6 +245,34 @@ export default function PublicBooking() {
           <p className="text-xs text-slate-500 mt-1">فرم زیر را پر کنید تا همکاران ما با شما تماس بگیرند</p>
         </div>
 
+        {/* ── World-Class Patient Self-Booking Portal Launcher (Matching Image 4) ── */}
+        <div className="mb-4 p-4 rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-lg space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-3xs font-mono font-bold">
+              Self-Booking
+            </span>
+            <span className="text-xs font-black">رزرو ۲۴ ساعته</span>
+          </div>
+          <div>
+            <h2 className="text-sm font-black">پورتال نوبت‌دهی آنلاین اختصاصی بیمار</h2>
+            <p className="text-3xs opacity-90 mt-0.5">
+              انتخاب نوع خدمت درمانی، پزشک معالج، زمان نوبت و پرداخت بیعانه آنلاین
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setSelfBookingModalOpen(true)
+            }}
+            className="w-full py-2.5 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 active:scale-98 font-black text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            data-testid="public-booking-self-booking-btn"
+          >
+            <span>ورود به پورتال هوشمند نوبت‌دهی بیمار</span>
+            <ArrowRight size={14} className="rotate-180 text-emerald-700" />
+          </button>
+        </div>
+
         <div className="bg-white rounded-2xl shadow-ios p-5 space-y-4">
           <div>
             <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
@@ -329,6 +359,17 @@ export default function PublicBooking() {
           <p className="text-2xs text-slate-400">ساعات پاسخگویی: شنبه تا چهارشنبه ۹ الی ۲۰ — پنجشنبه ۹ الی ۱۴</p>
         </div>
       </div>
+
+      <DentifyProSelfBookingModal
+        open={selfBookingModalOpen}
+        onClose={() => setSelfBookingModalOpen(false)}
+        onSuccess={(data) => {
+          setFullName(data.patientName)
+          setPhone(data.phone)
+          setTrackingCode(data.trackingCode)
+          setDone(true)
+        }}
+      />
     </div>
   )
 }

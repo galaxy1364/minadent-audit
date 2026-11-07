@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.34'
+export const APP_VERSION = '3.8.35'
 export const BUILD_DATE = '2026-11-07'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-26'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-27'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -39,6 +39,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-27',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-28',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-29',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-30',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۳۴ (شناسه ممیزی MD-AUDIT-20261106-26 / فاز ۲۹: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-29) — استانداردهای مهندسی و هوشمند بین‌المللی: یکپارچه‌سازی بی‌نقص و بدون تکرار داک بالا با سقف هر ماژول بالینی؛ حذف عناوین تکراری در سربرگ چسبان؛ ارتقای اسکویرکل‌های لمسی داک بالا با آیکون‌های پاستلی دانلود پشتیبان امن (amber)، شیلد امنیتی HIPAA (purple)، دیتابیس و وضعیت سینک با پالس سبز زنده (emerald)، وضعیت ابر و شبکه، ساعت زنده جلالی، نشانگر شیفت و نقش، دستیار هوشمند، زنگوله آلارم‌ها، حریم خصوصی پیشخوان و حالت شب؛ و نوار میکرو و فشرده حساب و اعلانات آزمایشی بدون اشغال فضای محتوای اصلی.'
+  'نسخه ۳.۸.۳۵ (شناسه ممیزی MD-AUDIT-20261106-27 / فاز ۳۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-30) — استانداردهای مهندسی و هوشمند بین‌المللی: طراحی و استقرار کامل پورتال نوبت‌دهی آنلاین اختصاصی بیمار (DentifyProSelfBookingModal / Self-Booking) منطبق بر عکس ۴ با ویزارد ۳ مرحله‌ای انتخاب خدمت و پزشک معالج، انتخاب روز و ساعت، سوابق سلامت و پرداخت بیعانه آنلاین؛ بازطراحی و ارتقای ماژول نوبت‌دهی و تقویم با سربرگ بخش منطبق بر عکس ۱۰ (امروز / رکورد ثبت‌شده و دکمه افزودن)؛ ادغام پورتال رزرو در Appointments و PublicBooking و DentifyProModulesHub؛ حفظ کامل یکپارچگی بدون تکرار داک بالا و اسکویرکل‌های لمسی پاستلی.'

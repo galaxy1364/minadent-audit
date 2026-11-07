@@ -17,6 +17,7 @@ import {
   ArrowUpRight,
   ShieldAlert,
   Pill,
+  Calendar,
 } from 'lucide-react'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -29,6 +30,7 @@ export interface DentifyProModulesHubProps {
   onOpenPrescriptionModal?: () => void
   onOpenImplantProtocolModal?: () => void
   onOpenLabWorkOrderModal?: () => void
+  onOpenSelfBooking?: () => void
 }
 
 interface ModuleCard {
@@ -54,6 +56,7 @@ export function DentifyProModulesHub({
   onOpenPrescriptionModal,
   onOpenImplantProtocolModal,
   onOpenLabWorkOrderModal,
+  onOpenSelfBooking,
 }: DentifyProModulesHubProps) {
   const navigate = useNavigate()
   const [layoutMode, setLayoutMode] = useState<'two_column' | 'full_width'>('two_column')
@@ -190,6 +193,19 @@ export function DentifyProModulesHub({
       textColor: 'text-emerald-900 dark:text-emerald-200',
       iconBg: 'bg-emerald-600 text-white',
       onClickCustom: onOpenPrescriptionModal,
+    },
+    {
+      id: 'self_booking',
+      title: 'نوبت‌دهی آنلاین اختصاصی',
+      description: 'پورتال سلف‌سرویس بیمار، انتخاب خدمت و بیعانه',
+      path: '/appointments',
+      badgeText: 'رزرو ۲۴ ساعته',
+      icon: Calendar,
+      pastelBg: 'bg-[#E0F2F1]/80 dark:bg-teal-950/30',
+      borderColor: 'border-[#80CBC4] dark:border-teal-800/60',
+      textColor: 'text-teal-900 dark:text-teal-200',
+      iconBg: 'bg-teal-600 text-white',
+      onClickCustom: onOpenSelfBooking,
     },
   ]
 

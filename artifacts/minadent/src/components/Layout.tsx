@@ -818,7 +818,7 @@ export function BottomTabBar() {
     <>
       {/* MOD-FIX-023 | The dock is centred with auto margins, never with a
          translate. */}
-      {/* Floating Quick Action Lightning Button matching Images 5, 6, 8 */}
+      {/* Quick Action Lightning Button: visible on desktop, hidden on mobile to avoid obscuring touch controls */}
       <button
         type="button"
         onClick={() => {
@@ -827,7 +827,7 @@ export function BottomTabBar() {
         }}
         aria-label="دسترسی سریع و میانبرها"
         title="دسترسی سریع و دستیار هوشمند"
-        className="fixed bottom-20 left-4 z-40 w-12 h-12 rounded-full bg-[#D4F400] hover:bg-[#c2e000] active:scale-95 text-slate-900 shadow-xl flex items-center justify-center font-black transition-all press-scale cursor-pointer border-2 border-white/80 dark:border-slate-800"
+        className="hidden lg:flex fixed bottom-24 left-6 z-40 w-12 h-12 rounded-full bg-[#D4F400] hover:bg-[#c2e000] active:scale-95 text-slate-900 shadow-xl items-center justify-center font-black transition-all press-scale cursor-pointer border-2 border-white/80 dark:border-slate-800"
         data-testid="floating-quick-action-lightning-btn"
       >
         <Zap size={22} className="fill-slate-900 text-slate-900" />

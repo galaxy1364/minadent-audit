@@ -1560,7 +1560,7 @@ export default function Settings() {
         <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 mb-2.5 text-right px-1">
           بخش‌های پیشرفته تنظیمات (دسترسی تمام‌صفحه iOS 27)
         </h3>
-        <div className="grid grid-cols-4 gap-2" data-testid="settings-tabs-grid">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5" data-testid="settings-tabs-grid">
           {[
             { key: 'doctors', label: 'پزشکان و یونیت‌ها', icon: <Stethoscope size={18} />, color: '#2563eb' },
             { key: 'procedures', label: 'رویه‌ها', icon: <ListOrdered size={18} />, color: '#d97706' },
@@ -1569,7 +1569,7 @@ export default function Settings() {
             { key: 'haptics', label: 'لرزش و صدا', icon: <Vibrate size={18} />, color: '#c026d3' },
             { key: 'app_lock', label: 'قفل امنیتی', icon: <Fingerprint size={18} />, color: '#e11d48' },
             { key: 'file_number', label: 'شماره پرونده', icon: <Hash size={18} />, color: '#475569' },
-            { key: 'pos', label: 'کارتخوان (PC-POS)', icon: <CreditCard size={18} />, color: '#16a34a' },
+            { key: 'pos', label: 'کارتخوان (POS)', icon: <CreditCard size={18} />, color: '#16a34a' },
             { key: 'packages', label: 'پکیج درمان', icon: <Package size={18} />, color: '#ea580c' },
             { key: 'categories', label: 'دسته‌بندی انبار', icon: <Tag size={18} />, color: '#0284c7' },
             { key: 'errors', label: 'گزارش خطاها', icon: <AlertTriangle size={18} />, color: '#dc2626' },
@@ -1593,11 +1593,11 @@ export default function Settings() {
                   setActiveFullScreenSection(t.key as SettingsSection)
                 }}
                 aria-pressed={subView === t.key}
-                className={`settings-tab flex flex-col items-center justify-center gap-1 min-h-[56px] rounded-xl px-1 py-1.5 text-3xs font-extrabold leading-tight text-center press-scale transition-all ${subView === t.key ? 'settings-tab-active' : ''}`}
+                className={`settings-tab flex flex-col items-center justify-center gap-1.5 min-h-[62px] sm:min-h-[68px] rounded-2xl p-2 text-3xs sm:text-2xs font-extrabold leading-tight text-center press-scale transition-all ${subView === t.key ? 'settings-tab-active' : ''}`}
                 style={{ '--tab-color': t.color } as React.CSSProperties}
               >
                 {t.icon}
-                <span className="truncate max-w-full">{t.label}</span>
+                <span className="line-clamp-2 leading-tight break-words text-center">{t.label}</span>
               </button>
             ))}
         </div>

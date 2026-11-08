@@ -45,7 +45,13 @@ function recoverFromStaleChunk() {
   const key = 'minadent-stale-chunk-reload'
   if (sessionStorage.getItem(key)) return // already tried once this session — avoid a reload loop
   sessionStorage.setItem(key, '1')
-  window.location.reload()
+  if (typeof caches !== 'undefined') {
+    caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n)))).finally(() => {
+      window.location.reload()
+    })
+  } else {
+    window.location.reload()
+  }
 }
 
 window.addEventListener('vite:preloadError', () => recoverFromStaleChunk())

@@ -5,7 +5,7 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v3.8.49'
+const CACHE_NAME = 'minadent-v3.8.50'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -153,21 +153,17 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-      // MOD-PERF-071: network-first with no timeout meant a *slow* (not
-      // offline) clinic connection left the user staring at a blank screen
-      // until the request eventually failed. Give the network 3s, then
-      // serve the cached shell; the fresh response still updates the cache.
-      const network = fetch(request).then((response) => {
-        if (response && response.status === 200) {
-          const clone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
-        }
-        return response
-      })
-      const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
+      // Robust network-first navigation: Always fetch the latest HTML shell so new Vite asset
+      // hashes are immediately picked up. Only fall back to cached shell when offline.
       event.respondWith(
-        Promise.race([network, timeout])
-          .then((r) => r || caches.match('/index.html').then((c) => c || network))
+        fetch(request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone()
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+            }
+            return response
+          })
           .catch(() => caches.match('/index.html').then((r) => r || caches.match('/')))
       )
       return

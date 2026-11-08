@@ -30,6 +30,8 @@ import {
   AlertCircle,
   Clock,
   TrendingUp,
+  LayoutGrid,
+  Square,
 } from 'lucide-react'
 import {
   GlyphPatients,
@@ -124,14 +126,14 @@ function QuickAction({
       }}
       aria-label={ariaLabel || label}
       style={{ animationDelay: `${delay}ms` }}
-      className={`tile-in ${pastelClass} relative overflow-hidden flex flex-col items-center justify-center gap-1 p-1.5 sm:p-2 rounded-2xl h-[56px] sm:h-[60px] w-full press-scale active:scale-95 hover:shadow-xs transition-all cursor-pointer group`}
+      className={`tile-in ${pastelClass} relative flex flex-col items-center justify-center gap-1 p-1 sm:p-1.5 rounded-2xl min-h-[58px] sm:min-h-[64px] w-full press-scale active:scale-95 hover:shadow-xs transition-all cursor-pointer group`}
     >
       <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-white/95 dark:bg-slate-900/95 shadow-2xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
         <div className="shrink-0 scale-90 sm:scale-100">
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 16, strokeWidth: 2.3 }) : icon}
         </div>
       </div>
-      <span className="relative text-3xs sm:text-2xs font-black text-slate-800 dark:text-slate-100 truncate max-w-full leading-tight text-center">
+      <span className="relative text-3xs sm:text-2xs font-black text-slate-800 dark:text-slate-100 max-w-full leading-snug text-center overflow-visible">
         {label}
       </span>
     </button>
@@ -214,7 +216,7 @@ function AdminDashboard({ role }: { role: string }) {
   const [prescriptionModalOpen, setPrescriptionModalOpen] = useState(false)
   const [implantProtocolOpen, setImplantProtocolOpen] = useState(false)
   const [labWorkOrderOpen, setLabWorkOrderOpen] = useState(false)
-  const [modulesHubOpen, setModulesHubOpen] = useState(false)
+  const [modulesHubOpen, setModulesHubOpen] = useState(true)
 
   const handleLogout = async () => {
     h.tap()
@@ -328,6 +330,24 @@ function AdminDashboard({ role }: { role: string }) {
   const quickActions = [...allQuickActions].sort(
     (a, b) => effectiveOrder.indexOf(a.key) - effectiveOrder.indexOf(b.key)
   )
+
+  const [dashboardLayout, setDashboardLayout] = useState<'two_column' | 'full_width'>(() => {
+    try {
+      const stored = localStorage.getItem('minadent-dashboard-layout') || localStorage.getItem('minadent-modules-hub-layout')
+      return stored === 'full_width' || stored === 'two_column' ? stored : 'two_column'
+    } catch {
+      return 'two_column'
+    }
+  })
+
+  const handleSetDashboardLayout = (mode: 'two_column' | 'full_width') => {
+    h.select()
+    setDashboardLayout(mode)
+    try {
+      localStorage.setItem('minadent-dashboard-layout', mode)
+      localStorage.setItem('minadent-modules-hub-layout', mode)
+    } catch {}
+  }
 
   const moveQuickAction = (key: string, dir: -1 | 1) => {
     const order = [...effectiveOrder]
@@ -531,12 +551,13 @@ function AdminDashboard({ role }: { role: string }) {
         {/* نوبت‌های امروز */}
         <button
           type="button"
+          data-testid="kpi-card-appointments"
           onClick={() => {
             h.select()
             navigate('/appointments')
           }}
           aria-label="نوبت‌ها"
-          className="p-1.5 sm:p-2 rounded-xl bg-purple-50/90 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-purple-300 dark:hover:border-purple-700 active:scale-95 transition-all cursor-pointer group"
+          className="p-1.5 sm:p-2 rounded-xl bg-purple-50/90 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-purple-300 dark:hover:border-purple-700 active:scale-95 transition-all cursor-pointer touch-manipulation group"
         >
           <div className="min-w-0">
             <span className="text-4xs sm:text-3xs text-purple-700 dark:text-purple-300 font-bold block truncate">نوبت‌ها</span>
@@ -552,12 +573,13 @@ function AdminDashboard({ role }: { role: string }) {
         {/* در انتظار */}
         <button
           type="button"
+          data-testid="kpi-card-waiting"
           onClick={() => {
             h.select()
             navigate('/waiting-list')
           }}
           aria-label="در انتظار"
-          className="p-1.5 sm:p-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-amber-300 dark:hover:border-amber-700 active:scale-95 transition-all cursor-pointer group"
+          className="p-1.5 sm:p-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-amber-300 dark:hover:border-amber-700 active:scale-95 transition-all cursor-pointer touch-manipulation group"
         >
           <div className="min-w-0">
             <span className="text-4xs sm:text-3xs text-amber-700 dark:text-amber-300 font-bold block truncate">در انتظار</span>
@@ -573,12 +595,13 @@ function AdminDashboard({ role }: { role: string }) {
         {/* درمان فعال */}
         <button
           type="button"
+          data-testid="kpi-card-treatments"
           onClick={() => {
             h.select()
             navigate('/treatments')
           }}
           aria-label="طرح درمان"
-          className="p-1.5 sm:p-2 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-sky-300 dark:hover:border-sky-700 active:scale-95 transition-all cursor-pointer group"
+          className="p-1.5 sm:p-2 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-sky-300 dark:hover:border-sky-700 active:scale-95 transition-all cursor-pointer touch-manipulation group"
         >
           <div className="min-w-0">
             <span className="text-4xs sm:text-3xs text-sky-700 dark:text-sky-300 font-bold block truncate">طرح درمان</span>
@@ -594,12 +617,13 @@ function AdminDashboard({ role }: { role: string }) {
         {/* صندوق / دریافتی */}
         <button
           type="button"
+          data-testid="kpi-card-billing"
           onClick={() => {
             h.select()
             navigate('/billing')
           }}
           aria-label="صندوق"
-          className="p-1.5 sm:p-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-emerald-300 dark:hover:border-emerald-700 active:scale-95 transition-all cursor-pointer group"
+          className="p-1.5 sm:p-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-emerald-300 dark:hover:border-emerald-700 active:scale-95 transition-all cursor-pointer touch-manipulation group"
         >
           <div className="min-w-0">
             <span className="text-4xs sm:text-3xs text-emerald-700 dark:text-emerald-300 font-bold block truncate">صندوق</span>
@@ -715,7 +739,39 @@ function AdminDashboard({ role }: { role: string }) {
               <ChevronLeft size={12} className={sectionSlide === 1 ? 'rotate-180' : ''} />
             </button>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            {/* 2-Column vs Full-Width Layout Toggle */}
+            <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold">
+              <button
+                type="button"
+                data-testid="toggle-two-column"
+                onClick={() => handleSetDashboardLayout('two_column')}
+                className={`px-2 py-0.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
+                  dashboardLayout === 'two_column'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                }`}
+                title="نمایش دو ستونه"
+              >
+                <LayoutGrid size={11} />
+                <span className="hidden sm:inline">دو ستونه</span>
+              </button>
+              <button
+                type="button"
+                data-testid="toggle-full-width"
+                onClick={() => handleSetDashboardLayout('full_width')}
+                className={`px-2 py-0.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
+                  dashboardLayout === 'full_width'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                }`}
+                title="نمایش تمام‌عرض"
+              >
+                <Square size={11} />
+                <span className="hidden sm:inline">تمام‌عرض</span>
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => navigate('/appointments')}
@@ -729,7 +785,7 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
 
         {sectionSlide === 0 ? (
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+          <div className={dashboardLayout === 'two_column' ? 'grid grid-cols-2 gap-2 sm:gap-2.5' : 'grid grid-cols-1 gap-2 sm:gap-2.5'}>
             {/* ۱. نوبت‌دهی و تقویم */}
             <button
               type="button"
@@ -737,20 +793,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/appointments')
               }}
-              className="bg-gradient-to-br from-[#F5F3FF] to-[#EDE9FE] dark:from-purple-950/40 dark:to-violet-950/40 border border-purple-200/70 dark:border-purple-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#F5F3FF] to-[#EDE9FE] dark:from-purple-950/40 dark:to-violet-950/40 border border-purple-200/70 dark:border-purple-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-violet-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphAppointments size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-violet-700 dark:text-violet-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-violet-700 dark:text-violet-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">نوبت‌دهی و تقویم</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">زمان‌بندی و مدیریت نوبت</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">نوبت‌دهی و تقویم</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">زمان‌بندی و مدیریت نوبت</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-violet-700 dark:text-violet-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">نوبت‌دهی و تقویم</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">زمان‌بندی و مدیریت نوبت</p>
-              </div>
+              )}
             </button>
 
             {/* ۲. پذیرش و پرونده */}
@@ -760,20 +833,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/patients')
               }}
-              className="bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/40 dark:to-emerald-950/40 border border-teal-200/70 dark:border-teal-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/40 dark:to-emerald-950/40 border border-teal-200/70 dark:border-teal-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-teal-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphPatients size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پذیرش و پرونده</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">ثبت بیمار و پرونده هوشمند</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پذیرش و پرونده</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">ثبت بیمار و پرونده هوشمند</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پذیرش و پرونده</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">ثبت بیمار و پرونده هوشمند</p>
-              </div>
+              )}
             </button>
 
             {/* ۳. درمان و چارت بالینی */}
@@ -783,20 +873,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/treatments')
               }}
-              className="bg-gradient-to-br from-[#EBF5FF] to-[#DBECFE] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/70 dark:border-sky-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#EBF5FF] to-[#DBECFE] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/70 dark:border-sky-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphTreatments size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">درمان و چارت بالینی</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">طرح درمان، چارت FDI، تعرفه</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">درمان و چارت بالینی</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">طرح درمان، چارت FDI، تعرفه</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">درمان و چارت بالینی</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">طرح درمان، چارت FDI، تعرفه</p>
-              </div>
+              )}
             </button>
 
             {/* ۴. صندوق و صورتحساب */}
@@ -806,24 +913,41 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/billing')
               }}
-              className="bg-gradient-to-br from-[#FEFCE8] to-[#FEF08A]/40 dark:from-amber-950/40 dark:to-yellow-950/40 border border-amber-200/70 dark:border-amber-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#FEFCE8] to-[#FEF08A]/40 dark:from-amber-950/40 dark:to-yellow-950/40 border border-amber-200/70 dark:border-amber-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphBilling size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-amber-700 dark:text-amber-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-amber-700 dark:text-amber-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">صندوق و صورتحساب</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">دریافت، اقساط، کارتخوان و چک</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">صندوق و صورتحساب</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">دریافت، اقساط، کارتخوان و چک</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">صندوق و صورتحساب</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">دریافت، اقساط، کارتخوان و چک</p>
-              </div>
+              )}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+          <div className={dashboardLayout === 'two_column' ? 'grid grid-cols-2 gap-2 sm:gap-2.5' : 'grid grid-cols-1 gap-2 sm:gap-2.5'}>
             {/* ۵. لابراتوار پروتز */}
             <button
               type="button"
@@ -831,20 +955,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/laboratory')
               }}
-              className="bg-gradient-to-br from-[#EBF5FF] to-[#D8ECFF] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/70 dark:border-sky-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#EBF5FF] to-[#D8ECFF] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/70 dark:border-sky-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
                   <FlaskConical size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">لابراتوار پروتز</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">سفارشات، تحویل، تست فریم</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">لابراتوار پروتز</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">سفارشات، تحویل، تست فریم</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">لابراتوار پروتز</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">سفارشات، تحویل، تست فریم</p>
-              </div>
+              )}
             </button>
 
             {/* ۶. اقساط درمانی */}
@@ -854,20 +995,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/billing')
               }}
-              className="bg-gradient-to-br from-[#FFF3E8] to-[#FFE6CC] dark:from-orange-950/40 dark:to-amber-950/40 border border-orange-200/70 dark:border-orange-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#FFF3E8] to-[#FFE6CC] dark:from-orange-950/40 dark:to-amber-950/40 border border-orange-200/70 dark:border-orange-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-orange-600 group-hover:scale-105 transition-transform shrink-0">
                   <Wallet size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-orange-700 dark:text-orange-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-orange-700 dark:text-orange-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">اقساط درمانی</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">جدول اقساط، کارتخوان و چک</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">اقساط درمانی</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">جدول اقساط، کارتخوان و چک</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-orange-700 dark:text-orange-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">اقساط درمانی</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">جدول اقساط، کارتخوان و چک</p>
-              </div>
+              )}
             </button>
 
             {/* ۷. ایمپلنت و جراحی */}
@@ -877,20 +1035,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/implants')
               }}
-              className="bg-gradient-to-br from-[#FAF5FF] to-[#F3E8FF] dark:from-fuchsia-950/40 dark:to-purple-950/40 border border-fuchsia-200/70 dark:border-fuchsia-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#FAF5FF] to-[#F3E8FF] dark:from-fuchsia-950/40 dark:to-purple-950/40 border border-fuchsia-200/70 dark:border-fuchsia-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-fuchsia-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphImplants size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-fuchsia-700 dark:text-fuchsia-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-fuchsia-700 dark:text-fuchsia-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">ایمپلنت و جراحی</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کیت جراحی، فیکسچر و روکش</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">ایمپلنت و جراحی</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کیت جراحی، فیکسچر و روکش</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-fuchsia-700 dark:text-fuchsia-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">ایمپلنت و جراحی</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کیت جراحی، فیکسچر و روکش</p>
-              </div>
+              )}
             </button>
 
             {/* ۸. پیامک و یادآوری */}
@@ -900,20 +1075,37 @@ function AdminDashboard({ role }: { role: string }) {
                 h.select()
                 navigate('/reminders')
               }}
-              className="bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200/70 dark:border-emerald-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+              className={`bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200/70 dark:border-emerald-800/60 rounded-2xl transition-all press-scale text-right shadow-2xs hover:shadow-xs group cursor-pointer ${
+                dashboardLayout === 'two_column'
+                  ? 'p-2 sm:p-2.5 flex flex-col justify-between gap-1 min-h-[64px] sm:min-h-[70px]'
+                  : 'p-2.5 sm:p-3 flex items-center justify-between gap-3 min-h-[58px] w-full'
+              }`}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className={dashboardLayout === 'two_column' ? 'flex items-center justify-between w-full' : 'flex items-center gap-2.5 min-w-0'}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform shrink-0">
                   <Bell size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-emerald-700 dark:text-emerald-300">
+                {dashboardLayout === 'two_column' ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-emerald-700 dark:text-emerald-300">
+                    <ArrowUpRight size={13} strokeWidth={2.6} />
+                  </div>
+                ) : (
+                  <div className="min-w-0 text-right">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پیامک و یادآوری</h4>
+                    <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کاوه‌نگار، یادآوری نوبت و آلارم</p>
+                  </div>
+                )}
+              </div>
+              {dashboardLayout === 'two_column' ? (
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پیامک و یادآوری</h4>
+                  <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کاوه‌نگار، یادآوری نوبت و آلارم</p>
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پیامک و یادآوری</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کاوه‌نگار، یادآوری نوبت و آلارم</p>
-              </div>
+              )}
             </button>
           </div>
         )}

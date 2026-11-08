@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.49'
+export const APP_VERSION = '3.8.50'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-41'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-42'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -54,6 +54,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-43',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-44',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-45',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۹ (شناسه ممیزی MD-AUDIT-20261106-41 / فاز ۴۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-44) — تحول بنیادین ۱۰ از ۱۰ مرکز عملیات نوبت‌دهی و داشبورد مینادنت: فعال‌سازی قطعی و واکنش‌گرای سوئیچ دو ستونه و تمام عرض در ماژول‌های تخصصی داشبورد همراه با ذخیره‌سازی ماندگار، حذف کامل سبک بازشونده تو در تو (Zero Nested Drawers) در نوبت‌ها با Action Center تک‌مرحله‌ای فلت، اکشن‌های تک‌لمسی مستقیم تماس تلفنی، پیامک و واتساپ، انتقال بیمار به یونیت دندانپزشکی، تغییر وضعیت و تسویه حساب بدون لایه‌های مخفی و منطبق بر استانداردهای بین‌المللی PWA، iOS، Android و iPad.'
+  'نسخه ۳.۸.۵۰ (شناسه ممیزی MD-AUDIT-20261106-42 / فاز ۴۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-45) — پایداری مطلق، رفع قطعی صفحه خالی (Blank Screen Recovery) و بازطراحی فوق‌حرفه‌ای ۱۰ از ۱۰ داشبورد مینادنت: سیستم دیده‌بان بازیابی کش و اسکریپت در index.html و sw.js، لایه بازیابی اضطراری AppErrorBoundary، رفع قطعی برش عمودی متن فونت فارسی در ۸ میانبر سریع، تعاملی‌سازی کامل کارت‌های شاخص‌های کلیدی داشبورد (نوبت‌ها، در انتظار، طرح درمان، صندوق) با فاصله و ارگونومی استاندارد، سوئیچ دو ستونه و تمام‌عرض مستقیم روی داشبورد با ذخیره‌سازی محلی، حذف فضای خالی زائد در مدال‌ها و بازطراحی واکنش‌گرای شبکه تنظیمات بدون بریدگی متن.'

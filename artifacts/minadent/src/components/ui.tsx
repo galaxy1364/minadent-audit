@@ -663,7 +663,7 @@ export function Wizard({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={title} size="full">
+    <Modal open={open} onClose={onClose} title={title} size="lg">
       <div className="space-y-5">
         {/* Step indicators */}
         <div className="flex items-center gap-1 sm:gap-2">

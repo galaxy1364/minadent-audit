@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.46'
+export const APP_VERSION = '3.8.47'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-38'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-39'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -51,6 +51,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-39',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-40',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-41',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۶ (شناسه ممیزی MD-AUDIT-20261106-38 / فاز ۴۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-41) — تکمیل ۱۰۰ درصدی ارتقا و یکپارچه‌سازی فوق استاندارد جهانی لوکس فلوت (Floot Luminous) برای تمامی ماژول‌های باقیمانده سامانه شامل بایگانی سوابق (Archive)، تقویم پیشرفته بالینی (Calendar)، مالی شخصی پزشک (PersonalFinance)، و نقشه راه هوشمندی سیستم (Roadmap): ارتقای کامل هیروهای لومینوس با آیکون‌های اسکوئرکل، نشان‌های امنیتی، ریل‌های کپسولی ۲A233D تیره، ساب‌هدرهای ماژول با اکشن‌های سریع و کارت‌های استاندارد، با حفظ استقلال کامل دفاتر دوگانه طبق سند CLINIC-RULES.md.'
+  'نسخه ۳.۸.۴۷ (شناسه ممیزی MD-AUDIT-20261106-39 / فاز ۴۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42) — بازطراحی فوق مهندسی و هوشمند داک تکی بدون نوار دوم، حذف آیکون‌های اضافه و فریم‌های مربعی، نام قطعی «مینادنتال»، چیپ یکپارچه مدیر با آیکون کاربر، و داشبورد ۱۰۰٪ بدون اسکرول منطبق بر استانداردهای جهانی کیوبانک و فین‌تک پزشکی با ۴ تایل نبض زنده، ۸ میانبر فشرده و بخش‌های اصلی دو اسلایدی.'

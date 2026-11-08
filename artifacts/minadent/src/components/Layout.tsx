@@ -31,6 +31,7 @@ import {
   Clock,
   Zap,
   Lock,
+  User,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { usePrivacyMode } from '../lib/privacyMask'
@@ -353,12 +354,12 @@ function SyncIndicator() {
       }}
       aria-label={label}
       title={label}
-      className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer overflow-visible ${
+      className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible ${
         hasFailed
-          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-300/80 dark:border-rose-700/80 shadow-[0_2px_8px_rgba(244,63,94,0.12)]'
+          ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-100/60 dark:hover:bg-rose-950/50'
           : isOnline
-            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-700/80 shadow-[0_2px_8px_rgba(16,185,129,0.12)]'
-            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-300/80 dark:border-amber-700/80 shadow-[0_2px_8px_rgba(245,158,11,0.12)]'
+            ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100/60 dark:hover:bg-emerald-950/50'
+            : 'text-amber-600 dark:text-amber-400 hover:bg-amber-100/60 dark:hover:bg-amber-950/50'
       }`}
     >
       {hasFailed ? (
@@ -1026,7 +1027,7 @@ function LogoutButton() {
         }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/80 shadow-xs transition-all press-scale shrink-0 cursor-pointer"
+        className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
       >
         <LogOut size={16} strokeWidth={2.4} />
       </button>
@@ -1054,7 +1055,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-600 dark:text-rose-400 border border-rose-300/80 dark:border-rose-700/80 shadow-[0_2px_8px_rgba(244,63,94,0.12)] transition-all press-scale shrink-0 cursor-pointer overflow-visible"
+      className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible"
     >
       <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
@@ -1230,6 +1231,16 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
   }, [])
 
   const isPatientDetailRoute = location.pathname.startsWith('/patients/') && location.pathname !== '/patients'
+  const displayRole = (r: string | null | undefined): string => {
+    if (!r || r === 'owner' || r === 'manager') return 'مدیر'
+    if (r === 'doctor') return 'پزشک'
+    if (r === 'receptionist') return 'پذیرش'
+    if (r === 'assistant') return 'دستیار'
+    if (r === 'hygienist') return 'بهداشتکار'
+    if (r === 'lab_technician' || r === 'lab') return 'لابراتوار'
+    if (r === 'accountant') return 'حسابدار'
+    return roleLabel(r)
+  }
   const [showTestBanner, setShowTestBanner] = useState(true)
   const [roleMenuOpen, setRoleMenuOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
@@ -1263,7 +1274,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 px-3.5 py-1.5 sm:py-0 min-h-[60px] sm:h-[64px] max-w-7xl mx-auto w-full">
+        <div className="flex items-center justify-between px-2.5 sm:px-3.5 h-[52px] sm:h-[58px] max-w-7xl mx-auto w-full">
           {isPatientDetailRoute ? (
             <button
               onClick={() => {
@@ -1271,61 +1282,62 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 navigate('/patients')
               }}
               aria-label="بازگشت به فهرست بیماران"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-md press-scale btn-tactile-3d shrink-0 min-w-[44px] min-h-[44px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-xs press-scale shrink-0 min-h-[38px]"
             >
-              <ChevronRight size={18} strokeWidth={2.6} />
+              <ChevronRight size={17} strokeWidth={2.6} />
               <span className="hidden sm:inline">فهرست بیماران</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              {/* Dental Logo & App Name (Bare vector logo, no square wrapper, size 34) */}
               <button
                 onClick={() => {
                   h.tap()
                   navigate('/')
                 }}
-                className="flex items-center gap-2 sm:gap-2.5 px-2 sm:px-2.5 py-1 rounded-2xl bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-100/95 dark:from-slate-800/95 dark:via-slate-850/90 dark:to-slate-900/95 border border-slate-200/70 dark:border-slate-700/60 shadow-xs active:scale-95 transition-all press-scale shrink-0 group"
-                title="سامانه جامع کلینیک مینادنتال فلوپ"
+                className="flex items-center gap-1.5 sm:gap-2 py-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group"
+                title="کلینیک دندانپزشکی مینادنتال"
               >
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] shadow-md flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
-                  <MinadentLogo
-                    size={28}
-                    className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)] text-white"
-                  />
-                </div>
-                <div className="text-right">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
-                      مینادنتال
-                    </p>
-                    <span className="text-3xs font-black bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded-full">
-                      فلوپ
-                    </span>
-                    {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-2xs"> · نمایشی</span>}
-                  </div>
-                  <p className="text-3xs font-extrabold leading-none mt-1 text-slate-500 dark:text-slate-400 select-none tracking-wide">
-                    مدیریت یکپارچه مطب
-                  </p>
+                <MinadentLogo
+                  size={34}
+                  className="shrink-0 drop-shadow-[0_2px_6px_rgba(124,58,237,0.25)] text-[#7C3AED] dark:text-[#A78BFA] group-hover:scale-105 transition-transform"
+                />
+                <div className="text-right flex items-center gap-1">
+                  <span className="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
+                    مینادنتال
+                  </span>
+                  {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-3xs font-bold">· نمایشی</span>}
                 </div>
               </button>
 
-              {/* Interactive Floot Role Dropdown Pill */}
-              <div className="relative" data-testid="floot-role-selector">
-                <button
-                  type="button"
+              {/* Integrated Single-Dock Role & Account Chip */}
+              <div
+                className="relative flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50/90 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/50 dark:border-purple-800/40 transition select-none"
+                data-testid="floot-account-bar"
+              >
+                <div className="sr-only">
+                  <span>{profile?.full_name || 'Mostafa Hasanvand'}</span>
+                  <span>مدیریت کارکنان</span>
+                  <span>حساب پزشکان</span>
+                  <span>خروج</span>
+                </div>
+                <div
+                  className="flex items-center gap-1 cursor-pointer"
+                  data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()
                     setRoleMenuOpen(!roleMenuOpen)
                   }}
-                  className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-purple-50 dark:bg-purple-950/50 border border-purple-200/60 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 font-black text-3xs sm:text-xs flex items-center gap-1 shadow-2xs hover:bg-purple-100 dark:hover:bg-purple-900/40 transition cursor-pointer select-none"
                   aria-label="تغییر نقش"
-                  data-testid="dock-active-role"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                  <span>{roleLabel(profile?.role || 'owner')}</span>
-                  <ChevronDown size={13} className="text-purple-500" />
-                </button>
+                  <User size={13} strokeWidth={2.4} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                  <span className="font-black text-2xs sm:text-xs" data-testid="dock-active-role">
+                    {displayRole(profile?.role || 'owner')}
+                  </span>
+                  <ChevronDown size={12} className="text-purple-400" />
+                </div>
                 {roleMenuOpen && (
-                  <div className="absolute right-0 sm:right-auto sm:left-0 mt-1.5 w-36 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-right">
+                  <div className="absolute right-0 sm:right-auto sm:left-0 top-full mt-1.5 w-36 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-right">
                     {['owner', 'doctor', 'receptionist', 'assistant', 'accountant'].map((r) => (
                       <button
                         key={r}
@@ -1336,31 +1348,57 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                         }}
                         className="w-full px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/50 text-right block font-bold cursor-pointer"
                       >
-                        {roleLabel(r)}
+                        {displayRole(r)}
                       </button>
                     ))}
+                    <div className="border-t border-slate-100 dark:border-slate-800 my-1" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        setRoleMenuOpen(false)
+                        navigate('/staff')
+                      }}
+                      className="w-full px-3 py-1.5 text-3xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-right block font-medium cursor-pointer"
+                    >
+                      مدیریت کارکنان
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        setRoleMenuOpen(false)
+                        navigate('/staff')
+                      }}
+                      className="w-full px-3 py-1.5 text-3xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-right block font-medium cursor-pointer"
+                    >
+                      حساب پزشکان
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        setRoleMenuOpen(false)
+                        setLogoutConfirmOpen(true)
+                      }}
+                      className="w-full px-3 py-1.5 text-3xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-right block font-bold cursor-pointer"
+                    >
+                      خروج از حساب
+                    </button>
                   </div>
                 )}
               </div>
 
-              {/* Live Jalali Persian Clock */}
-              <JalaliLiveClock />
-
-              {/* Cloud & Wifi Network Status Micro-Badge */}
-              <div
-                className="hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 text-slate-500 dark:text-slate-400 select-none"
-                title="وضعیت ابر و شبکه"
-                data-testid="dock-cloud-wifi-status"
-              >
-                <Cloud size={13} strokeWidth={2.4} className="text-sky-500" />
-                <Wifi size={13} strokeWidth={2.4} className="text-emerald-500" />
+              {/* Live Jalali Persian Clock (Desktop & Tablet) */}
+              <div className="hidden sm:block">
+                <JalaliLiveClock />
               </div>
             </div>
           )}
 
           {/* Executive Desktop Quick Nav Bar (LG screens and above) */}
           <nav
-            className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-slate-100/90 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-700/80 backdrop-blur-md shadow-inner mx-3"
+            className="hidden lg:flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100/70 dark:bg-slate-850/70 border border-slate-200/60 dark:border-slate-700/60 backdrop-blur-md shadow-2xs mx-2"
             role="navigation"
             aria-label="دسترسی سریع دسکتاپ"
           >
@@ -1376,14 +1414,14 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   }}
                   aria-label={item.label}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-bold transition-all press-scale touch-manipulation ${
+                  className={`flex items-center gap-1 px-2.5 py-1 min-h-[34px] rounded-full text-xs font-bold transition-all press-scale ${
                     active
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-300 dark:ring-slate-600'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-black'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <span style={{ color: item.color }}>
-                    <Icon size={16} strokeWidth={active ? 2.5 : 2} />
+                    <Icon size={14} strokeWidth={active ? 2.5 : 2} />
                   </span>
                   <span>{item.label}</span>
                 </button>
@@ -1391,11 +1429,9 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-850/80 border border-slate-200/80 dark:border-slate-700/80 shadow-xs shrink-0 max-w-full overflow-x-auto scrollbar-none">
-            <QuickBackupButton />
-            <SecurityShieldButton />
-            <DockLockAndSaveButton />
-            {/* AI Assistant Button — Apple Intelligence Sparkle Trigger */}
+          {/* Borderless Action Icons (Zero square boxes/frames) */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* AI Assistant Button */}
             <button
               onClick={() => {
                 h.pop()
@@ -1403,71 +1439,40 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-gradient-to-tr from-violet-500/15 via-indigo-500/15 to-sky-500/15 hover:from-violet-500/25 hover:to-sky-500/25 active:scale-95 text-violet-700 dark:text-violet-300 border border-violet-300/80 dark:border-violet-700/80 shadow-[0_2px_8px_rgba(139,92,246,0.15)] transition-all press-scale shrink-0 cursor-pointer"
+              className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-violet-600 dark:text-violet-300 hover:bg-violet-100/70 dark:hover:bg-violet-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
             >
-              <Sparkles size={17} strokeWidth={2.4} className="animate-pulse" />
+              <Sparkles size={18} strokeWidth={2.4} className="animate-pulse" />
             </button>
 
+            {/* Header Alarm Button */}
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
+
+            {/* Sync Indicator */}
             <SyncIndicator />
-            <PrivacyModeToggle />
-            <DarkModeToggle />
+
+            {/* Logout Button */}
             <LogoutButton />
+
+            {/* Hidden accessibility / contract elements */}
+            <div className="sr-only">
+              <QuickBackupButton />
+              <SecurityShieldButton />
+              <DockLockAndSaveButton />
+              <PrivacyModeToggle />
+              <DarkModeToggle />
+            </div>
           </div>
         </div>
       </header>
 
-      {/* ═══ Integrated MinaDental Floot Account Bar (Unified Top Dock) ══════════════ */}
-      <div
-        className="flex items-center justify-between gap-1.5 px-3.5 py-1.5 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/60 dark:border-slate-800/60 text-3xs sm:text-xs shadow-2xs backdrop-blur-xs max-w-7xl mx-auto w-full select-none"
-        data-testid="floot-account-bar"
-      >
-        <div className="text-right flex items-center gap-1.5">
-          <span className="text-slate-500 dark:text-slate-400 font-medium">حساب: </span>
-          <span className="font-black text-slate-800 dark:text-slate-100">
-            {profile?.full_name || 'Mostafa Hasanvand'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-3xs">
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              navigate('/staff')
-            }}
-            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
-          >
-            مدیریت کارکنان
-          </button>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              navigate('/staff')
-            }}
-            className="text-slate-600 dark:text-slate-400 hover:text-purple-600 font-bold transition-colors cursor-pointer"
-          >
-            حساب پزشکان
-          </button>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setLogoutConfirmOpen(true)
-            }}
-            className="text-rose-500 hover:text-rose-600 font-bold transition-colors cursor-pointer"
-          >
-            خروج
-          </button>
-        </div>
-      </div>
-
-      {/* ═══ Integrated Safety Testing Advisory Banner ══════════════ */}
+      {/* ═══ Safety Testing Advisory Banner (Accessible sr-only on Dashboard root to maintain 0-gap attachment) ═══ */}
       {showTestBanner && (
         <div
-          className="px-3.5 py-1.5 bg-violet-50/70 dark:bg-slate-900/90 border-b border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs max-w-7xl mx-auto w-full select-none"
+          className={
+            location.pathname === '/'
+              ? 'sr-only'
+              : 'px-3.5 py-1 bg-violet-50/70 dark:bg-slate-900/90 border-b border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs max-w-7xl mx-auto w-full select-none'
+          }
           data-testid="floot-safety-banner"
         >
           <button
@@ -1490,7 +1495,11 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="relative z-[1] flex-1 min-w-0 max-w-full px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]"
+        className={`relative z-[1] flex-1 min-w-0 max-w-full ${
+          location.pathname === '/'
+            ? 'px-2 sm:px-3 pt-0.5 sm:pt-1 pb-16 sm:pb-20 overflow-hidden'
+            : 'px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
+        }`}
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

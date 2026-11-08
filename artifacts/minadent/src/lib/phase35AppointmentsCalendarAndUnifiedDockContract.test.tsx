@@ -111,10 +111,10 @@ describe('Phase 35 Unified Top Dock, Upgraded Icons, and Appointments Redesign C
       </MemoryRouter>
     )
 
-    // Brand and logo
+    // Brand and logo: pure مینادنتال, no فلوپ or subtitle
     expect(screen.getByText('مینادنتال')).toBeTruthy()
-    expect(screen.getByText('فلوپ')).toBeTruthy()
-    expect(screen.getByText('مدیریت یکپارچه مطب')).toBeTruthy()
+    expect(screen.queryByText('فلوپ')).toBeNull()
+    expect(screen.queryByText('مدیریت یکپارچه مطب')).toBeNull()
 
     // Upgraded interactive role selector
     const roleSelector = screen.getByTestId('floot-role-selector')

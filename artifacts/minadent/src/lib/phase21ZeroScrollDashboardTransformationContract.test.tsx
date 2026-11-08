@@ -91,8 +91,8 @@ describe('Phase 21 Contract - Zero-Scroll Pure Floot Dashboard Transformation (M
     const topBar = await screen.findByTestId('floot-top-bar')
     expect(topBar).toBeTruthy()
     expect(within(topBar).getByText(/مینادنتال/i)).toBeTruthy()
-    expect(within(topBar).getByText(/فلوپ/i)).toBeTruthy()
-    expect(within(topBar).getByText(/مدیریت یکپارچه مطب/i)).toBeTruthy()
+    expect(within(topBar).queryByText(/فلوپ/i)).toBeNull()
+    expect(within(topBar).queryByText(/مدیریت یکپارچه مطب/i)).toBeNull()
     expect(within(topBar).getByRole('button', { name: /تغییر نقش/i })).toBeTruthy()
 
     // Account bar with user name and links

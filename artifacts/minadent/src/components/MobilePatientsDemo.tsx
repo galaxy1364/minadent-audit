@@ -554,7 +554,7 @@ export function MobilePatientsDemo({
 
   return (
     <div className="w-full flex flex-col gap-3.5 pb-20 select-none" dir="rtl">
-      {/* ── 1. FLOOT PATIENTS HERO BANNER (منطبق دقیق بر تصویر ۴ فلوپ) ── */}
+      {/* ── 1. PATIENTS HERO BANNER (منطبق بر هویت مینادنتال) ── */}
       <div
         data-testid="floot-patients-hero"
         className="rounded-3xl bg-gradient-to-br from-[#E6F9F2] to-[#D5F5E9] dark:from-teal-950/40 dark:to-emerald-950/40 border border-[#BCECD8] dark:border-teal-800/60 p-4 relative shadow-xs"

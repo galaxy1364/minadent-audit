@@ -85,7 +85,7 @@ import { APP_VERSION } from '../lib/appVersion'
 import { useInLayout } from '../components/Layout'
 
 // ============================================================================
-// Quick Action Component (Exact Photo 6 Match)
+// Quick Action Component (Exact Photo 6 Match with Uniform Sizing & Pastel Finish)
 // ============================================================================
 function QuickAction({
   icon,
@@ -103,34 +103,35 @@ function QuickAction({
   delay: number
 }) {
   const pastelColorMap: Record<TileColor, string> = {
-    violet: 'bg-[#F3EEFF] dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/50 text-[#553896] dark:text-purple-300',
-    lime: 'bg-[#EAF8F1] dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 text-[#1E7755] dark:text-emerald-300',
-    sky: 'bg-[#EBF5FF] dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 text-[#20639B] dark:text-sky-300',
-    amber: 'bg-[#FFF3E8] dark:bg-orange-950/40 border border-orange-200/70 dark:border-orange-800/50 text-[#C45E16] dark:text-orange-300',
-    pink: 'bg-[#FCE7F3] dark:bg-pink-950/40 border border-pink-200/70 dark:border-pink-800/50 text-pink-700 dark:text-pink-300',
-    teal: 'bg-[#EAF8F2] dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/50 text-[#1D7453] dark:text-teal-300',
-    rose: 'bg-[#FFE4E6] dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700 dark:text-rose-300',
-    indigo: 'bg-[#E0E7FF] dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300',
-    emerald: 'bg-[#D1FAE5] dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300',
+    violet: 'bg-gradient-to-b from-[#F3EEFF] to-[#E9DEFF] dark:from-purple-950/50 dark:to-indigo-950/40 border border-purple-200/80 dark:border-purple-800/60 text-[#553896] dark:text-purple-300 shadow-[0_2px_8px_rgba(124,58,237,0.06)]',
+    lime: 'bg-gradient-to-b from-[#EBF9F1] to-[#DCF5E7] dark:from-emerald-950/50 dark:to-teal-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-[#1E7755] dark:text-emerald-300 shadow-[0_2px_8px_rgba(16,185,129,0.06)]',
+    sky: 'bg-gradient-to-b from-[#EBF5FF] to-[#DBECFE] dark:from-sky-950/50 dark:to-blue-950/40 border border-sky-200/80 dark:border-sky-800/60 text-[#20639B] dark:text-sky-300 shadow-[0_2px_8px_rgba(14,165,233,0.06)]',
+    amber: 'bg-gradient-to-b from-[#FFF4E8] to-[#FEE7D0] dark:from-orange-950/50 dark:to-amber-950/40 border border-orange-200/80 dark:border-orange-800/60 text-[#C45E16] dark:text-orange-300 shadow-[0_2px_8px_rgba(249,115,22,0.06)]',
+    pink: 'bg-gradient-to-b from-[#FDF2F8] to-[#FCE7F3] dark:from-pink-950/50 dark:to-rose-950/40 border border-pink-200/80 dark:border-pink-800/60 text-pink-800 dark:text-pink-300 shadow-[0_2px_8px_rgba(236,72,153,0.06)]',
+    teal: 'bg-gradient-to-b from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/50 dark:to-emerald-950/40 border border-teal-200/80 dark:border-teal-800/60 text-[#1D7453] dark:text-teal-300 shadow-[0_2px_8px_rgba(20,184,166,0.06)]',
+    rose: 'bg-gradient-to-b from-[#FFF1F2] to-[#FFE4E6] dark:from-rose-950/50 dark:to-pink-950/40 border border-rose-200/80 dark:border-rose-800/60 text-rose-800 dark:text-rose-300 shadow-[0_2px_8px_rgba(244,63,94,0.06)]',
+    indigo: 'bg-gradient-to-b from-[#EEF2FF] to-[#E0E7FF] dark:from-indigo-950/50 dark:to-blue-950/40 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-800 dark:text-indigo-300 shadow-[0_2px_8px_rgba(99,102,241,0.06)]',
+    emerald: 'bg-gradient-to-b from-[#ECFDF5] to-[#D1FAE5] dark:from-emerald-950/50 dark:to-green-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 shadow-[0_2px_8px_rgba(16,185,129,0.06)]',
   }
   const pastelClass = pastelColorMap[color] || pastelColorMap.violet
 
   return (
     <button
+      type="button"
       onClick={() => {
         h.select()
         onClick()
       }}
       aria-label={ariaLabel || label}
       style={{ animationDelay: `${delay}ms` }}
-      className={`tile-in ${pastelClass} relative overflow-hidden flex flex-col items-center justify-center gap-0.5 p-1.5 sm:p-2 rounded-xl shadow-2xs hover:shadow-xs min-h-[48px] max-h-[52px] flex-1 press-scale active:scale-95 transition-all cursor-pointer`}
+      className={`tile-in ${pastelClass} relative overflow-hidden flex flex-col items-center justify-center gap-1 p-1.5 sm:p-2 rounded-2xl h-[56px] sm:h-[60px] w-full press-scale active:scale-95 hover:shadow-xs transition-all cursor-pointer group`}
     >
-      <div className="w-6 h-6 rounded-lg bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center shrink-0">
-        <div className="shrink-0 scale-90">
+      <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-white/95 dark:bg-slate-900/95 shadow-2xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+        <div className="shrink-0 scale-90 sm:scale-100">
           {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 16, strokeWidth: 2.3 }) : icon}
         </div>
       </div>
-      <span className="relative text-3xs sm:text-2xs font-black text-slate-800 dark:text-slate-100 truncate max-w-full leading-tight">
+      <span className="relative text-3xs sm:text-2xs font-black text-slate-800 dark:text-slate-100 truncate max-w-full leading-tight text-center">
         {label}
       </span>
     </button>
@@ -161,6 +162,47 @@ function AdminDashboard({ role }: { role: string }) {
   const [showTestBanner, setShowTestBanner] = useState(true)
   const [sectionSlide, setSectionSlide] = useState<0 | 1>(0)
   const [roleMenuOpen, setRoleMenuOpen] = useState(false)
+
+  // ── Touch Swipe Gestures for Main Sections ────────────────────
+  const [touchStartX, setTouchStartX] = useState<number | null>(null)
+  const [touchEndX, setTouchEndX] = useState<number | null>(null)
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    e.stopPropagation()
+    const touch = e.touches?.[0] || (e as any).targetTouches?.[0]
+    if (touch) {
+      setTouchEndX(null)
+      setTouchStartX(touch.clientX)
+    }
+  }
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    e.stopPropagation()
+    const touch = e.touches?.[0] || (e as any).targetTouches?.[0]
+    if (touch) {
+      setTouchEndX(touch.clientX)
+    }
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    e.stopPropagation()
+    if (touchStartX === null || touchEndX === null) return
+    const diff = touchStartX - touchEndX
+    // 40px swipe threshold
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        // Swiped left (in RTL: moves forward to Slide 1)
+        setSectionSlide(1)
+        h.tap()
+      } else {
+        // Swiped right (in RTL: moves back to Slide 0)
+        setSectionSlide(0)
+        h.tap()
+      }
+    }
+    setTouchStartX(null)
+    setTouchEndX(null)
+  }
   const [notifCenterOpen, setNotifCenterOpen] = useState(false)
   const [securityModalOpen, setSecurityModalOpen] = useState(false)
   const [aiModalOpen, setAiModalOpen] = useState(false)
@@ -314,7 +356,7 @@ function AdminDashboard({ role }: { role: string }) {
   return (
     <div
       ref={ptr.containerRef}
-      className="h-[calc(100dvh-7.2rem)] max-h-[calc(100dvh-7.2rem)] flex flex-col justify-between max-w-4xl mx-auto p-1 sm:p-2 space-y-1 sm:space-y-1.5 overflow-hidden select-none"
+      className="w-full flex flex-col justify-start gap-2 sm:gap-2.5 max-w-4xl mx-auto p-1 sm:p-1.5 overflow-hidden select-none"
       aria-live="polite"
       {...ptr.handlers}
     >
@@ -484,59 +526,91 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
       </div>
 
-      {/* ═══ Live Dental Clinic Pulse (4 Micro-KPI Cards) ══════════════ */}
-      <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+      {/* ═══ Live Dental Clinic Pulse (4 Interactive Micro-KPI Cards) ══════════════ */}
+      <div className="grid grid-cols-4 gap-1.5 sm:gap-2" data-testid="floot-kpi-pulse">
         {/* نوبت‌های امروز */}
-        <div className="p-1.5 sm:p-2 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/40 flex items-center justify-between text-right shadow-2xs">
-          <div>
-            <span className="text-4xs sm:text-3xs text-purple-700 dark:text-purple-300 font-bold block">نوبت‌ها</span>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            navigate('/appointments')
+          }}
+          aria-label="نوبت‌ها"
+          className="p-1.5 sm:p-2 rounded-xl bg-purple-50/90 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-purple-300 dark:hover:border-purple-700 active:scale-95 transition-all cursor-pointer group"
+        >
+          <div className="min-w-0">
+            <span className="text-4xs sm:text-3xs text-purple-700 dark:text-purple-300 font-bold block truncate">نوبت‌ها</span>
             <span className="text-xs sm:text-sm font-black text-purple-950 dark:text-purple-100">
               {toPersianDigits(currentApptCount)}
             </span>
           </div>
-          <div className="w-6 h-6 rounded-lg bg-white/90 dark:bg-slate-900/90 flex items-center justify-center text-purple-600 shrink-0">
+          <div className="w-6 h-6 rounded-lg bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-purple-600 group-hover:scale-105 transition-transform shrink-0">
             <CalendarClock size={14} />
           </div>
-        </div>
+        </button>
 
         {/* در انتظار */}
-        <div className="p-1.5 sm:p-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between text-right shadow-2xs">
-          <div>
-            <span className="text-4xs sm:text-3xs text-amber-700 dark:text-amber-300 font-bold block">در انتظار</span>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            navigate('/waiting-list')
+          }}
+          aria-label="در انتظار"
+          className="p-1.5 sm:p-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-amber-300 dark:hover:border-amber-700 active:scale-95 transition-all cursor-pointer group"
+        >
+          <div className="min-w-0">
+            <span className="text-4xs sm:text-3xs text-amber-700 dark:text-amber-300 font-bold block truncate">در انتظار</span>
             <span className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-100">
               {toPersianDigits(appointments.filter((a) => a.status === 'scheduled' || (a as any).status === 'waiting').length)}
             </span>
           </div>
-          <div className="w-6 h-6 rounded-lg bg-white/90 dark:bg-slate-900/90 flex items-center justify-center text-amber-600 shrink-0">
+          <div className="w-6 h-6 rounded-lg bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shrink-0">
             <Clock size={14} />
           </div>
-        </div>
+        </button>
 
         {/* درمان فعال */}
-        <div className="p-1.5 sm:p-2 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/60 dark:border-sky-800/40 flex items-center justify-between text-right shadow-2xs">
-          <div>
-            <span className="text-4xs sm:text-3xs text-sky-700 dark:text-sky-300 font-bold block">طرح درمان</span>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            navigate('/treatments')
+          }}
+          aria-label="طرح درمان"
+          className="p-1.5 sm:p-2 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-sky-300 dark:hover:border-sky-700 active:scale-95 transition-all cursor-pointer group"
+        >
+          <div className="min-w-0">
+            <span className="text-4xs sm:text-3xs text-sky-700 dark:text-sky-300 font-bold block truncate">طرح درمان</span>
             <span className="text-xs sm:text-sm font-black text-sky-950 dark:text-sky-100">
               {toPersianDigits(treatments.length || stats?.encounterCount || 0)}
             </span>
           </div>
-          <div className="w-6 h-6 rounded-lg bg-white/90 dark:bg-slate-900/90 flex items-center justify-center text-sky-600 shrink-0">
+          <div className="w-6 h-6 rounded-lg bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
             <Layers size={14} />
           </div>
-        </div>
+        </button>
 
         {/* صندوق / دریافتی */}
-        <div className="p-1.5 sm:p-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-between text-right shadow-2xs">
-          <div>
-            <span className="text-4xs sm:text-3xs text-emerald-700 dark:text-emerald-300 font-bold block">صندوق</span>
+        <button
+          type="button"
+          onClick={() => {
+            h.select()
+            navigate('/billing')
+          }}
+          aria-label="صندوق"
+          className="p-1.5 sm:p-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-emerald-300 dark:hover:border-emerald-700 active:scale-95 transition-all cursor-pointer group"
+        >
+          <div className="min-w-0">
+            <span className="text-4xs sm:text-3xs text-emerald-700 dark:text-emerald-300 font-bold block truncate">صندوق</span>
             <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-100">
               {toPersianDigits(Math.round((stats?.totalRevenue || 0) / 1000000))} م
             </span>
           </div>
-          <div className="w-6 h-6 rounded-lg bg-white/90 dark:bg-slate-900/90 flex items-center justify-center text-emerald-600 shrink-0">
+          <div className="w-6 h-6 rounded-lg bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform shrink-0">
             <Banknote size={14} />
           </div>
-        </div>
+        </button>
       </div>
 
       {/* ═══ Quick Shortcuts (8 Cards in 4x2 Bento Grid) (Photo 6 Match) ═══ */}
@@ -598,34 +672,54 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
       </div>
 
-      {/* ═══ Main Clinic Sections (Photo 6 Match with 2 Slides) ═══════ */}
-      <div data-testid="floot-main-sections" className="space-y-1 sm:space-y-1.5 pt-0.5">
+      {/* ═══ Main Clinic Sections (8 High-Utility Modules across 2 Touch-Swipeable Slides) ═══════ */}
+      <div
+        data-testid="floot-main-sections"
+        className="space-y-1 sm:space-y-1.5 pt-0.5 touch-pan-y"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-1.5">
             <button
+              type="button"
               onClick={() => {
                 h.tap()
                 setSectionSlide(0)
               }}
-              className={`h-1.5 rounded-full transition-all cursor-pointer ${sectionSlide === 0 ? 'w-4 bg-purple-600' : 'w-1.5 bg-slate-300 dark:bg-slate-700'}`}
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${sectionSlide === 0 ? 'w-5 bg-purple-600 dark:bg-purple-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
               aria-label="اسلاید ۱"
             />
             <button
+              type="button"
               onClick={() => {
                 h.tap()
                 setSectionSlide(1)
               }}
-              className={`h-1.5 rounded-full transition-all cursor-pointer ${sectionSlide === 1 ? 'w-4 bg-purple-600' : 'w-1.5 bg-slate-300 dark:bg-slate-700'}`}
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${sectionSlide === 1 ? 'w-5 bg-purple-600 dark:bg-purple-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
               aria-label="اسلاید ۲"
             />
-            <span className="text-4xs text-slate-400 font-bold mr-0.5">
+            <span className="text-4xs text-slate-400 dark:text-slate-500 font-bold mr-0.5" data-testid="section-slide-counter">
               {sectionSlide === 0 ? '۱ / ۲' : '۲ / ۲'}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setSectionSlide(sectionSlide === 0 ? 1 : 0)
+              }}
+              aria-label="ورق زدن بخش‌ها"
+              className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-slate-500 dark:text-slate-400 flex items-center justify-center transition cursor-pointer"
+            >
+              <ChevronLeft size={12} className={sectionSlide === 1 ? 'rotate-180' : ''} />
+            </button>
           </div>
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => navigate('/appointments')}
-              className="text-3xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-0.5 hover:underline"
+              className="text-3xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-0.5 hover:underline cursor-pointer"
             >
               <ChevronLeft size={12} />
               <span>همه بخش‌ها</span>
@@ -636,93 +730,189 @@ function AdminDashboard({ role }: { role: string }) {
 
         {sectionSlide === 0 ? (
           <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-            {/* نوبت‌دهی و تقویم (راست در RTL) */}
+            {/* ۱. نوبت‌دهی و تقویم */}
             <button
+              type="button"
               onClick={() => {
                 h.select()
                 navigate('/appointments')
               }}
-              className="bg-gradient-to-br from-[#F5F3FF] to-[#EDE9FE] dark:from-purple-950/40 dark:to-violet-950/40 border border-purple-200/60 dark:border-purple-800/50 relative p-2.5 sm:p-3 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[72px] sm:min-h-[78px] group cursor-pointer"
+              className="bg-gradient-to-br from-[#F5F3FF] to-[#EDE9FE] dark:from-purple-950/40 dark:to-violet-950/40 border border-purple-200/70 dark:border-purple-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
             >
               <div className="flex items-center justify-between w-full">
-                <div className="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-violet-600 group-hover:scale-105 transition-transform shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-violet-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphAppointments size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-violet-700 dark:text-violet-300">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-violet-700 dark:text-violet-300">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">نوبت‌دهی و تقویم</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight">زمان‌بندی و مدیریت نوبت</p>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">زمان‌بندی و مدیریت نوبت</p>
               </div>
             </button>
 
-            {/* پذیرش و پرونده (چپ در RTL) */}
+            {/* ۲. پذیرش و پرونده */}
             <button
+              type="button"
               onClick={() => {
                 h.select()
                 navigate('/patients')
               }}
-              className="bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/40 dark:to-emerald-950/40 border border-teal-200/60 dark:border-teal-800/50 relative p-2.5 sm:p-3 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[72px] sm:min-h-[78px] group cursor-pointer"
+              className="bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] dark:from-teal-950/40 dark:to-emerald-950/40 border border-teal-200/70 dark:border-teal-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
             >
               <div className="flex items-center justify-between w-full">
-                <div className="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-teal-600 group-hover:scale-105 transition-transform shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-teal-600 group-hover:scale-105 transition-transform shrink-0">
                   <GlyphPatients size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-teal-700 dark:text-teal-300">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پذیرش و پرونده</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight">ثبت بیمار و پرونده هوشمند</p>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">ثبت بیمار و پرونده هوشمند</p>
+              </div>
+            </button>
+
+            {/* ۳. درمان و چارت بالینی */}
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                navigate('/treatments')
+              }}
+              className="bg-gradient-to-br from-[#EBF5FF] to-[#DBECFE] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/70 dark:border-sky-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
+                  <GlyphTreatments size={18} strokeWidth={2.3} />
+                </div>
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
+                  <ArrowUpRight size={13} strokeWidth={2.6} />
+                </div>
+              </div>
+              <div>
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">درمان و چارت بالینی</h4>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">طرح درمان، چارت FDI، تعرفه</p>
+              </div>
+            </button>
+
+            {/* ۴. صندوق و صورتحساب */}
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                navigate('/billing')
+              }}
+              className="bg-gradient-to-br from-[#FEFCE8] to-[#FEF08A]/40 dark:from-amber-950/40 dark:to-yellow-950/40 border border-amber-200/70 dark:border-amber-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shrink-0">
+                  <GlyphBilling size={18} strokeWidth={2.3} />
+                </div>
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-amber-700 dark:text-amber-300">
+                  <ArrowUpRight size={13} strokeWidth={2.6} />
+                </div>
+              </div>
+              <div>
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">صندوق و صورتحساب</h4>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">دریافت، اقساط، کارتخوان و چک</p>
               </div>
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-            {/* لابراتوار پروتز */}
+            {/* ۵. لابراتوار پروتز */}
             <button
+              type="button"
               onClick={() => {
                 h.select()
                 navigate('/laboratory')
               }}
-              className="bg-gradient-to-br from-[#EBF5FF] to-[#D8ECFF] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/60 dark:border-sky-800/50 relative p-2.5 sm:p-3 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[72px] sm:min-h-[78px] group cursor-pointer"
+              className="bg-gradient-to-br from-[#EBF5FF] to-[#D8ECFF] dark:from-sky-950/40 dark:to-blue-950/40 border border-sky-200/70 dark:border-sky-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
             >
               <div className="flex items-center justify-between w-full">
-                <div className="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
                   <FlaskConical size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-sky-700 dark:text-sky-300">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">لابراتوار پروتز</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight">سفارشات، تحویل، تست فریم</p>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">سفارشات، تحویل، تست فریم</p>
               </div>
             </button>
 
-            {/* اقساط درمانی */}
+            {/* ۶. اقساط درمانی */}
             <button
+              type="button"
               onClick={() => {
                 h.select()
                 navigate('/billing')
               }}
-              className="bg-gradient-to-br from-[#FFF3E8] to-[#FFE6CC] dark:from-orange-950/40 dark:to-amber-950/40 border border-orange-200/60 dark:border-orange-800/50 relative p-2.5 sm:p-3 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[72px] sm:min-h-[78px] group cursor-pointer"
+              className="bg-gradient-to-br from-[#FFF3E8] to-[#FFE6CC] dark:from-orange-950/40 dark:to-amber-950/40 border border-orange-200/70 dark:border-orange-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
             >
               <div className="flex items-center justify-between w-full">
-                <div className="w-8 h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-orange-600 group-hover:scale-105 transition-transform shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-orange-600 group-hover:scale-105 transition-transform shrink-0">
                   <Wallet size={18} strokeWidth={2.3} />
                 </div>
-                <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-orange-700 dark:text-orange-300">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-orange-700 dark:text-orange-300">
                   <ArrowUpRight size={13} strokeWidth={2.6} />
                 </div>
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">اقساط درمانی</h4>
-                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight">جدول اقساط، کارتخوان</p>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">جدول اقساط، کارتخوان و چک</p>
+              </div>
+            </button>
+
+            {/* ۷. ایمپلنت و جراحی */}
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                navigate('/implants')
+              }}
+              className="bg-gradient-to-br from-[#FAF5FF] to-[#F3E8FF] dark:from-fuchsia-950/40 dark:to-purple-950/40 border border-fuchsia-200/70 dark:border-fuchsia-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-fuchsia-600 group-hover:scale-105 transition-transform shrink-0">
+                  <GlyphImplants size={18} strokeWidth={2.3} />
+                </div>
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-fuchsia-700 dark:text-fuchsia-300">
+                  <ArrowUpRight size={13} strokeWidth={2.6} />
+                </div>
+              </div>
+              <div>
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">ایمپلنت و جراحی</h4>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کیت جراحی، فیکسچر و روکش</p>
+              </div>
+            </button>
+
+            {/* ۸. پیامک و یادآوری */}
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                navigate('/reminders')
+              }}
+              className="bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200/70 dark:border-emerald-800/60 p-2 sm:p-2.5 rounded-2xl transition-all press-scale text-right flex flex-col justify-between gap-1 shadow-2xs hover:shadow-xs min-h-[64px] sm:min-h-[70px] group cursor-pointer"
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/95 dark:bg-slate-900/90 shadow-2xs flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform shrink-0">
+                  <Bell size={18} strokeWidth={2.3} />
+                </div>
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white/80 dark:bg-slate-800/80 shadow-2xs flex items-center justify-center text-emerald-700 dark:text-emerald-300">
+                  <ArrowUpRight size={13} strokeWidth={2.6} />
+                </div>
+              </div>
+              <div>
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 leading-tight">پیامک و یادآوری</h4>
+                <p className="text-4xs sm:text-3xs text-slate-600 dark:text-slate-400 mt-0.5 leading-tight truncate">کاوه‌نگار، یادآوری نوبت و آلارم</p>
               </div>
             </button>
           </div>

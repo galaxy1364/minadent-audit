@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.47'
+export const APP_VERSION = '3.8.48'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-39'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-40'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -52,6 +52,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-40',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-41',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-43',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۷ (شناسه ممیزی MD-AUDIT-20261106-39 / فاز ۴۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42) — بازطراحی فوق مهندسی و هوشمند داک تکی بدون نوار دوم، حذف آیکون‌های اضافه و فریم‌های مربعی، نام قطعی «مینادنتال»، چیپ یکپارچه مدیر با آیکون کاربر، و داشبورد ۱۰۰٪ بدون اسکرول منطبق بر استانداردهای جهانی کیوبانک و فین‌تک پزشکی با ۴ تایل نبض زنده، ۸ میانبر فشرده و بخش‌های اصلی دو اسلایدی.'
+  'نسخه ۳.۸.۴۸ (شناسه ممیزی MD-AUDIT-20261106-40 / فاز ۴۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-43) — ارتقای ۱۰ از ۱۰ داشبورد مینادنت: دکمه‌ای و تعاملی شدن ۴ کارت نبض کلینیک (نوبت‌ها، در انتظار، طرح درمان، صندوق)، حذف شکاف‌ها و فاصله‌های نامتناسب عمودی با ساختار منسجم، ابعاد و استایل همگون ۸ میانبر شروع سریع، و اسلایدر لمسی سوایپ با دست چپ/راست برای بخش‌های اصلی شامل ۸ ماژول پرکاربرد در ۲ اسلاید ۴تایی (نوبت‌دهی، پرونده، درمان، صندوق | لابراتوار، اقساط، ایمپلنت، یادآوری).'

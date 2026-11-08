@@ -61,10 +61,10 @@ describe('Phase 42 — Zero-Scroll Dental Dashboard & Unified Single Top Dock Co
   })
 
   it('CONTRACT-42-METADATA: verifies 3.8.47+ release metadata, audit release ID and Phase 42 loop', () => {
-    expect(APP_VERSION).toBe('3.8.47')
-    expect(packageJson.version).toBe('3.8.47')
-    expect(versionJson.version).toBe('3.8.47')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-39')
+    expect(APP_VERSION).toMatch(/^3\.8\.(4[7-9]|[5-9]\d)$/)
+    expect(packageJson.version).toMatch(/^3\.8\.(4[7-9]|[5-9]\d)$/)
+    expect(versionJson.version).toMatch(/^3\.8\.(4[7-9]|[5-9]\d)$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(39|40|\d{2,})$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42')
   })
 

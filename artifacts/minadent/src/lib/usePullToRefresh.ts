@@ -26,8 +26,9 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
-      if (isAtPageTop() && !isRefreshing) {
-        startYRef.current = e.touches[0].clientY
+      const touch = e.touches?.[0]
+      if (touch && isAtPageTop() && !isRefreshing) {
+        startYRef.current = touch.clientY
         pullingRef.current = true
       } else {
         pullingRef.current = false
@@ -39,6 +40,8 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
       if (!pullingRef.current || isRefreshing) return
+      const touch = e.touches?.[0]
+      if (!touch) return
       // Re-check on every move — if the page has scrolled away from the top,
       // stop treating this as a pull gesture.
       if (!isAtPageTop()) {
@@ -46,7 +49,7 @@ export function usePullToRefresh(onRefresh: () => Promise<void>) {
         if (pullDistance !== 0) setPullDistance(0)
         return
       }
-      const delta = e.touches[0].clientY - startYRef.current
+      const delta = touch.clientY - startYRef.current
       // Deadzone: require a deliberate downward swipe of at least 35px
       // to prevent accidental triggering during normal horizontal/vertical scroll on Android.
       if (delta <= 35) {

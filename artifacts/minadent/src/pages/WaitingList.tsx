@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   List,
   X,
+  ShieldCheck,
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
 import {
@@ -545,7 +546,11 @@ export default function WaitingList() {
             const phone = patientPhone(e)
 
             return (
-              <tr key={e.id} className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group">
+              <tr
+                key={e.id}
+                data-testid="floot-waitinglist-row"
+                className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors group"
+              >
                 {/* Priority */}
                 <td className="py-3 px-3 text-center">
                   <Badge color={pColor}>{pLabel}</Badge>
@@ -723,6 +728,7 @@ export default function WaitingList() {
         return (
           <div
             key={e.id}
+            data-testid="floot-waitinglist-card"
             className="relative group/row rounded-2xl overflow-hidden card-shadow dark:card-shadow bg-white dark:bg-slate-800 transition-all duration-300 border border-slate-200/80 dark:border-slate-700"
           >
             <div
@@ -909,70 +915,103 @@ export default function WaitingList() {
         </div>
       )}
 
-      <ModuleHeader
-        moduleKey="waitingList"
-        title="لیست انتظار نوبت"
-        subtitle="پایش و مدیریت بیماران در انتظار و تخصیص هوشمند زمان‌های آزاد کلینیک"
-        action={
-          <Button onClick={openCreateModal} variant="primary" className="press-scale">
-            <Plus size={16} className="inline ml-1" /> افزودن به لیست انتظار
-          </Button>
-        }
-      />
+      {/* Floot Luminous Hero */}
+      <div
+        data-testid="floot-waitinglist-hero"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-teal-50/90 via-emerald-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-teal-950/40 dark:to-slate-900/90 border border-teal-200/70 dark:border-teal-800/60 shadow-xs"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-teal-200/60 dark:border-teal-700/50 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+              <Clock size={24} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  لیست انتظار نوبت و زمان‌های شناور
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-teal-600/10 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300 border border-teal-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>سامانه تخصیص خودکار وقت کنسلی</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                پایش هوشمند بیماران در انتظار و تخصیص خودکار زمان‌های کنسلی کلینیک
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              aria-label="افزودن به لیست انتظار"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ نوبت انتظار جدید</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Stats Cards */}
-      <ReorderableStatGrid
-        storageKey="waitingList"
-        items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="waitingList"
-                icon={<Clock size={20} />}
-                label="کل لیست"
-                value={formatNumber(stats.total)}
-              />
-            ),
-          },
-          {
-            key: 'waiting',
-            node: (
-              <ModuleStatCard
-                moduleKey="waitingList"
-                icon={<AlertCircle size={20} />}
-                label="در انتظار"
-                value={formatNumber(stats.waiting)}
-              />
-            ),
-          },
-          {
-            key: 'notified',
-            node: (
-              <ModuleStatCard
-                moduleKey="waitingList"
-                icon={<Bell size={20} />}
-                label="اطلاع داده شده"
-                value={formatNumber(stats.notified)}
-              />
-            ),
-          },
-          {
-            key: 'scheduled',
-            node: (
-              <ModuleStatCard
-                moduleKey="waitingList"
-                icon={<CheckCircle2 size={20} />}
-                label="زمان‌بندی شد"
-                value={formatNumber(stats.scheduled)}
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="hidden sm:block">
+        <ReorderableStatGrid
+          storageKey="waitingList"
+          items={[
+            {
+              key: 'total',
+              node: (
+                <ModuleStatCard
+                  moduleKey="waitingList"
+                  icon={<Clock size={20} />}
+                  label="کل لیست"
+                  value={formatNumber(stats.total)}
+                />
+              ),
+            },
+            {
+              key: 'waiting',
+              node: (
+                <ModuleStatCard
+                  moduleKey="waitingList"
+                  icon={<AlertCircle size={20} />}
+                  label="در انتظار"
+                  value={formatNumber(stats.waiting)}
+                />
+              ),
+            },
+            {
+              key: 'notified',
+              node: (
+                <ModuleStatCard
+                  moduleKey="waitingList"
+                  icon={<Bell size={20} />}
+                  label="اطلاع داده شده"
+                  value={formatNumber(stats.notified)}
+                />
+              ),
+            },
+            {
+              key: 'scheduled',
+              node: (
+                <ModuleStatCard
+                  moduleKey="waitingList"
+                  icon={<CheckCircle2 size={20} />}
+                  label="زمان‌بندی شد"
+                  value={formatNumber(stats.scheduled)}
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
 
       {/* Horizontal Quick Filter Scroll Rail */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
+      <div
+        data-testid="floot-waitinglist-pills"
+        className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1"
+      >
         <button
           type="button"
           onClick={() => {
@@ -981,7 +1020,7 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'all'
-              ? 'bg-teal-700 text-white shadow-xs'
+              ? 'bg-[#2A233D] text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
           }`}
         >
@@ -996,7 +1035,7 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'waiting'
-              ? 'bg-amber-600 text-white shadow-xs'
+              ? 'bg-[#2A233D] text-white shadow-xs'
               : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
           }`}
         >
@@ -1012,7 +1051,7 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'notified'
-              ? 'bg-blue-600 text-white shadow-xs'
+              ? 'bg-[#2A233D] text-white shadow-xs'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
           }`}
         >
@@ -1028,7 +1067,7 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'scheduled'
-              ? 'bg-emerald-600 text-white shadow-xs'
+              ? 'bg-[#2A233D] text-white shadow-xs'
               : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
           }`}
         >
@@ -1045,7 +1084,7 @@ export default function WaitingList() {
             }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               filterStatus === 'cancelled'
-                ? 'bg-rose-600 text-white shadow-xs'
+                ? 'bg-[#2A233D] text-white shadow-xs'
                 : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
             }`}
           >
@@ -1113,6 +1152,28 @@ export default function WaitingList() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Waiting List Grid or Table */}
         <div className="lg:col-span-2">
+          {/* Section Subheader */}
+          <div
+            data-testid="floot-waitinglist-section-header"
+            className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200/60 dark:border-slate-800"
+          >
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-black text-slate-900 dark:text-white">فهرست بیماران در انتظار</h2>
+              <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800">
+                {toPersianDigits(filteredEntries.length)} بیمار
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              data-testid="waitinglist-quick-add"
+              className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1 cursor-pointer press-scale"
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              <span>+ نوبت انتظار</span>
+            </button>
+          </div>
+
           {filteredEntries.length === 0 ? (
             <Card className="p-8">
               <EmptyState

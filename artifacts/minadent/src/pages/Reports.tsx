@@ -21,6 +21,7 @@ import {
   List,
   Search,
   Phone,
+  ShieldCheck,
 } from 'lucide-react'
 import {
   AreaChart,
@@ -1789,14 +1790,34 @@ export default function Reports() {
         </div>
       )}
 
-      <ModuleHeader
-        moduleKey="reports"
-        title="گزارش‌ها و هوش مدیریتی"
-        subtitle="تحلیل یکپارچه مالی، بالینی، بیماران و گردش نقدینگی کلینیک"
-        action={
-          <div className="flex items-center gap-2 flex-wrap">
+      {/* Floot Luminous Hero */}
+      <div
+        data-testid="floot-reports-hero"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-violet-50/90 via-indigo-50/60 to-purple-100/50 dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-900/90 border border-indigo-200/70 dark:border-indigo-800/60 shadow-xs"
+      >
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-indigo-200/60 dark:border-indigo-700/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <TrendingUp size={24} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  گزارشات و آنالیز جامع عملکرد کلینیک
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>گزارش‌گیری بلادرنگ و تراز دفاتر دوگانه</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                تحلیل یکپارچه مالی، بالینی، بیماران و گردش نقدینگی بر اساس دفاتر مستقل مطب
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
             {/* Dual View Modes Toggler: Charts vs Table */}
-            <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+            <div className="flex items-center p-1 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs">
               <button
                 type="button"
                 onClick={() => handleViewModeChange('charts')}
@@ -1804,7 +1825,7 @@ export default function Reports() {
                 title="نمای نمودارها و آمار"
                 className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                   viewMode === 'charts'
-                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                    ? 'bg-[#2A233D] text-white shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
                 }`}
               >
@@ -1817,7 +1838,7 @@ export default function Reports() {
                 title="نمای جدول و جزئیات"
                 className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
+                    ? 'bg-[#2A233D] text-white shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
                 }`}
               >
@@ -1826,13 +1847,15 @@ export default function Reports() {
             </div>
 
             <button
+              type="button"
               onClick={handlePrintOfficialReport}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold shadow-sm hover:bg-primary-700 transition-all-smooth press-scale min-h-[38px]"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all-smooth press-scale min-h-[38px] cursor-pointer"
               title="چاپ کارنامه رسمی و مدیریت کلینیک در فرمت استاندارد A4"
             >
-              <Printer size={15} /> چاپ کارنامه رسمی
+              <Printer size={15} /> <span>چاپ کارنامه رسمی</span>
             </button>
             <button
+              type="button"
               onClick={() => {
                 if (activeTab === 'revenue') handleExportRevenue()
                 else if (activeTab === 'patients') handleExportPatients()
@@ -1882,13 +1905,13 @@ export default function Reports() {
                   ])
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-all-smooth press-scale min-h-[38px] border border-slate-200 dark:border-slate-700"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 text-slate-800 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-all-smooth press-scale min-h-[38px] border border-slate-200 dark:border-slate-700 cursor-pointer shadow-xs"
             >
-              <Download size={15} /> خروجی CSV
+              <Download size={15} /> <span>خروجی CSV</span>
             </button>
           </div>
-        }
-      />
+        </div>
+      </div>
 
       {/* Tabs */}
       <Tabs
@@ -1908,7 +1931,10 @@ export default function Reports() {
       />
 
       {/* Quick Filter Periods Rail */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs font-medium">
+      <div
+        data-testid="floot-reports-pills"
+        className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs font-medium"
+      >
         {[
           { key: 'all' as const, label: 'همه دوره‌ها' },
           { key: 'this_month' as const, label: 'این ماه' },
@@ -1927,7 +1953,7 @@ export default function Reports() {
               }}
               className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl flex items-center gap-2 transition-all-smooth press-scale cursor-pointer ${
                 isActive
-                  ? 'bg-teal-600 text-white shadow-sm font-bold'
+                  ? 'bg-[#2A233D] text-white shadow-sm font-bold'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
               }`}
             >
@@ -1944,6 +1970,39 @@ export default function Reports() {
             </button>
           )
         })}
+      </div>
+
+      {/* Section Subheader */}
+      <div
+        data-testid="floot-reports-section-header"
+        className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/60 dark:border-slate-800"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">
+            {activeTab === 'revenue' && 'تحلیل درآمد و دریافتی مطب'}
+            {activeTab === 'cashflow' && 'تحلیل جریان نقدینگی ماهانه'}
+            {activeTab === 'aging' && 'تحلیل سن مطالبات و بدهی معوق'}
+            {activeTab === 'patients' && 'تحلیل مراجعین و رشد بیماران'}
+            {activeTab === 'treatments' && 'تحلیل فراوانی و توزیع خدمات درمانی'}
+            {activeTab === 'appointments' && 'تحلیل نوبت‌ها و نرخ کنسلی'}
+          </h2>
+          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800">
+            {quickPeriod === 'all' && 'تمامی سوابق'}
+            {quickPeriod === 'this_month' && 'ماه جاری'}
+            {quickPeriod === 'last_month' && 'ماه گذشته'}
+            {quickPeriod === 'this_quarter' && '۳ ماه اخیر'}
+            {quickPeriod === 'this_year' && 'سال جاری'}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={handlePrintOfficialReport}
+          data-testid="reports-quick-print"
+          className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 flex items-center gap-1 cursor-pointer press-scale"
+        >
+          <Printer size={13} strokeWidth={2.5} />
+          <span>چاپ کارنامه</span>
+        </button>
       </div>
 
       {/* Table Mode Search Bar */}

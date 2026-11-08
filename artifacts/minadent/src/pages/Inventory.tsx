@@ -14,6 +14,7 @@ import {
   ScanLine,
   Archive,
   Phone,
+  ShieldCheck,
 } from 'lucide-react'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
@@ -462,12 +463,33 @@ export default function Inventory() {
           </div>
         </div>
       )}
-      <ModuleHeader
-        moduleKey="inventory"
-        title="انبار"
-        subtitle="مدیریت اقلام و مواد مصرفی"
-        action={
-          <div className="flex items-center gap-2">
+      {/* Floot Luminous Inventory Hero Header */}
+      <section
+        data-testid="floot-inventory-hero"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-emerald-50/90 via-teal-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-teal-950/40 dark:to-slate-900/90 border border-teal-200/70 dark:border-teal-800/60 shadow-xs"
+      >
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-teal-100 dark:border-teal-800/50 shadow-xs flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+              <Boxes size={24} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                  مدیریت انبار و اقلام مصرفی
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-teal-600/10 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300 border border-teal-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>سامانه ردیابی بارکد و مواد مصرفی</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+                کنترل هوشمند موجودی، هشدار کسری، ارزش ریالی و ردیابی بارکد
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               onClick={() => {
                 h.tap()
@@ -475,70 +497,82 @@ export default function Inventory() {
                 setScannerOpen(true)
               }}
               variant="secondary"
+              className="rounded-2xl"
             >
               <ScanLine size={16} className="inline ml-1" /> اسکن بارکد
             </Button>
-            <Button onClick={openCreateModal} variant="primary">
-              <Plus size={16} className="inline ml-1" /> اقلام جدید
-            </Button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+              aria-label="افزودن اقلام جدید"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ اقلام جدید</span>
+            </button>
           </div>
-        }
-      />
+        </div>
+      </section>
 
-      {/* Stats Cards */}
-      <ReorderableStatGrid
-        storageKey="inventory"
-        items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<Package size={20} />}
-                label="کل اقلام"
-                value={formatNumber(stats.totalItems)}
-              />
-            ),
-          },
-          {
-            key: 'low',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<TrendingDown size={20} />}
-                label="رو به اتمام"
-                value={formatNumber(stats.lowStock)}
-              />
-            ),
-          },
-          {
-            key: 'out',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<AlertTriangle size={20} />}
-                label="ناموجود"
-                value={formatNumber(stats.outOfStock)}
-              />
-            ),
-          },
-          {
-            key: 'value',
-            node: (
-              <ModuleStatCard
-                moduleKey="inventory"
-                icon={<PackageCheck size={20} />}
-                label="ارزش انبار"
-                value={`${formatCurrency(stats.totalValue)} ت`}
-              />
-            ),
-          },
-        ]}
-      />
+      {/* Stats Cards - hidden on small mobile to favor inventory table access */}
+      <div className="hidden sm:block">
+        <ReorderableStatGrid
+          storageKey="inventory"
+          items={[
+            {
+              key: 'total',
+              node: (
+                <ModuleStatCard
+                  moduleKey="inventory"
+                  icon={<Package size={20} />}
+                  label="کل اقلام"
+                  value={formatNumber(stats.totalItems)}
+                />
+              ),
+            },
+            {
+              key: 'low',
+              node: (
+                <ModuleStatCard
+                  moduleKey="inventory"
+                  icon={<TrendingDown size={20} />}
+                  label="رو به اتمام"
+                  value={formatNumber(stats.lowStock)}
+                />
+              ),
+            },
+            {
+              key: 'out',
+              node: (
+                <ModuleStatCard
+                  moduleKey="inventory"
+                  icon={<AlertTriangle size={20} />}
+                  label="ناموجود"
+                  value={formatNumber(stats.outOfStock)}
+                />
+              ),
+            },
+            {
+              key: 'value',
+              node: (
+                <ModuleStatCard
+                  moduleKey="inventory"
+                  icon={<PackageCheck size={20} />}
+                  label="ارزش انبار"
+                  value={`${formatCurrency(stats.totalValue)} ت`}
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
 
-      {/* Quick Stock Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx & Laboratory.tsx) */}
+      {/* Quick Stock Filter Pills */}
       {activeTab === 'items' && (
-        <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+        <div
+          data-testid="floot-inventory-pills"
+          className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1"
+        >
           <button
             type="button"
             onClick={() => {
@@ -548,7 +582,7 @@ export default function Inventory() {
             }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'all' && !lowStockOnly
-                ? 'bg-primary-700 text-white shadow-xs'
+                ? 'bg-[#2A233D] text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
@@ -675,6 +709,30 @@ export default function Inventory() {
         </div>
       </Card>
 
+      {/* Floot Section Subheader */}
+      <div
+        data-testid="floot-inventory-section-header"
+        className="flex items-center justify-between gap-3 flex-wrap"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <span>فهرست اقلام انبار و داروها</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+              {toPersianDigits(filteredItems.length)} قلم کالا
+            </span>
+          </h2>
+          <button
+            type="button"
+            data-testid="inventory-quick-add"
+            onClick={openCreateModal}
+            className="px-2.5 py-1 rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
+          >
+            <Plus size={13} strokeWidth={2.6} />
+            <span>+ افزودن</span>
+          </button>
+        </div>
+      </div>
+
       {/* Items Tab */}
       {activeTab === 'items' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -711,6 +769,7 @@ export default function Inventory() {
                       return (
                         <tr
                           key={i.id}
+                          data-testid="floot-inventory-row"
                           className="border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all-smooth"
                         >
                           <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">

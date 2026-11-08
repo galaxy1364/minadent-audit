@@ -958,7 +958,7 @@ export default function Insurance() {
         return (
           <div
             key={c.id}
-            data-testid="insurance-claim-card"
+            data-testid="floot-insurance-claim-card"
             className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-3"
           >
             <div>
@@ -1244,31 +1244,45 @@ export default function Insurance() {
         </div>
       )}
 
-      {/* ═══ Photo 2 Style Elevated Hero Header Card ═══ */}
-      <div
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-blue-500/10 via-white to-blue-50/70 dark:from-blue-950/30 dark:via-slate-900 dark:to-slate-900 border border-blue-200/60 dark:border-blue-800/50 shadow-sm flex items-center justify-between gap-4"
-        data-testid="insurance-hero-card"
+      {/* Floot Luminous Hero Header Card */}
+      <section
+        data-testid="floot-insurance-hero"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-blue-50/90 via-sky-50/60 to-indigo-100/50 dark:from-slate-900/90 dark:via-blue-950/40 dark:to-slate-900/90 border border-blue-200/70 dark:border-blue-800/60 shadow-xs"
       >
-        <button
-          type="button"
-          onClick={openCreateClaim}
-          className="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-md shadow-blue-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0 transition-all"
-          aria-label="ثبت پرونده بیمه"
-        >
-          <Plus size={16} strokeWidth={2.6} /> ثبت پرونده بیمه
-        </button>
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">
-            بیمه‌های پایه و تکمیلی درمان
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            صدور گواهی خسارت با کدهای رسمی کتابچه ارزش نسبی سلامت
-          </p>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-blue-100 dark:border-blue-800/50 shadow-xs flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+              <Shield size={24} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                  بیمه‌های پایه و تکمیلی درمان
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-blue-600/10 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300 border border-blue-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>سامانه کدهای ارزش نسبی سلامت</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+                صدور گواهی خسارت با کدهای رسمی کتابچه ارزش نسبی سلامت
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={openCreateClaim}
+              className="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-md shadow-blue-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0 transition-all"
+              aria-label="ثبت پرونده بیمه"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ ثبت پرونده بیمه</span>
+            </button>
+          </div>
         </div>
-        <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] dark:bg-blue-950/80 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0 shadow-xs border border-blue-200/50 dark:border-blue-800/40">
-          <Shield size={24} strokeWidth={2.4} />
-        </div>
-      </div>
+      </section>
 
       {/* ═══ Photo 2 Style Dual Stats Cards ═══ */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4" data-testid="insurance-quick-stats">
@@ -1293,10 +1307,10 @@ export default function Insurance() {
         </div>
       </div>
 
-      {/* ═══ Photo 2 Style Action Tabs Strip ═══ */}
+      {/* Floot Action Tabs Strip */}
       <div
         className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 overflow-x-auto no-scrollbar"
-        data-testid="insurance-action-tabs"
+        data-testid="floot-insurance-pills"
       >
         <button
           type="button"
@@ -1666,6 +1680,30 @@ export default function Insurance() {
           </div>
         </div>
       </Card>
+
+      {/* Floot Section Subheader */}
+      <div
+        data-testid="floot-insurance-section-header"
+        className="flex items-center justify-between gap-3 flex-wrap"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <span>{activeTab === 'claims' ? 'پرونده‌های خسارت بیمه' : 'شرکت‌های بیمه‌گر طرف قرارداد'}</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+              {toPersianDigits(activeTab === 'claims' ? filteredClaims.length : filteredCompanies.length)} مورد
+            </span>
+          </h2>
+          <button
+            type="button"
+            data-testid="insurance-quick-add"
+            onClick={activeTab === 'claims' ? openCreateClaim : openCreateCompany}
+            className="px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
+          >
+            <Plus size={13} strokeWidth={2.6} />
+            <span>+ افزودن</span>
+          </button>
+        </div>
+      </div>
 
       {/* Tab: Companies */}
       {activeTab === 'companies' && (

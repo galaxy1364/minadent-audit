@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.43'
+export const APP_VERSION = '3.8.44'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-35'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-36'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -48,6 +48,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-36',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-37',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-38',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-39',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۳ (شناسه ممیزی MD-AUDIT-20261106-35 / فاز ۳۸: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-38) — استانداردسازی مهندسی و لوکس جهانی برای ماژول‌های نسخه‌نویسی و دارودرمانی، رادیولوژی و تصویربرداری تشخیصی، و مرکز یادآوری و آلارم‌های هوشمند: ارتقای هیرو کارت‌های لومینوس با آیکون‌های اسکوئرکل، ریل کپسولی فیلترها (استایل کپسولی ۲A233D تیره)، ساب‌هدرهای ماژول با دکمه بنفش افزودن و شمارنده رکوردها، و تضمین بیلد پروداکشن بدون خطای تایپ‌اسکریپت.'
+  'نسخه ۳.۸.۴۴ (شناسه ممیزی MD-AUDIT-20261106-36 / فاز ۳۹: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-39) — استانداردسازی مهندسی و لوکس جهانی برای ماژول‌های بیمه‌های پایه و تکمیلی درمان (Insurance)، مدیریت انبار و اقلام مصرفی (Inventory)، و مدیریت پرسنل و تسویه کارانه پزشکان (Staff): ارتقای هیرو کارت‌های لومینوس با آیکون‌های اسکوئرکل، ریل کپسولی فیلترها (استایل کپسولی ۲A233D تیره)، ساب‌هدرهای ماژول با دکمه بنفش افزودن و شمارنده رکوردها، کارت‌های اسناد خسارت و پرسنل، و هماهنگی کامل دفاتر مالی مستقل بر طبق سند CLINIC-RULES.md.'

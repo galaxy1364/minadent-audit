@@ -263,27 +263,27 @@ export default function CalendarPage() {
         </span>
       </div>
 
-      {/* Floot Luminous Hero */}
+      {/* MinaDental 10/10 Royal Purple Calendar Hero */}
       <div
         data-testid="floot-calendar-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-sky-50/90 via-blue-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-sky-950/40 dark:to-slate-900/90 border border-sky-200/70 dark:border-sky-800/60 shadow-xs"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 dark:from-purple-950 dark:via-slate-900 dark:to-slate-950 border border-purple-500/30 shadow-lg text-white"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-sky-200/60 dark:border-sky-700/50 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 dark:bg-white/5 shadow-inner border border-purple-300/30 flex items-center justify-center text-purple-300 shrink-0 backdrop-blur-xs">
               <CalIcon size={24} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
                   تقویم جامع بالینی و زمان‌بندی کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-sky-600/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>هماهنگ با شیفت‌های کاری پزشکان و یادآوری خودکار</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-2xs sm:text-xs text-purple-200/80 mt-1">
                 همه‌ی نوبت‌ها، مهلت‌های لابراتوار، جراحی‌های ایمپلنت و رویدادهای درمانی در تقویم خورشیدی
               </p>
             </div>
@@ -295,7 +295,7 @@ export default function CalendarPage() {
                 h.tap()
                 navigate('/appointments')
               }}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow-md shadow-sky-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             >
               <Plus size={16} strokeWidth={2.6} />
               <span>+ نوبت‌دهی جدید</span>
@@ -310,12 +310,12 @@ export default function CalendarPage() {
         className="flex items-center gap-2 overflow-x-auto dock-scroll pb-1 -mx-1 px-1"
       >
         {[
-          { path: '/patients', label: 'بیماران', icon: <Users size={14} /> },
-          { path: '/appointments', label: 'نوبت‌دهی', icon: <CalendarPlus size={14} /> },
-          { path: '/billing', label: 'مالی', icon: <DollarSign size={14} /> },
-          { path: '/laboratory', label: 'لابراتوار', icon: <FlaskConical size={14} /> },
-          { path: '/implants', label: 'ایمپلنت', icon: <Bone size={14} /> },
-          { path: '/reminders', label: 'یادآوری‌ها', icon: <BellRing size={14} /> },
+          { path: '/appointments', label: 'نوبت‌دهی', icon: <CalendarPlus size={14} className="text-purple-600 dark:text-purple-400" /> },
+          { path: '/patients', label: 'بیماران', icon: <Users size={14} className="text-sky-600 dark:text-sky-400" /> },
+          { path: '/billing', label: 'مالی', icon: <DollarSign size={14} className="text-emerald-600 dark:text-emerald-400" /> },
+          { path: '/laboratory', label: 'لابراتوار', icon: <FlaskConical size={14} className="text-amber-600 dark:text-amber-400" /> },
+          { path: '/implants', label: 'ایمپلنت', icon: <Bone size={14} className="text-rose-600 dark:text-rose-400" /> },
+          { path: '/reminders', label: 'یادآوری‌ها', icon: <BellRing size={14} className="text-lime-600 dark:text-lime-400" /> },
         ].map((m) => (
           <button
             key={m.path}
@@ -323,7 +323,7 @@ export default function CalendarPage() {
               h.tap()
               navigate(m.path)
             }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-[#2A233D] hover:text-white shrink-0 active:scale-95 transition-all-smooth cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-purple-300 dark:hover:border-purple-700 shrink-0 active:scale-95 transition-all-smooth cursor-pointer shadow-2xs"
           >
             {m.icon} <span>{m.label}</span>
           </button>
@@ -337,7 +337,7 @@ export default function CalendarPage() {
       >
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-black text-slate-900 dark:text-white">نمای تقویم خورشیدی و رخدادها</h2>
-          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800">
+          <span className="px-2.5 py-0.5 rounded-full text-3xs font-black bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800">
             {toJalaliStringPretty(selectedDate)}
           </span>
         </div>
@@ -348,7 +348,7 @@ export default function CalendarPage() {
             navigate('/appointments')
           }}
           data-testid="calendar-quick-add"
-          className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:text-sky-700 flex items-center gap-1 cursor-pointer press-scale"
+          className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 flex items-center gap-1 cursor-pointer press-scale"
         >
           <Plus size={13} strokeWidth={2.5} />
           <span>ثبت نوبت</span>

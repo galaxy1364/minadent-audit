@@ -543,7 +543,7 @@ export function Modal({
   // header visible above it / cause horizontal clipping.
   return createPortal(
     <div
-      className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xl p-0 sm:p-4 animate-in fade-in duration-200`}
+      className={`app-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-2.5 sm:p-4 animate-in fade-in duration-200`}
       onClick={() => {
         h.cancel()
         onClose()
@@ -559,7 +559,7 @@ export function Modal({
         className={`w-full ${sizes[size]} bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl shadow-2xl border border-slate-200/60 dark:border-slate-800/80 overflow-y-auto focus:outline-none ${
           isFull
             ? 'h-[100dvh] rounded-none fullmodal-in'
-            : 'rounded-t-[32px] sm:rounded-3xl max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 transition-transform duration-200'
+            : 'rounded-3xl max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200'
         }`}
         onClick={(e) => e.stopPropagation()}
       >

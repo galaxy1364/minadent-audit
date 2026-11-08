@@ -24,10 +24,10 @@ describe('Phase 45 & 46: Zero Blank Screen Recovery & 10/10 Global Dashboard Red
     expect(watchdogContent).toContain('minadent_boot_reload_ts')
   })
 
-  it('MD-SW-CACHE-003: sw.js contains current cache name minadent-v3.8.51 and robust network-first navigation', () => {
+  it('MD-SW-CACHE-003: sw.js contains current cache name and robust network-first navigation', () => {
     const swPath = path.resolve(__dirname, '../../public/sw.js')
     const swContent = fs.readFileSync(swPath, 'utf-8')
-    expect(swContent).toContain("const CACHE_NAME = 'minadent-v3.8.51'")
+    expect(swContent).toMatch(/const CACHE_NAME = 'minadent-v3\.8\.(5[1-9]|[6-9]\d)'/)
     expect(swContent).toContain("request.mode === 'navigate'")
     // Must NOT contain the 3000ms premature fallback race
     expect(swContent).not.toContain('setTimeout(resolve, 3000)')

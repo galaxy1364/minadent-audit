@@ -1734,27 +1734,6 @@ export default function Appointments() {
       {/* ── Appointment list ── */}
       {viewMode === 'list' && (
         <div className="space-y-3">
-          {/* Section Header (Matching Image 10: "امروز - ۱ رکورد ثبت‌شده" + "+ افزودن") */}
-          <div className="flex items-center justify-between px-1" data-testid="appointments-list-section-header">
-            <button
-              type="button"
-              onClick={() => openWizard()}
-              className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-xs press-scale flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <Plus size={14} strokeWidth={2.6} />
-              <span>افزودن</span>
-            </button>
-
-            <div className="text-right">
-              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
-                {activeFilter === 'today' ? 'امروز' : 'همه نوبت‌ها'}
-              </h2>
-              <p className="text-3xs text-slate-400 mt-0.5">
-                {toPersianDigits(filtered.length)} رکورد ثبت‌شده
-              </p>
-            </div>
-          </div>
-
           {filtered.length === 0 ? (
           <Card className="p-6">
             <EmptyState

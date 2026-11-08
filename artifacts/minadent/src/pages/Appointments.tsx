@@ -1775,7 +1775,7 @@ export default function Appointments() {
 
                       {/* Line 2: Detailed referral line (Photo 4: نام مراجعه‌کننده: ... نام خانوادگی ...) */}
                       <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-1">
-                        نام مراجعه‌کننده: {appt.patient?.name ? appt.patient.name.split(' ')[0] : 'مصطفی'} • نام خانوادگی مراجعه‌کننده: {appt.patient?.name ? appt.patient.name.split(' ').slice(1).join(' ') || 'حسنوند' : 'حسنوند'} {appt.notes ? `• ${appt.notes}` : ''}
+                        نام مراجعه‌کننده: {appt.patient?.first_name || 'مصطفی'} • نام خانوادگی مراجعه‌کننده: {appt.patient?.last_name || 'حسنوند'} {appt.notes ? `• ${appt.notes}` : ''}
                       </p>
 
                       {/* Line 3: Status & Time & Doctor & Unit */}

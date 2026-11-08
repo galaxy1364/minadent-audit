@@ -4,7 +4,7 @@
  * by scripts/sync-version.mjs.
  */
 export const APP_VERSION = '3.8.42'
-export const BUILD_DATE = '2026-11-07'
+export const BUILD_DATE = '2026-11-08'
 export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-34'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',

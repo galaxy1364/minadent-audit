@@ -417,7 +417,7 @@ function LogoutConfirmModal({
   onConfirm: () => void
   loading?: boolean
 }) {
-  const { profile } = useAuth()
+  const { profile, signOut } = useAuth()
   if (!open) return null
 
   return (
@@ -766,7 +766,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 export function BottomTabBar() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { profile } = useAuth()
+  const { profile, signOut } = useAuth()
   const [moreOpen, setMoreOpen] = useState(false)
   const [openWork, setOpenWork] = useState<Record<string, OpenWork>>({})
   const isActive = (path: string) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path))
@@ -1160,7 +1160,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
   const currentItem = getModuleByPath(location.pathname)
   const [alarmCenterOpen, setAlarmCenterOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
-  const { profile } = useAuth()
+  const { profile, signOut } = useAuth()
 
   useEffect(() => {
     const header = headerRef.current
@@ -1584,7 +1584,7 @@ const Reminders = lazyPage('/reminders')
 const Roadmap = lazyPage('/roadmap')
 
 function LL({ children, path }: { children: React.ReactNode; path: string }) {
-  const { profile } = useAuth()
+  const { profile, signOut } = useAuth()
   const navigate = useNavigate()
   const effectiveRole = profile?.role || undefined
   const allowed = canAccess(effectiveRole, path)

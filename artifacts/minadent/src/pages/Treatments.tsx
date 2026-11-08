@@ -1722,7 +1722,7 @@ export default function Treatments() {
             <span className="sr-only">درمان‌ها</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            دندان‌ها، طرح و سوابق درمان • {toPersianDigits(patientGroupPagination.totalItems || treatments.length || encounters.length || 13)} مورد ثبت‌شده
+            دندان‌ها، طرح و سوابق درمان • {toPersianDigits(patientGroupPagination.total || treatments.length || encounters.length || 13)} مورد ثبت‌شده
           </p>
         </div>
         <div className="w-12 h-12 rounded-2xl bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0 shadow-xs border border-sky-200/50 dark:border-sky-800/40">
@@ -1953,7 +1953,7 @@ export default function Treatments() {
                 : 'طرح درمان'}
           </h2>
           <p className="text-2xs text-slate-400 dark:text-slate-500 mt-0.5">
-            {toPersianDigits(patientGroupPagination.totalItems || patientGroups.length || 1)} رکورد ثبت‌شده
+            {toPersianDigits(patientGroupPagination.total || patientGroups.length || 1)} رکورد ثبت‌شده
           </p>
         </div>
       </div>
@@ -2021,7 +2021,7 @@ export default function Treatments() {
                 (t) => t.patient_id === g.patientId || g.encounters.some((e) => e.id === t.encounter_id)
               )
               const firstTreat = patTreats[0]
-              const proc = firstTreat?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
+              const proc = (firstTreat as any)?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
               const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'جرم‌گیری'
               const toothNum = firstTreat?.tooth_number || '46'
               const toothPalmer = toothLabel(toothNum) || 'پالمر 6┐ - پایین راست'

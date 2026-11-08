@@ -2547,7 +2547,7 @@ export default function Laboratory() {
           onClick={() => {
             h.confirm()
             if (view === 'labs') {
-              openCreateLabModal()
+              openCreateLab()
             } else {
               openCreateOrderModal()
               setOrderModalOpen(true)

@@ -4611,7 +4611,7 @@ export default function Billing() {
           <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">چک‌های نزد صندوق</span>
             <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
-              {toPersianDigits(stats.pendingCheques.length)} فقره ({formatCurrency(stats.pendingChequeAmount)} ت)
+              {toPersianDigits(stats.pendingCheques)} فقره ({formatCurrency(stats.pendingChequeAmount)} ت)
             </span>
           </div>
 

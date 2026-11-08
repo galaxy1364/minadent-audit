@@ -1344,7 +1344,7 @@ export default function Reminders() {
           <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <button
               type="button"
-              onClick={() => setCreateOpen(true)}
+              onClick={openCreateModal}
               className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
               aria-label="یادآوری دستی جدید"
             >
@@ -1379,28 +1379,28 @@ export default function Reminders() {
           <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل یادآوری‌های فعال</span>
             <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
-              {toPersianDigits(counts.all)} مورد
+              {toPersianDigits(categoryCounts.all)} مورد
             </span>
           </div>
 
           <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">سررسید امروز و معوق</span>
             <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
-              {toPersianDigits(counts.today + counts.overdue)} اقدام فوری
+              {toPersianDigits(items.filter((it) => it.daysLeft <= 0).length)} اقدام فوری
             </span>
           </div>
 
           <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">مراقبت‌های جراحی</span>
             <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
-              {toPersianDigits(counts.postop + counts.suture)} چک‌آپ / کشیدن بخیه
+              {toPersianDigits((categoryCounts.post_op || 0) + (categoryCounts.suture || 0))} چک‌آپ / بخیه
             </span>
           </div>
 
           <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">ریکال و بازگشت بیمار</span>
             <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
-              {toPersianDigits(counts.hygiene)} جرم‌گیری / معاینه
+              {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
             </span>
           </div>
         </div>

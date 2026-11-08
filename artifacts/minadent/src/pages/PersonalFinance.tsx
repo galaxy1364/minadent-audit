@@ -149,7 +149,8 @@ export default function PersonalFinance() {
       (i) => i.status === 'overdue' || (i.due_date && i.due_date < todayStr && i.status === 'active')
     ).length
     const activeCount = items.filter((i) => i.status === 'active').length
-    return { totalOwed, totalPaid, overdueCount, activeCount }
+    const completedCount = items.filter((i) => i.status === 'completed').length
+    return { totalOwed, totalPaid, overdueCount, activeCount, completedCount }
   }, [items])
 
   const openCreate = () => {

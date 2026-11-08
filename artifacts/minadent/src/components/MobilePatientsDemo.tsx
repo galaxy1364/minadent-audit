@@ -38,6 +38,8 @@ import {
   Receipt,
   Clock,
   Layers,
+  FileSignature,
+  Bone,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { isPaymentCounted } from '../lib/finance'

@@ -1633,11 +1633,11 @@ export default function Laboratory() {
             </button>
             <button
               type="button"
-              onClick={() => handleViewModeChange('list')}
+              onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
               className={`p-1.5 rounded-lg transition-all press-scale ${
-                viewMode === 'list'
+                viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
               }`}
@@ -1651,7 +1651,7 @@ export default function Laboratory() {
             onClick={() => setShowFilters(!showFilters)}
             aria-label="فیلتر پیشرفته"
             className={`p-2.5 rounded-xl border transition-all press-scale ${
-              showFilters || filterLabId || filterStatus
+              showFilters || filterLab || filterStatus
                 ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300'
                 : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
             }`}

@@ -3,7 +3,7 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.50'
+export const APP_VERSION = '3.8.51'
 export const BUILD_DATE = '2026-11-08'
 export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-42'
 export const AUDIT_LOOP_PHASES = [
@@ -55,6 +55,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-43',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-44',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-45',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-46',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۵۰ (شناسه ممیزی MD-AUDIT-20261106-42 / فاز ۴۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-45) — پایداری مطلق، رفع قطعی صفحه خالی (Blank Screen Recovery) و بازطراحی فوق‌حرفه‌ای ۱۰ از ۱۰ داشبورد مینادنت: سیستم دیده‌بان بازیابی کش و اسکریپت در index.html و sw.js، لایه بازیابی اضطراری AppErrorBoundary، رفع قطعی برش عمودی متن فونت فارسی در ۸ میانبر سریع، تعاملی‌سازی کامل کارت‌های شاخص‌های کلیدی داشبورد (نوبت‌ها، در انتظار، طرح درمان، صندوق) با فاصله و ارگونومی استاندارد، سوئیچ دو ستونه و تمام‌عرض مستقیم روی داشبورد با ذخیره‌سازی محلی، حذف فضای خالی زائد در مدال‌ها و بازطراحی واکنش‌گرای شبکه تنظیمات بدون بریدگی متن.'
+  'نسخه ۳.۸.۵۱ (شناسه ممیزی MD-AUDIT-20261106-42 / فاز ۴۶: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-46) — انتقال دیده‌بان بازیابی به اسکریپت مستقل public/boot-watchdog.js جهت انطباق ۱۰۰٪ با CSP ورسل، فعال‌سازی ورود مستقیم و تاب‌آور مدیر کلینیک و حالت دمو روی صفحه لاگین با حفظ ماندگاری نشست محلی، ارتقای شبکه ابزارها و ماژول‌ها بدون اسکرول.'

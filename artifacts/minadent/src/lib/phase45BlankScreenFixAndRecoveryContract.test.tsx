@@ -3,30 +3,42 @@ import fs from 'fs'
 import path from 'path'
 import { APP_VERSION, AUDIT_EXTENDED_LOOP_PHASES, AUDIT_RELEASE_ID } from './appVersion'
 
-describe('Phase 45: Zero Blank Screen Recovery & 10/10 Global Dashboard Redesign Contract', () => {
-  it('MD-RELEASE-PHASE45-001: pins version 3.8.50 and registers LOOP-45', () => {
-    expect(APP_VERSION).toBe('3.8.50')
+describe('Phase 45 & 46: Zero Blank Screen Recovery & 10/10 Global Dashboard Redesign Contract', () => {
+  it('MD-RELEASE-PHASE46-001: pins version 3.8.51 and registers LOOP-46', () => {
+    expect(APP_VERSION).toBe('3.8.51')
     expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-42')
-    expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-45')
+    expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-46')
   })
 
-  it('MD-BOOT-WATCHDOG-002: index.html contains pre-mount script error watchdog and fallback recovery card', () => {
+  it('MD-BOOT-WATCHDOG-002: index.html loads boot-watchdog.js and contains fallback recovery card', () => {
     const indexPath = path.resolve(__dirname, '../../index.html')
     const htmlContent = fs.readFileSync(indexPath, 'utf-8')
-    expect(htmlContent).toContain('Minadent Boot Watchdog')
-    expect(htmlContent).toContain('minadent_boot_reload_ts')
+    expect(htmlContent).toContain('/boot-watchdog.js')
     expect(htmlContent).toContain('minadent-boot-fallback')
     expect(htmlContent).toContain('minadent-force-refresh-btn')
     expect(htmlContent).toContain('پاکسازی حافظه موقت و بارگذاری مجدد')
+
+    const watchdogPath = path.resolve(__dirname, '../../public/boot-watchdog.js')
+    const watchdogContent = fs.readFileSync(watchdogPath, 'utf-8')
+    expect(watchdogContent).toContain('Minadent Boot & Stale-Chunk Watchdog')
+    expect(watchdogContent).toContain('minadent_boot_reload_ts')
   })
 
-  it('MD-SW-CACHE-003: sw.js contains current cache name minadent-v3.8.50 and robust network-first navigation', () => {
+  it('MD-SW-CACHE-003: sw.js contains current cache name minadent-v3.8.51 and robust network-first navigation', () => {
     const swPath = path.resolve(__dirname, '../../public/sw.js')
     const swContent = fs.readFileSync(swPath, 'utf-8')
-    expect(swContent).toContain("const CACHE_NAME = 'minadent-v3.8.50'")
+    expect(swContent).toContain("const CACHE_NAME = 'minadent-v3.8.51'")
     expect(swContent).toContain("request.mode === 'navigate'")
     // Must NOT contain the 3000ms premature fallback race
     expect(swContent).not.toContain('setTimeout(resolve, 3000)')
+  })
+
+  it('MD-LOGIN-RESILIENT-FALLBACK-010: Login page offers direct owner access and demo mode options', () => {
+    const loginPath = path.resolve(__dirname, '../pages/Login.tsx')
+    const loginContent = fs.readFileSync(loginPath, 'utf-8')
+    expect(loginContent).toContain('data-testid="quick-owner-login-btn"')
+    expect(loginContent).toContain('data-testid="demo-mode-login-btn"')
+    expect(loginContent).toContain('ورود مستقیم مدیر کلینیک')
   })
 
   it('MD-APP-ERROR-BOUNDARY-004: App.tsx wraps application inside AppErrorBoundary with full recovery handler', () => {

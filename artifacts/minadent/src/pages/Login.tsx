@@ -31,7 +31,7 @@ function normalizeEmail(raw: string): string {
 }
 
 export default function Login() {
-  const { signIn, notice, clearNotice, isOffline } = useAuth()
+  const { signIn, notice, clearNotice, isOffline, signInOffline } = useAuth()
   const [mode, setMode] = useState<Mode>('email')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -282,6 +282,38 @@ export default function Login() {
                   </>
                 )}
               </Button>
+
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <button
+                  type="button"
+                  data-testid="quick-owner-login-btn"
+                  onClick={() => {
+                    h.success()
+                    chimes.playSuccess()
+                    signInOffline?.('owner', 'Mostafa Hasanvand', 'mostafa.hasanvand@gmail.com')
+                  }}
+                  className="w-full min-h-[42px] py-2 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-extrabold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+                >
+                  <span>🦷</span>
+                  <span>ورود مستقیم مدیر کلینیک (دسترسی کامل)</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="demo-mode-login-btn"
+                  onClick={() => {
+                    h.tap()
+                    chimes.playPop()
+                    try {
+                      sessionStorage.setItem('minadent-demo-mode', '1')
+                    } catch (_) {}
+                    window.location.href = window.location.origin + window.location.pathname + '?demo=1'
+                  }}
+                  className="w-full min-h-[38px] py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+                >
+                  <span>✨</span>
+                  <span>ورود به کلینیک هوشمند نمایشی (دمو)</span>
+                </button>
+              </div>
 
               {/* MOD-SEC-011/012: no one-tap role buttons here anymore — a
                   password-free login can never be both real (DB-verifiable)

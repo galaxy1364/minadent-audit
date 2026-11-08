@@ -10,8 +10,8 @@ android {
         applicationId "ir.minadent.audit"
         minSdk 24
         targetSdk 34
-        versionCode 3008045
-        versionName "3.8.45"
+        versionCode 3008046
+        versionName "3.8.46"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

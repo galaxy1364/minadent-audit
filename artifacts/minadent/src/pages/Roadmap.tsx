@@ -354,13 +354,33 @@ export default function Roadmap() {
 
   return (
     <div className="space-y-6 pb-20 animate-in fade-in duration-300">
-      <ModuleHeader
-        moduleKey="roadmap"
-        title="نقشه راه و مرکز هوشمندی مینادنت"
-        subtitle={`ماتریس جامع صفر تا صد قابلیت‌های بالینی، هوشمندی بین‌ماژولی و پایش سلامت سیستم — نسخه ${toPersianDigits(APP_VERSION)}`}
-        action={
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={runDiagnosticScan} disabled={scanning} className="gap-1.5">
+      {/* Floot Luminous Hero */}
+      <div
+        data-testid="floot-roadmap-hero"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-violet-50/90 via-indigo-50/60 to-purple-100/50 dark:from-slate-900/90 dark:via-violet-950/40 dark:to-slate-900/90 border border-violet-200/70 dark:border-violet-800/60 shadow-xs"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-violet-200/60 dark:border-violet-700/50 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
+              <Sparkles size={24} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  نقشه راه و مرکز هوشمندی مینادنت
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-violet-600/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>هوشمندی بین‌ماژولی و پایش سلامت سیستم</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                {`ماتریس جامع صفر تا صد قابلیت‌های بالینی، هوشمندی بین‌ماژولی و پایش سلامت سیستم — نسخه ${toPersianDigits(APP_VERSION)}`}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+            <Button variant="secondary" size="sm" onClick={runDiagnosticScan} disabled={scanning} className="gap-1.5 cursor-pointer shadow-xs press-scale">
               <RefreshCw size={14} className={scanning ? 'animate-spin' : ''} />
               <span>پایش سلامت زنده</span>
             </Button>
@@ -371,25 +391,28 @@ export default function Roadmap() {
                 h.tap()
                 navigate('/treatments')
               }}
-              className="gap-1.5 bg-gradient-to-l from-violet-600 to-indigo-600 text-white"
+              className="gap-1.5 bg-gradient-to-l from-violet-600 to-indigo-600 text-white cursor-pointer shadow-xs press-scale"
             >
               <Stethoscope size={14} />
               <span>ورود به ویزیت بالینی</span>
             </Button>
           </div>
-        }
-      />
+        </div>
+      </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4 text-sm font-semibold">
+      <div
+        data-testid="floot-roadmap-pills"
+        className="flex border-b border-slate-200 dark:border-slate-800 gap-4 text-sm font-semibold overflow-x-auto no-scrollbar"
+      >
         <button
           onClick={() => {
             h.tap()
             setActiveTab('roadmap')
           }}
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
+          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'roadmap'
-              ? 'border-violet-600 text-violet-600 dark:text-violet-400'
+              ? 'border-violet-600 text-violet-600 dark:text-violet-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
@@ -401,9 +424,9 @@ export default function Roadmap() {
             h.tap()
             setActiveTab('health')
           }}
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
+          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'health'
-              ? 'border-violet-600 text-violet-600 dark:text-violet-400'
+              ? 'border-violet-600 text-violet-600 dark:text-violet-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
@@ -415,9 +438,9 @@ export default function Roadmap() {
             h.tap()
             setActiveTab('standards')
           }}
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
+          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'standards'
-              ? 'border-violet-600 text-violet-600 dark:text-violet-400'
+              ? 'border-violet-600 text-violet-600 dark:text-violet-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
@@ -430,14 +453,44 @@ export default function Roadmap() {
             setActiveTab('uiux-evolution')
           }}
           data-testid="tab-uiux-evolution"
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 ${
+          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'uiux-evolution'
-              ? 'border-pink-600 text-pink-600 dark:text-pink-400'
+              ? 'border-pink-600 text-pink-600 dark:text-pink-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
           <Palette size={16} />
           <span>نقشه راه دگرگونی امن UI/UX و ظاهر</span>
+        </button>
+      </div>
+
+      {/* Section Subheader */}
+      <div
+        data-testid="floot-roadmap-section-header"
+        className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/60 dark:border-slate-800"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">
+            {activeTab === 'roadmap' && 'ماتریس صفر تا صد قابلیت‌های بالینی'}
+            {activeTab === 'health' && 'نتایج پایش سلامت و وضعیت برخط پایگاه داده'}
+            {activeTab === 'standards' && 'ماتریس انطباق با استانداردهای جهانی نرم‌افزار'}
+            {activeTab === 'uiux-evolution' && 'برنامه زمان‌بندی دگرگونی امن UI/UX'}
+          </h2>
+          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800">
+            {activeTab === 'roadmap' && `${toPersianDigits(PILLARS.length)} ستون اصلی`}
+            {activeTab === 'health' && 'اسکن زنده فعال'}
+            {activeTab === 'standards' && 'ISO / OWASP / WCAG'}
+            {activeTab === 'uiux-evolution' && 'Floot Pearl Luminous'}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={runDiagnosticScan}
+          data-testid="roadmap-quick-scan"
+          className="text-xs font-bold text-violet-600 dark:text-violet-400 hover:text-violet-700 flex items-center gap-1 cursor-pointer press-scale"
+        >
+          <RefreshCw size={13} className={scanning ? 'animate-spin' : ''} />
+          <span>پایش مجدد</span>
         </button>
       </div>
 

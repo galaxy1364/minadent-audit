@@ -17,6 +17,8 @@ import {
   LayoutGrid,
   List,
   X,
+  Wallet,
+  ShieldCheck,
 } from 'lucide-react'
 import {
   fetchPersonalFinanceItems,
@@ -343,61 +345,96 @@ export default function PersonalFinance() {
           </div>
         </div>
       )}
-      <ModuleHeader
-        moduleKey="personalFinance"
-        title="مالی شخصی"
-        subtitle="وام، اجاره، چک و بدهی‌های شخصی — جدا از حساب کلینیک"
-      />
+      {/* Floot Luminous Hero */}
+      <div
+        data-testid="floot-personal-finance-hero"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-emerald-50/90 via-teal-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-emerald-950/40 dark:to-slate-900/90 border border-emerald-200/70 dark:border-emerald-800/60 shadow-xs"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-emerald-200/60 dark:border-emerald-700/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <Wallet size={24} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  مدیریت مالی شخصی پزشکان و مدیران
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>تراز دفاتر مالی مستقل (طبق سند CLINIC-RULES.md)</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                وام، اجاره، چک و تعهدات شخصی — کاملاً تفکیک‌شده از دفاتر صندوق و درآمدهای کلینیک
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={openCreate}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md shadow-emerald-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ ثبت تعهد مالی جدید</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-      <ReorderableStatGrid
-        storageKey="personal-finance"
-        items={[
-          {
-            key: 'owed',
-            node: (
-              <ModuleStatCard
-                moduleKey="personalFinance"
-                icon={<HandCoins size={20} />}
-                label="مانده‌ی بدهی فعال"
-                value={`${formatCurrency(stats.totalOwed)} ت`}
-              />
-            ),
-          },
-          {
-            key: 'paid',
-            node: (
-              <ModuleStatCard
-                moduleKey="personalFinance"
-                icon={<PiggyBank size={20} />}
-                label="کل پرداخت‌شده"
-                value={`${formatCurrency(stats.totalPaid)} ت`}
-              />
-            ),
-          },
-          {
-            key: 'active',
-            node: (
-              <ModuleStatCard
-                moduleKey="personalFinance"
-                icon={<Landmark size={20} />}
-                label="موارد فعال"
-                value={toPersianDigits(stats.activeCount)}
-              />
-            ),
-          },
-          {
-            key: 'overdue',
-            node: (
-              <ModuleStatCard
-                moduleKey="personalFinance"
-                icon={<Banknote size={20} />}
-                label="سررسید گذشته"
-                value={toPersianDigits(stats.overdueCount)}
-              />
-            ),
-          },
-        ]}
-      />
+      {/* Stats Cards */}
+      <div className="hidden sm:block">
+        <ReorderableStatGrid
+          storageKey="personal-finance"
+          items={[
+            {
+              key: 'owed',
+              node: (
+                <ModuleStatCard
+                  moduleKey="personalFinance"
+                  icon={<HandCoins size={20} />}
+                  label="مانده‌ی بدهی فعال"
+                  value={`${formatCurrency(stats.totalOwed)} ت`}
+                />
+              ),
+            },
+            {
+              key: 'paid',
+              node: (
+                <ModuleStatCard
+                  moduleKey="personalFinance"
+                  icon={<PiggyBank size={20} />}
+                  label="کل پرداخت‌شده"
+                  value={`${formatCurrency(stats.totalPaid)} ت`}
+                />
+              ),
+            },
+            {
+              key: 'active',
+              node: (
+                <ModuleStatCard
+                  moduleKey="personalFinance"
+                  icon={<Landmark size={20} />}
+                  label="موارد فعال"
+                  value={toPersianDigits(stats.activeCount)}
+                />
+              ),
+            },
+            {
+              key: 'overdue',
+              node: (
+                <ModuleStatCard
+                  moduleKey="personalFinance"
+                  icon={<Banknote size={20} />}
+                  label="سررسید گذشته"
+                  value={toPersianDigits(stats.overdueCount)}
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
 
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
@@ -416,7 +453,10 @@ export default function PersonalFinance() {
       </div>
 
       {/* Quick Filter Status Rail */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+      <div
+        data-testid="floot-personal-finance-pills"
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
+      >
         {(
           [
             { key: 'all', label: 'همه موارد', count: tabStatusCounts.all },
@@ -437,7 +477,7 @@ export default function PersonalFinance() {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive
-                  ? 'bg-teal-600 text-white shadow-sm ring-2 ring-teal-600/30'
+                  ? 'bg-[#2A233D] text-white shadow-sm ring-2 ring-[#2A233D]/30'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
               }`}
             >
@@ -454,6 +494,28 @@ export default function PersonalFinance() {
             </button>
           )
         })}
+      </div>
+
+      {/* Section Subheader */}
+      <div
+        data-testid="floot-personal-finance-section-header"
+        className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/60 dark:border-slate-800"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">فهرست اقلام مالی و تعهدات</h2>
+          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800">
+            {toPersianDigits(itemsForTab.length)} مورد
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          data-testid="personal-finance-quick-add"
+          className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center gap-1 cursor-pointer press-scale"
+        >
+          <Plus size={13} strokeWidth={2.5} />
+          <span>افزودن مورد جدید</span>
+        </button>
       </div>
 
       {/* Search and View Switcher */}

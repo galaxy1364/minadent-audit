@@ -23,6 +23,7 @@ import {
   Eye,
   Phone,
   X,
+  ShieldCheck,
 } from 'lucide-react'
 import {
   fetchPatients,
@@ -421,28 +422,100 @@ export default function Archive() {
         </div>
       )}
 
-      <ModuleHeader
-        moduleKey="archive"
-        title="بایگانی کلینیک"
-        subtitle={`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} مورد غیرفعال‌شده در کل سیستم`}
-      />
+      {/* Floot Luminous Hero */}
+      <div
+        data-testid="floot-archive-hero"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-amber-50/90 via-slate-50/70 to-orange-100/50 dark:from-slate-900/90 dark:via-amber-950/30 dark:to-slate-900/90 border border-amber-200/70 dark:border-amber-800/60 shadow-xs"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-amber-200/60 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <ArchiveIcon size={24} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  بایگانی و بازیابی سوابق غیرفعال کلینیک
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-amber-600/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>سامانه بایگانی امن و بازیابی بدون حذف فیزیکی (Soft Delete)</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                {`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} رکورد غیرفعال در ۶ حوزه عملیاتی با قابلیت بازیابی آنی`}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={filteredPatients.length === 0}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <Download size={15} />
+              <span>خروجی پرونده‌ها</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Tabs with Live Count Badges */}
-      <Tabs
-        tabs={[
-          { key: 'patients', label: `بیماران (${toPersianDigits(patients.length)})`, icon: <Users size={16} /> },
-          { key: 'staff', label: `پرسنل (${toPersianDigits(staff.length)})`, icon: <IdCard size={16} /> },
-          { key: 'insurance', label: `بیمه (${toPersianDigits(companies.length)})`, icon: <Building2 size={16} /> },
-          { key: 'implants', label: `ایمپلنت (${toPersianDigits(implantCases.length)})`, icon: <Syringe size={16} /> },
-          { key: 'labs', label: `لابراتوار (${toPersianDigits(labs.length)})`, icon: <FlaskConical size={16} /> },
-          { key: 'config', label: `تنظیمات (${toPersianDigits(configRows.length)})`, icon: <Settings2 size={16} /> },
-        ]}
-        active={tab}
-        onChange={(k) => {
-          h.select()
-          setTab(k as typeof tab)
-        }}
-      />
+      <div data-testid="floot-archive-pills">
+        <Tabs
+          tabs={[
+            { key: 'patients', label: `بیماران (${toPersianDigits(patients.length)})`, icon: <Users size={16} /> },
+            { key: 'staff', label: `پرسنل (${toPersianDigits(staff.length)})`, icon: <IdCard size={16} /> },
+            { key: 'insurance', label: `بیمه (${toPersianDigits(companies.length)})`, icon: <Building2 size={16} /> },
+            { key: 'implants', label: `ایمپلنت (${toPersianDigits(implantCases.length)})`, icon: <Syringe size={16} /> },
+            { key: 'labs', label: `لابراتوار (${toPersianDigits(labs.length)})`, icon: <FlaskConical size={16} /> },
+            { key: 'config', label: `تنظیمات (${toPersianDigits(configRows.length)})`, icon: <Settings2 size={16} /> },
+          ]}
+          active={tab}
+          onChange={(k) => {
+            h.select()
+            setTab(k as typeof tab)
+          }}
+        />
+      </div>
+
+      {/* Section Subheader */}
+      <div
+        data-testid="floot-archive-section-header"
+        className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/60 dark:border-slate-800"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">
+            {tab === 'patients' && 'سوابق بیماران غیرفعال'}
+            {tab === 'staff' && 'سوابق پرسنل بایگانی‌شده'}
+            {tab === 'insurance' && 'شرکت‌های بیمه غیرفعال'}
+            {tab === 'implants' && 'پرونده‌های ایمپلنت بایگانی‌شده'}
+            {tab === 'labs' && 'سوابق لابراتوارهای غیرفعال'}
+            {tab === 'config' && 'تنظیمات و تعاریف پایه غیرفعال'}
+          </h2>
+          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800">
+            {tab === 'patients' && `${toPersianDigits(filteredPatients.length)} بیمار`}
+            {tab === 'staff' && `${toPersianDigits(filteredStaff.length)} پرسنل`}
+            {tab === 'insurance' && `${toPersianDigits(filteredCompanies.length)} شرکت`}
+            {tab === 'implants' && `${toPersianDigits(filteredImplantCases.length)} مورد`}
+            {tab === 'labs' && `${toPersianDigits(filteredLabs.length)} لابراتوار`}
+            {tab === 'config' && `${toPersianDigits(configRows.length)} آیتم`}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            loadData()
+          }}
+          data-testid="archive-quick-refresh"
+          className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 flex items-center gap-1 cursor-pointer press-scale"
+        >
+          <RotateCcw size={13} strokeWidth={2.5} />
+          <span>تازه‌سازی سوابق</span>
+        </button>
+      </div>
 
       {/* Main Filter & ViewMode Toolbar */}
       <Card className="p-4">
@@ -629,7 +702,11 @@ export default function Archive() {
                     const colorClass = getAvatarColor(p.id || fullName)
 
                     return (
-                      <tr key={p.id} className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors">
+                      <tr
+                        key={p.id}
+                        data-testid="floot-archive-row"
+                        className="hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors"
+                      >
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2">
                             <button
@@ -706,6 +783,7 @@ export default function Archive() {
                 return (
                   <Card
                     key={p.id}
+                    data-testid="floot-archive-card"
                     className="p-4 border border-slate-200/80 dark:border-slate-800 hover:card-shadow-lg transition-all flex flex-col justify-between"
                   >
                     <div>

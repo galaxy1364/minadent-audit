@@ -17,6 +17,8 @@ import {
   BellRing,
   Stethoscope,
   RefreshCw,
+  ShieldCheck,
+  Plus,
 } from 'lucide-react'
 import {
   fetchAppointments,
@@ -261,15 +263,52 @@ export default function CalendarPage() {
         </span>
       </div>
 
-      <ModuleHeader
-        moduleKey="calendar"
-        title="تقویم"
-        subtitle="همه‌ی نوبت‌ها، مهلت‌ها و رویدادهای درمانی در یک نگاه"
-      />
+      {/* Floot Luminous Hero */}
+      <div
+        data-testid="floot-calendar-hero"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-sky-50/90 via-blue-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-sky-950/40 dark:to-slate-900/90 border border-sky-200/70 dark:border-sky-800/60 shadow-xs"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-sky-200/60 dark:border-sky-700/50 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+              <CalIcon size={24} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  تقویم جامع بالینی و زمان‌بندی کلینیک
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-sky-600/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>هماهنگ با شیفت‌های کاری پزشکان و یادآوری خودکار</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                همه‌ی نوبت‌ها، مهلت‌های لابراتوار، جراحی‌های ایمپلنت و رویدادهای درمانی در تقویم خورشیدی
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                navigate('/appointments')
+              }}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow-md shadow-sky-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ نوبت‌دهی جدید</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-      {/* Quick access — the calendar as the system's hub: one tap to any
-          module, not just to the specific events already listed below. */}
-      <div className="flex items-center gap-2 overflow-x-auto dock-scroll pb-1 -mx-1 px-1">
+      {/* Quick access pills rail */}
+      <div
+        data-testid="floot-calendar-pills"
+        className="flex items-center gap-2 overflow-x-auto dock-scroll pb-1 -mx-1 px-1"
+      >
         {[
           { path: '/patients', label: 'بیماران', icon: <Users size={14} /> },
           { path: '/appointments', label: 'نوبت‌دهی', icon: <CalendarPlus size={14} /> },
@@ -284,11 +323,36 @@ export default function CalendarPage() {
               h.tap()
               navigate(m.path)
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0 active:scale-95 transition-all-smooth"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-[#2A233D] hover:text-white shrink-0 active:scale-95 transition-all-smooth cursor-pointer shadow-xs"
           >
-            {m.icon} {m.label}
+            {m.icon} <span>{m.label}</span>
           </button>
         ))}
+      </div>
+
+      {/* Section Subheader */}
+      <div
+        data-testid="floot-calendar-section-header"
+        className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-slate-800"
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">نمای تقویم خورشیدی و رخدادها</h2>
+          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800">
+            {toJalaliStringPretty(selectedDate)}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            navigate('/appointments')
+          }}
+          data-testid="calendar-quick-add"
+          className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:text-sky-700 flex items-center gap-1 cursor-pointer press-scale"
+        >
+          <Plus size={13} strokeWidth={2.5} />
+          <span>ثبت نوبت</span>
+        </button>
       </div>
 
       <PersianCalendar

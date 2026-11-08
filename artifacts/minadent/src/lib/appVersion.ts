@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.45'
+export const APP_VERSION = '3.8.46'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-37'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-38'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -50,6 +50,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-38',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-39',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-40',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-41',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۵ (شناسه ممیزی MD-AUDIT-20261106-37 / فاز ۴۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-40) — استانداردسازی مهندسی و لوکس جهانی برای ماژول‌های لیست انتظار و نوبت‌های شناور (WaitingList) و گزارشات جامع و هوش مدیریتی (Reports): ارتقای هیرو کارت‌های لومینوس مجهز به آیکون‌های اسکوئرکل، نشان‌های سیستمی تخصیص خودکار وقت کنسلی و گزارش‌گیری بلادرنگ دفاتر دوگانه، ریل کپسولی فیلترها (استایل کپسولی ۲A233D تیره)، ساب‌هدرهای ماژول با دکمه‌های افزودن و چاپ کارنامه و شمارنده‌های هوشمند، کارت‌ها و ردیف‌های لیست انتظار، و استقلال دفاتر مالی بر اساس دستورالعمل CLINIC-RULES.md.'
+  'نسخه ۳.۸.۴۶ (شناسه ممیزی MD-AUDIT-20261106-38 / فاز ۴۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-41) — تکمیل ۱۰۰ درصدی ارتقا و یکپارچه‌سازی فوق استاندارد جهانی لوکس فلوت (Floot Luminous) برای تمامی ماژول‌های باقیمانده سامانه شامل بایگانی سوابق (Archive)، تقویم پیشرفته بالینی (Calendar)، مالی شخصی پزشک (PersonalFinance)، و نقشه راه هوشمندی سیستم (Roadmap): ارتقای کامل هیروهای لومینوس با آیکون‌های اسکوئرکل، نشان‌های امنیتی، ریل‌های کپسولی ۲A233D تیره، ساب‌هدرهای ماژول با اکشن‌های سریع و کارت‌های استاندارد، با حفظ استقلال کامل دفاتر دوگانه طبق سند CLINIC-RULES.md.'

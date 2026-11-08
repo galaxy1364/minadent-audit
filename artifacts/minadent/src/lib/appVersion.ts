@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.48'
+export const APP_VERSION = '3.8.49'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-40'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-41'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -53,6 +53,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-41',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-42',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-43',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-44',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۸ (شناسه ممیزی MD-AUDIT-20261106-40 / فاز ۴۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-43) — ارتقای ۱۰ از ۱۰ داشبورد مینادنت: دکمه‌ای و تعاملی شدن ۴ کارت نبض کلینیک (نوبت‌ها، در انتظار، طرح درمان، صندوق)، حذف شکاف‌ها و فاصله‌های نامتناسب عمودی با ساختار منسجم، ابعاد و استایل همگون ۸ میانبر شروع سریع، و اسلایدر لمسی سوایپ با دست چپ/راست برای بخش‌های اصلی شامل ۸ ماژول پرکاربرد در ۲ اسلاید ۴تایی (نوبت‌دهی، پرونده، درمان، صندوق | لابراتوار، اقساط، ایمپلنت، یادآوری).'
+  'نسخه ۳.۸.۴۹ (شناسه ممیزی MD-AUDIT-20261106-41 / فاز ۴۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-44) — تحول بنیادین ۱۰ از ۱۰ مرکز عملیات نوبت‌دهی و داشبورد مینادنت: فعال‌سازی قطعی و واکنش‌گرای سوئیچ دو ستونه و تمام عرض در ماژول‌های تخصصی داشبورد همراه با ذخیره‌سازی ماندگار، حذف کامل سبک بازشونده تو در تو (Zero Nested Drawers) در نوبت‌ها با Action Center تک‌مرحله‌ای فلت، اکشن‌های تک‌لمسی مستقیم تماس تلفنی، پیامک و واتساپ، انتقال بیمار به یونیت دندانپزشکی، تغییر وضعیت و تسویه حساب بدون لایه‌های مخفی و منطبق بر استانداردهای بین‌المللی PWA، iOS، Android و iPad.'

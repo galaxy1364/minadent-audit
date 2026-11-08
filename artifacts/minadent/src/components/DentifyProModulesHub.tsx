@@ -59,8 +59,25 @@ export function DentifyProModulesHub({
   onOpenSelfBooking,
 }: DentifyProModulesHubProps) {
   const navigate = useNavigate()
-  const [layoutMode, setLayoutMode] = useState<'two_column' | 'full_width'>('two_column')
+  const [layoutMode, setLayoutMode] = useState<'two_column' | 'full_width'>(() => {
+    try {
+      const stored = localStorage.getItem('minadent-modules-hub-layout')
+      return stored === 'full_width' || stored === 'two_column' ? stored : 'two_column'
+    } catch {
+      return 'two_column'
+    }
+  })
   const [showAlertDetails, setShowAlertDetails] = useState(false)
+
+  const handleSetLayoutMode = (mode: 'two_column' | 'full_width') => {
+    h.select()
+    setLayoutMode(mode)
+    try {
+      localStorage.setItem('minadent-modules-hub-layout', mode)
+    } catch {
+      // ignore
+    }
+  }
 
   const modules: ModuleCard[] = [
     {
@@ -279,14 +296,12 @@ export function DentifyProModulesHub({
           <span className="text-slate-500 px-1">چیدمان:</span>
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setLayoutMode('two_column')
-            }}
+            data-testid="toggle-two-column"
+            onClick={() => handleSetLayoutMode('two_column')}
             className={`px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 cursor-pointer ${
               layoutMode === 'two_column'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                : 'text-slate-500'
+                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
             <LayoutGrid size={11} />
@@ -294,14 +309,12 @@ export function DentifyProModulesHub({
           </button>
           <button
             type="button"
-            onClick={() => {
-              h.select()
-              setLayoutMode('full_width')
-            }}
+            data-testid="toggle-full-width"
+            onClick={() => handleSetLayoutMode('full_width')}
             className={`px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 cursor-pointer ${
               layoutMode === 'full_width'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                : 'text-slate-500'
+                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
             <Square size={11} />
@@ -310,14 +323,16 @@ export function DentifyProModulesHub({
         </div>
       </div>
 
-      {/* Pastel 2-Column Bento Grid (Photo 1 Match) */}
+      {/* Pastel 2-Column / Full-Width Bento Grid */}
       <div
-        className={`grid gap-3 ${
-          layoutMode === 'two_column' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+        className={`grid gap-2 sm:gap-3 transition-all ${
+          layoutMode === 'two_column' ? 'grid-cols-2' : 'grid-cols-1'
         }`}
+        data-testid="modules-hub-grid"
       >
         {modules.map((m) => {
           const IconComponent = m.icon
+          const isTwoCol = layoutMode === 'two_column'
           return (
             <div
               key={m.id}
@@ -329,34 +344,64 @@ export function DentifyProModulesHub({
                   navigate(m.path)
                 }
               }}
-              className={`p-4 rounded-3xl border ${m.pastelBg} ${m.borderColor} shadow-xs flex flex-col justify-between gap-3 cursor-pointer group hover:scale-[1.01] transition-all`}
+              className={`p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl border ${m.pastelBg} ${m.borderColor} shadow-xs flex flex-col justify-between cursor-pointer group hover:scale-[1.01] transition-all`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/80 text-3xs font-black shadow-2xs">
-                    {m.badgeText}
-                  </span>
-                  <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-900/70 flex items-center justify-center text-slate-400 group-hover:text-slate-700">
-                    <ArrowUpRight size={13} />
+              {isTwoCol ? (
+                /* Two-Column Card: Ergonomic Vertical Squircle Architecture */
+                <div className="flex flex-col justify-between h-full gap-2 text-right">
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-1">
+                      <div className="w-5 h-5 rounded-lg bg-white/80 dark:bg-slate-900/70 flex items-center justify-center text-slate-400 group-hover:text-slate-700 shrink-0">
+                        <ArrowUpRight size={11} />
+                      </div>
+                      <span className="px-1.5 py-0.5 rounded-full bg-white/95 dark:bg-slate-900/90 text-4xs font-black shadow-2xs truncate max-w-[80px]">
+                        {m.badgeText}
+                      </span>
+                    </div>
+                    <div
+                      className={`w-8 h-8 rounded-xl ${m.iconBg} flex items-center justify-center shrink-0 shadow-xs`}
+                    >
+                      <IconComponent size={16} />
+                    </div>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 text-right">
-                  <div>
-                    <h4 className={`text-sm font-black ${m.textColor}`}>
+                  <div className="min-w-0">
+                    <h4 className={`text-xs font-black truncate ${m.textColor}`}>
                       {m.title}
                     </h4>
-                    <p className="text-3xs text-slate-600 dark:text-slate-400 mt-0.5 font-medium line-clamp-1">
+                    <p className="text-4xs text-slate-600 dark:text-slate-400 mt-0.5 font-medium line-clamp-1">
                       {m.description}
                     </p>
                   </div>
-                  <div
-                    className={`w-11 h-11 rounded-2xl ${m.iconBg} flex items-center justify-center shrink-0 shadow-sm`}
-                  >
-                    <IconComponent size={20} />
+                </div>
+              ) : (
+                /* Full-Width Card: Expansive Horizontal Command Row */
+                <div className="flex items-center justify-between gap-3 w-full">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/80 text-3xs font-black shadow-2xs">
+                      {m.badgeText}
+                    </span>
+                    <div className="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-900/70 flex items-center justify-center text-slate-400 group-hover:text-slate-700 shrink-0">
+                      <ArrowUpRight size={13} />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 text-right min-w-0">
+                    <div className="min-w-0">
+                      <h4 className={`text-sm font-black truncate ${m.textColor}`}>
+                        {m.title}
+                      </h4>
+                      <p className="text-3xs text-slate-600 dark:text-slate-400 mt-0.5 font-medium line-clamp-1">
+                        {m.description}
+                      </p>
+                    </div>
+                    <div
+                      className={`w-10 h-10 rounded-2xl ${m.iconBg} flex items-center justify-center shrink-0 shadow-sm`}
+                    >
+                      <IconComponent size={18} />
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           )
         })}

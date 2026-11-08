@@ -1737,6 +1737,8 @@ export default function Appointments() {
               const spec = detectSpecialty(appt.type || appt.notes || tm.label)
               const isToday = appt.date === todayStr
               const theme = tileThemes[getHashColor(appt.patient_id || appt.id)]
+              const cardRawPhone = appt.patient?.phone || ''
+              const cardCleanPhone = cardRawPhone ? cardRawPhone.replace(/\D/g, '').replace(/^0/, '98') : null
               return (
                 <div
                   key={appt.id}
@@ -1859,6 +1861,34 @@ export default function Appointments() {
 
                     {/* Quick status & workflow buttons */}
                     <div className="flex items-center gap-1 shrink-0">
+                      {cardCleanPhone && (
+                        <a
+                          href={`tel:${cardCleanPhone}`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                          }}
+                          className="p-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 border border-teal-200/60 transition-colors"
+                          title="تماس مستقیم با بیمار"
+                        >
+                          <Phone size={12} />
+                        </a>
+                      )}
+                      {cardCleanPhone && (
+                        <a
+                          href={`https://wa.me/${cardCleanPhone}?text=${encodeURIComponent(`سلام ${patientName(appt)} عزیز، نوبت دندانپزشکی شما برای تاریخ ${toJalaliStringPretty(appt.date)} ساعت ${toPersianDigits(appt.start_time)} رزرو شده است.`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                          }}
+                          className="p-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/60 transition-colors"
+                          title="ارسال پیام واتساپ"
+                        >
+                          <MessageSquare size={12} />
+                        </a>
+                      )}
                       {appt.status === 'scheduled' && (
                         <button
                           type="button"
@@ -2922,6 +2952,13 @@ export default function Appointments() {
             navigate('/treatments', {
               state: { quickTreatPatientId: selectedDrawerAppt.patient_id },
             })
+          }
+        }}
+        onOpenBilling={() => {
+          if (selectedDrawerAppt?.patient_id) {
+            navigate(`/patients/${selectedDrawerAppt.patient_id}`, { state: { initialTab: 'payments' } })
+          } else {
+            navigate('/billing')
           }
         }}
       />

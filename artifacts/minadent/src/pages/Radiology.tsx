@@ -24,6 +24,7 @@ import {
   LayoutGrid,
   List,
   Phone,
+  ShieldCheck,
 } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
 import { fetchRadiologyImages, fetchPatients, createRadiologyImage, updateRadiologyImage } from '../lib/api'
@@ -819,70 +820,103 @@ export default function Radiology() {
           </div>
         </div>
       )}
-      <ModuleHeader
-        moduleKey="radiology"
-        title="رادیولوژی"
-        subtitle="مدیریت تصاویر رادیولوژی بیماران"
-        action={
-          <Button variant="primary" onClick={openUploadModal}>
-            <Plus size={16} className="inline ml-1" /> ثبت تصویر
-          </Button>
-        }
-      />
+      {/* Floot Luminous Hero Header */}
+      <section
+        data-testid="floot-radiology-hero"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-sky-50/90 via-indigo-50/60 to-blue-100/50 dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-900/90 border border-indigo-200/70 dark:border-indigo-800/60 shadow-xs"
+      >
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-indigo-100 dark:border-indigo-800/50 shadow-xs flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <Camera size={24} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                  رادیولوژی و تصویربرداری تشخیصی
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
+                  <ShieldCheck size={11} strokeWidth={2.6} />
+                  <span>آرشیو DICOM / PACS</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+                آرشیو تصاویر OPG، پری‌اپیکال، CBCT، تگ‌گذاری دندانی و خروجی ZIP
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={openUploadModal}
+              className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+              aria-label="ثبت جدید تصویر رادیولوژی"
+            >
+              <Plus size={16} strokeWidth={2.6} />
+              <span>+ ثبت جدید</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-      {/* Stats Cards */}
-      <ReorderableStatGrid
-        storageKey="radiology"
-        items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="radiology"
-                icon={<Image size={20} />}
-                label="کل تصاویر"
-                value={formatNumber(stats.total)}
-              />
-            ),
-          },
-          {
-            key: 'pano',
-            node: (
-              <ModuleStatCard
-                moduleKey="radiology"
-                icon={<Camera size={20} />}
-                label="پانورامیک"
-                value={formatNumber(stats.panoramic)}
-              />
-            ),
-          },
-          {
-            key: 'peri',
-            node: (
-              <ModuleStatCard
-                moduleKey="radiology"
-                icon={<Smile size={20} />}
-                label="پری‌اپیکال"
-                value={formatNumber(stats.periapical)}
-              />
-            ),
-          },
-          {
-            key: 'month',
-            node: (
-              <ModuleStatCard
-                moduleKey="radiology"
-                icon={<Image size={20} />}
-                label="تصاویر این ماه"
-                value={formatNumber(stats.thisMonth)}
-              />
-            ),
-          },
-        ]}
-      />
+      {/* Stats Cards - hidden on small mobile to favor gallery access */}
+      <div className="hidden sm:block">
+        <ReorderableStatGrid
+          storageKey="radiology"
+          items={[
+            {
+              key: 'total',
+              node: (
+                <ModuleStatCard
+                  moduleKey="radiology"
+                  icon={<Image size={20} />}
+                  label="کل تصاویر"
+                  value={formatNumber(stats.total)}
+                />
+              ),
+            },
+            {
+              key: 'pano',
+              node: (
+                <ModuleStatCard
+                  moduleKey="radiology"
+                  icon={<Camera size={20} />}
+                  label="پانورامیک"
+                  value={formatNumber(stats.panoramic)}
+                />
+              ),
+            },
+            {
+              key: 'peri',
+              node: (
+                <ModuleStatCard
+                  moduleKey="radiology"
+                  icon={<Smile size={20} />}
+                  label="پری‌اپیکال"
+                  value={formatNumber(stats.periapical)}
+                />
+              ),
+            },
+            {
+              key: 'month',
+              node: (
+                <ModuleStatCard
+                  moduleKey="radiology"
+                  icon={<Image size={20} />}
+                  label="تصاویر این ماه"
+                  value={formatNumber(stats.thisMonth)}
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
 
-      {/* Quick Type Filter Pills (Horizontal Dock-Scroll Rail matching Patients.tsx & Laboratory.tsx) */}
-      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
+      {/* Quick Type Filter Pills */}
+      <div
+        data-testid="floot-radiology-pills"
+        className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1"
+      >
         <button
           type="button"
           onClick={() => {
@@ -891,7 +925,7 @@ export default function Radiology() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
-              ? 'bg-primary-600 text-white shadow-xs'
+              ? 'bg-[#2A233D] text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
@@ -1076,13 +1110,27 @@ export default function Radiology() {
       <div className={`grid grid-cols-1 ${viewMode === 'table' ? 'lg:grid-cols-1' : 'lg:grid-cols-3'} gap-6`}>
         {/* Image Grid or Table */}
         <Card className={`p-5 ${viewMode === 'table' ? 'lg:col-span-1' : 'lg:col-span-2'}`}>
-          <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
-            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">
-              تصاویر رادیولوژی
-              <span className="text-xs font-normal text-slate-500 mr-2">
-                ({toPersianDigits(filteredImages.length)} تصویر)
-              </span>
-            </h2>
+          <div
+            data-testid="floot-radiology-section-header"
+            className="flex items-center justify-between gap-3 mb-4 flex-wrap"
+          >
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <span>گالری رادیولوژی</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+                  {toPersianDigits(filteredImages.length)} تصویر ثبت‌شده
+                </span>
+              </h2>
+              <button
+                type="button"
+                data-testid="radiology-quick-add"
+                onClick={openUploadModal}
+                className="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
+              >
+                <Plus size={13} strokeWidth={2.6} />
+                <span>+ افزودن</span>
+              </button>
+            </div>
             <div className="flex items-center gap-2">
               {filteredImages.length > 0 && (
                 <button
@@ -1184,6 +1232,7 @@ export default function Radiology() {
                 return (
                   <div
                     key={img.id}
+                    data-testid="floot-radiology-card"
                     role="button"
                     tabIndex={0}
                     aria-label={`مشاهده تصویر رادیولوژی ${img.description || meta?.label || ''}`.trim()}

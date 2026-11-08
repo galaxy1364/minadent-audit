@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.42'
+export const APP_VERSION = '3.8.43'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-34'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-35'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -47,6 +47,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-35',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-36',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-37',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-38',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۴۲ (شناسه ممیزی MD-AUDIT-20261106-34 / فاز ۳۷: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-37) — استانداردسازی مهندسی و جهانی یکپارچه فلوپ برای ماژول‌های مالی و حسابداری، لابراتوار و پروتز دندانی، و ایمپلنتولوژی و جراحی: ارتقای هیرو کارت‌های لومینوس گرادیان با آیکون‌های اسکوئرکل، ریل کپسولی فیلترها (با دکمه‌های کپسولی اسلیت ۲A233D تیره در حالت فعال)، ساب‌هدرهای ماژول با دکمه بنفش افزودن و شمارنده رکوردها، کارت‌های عملکردی فلوپ، و حفظ کامل استقلال دفاتر دوگانه مالی مطب (درآمد کلینیک و تسویه پزشکان بر اساس سند CLINIC-RULES.md).'
+  'نسخه ۳.۸.۴۳ (شناسه ممیزی MD-AUDIT-20261106-35 / فاز ۳۸: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-38) — استانداردسازی مهندسی و لوکس جهانی برای ماژول‌های نسخه‌نویسی و دارودرمانی، رادیولوژی و تصویربرداری تشخیصی، و مرکز یادآوری و آلارم‌های هوشمند: ارتقای هیرو کارت‌های لومینوس با آیکون‌های اسکوئرکل، ریل کپسولی فیلترها (استایل کپسولی ۲A233D تیره)، ساب‌هدرهای ماژول با دکمه بنفش افزودن و شمارنده رکوردها، و تضمین بیلد پروداکشن بدون خطای تایپ‌اسکریپت.'

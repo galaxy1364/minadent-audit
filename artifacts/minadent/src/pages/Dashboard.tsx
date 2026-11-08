@@ -740,35 +740,48 @@ function AdminDashboard({ role }: { role: string }) {
             </button>
           </div>
           <div className="flex items-center gap-1.5">
-            {/* 2-Column vs Full-Width Layout Toggle */}
-            <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold">
+            {/* 2-Column vs Full-Width Layout Toggle (Touch-Safe & Instant 1-Touch Switching) */}
+            <div
+              className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold shadow-2xs"
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+            >
               <button
                 type="button"
                 data-testid="toggle-two-column"
-                onClick={() => handleSetDashboardLayout('two_column')}
-                className={`px-2 py-0.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleSetDashboardLayout('two_column')
+                }}
+                className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer min-h-[28px] ${
                   dashboardLayout === 'two_column'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    ? 'bg-purple-600 text-white dark:bg-purple-500 shadow-xs font-black'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
                 title="نمایش دو ستونه"
+                aria-label="نمایش دو ستونه"
               >
-                <LayoutGrid size={11} />
-                <span className="hidden sm:inline">دو ستونه</span>
+                <LayoutGrid size={13} strokeWidth={2.4} />
+                <span className="text-3xs font-extrabold">۲ ستون</span>
               </button>
               <button
                 type="button"
                 data-testid="toggle-full-width"
-                onClick={() => handleSetDashboardLayout('full_width')}
-                className={`px-2 py-0.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleSetDashboardLayout('full_width')
+                }}
+                className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer min-h-[28px] ${
                   dashboardLayout === 'full_width'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    ? 'bg-purple-600 text-white dark:bg-purple-500 shadow-xs font-black'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
                 title="نمایش تمام‌عرض"
+                aria-label="نمایش تمام‌عرض"
               >
-                <Square size={11} />
-                <span className="hidden sm:inline">تمام‌عرض</span>
+                <Square size={13} strokeWidth={2.4} />
+                <span className="text-3xs font-extrabold">تمام‌عرض</span>
               </button>
             </div>
 

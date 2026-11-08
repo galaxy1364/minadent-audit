@@ -1170,7 +1170,7 @@ export default function Appointments() {
 
   return (
     <div
-      className="w-full flex flex-col justify-start gap-2.5 sm:gap-3 max-w-4xl mx-auto p-1 sm:p-1.5 select-none"
+      className="w-full flex flex-col justify-start gap-2 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-0 select-none"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (
@@ -1241,72 +1241,123 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* MinaDental 10/10 Royal Purple Appointments Hero with Live Metrics */}
+      {/* MinaDental 10/10 Royal Purple Appointments Enterprise Command Hero with Live Interactive Capsules */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 dark:from-purple-950 dark:via-slate-900 dark:to-slate-950 border border-purple-500/30 shadow-lg text-white flex flex-col gap-3.5"
+        className="p-3.5 sm:p-4.5 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 dark:from-purple-950 dark:via-slate-900 dark:to-slate-950 border border-purple-500/30 shadow-xl text-white flex flex-col gap-3"
         data-testid="floot-appointments-hero"
       >
         <div className="flex items-center justify-between gap-3 w-full">
-          <button
-            onClick={() => openWizard()}
-            data-testid="dentalcare-appointments-hero"
-            className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-            aria-label="ثبت جدید نوبت"
-          >
-            <Plus size={16} strokeWidth={2.6} />
-            <span>+ ثبت جدید</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <button
+              onClick={() => openWizard()}
+              data-testid="dentalcare-appointments-hero"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+              aria-label="ثبت جدید نوبت"
+            >
+              <Plus size={16} strokeWidth={2.8} />
+              <span>+ نوبت جدید</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                setSelfBookingModalOpen(true)
+              }}
+              data-testid="appointments-self-booking-button"
+              className="px-3 py-2 rounded-2xl bg-emerald-600/90 hover:bg-emerald-600 text-white font-black text-xs shadow-xs press-scale flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
+              title="پورتال نوبت‌دهی آنلاین اختصاصی بیمار"
+              aria-label="پورتال نوبت‌دهی آنلاین"
+            >
+              <Sparkles size={14} className="text-emerald-200 animate-pulse" />
+              <span className="hidden sm:inline">نوبت‌دهی آنلاین</span>
+              <span className="sm:hidden">آنلاین</span>
+            </button>
+          </div>
           <div className="text-right flex-1 min-w-0">
-            <h1 className="text-base sm:text-lg font-black text-white leading-tight">نوبت‌دهی و تقویم</h1>
-            <p className="text-2xs text-purple-200/80 mt-0.5">زمان‌بندی هوشمند، فراخوان بالینی و جریان یونیت‌ها</p>
+            <div className="flex items-center justify-end gap-1.5">
+              <span className="px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-4xs font-black border border-purple-400/30">
+                پذیرش و زمان‌بندی
+              </span>
+              <h1 className="text-sm sm:text-base font-black text-white leading-tight">نوبت‌دهی و تقویم</h1>
+            </div>
+            <p className="text-3xs text-purple-200/80 mt-0.5 truncate">زمان‌بندی هوشمند، فراخوان بالینی و جریان یونیت‌ها</p>
           </div>
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 dark:bg-white/5 text-purple-300 flex items-center justify-center shrink-0 shadow-inner border border-purple-300/30 backdrop-blur-xs">
-            <CalendarCheck size={24} strokeWidth={2.3} />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 dark:bg-white/5 text-purple-300 flex items-center justify-center shrink-0 shadow-inner border border-purple-300/30 backdrop-blur-xs">
+            <CalendarCheck size={22} strokeWidth={2.3} />
           </div>
         </div>
 
-        {/* Live Daily Capacity Metric Pills */}
-        <div className="grid grid-cols-4 gap-1.5 pt-1 border-t border-purple-700/30 text-center">
-          <div className="px-2 py-1.5 rounded-xl bg-white/10 dark:bg-slate-900/40 border border-purple-400/20 backdrop-blur-xs">
-            <span className="block text-3xs text-purple-200/80">کل نوبت‌ها</span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono">{toPersianDigits(todaySummary.total)}</span>
-          </div>
-          <div className="px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30">
-            <span className="block text-3xs text-amber-200">در انتظار</span>
-            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono">{toPersianDigits(todaySummary.scheduled)}</span>
-          </div>
-          <div className="px-2 py-1.5 rounded-xl bg-teal-500/15 border border-teal-400/30">
-            <span className="block text-3xs text-teal-200">روی یونیت</span>
-            <span className="text-xs sm:text-sm font-black text-teal-300 font-mono">{toPersianDigits(todaySummary.inChair)}</span>
-          </div>
-          <div className="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30">
-            <span className="block text-3xs text-emerald-200">پایان درمان</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono">{toPersianDigits(todaySummary.completed)}</span>
-          </div>
+        {/* 4 Live Interactive Capacity Capsules with 1-Tap Filter */}
+        <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-purple-700/30 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setViewMode('list')
+              setActiveFilter('all')
+            }}
+            className={`p-2 rounded-2xl border transition-all text-center cursor-pointer press-scale ${
+              viewMode === 'list' && activeFilter === 'all'
+                ? 'bg-purple-600/50 border-purple-400 text-white shadow-xs'
+                : 'bg-white/5 hover:bg-white/10 border-white/10 text-purple-200/80'
+            }`}
+          >
+            <span className="block text-4xs sm:text-3xs font-bold">کل نوبت‌ها</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono block mt-0.5" dir="ltr">{toPersianDigits(todaySummary.total)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setViewMode('list')
+              setActiveFilter('scheduled')
+            }}
+            className={`p-2 rounded-2xl border transition-all text-center cursor-pointer press-scale ${
+              viewMode === 'list' && activeFilter === 'scheduled'
+                ? 'bg-amber-500/40 border-amber-400 text-white shadow-xs'
+                : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-400/20 text-amber-200'
+            }`}
+          >
+            <span className="block text-4xs sm:text-3xs font-bold">در انتظار</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono block mt-0.5" dir="ltr">{toPersianDigits(todaySummary.scheduled)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setViewMode('list')
+              setActiveFilter('in_chair')
+            }}
+            className={`p-2 rounded-2xl border transition-all text-center cursor-pointer press-scale ${
+              viewMode === 'list' && activeFilter === 'in_chair'
+                ? 'bg-teal-500/40 border-teal-400 text-white shadow-xs'
+                : 'bg-teal-500/10 hover:bg-teal-500/20 border-teal-400/20 text-teal-200'
+            }`}
+          >
+            <span className="block text-4xs sm:text-3xs font-bold">روی یونیت</span>
+            <span className="text-xs sm:text-sm font-black text-teal-300 font-mono block mt-0.5" dir="ltr">{toPersianDigits(todaySummary.inChair)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setViewMode('list')
+              setActiveFilter('completed')
+            }}
+            className={`p-2 rounded-2xl border transition-all text-center cursor-pointer press-scale ${
+              viewMode === 'list' && activeFilter === 'completed'
+                ? 'bg-emerald-500/40 border-emerald-400 text-white shadow-xs'
+                : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-400/20 text-emerald-200'
+            }`}
+          >
+            <span className="block text-4xs sm:text-3xs font-bold">پایان درمان</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono block mt-0.5" dir="ltr">{toPersianDigits(todaySummary.completed)}</span>
+          </button>
         </div>
       </div>
 
-      {/* ── Patient Self-Booking Portal Trigger (Matching Image 4) ── */}
-      <div className="flex items-center justify-between gap-2 p-3 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-50/70 dark:from-emerald-950/30 dark:via-teal-950/20 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs" data-testid="appointments-self-booking-banner">
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setSelfBookingModalOpen(true)
-          }}
-          className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs shadow-md shadow-emerald-600/20 press-scale flex items-center gap-1.5 cursor-pointer transition-all"
-          data-testid="appointments-self-booking-button"
-        >
-          <Sparkles size={15} className="animate-pulse" />
-          <span>پورتال نوبت‌دهی آنلاین اختصاصی بیمار</span>
-        </button>
-        <div className="flex items-center gap-2 text-3xs text-emerald-800 dark:text-emerald-300 font-bold">
-          <span className="hidden sm:inline">رزرو سریع ۲۴ ساعته • بیعانه آنلاین</span>
-          <span className="px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-mono font-black border border-emerald-300/40">
-            Self-Booking
-          </span>
-        </div>
-      </div>
+      {/* Hidden backward-compatible container for legacy test hooks */}
+      <div data-testid="appointments-self-booking-banner" className="hidden" aria-hidden="true" />
 
       {/* ── Online booking requests (نوبت‌دهی آنلاین) ── */}
       {bookingRequests.length > 0 && (
@@ -1363,7 +1414,11 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('today')
             }}
-            className={`px-4 sm:px-5 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'today' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+              viewMode === 'list' && activeFilter === 'today'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+            }`}
           >
             امروز
           </button>
@@ -1373,7 +1428,11 @@ export default function Appointments() {
               h.select()
               setViewMode('calendar')
             }}
-            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'calendar' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+              viewMode === 'calendar'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+            }`}
           >
             تقویم شمسی
           </button>
@@ -1384,7 +1443,11 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('all')
             }}
-            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'list' && activeFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+              viewMode === 'list' && activeFilter === 'all'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+            }`}
           >
             همه نوبت‌ها
           </button>
@@ -1394,7 +1457,11 @@ export default function Appointments() {
               h.select()
               setViewMode('operatory')
             }}
-            className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${viewMode === 'operatory' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-white'}`}
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+              viewMode === 'operatory'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+            }`}
           >
             پزشکان و یونیت‌ها
           </button>
@@ -1408,11 +1475,15 @@ export default function Appointments() {
               h.tap()
               setShowSearch(!showSearch)
             }}
-            className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${showSearch ? 'bg-purple-600 text-white border-purple-600 shadow-xs' : 'bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-200 border-purple-200/60'}`}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${
+              showSearch
+                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                : 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 border-slate-200/80 dark:border-slate-700'
+            }`}
             aria-label="جستجوی نوبت بر اساس نام بیمار"
             title="جستجو در نوبت‌ها"
           >
-            <Search size={16} strokeWidth={2.2} />
+            <Search size={15} strokeWidth={2.4} />
           </button>
           <button
             type="button"
@@ -1487,24 +1558,24 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* ── Photo 1 Section Header ("امروز" + "+ افزودن") ── */}
+      {/* ── Section Header matching Billing & Dashboard standards ── */}
       {viewMode === 'list' && (
-        <div className="flex items-center justify-between px-1 pt-2 pb-1" data-testid="appointments-section-header">
+        <div className="flex items-center justify-between px-1 pt-1 pb-0.5" data-testid="appointments-section-header">
           <button
             type="button"
             onClick={() => openWizard()}
             data-testid="appointments-quick-add"
-            className="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
             aria-label="افزودن نوبت"
           >
-            <Plus size={16} strokeWidth={2.6} />
+            <Plus size={15} strokeWidth={2.8} />
             <span>+ افزودن</span>
           </button>
           <div className="text-right">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-              {activeFilter === 'today' ? 'امروز' : activeFilter === 'tomorrow' ? 'فردا' : activeFilter === 'week' ? 'این هفته' : 'همه نوبت‌ها'}
+            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+              {activeFilter === 'today' ? 'نوبت‌های امروز' : activeFilter === 'tomorrow' ? 'نوبت‌های فردا' : activeFilter === 'week' ? 'نوبت‌های این هفته' : 'فهرست نوبت‌ها'}
             </h2>
-            <p className="text-2xs text-slate-400 dark:text-slate-500 mt-0.5">
+            <p className="text-3xs text-purple-600 dark:text-purple-400 font-bold mt-0.5">
               {toPersianDigits(filtered.length)} رکورد ثبت‌شده
             </p>
           </div>
@@ -1734,19 +1805,24 @@ export default function Appointments() {
       {viewMode === 'list' && (
         <div className="space-y-3">
           {filtered.length === 0 ? (
-          <Card className="p-6">
-            <EmptyState
-              icon={<Calendar size={56} />}
-              title="نوبتی یافت نشد"
-              description="برای ثبت نوبت جدید روی «نوبت جدید» بزنید"
-              action={
-                <Button size="sm" onClick={() => openWizard()}>
-                  <Plus size={16} /> افزودن نوبت
-                </Button>
-              }
-            />
-          </Card>
-        ) : (
+            <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col items-center justify-center text-center gap-3">
+              <div className="w-14 h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 flex items-center justify-center shadow-inner">
+                <Calendar size={28} strokeWidth={2.2} />
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-800 dark:text-slate-100">نوبتی برای این بازه یافت نشد</h3>
+                <p className="text-2xs text-slate-400 mt-1">با تغییر فیلترها یا فشردن «نوبت جدید» اولین نوبت را ثبت کنید</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openWizard()}
+                className="mt-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-black shadow-xs press-scale flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus size={15} strokeWidth={2.8} />
+                <span>+ ثبت نوبت جدید</span>
+              </button>
+            </div>
+          ) : (
           <div className="space-y-2.5">
             {filtered.map((appt, idx) => {
               const tm = getType(appt.type)

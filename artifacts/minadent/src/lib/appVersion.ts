@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.53'
+export const APP_VERSION = '3.8.54'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-44'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-45'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -58,6 +58,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-46',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-47',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-48',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-49',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۵۳ (شناسه ممیزی MD-AUDIT-20261106-44 / فاز ۴۸: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-48) — بازطراحی جامع ۱۰ از ۱۰ سراسری تمام ماژول‌های مینادنت (مالی و خزانه‌داری صیادی، جراحی ایمپلنت، سفارشات لابراتوار، مرکز یادآوری، درمان و پرونده بیمار)، صفر کردن کامل فواصل زیر داک در تمام صفحات، هاب عملیاتی تخت بدون کشوی تودرتو، حذف فیلترها و سرچ‌های تکراری و ارتقای شیت‌های مودال موبایل.'
+  'نسخه ۳.۸.۵۴ (شناسه ممیزی MD-AUDIT-20261106-45 / فاز ۴۹: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-49) — بازطراحی کامل ۱۰ از ۱۰ ماژول نوبت‌دهی و تقویم بالینی، چسباندن صفر-فاصله به داک بالا و حذف کادر ایمنی در تمام صفحات، هیرو سلطنتی بنفش با ۴ کپسول فیلتر لمسی و پورتال رزرو ادغام‌شده، اصلاح دکمه سوییچ ۲ ستونه و تمام‌عرض در داشبورد، حذف کشوهای تو در تو و صفر کردن فواصل داک بالا و پایین.'

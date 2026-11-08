@@ -1465,14 +1465,10 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* ═══ Safety Testing Advisory Banner (Accessible sr-only on Dashboard root to maintain 0-gap attachment) ═══ */}
+      {/* ═══ Safety Testing Advisory Banner (Accessible sr-only to maintain 0-gap dock attachment across all modules) ═══ */}
       {showTestBanner && (
         <div
-          className={
-            location.pathname === '/'
-              ? 'sr-only'
-              : 'px-3.5 py-1 bg-violet-50/70 dark:bg-slate-900/90 border-b border-violet-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs max-w-7xl mx-auto w-full select-none'
-          }
+          className="sr-only"
           data-testid="floot-safety-banner"
         >
           <button

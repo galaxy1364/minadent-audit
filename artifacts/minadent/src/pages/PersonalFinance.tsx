@@ -329,43 +329,42 @@ export default function PersonalFinance() {
   return (
     <div
       className="space-y-4"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
             <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-3xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
         </div>
       )}
-      {/* Floot Luminous Hero */}
+      {/* ── Royal Purple Personal Finance Command Center (10/10 Enterprise Gold Standard) ── */}
       <div
         data-testid="floot-personal-finance-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-emerald-50/90 via-teal-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-emerald-950/40 dark:to-slate-900/90 border border-emerald-200/70 dark:border-emerald-800/60 shadow-xs"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-emerald-200/60 dark:border-emerald-700/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-              <Wallet size={24} strokeWidth={2.2} />
+            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+              <Wallet size={26} strokeWidth={2.4} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
                   مدیریت مالی شخصی پزشکان و مدیران
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>تراز دفاتر مالی مستقل (طبق سند CLINIC-RULES.md)</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-xs text-purple-200/80 font-medium mt-1">
                 وام، اجاره، چک و تعهدات شخصی — کاملاً تفکیک‌شده از دفاتر صندوق و درآمدهای کلینیک
               </p>
             </div>
@@ -374,11 +373,42 @@ export default function PersonalFinance() {
             <button
               type="button"
               onClick={openCreate}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md shadow-emerald-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             >
-              <Plus size={16} strokeWidth={2.6} />
+              <Plus size={16} strokeWidth={2.8} />
               <span>+ ثبت تعهد مالی جدید</span>
             </button>
+          </div>
+        </div>
+
+        {/* 4 Live Personal Finance Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">مانده بدهی فعال</span>
+            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
+              {formatCurrency(stats.totalOwed)} ت
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل پرداخت‌شده</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-400 font-mono mt-0.5 block" dir="ltr">
+              {formatCurrency(stats.totalPaid)} ت
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">تعهدات فعال</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.activeCount)} مورد
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">تسویه کامل</span>
+            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.completedCount)} مورد
+            </span>
           </div>
         </div>
       </div>

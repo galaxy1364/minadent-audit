@@ -543,7 +543,7 @@ export function Modal({
   // header visible above it / cause horizontal clipping.
   return createPortal(
     <div
-      className={`app-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-2.5 sm:p-4 animate-in fade-in duration-200`}
+      className={`app-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-200`}
       onClick={() => {
         h.cancel()
         onClose()
@@ -559,7 +559,7 @@ export function Modal({
         className={`w-full ${sizes[size]} bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl shadow-2xl border border-slate-200/60 dark:border-slate-800/80 overflow-y-auto focus:outline-none ${
           isFull
             ? 'h-[100dvh] rounded-none fullmodal-in'
-            : 'rounded-3xl max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200'
+            : 'rounded-t-3xl sm:rounded-3xl max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200 pb-safe sm:pb-0'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -675,27 +675,27 @@ export function Wizard({
               className="flex-1 flex flex-col items-center gap-1.5 min-w-0"
             >
               <div
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth shrink-0 ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-black transition-all-smooth shrink-0 shadow-xs ${
                   i < step
-                    ? 'bg-primary-700 text-white'
+                    ? 'bg-gradient-to-br from-purple-600 to-indigo-700 text-white shadow-purple-600/30'
                     : i === step
-                      ? 'bg-primary-700 text-white ring-4 ring-primary-100 dark:ring-primary-900/40 pulse-glow'
-                      : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
+                      ? 'bg-gradient-to-br from-purple-600 to-indigo-700 text-white ring-4 ring-purple-500/25 pulse-glow'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                 }`}
               >
-                {i < step ? <CheckCircle2 size={18} /> : toPersianDigits(i + 1)}
+                {i < step ? <CheckCircle2 size={18} strokeWidth={2.5} /> : toPersianDigits(i + 1)}
               </div>
               <span
-                className={`text-3xs sm:text-2xs font-semibold text-center leading-tight truncate w-full ${i <= step ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}`}
+                className={`text-3xs sm:text-2xs font-bold text-center leading-tight truncate w-full ${i <= step ? 'text-purple-900 dark:text-purple-200' : 'text-slate-400 dark:text-slate-500'}`}
               >
                 {s.label}
               </span>
             </button>
           ))}
         </div>
-        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-l from-primary-400 to-primary-600 rounded-full transition-all-smooth"
+            className="h-full bg-gradient-to-l from-purple-500 via-indigo-600 to-purple-700 rounded-full transition-all-smooth"
             style={{ width: `${((step + 1) / steps.length) * 100}%` }}
           />
         </div>

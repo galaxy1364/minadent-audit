@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.52'
+export const APP_VERSION = '3.8.53'
 export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-43'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-44'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -57,6 +57,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-45',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-46',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-47',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-48',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۵۲ (شناسه ممیزی MD-AUDIT-20261106-43 / فاز ۴۷: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-47) — بازطراحی کامل ۱۰ از ۱۰ ماژول نوبت‌دهی و تقویم بالینی مینادنت، حذف کامل کشوهای تودرتو و لایه‌های پنهان، هاب عملیاتی تخت درون هر کارت با تغییر وضعیت ۱-لمسی و دسترسی مستقیم بالینی، یکپارچه‌سازی رنگ سلطنتی بنفش روی تقویم و نوبت‌ها، رفع فضای مرده مودال‌ها.'
+  'نسخه ۳.۸.۵۳ (شناسه ممیزی MD-AUDIT-20261106-44 / فاز ۴۸: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-48) — بازطراحی جامع ۱۰ از ۱۰ سراسری تمام ماژول‌های مینادنت (مالی و خزانه‌داری صیادی، جراحی ایمپلنت، سفارشات لابراتوار، مرکز یادآوری، درمان و پرونده بیمار)، صفر کردن کامل فواصل زیر داک در تمام صفحات، هاب عملیاتی تخت بدون کشوی تودرتو، حذف فیلترها و سرچ‌های تکراری و ارتقای شیت‌های مودال موبایل.'

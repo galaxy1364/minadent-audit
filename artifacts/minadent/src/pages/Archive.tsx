@@ -404,8 +404,7 @@ export default function Archive() {
 
   return (
     <div
-      className="space-y-6 pb-24"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      className="space-y-4"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (

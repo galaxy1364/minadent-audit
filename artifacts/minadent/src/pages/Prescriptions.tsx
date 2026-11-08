@@ -847,7 +847,7 @@ export default function Prescriptions() {
   }
 
   return (
-    <div className="space-y-6 pb-24" {...ptr.handlers}>
+    <div className="space-y-4" {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">

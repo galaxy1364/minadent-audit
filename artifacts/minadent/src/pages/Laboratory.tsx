@@ -1602,55 +1602,17 @@ export default function Laboratory() {
 
   const renderOrdersView = () => (
     <div className="space-y-3.5">
-      {/* Search Input matching Photo 5 */}
-      <div className="relative">
-        <input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="جستجو بیمار یا لابراتوار..."
-          aria-label="جستجو بیمار یا لابراتوار"
-          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-pink-500"
-        />
-        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-      </div>
-
-      {/* Filter Chips Rail matching Photo 5 */}
-      <div className="scroll-rail-affordance flex items-center justify-between gap-2 overflow-x-auto dock-scroll no-scrollbar py-1">
-        <div className="flex items-center gap-2">
-          {[
-            { key: 'all', label: 'همه' },
-            { key: 'ordered', label: 'ارسال‌شده' },
-            { key: 'in_progress', label: 'در حال ساخت' },
-            { key: 'ready', label: 'دریافت‌شده' },
-            { key: 'delivered', label: 'تحویل بیمار' },
-          ].map((chip) => {
-            const isActive =
-              chip.key === 'all'
-                ? quickFilter === 'all' && (!filterStatus || filterStatus === 'all')
-                : quickFilter === chip.key || filterStatus === chip.key
-            return (
-              <button
-                key={chip.key}
-                onClick={() => {
-                  h.select()
-                  if (chip.key === 'all') {
-                    setQuickFilter('all')
-                    setFilterStatus('')
-                  } else {
-                    setQuickFilter(chip.key as any)
-                    setFilterStatus(chip.key)
-                  }
-                }}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
-                  isActive
-                    ? 'bg-pink-500 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
-                }`}
-              >
-                {chip.label}
-              </button>
-            )
-          })}
+      {/* Search Input & View Controls (Consolidated 10/10 Standard) */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجو بیمار یا لابراتوار..."
+            aria-label="جستجو بیمار یا لابراتوار"
+            className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+          />
+          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>
 
         {/* View Mode & Filter Toggles */}
@@ -1663,32 +1625,38 @@ export default function Laboratory() {
               title="نمای کارتی"
               className={`p-1.5 rounded-lg transition-all press-scale ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-pink-600 dark:text-pink-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
               }`}
             >
-              <LayoutGrid size={15} />
+              <LayoutGrid size={16} />
             </button>
             <button
               type="button"
-              onClick={() => handleViewModeChange('table')}
+              onClick={() => handleViewModeChange('list')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
               className={`p-1.5 rounded-lg transition-all press-scale ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-pink-600 dark:text-pink-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600'
+                viewMode === 'list'
+                  ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
               }`}
             >
-              <List size={15} />
+              <List size={16} />
             </button>
           </div>
+
           <button
+            type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-700 press-scale"
-            title="فیلتر پیشرفته"
+            aria-label="فیلتر پیشرفته"
+            className={`p-2.5 rounded-xl border transition-all press-scale ${
+              showFilters || filterLabId || filterStatus
+                ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300'
+                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+            }`}
           >
-            <Filter size={15} />
+            <Filter size={16} />
           </button>
         </div>
       </div>
@@ -2458,56 +2426,98 @@ export default function Laboratory() {
           </div>
         </div>
       )}
-      {/* Floot Luminous Lab Hero Header Card */}
+      {/* ── Royal Purple Dental Lab Command Center (10/10 Enterprise Gold Standard) ── */}
       <div
         data-testid="floot-lab-hero"
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-rose-50 via-pink-50 to-fuchsia-100/60 dark:from-slate-900/95 dark:to-pink-950/20 border border-pink-200/80 dark:border-pink-800/80 shadow-xs flex items-center justify-between gap-4"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
       >
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              h.confirm()
-              openCreateOrderModal()
-              setOrderModalOpen(true)
-            }}
-            className="px-4 py-2.5 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-black text-xs shadow-md shadow-pink-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-            aria-label="ثبت جدید سفارش لابراتوار"
-          >
-            <Plus size={16} strokeWidth={2.6} />
-            <span>+ ثبت جدید</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setDentifyLabModalOpen(true)}
-            className="px-3 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm press-scale cursor-pointer"
-            data-testid="dentify-lab-modal-button"
-            aria-label="سفارش رسمی پروتز"
-          >
-            <Layers size={16} />
-            <span className="hidden sm:inline">سفارش رسمی پروتز دنتیفای</span>
-            <span className="sm:hidden">دنتیفای</span>
-          </button>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+              <FlaskConical size={26} strokeWidth={2.4} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">لابراتوار و پروتز</h1>
+                <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                  اتاق پروتز و لابراتوار
+                </span>
+              </div>
+              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+                مدیریت سفارش‌ها، مراحل ساخت پروتز، پیک ارسال و دریافت و قفسه تحویل
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+            <button
+              onClick={() => {
+                h.confirm()
+                openCreateOrderModal()
+                setOrderModalOpen(true)
+              }}
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              aria-label="ثبت جدید سفارش لابراتوار"
+            >
+              <Plus size={16} strokeWidth={2.8} />
+              <span>+ ثبت سفارش جدید</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDentifyLabModalOpen(true)}
+              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              data-testid="dentify-lab-modal-button"
+              aria-label="سفارش رسمی پروتز"
+            >
+              <Layers size={15} />
+              <span>سفارش رسمی پروتز</span>
+            </button>
+          </div>
         </div>
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">لابراتوار و پروتز</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مدیریت سفارش‌ها، مراحل ساخت، پیک و قفسه تحویل</p>
-        </div>
-        <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-pink-600 shrink-0 border border-pink-200/50 dark:border-pink-800/40">
-          <FlaskConical size={24} strokeWidth={2.3} />
+
+        {/* 4 Live Lab Order Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل سفارش‌های فعال</span>
+            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.total)} سفارش
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">در حال ساخت لابراتوار</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.inProgress)} سفارش
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">آماده تحویل به مطب</span>
+            <span className="text-xs sm:text-sm font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.readyCount)} کست / پروتز
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">تحویل‌شده به بیمار</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.deliveredCount)} تحویل قطعی
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Hidden backward-compatible container for legacy test hooks */}
       <div data-testid="dentalcare-lab-hero" className="hidden" aria-hidden="true" />
 
-      {/* Floot Capsule Filter Pills */}
+      {/* Floot Capsule Filter Pills (Unified 10/10 Standard) */}
       <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-lab-pills">
         {[
-          { key: 'orders', label: 'همه سفارش‌ها' },
-          { key: 'in_progress', label: 'در حال ساخت' },
-          { key: 'ready', label: 'آماده تحویل' },
-          { key: 'delivered', label: 'تحویل‌شده' },
-          { key: 'labs', label: 'لابراتوارها' },
+          { key: 'orders', label: 'همه سفارش‌ها', count: stats.total },
+          { key: 'in_progress', label: 'در حال ساخت', count: stats.inProgress },
+          { key: 'ready', label: 'آماده تحویل', count: stats.readyCount },
+          { key: 'delivered', label: 'تحویل‌شده', count: stats.deliveredCount },
+          { key: 'labs', label: 'لابراتوارها', count: labs.length },
         ].map((pill) => {
           const isActive =
             pill.key === 'labs'
@@ -2527,13 +2537,16 @@ export default function Laboratory() {
                   setQuickFilter(pill.key === 'orders' ? 'all' : (pill.key as any))
                 }
               }}
-              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer ${
+              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-[#2A233D] text-white shadow-sm'
-                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100'
+                  ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-md shadow-purple-900/30 border border-purple-400/40'
+                  : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/60'
               }`}
             >
-              {pill.label}
+              <span>{pill.label}</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                {toPersianDigits(pill.count)}
+              </span>
             </button>
           )
         })}
@@ -2553,10 +2566,10 @@ export default function Laboratory() {
               setOrderModalOpen(true)
             }
           }}
-          className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-600/30 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
           aria-label="افزودن"
         >
-          <Plus size={16} strokeWidth={2.6} />
+          <Plus size={16} strokeWidth={2.8} />
           <span>+ افزودن</span>
         </button>
         <div className="text-right">

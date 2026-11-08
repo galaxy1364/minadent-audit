@@ -1296,65 +1296,112 @@ export default function Reminders() {
 
   return (
     <div
-      className="space-y-6 pb-24"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      className="space-y-4"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
             <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-3xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
         </div>
       )}
 
-      {/* Floot Luminous Reminders Hero Header */}
+      {/* ── Royal Purple Reminders Command Center (10/10 Enterprise Gold Standard) ── */}
       <section
         data-testid="floot-reminders-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-amber-50/90 via-orange-50/50 to-rose-50/50 dark:from-slate-900/90 dark:via-amber-950/30 dark:to-slate-900/90 border border-amber-200/70 dark:border-amber-800/60 shadow-xs"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
       >
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3.5 min-w-0">
-            {/* Bell in warm amber squircle */}
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-amber-100 dark:border-amber-800/50 shadow-xs flex items-center justify-center text-amber-500 shrink-0">
-              <Bell size={24} strokeWidth={2.4} />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+              <Bell size={26} strokeWidth={2.4} />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-                  یادآوری و آلارم‌های هوشمند
-                </h1>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">مرکز یادآوری و آلارم</h1>
                 <div
-                  className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/60 shadow-2xs cursor-pointer hover:bg-emerald-100 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 shadow-2xs cursor-pointer hover:bg-emerald-500/40 transition-colors"
                   onClick={() => setSmsSettingsModalOpen(true)}
                   title="اعتبار شارژ پنل پیامک خدماتی"
                 >
-                  <span className="text-3xs text-emerald-600 dark:text-emerald-400 font-bold">شارژ:</span>
-                  <span className="text-xs font-black text-emerald-800 dark:text-emerald-200">۲,۸۵۰</span>
+                  <span className="text-3xs font-bold">شارژ پیامک:</span>
+                  <span className="text-xs font-black">۲,۸۵۰</span>
                 </div>
               </div>
-              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
-                مدیریت پیگیری چک، قسط، نوبت و مراقبت جراحی
+              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+                پیگیری خودکار چک‌ها، اقساط، مراقبت‌های پس از جراحی و ریکال دوره‌ای
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <button
               type="button"
-              onClick={openCreateModal}
-              className="px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs shadow-md shadow-amber-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-              aria-label="ثبت یادآوری جدید"
+              onClick={() => setCreateOpen(true)}
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              aria-label="یادآوری دستی جدید"
             >
-              <Plus size={16} strokeWidth={2.6} />
-              <span>+ ثبت جدید</span>
+              <Plus size={16} strokeWidth={2.8} />
+              <span>+ یادآوری جدید</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setCampaignsModalOpen(true)}
+              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              data-testid="dentify-campaigns-button"
+              aria-label="کمپین‌های پیامکی دنتیفای پرو"
+            >
+              <Sparkles size={15} />
+              <span>کمپین پیامکی</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSmsSettingsModalOpen(true)}
+              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              data-testid="dentify-sms-settings-button"
+              aria-label="تنظیمات پنل پیامک"
+            >
+              <Settings2 size={15} />
+              <span>تنظیمات SMS</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Live Reminder Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل یادآوری‌های فعال</span>
+            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(counts.all)} مورد
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">سررسید امروز و معوق</span>
+            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(counts.today + counts.overdue)} اقدام فوری
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">مراقبت‌های جراحی</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(counts.postop + counts.suture)} چک‌آپ / کشیدن بخیه
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">ریکال و بازگشت بیمار</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(counts.hygiene)} جرم‌گیری / معاینه
+            </span>
           </div>
         </div>
       </section>

@@ -1170,8 +1170,7 @@ export default function Appointments() {
 
   return (
     <div
-      className="w-full flex flex-col justify-start gap-3 max-w-4xl mx-auto p-1 sm:p-2 pb-28 select-none"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      className="w-full flex flex-col justify-start gap-2.5 sm:gap-3 max-w-4xl mx-auto p-1 sm:p-1.5 select-none"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (

@@ -1664,70 +1664,105 @@ export default function Treatments() {
 
   return (
     <div
-      className="space-y-3 pb-24"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      className="space-y-4"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">
             <div
-              className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-3xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
         </div>
       )}
-      {/* DentalCare & Floot Treatments Hero Header (Photo 9 Match) */}
+      {/* ── Royal Purple Treatments Command Center (10/10 Enterprise Gold Standard) ── */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-sky-500/10 via-white to-sky-50/70 dark:from-sky-950/30 dark:via-slate-900 dark:to-slate-900 border border-sky-200/60 dark:border-sky-800/50 shadow-sm flex items-center justify-between gap-4"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
         data-testid="dentalcare-treatments-hero"
       >
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              h.confirm()
-              openQuickTreatModal()
-            }}
-            className="px-4 py-2.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-black text-xs shadow-md shadow-sky-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-            aria-label="ثبت جدید درمان"
-          >
-            <Plus size={16} strokeWidth={2.6} /> <span>+ ثبت جدید</span>
-          </button>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+              <Stethoscope size={26} strokeWidth={2.4} />
+            </div>
+            <div className="text-right flex-1 min-w-0" data-testid="floot-treatments-hero">
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">درمان و چارت دندانپزشکی</h1>
+                <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                  یونیت بالینی
+                </span>
+              </div>
+              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+                چارت دندان‌ها، ثبت رویه‌های بالینی، طرح درمان مرحله‌ای و سوابق پزشکی
+              </p>
+            </div>
+          </div>
 
-          {/* Quick Button for Dentify Pro Palmer Dental Chart */}
-          <button
-            type="button"
-            data-testid="dentify-palmer-button"
-            onClick={() => {
-              h.tap()
-              setSelectedDentifyPatient(patients[0] || null)
-              setDentifyPalmerModalOpen(true)
-            }}
-            className="hidden sm:flex px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700 text-xs font-black items-center gap-1.5 transition-all press-scale cursor-pointer"
-            title="چارت دندانی پالمر (پالمر ۴ ربع)"
-          >
-            <Layers size={15} />
-            <span>چارت پالمر ۴ ربع</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                h.confirm()
+                openQuickTreatModal()
+              }}
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              aria-label="ثبت جدید درمان"
+            >
+              <Plus size={16} strokeWidth={2.8} /> <span>+ ثبت درمان جدید</span>
+            </button>
+
+            {/* Quick Button for Dentify Pro Palmer Dental Chart */}
+            <button
+              type="button"
+              data-testid="dentify-palmer-button"
+              onClick={() => {
+                h.tap()
+                setSelectedDentifyPatient(patients[0] || null)
+                setDentifyPalmerModalOpen(true)
+              }}
+              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              title="چارت دندانی پالمر (پالمر ۴ ربع)"
+            >
+              <Layers size={15} />
+              <span>چارت پالمر ۴ ربع</span>
+            </button>
+          </div>
         </div>
 
-        <div className="text-right flex-1 min-w-0" data-testid="floot-treatments-hero">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 justify-end">
-            <span>درمان و چارت</span>
-            <span className="sr-only">درمان‌ها</span>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            دندان‌ها، طرح و سوابق درمان • {toPersianDigits(patientGroupPagination.total || treatments.length || encounters.length || 13)} مورد ثبت‌شده
-          </p>
-        </div>
-        <div className="w-12 h-12 rounded-2xl bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0 shadow-xs border border-sky-200/50 dark:border-sky-800/40">
-          <Layers size={24} strokeWidth={2.4} />
-          <span className="sr-only"><Stethoscope size={22} /></span>
+        {/* 4 Live Treatment Pipeline Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل رویه‌های ثبت‌شده</span>
+            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(treatments.length)} رویه
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">جلسات بالینی (ویزیت)</span>
+            <span className="text-xs sm:text-sm font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(encounters.length)} ویزیت
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">بیماران دارای درمان</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">وضعیت ثبت دیجیتال</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+              ۱۰۰٪ استاندارد FDI
+            </span>
+          </div>
         </div>
       </div>
 

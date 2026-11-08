@@ -553,7 +553,7 @@ export function MobilePatientsDemo({
   }
 
   return (
-    <div className="w-full flex flex-col gap-3.5 pb-20 select-none" dir="rtl">
+    <div className="w-full flex flex-col gap-3.5 select-none" dir="rtl">
       {/* ── 1. PATIENTS HERO BANNER (منطبق بر هویت مینادنتال) ── */}
       <div
         data-testid="floot-patients-hero"
@@ -1105,53 +1105,68 @@ export function MobilePatientsDemo({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
-                    <p className="text-3xs text-slate-500">فرم استاندارد نظام پزشکی</p>
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50/70 to-indigo-50/40 dark:from-slate-800/80 dark:to-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 shadow-xs flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                      <FileSignature size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
+                      <p className="text-3xs text-purple-700/80 dark:text-purple-300/80 font-bold mt-0.5">فرم استاندارد نظام پزشکی</p>
+                    </div>
                   </div>
                   <button
                     onClick={() => {
                       h.tap()
                       showToast('info', 'پیش‌نمایش فرم رضایت عمومی باز شد')
                     }}
-                    className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-3xs font-bold border border-slate-200 dark:border-slate-600 flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
-                    <Printer size={12} />
+                    <Printer size={13} />
                     <span>چاپ</span>
                   </button>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
-                    <p className="text-3xs text-slate-500">پروتکل توافق پیوند استخوان و فیکسچر</p>
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50/70 to-indigo-50/40 dark:from-slate-800/80 dark:to-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 shadow-xs flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                      <Bone size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
+                      <p className="text-3xs text-indigo-700/80 dark:text-indigo-300/80 font-bold mt-0.5">پروتکل توافق پیوند استخوان و فیکسچر</p>
+                    </div>
                   </div>
                   <button
                     onClick={() => {
                       h.tap()
                       showToast('info', 'پیش‌نمایش فرم جراحی ایمپلنت باز شد')
                     }}
-                    className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-3xs font-bold border border-slate-200 dark:border-slate-600 flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
-                    <Printer size={12} />
+                    <Printer size={13} />
                     <span>چاپ</span>
                   </button>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">بایگانی رادیولوژی و پردازش OPG</h4>
-                    <p className="text-3xs text-slate-500">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50/70 to-indigo-50/40 dark:from-slate-800/80 dark:to-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 shadow-xs flex items-center justify-between gap-3 sm:col-span-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                      <Camera size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">بایگانی رادیولوژی و پردازش OPG</h4>
+                      <p className="text-3xs text-cyan-700/80 dark:text-cyan-300/80 font-bold mt-0.5">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
+                    </div>
                   </div>
                   <button
                     onClick={() => {
                       h.tap()
                       navigate('/imaging')
                     }}
-                    className="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 text-3xs font-bold border border-teal-200 dark:border-teal-800 flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
-                    <Camera size={12} />
+                    <Camera size={13} />
                     <span>مرکز گرافی</span>
                   </button>
                 </div>

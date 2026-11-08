@@ -1417,55 +1417,96 @@ export default function Implants() {
   }
 
   return (
-    <div className="space-y-6 pb-24">
-      {/* Floot Luminous Implants Hero Header Card */}
+    <div className="space-y-4">
+      {/* ── Royal Purple Surgical Command Center (10/10 Enterprise Gold Standard) ── */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-teal-50 via-cyan-50 to-emerald-100/60 dark:from-slate-900/95 dark:to-teal-950/20 border border-teal-200/80 dark:border-teal-800/80 shadow-xs flex items-center justify-between gap-4"
+        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
         data-testid="floot-implants-hero"
       >
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={openCreateCaseModal}
-            className="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-            aria-label="ثبت جدید کیس ایمپلنت"
-          >
-            <Plus size={16} strokeWidth={2.6} />
-            <span>+ ثبت جدید</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setDentifyImplantModalOpen(true)}
-            className="px-3 py-2 rounded-2xl bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm press-scale cursor-pointer"
-            data-testid="dentify-implant-modal-button"
-            aria-label="شناسنامه بالینی دنتیفای پرو"
-          >
-            <Activity size={16} />
-            <span className="hidden sm:inline">شناسنامه بالینی دنتیفای پرو</span>
-            <span className="sm:hidden">دنتیفای</span>
-          </button>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+              <Anchor size={26} strokeWidth={2.4} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">ایمپلنتولوژی و جراحی</h1>
+                <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                  اتاق عمل ایمپلنت
+                </span>
+              </div>
+              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+                طرح درمان جراحی، ثبت تورک، قطعات فیکسچر، هیلینگ و روکش پروتزی
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={openCreateCaseModal}
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              aria-label="ثبت جدید کیس ایمپلنت"
+            >
+              <Plus size={16} strokeWidth={2.8} />
+              <span>+ ثبت کیس ایمپلنت</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDentifyImplantModalOpen(true)}
+              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              data-testid="dentify-implant-modal-button"
+              aria-label="شناسنامه بالینی دنتیفای پرو"
+            >
+              <Activity size={15} />
+              <span>شناسنامه بالینی</span>
+            </button>
+          </div>
         </div>
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">ایمپلنتولوژی و جراحی</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">طرح درمان جراحی، قطعات، تورک و روکش پروتزی</p>
-        </div>
-        <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-teal-600 shrink-0 border border-teal-200/50 dark:border-teal-800/40">
-          <Anchor size={24} strokeWidth={2.3} />
+
+        {/* 4 Live Surgical Pipeline Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل کیس‌های ثبت‌شده</span>
+            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(cases.length)} مورد
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">فاز جراحی و فیکسچر</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(quickCounts.surgery)} در جراحی
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">دوره هیلینگ</span>
+            <span className="text-xs sm:text-sm font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(quickCounts.healing)} در حال بهبود
+            </span>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">روکش و پروتز نهایی</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Hidden backward-compatible container for legacy test hooks */}
       <div data-testid="dentalcare-implants-hero" className="hidden" aria-hidden="true" />
 
-      {/* Floot Capsule Filter Pills */}
+      {/* Floot Capsule Filter Pills (Unified 10/10 Stage Rail) */}
       <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-implants-pills">
         {[
-          { key: 'all', label: 'همه موارد' },
-          { key: 'surgery', label: 'جراحی و فیکسچر' },
-          { key: 'healing', label: 'هیلینگ' },
-          { key: 'impression', label: 'قالب‌گیری روکش' },
-          { key: 'delivery', label: 'تحویل پروتز' },
-          { key: 'completed', label: 'تکمیل‌شده' },
+          { key: 'all', label: 'همه موارد', count: quickCounts.all },
+          { key: 'surgery', label: 'جراحی و فیکسچر', count: quickCounts.surgery },
+          { key: 'healing', label: 'هیلینگ', count: quickCounts.healing },
+          { key: 'impression', label: 'قالب‌گیری روکش', count: quickCounts.crown },
+          { key: 'completed', label: 'تکمیل‌شده', count: quickCounts.completed },
         ].map((pill) => {
           const isActive = quickFilter === pill.key
           return (
@@ -1476,13 +1517,16 @@ export default function Implants() {
                 h.select()
                 setQuickFilter(pill.key as any)
               }}
-              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer ${
+              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-[#2A233D] text-white shadow-sm'
-                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100'
+                  ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-md shadow-purple-900/30 border border-purple-400/40'
+                  : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/60'
               }`}
             >
-              {pill.label}
+              <span>{pill.label}</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                {toPersianDigits(pill.count)}
+              </span>
             </button>
           )
         })}
@@ -1497,10 +1541,10 @@ export default function Implants() {
             h.confirm()
             openCreateCaseModal()
           }}
-          className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-600/30 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
           aria-label="افزودن"
         >
-          <Plus size={16} strokeWidth={2.6} />
+          <Plus size={16} strokeWidth={2.8} />
           <span>+ افزودن</span>
         </button>
         <div className="text-right">
@@ -1513,17 +1557,7 @@ export default function Implants() {
         </div>
       </div>
 
-      {/* Search Bar matching Photo 1 */}
-      <div className="relative">
-        <input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="جستجو بیمار..."
-          aria-label="جستجو بیمار"
-          className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
-        />
-        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-      </div>
+
 
       {/* Stats Cards on desktop */}
       <div className="hidden sm:block">
@@ -1598,94 +1632,6 @@ export default function Implants() {
           },
         ]}
       />
-      </div>
-
-      {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail on desktop) */}
-      <div className="hidden sm:flex scroll-rail-affordance items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
-        <FilterChip
-          active={quickFilter === 'all'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('all')
-          }}
-          label="همه موارد"
-          count={quickCounts.all}
-          color="indigo"
-        />
-
-        <FilterChip
-          active={quickFilter === 'surgery'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('surgery')
-          }}
-          icon={<Activity size={14} />}
-          label="جراحی و کاشت"
-          count={quickCounts.surgery}
-          color="primary"
-        />
-
-        <FilterChip
-          active={quickFilter === 'healing'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('healing')
-          }}
-          icon={<Clock size={14} />}
-          label="در حال بهبود"
-          count={quickCounts.healing}
-          color="amber"
-        />
-
-        <FilterChip
-          active={quickFilter === 'lab'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('lab')
-          }}
-          icon={<Package size={14} />}
-          label="لابراتوار"
-          count={quickCounts.lab}
-          color="cyan"
-        />
-
-        <FilterChip
-          active={quickFilter === 'crown'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('crown')
-          }}
-          icon={<Award size={14} />}
-          label="قالب‌گیری و روکش"
-          count={quickCounts.crown}
-          color="purple"
-        />
-
-        <FilterChip
-          active={quickFilter === 'completed'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('completed')
-          }}
-          icon={<CheckCircle2 size={14} />}
-          label="تکمیل شده"
-          count={quickCounts.completed}
-          color="emerald"
-        />
-
-        {quickCounts.failed > 0 && (
-          <FilterChip
-            active={quickFilter === 'failed'}
-            onClick={() => {
-              h.select()
-              setQuickFilter('failed')
-            }}
-            icon={<AlertTriangle size={14} />}
-            label="ناموفق"
-            count={quickCounts.failed}
-            color="rose"
-          />
-        )}
       </div>
 
       {/* Main Toolbar: Search + Selects + Dual ViewMode (Grid/Table) */}

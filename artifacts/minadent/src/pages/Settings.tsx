@@ -1243,7 +1243,6 @@ export default function Settings() {
   return (
     <div
       className="space-y-4 max-w-2xl mx-auto"
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
     >
       {/* ═══ Photo 7 & Photo 9 DentalCare Settings Hero Card ═══ */}
       <div

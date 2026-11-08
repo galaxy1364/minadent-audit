@@ -1495,11 +1495,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className={`relative z-[1] flex-1 min-w-0 max-w-full ${
-          location.pathname === '/'
-            ? 'px-2 sm:px-3 pt-0.5 sm:pt-1 pb-16 sm:pb-20 overflow-hidden'
-            : 'px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
-        }`}
+        className="relative z-[1] flex-1 min-w-0 max-w-full px-2 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

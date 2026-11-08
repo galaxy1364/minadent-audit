@@ -239,7 +239,10 @@ export default function CalendarPage() {
   }
 
   return (
-    <div ref={ptr.containerRef} className="space-y-4">
+    <div
+      ref={ptr.containerRef}
+      className="w-full flex flex-col justify-start gap-2.5 sm:gap-3 max-w-4xl mx-auto p-1 sm:p-1.5 select-none"
+    >
       {/* Pull To Refresh Animation Banner */}
       <div
         className="overflow-hidden transition-all duration-200 flex items-center justify-center text-xs text-primary-600 dark:text-primary-400 font-bold"
@@ -457,7 +460,7 @@ export default function CalendarPage() {
             <EmptyState icon={<CalIcon size={56} />} title="رویدادی در این روز نیست" />
           </Card>
         ) : (
-          <div className="space-y-2" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
+          <div className="space-y-2">
             {eventsOnSelectedDate.map((e) => {
               const meta = eventTypeMeta[e.type]
               return (

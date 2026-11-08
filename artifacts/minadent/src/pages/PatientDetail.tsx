@@ -6314,19 +6314,19 @@ export default function PatientDetail() {
                 setSubView(item.id)
               }}
               aria-label={item.label}
-              className="patient-tile w-full min-w-0 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-3 min-h-[84px] rounded-2xl group"
+              className="patient-tile w-full min-w-0 flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 min-h-[84px] rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-purple-500/20 shadow-xs hover:shadow-md transition-all group press-scale cursor-pointer"
             >
               <div
-                className={`concept-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${patientConcepts[concept].color} transition-transform group-active:scale-90`}
+                className={`concept-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 bg-purple-50 dark:bg-purple-950/40 border border-purple-200/50 dark:border-purple-800/40 ${patientConcepts[concept].color} transition-transform group-hover:scale-105 group-active:scale-95 shadow-xs`}
               >
                 {renderedIcon}
               </div>
-              <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">
+              <span className="flex-1 min-w-0 text-right text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
                 {item.label}
               </span>
               <ChevronLeft
                 size={16}
-                className="text-slate-400 dark:text-slate-500 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                className="text-purple-400 dark:text-purple-300 shrink-0 transition-transform group-hover:-translate-x-1"
               />
             </button>
           )
@@ -6371,8 +6371,7 @@ export default function PatientDetail() {
 
   return (
     <div
-      className={`relative min-h-screen p-2.5 sm:p-5 pb-24 sm:pb-8 bg-gradient-to-br ${pageTheme.bg} overflow-hidden space-y-4 rounded-2xl transition-all duration-500`}
-      style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
+      className={`relative min-h-screen p-2.5 sm:p-5 pb-4 sm:pb-8 bg-gradient-to-br ${pageTheme.bg} overflow-hidden space-y-4 rounded-2xl transition-all duration-500`}
     >
       {/* Dynamic Gemini Breathing Aura */}
       <div

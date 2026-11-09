@@ -560,35 +560,14 @@ export function MobilePatientsDemo({
 
   return (
     <div className="w-full flex flex-col gap-3.5 select-none" dir="rtl">
-      {/* ── 1. PATIENTS HERO BANNER (Vibrant Daylight Clinical Pro) ── */}
+      {/* ── 1. Dentify Pro Ultra-Compact Patients Hero (< 1/4 Phone Height) with Tinted Capsules ── */}
       <div
         data-testid="floot-patients-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 text-slate-900 shadow-md border border-teal-200/80"
+        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 text-slate-900 shadow-xs border border-teal-200/80"
       >
-        <div data-testid="dentalcare-patients-hero" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border border-teal-200/80 flex items-center justify-center text-teal-700 shadow-2xs shrink-0">
-              <FolderHeart size={24} strokeWidth={2.4} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-xl font-black tracking-tight text-slate-900 flex items-center gap-1.5 flex-wrap">
-                  <span>پذیرش و پرونده</span>
-                  <span className="text-teal-700 text-xs sm:text-sm font-black">بیماران</span>
-                </h2>
-                <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-2xs border border-emerald-500/40">
-                  پرونده هوشمند
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
-                <span>ثبت بیمار و پرونده هوشمند</span> · پرونده الکترونیک و سوابق بالینی
-                <span className="sr-only">({toPersianDigits(metrics.totalPatients)} بیمار ثبت‌شده)</span>
-              </p>
-            </div>
-          </div>
-
+        <div data-testid="dentalcare-patients-hero" className="flex items-center justify-between gap-2 w-full">
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
             <button
               onClick={() => {
                 h.pop()
@@ -597,9 +576,9 @@ export function MobilePatientsDemo({
               }}
               title="ثبت جدید"
               aria-label="ثبت جدید"
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-md shadow-emerald-600/25 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
             >
-              <Plus size={16} strokeWidth={2.6} />
+              <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت جدید</span>
             </button>
 
@@ -610,9 +589,9 @@ export function MobilePatientsDemo({
               }}
               title="کیوسک QR خودپذیرش"
               aria-label="کیوسک QR خودپذیرش"
-              className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
+              className="px-2.5 py-1.5 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
             >
-              <QrCode size={15} />
+              <QrCode size={14} />
               <span>کیوسک QR</span>
             </button>
 
@@ -623,19 +602,29 @@ export function MobilePatientsDemo({
               }}
               title="ماسک حریم خصوصی"
               aria-label="ماسک حریم خصوصی"
-              className={`hidden sm:flex w-9 h-9 rounded-xl items-center justify-center border transition-all press-scale shadow-2xs ${
+              className={`hidden sm:flex w-8 h-8 rounded-xl items-center justify-center border transition-all press-scale shadow-2xs ${
                 privacyMode
                   ? 'bg-teal-100 text-teal-800 border-teal-300'
                   : 'bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50'
               }`}
             >
-              {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
+              {privacyMode ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
+          </div>
+
+          {/* Clean Dentify Title without fluff */}
+          <div className="flex items-center gap-2 justify-end">
+            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5">
+              <span>پذیرش و پرونده بیماران</span>
+            </h2>
+            <div className="w-8 h-8 rounded-xl bg-teal-600 border border-teal-500 flex items-center justify-center text-white shadow-2xs shrink-0">
+              <FolderHeart size={18} strokeWidth={2.4} />
+            </div>
           </div>
         </div>
 
-        {/* 4 Live Capacity Interactive Metric Capsules (Daylight Pro with Display Numbers) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mt-3 pt-3 border-t border-teal-200/60">
+        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS (No washed-out white on cream) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-teal-200/60 text-center">
           <button
             type="button"
             onClick={() => {
@@ -643,9 +632,9 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-teal-200/80 text-right transition-all cursor-pointer shadow-xs"
+            className="py-1.5 px-2 rounded-xl bg-teal-100/90 hover:bg-teal-200/80 active:scale-95 border border-teal-300 text-right transition-all cursor-pointer shadow-2xs"
           >
-            <span className="text-xs font-bold text-teal-800 block">کل پرونده‌ها</span>
+            <span className="text-2xs sm:text-xs font-black text-teal-800 block">کل پرونده‌ها</span>
             <span className="text-base sm:text-xl font-black text-teal-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(metrics.totalPatients)} بیمار
             </span>
@@ -658,9 +647,9 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('debtors')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-rose-200/80 text-right transition-all cursor-pointer shadow-xs"
+            className="py-1.5 px-2 rounded-xl bg-rose-100/90 hover:bg-rose-200/80 active:scale-95 border border-rose-300 text-right transition-all cursor-pointer shadow-2xs"
           >
-            <span className="text-xs font-bold text-rose-800 block">بدهکاران مالی</span>
+            <span className="text-2xs sm:text-xs font-black text-rose-800 block">بدهکاران مالی</span>
             <span className="text-base sm:text-xl font-black text-rose-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(metrics.debtorsCount)} نفر
             </span>
@@ -676,9 +665,9 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('plans')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-sky-200/80 text-right transition-all cursor-pointer shadow-xs"
+            className="py-1.5 px-2 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 active:scale-95 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs"
           >
-            <span className="text-xs font-bold text-sky-800 block">دارای طرح درمان</span>
+            <span className="text-2xs sm:text-xs font-black text-sky-800 block">دارای طرح درمان</span>
             <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(metrics.vipCount)} پرونده
             </span>
@@ -691,26 +680,26 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-amber-200/80 text-right transition-all cursor-pointer shadow-xs"
+            className="py-1.5 px-2 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 active:scale-95 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs"
           >
-            <span className="text-xs font-bold text-amber-800 block">وضعیت ثبت دیجیتال</span>
+            <span className="text-2xs sm:text-xs font-black text-amber-800 block">وضعیت ثبت دیجیتال</span>
             <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block" dir="ltr">
               ۱۰۰٪ استاندارد FDI
             </span>
           </button>
         </div>
 
-        {/* Integrated DentalCare Search Bar */}
-        <div className="mt-3 relative">
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white border border-teal-200/90 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-all shadow-xs">
-            <Search size={18} className="text-teal-600 shrink-0" />
+        {/* Integrated Compact DentalCare Search Bar */}
+        <div className="mt-2 relative">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-teal-300 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-all shadow-2xs">
+            <Search size={16} className="text-teal-600 shrink-0" />
             <input
               type="text"
               aria-label="Patient search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو با نام، تلفن یا کد ملی..."
-              className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -719,7 +708,7 @@ export function MobilePatientsDemo({
                 className="text-slate-400 hover:text-slate-700 p-0.5"
                 title="پاک کردن جستجو"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             )}
           </div>
@@ -1077,7 +1066,7 @@ export function MobilePatientsDemo({
                     className="flex-1 h-11 rounded-2xl bg-[#0D9467] hover:bg-[#0b8058] active:scale-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
                     {intakeSaving ? <Spinner size={16} /> : <CheckCircle2 size={16} />}
-                    <span>ثبت بیمار و صدور پرونده هوشمند</span>
+                    <span>ثبت بیمار و افتتاح پرونده بالینی</span>
                   </button>
                   <button
                     type="button"

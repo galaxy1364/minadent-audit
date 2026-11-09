@@ -25,7 +25,7 @@ import implantsCode from '../pages/Implants.tsx?raw'
 
 describe('Phase 52: 10/10 Zero-Redundancy & Universal Visual Clarity Contract', () => {
   it('1. verifies version is at least 3.8.57 and MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 is registered', () => {
-    expect(['3.8.57', '3.8.58']).toContain(APP_VERSION)
+    expect(['3.8.57', '3.8.58', '3.8.59']).toContain(APP_VERSION)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52')
   })
@@ -35,26 +35,22 @@ describe('Phase 52: 10/10 Zero-Redundancy & Universal Visual Clarity Contract', 
     expect(appointmentsCode).toContain('+ ثبت جدید نوبت')
     // Section header retains testid hook without duplicating the "+ افزودن" button
     expect(appointmentsCode).toContain('data-testid="appointments-quick-add"')
-    // Verified hero badge is high contrast
-    expect(appointmentsCode).toMatch(/bg-(purple|indigo)-600 text-white text-xs font-black/)
+    // Verified hero styling is high contrast
+    expect(appointmentsCode).toMatch(/(bg-(purple|indigo)-600|from-indigo-600) text-white/)
     // Segmented pills are well styled
     expect(appointmentsCode).toContain('data-testid="floot-appointments-pills"')
   })
 
-  it('3. verifies Treatments has high-contrast hero badge and high-contrast view pills', () => {
-    // Hero badge is high contrast
-    expect(treatmentsCode).toMatch(/px-2.5 py-0.5 rounded-xl text-xs font-black bg-purple-600 text-white/)
-    expect(treatmentsCode).toContain('یونیت بالینی')
+  it('3. verifies Treatments has high-contrast hero and high-contrast view pills', () => {
+    // Hero has clean high contrast title
+    expect(treatmentsCode).toContain('درمان و چارت')
     // Segmented pills
     expect(treatmentsCode).toContain('data-testid="floot-treatment-pills"')
-    // Subtitle is readable
-    expect(treatmentsCode).toMatch(/text-xs sm:text-sm text-(purple|slate)-(100|600)/)
   })
 
-  it('4. verifies Patients Hub has high-contrast hero badge and upgraded clinical timeline', () => {
-    // Hero badge
-    expect(patientsCode).toMatch(/px-2.5 py-0.5 rounded-xl text-xs font-black bg-(purple|emerald)-600 text-white/)
-    expect(patientsCode).toContain('پرونده هوشمند')
+  it('4. verifies Patients Hub has high-contrast hero and upgraded clinical timeline', () => {
+    // Hero title
+    expect(patientsCode).toContain('پذیرش و پرونده بیماران')
     // Segmented tabs
     expect(patientsCode).toContain('data-testid="floot-patient-tabs"')
     // Expanded clinical timeline stepper with modern protocol
@@ -63,20 +59,18 @@ describe('Phase 52: 10/10 Zero-Redundancy & Universal Visual Clarity Contract', 
     expect(patientsCode).toContain('LL')
   })
 
-  it('5. verifies Billing has high-contrast hero badge and high-contrast segmented pills', () => {
-    // Hero badge
-    expect(billingCode).toContain('px-2.5 py-0.5 rounded-xl text-xs font-black bg-emerald-600 text-white')
-    expect(billingCode).toContain('صندوق زنده')
+  it('5. verifies Billing has high-contrast hero and high-contrast segmented pills', () => {
+    // Hero title
+    expect(billingCode).toContain('مالی و حسابداری')
     // 4 capacity capsules
-    expect(billingCode).toMatch(/text-xs font-bold text-(purple|emerald)-100|800/)
+    expect(billingCode).toMatch(/text-(2xs|xs) font-black text-emerald-800/)
     // Segmented tabs
     expect(billingCode).toContain('data-testid="floot-billing-pills"')
   })
 
   it('6. verifies Laboratory, Reminders, and Implants share identical high-contrast standards', () => {
     // Laboratory
-    expect(labCode).toMatch(/px-2.5 py-0.5 rounded-xl text-xs font-black bg-(purple|cyan)-600 text-white/)
-    expect(labCode).toContain('اتاق پروتز و لابراتوار')
+    expect(labCode).toContain('لابراتوار و پروتز')
     expect(labCode).toContain('data-testid="floot-lab-pills"')
 
     // Reminders

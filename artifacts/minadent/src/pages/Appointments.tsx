@@ -1241,20 +1241,21 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* MinaDental 10/10 Vibrant Daylight Appointments Enterprise Command Hero with Live Interactive Capsules */}
+      {/* MinaDental Dentify Pro Ultra-Compact Header (< 1/4 Phone Height) with Tinted Capsules */}
       <div
-        className="p-3.5 sm:p-4 rounded-3xl bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border border-indigo-200/80 shadow-md flex flex-col gap-3 text-slate-900"
+        className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border border-indigo-200/80 shadow-xs flex flex-col gap-2 text-slate-900"
         data-testid="floot-appointments-hero"
       >
-        <div className="flex items-center justify-between gap-3 w-full">
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+        <div className="flex items-center justify-between gap-2 w-full">
+          {/* Quick Action Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => openWizard()}
               data-testid="dentalcare-appointments-hero"
-              className="px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:opacity-95 text-white font-black text-xs shadow-md shadow-indigo-600/25 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1 shrink-0"
               aria-label="ثبت جدید نوبت"
             >
-              <Plus size={16} strokeWidth={2.8} />
+              <Plus size={15} strokeWidth={2.8} />
               <span>+ ثبت جدید نوبت</span>
             </button>
             <button
@@ -1264,31 +1265,26 @@ export default function Appointments() {
                 setSelfBookingModalOpen(true)
               }}
               data-testid="appointments-self-booking-button"
-              className="px-3 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs press-scale flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
+              className="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-black text-xs shadow-2xs press-scale flex items-center gap-1 cursor-pointer transition-all shrink-0"
               title="پورتال نوبت‌دهی آنلاین اختصاصی بیمار"
               aria-label="پورتال نوبت‌دهی آنلاین"
             >
-              <Sparkles size={14} className="text-emerald-100" />
-              <span className="hidden sm:inline">نوبت‌دهی آنلاین</span>
-              <span className="sm:hidden">آنلاین</span>
+              <Sparkles size={13} className="text-emerald-700" />
+              <span>آنلاین</span>
             </button>
           </div>
-          <div className="text-right flex-1 min-w-0">
-            <div className="flex items-center justify-end gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-xl bg-indigo-600 text-white text-xs font-black shadow-xs">
-                پذیرش و تقویم
-              </span>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 leading-tight">نوبت‌دهی و تقویم</h1>
+
+          {/* Clean Dentify Title without fluff */}
+          <div className="flex items-center gap-2 justify-end">
+            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">نوبت‌دهی</h1>
+            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs border border-indigo-500">
+              <CalendarCheck size={18} strokeWidth={2.4} />
             </div>
-            <p className="text-xs text-slate-600 font-semibold mt-1">زمان‌بندی هوشمند، فراخوان بالینی و جریان یونیت‌ها</p>
-          </div>
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white text-indigo-600 flex items-center justify-center shrink-0 shadow-sm border border-indigo-200">
-            <CalendarCheck size={22} strokeWidth={2.3} />
           </div>
         </div>
 
-        {/* 4 Live Interactive Capacity Capsules with DISPLAY NUMBERS (اعداد خیلی نمایشی) */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 pt-2.5 border-t border-indigo-200/60 text-center">
+        {/* 4 Compact Tinted Pastel Capacity Capsules (No washed-out white on cream) */}
+        <div className="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-indigo-200/60 text-center">
           <button
             type="button"
             onClick={() => {
@@ -1296,13 +1292,13 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('all')
             }}
-            className={`p-2 sm:p-2.5 rounded-2xl border transition-all text-center cursor-pointer press-scale shadow-xs ${
+            className={`py-1.5 px-1 rounded-xl border transition-all text-center cursor-pointer press-scale shadow-2xs ${
               viewMode === 'list' && activeFilter === 'all'
-                ? 'bg-purple-600 text-white border-purple-600 shadow-md'
-                : 'bg-white hover:bg-purple-50/50 border-purple-200/80 text-purple-900'
+                ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
+                : 'bg-purple-100/90 hover:bg-purple-200/80 border-purple-300 text-purple-950'
             }`}
           >
-            <span className={`block text-xs font-bold ${viewMode === 'list' && activeFilter === 'all' ? 'text-purple-100' : 'text-purple-700'}`}>کل نوبت‌ها</span>
+            <span className={`block text-2xs sm:text-xs font-black ${viewMode === 'list' && activeFilter === 'all' ? 'text-purple-100' : 'text-purple-800'}`}>کل نوبت‌ها</span>
             <span className={`text-base sm:text-xl font-black font-mono block mt-0.5 ${viewMode === 'list' && activeFilter === 'all' ? 'text-white' : 'text-purple-950'}`} dir="ltr">{toPersianDigits(todaySummary.total)}</span>
           </button>
           <button
@@ -1312,13 +1308,13 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('scheduled')
             }}
-            className={`p-2 sm:p-2.5 rounded-2xl border transition-all text-center cursor-pointer press-scale shadow-xs ${
+            className={`py-1.5 px-1 rounded-xl border transition-all text-center cursor-pointer press-scale shadow-2xs ${
               viewMode === 'list' && activeFilter === 'scheduled'
-                ? 'bg-amber-500 text-white border-amber-500 shadow-md'
-                : 'bg-white hover:bg-amber-50/50 border-amber-200/80 text-amber-900'
+                ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                : 'bg-amber-100/90 hover:bg-amber-200/80 border-amber-300 text-amber-950'
             }`}
           >
-            <span className={`block text-xs font-bold ${viewMode === 'list' && activeFilter === 'scheduled' ? 'text-amber-100' : 'text-amber-700'}`}>در انتظار</span>
+            <span className={`block text-2xs sm:text-xs font-black ${viewMode === 'list' && activeFilter === 'scheduled' ? 'text-amber-100' : 'text-amber-800'}`}>در انتظار</span>
             <span className={`text-base sm:text-xl font-black font-mono block mt-0.5 ${viewMode === 'list' && activeFilter === 'scheduled' ? 'text-white' : 'text-amber-950'}`} dir="ltr">{toPersianDigits(todaySummary.scheduled)}</span>
           </button>
           <button
@@ -1328,13 +1324,13 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('in_chair')
             }}
-            className={`p-2 sm:p-2.5 rounded-2xl border transition-all text-center cursor-pointer press-scale shadow-xs ${
+            className={`py-1.5 px-1 rounded-xl border transition-all text-center cursor-pointer press-scale shadow-2xs ${
               viewMode === 'list' && activeFilter === 'in_chair'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-md'
-                : 'bg-white hover:bg-sky-50/50 border-sky-200/80 text-sky-900'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                : 'bg-sky-100/90 hover:bg-sky-200/80 border-sky-300 text-sky-950'
             }`}
           >
-            <span className={`block text-xs font-bold ${viewMode === 'list' && activeFilter === 'in_chair' ? 'text-sky-100' : 'text-sky-700'}`}>روی یونیت</span>
+            <span className={`block text-2xs sm:text-xs font-black ${viewMode === 'list' && activeFilter === 'in_chair' ? 'text-sky-100' : 'text-sky-800'}`}>روی یونیت</span>
             <span className={`text-base sm:text-xl font-black font-mono block mt-0.5 ${viewMode === 'list' && activeFilter === 'in_chair' ? 'text-white' : 'text-sky-950'}`} dir="ltr">{toPersianDigits(todaySummary.inChair)}</span>
           </button>
           <button
@@ -1344,13 +1340,13 @@ export default function Appointments() {
               setViewMode('list')
               setActiveFilter('completed')
             }}
-            className={`p-2 sm:p-2.5 rounded-2xl border transition-all text-center cursor-pointer press-scale shadow-xs ${
+            className={`py-1.5 px-1 rounded-xl border transition-all text-center cursor-pointer press-scale shadow-2xs ${
               viewMode === 'list' && activeFilter === 'completed'
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
-                : 'bg-white hover:bg-emerald-50/50 border-emerald-200/80 text-emerald-900'
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-emerald-100/90 hover:bg-emerald-200/80 border-emerald-300 text-emerald-950'
             }`}
           >
-            <span className={`block text-xs font-bold ${viewMode === 'list' && activeFilter === 'completed' ? 'text-emerald-100' : 'text-emerald-700'}`}>پایان درمان</span>
+            <span className={`block text-2xs sm:text-xs font-black ${viewMode === 'list' && activeFilter === 'completed' ? 'text-emerald-100' : 'text-emerald-800'}`}>پایان درمان</span>
             <span className={`text-base sm:text-xl font-black font-mono block mt-0.5 ${viewMode === 'list' && activeFilter === 'completed' ? 'text-white' : 'text-emerald-950'}`} dir="ltr">{toPersianDigits(todaySummary.completed)}</span>
           </button>
         </div>
@@ -1527,11 +1523,11 @@ export default function Appointments() {
                 w.document.close()
               }
             }}
-            className="w-10 h-10 rounded-xl bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white text-slate-700 hover:text-slate-900 border border-slate-200/90 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs"
             title="پرینت نوبت‌نامه امروز"
             aria-label="پرینت نوبت‌نامه امروز"
           >
-            <Printer size={16} />
+            <Printer size={15} strokeWidth={2.2} />
           </button>
         </div>
       </div>

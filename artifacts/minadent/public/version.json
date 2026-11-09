@@ -1,9 +1,9 @@
 {
-  "version": "3.8.58",
+  "version": "3.8.59",
   "buildDate": "2026-11-09",
-  "buildTimestamp": 1794219450338,
-  "description": "نسخه ۳.۸.۵۸ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51، فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 و فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53) — بازطراحی جامع ۱۰ از ۱۰ تم روز و روشن (Vibrant Daylight Clinical Pro)، حذف کامل فضاهای سیاه/تیره، کادرهای فشرده و بهینه‌شده متصل به داک با اعداد بزرگ و نمایشی، طراحی مسیر ۳۶۰ درجه پرونده و نوار اکشن سریع بیماران مطابق تصویر ۱، و حذف قطعی دکمه‌های تکراری.",
-  "releaseNotes": "نسخه ۳.۸.۵۸ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51، فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 و فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53) — بازطراحی جامع ۱۰ از ۱۰ تم روز و روشن (Vibrant Daylight Clinical Pro)، حذف کامل فضاهای سیاه/تیره، کادرهای فشرده و بهینه‌شده متصل به داک با اعداد بزرگ و نمایشی، طراحی مسیر ۳۶۰ درجه پرونده و نوار اکشن سریع بیماران مطابق تصویر ۱، و حذف قطعی دکمه‌های تکراری.",
+  "buildTimestamp": 1794222015335,
+  "description": "نسخه ۳.۸.۵۹ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52، فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 و فاز ۵۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / ۳.۸.۵۸ -> ۳.۸.۵۹) — استاندارد ۱۰ از ۱۰ هدر فوق‌فشرده Dentify Pro (کمتر از یک‌چهارم ارتفاع صفحه)، حذف تمام متون و شعارهای اضافی (فقط نوبت‌دهی، درمان و چارت، پذیرش و پرونده بیماران)، رنگ‌آمیزی پاستلی و کنتراست تیره کپسول‌ها، و نمایش مستقیم لیست اطلاعات در سه‌چهارم صفحه.",
+  "releaseNotes": "نسخه ۳.۸.۵۹ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52، فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 و فاز ۵۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / ۳.۸.۵۸ -> ۳.۸.۵۹) — استاندارد ۱۰ از ۱۰ هدر فوق‌فشرده Dentify Pro (کمتر از یک‌چهارم ارتفاع صفحه)، حذف تمام متون و شعارهای اضافی (فقط نوبت‌دهی، درمان و چارت، پذیرش و پرونده بیماران)، رنگ‌آمیزی پاستلی و کنتراست تیره کپسول‌ها، و نمایش مستقیم لیست اطلاعات در سه‌چهارم صفحه.",
   "apkUrl": null,
   "ipaUrl": null,
   "auditReleaseId": "MD-AUDIT-20261106-46"

@@ -331,7 +331,7 @@ export default function SMS() {
 
       {/* DentalCare Photo 9 Style Hero Header Card (True RTL: Icon + Title on Right, Action Buttons on Left) */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-sky-50 via-blue-50/70 to-indigo-50/70 dark:bg-slate-900/90 border border-sky-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-3 flex-wrap"
+        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-sky-50 via-blue-50/70 to-indigo-50/70 dark:bg-slate-900/90 border border-sky-200/80 dark:border-slate-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         data-testid="dentalcare-messages-hero"
       >
         <div className="flex items-center gap-3 min-w-0">
@@ -346,7 +346,7 @@ export default function SMS() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => {
               h.tap()
@@ -366,11 +366,12 @@ export default function SMS() {
               h.tap()
               setDentifyCampaignsModalOpen(true)
             }}
-            className="min-h-[40px] px-3 py-2 rounded-2xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-300 dark:border-pink-800 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[40px] px-3 py-2 rounded-2xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-300 dark:border-pink-800 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer"
             title="تبلیغات و کمپین‌های کلینیک"
           >
             <Megaphone size={15} />
             <span className="hidden sm:inline">کمپین‌های کلینیک</span>
+            <span className="sm:hidden">کمپین‌ها</span>
           </button>
 
           <button
@@ -380,12 +381,41 @@ export default function SMS() {
               h.tap()
               setDentifySmsSettingsModalOpen(true)
             }}
-            className="min-h-[40px] px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[40px] px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer"
             title="تنظیمات درگاه کاوه‌نگار"
           >
             <Phone size={15} />
             <span className="hidden sm:inline">درگاه کاوه‌نگار</span>
+            <span className="sm:hidden">درگاه پیامک</span>
           </button>
+        </div>
+      </div>
+
+      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="sms-quick-stats">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">پیام‌های خوانده‌نشده</span>
+          <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
+            {toPersianDigits(unreadCount)} <span className="text-3xs font-medium">پیام</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">کل پیام‌ها</span>
+          <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
+            {toPersianDigits(clinicMessages.length)} <span className="text-3xs font-medium">پیام</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">پیامک‌های تحویل‌شده</span>
+          <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
+            {toPersianDigits(deliveryLogs.filter((l) => l.status === 'delivered').length)} <span className="text-3xs font-medium">پیامک</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">قالب‌های فعال پیامک</span>
+          <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
+            {toPersianDigits(templates.length)} <span className="text-3xs font-medium">قالب</span>
+          </span>
         </div>
       </div>
 

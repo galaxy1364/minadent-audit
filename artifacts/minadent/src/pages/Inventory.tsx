@@ -467,7 +467,7 @@ export default function Inventory() {
         data-testid="floot-inventory-hero"
         className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-emerald-50/90 via-teal-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-teal-950/40 dark:to-slate-900/90 border border-teal-200/70 dark:border-teal-800/60 shadow-xs"
       >
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-teal-100 dark:border-teal-800/50 shadow-xs flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
               <Boxes size={24} strokeWidth={2.4} />
@@ -488,7 +488,7 @@ export default function Inventory() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
               onClick={() => {
                 h.tap()
@@ -496,14 +496,14 @@ export default function Inventory() {
                 setScannerOpen(true)
               }}
               variant="secondary"
-              className="rounded-2xl"
+              className="flex-1 sm:flex-initial rounded-2xl"
             >
               <ScanLine size={16} className="inline ml-1" /> اسکن بارکد
             </Button>
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="افزودن اقلام جدید"
             >
               <Plus size={16} strokeWidth={2.6} />
@@ -513,57 +513,32 @@ export default function Inventory() {
         </div>
       </section>
 
-      {/* Stats Cards - hidden on small mobile to favor inventory table access */}
-      <div className="hidden sm:block">
-        <ReorderableStatGrid
-          storageKey="inventory"
-          items={[
-            {
-              key: 'total',
-              node: (
-                <ModuleStatCard
-                  moduleKey="inventory"
-                  icon={<Package size={20} />}
-                  label="کل اقلام"
-                  value={formatNumber(stats.totalItems)}
-                />
-              ),
-            },
-            {
-              key: 'low',
-              node: (
-                <ModuleStatCard
-                  moduleKey="inventory"
-                  icon={<TrendingDown size={20} />}
-                  label="رو به اتمام"
-                  value={formatNumber(stats.lowStock)}
-                />
-              ),
-            },
-            {
-              key: 'out',
-              node: (
-                <ModuleStatCard
-                  moduleKey="inventory"
-                  icon={<AlertTriangle size={20} />}
-                  label="ناموجود"
-                  value={formatNumber(stats.outOfStock)}
-                />
-              ),
-            },
-            {
-              key: 'value',
-              node: (
-                <ModuleStatCard
-                  moduleKey="inventory"
-                  icon={<PackageCheck size={20} />}
-                  label="ارزش انبار"
-                  value={`${formatCurrency(stats.totalValue)} ت`}
-                />
-              ),
-            },
-          ]}
-        />
+      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="inventory-quick-stats">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل اقلام</span>
+          <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
+            {formatNumber(stats.totalItems)} <span className="text-3xs font-medium">قلم</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">رو به اتمام</span>
+          <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono">
+            {formatNumber(stats.lowStock)} <span className="text-3xs font-medium">قلم</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">ناموجود</span>
+          <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
+            {formatNumber(stats.outOfStock)} <span className="text-3xs font-medium">قلم</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">ارزش ریالی موجودی</span>
+          <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
+            {formatCurrency(stats.totalValue)} <span className="text-3xs font-medium">ت</span>
+          </span>
+        </div>
       </div>
 
       {/* Quick Stock Filter Pills */}

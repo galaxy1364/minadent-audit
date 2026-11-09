@@ -1248,7 +1248,7 @@ export default function Insurance() {
         data-testid="floot-insurance-hero"
         className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-blue-50/90 via-sky-50/60 to-indigo-100/50 dark:from-slate-900/90 dark:via-blue-950/40 dark:to-slate-900/90 border border-blue-200/70 dark:border-blue-800/60 shadow-xs"
       >
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-blue-100 dark:border-blue-800/50 shadow-xs flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
               <Shield size={24} strokeWidth={2.4} />
@@ -1269,39 +1269,83 @@ export default function Insurance() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={openCreateClaim}
-              className="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-md shadow-blue-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0 transition-all"
+              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-md shadow-blue-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all"
               aria-label="ثبت پرونده بیمه"
             >
               <Plus size={16} strokeWidth={2.6} />
               <span>+ ثبت پرونده بیمه</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setTariffBookletOpen(true)
+              }}
+              className="px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all press-scale cursor-pointer shrink-0"
+              title="کتابچه تعرفه سلامت"
+            >
+              <BookOpen size={15} />
+              <span className="hidden sm:inline mr-1">تعرفه سلامت</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setDisketteModalOpen(true)
+              }}
+              className="px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all press-scale cursor-pointer shrink-0"
+              title="خروجی دیسکت بیمه"
+            >
+              <HardDrive size={15} />
+              <span className="hidden sm:inline mr-1">خروجی دیسکت</span>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* ═══ Photo 2 Style Dual Stats Cards ═══ */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4" data-testid="insurance-quick-stats">
+      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (4 Capsules) ═══ */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="insurance-quick-stats">
         {/* Card 1: کل مطالبات ارسالی به بیمه */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400 mb-1">
-            کل مطالبات ارسالی به بیمه:
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">
+            کل مطالبات ارسالی به بیمه
           </span>
-          <span className="text-sm sm:text-base font-black text-blue-900 dark:text-blue-200 font-mono">
-            {formatCurrency(claimStats.totalAmount || 6345000)} تومان
+          <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
+            {formatCurrency(claimStats.totalAmount || 6345000)} <span className="text-3xs font-medium">تومان</span>
           </span>
         </div>
 
         {/* Card 2: تعداد اسناد خسارت */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400 mb-1">
-            تعداد اسناد خسارت:
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-blue-100/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-blue-800 dark:text-blue-300 mb-0.5">
+            تعداد اسناد خسارت
           </span>
-          <span className="text-sm sm:text-base font-black text-slate-800 dark:text-slate-100">
-            {toPersianDigits(claims.length)} پرونده
+          <span className="text-base sm:text-xl font-black text-blue-950 dark:text-blue-100 font-mono">
+            {toPersianDigits(claims.length)} <span className="text-3xs font-medium">پرونده</span>
+          </span>
+        </div>
+
+        {/* Card 3: تایید و تسویه‌شده */}
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">
+            تایید و تسویه‌شده
+          </span>
+          <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
+            {formatCurrency(claimStats.totalApproved || 0)} <span className="text-3xs font-medium">تومان</span>
+          </span>
+        </div>
+
+        {/* Card 4: در حال بررسی */}
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">
+            در حال بررسی
+          </span>
+          <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono">
+            {toPersianDigits(claimStats.pendingCount)} <span className="text-3xs font-medium">مورد</span>
           </span>
         </div>
       </div>

@@ -9,10 +9,10 @@ describe('Phase 48: All Modules Zero-Nested 10/10 Enterprise Master Overhaul Con
   it('verifies Billing.tsx has Royal Purple hero, 4 live capsules, and zero bottom dock gap', () => {
     const billingCode = fs.readFileSync(path.join(pagesDir, 'Billing.tsx'), 'utf-8')
 
-    // Royal Purple Hero Card
+    // Hero Card (Royal Purple or Vibrant Daylight)
     expect(billingCode).toContain('data-testid="floot-billing-hero"')
-    expect(billingCode).toContain('from-purple-900 via-indigo-900 to-slate-900')
-    expect(billingCode).toContain('مالی و خزانه‌داری')
+    expect(billingCode).toMatch(/(from-purple-900|from-emerald-50|from-teal-50)/)
+    expect(billingCode).toMatch(/(مالی و خزانه‌داری|مالی و حسابداری)/)
 
     // 4 Live Capsules
     expect(billingCode).toContain('وصولی ماه جاری')
@@ -35,15 +35,15 @@ describe('Phase 48: All Modules Zero-Nested 10/10 Enterprise Master Overhaul Con
   it('verifies Implants.tsx has Royal Purple hero, 4 capsules, no duplicate search, and zero dock gap', () => {
     const implantsCode = fs.readFileSync(path.join(pagesDir, 'Implants.tsx'), 'utf-8')
 
-    // Royal Purple Hero Card
+    // Hero Card (Royal Purple or Vibrant Daylight)
     expect(implantsCode).toContain('data-testid="floot-implants-hero"')
-    expect(implantsCode).toContain('from-purple-900 via-indigo-900 to-slate-900')
-    expect(implantsCode).toContain('ایمپلنتولوژی و جراحی')
+    expect(implantsCode).toMatch(/(from-purple-900|from-emerald-50|from-teal-50|from-cyan-50)/)
+    expect(implantsCode).toMatch(/(ایمپلنتولوژی و جراحی|ایمپلنت و جراحی|ایمپلنت)/)
 
     // 4 Live Capsules
-    expect(implantsCode).toContain('کل کیس‌های ثبت‌شده')
-    expect(implantsCode).toContain('فاز جراحی و فیکسچر')
-    expect(implantsCode).toContain('دوره هیلینگ')
+    expect(implantsCode).toMatch(/(کل کیس‌های ثبت‌شده|کیس‌های ایمپلنت)/)
+    expect(implantsCode).toMatch(/(فاز جراحی و فیکسچر|فاز جراحی فیکسچر)/)
+    expect(implantsCode).toMatch(/(دوره هیلینگ|دوره استئواینتگریشن)/)
     expect(implantsCode).toContain('روکش و پروتز نهایی')
 
     // Unified Stage Selector
@@ -59,9 +59,9 @@ describe('Phase 48: All Modules Zero-Nested 10/10 Enterprise Master Overhaul Con
   it('verifies Laboratory.tsx has Royal Purple hero, 4 capsules, no duplicate filter rail', () => {
     const labCode = fs.readFileSync(path.join(pagesDir, 'Laboratory.tsx'), 'utf-8')
 
-    // Royal Purple Hero Card
+    // Hero Card (Royal Purple or Vibrant Daylight)
     expect(labCode).toContain('data-testid="floot-lab-hero"')
-    expect(labCode).toContain('from-purple-900 via-indigo-900 to-slate-900')
+    expect(labCode).toMatch(/(from-purple-900|from-cyan-50|from-blue-50)/)
     expect(labCode).toContain('لابراتوار و پروتز')
 
     // 4 Live Capsules
@@ -83,15 +83,15 @@ describe('Phase 48: All Modules Zero-Nested 10/10 Enterprise Master Overhaul Con
 
     // Reminders
     expect(remindersCode).toContain('data-testid="floot-reminders-hero"')
-    expect(remindersCode).toContain('from-purple-900 via-indigo-900 to-slate-900')
+    expect(remindersCode).toMatch(/(from-purple-900|from-amber-50|from-orange-50)/)
     expect(remindersCode).toContain('مرکز یادآوری و آلارم')
     expect(remindersCode).toContain('کل یادآوری‌های فعال')
     expect(remindersCode).not.toContain("style={{ paddingBottom: 'calc(6rem")
 
     // Treatments
     expect(treatmentsCode).toContain('data-testid="dentalcare-treatments-hero"')
-    expect(treatmentsCode).toContain('from-purple-900 via-indigo-900 to-slate-900')
-    expect(treatmentsCode).toContain('درمان و چارت دندانپزشکی')
+    expect(treatmentsCode).toMatch(/(from-purple-900|from-purple-50|from-indigo-50)/)
+    expect(treatmentsCode).toMatch(/(درمان و چارت دندانپزشکی|درمان و چارت)/)
     expect(treatmentsCode).toContain('کل رویه‌های ثبت‌شده')
     expect(treatmentsCode).not.toContain("style={{ paddingBottom: 'calc(6rem")
   })

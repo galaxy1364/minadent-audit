@@ -913,6 +913,34 @@ export default function Prescriptions() {
         </div>
       </div>
 
+      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="prescriptions-quick-stats">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل نسخه‌ها</span>
+          <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
+            {toPersianDigits(stats.total)} <span className="text-3xs font-medium">نسخه</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">نسخه‌های فعال</span>
+          <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
+            {toPersianDigits(stats.active)} <span className="text-3xs font-medium">نسخه</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">تکمیل‌شده</span>
+          <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
+            {toPersianDigits(stats.completed)} <span className="text-3xs font-medium">نسخه</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">کد رهگیری الکترونیک</span>
+          <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
+            {toPersianDigits(quickCounts.electronic)} <span className="text-3xs font-medium">مورد</span>
+          </span>
+        </div>
+      </div>
+
       {/* Floot Capsule Filter Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-prescriptions-pills">
         {[

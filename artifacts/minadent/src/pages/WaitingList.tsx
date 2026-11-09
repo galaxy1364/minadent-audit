@@ -232,7 +232,8 @@ export default function WaitingList() {
     const waiting = entries.filter((e) => e.status === 'waiting').length
     const notified = entries.filter((e) => e.status === 'notified').length
     const scheduled = entries.filter((e) => e.status === 'scheduled').length
-    return { total, waiting, notified, scheduled }
+    const urgent = entries.filter((e) => (e.priority ?? 2) >= 3).length
+    return { total, waiting, notified, scheduled, urgent }
   }, [entries])
 
   const priorityChartData = useMemo(() => {
@@ -953,57 +954,32 @@ export default function WaitingList() {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="hidden sm:block">
-        <ReorderableStatGrid
-          storageKey="waitingList"
-          items={[
-            {
-              key: 'total',
-              node: (
-                <ModuleStatCard
-                  moduleKey="waitingList"
-                  icon={<Clock size={20} />}
-                  label="کل لیست"
-                  value={formatNumber(stats.total)}
-                />
-              ),
-            },
-            {
-              key: 'waiting',
-              node: (
-                <ModuleStatCard
-                  moduleKey="waitingList"
-                  icon={<AlertCircle size={20} />}
-                  label="در انتظار"
-                  value={formatNumber(stats.waiting)}
-                />
-              ),
-            },
-            {
-              key: 'notified',
-              node: (
-                <ModuleStatCard
-                  moduleKey="waitingList"
-                  icon={<Bell size={20} />}
-                  label="اطلاع داده شده"
-                  value={formatNumber(stats.notified)}
-                />
-              ),
-            },
-            {
-              key: 'scheduled',
-              node: (
-                <ModuleStatCard
-                  moduleKey="waitingList"
-                  icon={<CheckCircle2 size={20} />}
-                  label="زمان‌بندی شد"
-                  value={formatNumber(stats.scheduled)}
-                />
-              ),
-            },
-          ]}
-        />
+      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="waitinglist-quick-stats">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل در انتظار</span>
+          <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
+            {toPersianDigits(stats.total)} <span className="text-3xs font-medium">نفر</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">فوری و اورژانسی</span>
+          <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
+            {toPersianDigits(stats.urgent)} <span className="text-3xs font-medium">مورد</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">اطلاع داده شد</span>
+          <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
+            {toPersianDigits(stats.notified)} <span className="text-3xs font-medium">نفر</span>
+          </span>
+        </div>
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
+          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">زمان‌بندی شد</span>
+          <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
+            {toPersianDigits(stats.scheduled)} <span className="text-3xs font-medium">نفر</span>
+          </span>
+        </div>
       </div>
 
       {/* Horizontal Quick Filter Scroll Rail */}

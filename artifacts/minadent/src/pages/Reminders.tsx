@@ -1350,7 +1350,7 @@ export default function Reminders() {
                 </div>
               </div>
               <p className="text-2xs sm:text-xs text-slate-600 font-semibold mt-0.5">
-                یادآوری دقیق همه بخش‌ها
+                یادآوری و آلارم‌های هوشمند
               </p>
             </div>
           </div>

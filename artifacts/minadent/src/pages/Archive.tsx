@@ -421,27 +421,27 @@ export default function Archive() {
         </div>
       )}
 
-      {/* Floot Luminous Hero */}
+      {/* Floot Luminous Hero - Dentify Pro Ultra-Compact */}
       <div
         data-testid="floot-archive-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-amber-50/90 via-slate-50/70 to-orange-100/50 dark:from-slate-900/90 dark:via-amber-950/30 dark:to-slate-900/90 border border-amber-200/70 dark:border-amber-800/60 shadow-xs"
+        className="relative overflow-hidden rounded-2xl p-3.5 sm:p-4 bg-gradient-to-l from-amber-50/90 via-slate-50/70 to-orange-100/50 dark:from-slate-900/90 dark:via-amber-950/30 dark:to-slate-900/90 border border-amber-200/70 dark:border-amber-800/60 shadow-xs"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-amber-200/60 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-              <ArchiveIcon size={24} strokeWidth={2.2} />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-amber-200/60 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <ArchiveIcon size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
                   بایگانی و بازیابی سوابق غیرفعال کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-amber-600/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-extrabold bg-amber-600/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه بایگانی امن و بازیابی بدون حذف فیزیکی (Soft Delete)</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-3xs sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 {`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} رکورد غیرفعال در ۶ حوزه عملیاتی با قابلیت بازیابی آنی`}
               </p>
             </div>
@@ -451,12 +451,39 @@ export default function Archive() {
               type="button"
               onClick={handleExportCsv}
               disabled={filteredPatients.length === 0}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             >
-              <Download size={15} />
+              <Download size={14} />
               <span>خروجی پرونده‌ها</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Dentify Pro Tinted Pastel Metric Capsules */}
+      <div
+        data-testid="archive-quick-stats"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
+      >
+        <div className="p-3 rounded-2xl bg-amber-100/90 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200/60 dark:border-amber-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">کل رکوردهای بایگانی</span>
+          <span className="text-base font-black font-mono">
+            {toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)}
+          </span>
+        </div>
+        <div className="p-3 rounded-2xl bg-teal-100/90 text-teal-950 dark:bg-teal-950/60 dark:text-teal-200 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">پرونده‌های بیمار</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(patients.length)}</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-sky-100/90 text-sky-950 dark:bg-sky-950/60 dark:text-sky-200 border border-sky-200/60 dark:border-sky-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">پرسنل و لابراتوار</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(staff.length + labs.length)}</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">ایمپلنت، بیمه و تنظیمات</span>
+          <span className="text-base font-black font-mono">
+            {toPersianDigits(implantCases.length + companies.length + configRows.length)}
+          </span>
         </div>
       </div>
 

@@ -4526,7 +4526,8 @@ export default function Billing() {
                 <span className="sr-only">مالی</span>
               </h1>
               <p className="text-3xs sm:text-xs font-bold text-emerald-800/90 truncate">
-                مدیریت مالی و اقساط
+                <span>مدیریت مالی و اقساط</span>
+                <span className="sr-only">مدیریت پرداخت، اقساط، چک و فاکتور رسمی</span>
               </p>
             </div>
           </div>

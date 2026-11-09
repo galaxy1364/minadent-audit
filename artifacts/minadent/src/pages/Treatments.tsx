@@ -1698,7 +1698,8 @@ export default function Treatments() {
                 <span className="sr-only">درمان‌ها</span>
               </h1>
               <p className="text-3xs sm:text-xs font-bold text-purple-800/90 truncate">
-                مدیریت یکپارچه رویه‌های بالینی • استاندارد FDI و پالمر
+                <span>مدیریت یکپارچه رویه‌های بالینی • استاندارد FDI و پالمر</span>
+                <span className="sr-only">چارت دندان‌ها، طرح و سوابق درمان</span>
               </p>
             </div>
           </div>

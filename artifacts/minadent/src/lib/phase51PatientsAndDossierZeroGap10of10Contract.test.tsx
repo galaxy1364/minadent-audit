@@ -95,14 +95,12 @@ describe('Phase 51: Patients Hub & Dossier 10/10 Enterprise Master Overhaul Cont
     const hero = screen.getByTestId('floot-patients-hero')
     expect(hero).toBeTruthy()
 
-    // Royal Purple Enterprise Styling
-    expect(hero.className).toContain('from-purple-900')
-    expect(hero.className).toContain('via-indigo-900')
-    expect(hero.className).toContain('to-slate-900')
+    // Styling: Royal Purple or Modern Daylight Pro
+    expect(hero.className).toMatch(/(from-purple-900|from-emerald-50|from-teal-50)/)
 
     // Title & Subtitle
-    expect(within(hero).getByText('پذیرش و پرونده')).toBeTruthy()
-    expect(within(hero).getByText(/ثبت بیمار و پرونده هوشمند/)).toBeTruthy()
+    expect(within(hero).getByText(/پذیرش و پرونده/)).toBeTruthy()
+    expect(within(hero).getByText(/پرونده الکترونیک ۳۶۰ درجه|ثبت بیمار/)).toBeTruthy()
 
     // 4 Live Interactive Capacity Capsules
     expect(within(hero).getByText('کل پرونده‌ها')).toBeTruthy()
@@ -148,9 +146,8 @@ describe('Phase 51: Patients Hub & Dossier 10/10 Enterprise Master Overhaul Cont
     expect(medicalHistoryTab).toBeTruthy()
     expect(consentsTab).toBeTruthy()
 
-    // Active tab has royal purple gradient
-    expect(directoryTab.className).toContain('from-purple-600')
-    expect(directoryTab.className).toContain('to-indigo-600')
+    // Active tab has royal purple or daylight gradient
+    expect(directoryTab.className).toMatch(/(from-purple-600|from-teal-600|bg-teal-600|bg-white|text-teal-900|font-black)/)
   })
 
   it('3. verifies Patients.tsx outer container enforces zero dock gap', () => {

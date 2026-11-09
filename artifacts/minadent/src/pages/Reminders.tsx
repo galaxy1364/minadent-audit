@@ -1327,15 +1327,15 @@ export default function Reminders() {
               <div className="flex items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">مرکز یادآوری و آلارم</h1>
                 <div
-                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 shadow-2xs cursor-pointer hover:bg-emerald-500/40 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 text-white border border-emerald-400/40 shadow-sm cursor-pointer hover:bg-emerald-500 transition-colors"
                   onClick={() => setSmsSettingsModalOpen(true)}
                   title="اعتبار شارژ پنل پیامک خدماتی"
                 >
-                  <span className="text-3xs font-bold">شارژ پیامک:</span>
-                  <span className="text-xs font-black">۲,۸۵۰</span>
+                  <span className="text-xs font-bold text-emerald-100">شارژ پیامک:</span>
+                  <span className="text-xs font-black text-white">۲,۸۵۰</span>
                 </div>
               </div>
-              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+              <p className="text-xs sm:text-sm text-purple-100 font-semibold mt-1">
                 پیگیری خودکار چک‌ها، اقساط، مراقبت‌های پس از جراحی و ریکال دوره‌ای
               </p>
             </div>
@@ -1376,30 +1376,30 @@ export default function Reminders() {
 
         {/* 4 Live Reminder Capsules */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل یادآوری‌های فعال</span>
-            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">کل یادآوری‌های فعال</span>
+            <span className="text-xs sm:text-base font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(categoryCounts.all)} مورد
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">سررسید امروز و معوق</span>
-            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">سررسید امروز و معوق</span>
+            <span className="text-xs sm:text-base font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(items.filter((it) => it.daysLeft <= 0).length)} اقدام فوری
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">مراقبت‌های جراحی</span>
-            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">مراقبت‌های جراحی</span>
+            <span className="text-xs sm:text-base font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits((categoryCounts.post_op || 0) + (categoryCounts.suture || 0))} چک‌آپ / بخیه
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">ریکال و بازگشت بیمار</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">ریکال و بازگشت بیمار</span>
+            <span className="text-xs sm:text-base font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
             </span>
           </div>
@@ -1419,8 +1419,8 @@ export default function Reminders() {
           }}
           className={`px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 ${
             filter === 'all'
-              ? 'bg-[#2A233D] text-white shadow-xs'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+              ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-md shadow-purple-900/30 border border-purple-400/40'
+              : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
           }`}
         >
           <Bell size={14} />
@@ -1433,7 +1433,7 @@ export default function Reminders() {
             h.tap()
             setSmsSettingsModalOpen(true)
           }}
-          className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-50 transition-colors shrink-0"
+          className="px-3.5 py-2 rounded-2xl bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer transition-colors shrink-0"
         >
           <Settings2 size={14} className="text-slate-500" />
           <span>تنظیم روزهای پیش‌فرض یادآوری</span>

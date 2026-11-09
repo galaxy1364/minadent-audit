@@ -3,7 +3,7 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.56'
+export const APP_VERSION = '3.8.57'
 export const BUILD_DATE = '2026-11-09'
 export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-46'
 export const AUDIT_LOOP_PHASES = [
@@ -61,6 +61,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-49',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۵۶ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 و فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51) — بازطراحی کامل ۱۰ از ۱۰ پذیرش و پرونده بیماران و پرونده بالینی، هیرو بنفش سلطنتی با ۴ کپسول ظرفیت زنده، تب‌های کپسولی بخش‌بندی‌شده، حذف کامل فواصل اضافه داک و رفع تداخل نوار بالایی، تریاژ و پروتکل‌های ایمنی بالینی MRD.'
+  'نسخه ۳.۸.۵۷ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51 و فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52) — بازطراحی جامع و خالص ۱۰ از ۱۰ وضوح بصری، کنتراست فوق‌العاده تایپوگرافی، حذف تکرارهای دکمه افزودن نوبت، تب‌های فوق‌واضح و باکنتراست درمان، پرونده و صندوق، ریدیزاین ۱۰۰٪ کارت‌های درمان بیماران و انطباق با استانداردهای جهانی.'

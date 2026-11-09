@@ -572,11 +572,11 @@ export function MobilePatientsDemo({
                   <span>پذیرش و پرونده</span>
                   <span className="text-purple-300/80 text-xs sm:text-sm font-semibold">بیماران</span>
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-purple-600 text-white shadow-sm border border-purple-400/40">
                   پرونده هوشمند
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-purple-200/80 font-medium mt-0.5">
+              <p className="text-xs sm:text-sm text-purple-100 font-semibold mt-1">
                 <span>ثبت بیمار و پرونده هوشمند</span> · پرونده الکترونیک و سوابق بالینی
                 <span className="sr-only">({toPersianDigits(metrics.totalPatients)} بیمار ثبت‌شده)</span>
               </p>
@@ -639,10 +639,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل پرونده‌ها</span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-purple-100 block">کل پرونده‌ها</span>
+            <span className="text-xs sm:text-base font-black text-white font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(metrics.totalPatients)} بیمار
             </span>
           </button>
@@ -654,10 +654,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('debtors')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">بدهکاران مالی</span>
-            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-purple-100 block">بدهکاران مالی</span>
+            <span className="text-xs sm:text-base font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(metrics.debtorsCount)} نفر ({formatCurrency(metrics.totalDebt)} ت)
             </span>
           </button>
@@ -669,10 +669,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('plans')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">دارای طرح درمان</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-purple-100 block">دارای طرح درمان</span>
+            <span className="text-xs sm:text-base font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(metrics.vipCount)} پرونده
             </span>
           </button>
@@ -684,10 +684,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">وضعیت ثبت دیجیتال</span>
-            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-purple-100 block">وضعیت ثبت دیجیتال</span>
+            <span className="text-xs sm:text-base font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
               ۱۰۰٪ استاندارد FDI
             </span>
           </button>
@@ -737,7 +737,7 @@ export function MobilePatientsDemo({
           className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer ${
             moduleTab === 'directory'
               ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+              : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
           }`}
         >
           بیماران
@@ -752,7 +752,7 @@ export function MobilePatientsDemo({
           className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
             moduleTab === 'quick_intake'
               ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+              : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
           }`}
         >
           پذیرش سریع
@@ -767,7 +767,7 @@ export function MobilePatientsDemo({
           className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
             moduleTab === 'medical_history'
               ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+              : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
           }`}
         >
           سوابق پزشکی
@@ -782,7 +782,7 @@ export function MobilePatientsDemo({
           className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
             moduleTab === 'consents'
               ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-purple-300'
+              : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
           }`}
         >
           مدارک و رضایت
@@ -1592,137 +1592,137 @@ export function MobilePatientsDemo({
 
                           {expandedClinicalCardId === patient.id && (
                             <div
-                              className="mt-2 p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-teal-200 dark:border-teal-800 space-y-3 animate-in fade-in"
+                              className="mt-3 p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-900 border border-purple-500/30 shadow-xl space-y-4 animate-in fade-in"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {/* 5-Step Stepper */}
-                              <div className="space-y-2">
-                                <div className="flex items-center justify-between text-2xs font-bold text-slate-700 dark:text-slate-300">
-                                  <span className="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-3xs font-black">
-                                    پروتکل ایمپلنت
+                              <div className="space-y-2.5">
+                                <div className="flex items-center justify-between text-xs font-bold text-slate-200">
+                                  <span className="px-3 py-1 rounded-xl bg-purple-600 text-white text-xs font-black shadow-xs">
+                                    پروتکل ایمپلنت دیجیتال
                                   </span>
-                                  <span className="flex items-center gap-1">
-                                    <Clock size={13} className="text-teal-600" />
-                                    <span>خط روند درمان بیمار (Live Clinical Timeline)</span>
+                                  <span className="flex items-center gap-1.5 text-xs text-purple-200 font-bold">
+                                    <Clock size={14} className="text-purple-400" />
+                                    <span>خط روند درمان بیمار (Clinical Timeline)</span>
                                   </span>
                                 </div>
 
-                                <div className="grid grid-cols-5 gap-1 text-center text-3xs font-bold pt-1">
-                                  <div className="flex flex-col items-center gap-1">
-                                    <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-3xs shadow-xs">
+                                <div className="grid grid-cols-5 gap-1.5 text-center pt-1.5">
+                                  <div className="flex flex-col items-center gap-1.5">
+                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md">
                                       ✓
                                     </div>
-                                    <span className="text-slate-600 dark:text-slate-300 leading-tight">کاشت فیکسچر</span>
+                                    <span className="text-xs font-bold text-slate-200 leading-tight">کاشت فیکسچر</span>
                                   </div>
 
-                                  <div className="flex flex-col items-center gap-1">
-                                    <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-3xs shadow-xs">
+                                  <div className="flex flex-col items-center gap-1.5">
+                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md">
                                       ✓
                                     </div>
-                                    <span className="text-slate-600 dark:text-slate-300 leading-tight">هیلینگ کپ</span>
+                                    <span className="text-xs font-bold text-slate-200 leading-tight">هیلینگ کپ</span>
                                   </div>
 
-                                  <div className="flex flex-col items-center gap-1">
-                                    <div className="w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-3xs shadow-xs ring-2 ring-teal-200">
+                                  <div className="flex flex-col items-center gap-1.5">
+                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md ring-2 ring-purple-400">
                                       ۳
                                     </div>
-                                    <span className="text-teal-700 dark:text-teal-300 leading-tight font-black">قالب‌گیری</span>
+                                    <span className="text-xs font-black text-purple-300 leading-tight">قالب‌گیری</span>
                                   </div>
 
-                                  <div className="flex flex-col items-center gap-1">
-                                    <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center font-bold text-3xs border border-slate-300">
+                                  <div className="flex flex-col items-center gap-1.5">
+                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-xs sm:text-sm border border-slate-700">
                                       ۴
                                     </div>
-                                    <span className="text-slate-400 leading-tight">فریم و اباتمنت</span>
+                                    <span className="text-xs font-bold text-slate-400 leading-tight">فریم و اباتمنت</span>
                                   </div>
 
-                                  <div className="flex flex-col items-center gap-1">
-                                    <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center font-bold text-3xs border border-slate-300">
+                                  <div className="flex flex-col items-center gap-1.5">
+                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-xs sm:text-sm border border-slate-700">
                                       ۵
                                     </div>
-                                    <span className="text-slate-400 leading-tight">تحویل روکش</span>
+                                    <span className="text-xs font-bold text-slate-400 leading-tight">تحویل روکش</span>
                                   </div>
                                 </div>
                               </div>
 
                               {/* Treatments List matching Photo 3 */}
-                              <div className="pt-2 border-t border-slate-100 dark:border-slate-700 space-y-2">
-                                <div className="flex items-center justify-between text-2xs font-bold text-slate-600 dark:text-slate-400">
-                                  <span>کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
-                                  <span>لیست درمان‌ها، شماره دندان و پزشک:</span>
+                              <div className="pt-3 border-t border-white/10 space-y-2.5">
+                                <div className="flex items-center justify-between text-xs font-bold text-slate-200">
+                                  <span className="font-mono text-emerald-300 font-black">کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
+                                  <span>درمان‌ها، شماره دندان و پزشک معالج:</span>
                                 </div>
 
                                 {/* Treatment 1: UR6 */}
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
-                                  <div className="text-left font-mono">
-                                    <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
-                                      در حال انجام
-                                    </span>
-                                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                                      ۱۸٬۰۰۰٬۰۰۰ تومان
-                                    </span>
+                                <div className="p-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-purple-400/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-right">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-mono font-black flex flex-col items-center justify-center shrink-0 shadow-md border border-purple-400/30">
+                                      <span className="text-2xs font-extrabold tracking-widest text-purple-200 leading-none">UR</span>
+                                      <span className="text-base font-black leading-none mt-0.5">6</span>
+                                    </div>
+                                    <div>
+                                      <h5 className="text-xs sm:text-sm font-black text-white">کاشت فیکسچر ایمپلنت</h5>
+                                      <p className="text-xs text-purple-200/90 font-medium mt-1">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL BUCCAL</p>
+                                    </div>
                                   </div>
 
-                                  <div className="flex items-center gap-2.5">
-                                    <div>
-                                      <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">کاشت فیکسچر ایمپلنت</h5>
-                                      <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL BUCCAL</p>
-                                    </div>
-                                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                                      <span className="text-4xs leading-none">UR</span>
-                                      <span className="leading-none">6</span>
-                                    </div>
+                                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1 font-mono">
+                                    <span className="px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black block text-center">
+                                      در حال انجام
+                                    </span>
+                                    <span className="text-xs sm:text-sm font-black text-white mt-0.5">
+                                      ۱۸٬۰۰۰٬۰۰۰ تومان
+                                    </span>
                                   </div>
                                 </div>
 
                                 {/* Treatment 2: UR5 */}
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
-                                  <div className="text-left font-mono">
-                                    <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
-                                      در حال انجام
-                                    </span>
-                                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                                      ۶٬۵۰۰٬۰۰۰ تومان
-                                    </span>
+                                <div className="p-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-purple-400/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-right">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-mono font-black flex flex-col items-center justify-center shrink-0 shadow-md border border-purple-400/30">
+                                      <span className="text-2xs font-extrabold tracking-widest text-purple-200 leading-none">UR</span>
+                                      <span className="text-base font-black leading-none mt-0.5">5</span>
+                                    </div>
+                                    <div>
+                                      <h5 className="text-xs sm:text-sm font-black text-white">روکش تمام زیرکونیا</h5>
+                                      <p className="text-xs text-purple-200/90 font-medium mt-1">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL + MESIAL DISTAL</p>
+                                    </div>
                                   </div>
 
-                                  <div className="flex items-center gap-2.5">
-                                    <div>
-                                      <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">روکش تمام زیرکونیا</h5>
-                                      <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL + MESIAL DISTAL</p>
-                                    </div>
-                                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                                      <span className="text-4xs leading-none">UR</span>
-                                      <span className="leading-none">5</span>
-                                    </div>
+                                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1 font-mono">
+                                    <span className="px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black block text-center">
+                                      در حال انجام
+                                    </span>
+                                    <span className="text-xs sm:text-sm font-black text-white mt-0.5">
+                                      ۶٬۵۰۰٬۰۰۰ تومان
+                                    </span>
                                   </div>
                                 </div>
 
                                 {/* Treatment 3: LL6 */}
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
-                                  <div className="text-left font-mono">
-                                    <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-3xs font-black block text-center mb-1">
-                                      تکمیل شده
-                                    </span>
-                                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                                      ۲٬۴۰۰٬۰۰۰ تومان
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center gap-2.5">
+                                <div className="p-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-purple-400/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-right">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-mono font-black flex flex-col items-center justify-center shrink-0 shadow-md border border-purple-400/30">
+                                      <span className="text-2xs font-extrabold tracking-widest text-purple-200 leading-none">LL</span>
+                                      <span className="text-base font-black leading-none mt-0.5">6</span>
+                                    </div>
                                     <div>
-                                      <div className="flex items-center justify-end gap-1.5">
-                                        <span className="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 text-4xs font-bold">
+                                      <div className="flex items-center gap-1.5">
+                                        <h5 className="text-xs sm:text-sm font-black text-white">ترمیم کامپوزیت همرنگ</h5>
+                                        <span className="px-2 py-0.5 rounded-lg bg-purple-500/30 text-purple-200 border border-purple-400/30 text-xs font-bold">
                                           ترسیم بالینی
                                         </span>
-                                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">ترمیم کامپوزیت همرنگ</h5>
                                       </div>
-                                      <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL MESIAL</p>
+                                      <p className="text-xs text-purple-200/90 font-medium mt-1">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL MESIAL</p>
                                     </div>
-                                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                                      <span className="text-4xs leading-none">LL</span>
-                                      <span className="leading-none">6</span>
-                                    </div>
+                                  </div>
+
+                                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1 font-mono">
+                                    <span className="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-black block text-center">
+                                      تکمیل شده
+                                    </span>
+                                    <span className="text-xs sm:text-sm font-black text-white mt-0.5">
+                                      ۲٬۴۰۰٬۰۰۰ تومان
+                                    </span>
                                   </div>
                                 </div>
                               </div>

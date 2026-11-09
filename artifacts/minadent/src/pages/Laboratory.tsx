@@ -2439,11 +2439,11 @@ export default function Laboratory() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">لابراتوار و پروتز</h1>
-                <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-purple-600 text-white shadow-sm border border-purple-400/40">
                   اتاق پروتز و لابراتوار
                 </span>
               </div>
-              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+              <p className="text-xs sm:text-sm text-purple-100 font-semibold mt-1">
                 مدیریت سفارش‌ها، مراحل ساخت پروتز، پیک ارسال و دریافت و قفسه تحویل
               </p>
             </div>
@@ -2477,30 +2477,30 @@ export default function Laboratory() {
 
         {/* 4 Live Lab Order Capsules */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل سفارش‌های فعال</span>
-            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">کل سفارش‌های فعال</span>
+            <span className="text-xs sm:text-base font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(stats.total)} سفارش
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">در حال ساخت لابراتوار</span>
-            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">در حال ساخت لابراتوار</span>
+            <span className="text-xs sm:text-base font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(stats.inProgress)} سفارش
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">آماده تحویل به مطب</span>
-            <span className="text-xs sm:text-sm font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">آماده تحویل به مطب</span>
+            <span className="text-xs sm:text-base font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(stats.readyCount)} کست / پروتز
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">تحویل‌شده به بیمار</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
+            <span className="text-xs font-bold text-purple-100 block">تحویل‌شده به بیمار</span>
+            <span className="text-xs sm:text-base font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(stats.deliveredCount)} تحویل قطعی
             </span>
           </div>
@@ -2540,7 +2540,7 @@ export default function Laboratory() {
               className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
                   ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-md shadow-purple-900/30 border border-purple-400/40'
-                  : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/60'
+                  : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
               }`}
             >
               <span>{pill.label}</span>

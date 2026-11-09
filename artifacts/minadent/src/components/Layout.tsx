@@ -810,8 +810,9 @@ export function BottomTabBar() {
   const mobileNavItems: { path: string; label: string; icon: any }[] = [
     { path: '/', label: 'داشبورد', icon: modules.dashboard.icon },
     { path: '/appointments', label: 'نوبت‌ها', icon: modules.appointments.icon },
-    { path: '/treatments', label: 'درمان', icon: modules.treatments.icon },
     { path: '/patients', label: 'بیماران', icon: modules.patients.icon },
+    { path: '/treatments', label: 'درمان', icon: modules.treatments.icon },
+    { path: '/billing', label: 'مالی', icon: modules.billing.icon },
   ]
 
   return (
@@ -859,12 +860,12 @@ export function BottomTabBar() {
                   className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 >
                   {active ? (
-                    <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
-                      <Icon size={20} strokeWidth={2.4} />
-                      <span className="tab-bar-label text-xs font-black leading-none">{item.label}</span>
+                    <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
+                      <Icon size={18} strokeWidth={2.5} />
+                      <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{item.label}</span>
                       {w && w.count > 0 && (
                         <span
-                          className="min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
                           style={{ backgroundColor: LEVEL_COLORS[w.level] }}
                           aria-label={`${w.count} کار باز`}
                         >
@@ -873,18 +874,18 @@ export function BottomTabBar() {
                       )}
                     </div>
                   ) : (
-                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
-                      <Icon size={23} strokeWidth={2.1} />
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                      <Icon size={20} strokeWidth={2.1} />
                       {w && w.count > 0 && (
                         <span
-                          className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
                           style={{ backgroundColor: LEVEL_COLORS[w.level] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -902,14 +903,14 @@ export function BottomTabBar() {
               className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
             >
               {isMoreActive ? (
-                <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
-                  <MoreHorizontal size={20} strokeWidth={2.4} />
-                  <span className="tab-bar-label text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
+                  <MoreHorizontal size={18} strokeWidth={2.5} />
+                  <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
                 </div>
               ) : (
-                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
-                  <MoreHorizontal size={23} strokeWidth={2.1} />
-                  <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                  <MoreHorizontal size={20} strokeWidth={2.1} />
+                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>
@@ -937,12 +938,12 @@ export function BottomTabBar() {
                   className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 >
                   {active ? (
-                    <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
-                      <Icon size={20} strokeWidth={2.4} />
-                      <span className="tab-bar-label text-xs font-black leading-none">{item.label}</span>
+                    <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
+                      <Icon size={18} strokeWidth={2.5} />
+                      <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{item.label}</span>
                       {w && w.count > 0 && (
                         <span
-                          className="min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
                           style={{ backgroundColor: LEVEL_COLORS[w.level] }}
                           aria-label={`${w.count} کار باز`}
                         >
@@ -951,18 +952,18 @@ export function BottomTabBar() {
                       )}
                     </div>
                   ) : (
-                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
-                      <Icon size={23} strokeWidth={2.1} />
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                      <Icon size={20} strokeWidth={2.1} />
                       {w && w.count > 0 && (
                         <span
-                          className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
+                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
                           style={{ backgroundColor: LEVEL_COLORS[w.level] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -980,14 +981,14 @@ export function BottomTabBar() {
               className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
             >
               {isMoreActive ? (
-                <div className="dock-active-pill px-3 py-1.5 rounded-2xl flex items-center gap-1.5 font-bold transition-all duration-300 scale-105 shadow-md">
-                  <MoreHorizontal size={20} strokeWidth={2.4} />
-                  <span className="tab-bar-label text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
+                  <MoreHorizontal size={18} strokeWidth={2.5} />
+                  <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
                 </div>
               ) : (
-                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-1 px-1.5">
-                  <MoreHorizontal size={23} strokeWidth={2.1} />
-                  <span className="tab-bar-label text-2xs leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                  <MoreHorizontal size={20} strokeWidth={2.1} />
+                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>
@@ -1259,7 +1260,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="qbank-app-shell min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col w-full max-w-full overflow-x-clip"
+      className="qbank-app-shell h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-50 dark:bg-slate-950 flex flex-col w-full max-w-full select-none"
       dir="rtl"
     >
       <div className="module-page-bg" aria-hidden="true">
@@ -1491,7 +1492,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-w-0 max-w-full px-2 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24 flex flex-col"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.
@@ -1505,7 +1506,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         )}
         <div
           key={location.pathname}
-          className="slide-in-right w-full max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
+          className="slide-in-right w-full h-full flex flex-col min-h-0 max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
         >
           <LayoutContext.Provider value={{ inLayout: true }}>
             {children}

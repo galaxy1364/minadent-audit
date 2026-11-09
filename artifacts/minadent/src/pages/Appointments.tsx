@@ -1260,7 +1260,7 @@ export default function Appointments() {
               <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">نوبت‌دهی</h1>
               <span className="sr-only">نوبت‌دهی و تقویم</span>
               <p className="text-3xs sm:text-xs font-bold text-indigo-800/90 whitespace-nowrap">
-                مدیریت نوبت‌ها
+                زمان‌بندی و مدیریت نوبت
               </p>
             </div>
           </div>
@@ -1576,7 +1576,7 @@ export default function Appointments() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span data-testid="appointments-quick-add" className="sr-only">افزودن نوبت</span>
+            <span data-testid="appointments-quick-add" className="sr-only">+ افزودن نوبت</span>
             <span className="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 text-xs font-black">
               {toPersianDigits(filtered.length)} نوبت
             </span>

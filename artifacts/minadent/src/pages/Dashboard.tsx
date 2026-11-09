@@ -622,7 +622,7 @@ function AdminDashboard({ role }: { role: string }) {
             h.select()
             navigate('/billing')
           }}
-          aria-label="صندوق"
+          aria-label="دریافتی کلینیک"
           className="p-1.5 sm:p-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-right shadow-2xs hover:shadow-xs hover:border-emerald-300 dark:hover:border-emerald-700 active:scale-95 transition-all cursor-pointer touch-manipulation group"
         >
           <div className="min-w-0">
@@ -926,6 +926,7 @@ function AdminDashboard({ role }: { role: string }) {
             {/* ۴. صندوق و صورتحساب */}
             <button
               type="button"
+              aria-label="امور مالی مطب"
               onClick={() => {
                 h.select()
                 navigate('/billing')

@@ -962,8 +962,26 @@ export default function Insurance() {
             className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-3"
           >
             <div>
-              {/* Header: Patient Name + National ID (Right) & Status Badge (Left) */}
+              {/* Header: Patient Name + National ID (Right in RTL) & Status Badge (Left in RTL) */}
               <div className="flex items-start justify-between gap-2">
+                <div className="text-right flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/patients/${c.patient_id}`)}
+                      className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-blue-600 transition-colors cursor-pointer"
+                    >
+                      {patientNameStr}
+                    </button>
+                    <span className="text-3xs text-slate-400 font-mono">
+                      کد ملی: {toPersianDigits(nationalId)}
+                    </span>
+                  </div>
+                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {company?.name || 'بیمه دانا'} • شماره بیمه‌نامه: <span className="font-mono font-bold">{policyNumber}</span>
+                  </p>
+                </div>
+
                 <span
                   className={`px-3 py-1 rounded-full text-3xs font-black shrink-0 ${
                     isApproved
@@ -973,24 +991,6 @@ export default function Insurance() {
                 >
                   {isApproved ? 'تایید و تسویه‌شده' : 'ارسال به بیمه تکمیلی'}
                 </span>
-
-                <div className="text-right flex-1 min-w-0 pr-2">
-                  <div className="flex items-center gap-2 justify-end flex-wrap">
-                    <span className="text-3xs text-slate-400 font-mono">
-                      کد ملی: {toPersianDigits(nationalId)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/patients/${c.patient_id}`)}
-                      className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-blue-600 transition-colors cursor-pointer"
-                    >
-                      {patientNameStr}
-                    </button>
-                  </div>
-                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {company?.name || 'بیمه دانا'} • شماره بیمه‌نامه: <span className="font-mono font-bold">{policyNumber}</span>
-                  </p>
-                </div>
               </div>
 
               {/* Procedures Breakdown Box (Matching Photo 2) */}

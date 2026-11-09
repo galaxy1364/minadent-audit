@@ -1167,12 +1167,14 @@ export default function Staff() {
           </div>
         )}
 
-        <div className="bg-primary-50/50 rounded-xl p-3 mb-3 text-xs text-slate-600 leading-relaxed">
-          <strong className="text-primary-700">فرمول محاسبه:</strong> سود خالص = کل کارکرد پزشک - کل هزینه لابراتوار آن
-          پزشک
-          <br />
-          سهم پزشک = سود خالص × (درصد سهم ÷ ۱۰۰) — سهم مدیر/مالک = سود خالص کل - مجموع سهم پزشکان
-        </div>
+        {showSharePanel && (
+          <div className="bg-primary-50/50 rounded-xl p-3 mb-3 text-xs text-slate-600 leading-relaxed">
+            <strong className="text-primary-700">فرمول محاسبه:</strong> سود خالص = کل کارکرد پزشک - کل هزینه لابراتوار آن
+            پزشک
+            <br />
+            سهم پزشک = سود خالص × (درصد سهم ÷ ۱۰۰) — سهم مدیر/مالک = سود خالص کل - مجموع سهم پزشکان
+          </div>
+        )}
 
         {doctors.length === 0 ? (
           <EmptyState
@@ -1485,7 +1487,7 @@ export default function Staff() {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive
-                  ? 'bg-[#2A233D] text-white shadow-sm'
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xs font-black'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
               }`}
             >

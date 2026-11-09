@@ -733,7 +733,7 @@ function AdminDashboard({ role }: { role: string }) {
                   e.stopPropagation()
                   handleSetDashboardLayout('two_column')
                 }}
-                className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[28px] whitespace-nowrap ${
+                className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[36px] whitespace-nowrap ${
                   dashboardLayout === 'two_column'
                     ? 'bg-purple-600 text-white dark:bg-purple-500 shadow-xs font-black'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -741,7 +741,7 @@ function AdminDashboard({ role }: { role: string }) {
                 title="نمایش دو ستونه"
                 aria-label="نمایش دو ستونه"
               >
-                <LayoutGrid size={12} strokeWidth={2.4} />
+                <LayoutGrid size={13} strokeWidth={2.4} />
                 <span className="text-3xs font-extrabold">۲ ستون</span>
               </button>
               <button
@@ -751,7 +751,7 @@ function AdminDashboard({ role }: { role: string }) {
                   e.stopPropagation()
                   handleSetDashboardLayout('full_width')
                 }}
-                className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[28px] whitespace-nowrap ${
+                className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[36px] whitespace-nowrap ${
                   dashboardLayout === 'full_width'
                     ? 'bg-purple-600 text-white dark:bg-purple-500 shadow-xs font-black'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'

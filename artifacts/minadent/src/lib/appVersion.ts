@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.60'
+export const APP_VERSION = '3.8.61'
 export const BUILD_DATE = '2026-11-09'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-47'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-48'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -65,6 +65,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۶۰ (شناسه ممیزی MD-AUDIT-20261106-47 / فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52، فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53، فاز ۵۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 و فاز ۵۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰) — بازطراحی ۱۰۰٪ اسکلت نئوبانک کیوبانک (QBank 100dvh Native App Shell) برای APK، IPA و PWA، راست‌چین واقعی (True-RTL)، فونت استاندارد وزیرمتن با tabular-nums و دکمه‌های گرادیانت شاد.'
+  'نسخه ۳.۸.۶۱ (شناسه ممیزی MD-AUDIT-20261106-48 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰ -> ۳.۸.۶۱) — ارتقای فوق‌پیشرفته بین‌المللی بر اساس رودمپ و ممیزی زنده بصری UI/UX در تمامی ۲۱ صفحه، رفع کامل بریدگی کپسول‌های آماری، تنظیم بهینه بنر دمو، اصلاح تراز RTL و گرادیان‌های روزانه، و رعایت استانداردهای لمسی WCAG 2.2 و Apple HIG / Material Design.'

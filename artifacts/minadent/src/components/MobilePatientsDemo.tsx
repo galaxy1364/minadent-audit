@@ -637,10 +637,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="py-1 px-2 rounded-xl bg-teal-100/90 hover:bg-teal-200/80 active:scale-95 border border-teal-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-teal-100/90 hover:bg-teal-200/80 active:scale-95 border border-teal-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-teal-800 truncate">کل پرونده‌ها</span>
-            <span className="text-base sm:text-xl font-black text-teal-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-teal-800/90 block truncate">کل پرونده‌ها</span>
+            <span className="text-base sm:text-xl font-black text-teal-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(metrics.totalPatients)} بیمار
             </span>
           </button>
@@ -652,15 +652,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('debtors')
             }}
-            className="py-1 px-2 rounded-xl bg-rose-100/90 hover:bg-rose-200/80 active:scale-95 border border-rose-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-rose-100/90 hover:bg-rose-200/80 active:scale-95 border border-rose-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <div className="min-w-0">
-              <span className="text-2xs sm:text-xs font-black text-rose-800 block truncate">بدهکاران مالی</span>
-              <span className="text-3xs font-black text-rose-700 block truncate">
-                {formatCurrency(metrics.totalDebt)} ت
-              </span>
-            </div>
-            <span className="text-base sm:text-xl font-black text-rose-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800/90 block truncate">بدهکاران مالی</span>
+            <span className="text-base sm:text-xl font-black text-rose-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(metrics.debtorsCount)} نفر
             </span>
           </button>
@@ -672,10 +667,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('plans')
             }}
-            className="py-1 px-2 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 active:scale-95 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 active:scale-95 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-sky-800 truncate">دارای طرح درمان</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">دارای طرح درمان</span>
+            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(metrics.vipCount)} پرونده
             </span>
           </button>
@@ -687,10 +682,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="py-1 px-2 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 active:scale-95 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 active:scale-95 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-amber-800 truncate">وضعیت ثبت دیجیتال</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
               ۱۰۰٪ FDI
             </span>
           </button>

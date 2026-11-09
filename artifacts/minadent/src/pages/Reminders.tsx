@@ -1382,30 +1382,30 @@ export default function Reminders() {
 
         {/* 4 Live Reminder Capsules (Daylight Pro with Display Numbers) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-amber-200/60">
-          <div className="py-1 px-2 rounded-xl bg-white border border-amber-200/80 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-bold text-amber-800 truncate">کل یادآوری‌های فعال</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-amber-200/80 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">کل یادآوری‌های فعال</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(categoryCounts.all)} مورد
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-white border border-rose-200/80 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-bold text-rose-800 truncate">سررسید امروز و معوق</span>
-            <span className="text-xs sm:text-base font-black text-rose-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-rose-200/80 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800/90 block truncate">سررسید امروز و معوق</span>
+            <span className="text-base sm:text-xl font-black text-rose-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(items.filter((it) => it.daysLeft <= 0).length)} اقدام فوری
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-white border border-sky-200/80 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-bold text-sky-800 truncate">مراقبت‌های جراحی</span>
-            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">مراقبت‌های جراحی</span>
+            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
               {toPersianDigits((categoryCounts.post_op || 0) + (categoryCounts.suture || 0))} چک‌آپ / بخیه
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-white border border-emerald-200/80 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-bold text-emerald-800 truncate">ریکال و بازگشت بیمار</span>
-            <span className="text-xs sm:text-base font-black text-emerald-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-emerald-200/80 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800/90 block truncate">ریکال و بازگشت بیمار</span>
+            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
             </span>
           </div>

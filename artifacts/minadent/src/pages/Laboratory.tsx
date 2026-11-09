@@ -2480,30 +2480,30 @@ export default function Laboratory() {
 
         {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-cyan-200/60">
-          <div className="py-1 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-cyan-800 truncate">کل سفارش‌های فعال</span>
-            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-cyan-800/90 block truncate">کل سفارش‌های فعال</span>
+            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.total)} سفارش
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-amber-800 truncate">در حال ساخت لابراتوار</span>
-            <span className="text-xs sm:text-base font-black text-amber-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">در حال ساخت لابراتوار</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.inProgress)} سفارش
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-sky-800 truncate">آماده تحویل به مطب</span>
-            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">آماده تحویل به مطب</span>
+            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.readyCount)} کست / پروتز
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-emerald-800 truncate">تحویل‌شده به بیمار</span>
-            <span className="text-xs sm:text-base font-black text-emerald-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800/90 block truncate">تحویل‌شده به بیمار</span>
+            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.deliveredCount)} تحویل قطعی
             </span>
           </div>

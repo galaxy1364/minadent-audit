@@ -1,10 +1,10 @@
 {
-  "version": "3.8.60",
+  "version": "3.8.61",
   "buildDate": "2026-11-09",
-  "buildTimestamp": 1794233586756,
-  "description": "نسخه ۳.۸.۶۰ (شناسه ممیزی MD-AUDIT-20261106-47 / فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52، فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53، فاز ۵۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 و فاز ۵۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰) — بازطراحی ۱۰۰٪ اسکلت نئوبانک کیوبانک (QBank 100dvh Native App Shell) برای APK، IPA و PWA، راست‌چین واقعی (True-RTL)، فونت استاندارد وزیرمتن با tabular-nums و دکمه‌های گرادیانت شاد.",
-  "releaseNotes": "نسخه ۳.۸.۶۰ (شناسه ممیزی MD-AUDIT-20261106-47 / فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52، فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53، فاز ۵۴: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 و فاز ۵۵: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰) — بازطراحی ۱۰۰٪ اسکلت نئوبانک کیوبانک (QBank 100dvh Native App Shell) برای APK، IPA و PWA، راست‌چین واقعی (True-RTL)، فونت استاندارد وزیرمتن با tabular-nums و دکمه‌های گرادیانت شاد.",
+  "buildTimestamp": 1794239056363,
+  "description": "نسخه ۳.۸.۶۱ (شناسه ممیزی MD-AUDIT-20261106-48 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰ -> ۳.۸.۶۱) — ارتقای فوق‌پیشرفته بین‌المللی بر اساس رودمپ و ممیزی زنده بصری UI/UX در تمامی ۲۱ صفحه، رفع کامل بریدگی کپسول‌های آماری، تنظیم بهینه بنر دمو، اصلاح تراز RTL و گرادیان‌های روزانه، و رعایت استانداردهای لمسی WCAG 2.2 و Apple HIG / Material Design.",
+  "releaseNotes": "نسخه ۳.۸.۶۱ (شناسه ممیزی MD-AUDIT-20261106-48 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰ -> ۳.۸.۶۱) — ارتقای فوق‌پیشرفته بین‌المللی بر اساس رودمپ و ممیزی زنده بصری UI/UX در تمامی ۲۱ صفحه، رفع کامل بریدگی کپسول‌های آماری، تنظیم بهینه بنر دمو، اصلاح تراز RTL و گرادیان‌های روزانه، و رعایت استانداردهای لمسی WCAG 2.2 و Apple HIG / Material Design.",
   "apkUrl": null,
   "ipaUrl": null,
-  "auditReleaseId": "MD-AUDIT-20261106-47"
+  "auditReleaseId": "MD-AUDIT-20261106-48"
 }

@@ -308,7 +308,7 @@ export function DentifyProTariffBookletModal({
                     <div className="text-right flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <span className="font-mono font-black text-blue-700 dark:text-blue-400 text-xs px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800">
-                          {item.code}
+                          کد: {toPersianDigits(item.code)}
                         </span>
                         <span className="text-3xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                           {item.categoryName}

@@ -1259,8 +1259,8 @@ export default function Appointments() {
             <div className="min-w-0 text-right">
               <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">نوبت‌دهی</h1>
               <span className="sr-only">نوبت‌دهی و تقویم</span>
-              <p className="text-2xs sm:text-xs font-bold text-indigo-800/90 truncate">
-                زمان‌بندی و مدیریت نوبت
+              <p className="text-3xs sm:text-xs font-bold text-indigo-800/90 whitespace-nowrap">
+                مدیریت نوبت‌ها
               </p>
             </div>
           </div>
@@ -1273,7 +1273,8 @@ export default function Appointments() {
               aria-label="ثبت جدید نوبت"
             >
               <Plus size={15} strokeWidth={2.8} />
-              <span>+ ثبت جدید نوبت</span>
+              <span className="hidden sm:inline">+ ثبت جدید نوبت</span>
+              <span className="sm:hidden">+ نوبت جدید</span>
             </button>
             <button
               type="button"
@@ -1411,7 +1412,7 @@ export default function Appointments() {
       {/* ── Floot Photo 4 Segmented Navigation & Filter Rails (Vibrant Daylight Standard) ── */}
       <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-sm" data-testid="floot-appointments-pills">
         {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم شمسی -> همه نوبت‌ها -> پزشکان و یونیت‌ها) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start" data-testid="dentalcare-appointments-nav">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-3 flex-1 justify-start" data-testid="dentalcare-appointments-nav">
           <button
             type="button"
             onClick={() => {
@@ -2058,10 +2059,11 @@ export default function Appointments() {
                       <button
                         type="button"
                         onClick={() => handleDelete(appt)}
-                        className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-xl border border-rose-200/80 bg-rose-50/60 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all press-scale cursor-pointer shrink-0"
                         title="لغو نوبت"
+                        aria-label="لغو نوبت"
                       >
-                        <Ban size={14} />
+                        <Ban size={15} />
                       </button>
                     </div>
                   </div>

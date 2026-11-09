@@ -1743,10 +1743,10 @@ export default function Treatments() {
               h.tap()
               setActiveTab('procedures')
             }}
-            className="py-1.5 px-2.5 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-purple-800 truncate">کل رویه‌های ثبت‌شده</span>
-            <span className="text-base sm:text-xl font-black text-purple-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-purple-800/90 block truncate">کل رویه‌های ثبت‌شده</span>
+            <span className="text-base sm:text-xl font-black text-purple-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(treatments.length)} رویه
             </span>
           </button>
@@ -1757,10 +1757,10 @@ export default function Treatments() {
               h.tap()
               setActiveTab('encounters')
             }}
-            className="py-1.5 px-2.5 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-sky-800 truncate">جلسات بالینی (ویزیت)</span>
-            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">جلسات بالینی (ویزیت)</span>
+            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(encounters.length)} ویزیت
             </span>
           </button>
@@ -1771,10 +1771,10 @@ export default function Treatments() {
               h.tap()
               setFlootPill('treatment_plan')
             }}
-            className="py-1.5 px-2.5 rounded-xl bg-pink-100/90 hover:bg-pink-200/80 border border-pink-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-pink-100/90 hover:bg-pink-200/80 border border-pink-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-pink-800 truncate">بیماران دارای درمان</span>
-            <span className="text-xs sm:text-base font-black text-pink-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-pink-800/90 block truncate">بیماران دارای درمان</span>
+            <span className="text-base sm:text-xl font-black text-pink-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
             </span>
           </button>
@@ -1785,10 +1785,10 @@ export default function Treatments() {
               h.tap()
               setFlootPill('fdi_chart')
             }}
-            className="py-1.5 px-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-amber-800 truncate">وضعیت ثبت دیجیتال</span>
-            <span className="text-2xs sm:text-sm font-black text-amber-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
               ۱۰۰٪ استاندارد FDI
             </span>
           </button>
@@ -1868,7 +1868,7 @@ export default function Treatments() {
         data-testid="floot-treatment-pills"
       >
         {/* Sub-tabs Capsule Pills in RTL Order (طرح درمان -> چارت FDI -> در حال انجام -> درمان‌های تکمیل‌شده) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-2 flex-1 justify-start">
           <button
             type="button"
             onClick={() => {
@@ -1876,7 +1876,7 @@ export default function Treatments() {
               setFlootPill('treatment_plan')
               setFilterStatus('')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               flootPill === 'treatment_plan' && !filterStatus
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
@@ -1893,7 +1893,7 @@ export default function Treatments() {
               setSelectedDentifyPatient(patients[0] || null)
               setDentifyPalmerModalOpen(true)
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               flootPill === 'fdi_chart'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
@@ -1908,7 +1908,7 @@ export default function Treatments() {
               setFlootPill('in_progress')
               setFilterStatus('in_progress')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               filterStatus === 'in_progress'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
@@ -1923,13 +1923,14 @@ export default function Treatments() {
               setFlootPill('completed')
               setFilterStatus('completed')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               filterStatus === 'completed'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
             }`}
           >
-            درمان‌های تکمیل‌شده
+            <span className="sm:hidden">تکمیل‌شده</span>
+            <span className="hidden sm:inline">درمان‌های تکمیل‌شده</span>
           </button>
         </div>
 

@@ -4588,10 +4588,10 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('all')
             }}
-            className="py-1 px-2 rounded-xl bg-emerald-100/90 hover:bg-emerald-200/80 active:scale-95 border border-emerald-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-emerald-100/90 hover:bg-emerald-200/80 active:scale-95 border border-emerald-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <span className="text-2xs font-black text-emerald-800 truncate">وصولی ماه جاری</span>
-            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono shrink-0">
+            <span className="text-2xs sm:text-xs font-black text-emerald-800 block truncate">وصولی ماه جاری</span>
+            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block truncate">
               {formatCurrency(stats.monthlyRevenue)} ت
             </span>
           </button>
@@ -4603,10 +4603,10 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('debtors')
             }}
-            className="py-1 px-2 rounded-xl bg-rose-100/90 hover:bg-rose-200/80 active:scale-95 border border-rose-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-rose-100/90 hover:bg-rose-200/80 active:scale-95 border border-rose-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <span className="text-2xs font-black text-rose-800 truncate">مطالبات باز بیماران</span>
-            <span className="text-base sm:text-xl font-black text-rose-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800/90 block truncate">مطالبات باز بیماران</span>
+            <span className="text-base sm:text-xl font-black text-rose-950 font-mono mt-0.5 block truncate">
               {formatCurrency(stats.outstandingBalance)} ت
             </span>
           </button>
@@ -4617,17 +4617,17 @@ export default function Billing() {
               h.tap()
               setActiveTab('cheques')
             }}
-            className="py-1.5 px-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 active:scale-95 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 active:scale-95 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <div className="min-w-0">
-              <span className="text-2xs sm:text-xs font-black text-amber-800 block truncate">چک‌های نزد صندوق</span>
-              <span className="text-3xs font-black text-amber-700 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">چک‌های نزد صندوق</span>
+            <div className="flex items-center justify-between gap-1 mt-0.5">
+              <span className="text-base sm:text-xl font-black text-amber-950 font-mono truncate">
                 {formatCurrency(stats.pendingChequeAmount)} ت
               </span>
+              <span className="text-3xs font-black text-amber-800 font-mono shrink-0">
+                {toPersianDigits(stats.pendingCheques)} فقره
+              </span>
             </div>
-            <span className="text-xs sm:text-base font-black text-amber-950 font-mono shrink-0">
-              {toPersianDigits(stats.pendingCheques)} فقره
-            </span>
           </button>
 
           <button
@@ -4637,10 +4637,10 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('all')
             }}
-            className="py-1.5 px-2.5 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 active:scale-95 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs flex items-center justify-between gap-1"
+            className="p-2 sm:p-2.5 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 active:scale-95 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-purple-800 truncate">کل تراکنش‌ها</span>
-            <span className="text-xs sm:text-base font-black text-purple-950 font-mono shrink-0">
+            <span className="text-3xs sm:text-2xs font-extrabold text-purple-800/90 block truncate">کل تراکنش‌ها</span>
+            <span className="text-base sm:text-xl font-black text-purple-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(payments.length)} رکورد
             </span>
           </button>

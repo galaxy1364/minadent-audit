@@ -1824,7 +1824,7 @@ export default function Reports() {
                 title="نمای نمودارها و آمار"
                 className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                   viewMode === 'charts'
-                    ? 'bg-[#2A233D] text-white shadow-xs font-bold'
+                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
                 }`}
               >
@@ -1837,7 +1837,7 @@ export default function Reports() {
                 title="نمای جدول و جزئیات"
                 className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-[#2A233D] text-white shadow-xs font-bold'
+                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
                 }`}
               >
@@ -1952,7 +1952,7 @@ export default function Reports() {
               }}
               className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl flex items-center gap-2 transition-all-smooth press-scale cursor-pointer ${
                 isActive
-                  ? 'bg-[#2A233D] text-white shadow-sm font-bold'
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xs font-black'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
               }`}
             >

@@ -397,13 +397,13 @@ export default function SMS() {
             h.select()
             setActiveTab('messages')
           }}
-          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'messages'
-              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
-          <Mail size={15} />
+          <Mail size={14} />
           <span>پیام‌ها</span>
         </button>
         <button
@@ -412,13 +412,13 @@ export default function SMS() {
             h.select()
             setActiveTab('campaign')
           }}
-          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'campaign'
-              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
-          <Megaphone size={15} />
+          <Megaphone size={14} />
           <span>کمپین انبوه</span>
         </button>
         <button
@@ -427,13 +427,13 @@ export default function SMS() {
             h.select()
             setActiveTab('templates')
           }}
-          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'templates'
-              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
-          <MessageSquareText size={15} />
+          <MessageSquareText size={14} />
           <span>قالب‌ها</span>
         </button>
         <button
@@ -442,13 +442,13 @@ export default function SMS() {
             h.select()
             setActiveTab('logs')
           }}
-          className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'logs'
-              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs'
+              ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
-          <History size={15} />
+          <History size={14} />
           <span>دلیوری</span>
         </button>
       </div>

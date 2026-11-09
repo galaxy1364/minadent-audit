@@ -1468,30 +1468,30 @@ export default function Implants() {
 
         {/* 4 Live Surgical Pipeline Capsules */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-cyan-200/60">
-          <div className="py-1 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-cyan-800 truncate">کل کیس‌های ثبت‌شده</span>
-            <span className="text-xs sm:text-base font-black text-cyan-950 font-mono shrink-0">
-              {toPersianDigits(cases.length)} مورد
+          <div className="p-2 sm:p-2.5 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-cyan-800/90 block truncate">کیس‌های ایمپلنت</span>
+            <span className="text-xs sm:text-sm font-black text-cyan-950 font-mono mt-0.5 block truncate">
+              {toPersianDigits(cases.length)} مورد ثبت‌شده
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-amber-800 truncate">فاز جراحی و فیکسچر</span>
-            <span className="text-xs sm:text-base font-black text-amber-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">فاز جراحی فیکسچر</span>
+            <span className="text-xs sm:text-sm font-black text-amber-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-sky-800 truncate">دوره هیلینگ</span>
-            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
-              {toPersianDigits(quickCounts.healing)} در حال بهبود
+          <div className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">دوره استئواینتگریشن</span>
+            <span className="text-xs sm:text-sm font-black text-sky-950 font-mono mt-0.5 block truncate">
+              {toPersianDigits(quickCounts.healing)} در هیلینگ
             </span>
           </div>
 
-          <div className="py-1 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex items-center justify-between gap-1 text-right">
-            <span className="text-3xs sm:text-xs font-black text-emerald-800 truncate">روکش و پروتز نهایی</span>
-            <span className="text-xs sm:text-base font-black text-emerald-950 font-mono shrink-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800/90 block truncate">روکش و پروتز نهایی</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-950 font-mono mt-0.5 block truncate">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
           </div>
@@ -1683,7 +1683,7 @@ export default function Implants() {
               value={filterStage}
               onChange={(e) => setFilterStage(e.target.value)}
               aria-label="فیلتر مرحله ایمپلنت"
-              className="px-2 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-2xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-1.5 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-3xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">همه مراحل</option>
               {implantStages.map((s) => (
@@ -1696,7 +1696,7 @@ export default function Implants() {
               value={filterBrand}
               onChange={(e) => setFilterBrand(e.target.value)}
               aria-label="فیلتر برند ایمپلنت"
-              className="px-2 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-2xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-1.5 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-3xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">همه برندها</option>
               {implantBrands.map((b) => (
@@ -1709,7 +1709,7 @@ export default function Implants() {
               value={filterSuccess}
               onChange={(e) => setFilterSuccess(e.target.value)}
               aria-label="فیلتر وضعیت نتیجه ایمپلنت"
-              className="px-2 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-2xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-1.5 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-3xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">همه وضعیت‌ها</option>
               {successStatuses.map((s) => (

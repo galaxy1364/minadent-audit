@@ -1019,8 +1019,8 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'all'
-              ? 'bg-[#2A233D] text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-xs font-black'
+              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
           }`}
         >
           <span>همه ({toPersianDigits(statusCounts.all)})</span>
@@ -1034,8 +1034,8 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'waiting'
-              ? 'bg-[#2A233D] text-white shadow-xs'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+              ? 'bg-amber-600 text-white shadow-xs font-black'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100 font-bold'
           }`}
         >
           <Clock size={14} />
@@ -1050,8 +1050,8 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'notified'
-              ? 'bg-[#2A233D] text-white shadow-xs'
-              : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
+              ? 'bg-blue-600 text-white shadow-xs font-black'
+              : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100 font-bold'
           }`}
         >
           <Bell size={14} />
@@ -1066,8 +1066,8 @@ export default function WaitingList() {
           }}
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'scheduled'
-              ? 'bg-[#2A233D] text-white shadow-xs'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
+              ? 'bg-emerald-600 text-white shadow-xs font-black'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100 font-bold'
           }`}
         >
           <CheckCircle2 size={14} />
@@ -1083,8 +1083,8 @@ export default function WaitingList() {
             }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               filterStatus === 'cancelled'
-                ? 'bg-[#2A233D] text-white shadow-xs'
-                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
+                ? 'bg-rose-600 text-white shadow-xs font-black'
+                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100 font-bold'
             }`}
           >
             <Ban size={14} />
@@ -1102,7 +1102,7 @@ export default function WaitingList() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی لیست انتظار"
-              placeholder="جستجوی نام بیمار، شماره پرونده #، علت یا پزشک معالج..."
+              placeholder="جستجوی بیمار، پرونده #، علت یا پزشک..."
               className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
             {searchQuery && (

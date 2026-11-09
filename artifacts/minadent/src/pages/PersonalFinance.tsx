@@ -383,31 +383,31 @@ export default function PersonalFinance() {
         </div>
 
         {/* 4 Live Personal Finance Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">مانده بدهی فعال</span>
-            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
-              {formatCurrency(stats.totalOwed)} ت
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3 pt-3 border-t border-white/10 text-right">
+          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">مانده بدهی فعال</span>
+            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block truncate">
+              {formatCurrency(stats.totalOwed)} تومان
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل پرداخت‌شده</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-400 font-mono mt-0.5 block" dir="ltr">
-              {formatCurrency(stats.totalPaid)} ت
+          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">کل پرداخت‌شده</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-400 font-mono mt-0.5 block truncate">
+              {formatCurrency(stats.totalPaid)} تومان
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">تعهدات فعال</span>
-            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">تعهدات فعال</span>
+            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.activeCount)} مورد
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">تسویه کامل</span>
-            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">تسویه کامل</span>
+            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.completedCount)} مورد
             </span>
           </div>
@@ -478,7 +478,7 @@ export default function PersonalFinance() {
             }}
           />
         </div>
-        <Button variant="primary" size="sm" onClick={openCreate} className="shrink-0">
+        <Button variant="primary" size="sm" onClick={openCreate} className="hidden sm:inline-flex shrink-0">
           <Plus size={14} className="inline ml-1" /> افزودن
         </Button>
       </div>
@@ -508,7 +508,7 @@ export default function PersonalFinance() {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive
-                  ? 'bg-[#2A233D] text-white shadow-sm ring-2 ring-[#2A233D]/30'
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
               }`}
             >

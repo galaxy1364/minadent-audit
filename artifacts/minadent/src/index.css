@@ -2484,14 +2484,8 @@ select {
    a plain Tailwind utility instead of fighting `:where()`'s zero specificity
    trick with more specificity of its own. */
 @layer base {
-  :where(#root) :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *) {
-    background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
-  }
-  :where(#root) :is([class*='bg-white/'], [class*='bg-slate-50/']):not(.dark *) {
-    background-color: color-mix(in srgb, var(--module-color, #0d9488) 13%, #f9f8f3);
-  }
-  :where(#root) :is(.bg-slate-900, .bg-black):not(.dark *) {
-    background-color: color-mix(in srgb, var(--module-color, #0d9488) 23%, #d8e5e4);
+  :where(#root) :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-neutral-50):not(.dark *):not([class*='bg-white/']):not([class*='bg-slate-50/']) {
+    background-color: color-mix(in srgb, var(--module-color, #0d9488) 6%, #ffffff);
   }
 }
 

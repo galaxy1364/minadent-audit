@@ -4522,27 +4522,27 @@ export default function Billing() {
           </div>
         </div>
       )}
-      {/* ── Royal Purple Financial Command Center (10/10 Enterprise Gold Standard) ── */}
+      {/* ── Financial Command Center (Vibrant Daylight Clinical Pro) ── */}
       <div
         data-testid="floot-billing-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-emerald-50 via-amber-50 to-teal-50 text-slate-900 shadow-md border border-emerald-200/80"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border border-emerald-200/80 flex items-center justify-center text-emerald-700 shadow-2xs shrink-0">
               <Wallet size={24} strokeWidth={2.4} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-xl font-black tracking-tight text-white flex items-center gap-1.5 flex-wrap">
+                <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900 flex items-center gap-1.5 flex-wrap">
                   <span>مالی و حسابداری</span>
-                  <span className="text-purple-300/80 text-xs sm:text-sm font-semibold">| مالی و خزانه‌داری</span>
+                  <span className="text-emerald-800 text-xs sm:text-sm font-black">| مالی و خزانه‌داری</span>
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-sm border border-emerald-400/40">
+                <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-2xs border border-emerald-500/40">
                   صندوق زنده
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-purple-100 font-semibold mt-1">
+              <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
                 مدیریت پرداخت، اقساط، چک و فاکتور رسمی · تراکنش‌های صندوق و تسویه پزشکان
               </p>
             </div>
@@ -4556,10 +4556,10 @@ export default function Billing() {
                 setPaymentWizardStep(0)
                 setPaymentModalOpen(true)
               }}
-              className="flex-1 sm:flex-none px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-md shadow-emerald-600/25 press-scale cursor-pointer flex items-center justify-center gap-1.5"
               aria-label="ثبت جدید تراکنش"
             >
-              <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید پرداخت</span>
+              <Plus size={16} strokeWidth={2.8} /> <span>+ ثبت جدید پرداخت</span>
             </button>
 
             {/* Dentify Pro POS & Invoice Quick Buttons */}
@@ -4571,7 +4571,7 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyPaymentModalOpen(true)
               }}
-              className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
               title="ثبت پرداخت کارتخوان POS / نقد"
             >
               <CreditCard size={15} />
@@ -4586,7 +4586,7 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
               title="صدور و چاپ فاکتور رسمی"
             >
               <Printer size={15} />
@@ -4595,8 +4595,8 @@ export default function Billing() {
           </div>
         </div>
 
-        {/* 4 Live Financial Interactive Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mt-3 pt-3 border-t border-white/10">
+        {/* 4 Live Financial Interactive Capsules (Daylight Pro with Display Numbers) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mt-3 pt-3 border-t border-emerald-200/60">
           <button
             type="button"
             onClick={() => {
@@ -4604,10 +4604,10 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('all')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-emerald-200/80 text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-xs font-bold text-purple-100 block">وصولی ماه جاری</span>
-            <span className="text-xs sm:text-base font-black text-emerald-400 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-emerald-800 block">وصولی ماه جاری</span>
+            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block" dir="ltr">
               {formatCurrency(stats.monthlyRevenue)} ت
             </span>
           </button>
@@ -4619,10 +4619,10 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('debtors')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-rose-200/80 text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-xs font-bold text-purple-100 block">مطالبات باز بیماران</span>
-            <span className="text-xs sm:text-base font-black text-rose-300 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-rose-800 block">مطالبات باز بیماران</span>
+            <span className="text-base sm:text-xl font-black text-rose-950 font-mono mt-0.5 block" dir="ltr">
               {formatCurrency(stats.outstandingBalance)} ت
             </span>
           </button>
@@ -4633,11 +4633,14 @@ export default function Billing() {
               h.tap()
               setActiveTab('cheques')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-amber-200/80 text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-xs font-bold text-purple-100 block">چک‌های نزد صندوق</span>
-            <span className="text-xs sm:text-base font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
-              {toPersianDigits(stats.pendingCheques)} فقره ({formatCurrency(stats.pendingChequeAmount)} ت)
+            <span className="text-xs font-bold text-amber-800 block">چک‌های نزد صندوق</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block" dir="ltr">
+              {toPersianDigits(stats.pendingCheques)} فقره
+            </span>
+            <span className="text-3xs font-black text-amber-700 block mt-0.5 truncate">
+              {formatCurrency(stats.pendingChequeAmount)} ت
             </span>
           </button>
 
@@ -4648,10 +4651,10 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('all')
             }}
-            className="p-2 sm:p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 backdrop-blur-xs text-right transition-all cursor-pointer shadow-xs"
+            className="p-2 sm:p-2.5 rounded-2xl bg-white hover:bg-slate-50/90 active:scale-95 border border-purple-200/80 text-right transition-all cursor-pointer shadow-xs"
           >
-            <span className="text-xs font-bold text-purple-100 block">کل تراکنش‌ها</span>
-            <span className="text-xs sm:text-base font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-xs font-bold text-purple-800 block">کل تراکنش‌ها</span>
+            <span className="text-base sm:text-xl font-black text-purple-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(payments.length)} رکورد
             </span>
           </button>
@@ -4661,8 +4664,8 @@ export default function Billing() {
       {/* Hidden backward-compatible container for legacy test hooks */}
       <div data-testid="dentalcare-billing-hero" className="hidden" aria-hidden="true" />
 
-      {/* 5-Tab Segmented Capsule Control (10/10 Enterprise Unified Standard) */}
-      <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-billing-pills">
+      {/* 5-Tab Segmented Capsule Control (Daylight Pro Standard) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-billing-pills">
         {[
           { key: 'payments', label: 'تراکنش‌ها', icon: <Wallet size={15} /> },
           { key: 'plans', label: 'طرح اقساط', alt: 'اقساط', icon: <Calendar size={15} /> },
@@ -4683,10 +4686,10 @@ export default function Billing() {
                   setActiveTab(tab.key as any)
                 }
               }}
-              className={`shrink-0 px-4 py-2 min-h-[40px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
+              className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-md shadow-purple-900/30 border border-purple-400/40'
-                  : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
+                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs font-black'
+                  : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
               }`}
             >
               {tab.icon}
@@ -4697,30 +4700,35 @@ export default function Billing() {
         })}
       </div>
 
-      {/* Floot Section Subheader matching Photos 1, 3, 4 */}
+      {/* Floot Section Subheader (Zero Redundancy Balance) */}
       <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-billing-section-header">
-        <button
-          type="button"
-          data-testid="billing-quick-add"
-          onClick={() => {
-            h.confirm()
-            if (activeTab === 'plans') {
-              setPlanModalOpen(true)
-            } else if (activeTab === 'cheques') {
-              setChequeModalOpen(true)
-            } else if (activeTab === 'expenses') {
-              setExpenseModalOpen(true)
-            } else {
-              setPaymentWizardStep(0)
-              setPaymentModalOpen(true)
-            }
-          }}
-          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-600/30 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-          aria-label="افزودن"
-        >
-          <Plus size={16} strokeWidth={2.8} />
-          <span>+ افزودن</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="billing-quick-add"
+            onClick={() => {
+              h.confirm()
+              if (activeTab === 'plans') {
+                setPlanModalOpen(true)
+              } else if (activeTab === 'cheques') {
+                setChequeModalOpen(true)
+              } else if (activeTab === 'expenses') {
+                setExpenseModalOpen(true)
+              } else {
+                setPaymentWizardStep(0)
+                setPaymentModalOpen(true)
+              }
+            }}
+            className="sr-only"
+            aria-label="افزودن"
+          >
+            + افزودن
+          </button>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-100 text-emerald-950 border border-emerald-200/90 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+            دفتر مالی فعال
+          </span>
+        </div>
         <div className="text-right">
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
             {activeTab === 'payments' && 'تراکنش‌های اخیر'}

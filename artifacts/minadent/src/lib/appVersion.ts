@@ -3,7 +3,7 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.57'
+export const APP_VERSION = '3.8.58'
 export const BUILD_DATE = '2026-11-09'
 export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-46'
 export const AUDIT_LOOP_PHASES = [
@@ -62,6 +62,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۵۷ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51 و فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52) — بازطراحی جامع و خالص ۱۰ از ۱۰ وضوح بصری، کنتراست فوق‌العاده تایپوگرافی، حذف تکرارهای دکمه افزودن نوبت، تب‌های فوق‌واضح و باکنتراست درمان، پرونده و صندوق، ریدیزاین ۱۰۰٪ کارت‌های درمان بیماران و انطباق با استانداردهای جهانی.'
+  'نسخه ۳.۸.۵۸ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51، فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 و فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53) — بازطراحی جامع ۱۰ از ۱۰ تم روز و روشن (Vibrant Daylight Clinical Pro)، حذف کامل فضاهای سیاه/تیره، کادرهای فشرده و بهینه‌شده متصل به داک با اعداد بزرگ و نمایشی، طراحی مسیر ۳۶۰ درجه پرونده و نوار اکشن سریع بیماران مطابق تصویر ۱، و حذف قطعی دکمه‌های تکراری.'

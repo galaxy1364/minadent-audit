@@ -1,9 +1,9 @@
 {
-  "version": "3.8.57",
+  "version": "3.8.58",
   "buildDate": "2026-11-09",
-  "buildTimestamp": 1794205060105,
-  "description": "نسخه ۳.۸.۵۷ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51 و فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52) — بازطراحی جامع و خالص ۱۰ از ۱۰ وضوح بصری، کنتراست فوق‌العاده تایپوگرافی، حذف تکرارهای دکمه افزودن نوبت، تب‌های فوق‌واضح و باکنتراست درمان، پرونده و صندوق، ریدیزاین ۱۰۰٪ کارت‌های درمان بیماران و انطباق با استانداردهای جهانی.",
-  "releaseNotes": "نسخه ۳.۸.۵۷ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51 و فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52) — بازطراحی جامع و خالص ۱۰ از ۱۰ وضوح بصری، کنتراست فوق‌العاده تایپوگرافی، حذف تکرارهای دکمه افزودن نوبت، تب‌های فوق‌واضح و باکنتراست درمان، پرونده و صندوق، ریدیزاین ۱۰۰٪ کارت‌های درمان بیماران و انطباق با استانداردهای جهانی.",
+  "buildTimestamp": 1794219450338,
+  "description": "نسخه ۳.۸.۵۸ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51، فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 و فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53) — بازطراحی جامع ۱۰ از ۱۰ تم روز و روشن (Vibrant Daylight Clinical Pro)، حذف کامل فضاهای سیاه/تیره، کادرهای فشرده و بهینه‌شده متصل به داک با اعداد بزرگ و نمایشی، طراحی مسیر ۳۶۰ درجه پرونده و نوار اکشن سریع بیماران مطابق تصویر ۱، و حذف قطعی دکمه‌های تکراری.",
+  "releaseNotes": "نسخه ۳.۸.۵۸ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50، فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51، فاز ۵۲: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 و فاز ۵۳: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53) — بازطراحی جامع ۱۰ از ۱۰ تم روز و روشن (Vibrant Daylight Clinical Pro)، حذف کامل فضاهای سیاه/تیره، کادرهای فشرده و بهینه‌شده متصل به داک با اعداد بزرگ و نمایشی، طراحی مسیر ۳۶۰ درجه پرونده و نوار اکشن سریع بیماران مطابق تصویر ۱، و حذف قطعی دکمه‌های تکراری.",
   "apkUrl": null,
   "ipaUrl": null,
   "auditReleaseId": "MD-AUDIT-20261106-46"

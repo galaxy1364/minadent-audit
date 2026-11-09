@@ -559,7 +559,7 @@ export function Modal({
         className={`w-full ${sizes[size]} bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl shadow-2xl border border-slate-200/60 dark:border-slate-800/80 overflow-y-auto focus:outline-none ${
           isFull
             ? 'h-[100dvh] rounded-none fullmodal-in'
-            : 'rounded-t-3xl sm:rounded-3xl max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200 pb-safe sm:pb-0'
+            : 'rounded-t-3xl sm:rounded-3xl min-h-[50dvh] sm:min-h-0 max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200 pb-safe sm:pb-0 flex flex-col justify-between'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -664,52 +664,56 @@ export function Wizard({
 
   return (
     <Modal open={open} onClose={onClose} title={title} size="lg">
-      <div className="space-y-5">
-        {/* Step indicators */}
-        <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex flex-col min-h-full space-y-3 sm:space-y-4">
+        {/* Step indicators — Sleek Segmented Capsule Header */}
+        <div className="flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 select-none">
           {steps.map((s, i) => (
             <button
               key={i}
               type="button"
               onClick={() => goTo(i)}
-              className="flex-1 flex flex-col items-center gap-1.5 min-w-0"
+              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale cursor-pointer ${
+                i === step
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
+                  : i < step
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+              }`}
             >
-              <div
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-black transition-all-smooth shrink-0 shadow-xs ${
-                  i < step
-                    ? 'bg-gradient-to-br from-purple-600 to-indigo-700 text-white shadow-purple-600/30'
-                    : i === step
-                      ? 'bg-gradient-to-br from-purple-600 to-indigo-700 text-white ring-4 ring-purple-500/25 pulse-glow'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
-                }`}
-              >
-                {i < step ? <CheckCircle2 size={18} strokeWidth={2.5} /> : toPersianDigits(i + 1)}
-              </div>
-              <span
-                className={`text-3xs sm:text-2xs font-bold text-center leading-tight truncate w-full ${i <= step ? 'text-purple-900 dark:text-purple-200' : 'text-slate-400 dark:text-slate-500'}`}
-              >
-                {s.label}
-              </span>
+              {i < step ? (
+                <CheckCircle2 size={14} strokeWidth={2.6} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-3xs font-black shrink-0 ${
+                    i === step
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-200/90 dark:bg-slate-700/90 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {toPersianDigits(i + 1)}
+                </span>
+              )}
+              <span className="truncate">{s.label}</span>
             </button>
           ))}
         </div>
-        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-l from-purple-500 via-indigo-600 to-purple-700 rounded-full transition-all-smooth"
+            className="h-full bg-gradient-to-l from-purple-500 via-indigo-600 to-purple-700 rounded-full transition-all duration-300"
             style={{ width: `${((step + 1) / steps.length) * 100}%` }}
           />
         </div>
 
         {/* Active step content */}
-        <div className="space-y-3 min-w-0">{steps[step]?.content}</div>
+        <div className="space-y-3 min-w-0 flex-1 py-1">{steps[step]?.content}</div>
 
         {/* Navigation — sticky bottom bar */}
-        <div className="sticky bottom-0 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3 pb-safe">
+        <div className="sticky bottom-0 -mx-4 sm:-mx-6 mt-auto px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 pb-safe">
           <Button
             variant="secondary"
             onClick={goPrev}
             disabled={step === 0}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[42px] px-4 font-bold"
           >
             <ChevronRight size={16} /> قبلی
           </Button>
@@ -717,7 +721,13 @@ export function Wizard({
             {steps.map((_, i) => (
               <div
                 key={i}
-                className={`h-1.5 rounded-full transition-all-smooth ${i === step ? 'w-6 bg-primary-600' : i < step ? 'w-1.5 bg-primary-400' : 'w-1.5 bg-slate-200 dark:bg-slate-600'}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === step
+                    ? 'w-7 bg-gradient-to-r from-purple-600 to-indigo-600 shadow-xs'
+                    : i < step
+                      ? 'w-2 bg-emerald-500'
+                      : 'w-2 bg-slate-200 dark:bg-slate-700'
+                }`}
               />
             ))}
           </div>
@@ -725,7 +735,7 @@ export function Wizard({
             <Button
               variant="primary"
               onClick={goNext}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[42px] px-5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black shadow-md shadow-purple-600/25"
             >
               بعدی <ChevronLeft size={16} />
             </Button>
@@ -734,7 +744,7 @@ export function Wizard({
               variant="primary"
               onClick={onFinish}
               disabled={saving}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[42px] px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black shadow-md shadow-emerald-600/25"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} {finishLabel}
             </Button>

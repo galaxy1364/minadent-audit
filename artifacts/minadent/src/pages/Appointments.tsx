@@ -1255,7 +1255,7 @@ export default function Appointments() {
               aria-label="ثبت جدید نوبت"
             >
               <Plus size={16} strokeWidth={2.8} />
-              <span>+ نوبت جدید</span>
+              <span>+ ثبت جدید نوبت</span>
             </button>
             <button
               type="button"
@@ -1275,7 +1275,7 @@ export default function Appointments() {
           </div>
           <div className="text-right flex-1 min-w-0">
             <div className="flex items-center justify-end gap-1.5">
-              <span className="px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-4xs font-black border border-purple-400/30">
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-4xs font-black border border-purple-400/30">
                 پذیرش و زمان‌بندی
               </span>
               <h1 className="text-sm sm:text-base font-black text-white leading-tight">نوبت‌دهی و تقویم</h1>

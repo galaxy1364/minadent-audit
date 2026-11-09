@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.54'
-export const BUILD_DATE = '2026-11-08'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-45'
+export const APP_VERSION = '3.8.56'
+export const BUILD_DATE = '2026-11-09'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-46'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -59,6 +59,8 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-47',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-48',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-49',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۵۴ (شناسه ممیزی MD-AUDIT-20261106-45 / فاز ۴۹: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-49) — بازطراحی کامل ۱۰ از ۱۰ ماژول نوبت‌دهی و تقویم بالینی، چسباندن صفر-فاصله به داک بالا و حذف کادر ایمنی در تمام صفحات، هیرو سلطنتی بنفش با ۴ کپسول فیلتر لمسی و پورتال رزرو ادغام‌شده، اصلاح دکمه سوییچ ۲ ستونه و تمام‌عرض در داشبورد، حذف کشوهای تو در تو و صفر کردن فواصل داک بالا و پایین.'
+  'نسخه ۳.۸.۵۶ (شناسه ممیزی MD-AUDIT-20261106-46 / فاز ۴۹، فاز ۵۰: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 و فاز ۵۱: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-51) — بازطراحی کامل ۱۰ از ۱۰ پذیرش و پرونده بیماران و پرونده بالینی، هیرو بنفش سلطنتی با ۴ کپسول ظرفیت زنده، تب‌های کپسولی بخش‌بندی‌شده، حذف کامل فواصل اضافه داک و رفع تداخل نوار بالایی، تریاژ و پروتکل‌های ایمنی بالینی MRD.'

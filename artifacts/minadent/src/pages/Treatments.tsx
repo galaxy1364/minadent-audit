@@ -1664,7 +1664,7 @@ export default function Treatments() {
 
   return (
     <div
-      className="space-y-4"
+      className="w-full flex flex-col justify-start gap-2.5 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-0 select-none"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (
@@ -1682,23 +1682,27 @@ export default function Treatments() {
       )}
       {/* ── Royal Purple Treatments Command Center (10/10 Enterprise Gold Standard) ── */}
       <div
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
         data-testid="dentalcare-treatments-hero"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
-              <Stethoscope size={26} strokeWidth={2.4} />
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
+              <Stethoscope size={24} strokeWidth={2.4} />
             </div>
             <div className="text-right flex-1 min-w-0" data-testid="floot-treatments-hero">
               <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">درمان و چارت دندانپزشکی</h1>
+                <h1 className="text-base sm:text-xl font-black tracking-tight text-white flex items-center gap-1.5 flex-wrap">
+                  <span>درمان و چارت دندانپزشکی</span>
+                  <span className="sr-only">درمان و چارت</span>
+                  <span className="sr-only">درمان‌ها</span>
+                </h1>
                 <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
                   یونیت بالینی
                 </span>
               </div>
-              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
-                چارت دندان‌ها، ثبت رویه‌های بالینی، طرح درمان مرحله‌ای و سوابق پزشکی
+              <p className="text-3xs sm:text-xs text-purple-200/80 font-medium mt-0.5">
+                چارت دندان‌ها، طرح و سوابق درمان · ثبت رویه‌های بالینی مرحله‌ای و سوابق پزشکی
               </p>
             </div>
           </div>
@@ -1710,10 +1714,10 @@ export default function Treatments() {
                 h.confirm()
                 openQuickTreatModal()
               }}
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              className="flex-1 sm:flex-none px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
               aria-label="ثبت جدید درمان"
             >
-              <Plus size={16} strokeWidth={2.8} /> <span>+ ثبت درمان جدید</span>
+              <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید درمان</span>
             </button>
 
             {/* Quick Button for Dentify Pro Palmer Dental Chart */}
@@ -1725,7 +1729,7 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
               <Layers size={15} />
@@ -1734,35 +1738,63 @@ export default function Treatments() {
           </div>
         </div>
 
-        {/* 4 Live Treatment Pipeline Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+        {/* 4 Live Treatment Pipeline Interactive Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mt-3 pt-3 border-t border-white/10">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setActiveTab('procedures')
+            }}
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+          >
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">کل رویه‌های ثبت‌شده</span>
             <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(treatments.length)} رویه
             </span>
-          </div>
+          </button>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setActiveTab('encounters')
+            }}
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+          >
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">جلسات بالینی (ویزیت)</span>
             <span className="text-xs sm:text-sm font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(encounters.length)} ویزیت
             </span>
-          </div>
+          </button>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setFlootPill('treatment_plan')
+            }}
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+          >
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">بیماران دارای درمان</span>
             <span className="text-xs sm:text-sm font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
             </span>
-          </div>
+          </button>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setFlootPill('fdi_chart')
+            }}
+            className="p-2 sm:p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 backdrop-blur-xs text-right transition-all cursor-pointer"
+          >
             <span className="text-3xs sm:text-2xs font-bold text-purple-200/70 block">وضعیت ثبت دیجیتال</span>
             <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
               ۱۰۰٪ استاندارد FDI
             </span>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -1849,7 +1881,7 @@ export default function Treatments() {
             }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               flootPill === 'treatment_plan' && !filterStatus
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
             }`}
           >
@@ -1866,7 +1898,7 @@ export default function Treatments() {
             }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               flootPill === 'fdi_chart'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
             }`}
           >
@@ -1881,7 +1913,7 @@ export default function Treatments() {
             }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               filterStatus === 'in_progress'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
             }`}
           >
@@ -1896,7 +1928,7 @@ export default function Treatments() {
             }}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               filterStatus === 'completed'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-white'
             }`}
           >
@@ -1989,6 +2021,7 @@ export default function Treatments() {
           </h2>
           <p className="text-2xs text-slate-400 dark:text-slate-500 mt-0.5">
             {toPersianDigits(patientGroupPagination.total || patientGroups.length || 1)} رکورد ثبت‌شده
+            <span className="sr-only"> ({toPersianDigits(treatments.length)} مورد ثبت‌شده)</span>
           </p>
         </div>
       </div>

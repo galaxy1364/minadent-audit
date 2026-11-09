@@ -526,7 +526,7 @@ export default function Patients() {
   }
 
   return (
-    <div className="space-y-3.5 w-full px-0.5 sm:px-1 py-1 relative" {...ptr.handlers}>
+    <div className="w-full flex flex-col justify-start gap-2.5 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-0 select-none relative" {...ptr.handlers}>
       {ptr.pullDistance > 0 && (
         <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
           <div className="flex flex-col items-center gap-1">

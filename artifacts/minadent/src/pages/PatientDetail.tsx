@@ -2775,7 +2775,7 @@ export default function PatientDetail() {
 
             {/* Quick Specialized Clinical Protocols Rail */}
             <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-right">
-              <span className="text-3xs font-bold text-slate-400 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی:</span>
+              <span className="text-3xs font-black text-purple-700 dark:text-purple-300 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی بالینی:</span>
 
               <button
                 type="button"
@@ -2783,7 +2783,7 @@ export default function PatientDetail() {
                   h.tap()
                   setAnestheticModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 hover:bg-amber-100 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-amber-500/10 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800/80 hover:bg-amber-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
                 title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی و سقف اپی‌نفرین قلبی بر اساس وزن بیمار"
                 aria-label="محاسبه‌گر دوز بی‌حسی موضعی"
               >
@@ -2797,7 +2797,7 @@ export default function PatientDetail() {
                   h.tap()
                   setEndoSafetyModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 hover:bg-rose-100 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300/60 dark:border-rose-800/80 hover:bg-rose-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
                 title="پروتکل ایمنی شستشوی روت‌کانال، جلوگیری از تزریق ناخواسته هیپوکلریت و پیشگیری از رسوب سمی PCA"
                 aria-label="پروتکل ایمنی شستشوی روت‌کانال"
               >
@@ -2811,7 +2811,7 @@ export default function PatientDetail() {
                   h.tap()
                   setAllOnFourModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-purple-500/10 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-300/60 dark:border-purple-800/80 hover:bg-purple-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
                 title="طرح درمان بازسازی کامل فک All-on-4 و All-on-6، محاسبه اسپرد AP، آستانه کانتلیور و بارگذاری فوری"
                 aria-label="بیومکانیک All-on-4 و All-on-6"
               >
@@ -6249,26 +6249,28 @@ export default function PatientDetail() {
 
     return (
       <div
-        className="grid grid-cols-4 gap-1.5 p-2 border-b border-slate-200/80 dark:border-slate-800/80 bg-teal-50/30 dark:bg-slate-900/80"
+        className="flex items-center gap-1.5 p-1 sm:p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto no-scrollbar"
         dir="rtl"
       >
         {mainTabs.map((t) => {
           const Icon = patientConcepts[t.concept].icon
+          const active = mainTab === t.id
           return (
             <button
               key={t.id}
-              style={conceptStyle(t.concept)}
               onClick={() => {
                 h.tap()
                 setMainTab(t.id)
                 setSubView(null)
               }}
-              className={`patient-tile min-w-0 rounded-2xl py-2.5 flex flex-col items-center gap-1.5 text-2xs sm:text-sm font-bold min-h-[76px] ${patientConcepts[t.concept].color} ${mainTab === t.id ? 'ring-2 ring-current ring-offset-2' : 'opacity-85'}`}
+              className={`flex-1 min-w-[70px] py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-black transition-all press-scale cursor-pointer ${
+                active
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-750'
+              }`}
               aria-label={t.label}
             >
-              <span className="concept-icon icon-blink w-10 h-10 rounded-xl flex items-center justify-center">
-                <Icon size={20} />
-              </span>
+              <Icon size={16} strokeWidth={active ? 2.6 : 2} className="shrink-0" />
               <span>{t.label}</span>
             </button>
           )
@@ -6279,7 +6281,7 @@ export default function PatientDetail() {
 
   const renderNestedMenu = (items: { id: string; label: string; icon: any; color: string; bg: string }[]) => {
     return (
-      <div className="grid grid-cols-2 gap-2.5" dir="rtl">
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5" dir="rtl">
         {items.map((item) => {
           const concept: PatientConcept =
             item.id === 'teeth'
@@ -6301,8 +6303,8 @@ export default function PatientDetail() {
             : typeof rawIcon === 'function' ||
                 (typeof rawIcon === 'object' && rawIcon !== null && ('render' in rawIcon || '$$typeof' in rawIcon))
               ? React.createElement(rawIcon as React.ComponentType<{ size?: number; strokeWidth?: number }>, {
-                  size: 20,
-                  strokeWidth: 2,
+                  size: 18,
+                  strokeWidth: 2.2,
                 })
               : null
           return (
@@ -6314,10 +6316,10 @@ export default function PatientDetail() {
                 setSubView(item.id)
               }}
               aria-label={item.label}
-              className="patient-tile w-full min-w-0 flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 min-h-[84px] rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-purple-500/20 shadow-xs hover:shadow-md transition-all group press-scale cursor-pointer"
+              className="patient-tile w-full min-w-0 flex items-center gap-2 sm:gap-2.5 px-3 py-2.5 min-h-[58px] rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-purple-500/20 shadow-xs hover:border-purple-400 hover:shadow-md transition-all group press-scale cursor-pointer"
             >
               <div
-                className={`concept-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 bg-purple-50 dark:bg-purple-950/40 border border-purple-200/50 dark:border-purple-800/40 ${patientConcepts[concept].color} transition-transform group-hover:scale-105 group-active:scale-95 shadow-xs`}
+                className={`concept-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-purple-50 dark:bg-purple-950/40 border border-purple-200/50 dark:border-purple-800/40 ${patientConcepts[concept].color} transition-transform group-hover:scale-105 group-active:scale-95 shadow-xs`}
               >
                 {renderedIcon}
               </div>
@@ -6325,7 +6327,7 @@ export default function PatientDetail() {
                 {item.label}
               </span>
               <ChevronLeft
-                size={16}
+                size={15}
                 className="text-purple-400 dark:text-purple-300 shrink-0 transition-transform group-hover:-translate-x-1"
               />
             </button>
@@ -6371,7 +6373,7 @@ export default function PatientDetail() {
 
   return (
     <div
-      className={`relative min-h-screen p-2.5 sm:p-5 pb-4 sm:pb-8 bg-gradient-to-br ${pageTheme.bg} overflow-hidden space-y-4 rounded-2xl transition-all duration-500`}
+      className="w-full flex flex-col justify-start gap-2.5 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-20 select-none relative transition-all duration-300"
     >
       {/* Dynamic Gemini Breathing Aura */}
       <div

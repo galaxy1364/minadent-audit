@@ -37,42 +37,18 @@ export function DemoBanner() {
 
   return (
     <div
-      // Announced politely rather than assertively: it is important, but it
-      // should not interrupt whatever a screen reader is currently saying.
       role="status"
       aria-live="polite"
-      style={{
-        position: 'relative',
-        zIndex: 40,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 12,
-        flexWrap: 'wrap',
-        padding: '10px 14px',
-        background: '#b45309',
-        color: '#fff',
-        fontSize: 13,
-        fontWeight: 700,
-        lineHeight: 1.6,
-        boxShadow: '0 -2px 12px rgba(0,0,0,.35)',
-        // In document flow so the notice never hides patient actions or navigation.
-      }}
+      className="relative z-40 flex items-center justify-between gap-2 px-3 py-1 bg-gradient-to-r from-amber-700 via-amber-800 to-amber-900 text-white text-3xs sm:text-2xs font-bold shadow-md border-b border-amber-600/40 select-none"
     >
-      <span>حالت نمایشی — داده‌ها ساختگی است و هیچ ارتباطی با سرور کلینیک برقرار نمی‌شود.</span>
+      <div className="flex items-center gap-1.5 truncate">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+        <span className="truncate">حالت نمایشی — داده‌ها ساختگی است و هیچ ارتباطی با سرور کلینیک برقرار نمی‌شود.</span>
+      </div>
       <button
         type="button"
         onClick={leave}
-        style={{
-          pointerEvents: 'auto',
-          cursor: 'pointer',
-          border: '1px solid rgba(255,255,255,.7)',
-          background: 'transparent',
-          color: '#fff',
-          borderRadius: 6,
-          padding: '4px 10px',
-          font: 'inherit',
-        }}
+        className="px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-4xs sm:text-3xs transition-all shrink-0 cursor-pointer"
       >
         خروج از حالت نمایشی
       </button>

@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.61'
+export const APP_VERSION = '3.8.62'
 export const BUILD_DATE = '2026-11-09'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-48'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-49'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -66,6 +66,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-57',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۶۱ (شناسه ممیزی MD-AUDIT-20261106-48 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰ -> ۳.۸.۶۱) — ارتقای فوق‌پیشرفته بین‌المللی بر اساس رودمپ و ممیزی زنده بصری UI/UX در تمامی ۲۱ صفحه، رفع کامل بریدگی کپسول‌های آماری، تنظیم بهینه بنر دمو، اصلاح تراز RTL و گرادیان‌های روزانه، و رعایت استانداردهای لمسی WCAG 2.2 و Apple HIG / Material Design.'
+  'نسخه ۳.۸.۶۲ (شناسه ممیزی MD-AUDIT-20261106-49 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-50 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-55 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-56 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-57 / ۳.۸.۵۸ -> ۳.۸.۵۹ -> ۳.۸.۶۰ -> ۳.۸.۶۱ -> ۳.۸.۶۲) — ارتقای فوق‌پیشرفته بین‌المللی بر اساس رودمپ و استانداردهای جهانی (ISO/IEC 25010 & WCAG 2.2 AA & QBank App-Shell)، پایش زنده بلادرنگ جداول بالینی، تله‌متری سرعت و حافظه دیتابیس لوکال، ستون هشتم نقشه راه PWA، و گواهی استقلال ۱۰۰٪ دو دفتر مالی.'

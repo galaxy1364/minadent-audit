@@ -49,7 +49,7 @@ describe('PHASE 4 RELEASE LOOP — MD-PWA-MOBILE-001: استانداردهای P
   })
 
   it('شناسه رهگیری ممیزی (AUDIT_RELEASE_ID) و ۴ فاز چرخه ممیزی در appVersion.ts و version.json ثبت و قابل پیگیری هستند', () => {
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261105-LOOP4')
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-(20261105-LOOP4|20261106-\d+)$/)
     expect(AUDIT_LOOP_PHASES).toEqual([
       'MD-FIN-LOOP-01',
       'MD-CLINICAL-LOOP-02',

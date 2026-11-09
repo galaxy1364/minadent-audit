@@ -1197,6 +1197,14 @@ export default function Reminders() {
                     <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-bold shrink-0">
                       {it.patientName}
                     </span>
+                    {it.traceId && (
+                      <span
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-3xs"
+                        data-testid="reminder-trace-id"
+                      >
+                        {it.traceId}
+                      </span>
+                    )}
                   </div>
                   <p className="text-3xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
                     موعد:{' '}

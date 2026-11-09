@@ -15,8 +15,8 @@ import billingCode from '../pages/Billing.tsx?raw'
 import labCode from '../pages/Laboratory.tsx?raw'
 
 describe('Phase 54: 10/10 Dentify Pro Ultra-Compact Headers Contract', () => {
-  it('1. certifies APP_VERSION is 3.8.59 and Loop 54 is registered', () => {
-    expect(APP_VERSION).toBe('3.8.59')
+  it('1. certifies APP_VERSION is at least 3.8.59 and Loop 54 is registered', () => {
+    expect(APP_VERSION).toMatch(/^3\.8\.(59|[6-9]\d)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-54')
     expect(RELEASE_NOTES).toContain('۳.۸.۵۹')

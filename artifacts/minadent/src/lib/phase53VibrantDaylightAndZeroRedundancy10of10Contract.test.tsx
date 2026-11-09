@@ -20,7 +20,7 @@ import remindersCode from '../pages/Reminders.tsx?raw'
 
 describe('Phase 53: 10/10 Vibrant Daylight Clinical Pro & Patient 360 Pathway Contract', () => {
   it('1. certifies APP_VERSION is at least 3.8.58 and Loop 53 is registered', () => {
-    expect(APP_VERSION).toMatch(/^3\.8\.(58|59)$/)
+    expect(APP_VERSION).toMatch(/^3\.8\.(5[8-9]|[6-9]\d)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-53')
     expect(RELEASE_NOTES).toContain('۳.۸.۵۸')

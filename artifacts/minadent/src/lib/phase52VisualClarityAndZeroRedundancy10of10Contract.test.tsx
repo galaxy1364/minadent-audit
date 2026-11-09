@@ -25,7 +25,7 @@ import implantsCode from '../pages/Implants.tsx?raw'
 
 describe('Phase 52: 10/10 Zero-Redundancy & Universal Visual Clarity Contract', () => {
   it('1. verifies version is at least 3.8.57 and MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52 is registered', () => {
-    expect(['3.8.57', '3.8.58', '3.8.59']).toContain(APP_VERSION)
+    expect(APP_VERSION).toMatch(/^3\.8\.(5[7-9]|[6-9]\d)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-52')
   })

@@ -515,35 +515,35 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
       )}
 
-      {/* ═══ Floot Command Bar Dock (Directly Attached Under Top Dock) ═══ */}
+      {/* ═══ Luminous Command Bar Dock (True RTL: Title on Right, Action on Left) ═══ */}
       <div
-        className="mt-0.5 rounded-2xl px-3 py-2 flex items-center justify-between shadow-xs bg-[#1E1B2E] dark:bg-slate-900 text-white border border-violet-900/30 dark:border-slate-800"
+        className="mt-0.5 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs bg-gradient-to-r from-violet-50/90 via-indigo-50/85 to-sky-50/90 dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 text-slate-900 dark:text-white border border-violet-200/80 dark:border-slate-800"
         data-testid="floot-command-bar"
       >
+        <div className="flex items-center gap-2.5 text-right min-w-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981] shrink-0" />
+          <div className="text-right min-w-0">
+            <div className="flex items-center gap-1.5 justify-start">
+              <Sparkles size={15} className="text-violet-600 dark:text-violet-400 animate-pulse shrink-0" />
+              <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">مرکز فرمان امروز</span>
+            </div>
+            <p className="text-3xs text-slate-600 dark:text-slate-300 font-bold truncate">
+              مرکز آماده است · {toPersianDigits(currentApptCount)} داده‌های ثبت‌شده
+            </p>
+          </div>
+        </div>
+
         <button
           onClick={() => {
             h.confirm()
             navigate('/appointments')
           }}
           aria-label="نوبت جدید"
-          className="bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-emerald-950 font-black text-2xs sm:text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-sm transition-all press-scale shrink-0 cursor-pointer"
+          className="min-h-[38px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-2xs sm:text-xs px-3.5 py-1.5 rounded-xl flex items-center gap-1 shadow-sm transition-all press-scale shrink-0 cursor-pointer"
         >
           <Plus size={15} strokeWidth={2.8} />
           <span>+ نوبت جدید</span>
         </button>
-
-        <div className="flex items-center gap-2 text-right">
-          <div className="text-right">
-            <div className="flex items-center gap-1.5 justify-end">
-              <span className="text-xs sm:text-sm font-black text-white">مرکز فرمان امروز</span>
-              <Sparkles size={14} className="text-violet-400 animate-pulse" />
-            </div>
-            <p className="text-3xs text-slate-300 font-bold">
-              مرکز آماده است · {toPersianDigits(currentApptCount)} داده‌های ثبت‌شده
-            </p>
-          </div>
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-        </div>
       </div>
 
       {/* ═══ Live Dental Clinic Pulse (4 Interactive Micro-KPI Cards) ══════════════ */}
@@ -637,20 +637,20 @@ function AdminDashboard({ role }: { role: string }) {
         </button>
       </div>
 
-      {/* ═══ Quick Shortcuts (8 Cards in 4x2 Bento Grid) (Photo 6 Match) ═══ */}
+      {/* ═══ Quick Shortcuts (8 Cards in 4x2 Bento Grid) (True RTL: Title on Right, Action on Left) ═══ */}
       <div className="space-y-1 sm:space-y-1.5" data-testid="floot-quick-shortcuts">
         <div className="flex items-center justify-between px-0.5">
+          <span className="text-2xs sm:text-xs font-black text-slate-800 dark:text-slate-200">شروع سریع و میانبرهای ضروری</span>
           <button
             onClick={() => {
               h.tap()
               setEditingLayout(!editingLayout)
             }}
-            className={`flex items-center gap-1 text-3xs font-bold px-1.5 py-0.5 rounded transition ${editingLayout ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
+            className={`flex items-center gap-1 text-3xs font-bold px-2 py-0.5 rounded-lg transition cursor-pointer ${editingLayout ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-500 dark:text-slate-400 hover:text-primary-600'}`}
           >
             <Settings2 size={11} />
             <span>{editingLayout ? 'پایان' : 'چیدمان'}</span>
           </button>
-          <span className="text-2xs sm:text-xs font-black text-slate-800 dark:text-slate-200">شروع سریع و میانبرهای ضروری</span>
         </div>
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           {quickActions.map((action, i) => (

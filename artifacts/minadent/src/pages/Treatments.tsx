@@ -1686,15 +1686,32 @@ export default function Treatments() {
         data-testid="dentalcare-treatments-hero"
       >
         <div className="flex items-center justify-between gap-2 w-full">
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+          {/* Right (Start in RTL): Squircle Icon & Title */}
+          <div className="flex items-center gap-2.5 min-w-0" data-testid="floot-treatments-hero">
+            <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white border border-purple-500 flex items-center justify-center shadow-xs shrink-0">
+              <Stethoscope size={20} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0 text-right">
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5 truncate">
+                <span>درمان و چارت</span>
+                <span className="sr-only">درمان و چارت دندانپزشکی</span>
+                <span className="sr-only">درمان‌ها</span>
+              </h1>
+              <p className="text-2xs sm:text-xs font-bold text-purple-800/90 truncate">
+                مدیریت یکپارچه رویه‌های بالینی • استاندارد FDI و پالمر
+              </p>
+            </div>
+          </div>
+
+          {/* Left (End in RTL): Action Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
             <button
               type="button"
               onClick={() => {
                 h.confirm()
                 openQuickTreatModal()
               }}
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید درمان"
             >
               <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید درمان</span>
@@ -1709,24 +1726,12 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
               <Layers size={14} className="text-purple-700" />
               <span>چارت پالمر ۴ ربع</span>
             </button>
-          </div>
-
-          {/* Clean Dentify Title without fluff */}
-          <div className="flex items-center gap-2 justify-end" data-testid="floot-treatments-hero">
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5">
-              <span>درمان و چارت</span>
-              <span className="sr-only">درمان و چارت دندانپزشکی</span>
-              <span className="sr-only">درمان‌ها</span>
-            </h1>
-            <div className="w-8 h-8 rounded-xl bg-purple-600 text-white border border-purple-500 flex items-center justify-center shadow-2xs shrink-0">
-              <Stethoscope size={18} strokeWidth={2.4} />
-            </div>
           </div>
         </div>
 
@@ -2105,10 +2110,39 @@ export default function Treatments() {
                   }}
                   className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md cursor-pointer group"
                 >
-                  {/* Top Row matching Photo 9: Squircle Layers on right, Primary and Subtitle in middle, Chevron on left */}
-                  <div className="flex items-center justify-between gap-3">
-                    {/* Left in RTL: Chevron Left and toggle button */}
+                  {/* Top Row (True RTL: Squircle Layers + Procedure/Patient Info on Right, Status + Chevron on Left) */}
+                  <div className="flex items-start sm:items-center justify-between gap-3">
+                    {/* Right (Start in RTL): Blue Squircle Layers Icon + Procedure & Patient Details */}
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0 shadow-2xs border border-sky-100 dark:border-sky-900">
+                        <Layers size={22} strokeWidth={2.3} />
+                      </div>
+
+                      <div className="text-right flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap justify-start">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              navigate(`/patients/${g.patientId}`)
+                            }}
+                            className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 text-right cursor-pointer truncate"
+                          >
+                            {procName} • {toothPalmer} بیمار • {patientNameShort}
+                          </button>
+                        </div>
+                        <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                          پرونده بیمار: {fileNumber} • دندان انتخاب‌شده (پالمر): {toothPalmer}... • {statusLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Left (End in RTL): Status Badge + Chevron Toggle */}
                     <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-purple-600 transition-colors">
+                      <span className={`px-2.5 py-0.5 rounded-full text-3xs font-black whitespace-nowrap ${statusBadgeClass}`}>
+                        {statusLabel}
+                      </span>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -2118,50 +2152,22 @@ export default function Treatments() {
                         }}
                         aria-expanded={open}
                         aria-label={`${open ? 'بستن' : 'باز کردن'} جزئیات درمان‌های ${name}`}
-                        className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+                        className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
                       >
                         <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
-                      <span className={`px-2 py-0.5 rounded-full text-3xs font-black ${statusBadgeClass}`}>
-                        {statusLabel}
-                      </span>
                       <ChevronRight size={18} className="rotate-180 text-slate-400" />
-                    </div>
-
-                    {/* Middle in RTL: Primary procedure + palmer + patient name, and details subtitle */}
-                    <div className="text-right flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                            navigate(`/patients/${g.patientId}`)
-                          }}
-                          className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 text-right cursor-pointer truncate"
-                        >
-                          {procName} • {toothPalmer} بیمار • {patientNameShort}
-                        </button>
-                      </div>
-                      <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 truncate">
-                        پرونده بیمار: {fileNumber} • دندان انتخاب‌شده (پالمر): {toothPalmer}... • {statusLabel}
-                      </p>
-                    </div>
-
-                    {/* Right in RTL: Blue Squircle Layers Icon (Photo 9 Match) */}
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0 shadow-2xs border border-sky-100 dark:border-sky-900">
-                      <Layers size={22} strokeWidth={2.3} />
                     </div>
                   </div>
 
-                  {/* Middle Row: Diagnosis & Teeth Info (Photo 4 Match) */}
+                  {/* Middle Row: Diagnosis & Teeth Info (True RTL) */}
                   <div className="text-right space-y-1 pr-1">
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                       تشخیص: {(g.encounters[0] as any)?.diagnosis || 'جرم‌گیری دوره‌ای'}
                     </p>
-                    <div className="flex items-center justify-end gap-1.5 text-2xs font-medium text-slate-500 dark:text-slate-400">
-                      <span>{g.treatmentCount > 0 ? `${toPersianDigits(g.treatmentCount)} خدمت ثبت‌شده` : 'بدون ریز خدمت'}</span>
+                    <div className="flex items-center justify-start gap-1.5 text-2xs font-medium text-slate-500 dark:text-slate-400">
                       <Layers size={13} className="text-slate-400" />
+                      <span>{g.treatmentCount > 0 ? `${toPersianDigits(g.treatmentCount)} خدمت ثبت‌شده` : 'بدون ریز خدمت'}</span>
                     </div>
                   </div>
 

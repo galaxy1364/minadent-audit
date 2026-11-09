@@ -4522,14 +4522,30 @@ export default function Billing() {
           </div>
         </div>
       )}
-      {/* ── Dentify Pro Ultra-Compact Financial Command Center (< 1/4 Phone Height) with Tinted Capsules ── */}
+      {/* ── Dentify Pro Ultra-Compact Financial Command Center (True RTL: Icon + Title on Right, Actions on Left) ── */}
       <div
         data-testid="floot-billing-hero"
         className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-emerald-50 via-amber-50 to-teal-50 text-slate-900 shadow-xs border border-emerald-200/80"
       >
-        <div className="flex items-center justify-between gap-2 w-full">
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+        <div data-testid="dentalcare-billing-hero" className="flex items-center justify-between gap-2 w-full">
+          {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-600 border border-emerald-500 flex items-center justify-center text-white shadow-xs shrink-0">
+              <Wallet size={20} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0 text-right">
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5 truncate">
+                <span>مالی و حسابداری</span>
+                <span className="sr-only">مالی</span>
+              </h1>
+              <p className="text-2xs sm:text-xs font-bold text-emerald-800/90 truncate">
+                مدیریت مالی و اقساط
+              </p>
+            </div>
+          </div>
+
+          {/* Left (End in RTL): Action Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
             <button
               type="button"
               onClick={() => {
@@ -4537,7 +4553,7 @@ export default function Billing() {
                 setPaymentWizardStep(0)
                 setPaymentModalOpen(true)
               }}
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید تراکنش"
             >
               <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید پرداخت</span>
@@ -4552,7 +4568,7 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyPaymentModalOpen(true)
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               title="ثبت پرداخت کارتخوان POS / نقد"
             >
               <CreditCard size={14} />
@@ -4567,22 +4583,12 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               title="صدور و چاپ فاکتور رسمی"
             >
               <Printer size={14} />
               <span>فاکتور رسمی</span>
             </button>
-          </div>
-
-          {/* Clean Dentify Title without fluff */}
-          <div className="flex items-center gap-2 justify-end">
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5">
-              <span>مالی و حسابداری</span>
-            </h1>
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 border border-emerald-500 flex items-center justify-center text-white shadow-2xs shrink-0">
-              <Wallet size={18} strokeWidth={2.4} />
-            </div>
           </div>
         </div>
 
@@ -4652,9 +4658,6 @@ export default function Billing() {
         </div>
       </div>
 
-      {/* Hidden backward-compatible container for legacy test hooks */}
-      <div data-testid="dentalcare-billing-hero" className="hidden" aria-hidden="true" />
-
       {/* 5-Tab Segmented Capsule Control (Daylight Pro Standard) */}
       <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-billing-pills">
         {[
@@ -4691,8 +4694,28 @@ export default function Billing() {
         })}
       </div>
 
-      {/* Floot Section Subheader (Zero Redundancy Balance) */}
+      {/* Floot Section Subheader (True RTL: Title on Right, Active Badge on Left) */}
       <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-billing-section-header">
+        <div className="text-right">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            {activeTab === 'payments' && 'تراکنش‌های اخیر'}
+            {activeTab === 'plans' && 'طرح‌های اقساطی'}
+            {activeTab === 'cheques' && 'صندوق چک‌های صیادی'}
+            {activeTab === 'shares' && 'سهم و کارکرد پزشکان'}
+            {activeTab === 'register' && 'صندوق دریافت'}
+            {activeTab === 'expenses' && 'هزینه‌های کلینیک'}
+            {activeTab === 'balances' && 'مانده حساب بیماران'}
+          </h2>
+          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+            {toPersianDigits(
+              activeTab === 'payments' ? payments.length :
+              activeTab === 'plans' ? paymentPlans.length :
+              activeTab === 'cheques' ? cheques.length :
+              activeTab === 'expenses' ? expenses.length :
+              payments.length
+            )} رکورد ثبت‌شده
+          </p>
+        </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -4719,26 +4742,6 @@ export default function Billing() {
             <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
             دفتر مالی فعال
           </span>
-        </div>
-        <div className="text-right">
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-            {activeTab === 'payments' && 'تراکنش‌های اخیر'}
-            {activeTab === 'plans' && 'طرح‌های اقساطی'}
-            {activeTab === 'cheques' && 'صندوق چک‌های صیادی'}
-            {activeTab === 'shares' && 'سهم و کارکرد پزشکان'}
-            {activeTab === 'register' && 'صندوق دریافت'}
-            {activeTab === 'expenses' && 'هزینه‌های کلینیک'}
-            {activeTab === 'balances' && 'مانده حساب بیماران'}
-          </h2>
-          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
-            {toPersianDigits(
-              activeTab === 'payments' ? payments.length :
-              activeTab === 'plans' ? paymentPlans.length :
-              activeTab === 'cheques' ? cheques.length :
-              activeTab === 'expenses' ? expenses.length :
-              payments.length
-            )} رکورد ثبت‌شده
-          </p>
         </div>
       </div>
 

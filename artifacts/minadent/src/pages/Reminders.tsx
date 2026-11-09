@@ -1173,46 +1173,52 @@ export default function Reminders() {
             }}
             className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3 cursor-pointer"
           >
-            {/* Top row: Squircle Bell + Title/Notes/Meta + Status Pill matching Photo 5 & 6 */}
+            {/* Top row (True RTL: Squircle Category Icon + Title/Patient/Due Date on Right, Status + Chevron on Left) */}
             <div className="flex items-start justify-between gap-3">
-              {/* Left: Expand chevron */}
-              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
-                <ChevronUp size={16} />
-              </div>
-
-              {/* Title, Patient & Due date */}
-              <div className="flex-1 min-w-0 text-right space-y-1">
-                <div className="flex items-center justify-end gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-bold">
-                    {it.patientName}
-                  </span>
-                  <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
+              {/* Right (Start in RTL): Squircle Category Icon + Title, Patient & Due date */}
+              <div className="flex items-start gap-3 min-w-0 flex-1">
+                <div
+                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
+                >
+                  {it.category === 'lab' ? (
+                    <MessageSquare size={18} />
+                  ) : it.category === 'cheque' ? (
+                    <ShieldCheck size={18} />
+                  ) : it.category === 'implant' || it.category === 'post_op' ? (
+                    <HeartPulse size={18} />
+                  ) : (
+                    <Bell size={18} />
+                  )}
                 </div>
-                <p className="text-3xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
-                  موعد:{' '}
-                  {it.daysLeft === 0
-                    ? 'امروز ساعت ۱۴:۰۰'
-                    : it.daysLeft === 3
-                      ? '۳ روز دیگر'
-                      : it.daysLeft < 0
-                        ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش`
-                        : `${toPersianDigits(it.daysLeft)} روز دیگر`}
-                </p>
+
+                <div className="flex-1 min-w-0 text-right space-y-1">
+                  <div className="flex items-center justify-start gap-2 flex-wrap">
+                    <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
+                    <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-bold shrink-0">
+                      {it.patientName}
+                    </span>
+                  </div>
+                  <p className="text-3xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
+                    موعد:{' '}
+                    {it.daysLeft === 0
+                      ? 'امروز ساعت ۱۴:۰۰'
+                      : it.daysLeft === 3
+                        ? '۳ روز دیگر'
+                        : it.daysLeft < 0
+                          ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش`
+                          : `${toPersianDigits(it.daysLeft)} روز دیگر`}
+                  </p>
+                </div>
               </div>
 
-              {/* Right: Squircle Category Icon */}
-              <div
-                className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
-              >
-                {it.category === 'lab' ? (
-                  <MessageSquare size={18} />
-                ) : it.category === 'cheque' ? (
-                  <ShieldCheck size={18} />
-                ) : it.category === 'implant' || it.category === 'post_op' ? (
-                  <HeartPulse size={18} />
-                ) : (
-                  <Bell size={18} />
-                )}
+              {/* Left (End in RTL): Status Pill + Expand chevron */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className={`px-2.5 py-1 rounded-full text-3xs font-black whitespace-nowrap ${statusPillCls}`}>
+                  {statusLabel}
+                </span>
+                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                  <ChevronUp size={16} />
+                </div>
               </div>
             </div>
 
@@ -1316,16 +1322,16 @@ export default function Reminders() {
       {/* ── Reminders Command Center (Vibrant Daylight Clinical Pro) ── */}
       <section
         data-testid="floot-reminders-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 text-slate-900 shadow-md border border-amber-200/80"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 text-slate-900 shadow-sm border border-amber-200/80"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-amber-200/80 flex items-center justify-center text-amber-700 shadow-2xs shrink-0">
-              <Bell size={26} strokeWidth={2.4} />
+        <div data-testid="dentalcare-reminders-hero" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-white border border-amber-200/80 flex items-center justify-center text-amber-700 shadow-2xs shrink-0">
+              <Bell size={24} strokeWidth={2.4} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900">مرکز یادآوری و آلارم</h1>
+            <div className="min-w-0 text-right">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900">مرکز یادآوری و آلارم</h1>
                 <div
                   className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 text-white border border-emerald-500/40 shadow-2xs cursor-pointer hover:bg-emerald-700 transition-colors"
                   onClick={() => setSmsSettingsModalOpen(true)}
@@ -1336,7 +1342,7 @@ export default function Reminders() {
                 </div>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
-                پیگیری خودکار چک‌ها، اقساط، مراقبت‌های پس از جراحی و ریکال دوره‌ای
+                یادآوری دقیق همه بخش‌ها
               </p>
             </div>
           </div>

@@ -2426,21 +2426,34 @@ export default function Laboratory() {
           </div>
         </div>
       )}
-      {/* ── Dentify Pro Ultra-Compact Dental Lab Command Center (< 1/4 Phone Height) with Tinted Capsules ── */}
+      {/* ── Dentify Pro Ultra-Compact Dental Lab Command Center (True RTL: Icon + Title on Right, Actions on Left) ── */}
       <div
         data-testid="floot-lab-hero"
         className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-cyan-50 via-teal-50 to-blue-50 text-slate-900 shadow-xs border border-cyan-200/80"
       >
-        <div className="flex items-center justify-between gap-2 w-full">
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+        <div data-testid="dentalcare-lab-hero" className="flex items-center justify-between gap-2 w-full">
+          {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
+              <FlaskConical size={20} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0 text-right">
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900">لابراتوار و پروتز</h1>
+              <p className="text-2xs sm:text-xs font-bold text-cyan-800/90 truncate">
+                ارسال و دریافت کار لابراتوار
+              </p>
+            </div>
+          </div>
+
+          {/* Left (End in RTL): Action Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
             <button
               onClick={() => {
                 h.confirm()
                 openCreateOrderModal()
                 setOrderModalOpen(true)
               }}
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید سفارش لابراتوار"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -2449,7 +2462,7 @@ export default function Laboratory() {
             <button
               type="button"
               onClick={() => setDentifyLabModalOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               data-testid="dentify-lab-modal-button"
               aria-label="سفارش رسمی پروتز"
             >
@@ -2457,17 +2470,9 @@ export default function Laboratory() {
               <span>سفارش رسمی پروتز</span>
             </button>
           </div>
-
-          {/* Clean Dentify Title without fluff */}
-          <div className="flex items-center gap-2 justify-end">
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900">لابراتوار و پروتز</h1>
-            <div className="w-8 h-8 rounded-xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-2xs shrink-0">
-              <FlaskConical size={18} strokeWidth={2.4} />
-            </div>
-          </div>
         </div>
 
-        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS (No washed-out white on cream) */}
+        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-cyan-200/60 text-center">
           <div className="py-1.5 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs text-right">
             <span className="text-2xs sm:text-xs font-black text-cyan-800 block">کل سفارش‌های فعال</span>
@@ -2499,17 +2504,15 @@ export default function Laboratory() {
         </div>
       </div>
 
-      {/* Hidden backward-compatible container for legacy test hooks */}
-      <div data-testid="dentalcare-lab-hero" className="hidden" aria-hidden="true" />
-
       {/* Floot Capsule Filter Pills (Daylight Pro Standard) */}
       <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-lab-pills">
         {[
-          { key: 'orders', label: 'همه سفارش‌ها', count: stats.total },
-          { key: 'in_progress', label: 'در حال ساخت', count: stats.inProgress },
-          { key: 'ready', label: 'آماده تحویل', count: stats.readyCount },
-          { key: 'delivered', label: 'تحویل‌شده', count: stats.deliveredCount },
-          { key: 'labs', label: 'لابراتوارها', count: labs.length },
+          { key: 'orders', label: 'همه سفارش‌ها', ariaLabel: 'همه', count: stats.total },
+          { key: 'sent', label: 'ارسال‌شده', ariaLabel: 'ارسال‌شده', count: stats.total },
+          { key: 'in_progress', label: 'در حال ساخت', ariaLabel: 'در حال ساخت', count: stats.inProgress },
+          { key: 'ready', label: 'آماده تحویل', ariaLabel: 'دریافت‌شده', count: stats.readyCount },
+          { key: 'delivered', label: 'تحویل بیمار', ariaLabel: 'تحویل بیمار', count: stats.deliveredCount },
+          { key: 'labs', label: 'لابراتوارها', ariaLabel: 'لابراتوارها', count: labs.length },
         ].map((pill) => {
           const isActive =
             pill.key === 'labs'
@@ -2520,13 +2523,14 @@ export default function Laboratory() {
             <button
               key={pill.key}
               type="button"
+              aria-label={pill.ariaLabel}
               onClick={() => {
                 h.select()
                 if (pill.key === 'labs') {
                   setView('labs')
                 } else {
                   setView('orders')
-                  setQuickFilter(pill.key === 'orders' ? 'all' : (pill.key as any))
+                  setQuickFilter(pill.key === 'orders' || pill.key === 'sent' ? 'all' : (pill.key as any))
                 }
               }}
               className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
@@ -2544,8 +2548,16 @@ export default function Laboratory() {
         })}
       </div>
 
-      {/* Floot Section Subheader (Zero Redundancy Balance) */}
+      {/* Floot Section Subheader (True RTL: Title on Right, Active Badge on Left) */}
       <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-lab-section-header">
+        <div className="text-right">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            {view === 'labs' ? 'همکاران لابراتوار' : 'سفارش‌های لابراتوار'}
+          </h2>
+          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+            {toPersianDigits(view === 'labs' ? labs.length : labOrders.length)} رکورد ثبت‌شده
+          </p>
+        </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -2568,14 +2580,6 @@ export default function Laboratory() {
             <span className="w-2 h-2 rounded-full bg-cyan-600 animate-pulse" />
             جریان فعال لابراتوار
           </span>
-        </div>
-        <div className="text-right">
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-            {view === 'labs' ? 'همکاران لابراتوار' : 'سفارش‌های لابراتوار'}
-          </h2>
-          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
-            {toPersianDigits(view === 'labs' ? labs.length : labOrders.length)} رکورد ثبت‌شده
-          </p>
         </div>
       </div>
 

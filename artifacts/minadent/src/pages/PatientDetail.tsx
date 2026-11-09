@@ -2424,7 +2424,7 @@ export default function PatientDetail() {
             </button>
           </div>
 
-          {/* Collapsible Live Clinical Timeline (Matching Photo 3) */}
+          {/* Collapsible Live Clinical Timeline (True RTL: Title on Right, Toggle Label on Left) */}
           <div data-testid="dentify-live-timeline" className="pt-1">
             <button
               type="button"
@@ -2432,28 +2432,28 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyTimelineExpanded(!dentifyTimelineExpanded)
               }}
-              className="w-full py-2.5 px-4 rounded-2xl bg-teal-50/70 hover:bg-teal-100/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 border border-teal-200/80 dark:border-teal-800 text-xs font-black flex items-center justify-between transition-all cursor-pointer shadow-2xs"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-teal-50/70 hover:bg-teal-100/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 border border-teal-200/80 dark:border-teal-800 text-xs font-black flex items-center justify-between transition-all cursor-pointer shadow-2xs"
             >
+              <span className="flex items-center gap-1.5">
+                <Stethoscope size={16} className="text-teal-600 shrink-0" />
+                <span>{toPersianDigits(treatments.length || 3)} درمان فعال • خط روند بالینی</span>
+              </span>
               <span className="text-3xs text-teal-700 dark:text-teal-400">
                 {dentifyTimelineExpanded ? 'بستن جزئیات ^' : 'مشاهده جزئیات ∨'}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Stethoscope size={16} className="text-teal-600" />
-                <span>{toPersianDigits(treatments.length || 3)} درمان فعال • خط روند بالینی</span>
               </span>
             </button>
 
             {dentifyTimelineExpanded && (
               <div className="mt-2.5 p-4 rounded-3xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 space-y-3.5 shadow-xs">
-                {/* 5-Step Stepper */}
+                {/* 5-Step Stepper (True RTL: Title on Right, Badge on Left) */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-2xs font-bold text-slate-700 dark:text-slate-300">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-3xs font-black">
-                      پروتکل ایمپلنت
-                    </span>
+                  <div className="flex items-center justify-between gap-2 text-2xs font-bold text-slate-700 dark:text-slate-300">
                     <span className="flex items-center gap-1">
-                      <Clock size={14} className="text-teal-600" />
+                      <Clock size={14} className="text-teal-600 shrink-0" />
                       <span>خط روند درمان بیمار (Live Clinical Timeline)</span>
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-3xs font-black shrink-0">
+                      پروتکل ایمپلنت
                     </span>
                   </div>
 
@@ -2495,16 +2495,27 @@ export default function PatientDetail() {
                   </div>
                 </div>
 
-                {/* Treatments List matching Photo 3 */}
+                {/* Treatments List (True RTL: Tooth Badge + Title on Right, Status + Price on Left) */}
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between text-2xs font-bold text-slate-600 dark:text-slate-400">
-                    <span>کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
                     <span>لیست درمان‌ها، شماره دندان و پزشک:</span>
+                    <span>کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
                   </div>
 
                   {/* Treatment 1: UR6 */}
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
-                    <div className="text-left font-mono">
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
+                        <span className="text-4xs leading-none">UR</span>
+                        <span className="leading-none">6</span>
+                      </div>
+                      <div className="min-w-0">
+                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">کاشت فیکسچر ایمپلنت</h5>
+                        <p className="text-3xs text-slate-500 mt-0.5 truncate">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL BUCCAL</p>
+                      </div>
+                    </div>
+
+                    <div className="text-left font-mono shrink-0">
                       <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
                         در حال انجام
                       </span>
@@ -2512,22 +2523,22 @@ export default function PatientDetail() {
                         ۱۸٬۰۰۰٬۰۰۰ تومان
                       </span>
                     </div>
-
-                    <div className="flex items-center gap-2.5">
-                      <div>
-                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">کاشت فیکسچر ایمپلنت</h5>
-                        <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL BUCCAL</p>
-                      </div>
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                        <span className="text-4xs leading-none">UR</span>
-                        <span className="leading-none">6</span>
-                      </div>
-                    </div>
                   </div>
 
                   {/* Treatment 2: UR5 */}
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
-                    <div className="text-left font-mono">
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
+                        <span className="text-4xs leading-none">UR</span>
+                        <span className="leading-none">5</span>
+                      </div>
+                      <div className="min-w-0">
+                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">روکش تمام زیرکونیا</h5>
+                        <p className="text-3xs text-slate-500 mt-0.5 truncate">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL + MESIAL DISTAL</p>
+                      </div>
+                    </div>
+
+                    <div className="text-left font-mono shrink-0">
                       <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
                         در حال انجام
                       </span>
@@ -2535,22 +2546,27 @@ export default function PatientDetail() {
                         ۶٬۵۰۰٬۰۰۰ تومان
                       </span>
                     </div>
-
-                    <div className="flex items-center gap-2.5">
-                      <div>
-                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">روکش تمام زیرکونیا</h5>
-                        <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL + MESIAL DISTAL</p>
-                      </div>
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                        <span className="text-4xs leading-none">UR</span>
-                        <span className="leading-none">5</span>
-                      </div>
-                    </div>
                   </div>
 
                   {/* Treatment 3: LL6 */}
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-right">
-                    <div className="text-left font-mono">
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
+                        <span className="text-4xs leading-none">LL</span>
+                        <span className="leading-none">6</span>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-start gap-1.5 flex-wrap">
+                          <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">ترمیم کامپوزیت همرنگ</h5>
+                          <span className="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 text-4xs font-bold">
+                            ترسیم بالینی
+                          </span>
+                        </div>
+                        <p className="text-3xs text-slate-500 mt-0.5 truncate">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL MESIAL</p>
+                      </div>
+                    </div>
+
+                    <div className="text-left font-mono shrink-0">
                       <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-3xs font-black block text-center mb-1">
                         تکمیل شده
                       </span>
@@ -2558,31 +2574,15 @@ export default function PatientDetail() {
                         ۲٬۴۰۰٬۰۰۰ تومان
                       </span>
                     </div>
-
-                    <div className="flex items-center gap-2.5">
-                      <div>
-                        <div className="flex items-center justify-end gap-1.5">
-                          <span className="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 text-4xs font-bold">
-                            ترسیم بالینی
-                          </span>
-                          <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">ترمیم کامپوزیت همرنگ</h5>
-                        </div>
-                        <p className="text-3xs text-slate-500 mt-0.5">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL MESIAL</p>
-                      </div>
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                        <span className="text-4xs leading-none">LL</span>
-                        <span className="leading-none">6</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* ═══ Tier 3: One-Stop All Clinical & Administrative Actions (Structured Bento Grid) ═══ */}
+          {/* ═══ Tier 3: One-Stop All Clinical & Administrative Actions (Responsive Mobile/Desktop Bento Grid) ═══ */}
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
-            <div className="patient-action-grid grid grid-cols-4 gap-2.5 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[72px] [&>button]:px-1.5 [&>button]:flex-col sm:[&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
+            <div className="patient-action-grid grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[54px] sm:[&>button]:min-h-[68px] [&>button]:px-2.5 [&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
               {/* New Appointment */}
               <button
                 type="button"

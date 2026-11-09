@@ -1418,89 +1418,88 @@ export default function Implants() {
 
   return (
     <div className="space-y-4">
-      {/* ── Royal Purple Surgical Command Center (10/10 Enterprise Gold Standard) ── */}
+      {/* ── Luminous Cyan Surgical Command Center (True RTL: Icon + Title on Right, Actions on Left) ── */}
       <div
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
+        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-cyan-50 via-sky-50 to-indigo-50 text-slate-900 shadow-xs border border-cyan-200/80"
         data-testid="floot-implants-hero"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
-              <Anchor size={26} strokeWidth={2.4} />
+        <div data-testid="dentalcare-implants-hero" className="flex items-center justify-between gap-2 w-full">
+          {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
+              <Anchor size={20} strokeWidth={2.4} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">ایمپلنتولوژی و جراحی</h1>
+            <div className="min-w-0 text-right">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900">ایمپلنت</h1>
                 <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-purple-600 text-white shadow-sm border border-purple-400/40">
                   اتاق عمل ایمپلنت
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-purple-100 font-semibold mt-1">
-                طرح درمان جراحی، ثبت تورک، قطعات فیکسچر، هیلینگ و روکش پروتزی
+              <p className="text-2xs sm:text-xs text-cyan-800/90 font-bold truncate">
+                روند درمان ایمپلنت
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+          {/* Left (End in RTL): Action Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
             <button
               type="button"
               onClick={openCreateCaseModal}
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید کیس ایمپلنت"
             >
-              <Plus size={16} strokeWidth={2.8} />
+              <Plus size={15} strokeWidth={2.8} />
               <span>+ ثبت کیس ایمپلنت</span>
             </button>
             <button
               type="button"
               onClick={() => setDentifyImplantModalOpen(true)}
-              className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               data-testid="dentify-implant-modal-button"
               aria-label="شناسنامه بالینی دنتیفای پرو"
             >
-              <Activity size={15} />
+              <Activity size={14} />
               <span>شناسنامه بالینی</span>
             </button>
           </div>
         </div>
 
         {/* 4 Live Surgical Pipeline Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-white/10">
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
-            <span className="text-xs font-bold text-purple-100 block">کل کیس‌های ثبت‌شده</span>
-            <span className="text-xs sm:text-base font-black text-purple-200 font-mono mt-0.5 block" dir="ltr">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-cyan-200/60">
+          <div className="py-1.5 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs text-right">
+            <span className="text-2xs sm:text-xs font-black text-cyan-800 block">کل کیس‌های ثبت‌شده</span>
+            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(cases.length)} مورد
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
-            <span className="text-xs font-bold text-purple-100 block">فاز جراحی و فیکسچر</span>
-            <span className="text-xs sm:text-base font-black text-amber-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1.5 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs text-right">
+            <span className="text-2xs sm:text-xs font-black text-amber-800 block">فاز جراحی و فیکسچر</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
-            <span className="text-xs font-bold text-purple-100 block">دوره هیلینگ</span>
-            <span className="text-xs sm:text-base font-black text-sky-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1.5 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs text-right">
+            <span className="text-2xs sm:text-xs font-black text-sky-800 block">دوره هیلینگ</span>
+            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(quickCounts.healing)} در حال بهبود
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
-            <span className="text-xs font-bold text-purple-100 block">روکش و پروتز نهایی</span>
-            <span className="text-xs sm:text-base font-black text-emerald-300 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1.5 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs text-right">
+            <span className="text-2xs sm:text-xs font-black text-emerald-800 block">روکش و پروتز نهایی</span>
+            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block" dir="ltr">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
           </div>
         </div>
       </div>
 
-      {/* Hidden backward-compatible container for legacy test hooks */}
-      <div data-testid="dentalcare-implants-hero" className="hidden" aria-hidden="true" />
-
       {/* Floot Capsule Filter Pills (Unified 10/10 Stage Rail) */}
-      <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-implants-pills">
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-implants-pills">
         {[
           { key: 'all', label: 'همه موارد', count: quickCounts.all },
           { key: 'surgery', label: 'جراحی و فیکسچر', count: quickCounts.surgery },
@@ -1517,14 +1516,14 @@ export default function Implants() {
                 h.select()
                 setQuickFilter(pill.key as any)
               }}
-              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
+              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-md shadow-purple-900/30 border border-purple-400/40'
-                  : 'bg-slate-800/90 text-slate-100 hover:text-white border border-slate-700/60 font-bold'
+                  ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-xs font-black'
+                  : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>
@@ -1532,21 +1531,8 @@ export default function Implants() {
         })}
       </div>
 
-      {/* Floot Section Subheader */}
+      {/* Floot Section Subheader (True RTL: Title on Right, Quick Add on Left) */}
       <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-implants-section-header">
-        <button
-          type="button"
-          data-testid="implants-quick-add"
-          onClick={() => {
-            h.confirm()
-            openCreateCaseModal()
-          }}
-          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-600/30 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-          aria-label="افزودن"
-        >
-          <Plus size={16} strokeWidth={2.8} />
-          <span>+ افزودن</span>
-        </button>
         <div className="text-right">
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
             کیس‌های ایمپلنت
@@ -1555,6 +1541,19 @@ export default function Implants() {
             {toPersianDigits(filteredCases.length)} رکورد ثبت‌شده
           </p>
         </div>
+        <button
+          type="button"
+          data-testid="implants-quick-add"
+          onClick={() => {
+            h.confirm()
+            openCreateCaseModal()
+          }}
+          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="افزودن"
+        >
+          <Plus size={16} strokeWidth={2.8} />
+          <span>+ افزودن</span>
+        </button>
       </div>
 
 
@@ -1643,7 +1642,7 @@ export default function Implants() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی پرونده‌های ایمپلنت"
-              placeholder="جستجوی نام بیمار، شماره پرونده، دندان یا برند..."
+              placeholder="جستجو بیمار..."
               className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>

@@ -81,46 +81,53 @@ export function DentifyProPatientModal({
         className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up"
         dir="rtl"
       >
-        {/* Modal Header matching Photo 1 */}
+        {/* Modal Header (True RTL: Avatar + Identity on Right, Close on Left) */}
         <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80 space-y-3">
           <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Avatar Emerald Squircle (First in RTL = Right) */}
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-sm">
+                {initialLetter}
+              </div>
+
+              <div className="text-right min-w-0">
+                <div className="flex items-center justify-start gap-2 flex-wrap">
+                  <h2 id="dentify-patient-name" className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 truncate">
+                    {fullName}
+                  </h2>
+                  <span
+                    dir="ltr"
+                    className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/80 text-2xs font-mono font-bold flex items-center gap-1 shrink-0"
+                  >
+                    <Edit2 size={10} />
+                    <span>{toPersianDigits(fileCode)}</span>
+                  </span>
+                </div>
+                <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-bold">
+                  ۳۸ ساله (مرد)
+                </p>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => {
                 h.cancel()
                 onClose()
               }}
-              className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer"
+              className="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center transition-colors press-scale cursor-pointer shrink-0"
               aria-label="بستن پنجره"
             >
               <X size={20} />
             </button>
-
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <div className="flex items-center justify-end gap-2">
-                  <span className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/80 text-2xs font-mono font-bold flex items-center gap-1">
-                    <Edit2 size={10} />
-                    <span>{toPersianDigits(fileCode)}</span>
-                  </span>
-                  <h2 id="dentify-patient-name" className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-                    {fullName}
-                  </h2>
-                </div>
-                <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  ۳۸ ساله (مرد)
-                </p>
-              </div>
-
-              {/* Avatar Emerald Squircle */}
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-sm">
-                {initialLetter}
-              </div>
-            </div>
           </div>
 
-          {/* Action Pills & Financial Debt Row */}
+          {/* Action Pills & Financial Debt Row (True RTL: Debt Status on Right, Action Buttons on Left) */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/70 text-rose-600 dark:text-rose-400 text-xs font-black tabular-nums">
+              بدهکار: {toPersianDigits(formatCurrency(balance))} تومان
+            </div>
+
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -128,7 +135,7 @@ export function DentifyProPatientModal({
                   h.tap()
                   if (onPrintInvoice) onPrintInvoice(patient)
                 }}
-                className="px-2.5 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 text-2xs font-bold flex items-center gap-1.5 press-scale transition-colors cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 text-2xs font-bold flex items-center gap-1.5 press-scale transition-colors cursor-pointer"
               >
                 <Printer size={13} />
                 <span>فاکتور درمان</span>
@@ -136,38 +143,34 @@ export function DentifyProPatientModal({
               <button
                 type="button"
                 onClick={() => h.tap()}
-                className="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200/80 text-2xs font-bold flex items-center gap-1.5 press-scale transition-colors cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200/80 text-2xs font-bold flex items-center gap-1.5 press-scale transition-colors cursor-pointer"
               >
                 <Shield size={13} />
                 <span>کارت QR</span>
               </button>
             </div>
-
-            <div className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/70 text-rose-600 dark:text-rose-400 text-xs font-black tabular-nums">
-              بدهکار: {toPersianDigits(formatCurrency(balance))} تومان
-            </div>
           </div>
 
-          {/* National Code & Phone line */}
+          {/* National Code & Phone line (True RTL: National Code on Right, Phone on Left) */}
           <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-slate-400 font-bold px-0.5 pt-0.5">
-            <div className="flex items-center gap-1 font-mono" dir="ltr">
-              <span>{toPersianDigits(phone)}</span>
-              <Phone size={12} className="text-slate-400" />
-            </div>
             <div>
               <span>کدملی: </span>
               <span className="font-mono">{toPersianDigits(nationalCode)}</span>
             </div>
+            <div className="flex items-center gap-1 font-mono" dir="ltr">
+              <Phone size={12} className="text-slate-400" />
+              <span>{toPersianDigits(phone)}</span>
+            </div>
           </div>
         </div>
 
-        {/* Medical Alert Yellow Banner (Photo 1 Match) */}
-        <div className="px-4 py-2.5 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between gap-2 text-2xs sm:text-xs font-black text-amber-800 dark:text-amber-200">
-          <div className="flex items-center gap-2 overflow-hidden truncate">
+        {/* Medical Alert Yellow Banner (True RTL: Icon + Alert Text on Right) */}
+        <div className="px-4 py-2.5 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200/80 dark:border-amber-900/50 flex items-center justify-start gap-2 text-2xs sm:text-xs font-black text-amber-800 dark:text-amber-200">
+          <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+          <div className="flex items-center gap-1.5 overflow-hidden truncate">
             <span className="shrink-0 font-bold text-amber-700 dark:text-amber-300">هشدار پزشکی:</span>
             <span className="truncate">{medicalAlerts}</span>
           </div>
-          <AlertTriangle size={15} className="text-amber-600 shrink-0" />
         </div>
 
         {/* Horizontal Tab Chips matching Photo 1 */}
@@ -236,29 +239,30 @@ export function DentifyProPatientModal({
 
         {/* Tab Body Content */}
         <div className="p-4 sm:p-5 flex-1 overflow-y-auto space-y-4">
-          {/* TAB 1: AI */}
+          {/* TAB 1: AI (True RTL: Title + Icon on Right, Action Button on Left) */}
           {activeTab === 'ai' && (
             <div className="space-y-3.5">
               <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-900/50 flex items-center justify-between gap-3 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={handleRunAiAnalysis}
-                  disabled={aiAnalyzing}
-                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs font-black shadow-sm transition-all press-scale shrink-0 cursor-pointer disabled:opacity-50"
-                >
-                  {aiAnalyzing ? 'در حال تحلیل...' : 'تحلیل پرونده'}
-                </button>
-                <div className="text-right">
-                  <div className="flex items-center justify-end gap-1.5">
-                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
+                <div className="text-right min-w-0">
+                  <div className="flex items-center justify-start gap-1.5">
+                    <Sparkles size={16} className="text-sky-600 shrink-0" />
+                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 truncate">
                       تحلیل هوشمند بالینی ژمینی دنتال
                     </span>
-                    <Sparkles size={16} className="text-sky-600" />
                   </div>
                   <p className="text-3xs sm:text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
                     پیشنهاد طرح درمان، بررسی تداخلات و خلاصه‌نویسی
                   </p>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleRunAiAnalysis}
+                  disabled={aiAnalyzing}
+                  className="min-h-[38px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs font-black shadow-sm transition-all press-scale shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  {aiAnalyzing ? 'در حال تحلیل...' : 'تحلیل پرونده'}
+                </button>
               </div>
 
               <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 min-h-[120px] flex items-center justify-center text-center shadow-2xs">
@@ -275,20 +279,20 @@ export function DentifyProPatientModal({
             </div>
           )}
 
-          {/* TAB 2: OPG & RADIOLOGY (Exact Photo 1 Match) */}
+          {/* TAB 2: OPG & RADIOLOGY (True RTL: Title on Right, Action Button on Left) */}
           {activeTab === 'opg' && (
             <div className="space-y-3.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-black text-slate-800 dark:text-slate-200">
+                  تصاویر رادیوگرافی و فتوگرافی دیجیتال
+                </h4>
                 <button
                   type="button"
-                  className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-2xs font-black flex items-center gap-1.5 shadow-xs transition"
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-2xs font-black flex items-center gap-1.5 shadow-xs transition shrink-0"
                 >
                   <Camera size={13} />
                   <span>مرکز رادیولوژی و پردازش OPG</span>
                 </button>
-                <h4 className="text-xs font-black text-slate-800 dark:text-slate-200">
-                  تصاویر رادیوگرافی و فتوگرافی دیجیتال
-                </h4>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -327,18 +331,18 @@ export function DentifyProPatientModal({
             </div>
           )}
 
-          {/* TAB 3: IMPLANT CASE */}
+          {/* TAB 3: IMPLANT CASE (True RTL: Patient + Tooth on Right, Status Pill on Left) */}
           {activeTab === 'implant' && (
             <div className="space-y-3.5">
               <div className="p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-3xs font-black">
-                    ادغام استخوان
-                  </span>
+                <div className="flex items-center justify-between gap-2">
                   <div className="text-right">
                     <h4 className="text-xs font-black text-slate-800 dark:text-slate-200">زهرا کریمی • دندان ۳۶</h4>
                     <span className="text-3xs text-slate-500">Straumann BLX 4.5x10mm</span>
                   </div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-3xs font-black shrink-0">
+                    ادغام استخوان
+                  </span>
                 </div>
 
                 {/* Continuous 7-step horizontal timeline */}

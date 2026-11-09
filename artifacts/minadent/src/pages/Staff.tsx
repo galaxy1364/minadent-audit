@@ -980,7 +980,7 @@ export default function Staff() {
         data-testid="floot-staff-hero"
         className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-indigo-50/90 via-violet-50/50 to-sky-50/50 dark:from-slate-900/90 dark:via-indigo-950/30 dark:to-slate-900/90 border border-indigo-200/70 dark:border-indigo-800/60 shadow-xs"
       >
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div data-testid="dentalcare-staff-hero" className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-indigo-100 dark:border-indigo-800/50 shadow-xs flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
               <Users size={24} strokeWidth={2.4} />

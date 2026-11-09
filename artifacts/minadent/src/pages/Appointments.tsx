@@ -1241,18 +1241,31 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* MinaDental Dentify Pro Ultra-Compact Header (< 1/4 Phone Height) with Tinted Capsules */}
+      {/* MinaDental Dentify Pro Ultra-Compact Header (True RTL: Icon + Title on Right, Action Buttons on Left) */}
       <div
         className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border border-indigo-200/80 shadow-xs flex flex-col gap-2 text-slate-900"
         data-testid="floot-appointments-hero"
       >
-        <div className="flex items-center justify-between gap-2 w-full">
-          {/* Quick Action Buttons */}
+        <div data-testid="dentalcare-appointments-hero" className="flex items-center justify-between gap-2 w-full">
+          {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs border border-indigo-500">
+              <CalendarCheck size={20} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0 text-right">
+              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">نوبت‌دهی</h1>
+              <span className="sr-only">نوبت‌دهی و تقویم</span>
+              <p className="text-2xs sm:text-xs font-bold text-indigo-800/90 truncate">
+                زمان‌بندی و مدیریت نوبت
+              </p>
+            </div>
+          </div>
+
+          {/* Left (End in RTL): Quick Action Buttons */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => openWizard()}
-              data-testid="dentalcare-appointments-hero"
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1 shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1 shrink-0"
               aria-label="ثبت جدید نوبت"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -1265,21 +1278,13 @@ export default function Appointments() {
                 setSelfBookingModalOpen(true)
               }}
               data-testid="appointments-self-booking-button"
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-black text-xs shadow-2xs press-scale flex items-center gap-1 cursor-pointer transition-all shrink-0"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-black text-xs shadow-2xs press-scale flex items-center gap-1 cursor-pointer transition-all shrink-0"
               title="پورتال نوبت‌دهی آنلاین اختصاصی بیمار"
               aria-label="پورتال نوبت‌دهی آنلاین"
             >
               <Sparkles size={13} className="text-emerald-700" />
               <span>آنلاین</span>
             </button>
-          </div>
-
-          {/* Clean Dentify Title without fluff */}
-          <div className="flex items-center gap-2 justify-end">
-            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">نوبت‌دهی</h1>
-            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs border border-indigo-500">
-              <CalendarCheck size={18} strokeWidth={2.4} />
-            </div>
           </div>
         </div>
 
@@ -1554,22 +1559,22 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* ── Section Header matching Billing & Dashboard standards ── */}
+      {/* ── Section Header (True RTL: Title on Right, Count + Quick Add on Left) ── */}
       {viewMode === 'list' && (
         <div className="flex items-center justify-between px-1 pt-1 pb-1" data-testid="appointments-section-header">
+          <div className="text-right">
+            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+              {activeFilter === 'today' ? 'نوبت‌های امروز' : activeFilter === 'tomorrow' ? 'نوبت‌های فردا' : activeFilter === 'week' ? 'نوبت‌های این هفته' : 'فهرست نوبت‌ها'}
+            </h2>
+            <p className="text-xs text-purple-600 dark:text-purple-400 font-bold mt-0.5">
+              {toPersianDigits(filtered.length)} رکورد ثبت‌شده
+            </p>
+          </div>
           <div className="flex items-center gap-2">
             <span data-testid="appointments-quick-add" className="sr-only">افزودن نوبت</span>
             <span className="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 text-xs font-black">
               {toPersianDigits(filtered.length)} نوبت
             </span>
-          </div>
-          <div className="text-right">
-            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
-              {activeFilter === 'today' ? 'نوبت‌های امروز' : activeFilter === 'tomorrow' ? 'نوبت‌های فردا' : activeFilter === 'week' ? 'نوبت‌های این هفته' : 'فهرست نوبت‌ها'}
-            </h2>
-            <p className="text-xs text-purple-400 font-bold mt-0.5">
-              {toPersianDigits(filtered.length)} رکورد ثبت‌شده
-            </p>
           </div>
         </div>
       )}
@@ -1840,72 +1845,75 @@ export default function Appointments() {
                     setExpandedCardId((prev) => (prev === appt.id ? null : appt.id))
                   }}
                 >
-                  {/* Top / Main Row matching Photo 4 */}
-                  <div className="flex items-center justify-between gap-3 w-full">
-                    {/* Left: Chevron Arrow (Photo 4) */}
-                    <div className="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-all shrink-0">
-                      <ChevronLeft size={18} strokeWidth={2.4} className={`transition-transform duration-200 ${isExpanded ? '-rotate-90 text-purple-600' : ''}`} />
-                    </div>
-
-                    {/* Middle: Details (Photo 4) */}
-                    <div className="flex-1 min-w-0 text-right">
-                      {/* Line 1: Patient Name & Treatment / Type (Photo 4: مصطفی · حسنوند · جرم‌گیری) */}
-                      <div className="flex items-center justify-end gap-1.5 mb-0.5 flex-wrap">
-                        <span className="font-black text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                          {patientName(appt)} • {tm.label}
-                        </span>
-                        {appt.patient?.file_number && (
-                          <span
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-3xs font-mono font-bold"
-                            dir="ltr"
-                            title="شماره پرونده"
-                          >
-                            {toPersianDigits(appt.patient.file_number)}
-                          </span>
-                        )}
+                  {/* Top / Main Row (True RTL: Squircle Icon + Patient Identity on Right, Status + Chevron on Left) */}
+                  <div className="flex items-start sm:items-center justify-between gap-3 w-full">
+                    {/* Right (Start in RTL): Purple Squircle CalendarCheck Badge + Patient Identity */}
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs border border-purple-200/50 dark:border-purple-800/40">
+                        <CalendarCheck size={22} strokeWidth={2.4} />
                       </div>
 
-                      {/* Line 2: Detailed referral line (Photo 4: نام مراجعه‌کننده: ... نام خانوادگی ...) */}
-                      <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-1">
-                        نام مراجعه‌کننده: {appt.patient?.first_name || 'مصطفی'} • نام خانوادگی مراجعه‌کننده: {appt.patient?.last_name || 'حسنوند'} {appt.notes ? `• ${appt.notes}` : ''}
-                      </p>
-
-                      {/* Line 3: Status & Time & Doctor & Unit */}
-                      <div className="flex items-center justify-end gap-2 flex-wrap">
-                        <span className="text-3xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-full border border-purple-200/60 dark:border-purple-800/60">
-                          {sm.label}
-                        </span>
-                        <span className="time-badge !min-w-[40px] !text-3xs !py-0.5">
-                          {toPersianDigits(appt.start_time)}
-                        </span>
-                        <span className="text-3xs text-slate-500 dark:text-slate-400">
-                          دکتر {doctorName(appt)}
-                        </span>
-                        {unitName(appt) && (
-                          <span className="text-3xs text-teal-600 dark:text-teal-400 font-medium flex items-center gap-0.5">
-                            <Armchair size={11} /> {unitName(appt)}
+                      <div className="flex-1 min-w-0 text-right">
+                        {/* Line 1: Patient Name & Treatment / Type */}
+                        <div className="flex items-center justify-start gap-1.5 mb-0.5 flex-wrap">
+                          <span className="font-black text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                            {patientName(appt)} • {tm.label}
                           </span>
-                        )}
-                        {appt.estimated_fee != null && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              if (appt.patient_id)
-                                navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
-                            }}
-                            className="font-mono text-3xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                          >
-                            {toPersianDigits(formatCurrency(appt.estimated_fee))} ت
-                          </button>
-                        )}
+                          {appt.patient?.file_number && (
+                            <span
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-3xs font-mono font-bold"
+                              dir="ltr"
+                              title="شماره پرونده"
+                            >
+                              {toPersianDigits(appt.patient.file_number)}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Line 2: Detailed referral line */}
+                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-1">
+                          نام مراجعه‌کننده: {appt.patient?.first_name || 'مصطفی'} • نام خانوادگی مراجعه‌کننده: {appt.patient?.last_name || 'حسنوند'} {appt.notes ? `• ${appt.notes}` : ''}
+                        </p>
+
+                        {/* Line 3: Time & Doctor & Unit & Fee */}
+                        <div className="flex items-center justify-start gap-2 flex-wrap">
+                          <span className="time-badge !min-w-[40px] !text-3xs !py-0.5">
+                            {toPersianDigits(appt.start_time)}
+                          </span>
+                          <span className="text-3xs text-slate-600 dark:text-slate-400 font-bold">
+                            دکتر {doctorName(appt)}
+                          </span>
+                          {unitName(appt) && (
+                            <span className="text-3xs text-teal-600 dark:text-teal-400 font-medium flex items-center gap-0.5">
+                              <Armchair size={11} /> {unitName(appt)}
+                            </span>
+                          )}
+                          {appt.estimated_fee != null && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                                if (appt.patient_id)
+                                  navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
+                              }}
+                              className="font-mono text-3xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                            >
+                              {toPersianDigits(formatCurrency(appt.estimated_fee))} ت
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Right: Purple Squircle CalendarCheck Badge (Photo 4) */}
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs border border-purple-200/50 dark:border-purple-800/40">
-                      <CalendarCheck size={22} strokeWidth={2.4} />
+                    {/* Left (End in RTL): Status Pill + Chevron Arrow */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-3xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 rounded-full border border-purple-200/60 dark:border-purple-800/60 whitespace-nowrap">
+                        {sm.label}
+                      </span>
+                      <div className="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-all shrink-0">
+                        <ChevronLeft size={18} strokeWidth={2.4} className={`transition-transform duration-200 ${isExpanded ? '-rotate-90 text-purple-600' : ''}`} />
+                      </div>
                     </div>
                   </div>
 

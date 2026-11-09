@@ -1685,33 +1685,33 @@ export default function Treatments() {
         className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-purple-50 via-fuchsia-50 to-pink-50 text-slate-900 shadow-xs border border-purple-200/80"
         data-testid="dentalcare-treatments-hero"
       >
-        <div className="flex items-center justify-between gap-2 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title */}
           <div className="flex items-center gap-2.5 min-w-0" data-testid="floot-treatments-hero">
             <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white border border-purple-500 flex items-center justify-center shadow-xs shrink-0">
               <Stethoscope size={20} strokeWidth={2.4} />
             </div>
-            <div className="min-w-0 text-right">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5 truncate">
+            <div className="min-w-0 text-right flex-1">
+              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5 leading-snug">
                 <span>درمان و چارت</span>
                 <span className="sr-only">درمان و چارت دندانپزشکی</span>
                 <span className="sr-only">درمان‌ها</span>
               </h1>
-              <p className="text-2xs sm:text-xs font-bold text-purple-800/90 truncate">
+              <p className="text-3xs sm:text-xs font-bold text-purple-800/90 truncate">
                 مدیریت یکپارچه رویه‌های بالینی • استاندارد FDI و پالمر
               </p>
             </div>
           </div>
 
           {/* Left (End in RTL): Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-start sm:justify-end">
             <button
               type="button"
               onClick={() => {
                 h.confirm()
                 openQuickTreatModal()
               }}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید درمان"
             >
               <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید درمان</span>
@@ -1726,7 +1726,7 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
               <Layers size={14} className="text-purple-700" />
@@ -1735,18 +1735,18 @@ export default function Treatments() {
           </div>
         </div>
 
-        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS (No washed-out white on cream) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-purple-200/60 text-center">
+        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-purple-200/60 text-right">
           <button
             type="button"
             onClick={() => {
               h.tap()
               setActiveTab('procedures')
             }}
-            className="py-1.5 px-2 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs press-scale"
+            className="py-1.5 px-2.5 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
           >
-            <span className="text-2xs sm:text-xs font-black text-purple-800 block">کل رویه‌های ثبت‌شده</span>
-            <span className="text-base sm:text-xl font-black text-purple-950 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-2xs sm:text-xs font-black text-purple-800 truncate">کل رویه‌های ثبت‌شده</span>
+            <span className="text-base sm:text-xl font-black text-purple-950 font-mono shrink-0">
               {toPersianDigits(treatments.length)} رویه
             </span>
           </button>
@@ -1757,10 +1757,10 @@ export default function Treatments() {
               h.tap()
               setActiveTab('encounters')
             }}
-            className="py-1.5 px-2 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs press-scale"
+            className="py-1.5 px-2.5 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
           >
-            <span className="text-2xs sm:text-xs font-black text-sky-800 block">جلسات بالینی (ویزیت)</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-2xs sm:text-xs font-black text-sky-800 truncate">جلسات بالینی (ویزیت)</span>
+            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
               {toPersianDigits(encounters.length)} ویزیت
             </span>
           </button>
@@ -1771,10 +1771,10 @@ export default function Treatments() {
               h.tap()
               setFlootPill('treatment_plan')
             }}
-            className="py-1.5 px-2 rounded-xl bg-pink-100/90 hover:bg-pink-200/80 border border-pink-300 text-right transition-all cursor-pointer shadow-2xs press-scale"
+            className="py-1.5 px-2.5 rounded-xl bg-pink-100/90 hover:bg-pink-200/80 border border-pink-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
           >
-            <span className="text-2xs sm:text-xs font-black text-pink-800 block">بیماران دارای درمان</span>
-            <span className="text-base sm:text-xl font-black text-pink-950 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-2xs sm:text-xs font-black text-pink-800 truncate">بیماران دارای درمان</span>
+            <span className="text-xs sm:text-base font-black text-pink-950 font-mono shrink-0">
               {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
             </span>
           </button>
@@ -1785,10 +1785,10 @@ export default function Treatments() {
               h.tap()
               setFlootPill('fdi_chart')
             }}
-            className="py-1.5 px-2 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs press-scale"
+            className="py-1.5 px-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex items-center justify-between gap-1"
           >
-            <span className="text-2xs sm:text-xs font-black text-amber-800 block">وضعیت ثبت دیجیتال</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block" dir="ltr">
+            <span className="text-2xs sm:text-xs font-black text-amber-800 truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-2xs sm:text-sm font-black text-amber-950 font-mono shrink-0">
               ۱۰۰٪ استاندارد FDI
             </span>
           </button>
@@ -1994,12 +1994,24 @@ export default function Treatments() {
         })}
       </div>
 
-      {/* ── Photo 9 Section Header ("طرح درمان" + Single Action Balance) ── */}
+      {/* ── Photo 9 Section Header (True RTL: "طرح درمان" on Right, Active Badge on Left) ── */}
       <div
         className="flex items-center justify-between px-1 pt-2 pb-1"
         data-testid="treatment-section-header"
       >
-        {/* Sleek status badge replacing duplicate add button; preserving data-testid for contract tests */}
+        <div className="text-right">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
+            {filterStatus === 'in_progress'
+              ? 'در حال انجام'
+              : filterStatus === 'completed'
+                ? 'درمان‌های تکمیل‌شده'
+                : 'طرح درمان'}
+          </h2>
+          <p className="text-2xs text-slate-500 mt-0.5 font-bold">
+            {toPersianDigits(patientGroupPagination.total || patientGroups.length || 1)} رکورد ثبت‌شده
+            <span className="sr-only"> ({toPersianDigits(treatments.length)} مورد ثبت‌شده)</span>
+          </p>
+        </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -2015,23 +2027,10 @@ export default function Treatments() {
             پرونده‌های فعال درمان
           </span>
         </div>
-        <div className="text-right">
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-            {filterStatus === 'in_progress'
-              ? 'در حال انجام'
-              : filterStatus === 'completed'
-                ? 'درمان‌های تکمیل‌شده'
-                : 'طرح درمان'}
-          </h2>
-          <p className="text-2xs text-slate-500 mt-0.5 font-bold">
-            {toPersianDigits(patientGroupPagination.total || patientGroups.length || 1)} رکورد ثبت‌شده
-            <span className="sr-only"> ({toPersianDigits(treatments.length)} مورد ثبت‌شده)</span>
-          </p>
-        </div>
       </div>
 
       {/* Hidden backward-compatible elements for legacy hooks */}
-      <div className="treatment-command-row hidden" role="toolbar" aria-hidden="true">
+      <div className="sr-only" role="toolbar" aria-hidden="true">
         <button type="button" onClick={openQuickVisitModal}>ویزیت جدید</button>
         <button type="button" onClick={() => setActiveTab('encounters')}>فهرست ویزیت‌ها</button>
         <button type="button" onClick={openQuickTreatModal}>شروع درمان</button>
@@ -2127,13 +2126,13 @@ export default function Treatments() {
                               h.tap()
                               navigate(`/patients/${g.patientId}`)
                             }}
-                            className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 text-right cursor-pointer truncate"
+                            className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 text-right cursor-pointer leading-snug"
                           >
-                            {procName} • {toothPalmer} بیمار • {patientNameShort}
+                            {name} • {procName}
                           </button>
                         </div>
                         <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 truncate">
-                          پرونده بیمار: {fileNumber} • دندان انتخاب‌شده (پالمر): {toothPalmer}... • {statusLabel}
+                          پرونده بیمار: {fileNumber} • دندان انتخاب‌شده (پالمر): {toothPalmer}
                         </p>
                       </div>
                     </div>
@@ -2152,11 +2151,10 @@ export default function Treatments() {
                         }}
                         aria-expanded={open}
                         aria-label={`${open ? 'بستن' : 'باز کردن'} جزئیات درمان‌های ${name}`}
-                        className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
                       >
                         <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
-                      <ChevronRight size={18} className="rotate-180 text-slate-400" />
                     </div>
                   </div>
 

@@ -500,26 +500,26 @@ select {
 }
 /* Existing module cards share rounded surface utilities; this low-specificity
    selector adds elevation without overwriting their own colors or layout. */
-:where(#root)
-  :is(.rounded-2xl, .rounded-xl, .rounded-3xl, .rounded-\[22px\]):is(
-    .bg-white,
-    .bg-white\/80,
-    .bg-white\/85,
-    .bg-white\/90,
-    .bg-white\/95,
-    .bg-slate-50,
-    .shadow-sm,
-    .shadow-md
-  ) {
-  background-image: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--module-color-light, #e7f7f5) 64%, transparent),
-    transparent 72%
-  );
-  box-shadow:
-    0 15px 25px -13px rgba(27, 49, 72, 0.39),
-    0 5px 9px -4px rgba(27, 49, 72, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+@layer base {
+  :where(#root)
+    :is(.rounded-2xl, .rounded-xl, .rounded-3xl, .rounded-\[22px\]):is(
+      .bg-white,
+      .bg-white\/80,
+      .bg-white\/85,
+      .bg-white\/90,
+      .bg-white\/95,
+      .bg-slate-50
+    ):not([class*='bg-gradient-']) {
+    background-image: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--module-color-light, #e7f7f5) 64%, transparent),
+      transparent 72%
+    );
+    box-shadow:
+      0 15px 25px -13px rgba(27, 49, 72, 0.39),
+      0 5px 9px -4px rgba(27, 49, 72, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
 }
 .concept-icon {
   background: linear-gradient(145deg, rgba(var(--tile-rgb), 0.24), rgba(var(--tile-rgb), 0.12));
@@ -2767,11 +2767,11 @@ select {
   background: linear-gradient(
     120deg,
     transparent 8%,
-    color-mix(in srgb, var(--module-color, #0d9488) 35%, transparent),
+    color-mix(in srgb, var(--module-color, #0d9488) 18%, transparent),
     transparent 92%
   );
-  opacity: 0.2;
-  animation: signature-shimmer 6.4s ease-in-out infinite;
+  opacity: 0.12;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.breathing-surface, .appointment-primary, .file-action, .gemini-ambient-card, .signature-glow)::before {
@@ -3287,11 +3287,44 @@ select {
 }
 
 /* ==========================================================================
-   True-RTL & Mobile (APK / IPA / PWA) Clinical Architecture Skeleton
-   Enforces strict Right-to-Left flow, prevents icon/text vertical stacking
-   collision on 320px–430px mobile viewports, and guarantees WCAG 2.2 AA &
-   Apple HIG / Material 3 touch target ergonomics.
+   True-RTL & QBank / Neobank Mobile (APK / IPA / PWA) App-Shell Architecture
+   Enforces strict Right-to-Left flow, prevents Courier New monospace from
+   disconnecting cursive Persian letters, locks the outer App Shell to 100dvh
+   (zero outer window scroll), and guarantees Apple HIG / Material 3 ergonomics.
    ========================================================================== */
+
+/* Prevent font-mono from falling back to Latin Courier New on Persian words
+   while preserving tabular numeric alignment for amounts, dates, and codes. */
+.font-mono {
+  font-family:
+    'Vazirmatn', 'Vazir', 'IRANSans', 'IRANYekan', 'Segoe UI', Tahoma, ui-monospace, SFMono-Regular, monospace !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0 !important;
+}
+
+/* Cursive Persian script must never have positive letter-spacing */
+[dir='rtl'],
+[dir='rtl'] * {
+  letter-spacing: 0 !important;
+}
+
+/* QBank / Native Mobile App-Shell Viewport Lock (No outer page scroll) */
+.qbank-app-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.qbank-scroll-pane {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
 [dir='rtl'] .rtl-card-header {
   display: flex;

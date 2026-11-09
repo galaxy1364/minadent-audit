@@ -1250,12 +1250,14 @@ export default function Settings() {
         data-testid="dentalcare-settings-hero"
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="text-right flex-1 min-w-0">
-            <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">تنظیمات</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">پیکربندی کلینیک و تبلیغات</p>
-          </div>
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-700 text-white flex items-center justify-center shrink-0 shadow-md">
-            <SettingsIcon size={22} strokeWidth={2.3} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-700 text-white flex items-center justify-center shrink-0 shadow-md">
+              <SettingsIcon size={22} strokeWidth={2.3} />
+            </div>
+            <div className="text-right flex-1 min-w-0">
+              <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">تنظیمات</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">پیکربندی کلینیک و تبلیغات</p>
+            </div>
           </div>
         </div>
 

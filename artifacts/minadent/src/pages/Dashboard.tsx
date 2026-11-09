@@ -376,7 +376,7 @@ function AdminDashboard({ role }: { role: string }) {
   return (
     <div
       ref={ptr.containerRef}
-      className="w-full flex flex-col justify-start gap-2 sm:gap-2.5 max-w-4xl mx-auto p-1 sm:p-1.5 overflow-hidden select-none"
+      className="w-full flex flex-col justify-start gap-1.5 sm:gap-2 max-w-4xl mx-auto p-0.5 sm:p-1.5 overflow-hidden select-none"
       aria-live="polite"
       {...ptr.handlers}
     >
@@ -704,45 +704,24 @@ function AdminDashboard({ role }: { role: string }) {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="flex items-center justify-between px-0.5">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-1.5 px-0.5">
+          {/* Right cluster (True RTL Start): Section Title + View All Link */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-2xs sm:text-xs font-black text-slate-800 dark:text-slate-200 whitespace-nowrap">بخش‌های اصلی مطب</span>
             <button
               type="button"
-              onClick={() => {
-                h.tap()
-                setSectionSlide(0)
-              }}
-              className={`h-1.5 rounded-full transition-all cursor-pointer ${sectionSlide === 0 ? 'w-5 bg-purple-600 dark:bg-purple-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
-              aria-label="اسلاید ۱"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                h.tap()
-                setSectionSlide(1)
-              }}
-              className={`h-1.5 rounded-full transition-all cursor-pointer ${sectionSlide === 1 ? 'w-5 bg-purple-600 dark:bg-purple-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
-              aria-label="اسلاید ۲"
-            />
-            <span className="text-4xs text-slate-400 dark:text-slate-500 font-bold mr-0.5" data-testid="section-slide-counter">
-              {sectionSlide === 0 ? '۱ / ۲' : '۲ / ۲'}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                h.tap()
-                setSectionSlide(sectionSlide === 0 ? 1 : 0)
-              }}
-              aria-label="ورق زدن بخش‌ها"
-              className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-slate-500 dark:text-slate-400 flex items-center justify-center transition cursor-pointer"
+              onClick={() => navigate('/appointments')}
+              className="text-3xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-0.5 hover:underline cursor-pointer whitespace-nowrap px-1.5 py-0.5 rounded-lg bg-violet-50/80 dark:bg-violet-950/40"
             >
-              <ChevronLeft size={12} className={sectionSlide === 1 ? 'rotate-180' : ''} />
+              <span>همه بخش‌ها</span>
+              <ChevronLeft size={11} />
             </button>
           </div>
-          <div className="flex items-center gap-1.5">
-            {/* 2-Column vs Full-Width Layout Toggle (Touch-Safe & Instant 1-Touch Switching) */}
+
+          {/* Left cluster (True RTL End): Layout Switcher + Slide Pagination */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <div
-              className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold shadow-2xs"
+              className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold shadow-2xs"
               onTouchStart={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
               onTouchEnd={(e) => e.stopPropagation()}
@@ -754,7 +733,7 @@ function AdminDashboard({ role }: { role: string }) {
                   e.stopPropagation()
                   handleSetDashboardLayout('two_column')
                 }}
-                className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer min-h-[28px] ${
+                className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[28px] whitespace-nowrap ${
                   dashboardLayout === 'two_column'
                     ? 'bg-purple-600 text-white dark:bg-purple-500 shadow-xs font-black'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -762,7 +741,7 @@ function AdminDashboard({ role }: { role: string }) {
                 title="نمایش دو ستونه"
                 aria-label="نمایش دو ستونه"
               >
-                <LayoutGrid size={13} strokeWidth={2.4} />
+                <LayoutGrid size={12} strokeWidth={2.4} />
                 <span className="text-3xs font-extrabold">۲ ستون</span>
               </button>
               <button
@@ -772,7 +751,7 @@ function AdminDashboard({ role }: { role: string }) {
                   e.stopPropagation()
                   handleSetDashboardLayout('full_width')
                 }}
-                className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer min-h-[28px] ${
+                className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[28px] whitespace-nowrap ${
                   dashboardLayout === 'full_width'
                     ? 'bg-purple-600 text-white dark:bg-purple-500 shadow-xs font-black'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -780,20 +759,45 @@ function AdminDashboard({ role }: { role: string }) {
                 title="نمایش تمام‌عرض"
                 aria-label="نمایش تمام‌عرض"
               >
-                <Square size={13} strokeWidth={2.4} />
+                <Square size={12} strokeWidth={2.4} />
                 <span className="text-3xs font-extrabold">تمام‌عرض</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => navigate('/appointments')}
-              className="text-3xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-0.5 hover:underline cursor-pointer"
-            >
-              <ChevronLeft size={12} />
-              <span>همه بخش‌ها</span>
-            </button>
-            <span className="text-2xs sm:text-xs font-black text-slate-800 dark:text-slate-200">بخش‌های اصلی مطب</span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setSectionSlide(0)
+                }}
+                className={`h-2 rounded-full transition-all cursor-pointer ${sectionSlide === 0 ? 'w-4 bg-purple-600 dark:bg-purple-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
+                aria-label="اسلاید ۱"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setSectionSlide(1)
+                }}
+                className={`h-2 rounded-full transition-all cursor-pointer ${sectionSlide === 1 ? 'w-4 bg-purple-600 dark:bg-purple-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
+                aria-label="اسلاید ۲"
+              />
+              <span className="text-4xs text-slate-400 dark:text-slate-500 font-bold whitespace-nowrap" data-testid="section-slide-counter">
+                {sectionSlide === 0 ? '۱ / ۲' : '۲ / ۲'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setSectionSlide(sectionSlide === 0 ? 1 : 0)
+                }}
+                aria-label="ورق زدن بخش‌ها"
+                className="w-7 h-7 min-w-[28px] min-h-[28px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronLeft size={13} className={sectionSlide === 1 ? 'rotate-180' : ''} />
+              </button>
+            </div>
           </div>
         </div>
 

@@ -1378,7 +1378,7 @@ export default function Laboratory() {
               </span>
             )}
           </div>
-          <span className="text-sm font-black text-rose-600 dark:text-rose-400 font-mono" dir="ltr">
+          <span className="text-sm font-black text-rose-600 dark:text-rose-400 font-mono">
             {costFormatted}
           </span>
         </div>
@@ -1389,11 +1389,12 @@ export default function Laboratory() {
             {order.status !== 'in_progress' && order.status !== 'delivered' && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation()
                   h.tap()
                   quickStatusChange(order, 'in_progress')
                 }}
-                className="px-3.5 py-1.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-xs press-scale cursor-pointer hover:bg-amber-100 transition-colors"
+                className="min-h-[36px] px-3.5 py-1.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-xs press-scale cursor-pointer hover:bg-amber-100 transition-colors"
               >
                 در حال ساخت
               </button>
@@ -1401,11 +1402,12 @@ export default function Laboratory() {
             {order.status !== 'delivered' && order.status !== 'cancelled' && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation()
                   h.tap()
                   quickStatusChange(order, 'delivered')
                 }}
-                className="px-3.5 py-1.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors"
+                className="min-h-[36px] px-3.5 py-1.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors"
               >
                 <span>دریافت</span>
                 <span>📦</span>
@@ -1413,11 +1415,12 @@ export default function Laboratory() {
             )}
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation()
                 h.warning()
                 handleDeleteOrder(order)
               }}
-              className="px-3 py-1.5 rounded-2xl text-slate-400 hover:text-rose-600 font-bold text-xs press-scale cursor-pointer transition-colors"
+              className="min-h-[36px] px-3 py-1.5 rounded-2xl text-slate-500 hover:text-rose-600 font-bold text-xs press-scale cursor-pointer transition-colors"
             >
               حذف
             </button>
@@ -1425,11 +1428,14 @@ export default function Laboratory() {
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => openEditOrderModal(order)}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              onClick={(e) => {
+                e.stopPropagation()
+                openEditOrderModal(order)
+              }}
+              className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               title="ویرایش سفارش"
             >
-              <Edit2 size={14} />
+              <Edit2 size={15} />
             </button>
           </div>
         </div>
@@ -2431,14 +2437,14 @@ export default function Laboratory() {
         data-testid="floot-lab-hero"
         className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-cyan-50 via-teal-50 to-blue-50 text-slate-900 shadow-xs border border-cyan-200/80"
       >
-        <div data-testid="dentalcare-lab-hero" className="flex items-center justify-between gap-2 w-full">
+        <div data-testid="dentalcare-lab-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <FlaskConical size={20} strokeWidth={2.4} />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
+              <FlaskConical size={19} strokeWidth={2.4} />
             </div>
             <div className="min-w-0 text-right">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900">لابراتوار و پروتز</h1>
+              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900">لابراتوار و پروتز</h1>
               <p className="text-2xs sm:text-xs font-bold text-cyan-800/90 truncate">
                 ارسال و دریافت کار لابراتوار
               </p>
@@ -2446,14 +2452,14 @@ export default function Laboratory() {
           </div>
 
           {/* Left (End in RTL): Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap w-full sm:w-auto justify-end">
             <button
               onClick={() => {
                 h.confirm()
                 openCreateOrderModal()
                 setOrderModalOpen(true)
               }}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید سفارش لابراتوار"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -2462,7 +2468,7 @@ export default function Laboratory() {
             <button
               type="button"
               onClick={() => setDentifyLabModalOpen(true)}
-              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               data-testid="dentify-lab-modal-button"
               aria-label="سفارش رسمی پروتز"
             >
@@ -2473,31 +2479,31 @@ export default function Laboratory() {
         </div>
 
         {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-cyan-200/60 text-center">
-          <div className="py-1.5 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-cyan-800 block">کل سفارش‌های فعال</span>
-            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono mt-0.5 block" dir="ltr">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-cyan-200/60">
+          <div className="py-1 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-cyan-800 truncate">کل سفارش‌های فعال</span>
+            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono shrink-0">
               {toPersianDigits(stats.total)} سفارش
             </span>
           </div>
 
-          <div className="py-1.5 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-amber-800 block">در حال ساخت لابراتوار</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-amber-800 truncate">در حال ساخت لابراتوار</span>
+            <span className="text-xs sm:text-base font-black text-amber-950 font-mono shrink-0">
               {toPersianDigits(stats.inProgress)} سفارش
             </span>
           </div>
 
-          <div className="py-1.5 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-sky-800 block">آماده تحویل به مطب</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-sky-800 truncate">آماده تحویل به مطب</span>
+            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
               {toPersianDigits(stats.readyCount)} کست / پروتز
             </span>
           </div>
 
-          <div className="py-1.5 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-emerald-800 block">تحویل‌شده به بیمار</span>
-            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-emerald-800 truncate">تحویل‌شده به بیمار</span>
+            <span className="text-xs sm:text-base font-black text-emerald-950 font-mono shrink-0">
               {toPersianDigits(stats.deliveredCount)} تحویل قطعی
             </span>
           </div>

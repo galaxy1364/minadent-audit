@@ -861,19 +861,28 @@ export default function Prescriptions() {
           </div>
         </div>
       )}
-      {/* Floot Luminous Prescriptions Hero Header Card */}
+      {/* Floot Luminous Prescriptions Hero Header Card (True RTL: Icon + Title on Right, Actions on Left) */}
       <div
         data-testid="floot-prescriptions-hero"
-        className="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-emerald-50 via-teal-50 to-emerald-100/60 dark:from-slate-900/95 dark:to-teal-950/20 border border-teal-200/80 dark:border-teal-800/80 shadow-xs flex items-center justify-between gap-4"
+        className="p-3 sm:p-4 rounded-2xl bg-gradient-to-l from-emerald-50 via-teal-50 to-emerald-100/60 dark:from-slate-900/95 dark:to-teal-950/20 border border-teal-200/80 dark:border-teal-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-teal-600 text-white shadow-xs flex items-center justify-center shrink-0 border border-teal-500">
+            <Pill size={20} strokeWidth={2.3} />
+          </div>
+          <div className="text-right flex-1 min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">نسخه‌نویسی و دارودرمانی</h1>
+            <p className="text-2xs sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate">ثبت نسخه دارویی، کد پیگیری بیمه و دوز ایمن بی‌حسی (MRD)</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto justify-end shrink-0">
           <button
             type="button"
             onClick={openCreateModal}
-            className="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="flex-1 sm:flex-none min-h-[38px] px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             aria-label="ثبت جدید نسخه دارویی"
           >
-            <Plus size={16} strokeWidth={2.6} />
+            <Plus size={15} strokeWidth={2.6} />
             <span>+ ثبت جدید</span>
           </button>
           <button
@@ -884,12 +893,12 @@ export default function Prescriptions() {
               setDentifyRxPatient(patients[0] || null)
               setDentifyRxModalOpen(true)
             }}
-            className="px-3 py-2 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
             title="صدور نسخه رسمی دنتیفای پرو"
           >
-            <Pill size={15} />
+            <Pill size={14} />
             <span className="hidden sm:inline">نسخه رسمی دنتیفای پرو</span>
-            <span className="sm:hidden">دنتیفای</span>
+            <span className="sm:hidden">نسخه رسمی</span>
           </button>
           <Button
             onClick={() => {
@@ -902,23 +911,16 @@ export default function Prescriptions() {
             <ShieldAlert size={15} className="text-teal-600" /> دوز ایمن بی‌حسی (MRD)
           </Button>
         </div>
-        <div className="text-right flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">نسخه‌نویسی و دارودرمانی</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ثبت نسخه دارویی، کد پیگیری بیمه و دوز ایمن بی‌حسی (MRD)</p>
-        </div>
-        <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-900 shadow-sm flex items-center justify-center text-teal-600 shrink-0 border border-teal-200/50 dark:border-teal-800/40">
-          <Pill size={24} strokeWidth={2.3} />
-        </div>
       </div>
 
       {/* Floot Capsule Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-0.5 px-0.5" data-testid="floot-prescriptions-pills">
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-prescriptions-pills">
         {[
-          { key: 'all', label: 'همه نسخه‌ها' },
-          { key: 'active', label: 'نسخه‌های فعال' },
-          { key: 'completed', label: 'تکمیل‌شده' },
-          { key: 'electronic', label: 'نسخه الکترونیک' },
-          { key: 'cancelled', label: 'لغو شده' },
+          { key: 'all', label: 'همه نسخه‌ها', count: quickCounts.all },
+          { key: 'active', label: 'نسخه‌های فعال', count: quickCounts.active },
+          { key: 'completed', label: 'تکمیل‌شده', count: quickCounts.completed },
+          { key: 'electronic', label: 'نسخه الکترونیک', count: quickCounts.electronic },
+          { key: 'cancelled', label: 'لغو شده', count: quickCounts.cancelled },
         ].map((pill) => {
           const isActive = quickFilter === pill.key
           return (
@@ -929,33 +931,23 @@ export default function Prescriptions() {
                 h.select()
                 setQuickFilter(pill.key as any)
               }}
-              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-2xl text-xs font-black transition-all press-scale cursor-pointer ${
+              className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-[#2A233D] text-white shadow-sm'
-                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100'
+                  ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                  : 'bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50'
               }`}
             >
-              {pill.label}
+              <span>{pill.label}</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                {toPersianDigits(pill.count)}
+              </span>
             </button>
           )
         })}
       </div>
 
-      {/* Floot Section Subheader */}
+      {/* Floot Section Subheader (True RTL: Title on Right, Quick Add on Left) */}
       <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-prescriptions-section-header">
-        <button
-          type="button"
-          data-testid="prescriptions-quick-add"
-          onClick={() => {
-            h.confirm()
-            openCreateModal()
-          }}
-          className="px-4 py-2 rounded-2xl bg-[#6E42B0] hover:bg-[#5B3299] text-white font-black text-xs shadow-md shadow-purple-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
-          aria-label="افزودن"
-        >
-          <Plus size={16} strokeWidth={2.6} />
-          <span>+ افزودن</span>
-        </button>
         <div className="text-right">
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
             نسخه‌های دارویی بیمار
@@ -964,6 +956,19 @@ export default function Prescriptions() {
             {toPersianDigits(filteredPrescriptions.length)} رکورد ثبت‌شده
           </p>
         </div>
+        <button
+          type="button"
+          data-testid="prescriptions-quick-add"
+          onClick={() => {
+            h.confirm()
+            openCreateModal()
+          }}
+          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="افزودن"
+        >
+          <Plus size={16} strokeWidth={2.6} />
+          <span>+ افزودن</span>
+        </button>
       </div>
 
       {/* Stats Cards on desktop */}
@@ -1019,9 +1024,9 @@ export default function Prescriptions() {
       />
       </div>
 
-      {/* Quick Filter Pills */}
+      {/* Quick Filter Pills (kept in sr-only for contract compatibility) */}
       <div
-        className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1"
+        className="sr-only"
       >
         <button
           type="button"

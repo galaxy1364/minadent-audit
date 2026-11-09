@@ -1423,15 +1423,15 @@ export default function Implants() {
         className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-cyan-50 via-sky-50 to-indigo-50 text-slate-900 shadow-xs border border-cyan-200/80"
         data-testid="floot-implants-hero"
       >
-        <div data-testid="dentalcare-implants-hero" className="flex items-center justify-between gap-2 w-full">
+        <div data-testid="dentalcare-implants-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <Anchor size={20} strokeWidth={2.4} />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
+              <Anchor size={19} strokeWidth={2.4} />
             </div>
             <div className="min-w-0 text-right">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900">ایمپلنت</h1>
+                <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900">ایمپلنت</h1>
                 <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-purple-600 text-white shadow-sm border border-purple-400/40">
                   اتاق عمل ایمپلنت
                 </span>
@@ -1443,11 +1443,11 @@ export default function Implants() {
           </div>
 
           {/* Left (End in RTL): Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={openCreateCaseModal}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
               aria-label="ثبت جدید کیس ایمپلنت"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -1456,7 +1456,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={() => setDentifyImplantModalOpen(true)}
-              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               data-testid="dentify-implant-modal-button"
               aria-label="شناسنامه بالینی دنتیفای پرو"
             >
@@ -1467,31 +1467,31 @@ export default function Implants() {
         </div>
 
         {/* 4 Live Surgical Pipeline Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-cyan-200/60">
-          <div className="py-1.5 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-cyan-800 block">کل کیس‌های ثبت‌شده</span>
-            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono mt-0.5 block" dir="ltr">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-cyan-200/60">
+          <div className="py-1 px-2 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-cyan-800 truncate">کل کیس‌های ثبت‌شده</span>
+            <span className="text-xs sm:text-base font-black text-cyan-950 font-mono shrink-0">
               {toPersianDigits(cases.length)} مورد
             </span>
           </div>
 
-          <div className="py-1.5 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-amber-800 block">فاز جراحی و فیکسچر</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1 px-2 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-amber-800 truncate">فاز جراحی و فیکسچر</span>
+            <span className="text-xs sm:text-base font-black text-amber-950 font-mono shrink-0">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
-          <div className="py-1.5 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-sky-800 block">دوره هیلینگ</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1 px-2 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-sky-800 truncate">دوره هیلینگ</span>
+            <span className="text-xs sm:text-base font-black text-sky-950 font-mono shrink-0">
               {toPersianDigits(quickCounts.healing)} در حال بهبود
             </span>
           </div>
 
-          <div className="py-1.5 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs text-right">
-            <span className="text-2xs sm:text-xs font-black text-emerald-800 block">روکش و پروتز نهایی</span>
-            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block" dir="ltr">
+          <div className="py-1 px-2 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex items-center justify-between gap-1 text-right">
+            <span className="text-3xs sm:text-xs font-black text-emerald-800 truncate">روکش و پروتز نهایی</span>
+            <span className="text-xs sm:text-base font-black text-emerald-950 font-mono shrink-0">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
           </div>
@@ -1634,86 +1634,90 @@ export default function Implants() {
       </div>
 
       {/* Main Toolbar: Search + Selects + Dual ViewMode (Grid/Table) */}
-      <Card className="p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی پرونده‌های ایمپلنت"
-              placeholder="جستجو بیمار..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+      <Card className="p-2.5 sm:p-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:flex-1">
+            <div className="relative flex-1 min-w-0">
+              <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="جستجوی پرونده‌های ایمپلنت"
+                placeholder="جستجو بیمار..."
+                className="w-full pr-10 pl-3 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            {/* Dual View Modes Toggler: Grid vs Table */}
+            <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('grid')}
+                aria-label="نمای کارتی"
+                title="نمای کارتی"
+                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
+                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                }`}
+              >
+                <LayoutGrid size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('table')}
+                aria-label="نمای جدولی"
+                title="نمای جدولی"
+                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
+                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                }`}
+              >
+                <List size={15} />
+              </button>
+            </div>
           </div>
-          <select
-            value={filterStage}
-            onChange={(e) => setFilterStage(e.target.value)}
-            aria-label="فیلتر مرحله ایمپلنت"
-            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="">همه مراحل</option>
-            {implantStages.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filterBrand}
-            onChange={(e) => setFilterBrand(e.target.value)}
-            aria-label="فیلتر برند ایمپلنت"
-            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="">همه برندها</option>
-            {implantBrands.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filterSuccess}
-            onChange={(e) => setFilterSuccess(e.target.value)}
-            aria-label="فیلتر وضعیت نتیجه ایمپلنت"
-            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="">همه وضعیت‌ها</option>
-            {successStatuses.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
 
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
+          <div className="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
+            <select
+              value={filterStage}
+              onChange={(e) => setFilterStage(e.target.value)}
+              aria-label="فیلتر مرحله ایمپلنت"
+              className="px-2 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-2xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
+              <option value="">همه مراحل</option>
+              {implantStages.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterBrand}
+              onChange={(e) => setFilterBrand(e.target.value)}
+              aria-label="فیلتر برند ایمپلنت"
+              className="px-2 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-2xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <List size={16} />
-            </button>
+              <option value="">همه برندها</option>
+              {implantBrands.map((b) => (
+                <option key={b.value} value={b.value}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterSuccess}
+              onChange={(e) => setFilterSuccess(e.target.value)}
+              aria-label="فیلتر وضعیت نتیجه ایمپلنت"
+              className="px-2 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-2xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="">همه وضعیت‌ها</option>
+              {successStatuses.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {(searchQuery || filterStage || filterBrand || filterSuccess || quickFilter !== 'all') && (

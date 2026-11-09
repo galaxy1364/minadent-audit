@@ -403,14 +403,14 @@ export default function Roadmap() {
       {/* Tabs */}
       <div
         data-testid="floot-roadmap-pills"
-        className="flex border-b border-slate-200 dark:border-slate-800 gap-4 text-sm font-semibold overflow-x-auto no-scrollbar"
+        className="flex border-b border-slate-200 dark:border-slate-800 gap-3 text-xs sm:text-sm font-semibold overflow-x-auto no-scrollbar"
       >
         <button
           onClick={() => {
             h.tap()
             setActiveTab('roadmap')
           }}
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
+          className={`shrink-0 whitespace-nowrap pb-3 px-2.5 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'roadmap'
               ? 'border-violet-600 text-violet-600 dark:text-violet-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -424,7 +424,7 @@ export default function Roadmap() {
             h.tap()
             setActiveTab('health')
           }}
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
+          className={`shrink-0 whitespace-nowrap pb-3 px-2.5 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'health'
               ? 'border-violet-600 text-violet-600 dark:text-violet-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -438,7 +438,7 @@ export default function Roadmap() {
             h.tap()
             setActiveTab('standards')
           }}
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
+          className={`shrink-0 whitespace-nowrap pb-3 px-2.5 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'standards'
               ? 'border-violet-600 text-violet-600 dark:text-violet-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -453,7 +453,7 @@ export default function Roadmap() {
             setActiveTab('uiux-evolution')
           }}
           data-testid="tab-uiux-evolution"
-          className={`pb-3 px-2 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
+          className={`shrink-0 whitespace-nowrap pb-3 px-2.5 border-b-2 transition-all-smooth flex items-center gap-2 cursor-pointer ${
             activeTab === 'uiux-evolution'
               ? 'border-pink-600 text-pink-600 dark:text-pink-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'

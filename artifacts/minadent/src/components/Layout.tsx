@@ -354,7 +354,7 @@ function SyncIndicator() {
       }}
       aria-label={label}
       title={label}
-      className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible ${
+      className={`relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible ${
         hasFailed
           ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-100/60 dark:hover:bg-rose-950/50'
           : isOnline
@@ -1027,7 +1027,7 @@ function LogoutButton() {
         }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+        className="relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
       >
         <LogOut size={16} strokeWidth={2.4} />
       </button>
@@ -1055,7 +1055,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible"
+      className="relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible"
     >
       <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
@@ -1259,7 +1259,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col w-full max-w-full overflow-x-clip"
+      className="qbank-app-shell min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col w-full max-w-full overflow-x-clip"
       dir="rtl"
     >
       <div className="module-page-bg" aria-hidden="true">
@@ -1439,7 +1439,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-violet-600 dark:text-violet-300 hover:bg-violet-100/70 dark:hover:bg-violet-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+              className="relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-violet-600 dark:text-violet-300 hover:bg-violet-100/70 dark:hover:bg-violet-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
             >
               <Sparkles size={18} strokeWidth={2.4} className="animate-pulse" />
             </button>
@@ -1491,7 +1491,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="relative z-[1] flex-1 min-w-0 max-w-full px-2 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-w-0 max-w-full px-2 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

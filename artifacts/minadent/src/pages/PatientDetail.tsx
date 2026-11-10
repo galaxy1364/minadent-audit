@@ -6376,7 +6376,7 @@ export default function PatientDetail() {
 
   return (
     <div
-      className="w-full flex flex-col justify-start gap-2.5 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-20 select-none relative transition-all duration-300"
+      className="w-full flex flex-col justify-start gap-2.5 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-20 select-text relative transition-all duration-300"
     >
       {/* Dynamic Gemini Breathing Aura */}
       <div

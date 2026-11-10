@@ -241,7 +241,7 @@ export default function CalendarPage() {
   return (
     <div
       ref={ptr.containerRef}
-      className="w-full flex flex-col justify-start gap-2.5 sm:gap-3 max-w-4xl mx-auto p-1 sm:p-1.5 select-none"
+      className="w-full flex flex-col justify-start gap-2.5 sm:gap-3 max-w-4xl mx-auto p-1 sm:p-1.5 select-text"
     >
       {/* Pull To Refresh Animation Banner */}
       <div

@@ -1520,7 +1520,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24 flex flex-col select-text"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-24 flex flex-col select-text"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

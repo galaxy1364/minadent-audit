@@ -1174,7 +1174,7 @@ export default function Appointments() {
 
   return (
     <div
-      className="w-full flex flex-col justify-start gap-2 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-0 select-none"
+      className="w-full flex flex-col justify-start gap-2 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-0 select-text"
       {...ptr.handlers}
     >
       {ptr.pullDistance > 0 && (

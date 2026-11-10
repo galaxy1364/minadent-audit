@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.66'
+export const APP_VERSION = '3.8.67'
 export const BUILD_DATE = '2026-11-10'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-52'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-53'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -71,6 +71,7 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-59',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-60',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۶۶ (شناسه ممیزی MD-AUDIT-20261106-52 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-60 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61 / سیر تکامل نسخه‌ها: ۳.۸.۶۰ -> ۳.۸.۶۲ -> ۳.۸.۶۴ -> ۳.۸.۶۵ -> ۳.۸.۶۶) — ارتقای فوق‌هوشمند اسکلت، کیوبانک و بانک مهر بدون اسکرول سراسری، یوآی/یوایکس، دسترس‌پذیری جهانی WCAG 2.2 AA، ارگونومی لمسی ۴۴پیکسل و هماهنگی پوسته‌های بومی APK/IPA/PWA: حذف تله‌های فوکوس sr-only و احیای کلیدهای تم شب و حریم خصوصی، قابلیت کپی داده‌های بالینی و صیاد (select-text)، حل له شدن کادر ورود زیر کیبورد مجازی، استانداردسازی پورتال‌های شناور با دسترسی کیبورد Escape، و پشتیبانی کامل تبلت و چرخش افقی.'
+  'نسخه ۳.۸.۶۷ (شناسه ممیزی MD-AUDIT-20261106-53 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-60 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62 / سیر تکامل نسخه‌ها: ۳.۸.۶۲ -> ۳.۸.۶۴ -> ۳.۸.۶۵ -> ۳.۸.۶۶ -> ۳.۸.۶۷) — ارتقای فوق‌هوشمند اسکلت چندسکویی، بدون اسکرول کیوبانک و بانک مهر، آزادسازی سراسری کپی و انتخاب متن داده‌های بالینی و صیاد (select-text)، تثبیت کامل ارتفاع امن داینامیک ویوپورت و Safe Area برای ناچ و دکمه‌های شناور (pb-safe + env)، کنتراست بی‌نقص حالت تاریک در هوش مصنوعی صوتی و پالت‌های دندانپزشکی، و تضمین استانداردهای WCAG 2.2 AA.'

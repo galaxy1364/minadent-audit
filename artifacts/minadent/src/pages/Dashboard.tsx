@@ -376,7 +376,7 @@ function AdminDashboard({ role }: { role: string }) {
   return (
     <div
       ref={ptr.containerRef}
-      className="w-full flex flex-col justify-start gap-1.5 sm:gap-2 max-w-4xl mx-auto p-0.5 sm:p-1.5 overflow-hidden select-none"
+      className="w-full flex flex-col justify-start gap-1.5 sm:gap-2 max-w-4xl mx-auto p-0.5 sm:p-1.5 overflow-hidden select-text"
       aria-live="polite"
       {...ptr.handlers}
     >

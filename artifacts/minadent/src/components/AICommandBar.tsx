@@ -596,15 +596,15 @@ export default function AICommandBar() {
             {/* No match */}
             {noMatch && (
               <div className="text-center py-6">
-                <p className="text-sm text-slate-500 mb-2">دستور شما را متوجه نشدم</p>
-                <p className="text-xs text-slate-400">از پیشنهادهای زیر استفاده کنید:</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">دستور شما را متوجه نشدم</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">از پیشنهادهای زیر استفاده کنید:</p>
               </div>
             )}
 
             {/* Suggestions (when no input) */}
             {!input && (
               <div>
-                <p className="text-xs font-medium text-slate-400 mb-3 flex items-center gap-1.5">
+                <p className="text-xs font-medium text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-1.5">
                   <Mic size={12} /> پیشنهادها (می‌توانید با صدا بگویید)
                 </p>
                 <div className="grid grid-cols-1 gap-2">
@@ -616,7 +616,7 @@ export default function AICommandBar() {
                         chimes.playPop()
                         handleParse(s)
                       }}
-                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all-smooth text-right text-sm text-slate-700 press-scale"
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all-smooth text-right text-sm text-slate-700 dark:text-slate-200 press-scale"
                     >
                       <Sparkles size={14} className="text-primary-400 flex-shrink-0" />
                       {s}

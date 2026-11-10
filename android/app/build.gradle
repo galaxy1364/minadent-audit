@@ -10,8 +10,8 @@ android {
         applicationId "ir.minadent.audit"
         minSdk 24
         targetSdk 34
-        versionCode 3008063
-        versionName "3.8.63"
+        versionCode 3008066
+        versionName "3.8.66"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -27,7 +27,8 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

@@ -69,13 +69,13 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Dark background for smooth launch
-        getWindow().getDecorView().setBackgroundColor(0xFF0F0826);
+        // Daylight clinical slate background for smooth launch without purple flash
+        getWindow().getDecorView().setBackgroundColor(0xFFF8FAFC);
 
         // Layout creation programmatically
         swipeRefreshLayout = new SwipeRefreshLayout(this);
-        swipeRefreshLayout.setColorSchemeColors(0xFF6D28D9);
-        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(0xFF0F0826);
+        swipeRefreshLayout.setColorSchemeColors(0xFF7C3AED);
+        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(0xFFFFFFFF);
 
         webView = new WebView(this);
         swipeRefreshLayout.addView(webView);

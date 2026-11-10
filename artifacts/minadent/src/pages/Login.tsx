@@ -111,9 +111,9 @@ export default function Login() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-slate-950" dir="rtl">
+    <div className="relative h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden flex items-center justify-center px-4 py-6 bg-slate-950" dir="rtl">
       {/* Animated gradient background */}
-      <div className="absolute inset-0 -z-10">
+      <div className="fixed inset-0 -z-10 pointer-events-none">
         <div className="absolute inset-0 bg-slate-950" />
         <div className="login-blob login-blob-1" />
         <div className="login-blob login-blob-2" />
@@ -122,7 +122,7 @@ export default function Login() {
         <div className="absolute inset-0 bg-slate-950/30 backdrop-blur-3xl" />
       </div>
 
-      <div className="w-full max-w-sm relative">
+      <div className="w-full max-w-sm relative my-auto">
         <div className="flex flex-col items-center mb-4">
           <div className="mb-2.5">
             <MinadentLogo size={56} />

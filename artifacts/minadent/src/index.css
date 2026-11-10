@@ -113,18 +113,12 @@ body {
 
 #root {
   width: 100%;
+  max-width: 100%;
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-#root {
-  width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  overflow-x: clip;
   position: relative;
 }
 
@@ -1569,7 +1563,7 @@ select {
 }
 
 /* ── Skeleton shimmer ────────────────────────────────────── */
-@keyframes shimmer-sweep {
+@keyframes skeleton-shimmer {
   0% {
     background-position: 200% 0;
   }
@@ -1581,13 +1575,13 @@ select {
 .skeleton {
   background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
   background-size: 200% 100%;
-  animation: shimmer-sweep 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: skeleton-shimmer 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   will-change: background-position;
 }
 .dark .skeleton {
   background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
   background-size: 200% 100%;
-  animation: shimmer-sweep 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: skeleton-shimmer 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   will-change: background-position;
 }
 
@@ -1905,60 +1899,6 @@ select {
   }
   50% {
     transform: translate(-10%, -10%) scale(1.2);
-  }
-}
-
-/* ── Gemini Living Animated Mesh Breathing & Expansion (کم و زیاد شدن سیال) ── */
-@keyframes gemini-mesh-pulse-1 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    opacity: 0.5;
-  }
-  33% {
-    transform: translate3d(-6%, 8%, 0) scale(1.24) rotate(4deg);
-    opacity: 0.8;
-  }
-  66% {
-    transform: translate3d(5%, -5%, 0) scale(0.92) rotate(-3deg);
-    opacity: 0.4;
-  }
-}
-@keyframes gemini-mesh-pulse-2 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    opacity: 0.45;
-  }
-  40% {
-    transform: translate3d(8%, -6%, 0) scale(1.2) rotate(-5deg);
-    opacity: 0.75;
-  }
-  75% {
-    transform: translate3d(-7%, 7%, 0) scale(0.9) rotate(4deg);
-    opacity: 0.35;
-  }
-}
-@keyframes gemini-mesh-pulse-3 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(0.95);
-    opacity: 0.35;
-  }
-  50% {
-    transform: translate3d(10%, 10%, 0) scale(1.28);
-    opacity: 0.7;
-  }
-}
-@keyframes gemini-mesh-pulse-4 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.05);
-    opacity: 0.3;
-  }
-  50% {
-    transform: translate3d(-8%, -10%, 0) scale(0.88);
-    opacity: 0.6;
   }
 }
 
@@ -2307,14 +2247,15 @@ select {
   color: color-mix(in srgb, var(--label-accent, #94a3b8) 25%, #f8fafc);
 }
 
-/* ── Ultra-small screens: hide tab labels for touch-first icon-only nav ── */
+/* ── Ultra-small screens: compact legible tab labels ── */
 @media (max-width: 380px) {
   .tab-bar-label {
-    display: none !important;
+    font-size: 9px !important;
+    letter-spacing: -0.03em !important;
   }
   .tab-bar-icon-size {
-    /* Enlarge icons when labels are hidden for easier identification */
-    transform: scale(1.15);
+    /* Enlarge icons slightly when labels are compact for easier identification */
+    transform: scale(1.08);
   }
 }
 

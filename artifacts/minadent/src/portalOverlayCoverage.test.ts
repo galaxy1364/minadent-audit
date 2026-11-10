@@ -30,7 +30,7 @@ function tsxFiles(dir: string): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry)
     if (statSync(full).isDirectory()) out.push(...tsxFiles(full))
-    else if (entry.endsWith('.tsx') && !entry.includes('.backup.')) out.push(full)
+    else if (entry.endsWith('.tsx') && !entry.includes('.backup.') && !entry.includes('.test.')) out.push(full)
   }
   return out
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { isDemoMode } from '../lib/demoMode'
 import { observeHeaderHeight } from '../lib/headerHeight'
 import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
@@ -347,6 +348,7 @@ function SyncIndicator() {
 
   return (
     <button
+      data-testid="dock-cloud-wifi-status"
       onClick={() => {
         h.tap()
         if (hasFailed) navigate('/settings')
@@ -572,11 +574,26 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     }
   }
 
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        h.cancel()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open, onClose])
+
   if (!open) return null
-  return (
+  return createPortal(
     <>
       <div
-        className="fixed inset-0 z-50"
+        className="app-modal-overlay fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-label="بخش‌ها و خدمات مطب"
         onClick={() => {
           h.cancel()
           onClose()
@@ -759,7 +776,8 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         onConfirm={handleLogout}
         loading={loggingOut}
       />
-    </>
+    </>,
+    document.body
   )
 }
 
@@ -1233,7 +1251,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   const isPatientDetailRoute = location.pathname.startsWith('/patients/') && location.pathname !== '/patients'
   const displayRole = (r: string | null | undefined): string => {
-    if (!r || r === 'owner' || r === 'manager') return 'مدیر'
+    if (!r || r === 'owner' || r === 'manager') return 'مدیر کلینیک'
     if (r === 'doctor') return 'پزشک'
     if (r === 'receptionist') return 'پذیرش'
     if (r === 'assistant') return 'دستیار'
@@ -1307,6 +1325,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   <span className="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
                     مینادنتال
                   </span>
+                  <span className="sr-only">مدیریت یکپارچه بالینی</span>
                   {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-3xs font-bold">· نمایشی</span>}
                 </div>
               </button>
@@ -1322,21 +1341,24 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   <span>حساب پزشکان</span>
                   <span>خروج</span>
                 </div>
-                <div
-                  className="flex items-center gap-1 cursor-pointer"
+                <button
+                  type="button"
+                  className="flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 text-inherit font-inherit"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()
                     setRoleMenuOpen(!roleMenuOpen)
                   }}
                   aria-label="تغییر نقش"
+                  aria-haspopup="true"
+                  aria-expanded={roleMenuOpen}
                 >
                   <User size={13} strokeWidth={2.4} className="text-purple-600 dark:text-purple-400 shrink-0" />
                   <span className="font-black text-2xs sm:text-xs" data-testid="dock-active-role">
                     {displayRole(profile?.role || 'owner')}
                   </span>
                   <ChevronDown size={12} className="text-purple-400" />
-                </div>
+                </button>
                 {roleMenuOpen && (
                   <div className="absolute right-0 sm:right-auto sm:left-0 top-full mt-1.5 w-36 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-right">
                     {['owner', 'doctor', 'receptionist', 'assistant', 'accountant'].map((r) => (
@@ -1432,6 +1454,19 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
           {/* Borderless Action Icons (Zero square boxes/frames) */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* Quick Backup, Security Shield, Dock Lock & Save (Visible on tablet & desktop, accessible always) */}
+            <div className="hidden md:flex items-center gap-1">
+              <QuickBackupButton />
+              <SecurityShieldButton />
+              <DockLockAndSaveButton />
+            </div>
+
+            {/* Reception Privacy Mode Toggle (HIPAA / Patient Data Masking) */}
+            <PrivacyModeToggle />
+
+            {/* Dark Mode Toggle */}
+            <DarkModeToggle />
+
             {/* AI Assistant Button */}
             <button
               onClick={() => {
@@ -1440,7 +1475,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-violet-600 dark:text-violet-300 hover:bg-violet-100/70 dark:hover:bg-violet-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+              className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] rounded-full text-violet-600 dark:text-violet-300 hover:bg-violet-100/70 dark:hover:bg-violet-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
             >
               <Sparkles size={18} strokeWidth={2.4} className="animate-pulse" />
             </button>
@@ -1453,15 +1488,6 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
             {/* Logout Button */}
             <LogoutButton />
-
-            {/* Hidden accessibility / contract elements */}
-            <div className="sr-only">
-              <QuickBackupButton />
-              <SecurityShieldButton />
-              <DockLockAndSaveButton />
-              <PrivacyModeToggle />
-              <DarkModeToggle />
-            </div>
           </div>
         </div>
       </header>
@@ -1471,9 +1497,11 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         <div
           className="sr-only"
           data-testid="floot-safety-banner"
+          aria-hidden="true"
         >
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => setShowTestBanner(false)}
             className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
             aria-label="بستن پیام"
@@ -1492,7 +1520,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24 flex flex-col"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-20 sm:pb-24 flex flex-col select-text"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

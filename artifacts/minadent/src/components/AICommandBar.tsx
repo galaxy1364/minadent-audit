@@ -1,6 +1,7 @@
 // AICommandBar.tsx — Persian natural language command bar with voice input
 // Recognizes colloquial Persian commands and routes to the right page or action
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Sparkles, X, ArrowRight, Mic, MicOff } from 'lucide-react'
 import { h } from '../lib/haptics'
@@ -470,11 +471,16 @@ export default function AICommandBar() {
     )
   }
 
-  return (
-    <>
+  return createPortal(
+    <div
+      className="app-modal-overlay fixed inset-0 z-50 flex flex-col items-center justify-start pt-[5vh] px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="دستیار هوشمند و جستجوی سراسری"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/30 backdrop-blur-sm -z-10"
         onClick={() => {
           h.cancel()
           setOpen(false)
@@ -482,7 +488,7 @@ export default function AICommandBar() {
       />
 
       {/* Command panel */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-2xl mt-[5vh] px-4">
+      <div className="w-full max-w-2xl">
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden modal-in">
           {/* Input row */}
           <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-slate-800">
@@ -500,7 +506,7 @@ export default function AICommandBar() {
             {/* Voice button */}
             <button
               onClick={toggleVoice}
-              className={`w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl transition-all press-scale touch-manipulation ${listening ? 'bg-error-100 text-error-600 animate-pulse' : 'text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800'}`}
+              className={`w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl transition-all press-scale touch-manipulation ${listening ? 'bg-error-100 text-error-600 animate-pulse' : 'text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800'}`}
               aria-label="ورودی صوتی"
             >
               {listening ? <MicOff size={18} /> : <Mic size={18} />}
@@ -513,7 +519,7 @@ export default function AICommandBar() {
                 setResult(null)
               }}
               aria-label="بستن"
-              className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
             >
               <X size={18} strokeWidth={2.4} />
             </button>
@@ -622,7 +628,8 @@ export default function AICommandBar() {
           </div>
         </div>
       </div>
-    </>
+    </div>,
+    document.body
   )
 }
 

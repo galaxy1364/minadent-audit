@@ -559,7 +559,7 @@ export function MobilePatientsDemo({
   }
 
   return (
-    <div className="w-full flex flex-col gap-3.5 select-none" dir="rtl">
+    <div className="w-full flex flex-col gap-3.5 select-text" dir="rtl">
       {/* ── 1. Dentify Pro Ultra-Compact Patients Hero (< 1/4 Phone Height) with Tinted Capsules ── */}
       <div
         data-testid="floot-patients-hero"

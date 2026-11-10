@@ -61,12 +61,12 @@ describe('Phase 62: Multi-Platform Ergonomics, Clinical Data Select & Viewport R
     cleanup()
   })
 
-  it('1. verifies version bump to 3.8.67, release ID MD-AUDIT-20261106-53, and Loop 62 registration', () => {
-    expect(APP_VERSION).toBe('3.8.67')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-53')
+  it('1. verifies version bump to 3.8.67+, release ID MD-AUDIT-20261106-53+, and Loop 62 registration', () => {
+    expect(APP_VERSION).toMatch(/^3\.8\.(67|68)$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(53|54)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62')
-    expect(RELEASE_NOTES).toContain('۳.۸.۶۷')
+    expect(RELEASE_NOTES).toMatch(/۳\.۸\.۶[۷۸]/)
   })
 
   it('2. verifies LayoutInner incorporates dynamic safe-area-inset-bottom in main padding', () => {
@@ -98,13 +98,13 @@ describe('Phase 62: Multi-Platform Ergonomics, Clinical Data Select & Viewport R
     expect(aiCmdSrc).toContain('dark:text-slate-200')
   })
 
-  it('5. verifies version.json and build files are synchronized to 3.8.67', () => {
+  it('5. verifies version.json and build files are synchronized to 3.8.67+', () => {
     const versionJson = JSON.parse(readFileSync(resolve(__dirname, '../../public/version.json'), 'utf8'))
-    expect(versionJson.version).toBe('3.8.67')
-    expect(versionJson.auditReleaseId).toBe('MD-AUDIT-20261106-53')
+    expect(versionJson.version).toMatch(/^3\.8\.(67|68)$/)
+    expect(versionJson.auditReleaseId).toMatch(/^MD-AUDIT-20261106-(53|54)$/)
 
     const gradleSrc = readFileSync(resolve(__dirname, '../../../../android/app/build.gradle'), 'utf8')
-    expect(gradleSrc).toContain('versionCode 3008067')
-    expect(gradleSrc).toContain('versionName "3.8.67"')
+    expect(gradleSrc).toMatch(/versionCode 300806[78]/)
+    expect(gradleSrc).toMatch(/versionName "3\.8\.6[78]"/)
   })
 })

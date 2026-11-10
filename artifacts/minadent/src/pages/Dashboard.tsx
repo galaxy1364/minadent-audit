@@ -793,9 +793,9 @@ function AdminDashboard({ role }: { role: string }) {
                   setSectionSlide(sectionSlide === 0 ? 1 : 0)
                 }}
                 aria-label="ورق زدن بخش‌ها"
-                className="w-7 h-7 min-w-[28px] min-h-[28px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] min-h-[32px] sm:min-w-[36px] sm:min-h-[36px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer active:scale-95 touch-manipulation"
               >
-                <ChevronLeft size={13} className={sectionSlide === 1 ? 'rotate-180' : ''} />
+                <ChevronLeft size={16} className={sectionSlide === 1 ? 'rotate-180' : ''} />
               </button>
             </div>
           </div>

@@ -364,6 +364,15 @@ export function formatNumber(n: number): string {
   return toPersianDigits(n.toLocaleString('en-US'))
 }
 
+/** Isolates text/numbers in LTR or RTL embedded boundaries to prevent BiDi punctuation jumps in WebKit/iOS */
+export function bidiIsolate(text: string | number, dir: 'ltr' | 'rtl' = 'ltr'): string {
+  const ltrIsolate = '\u2066'
+  const rtlIsolate = '\u2067'
+  const popIsolate = '\u2069'
+  const prefix = dir === 'ltr' ? ltrIsolate : rtlIsolate
+  return `${prefix}${text}${popIsolate}`
+}
+
 export function toPersianDigits(s: string | number): string {
   const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
   return String(s).replace(/[0-9]/g, (d) => persianDigits[parseInt(d)])

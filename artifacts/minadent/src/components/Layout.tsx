@@ -853,7 +853,7 @@ export function BottomTabBar() {
       </button>
 
       <nav
-        className="bottom-dock floot-dock-floating fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0"
+        className="bottom-dock floot-dock-floating fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe px-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0"
         role="navigation"
         aria-label="ناوبری اصلی"
       >
@@ -1289,7 +1289,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
       </div>
       <header
         ref={headerRef}
-        className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe transition-colors duration-200 transform-gpu"
+        className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe px-safe transition-colors duration-200 transform-gpu"
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
@@ -1322,7 +1322,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   className="shrink-0 drop-shadow-[0_2px_6px_rgba(124,58,237,0.25)] text-[#7C3AED] dark:text-[#A78BFA] group-hover:scale-105 transition-transform"
                 />
                 <div className="text-right flex items-center gap-1">
-                  <span className="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none select-none">
+                  <span className="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-snug select-none">
                     مینادنتال
                   </span>
                   <span className="sr-only">مدیریت یکپارچه بالینی</span>
@@ -1343,7 +1343,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  className="flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 text-inherit font-inherit"
+                  className="flex items-center gap-1.5 cursor-pointer bg-transparent border-0 py-1 px-1.5 min-h-[36px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()
@@ -1353,11 +1353,11 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   aria-haspopup="true"
                   aria-expanded={roleMenuOpen}
                 >
-                  <User size={13} strokeWidth={2.4} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                  <User size={14} strokeWidth={2.4} className="text-purple-600 dark:text-purple-400 shrink-0" />
                   <span className="font-black text-2xs sm:text-xs" data-testid="dock-active-role">
                     {displayRole(profile?.role || 'owner')}
                   </span>
-                  <ChevronDown size={12} className="text-purple-400" />
+                  <ChevronDown size={13} className="text-purple-400" />
                 </button>
                 {roleMenuOpen && (
                   <div className="absolute right-0 sm:right-auto sm:left-0 top-full mt-1.5 w-36 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-right">
@@ -1503,10 +1503,10 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
             type="button"
             tabIndex={-1}
             onClick={() => setShowTestBanner(false)}
-            className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            className="p-1 min-w-[28px] min-h-[28px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
             aria-label="بستن پیام"
           >
-            <X size={12} />
+            <X size={14} />
           </button>
           <div className="flex items-center gap-1.5 text-right flex-1 truncate">
             <span>نسخه در حال آزمون · تا تأیید امنیت و گردش کار، اطلاعات حساس بیماران را وارد نکنید.</span>

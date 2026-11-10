@@ -113,8 +113,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Pull to refresh
-        swipeRefreshLayout.setOnRefreshListener(() -> webView.reload());
+        // Disable hard SwipeRefreshLayout reload to prevent wiping in-progress clinical forms;
+        // soft in-app pull-to-refresh is safely handled by React usePullToRefresh.
+        swipeRefreshLayout.setEnabled(false);
 
         // Check camera permission
         checkCameraPermission();
@@ -144,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
         String defaultUa = settings.getUserAgentString();
         settings.setUserAgentString(defaultUa + " MinadentAndroidApp");
 
-        webView.setBackgroundColor(0xFF0F0826);
+        webView.setBackgroundColor(0xFFF8FAFC);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 
         webView.setWebViewClient(new WebViewClient() {

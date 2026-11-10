@@ -98,11 +98,11 @@ describe('Phase 61: World-Class Multi-Platform Architecture, Accessibility & Erg
   })
 
   it('1. verifies version bump to 3.8.66+, release ID MD-AUDIT-20261106-52+, and Loop 61 registration', () => {
-    expect(APP_VERSION).toMatch(/^3\.8\.(66|67)$/)
-    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(52|53)$/)
+    expect(APP_VERSION).toMatch(/^3\.8\.(66|67|68)$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(52|53|54)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61')
-    expect(RELEASE_NOTES).toMatch(/۳\.۸\.۶[۶۷]/)
+    expect(RELEASE_NOTES).toMatch(/۳\.۸\.۶[۶۷۸]/)
   })
 
   it('2. verifies header action buttons are visible, accessible, and free of focusable .sr-only traps', () => {

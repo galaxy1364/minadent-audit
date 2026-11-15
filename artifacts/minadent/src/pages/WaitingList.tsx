@@ -996,7 +996,7 @@ export default function WaitingList() {
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             filterStatus === 'all'
               ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-xs font-black'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
           }`}
         >
           <span>همه ({toPersianDigits(statusCounts.all)})</span>

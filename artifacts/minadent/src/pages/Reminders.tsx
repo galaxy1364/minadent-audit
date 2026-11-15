@@ -1279,7 +1279,7 @@ export default function Reminders() {
                 {pat?.phone && (
                   <a
                     href={`tel:${pat.phone}`}
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-slate-50 text-slate-500 hover:text-emerald-600 border border-slate-200/80 transition-colors"
+                    className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
                     title={`تماس تلفنی با ${it.patientName}`}
                   >
                     <Phone size={15} />
@@ -1434,7 +1434,7 @@ export default function Reminders() {
           className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 ${
             filter === 'all'
               ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-xs font-black'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
           }`}
         >
           <Bell size={14} />
@@ -1447,9 +1447,9 @@ export default function Reminders() {
             h.tap()
             setSmsSettingsModalOpen(true)
           }}
-          className="px-3.5 py-2 rounded-xl bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer transition-colors shrink-0 shadow-2xs"
+          className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer transition-colors shrink-0 shadow-2xs"
         >
-          <Settings2 size={14} className="text-slate-500" />
+          <Settings2 size={14} className="text-slate-500 dark:text-slate-400" />
           <span>تنظیم روزهای پیش‌فرض یادآوری</span>
         </button>
 

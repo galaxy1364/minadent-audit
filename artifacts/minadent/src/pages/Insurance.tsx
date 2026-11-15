@@ -1243,19 +1243,19 @@ export default function Insurance() {
         </div>
       )}
 
-      {/* Floot Luminous Hero Header Card */}
+      {/* Obsidian & Ivory Pro Insurance Hero Header Card */}
       <section
         data-testid="floot-insurance-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-blue-50/90 via-sky-50/60 to-indigo-100/50 dark:from-slate-900/90 dark:via-blue-950/40 dark:to-slate-900/90 border border-blue-200/70 dark:border-blue-800/60 shadow-xs"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-blue-100 dark:border-blue-800/50 shadow-xs flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-              <Shield size={24} strokeWidth={2.4} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 border border-blue-500/25 shadow-xs flex items-center justify-center text-blue-700 dark:text-blue-300 shrink-0">
+              <Shield size={20} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   بیمه‌های پایه و تکمیلی درمان
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-blue-600/10 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300 border border-blue-500/20">
@@ -1263,7 +1263,7 @@ export default function Insurance() {
                   <span>سامانه کدهای ارزش نسبی سلامت</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
                 صدور گواهی خسارت با کدهای رسمی کتابچه ارزش نسبی سلامت
               </p>
             </div>
@@ -1273,7 +1273,7 @@ export default function Insurance() {
             <button
               type="button"
               onClick={openCreateClaim}
-              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-md shadow-blue-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all"
+              className="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all"
               aria-label="ثبت پرونده بیمه"
             >
               <Plus size={16} strokeWidth={2.6} />

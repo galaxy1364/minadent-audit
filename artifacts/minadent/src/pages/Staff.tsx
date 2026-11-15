@@ -975,19 +975,19 @@ export default function Staff() {
           </div>
         </div>
       )}
-      {/* Floot Luminous Staff Hero Header Card */}
+      {/* Obsidian & Ivory Pro Staff Hero Header */}
       <section
         data-testid="floot-staff-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-indigo-50/90 via-violet-50/50 to-sky-50/50 dark:from-slate-900/90 dark:via-indigo-950/30 dark:to-slate-900/90 border border-indigo-200/70 dark:border-indigo-800/60 shadow-xs"
+        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div data-testid="dentalcare-staff-hero" className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-indigo-100 dark:border-indigo-800/50 shadow-xs flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-              <Users size={24} strokeWidth={2.4} />
+        <div data-testid="dentalcare-staff-hero" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 border border-indigo-500/25 shadow-xs flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+              <Users size={20} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
                   پرسنل، پزشکان و تسویه کارانه
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
@@ -995,25 +995,48 @@ export default function Staff() {
                   <span>{toPersianDigits(filterCounts.active || stats.total)} همکار فعال</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
                 مدیریت همکاران، قراردادها، حقوق، و تسویه مستقل کارانه پزشکان
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-600/20 press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="پرسنل جدید"
             >
-              <Plus size={16} strokeWidth={2.6} />
+              <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت پرسنل جدید</span>
             </button>
           </div>
         </div>
       </section>
+
+      {/* Dentify Pro Tinted Pastel Metric Capsules */}
+      <div
+        data-testid="staff-quick-stats"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
+      >
+        <div className="p-3 rounded-2xl bg-indigo-100/90 text-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-200 border border-indigo-200/60 dark:border-indigo-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">کل همکاران</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(stats.total)} نفر</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-teal-100/90 text-teal-950 dark:bg-teal-950/60 dark:text-teal-200 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">پزشکان کلینیک</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(stats.doctorCount)} پزشک</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-sky-100/90 text-sky-950 dark:bg-sky-950/60 dark:text-sky-200 border border-sky-200/60 dark:border-sky-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">نقش‌های فعال مطب</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(stats.roles)} ردیف</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">مجموع حقوق ماهانه</span>
+          <span className="text-base font-black font-mono">{formatCurrency(stats.totalSalary)} ت</span>
+        </div>
+      </div>
 
       {/* DentalCare Photo 8 Segmented Toggle */}
       <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700">

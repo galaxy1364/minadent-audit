@@ -915,19 +915,19 @@ export default function WaitingList() {
         </div>
       )}
 
-      {/* Floot Luminous Hero */}
+      {/* Obsidian & Ivory Pro WaitingList Hero */}
       <div
         data-testid="floot-waitinglist-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-teal-50/90 via-emerald-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-teal-950/40 dark:to-slate-900/90 border border-teal-200/70 dark:border-teal-800/60 shadow-xs"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-teal-200/60 dark:border-teal-700/50 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-              <Clock size={24} strokeWidth={2.2} />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-600/10 dark:bg-teal-500/15 shadow-xs border border-teal-500/25 flex items-center justify-center text-teal-700 dark:text-teal-300 shrink-0">
+              <Clock size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   لیست انتظار نوبت و زمان‌های شناور
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-teal-600/10 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300 border border-teal-500/20">
@@ -935,7 +935,7 @@ export default function WaitingList() {
                   <span>سامانه تخصیص خودکار وقت کنسلی</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 پایش هوشمند بیماران در انتظار و تخصیص خودکار زمان‌های کنسلی کلینیک
               </p>
             </div>
@@ -944,7 +944,7 @@ export default function WaitingList() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="افزودن به لیست انتظار"
             >
               <Plus size={16} strokeWidth={2.6} />

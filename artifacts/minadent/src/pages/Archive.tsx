@@ -421,14 +421,14 @@ export default function Archive() {
         </div>
       )}
 
-      {/* Floot Luminous Hero - Dentify Pro Ultra-Compact */}
+      {/* Obsidian & Ivory Pro Archive Hero */}
       <div
         data-testid="floot-archive-hero"
-        className="relative overflow-hidden rounded-2xl p-3.5 sm:p-4 bg-gradient-to-l from-amber-50/90 via-slate-50/70 to-orange-100/50 dark:from-slate-900/90 dark:via-amber-950/30 dark:to-slate-900/90 border border-amber-200/70 dark:border-amber-800/60 shadow-xs"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-amber-200/60 dark:border-amber-700/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 shadow-xs border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
               <ArchiveIcon size={20} strokeWidth={2.2} />
             </div>
             <div>
@@ -441,7 +441,7 @@ export default function Archive() {
                   <span>سامانه بایگانی امن و بازیابی بدون حذف فیزیکی (Soft Delete)</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} رکورد غیرفعال در ۶ حوزه عملیاتی با قابلیت بازیابی آنی`}
               </p>
             </div>

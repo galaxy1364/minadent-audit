@@ -1789,19 +1789,19 @@ export default function Reports() {
         </div>
       )}
 
-      {/* Floot Luminous Hero */}
+      {/* Obsidian & Ivory Pro Reports Hero */}
       <div
         data-testid="floot-reports-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-violet-50/90 via-indigo-50/60 to-purple-100/50 dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-900/90 border border-indigo-200/70 dark:border-indigo-800/60 shadow-xs"
+        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-indigo-200/60 dark:border-indigo-700/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-              <TrendingUp size={24} strokeWidth={2.2} />
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 shadow-xs border border-indigo-500/25 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+              <TrendingUp size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
                   گزارشات و آنالیز جامع عملکرد کلینیک
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
@@ -1809,12 +1809,12 @@ export default function Reports() {
                   <span>گزارش‌گیری بلادرنگ و تراز دفاتر دوگانه</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 تحلیل یکپارچه مالی، بالینی، بیماران و گردش نقدینگی بر اساس دفاتر مستقل مطب
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
+          <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
             {/* Dual View Modes Toggler: Charts vs Table */}
             <div className="flex items-center p-1 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs">
               <button
@@ -1909,6 +1909,37 @@ export default function Reports() {
               <Download size={15} /> <span>خروجی CSV</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Dentify Pro Tinted Pastel Metric Capsules */}
+      <div
+        data-testid="reports-quick-stats"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
+      >
+        <div className="p-3 rounded-2xl bg-indigo-100/90 text-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-200 border border-indigo-200/60 dark:border-indigo-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">درآمد وصول‌شده کل</span>
+          <span className="text-base font-black font-mono">
+            {formatCurrency(revenueStats.totalRevenue)} ت
+          </span>
+        </div>
+        <div className="p-3 rounded-2xl bg-rose-100/90 text-rose-950 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200/60 dark:border-rose-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-rose-900 dark:text-rose-300">هزینه‌های کلینیک</span>
+          <span className="text-base font-black font-mono">
+            {formatCurrency(revenueStats.totalExpenses)} ت
+          </span>
+        </div>
+        <div className="p-3 rounded-2xl bg-emerald-100/90 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-200 border border-emerald-200/60 dark:border-emerald-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">سود خالص عملیاتی</span>
+          <span className="text-base font-black font-mono">
+            {formatCurrency(revenueStats.profit)} ت
+          </span>
+        </div>
+        <div className="p-3 rounded-2xl bg-sky-100/90 text-sky-950 dark:bg-sky-950/60 dark:text-sky-200 border border-sky-200/60 dark:border-sky-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">کل بیماران پذیرش‌شده</span>
+          <span className="text-base font-black font-mono">
+            {toPersianDigits(patientStats.total)} بیمار
+          </span>
         </div>
       </div>
 

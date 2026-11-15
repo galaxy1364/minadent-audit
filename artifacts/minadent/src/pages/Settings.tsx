@@ -1244,18 +1244,18 @@ export default function Settings() {
     <div
       className="space-y-4 max-w-2xl mx-auto"
     >
-      {/* ═══ Photo 7 & Photo 9 DentalCare Settings Hero Card ═══ */}
+      {/* ═══ Obsidian & Ivory Pro Settings Hero Card ═══ */}
       <div
-        className="p-4 sm:p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4"
+        className="clinical-bento-card p-3.5 sm:p-5 space-y-4"
         data-testid="dentalcare-settings-hero"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-700 text-white flex items-center justify-center shrink-0 shadow-md">
-              <SettingsIcon size={22} strokeWidth={2.3} />
+            <div className="w-10 h-10 rounded-xl bg-slate-700/10 dark:bg-slate-700/40 border border-slate-500/25 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 shadow-xs">
+              <SettingsIcon size={20} strokeWidth={2.2} />
             </div>
             <div className="text-right flex-1 min-w-0">
-              <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">تنظیمات</h1>
+              <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white">تنظیمات</h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">پیکربندی کلینیک و تبلیغات</p>
             </div>
           </div>

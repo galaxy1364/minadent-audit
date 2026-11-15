@@ -462,19 +462,19 @@ export default function Inventory() {
           </div>
         </div>
       )}
-      {/* Floot Luminous Inventory Hero Header */}
+      {/* Obsidian & Ivory Pro Inventory Hero Header */}
       <section
         data-testid="floot-inventory-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-emerald-50/90 via-teal-50/60 to-cyan-100/50 dark:from-slate-900/90 dark:via-teal-950/40 dark:to-slate-900/90 border border-teal-200/70 dark:border-teal-800/60 shadow-xs"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-teal-100 dark:border-teal-800/50 shadow-xs flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-              <Boxes size={24} strokeWidth={2.4} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-teal-600/10 dark:bg-teal-500/15 border border-teal-500/25 shadow-xs flex items-center justify-center text-teal-700 dark:text-teal-300 shrink-0">
+              <Boxes size={20} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   مدیریت انبار و اقلام مصرفی
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-teal-600/10 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300 border border-teal-500/20">
@@ -482,7 +482,7 @@ export default function Inventory() {
                   <span>سامانه ردیابی بارکد و مواد مصرفی</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
                 کنترل هوشمند موجودی، هشدار کسری، ارزش ریالی و ردیابی بارکد
               </p>
             </div>
@@ -496,14 +496,14 @@ export default function Inventory() {
                 setScannerOpen(true)
               }}
               variant="secondary"
-              className="flex-1 sm:flex-initial rounded-2xl"
+              className="flex-1 sm:flex-initial min-h-[40px] rounded-xl"
             >
               <ScanLine size={16} className="inline ml-1" /> اسکن بارکد
             </Button>
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-md shadow-teal-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="افزودن اقلام جدید"
             >
               <Plus size={16} strokeWidth={2.6} />

@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { groupRowsByPatient } from '../lib/patientGrouping'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { GlyphPatients } from './ModuleGlyphs'
 import {
   Search,
   Plus,
@@ -563,19 +564,19 @@ export function MobilePatientsDemo({
       {/* ── 1. Dentify Pro Ultra-Compact Patients Hero (< 1/4 Phone Height) with Tinted Capsules ── */}
       <div
         data-testid="floot-patients-hero"
-        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 text-slate-900 shadow-xs border border-teal-200/80"
+        className="clinical-bento-card relative overflow-hidden p-3 sm:p-4"
       >
-        <div data-testid="dentalcare-patients-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
-          {/* Right (Start in RTL): Squircle Icon & Module Title */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-teal-600 border border-teal-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <FolderHeart size={20} strokeWidth={2.4} />
+        <div data-testid="dentalcare-patients-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
+          {/* Right (Start in RTL): Duotone Clinical Icon & Module Title */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-700/40 flex items-center justify-center shrink-0">
+              <GlyphPatients size={22} />
             </div>
             <div className="min-w-0 text-right flex-1">
-              <h2 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 leading-snug">
+              <h2 className="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-snug">
                 <span>پذیرش و پرونده بیماران</span>
               </h2>
-              <p className="text-3xs sm:text-xs font-bold text-teal-800/90 truncate">
+              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
                 پرونده الکترونیک ۳۶۰ درجه، چارت پالمر و تراز مالی
               </p>
             </div>
@@ -591,7 +592,7 @@ export function MobilePatientsDemo({
               }}
               title="ثبت جدید"
               aria-label="ثبت جدید"
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             >
               <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت جدید</span>
@@ -604,9 +605,9 @@ export function MobilePatientsDemo({
               }}
               title="کیوسک QR خودپذیرش"
               aria-label="کیوسک QR خودپذیرش"
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
             >
-              <QrCode size={14} />
+              <QrCode size={14} className="text-indigo-600 dark:text-indigo-400" />
               <span>کیوسک QR</span>
             </button>
 
@@ -617,10 +618,10 @@ export function MobilePatientsDemo({
               }}
               title="ماسک حریم خصوصی"
               aria-label="ماسک حریم خصوصی"
-              className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center border transition-all press-scale shadow-2xs ${
+              className={`w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center border transition-all press-scale ${
                 privacyMode
-                  ? 'bg-teal-100 text-teal-800 border-teal-300'
-                  : 'bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50'
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               {privacyMode ? <EyeOff size={15} /> : <Eye size={15} />}

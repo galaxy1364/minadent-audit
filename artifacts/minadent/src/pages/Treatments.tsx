@@ -3,6 +3,7 @@ import React from 'react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
+import { GlyphTreatments } from '../components/ModuleGlyphs'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { waitForOverlayHistoryIdle } from '../lib/useBackDismiss'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -1682,22 +1683,22 @@ export default function Treatments() {
       )}
       {/* ── Dentify Pro Ultra-Compact Treatments Command Center (< 1/4 Phone Height) with Tinted Capsules ── */}
       <div
-        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-purple-50 via-fuchsia-50 to-pink-50 text-slate-900 shadow-xs border border-purple-200/80"
+        className="clinical-bento-card relative overflow-hidden p-3 sm:p-4"
         data-testid="dentalcare-treatments-hero"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
-          {/* Right (Start in RTL): Squircle Icon & Title */}
-          <div className="flex items-center gap-2.5 min-w-0" data-testid="floot-treatments-hero">
-            <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white border border-purple-500 flex items-center justify-center shadow-xs shrink-0">
-              <Stethoscope size={20} strokeWidth={2.4} />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
+          {/* Right (Start in RTL): Duotone Clinical Icon & Title */}
+          <div className="flex items-center gap-3 min-w-0" data-testid="floot-treatments-hero">
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/10 dark:bg-rose-400/15 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-700/40 flex items-center justify-center shrink-0">
+              <GlyphTreatments size={22} />
             </div>
             <div className="min-w-0 text-right flex-1">
-              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5 leading-snug">
+              <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5 leading-snug">
                 <span>درمان و چارت</span>
                 <span className="sr-only">درمان و چارت دندانپزشکی</span>
                 <span className="sr-only">درمان‌ها</span>
               </h1>
-              <p className="text-3xs sm:text-xs font-bold text-purple-800/90 truncate">
+              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
                 <span>مدیریت یکپارچه رویه‌های بالینی • استاندارد FDI و پالمر</span>
                 <span className="sr-only">چارت دندان‌ها، طرح و سوابق درمان</span>
               </p>
@@ -1712,10 +1713,10 @@ export default function Treatments() {
                 h.confirm()
                 openQuickTreatModal()
               }}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="ثبت جدید درمان"
             >
-              <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید درمان</span>
+              <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید درمان</span>
             </button>
 
             {/* Quick Button for Dentify Pro Palmer Dental Chart */}
@@ -1727,10 +1728,10 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
-              <Layers size={14} className="text-purple-700" />
+              <Layers size={14} className="text-rose-600 dark:text-rose-400" />
               <span>چارت پالمر ۴ ربع</span>
             </button>
           </div>

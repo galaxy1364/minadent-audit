@@ -2,6 +2,7 @@ import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
+import { GlyphBilling } from '../components/ModuleGlyphs'
 
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -2567,8 +2568,8 @@ export default function Billing() {
                         )}
                         {c.sayad_id && (
                           <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                            <span className="text-2xs text-slate-400 font-mono" dir="ltr">
-                              صیاد: {formatSayadId(c.sayad_id)}
+                            <span className="text-2xs text-slate-400 font-mono">
+                              <span>صیاد:</span> <bdi dir="ltr">{formatSayadId(c.sayad_id)}</bdi>
                             </span>
                             {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
                               <span
@@ -4512,20 +4513,20 @@ export default function Billing() {
       {/* ── Dentify Pro Ultra-Compact Financial Command Center (True RTL: Icon + Title on Right, Actions on Left) ── */}
       <div
         data-testid="floot-billing-hero"
-        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-emerald-50 via-amber-50 to-teal-50 text-slate-900 shadow-xs border border-emerald-200/80"
+        className="clinical-bento-card relative overflow-hidden p-3 sm:p-4"
       >
-        <div data-testid="dentalcare-billing-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
-          {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-600 border border-emerald-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <Wallet size={20} strokeWidth={2.4} />
+        <div data-testid="dentalcare-billing-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
+          {/* Right (Start in RTL): Duotone Clinical Icon & Title + Subtitle */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/40 flex items-center justify-center shrink-0">
+              <GlyphBilling size={22} />
             </div>
             <div className="min-w-0 text-right flex-1">
-              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5 leading-snug">
+              <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5 leading-snug">
                 <span>مالی و حسابداری</span>
                 <span className="sr-only">مالی</span>
               </h1>
-              <p className="text-3xs sm:text-xs font-bold text-emerald-800/90 truncate">
+              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
                 <span>مدیریت مالی و اقساط</span>
                 <span className="sr-only">مدیریت پرداخت، اقساط، چک و فاکتور رسمی</span>
               </p>
@@ -4541,10 +4542,10 @@ export default function Billing() {
                 setPaymentWizardStep(0)
                 setPaymentModalOpen(true)
               }}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="ثبت جدید تراکنش"
             >
-              <Plus size={15} strokeWidth={2.8} /> <span>+ ثبت جدید پرداخت</span>
+              <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید پرداخت</span>
             </button>
 
             {/* Dentify Pro POS & Invoice Quick Buttons */}
@@ -4556,10 +4557,10 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyPaymentModalOpen(true)
               }}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
               title="ثبت پرداخت کارتخوان POS / نقد"
             >
-              <CreditCard size={14} />
+              <CreditCard size={14} className="text-emerald-600 dark:text-emerald-400" />
               <span>کارتخوان POS</span>
             </button>
 
@@ -4571,17 +4572,17 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
               title="صدور و چاپ فاکتور رسمی"
             >
-              <Printer size={14} />
+              <Printer size={14} className="text-amber-600 dark:text-amber-400" />
               <span>فاکتور رسمی</span>
             </button>
           </div>
         </div>
 
-        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-emerald-200/60 text-right">
+        {/* 4 Clinical Capacity Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 text-right">
           <button
             type="button"
             onClick={() => {
@@ -4990,7 +4991,11 @@ export default function Billing() {
                 <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
                 <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
                 <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
-                {chequeToTransfer.sayad_id && <span dir="ltr">صیاد: {formatSayadId(chequeToTransfer.sayad_id)}</span>}
+                {chequeToTransfer.sayad_id && (
+                  <span className="font-mono">
+                    <span>صیاد:</span> <bdi dir="ltr">{formatSayadId(chequeToTransfer.sayad_id)}</bdi>
+                  </span>
+                )}
               </div>
             </div>
 

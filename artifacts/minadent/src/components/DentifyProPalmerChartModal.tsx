@@ -233,7 +233,7 @@ export function DentifyProPalmerChartModal({
             <button
               type="button"
               onClick={handleVoiceRecordToggle}
-              className={`px-3.5 py-1.5 rounded-2xl text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation ${
                 isVoiceRecording
                   ? 'bg-rose-500 text-white animate-pulse'
                   : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
@@ -255,7 +255,7 @@ export function DentifyProPalmerChartModal({
             </div>
 
             {/* Upper Jaw Quadrants */}
-            <div className="grid grid-cols-2 gap-2 text-center" dir="ltr">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-center" dir="ltr">
               {/* Upper Right (UR ┘) */}
               <div
                 className={`p-2.5 rounded-2xl border transition-all cursor-pointer ${
@@ -280,7 +280,7 @@ export function DentifyProPalmerChartModal({
                         setActiveQuadrant('UR')
                         setSelectedToothNum(n)
                       }}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl font-mono text-xs font-black transition-all press-scale ${
+                      className={`flex-1 min-h-[44px] h-11 sm:h-9 max-w-[44px] rounded-xl font-mono text-xs font-black transition-all press-scale touch-manipulation ${
                         activeQuadrant === 'UR' && selectedToothNum === n
                           ? 'bg-emerald-600 text-white shadow-xs scale-105'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -316,7 +316,7 @@ export function DentifyProPalmerChartModal({
                         setActiveQuadrant('UL')
                         setSelectedToothNum(n)
                       }}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl font-mono text-xs font-black transition-all press-scale ${
+                      className={`flex-1 min-h-[44px] h-11 sm:h-9 max-w-[44px] rounded-xl font-mono text-xs font-black transition-all press-scale touch-manipulation ${
                         activeQuadrant === 'UL' && selectedToothNum === n
                           ? 'bg-emerald-600 text-white shadow-xs scale-105'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -330,7 +330,7 @@ export function DentifyProPalmerChartModal({
             </div>
 
             {/* Lower Jaw Quadrants */}
-            <div className="grid grid-cols-2 gap-2 text-center" dir="ltr">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-center" dir="ltr">
               {/* Lower Right (LR ┌) */}
               <div
                 className={`p-2.5 rounded-2xl border transition-all cursor-pointer ${
@@ -355,7 +355,7 @@ export function DentifyProPalmerChartModal({
                         setActiveQuadrant('LR')
                         setSelectedToothNum(n)
                       }}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl font-mono text-xs font-black transition-all press-scale ${
+                      className={`flex-1 min-h-[44px] h-11 sm:h-9 max-w-[44px] rounded-xl font-mono text-xs font-black transition-all press-scale touch-manipulation ${
                         activeQuadrant === 'LR' && selectedToothNum === n
                           ? 'bg-emerald-600 text-white shadow-xs scale-105'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -391,7 +391,7 @@ export function DentifyProPalmerChartModal({
                         setActiveQuadrant('LL')
                         setSelectedToothNum(n)
                       }}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl font-mono text-xs font-black transition-all press-scale ${
+                      className={`flex-1 min-h-[44px] h-11 sm:h-9 max-w-[44px] rounded-xl font-mono text-xs font-black transition-all press-scale touch-manipulation ${
                         activeQuadrant === 'LL' && selectedToothNum === n
                           ? 'bg-emerald-600 text-white shadow-xs scale-105'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -411,15 +411,15 @@ export function DentifyProPalmerChartModal({
 
           {/* 2D Interactive Tooth Geometric Diagram (Photo 5 & 8 Match) */}
           <div className="p-4 rounded-3xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/60 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={() => {
                     h.tap()
                     setRootCanalsOpen(!rootCanalsOpen)
                   }}
-                  className="px-2.5 py-1 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-3xs font-black transition-all press-scale"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-3xs font-black transition-all press-scale touch-manipulation"
                 >
                   کانال‌های ریشه (اندو)
                 </button>
@@ -429,7 +429,7 @@ export function DentifyProPalmerChartModal({
                     h.tap()
                     showToast('info', 'ابزار قلم بالینی فعال گردید')
                   }}
-                  className="px-2.5 py-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-black flex items-center gap-1 transition-all press-scale"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-black flex items-center gap-1 transition-all press-scale touch-manipulation"
                 >
                   <PenTool size={11} />
                   <span>قلم و ترسیم آزاد بالینی</span>

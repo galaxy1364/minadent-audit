@@ -127,7 +127,7 @@ function DarkModeToggle() {
       }}
       aria-label={dark ? 'حالت روشن' : 'حالت تاریک'}
       title={dark ? 'تغییر به حالت روشن' : 'تغییر به حالت شب / تاریک'}
-      className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
     >
       {dark ? <Sun size={17} strokeWidth={2.4} className="drop-shadow-xs" /> : <Moon size={17} strokeWidth={2.4} className="drop-shadow-xs" />}
     </button>
@@ -156,7 +156,7 @@ function PrivacyModeToggle() {
           ? 'حالت محرمانگی پیشخوان فعال است (کد ملی و تلفن ماسک شده) — جهت نمایش کامل کلیک کنید'
           : 'حالت محرمانگی پیشخوان (مخفی‌سازی کد ملی و تلفن در برابر مراجعین)'
       }
-      className={`relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-xl sm:rounded-2xl border transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer ${
+      className={`relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl border transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer touch-manipulation ${
         privacyMode
           ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20 shadow-[0_2px_8px_rgba(16,185,129,0.15)]'
           : 'border-teal-200/80 dark:border-teal-800/80 bg-teal-500/10 text-teal-700 dark:text-teal-300 shadow-xs'
@@ -1039,7 +1039,7 @@ function LogoutButton() {
         }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+        className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
       >
         <LogOut size={16} strokeWidth={2.4} />
       </button>
@@ -1067,7 +1067,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible"
+      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation"
     >
       <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
@@ -1643,7 +1643,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="جستجوی سریع"
               title="جستجوی سریع (Ctrl+K)"
-              className="flex lg:hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="flex lg:hidden items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
             >
               <Search size={15} />
             </button>

@@ -954,7 +954,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('all')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
                 jawView === 'all'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -970,7 +970,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('upper')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
                 jawView === 'upper'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -986,7 +986,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('lower')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
                 jawView === 'lower'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -1004,7 +1004,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('UR')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'UR'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -1021,7 +1021,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('UL')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'UL'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -1038,7 +1038,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('LL')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'LL'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -1055,7 +1055,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('LR')
               }}
-              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'LR'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'

@@ -592,7 +592,7 @@ export function MobilePatientsDemo({
               }}
               title="ثبت جدید"
               aria-label="ثبت جدید"
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
               <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت جدید</span>
@@ -605,7 +605,7 @@ export function MobilePatientsDemo({
               }}
               title="کیوسک QR خودپذیرش"
               aria-label="کیوسک QR خودپذیرش"
-              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
             >
               <QrCode size={14} className="text-indigo-600 dark:text-indigo-400" />
               <span>کیوسک QR</span>
@@ -618,7 +618,7 @@ export function MobilePatientsDemo({
               }}
               title="ماسک حریم خصوصی"
               aria-label="ماسک حریم خصوصی"
-              className={`w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center border transition-all press-scale ${
+              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
                 privacyMode
                   ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -694,21 +694,21 @@ export function MobilePatientsDemo({
 
         {/* Integrated Compact DentalCare Search Bar */}
         <div className="mt-2 relative">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-teal-300 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-all shadow-2xs">
-            <Search size={16} className="text-teal-600 shrink-0" />
+          <div className="flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900/90 border border-teal-300 dark:border-teal-700/70 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-all shadow-2xs">
+            <Search size={16} className="text-teal-600 dark:text-teal-400 shrink-0" />
             <input
               type="text"
               aria-label="Patient search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو با نام، تلفن یا کد ملی..."
-              className="w-full bg-transparent text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-base sm:text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 touch-manipulation"
                 title="پاک کردن جستجو"
               >
                 <X size={15} />
@@ -733,7 +733,7 @@ export function MobilePatientsDemo({
             h.select()
             setModuleTab('directory')
           }}
-          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
+          className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'directory'
               ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
               : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
@@ -748,7 +748,7 @@ export function MobilePatientsDemo({
             h.select()
             setModuleTab('quick_intake')
           }}
-          className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
+          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'quick_intake'
               ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
               : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
@@ -763,7 +763,7 @@ export function MobilePatientsDemo({
             h.select()
             setModuleTab('medical_history')
           }}
-          className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
+          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'medical_history'
               ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
               : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
@@ -778,7 +778,7 @@ export function MobilePatientsDemo({
             h.select()
             setModuleTab('consents')
           }}
-          className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
+          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'consents'
               ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
               : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
@@ -794,7 +794,7 @@ export function MobilePatientsDemo({
             setShowSearchBar(!showSearchBar)
           }}
           aria-label="جستجوی بیماران"
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all cursor-pointer ${
+          className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 border transition-all cursor-pointer touch-manipulation ${
             showSearchBar
               ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
               : 'bg-white dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs'
@@ -1594,7 +1594,7 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 onOpenEdit(patient)
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer shrink-0"
+                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all cursor-pointer shrink-0 touch-manipulation"
                             >
                               ۱. پذیرش
                             </button>
@@ -1605,7 +1605,7 @@ export function MobilePatientsDemo({
                                 setPalmerModalPatient(patient)
                                 setPalmerModalOpen(true)
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer shrink-0"
+                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all cursor-pointer shrink-0 touch-manipulation"
                             >
                               ۲. چارت پالمر
                             </button>
@@ -1615,7 +1615,7 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 navigate('/laboratory')
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-full text-xs font-black bg-[#0D9467] text-white shadow-xs hover:bg-[#0B8058] transition-all cursor-pointer shrink-0"
+                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-black bg-[#0D9467] text-white shadow-xs hover:bg-[#0B8058] transition-all cursor-pointer shrink-0 touch-manipulation"
                             >
                               ۳. لابراتوار/ا...
                             </button>
@@ -1626,10 +1626,10 @@ export function MobilePatientsDemo({
                                 setPosPaymentPatient(patient)
                                 setPosPaymentModalOpen(true)
                               }}
-                              className={`min-h-[34px] px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                              className={`min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer touch-manipulation ${
                                 isDebtor
                                   ? 'bg-[#0D9467] text-white font-black shadow-xs hover:bg-[#0B8058]'
-                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                                  : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
                               }`}
                             >
                               ۴. تسویه مالی
@@ -1640,7 +1640,7 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 navigate('/reminders')
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer shrink-0"
+                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer shrink-0 touch-manipulation"
                             >
                               ۵. پیگیری
                             </button>
@@ -1765,7 +1765,7 @@ export function MobilePatientsDemo({
                 aria-label="صفحه قبلی بیماران"
                 disabled={currentPage === 0}
                 onClick={() => setPatientPage(currentPage - 1)}
-                className="min-h-[38px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-xs font-bold"
+                className="min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-xs font-bold touch-manipulation"
               >
                 قبلی
               </button>
@@ -1778,7 +1778,7 @@ export function MobilePatientsDemo({
                 aria-label="صفحه بعدی بیماران"
                 disabled={currentPage >= pageCount - 1}
                 onClick={() => setPatientPage(currentPage + 1)}
-                className="min-h-[38px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-xs font-bold"
+                className="min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-xs font-bold touch-manipulation"
               >
                 بعدی
               </button>

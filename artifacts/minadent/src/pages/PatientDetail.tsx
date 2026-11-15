@@ -2370,7 +2370,7 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('labOrders')
                 }}
-                className="px-2.5 py-1 rounded-xl bg-cyan-700 hover:bg-cyan-700 text-white font-bold text-3xs shrink-0 transition-colors press-scale"
+                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-3xs shrink-0 transition-colors press-scale touch-manipulation"
               >
                 پیگیری کارتابل
               </button>
@@ -2386,7 +2386,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyPaymentModalOpen(true)
               }}
-              className="py-2 px-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
             >
               <Receipt size={14} />
               <span>چک و اقساط ({toPersianDigits(cheques.length || 3)})</span>
@@ -2399,7 +2399,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyRxModalOpen(true)
               }}
-              className="py-2 px-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
             >
               <Pill size={14} />
               <span>نسخه (Rx)</span>
@@ -2412,7 +2412,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyPalmerModalOpen(true)
               }}
-              className="py-2 px-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
             >
               <Layers size={14} />
               <span>چارت پالمر</span>
@@ -2425,7 +2425,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="py-2 px-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
             >
               <Printer size={14} />
               <span>فاکتور</span>

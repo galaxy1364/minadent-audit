@@ -225,7 +225,7 @@ function AdminDashboard({ role }: { role: string }) {
       onTouchEnd={ptr.handlers.onTouchEnd}
     >
       {/* ── 1. Compact Zero-Scroll Command Strip ──────────────────── */}
-      <section className="clinical-bento-card px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+      <section className="clinical-bento-card px-3.5 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0 bg-gradient-to-l from-emerald-50/70 via-white to-transparent dark:from-emerald-950/30 dark:via-[#11192c]/90 dark:to-transparent">
         <div className="flex items-center gap-3 min-w-0">
           <div className="hidden sm:flex w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/40 items-center justify-center shrink-0">
             <Activity size={20} />
@@ -253,7 +253,7 @@ function AdminDashboard({ role }: { role: string }) {
               h.select()
               navigate('/appointments')
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[38px]"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
           >
             <CalendarPlus size={14} />
             <span>نوبت جدید</span>
@@ -264,7 +264,7 @@ function AdminDashboard({ role }: { role: string }) {
               h.select()
               navigate('/patients')
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[38px]"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
           >
             <UserPlus size={14} />
             <span>پذیرش بیمار</span>
@@ -275,9 +275,10 @@ function AdminDashboard({ role }: { role: string }) {
               h.tap()
               setPalmerChartOpen(true)
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-h-[38px]"
+            aria-label="چارت پالمر"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] touch-manipulation"
           >
-            <Activity size={14} className="text-rose-500" />
+            <Activity size={15} className="text-rose-500" />
             <span className="hidden sm:inline">چارت پالمر</span>
           </button>
           <button
@@ -286,18 +287,19 @@ function AdminDashboard({ role }: { role: string }) {
               h.tap()
               setPaymentModalOpen(true)
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-h-[38px]"
+            aria-label="پرداخت سریع"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] touch-manipulation"
           >
-            <Wallet size={14} className="text-emerald-600 dark:text-emerald-400" />
+            <Wallet size={15} className="text-emerald-600 dark:text-emerald-400" />
             <span className="hidden md:inline">پرداخت سریع</span>
           </button>
           <button
             type="button"
             onClick={handleRefresh}
             aria-label="بروزرسانی داشبورد"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 transition-all active:scale-95 cursor-pointer touch-manipulation"
           >
-            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
       </section>
@@ -441,10 +443,10 @@ function AdminDashboard({ role }: { role: string }) {
                     h.tap()
                     setQueueFilter(tab)
                   }}
-                  className={`px-2 py-0.5 rounded-lg text-3xs font-bold cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1.5 min-h-[36px] sm:min-h-[32px] rounded-lg text-3xs font-bold cursor-pointer transition-colors touch-manipulation ${
                     queueFilter === tab
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70'
+                      ? 'bg-emerald-600 text-white shadow-2xs'
+                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
                   }`}
                 >
                   {tab === 'all' ? 'همه' : tab === 'pending' ? 'در انتظار' : 'تکمیل'}
@@ -472,7 +474,7 @@ function AdminDashboard({ role }: { role: string }) {
                 <button
                   type="button"
                   onClick={() => navigate('/appointments')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-2xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition-colors touch-manipulation"
                 >
                   <Plus size={13} />
                   مدیریت نوبت‌ها
@@ -524,7 +526,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/appointments')}
-              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer min-h-[36px] inline-flex items-center touch-manipulation"
             >
               مشاهده تقویم کامل ←
             </button>
@@ -551,7 +553,7 @@ function AdminDashboard({ role }: { role: string }) {
                       h.select()
                       navigate(m.path)
                     }}
-                    className="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.08] border border-slate-200/70 dark:border-white/[0.07] hover:border-emerald-500/30 transition-all text-right cursor-pointer group"
+                    className="flex items-center gap-2 p-2.5 min-h-[54px] rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.08] border border-slate-200/70 dark:border-white/[0.07] hover:border-emerald-500/30 transition-all active:scale-[0.98] text-right cursor-pointer group touch-manipulation"
                   >
                     <div
                       className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-slate-200/60 dark:border-white/10 bg-white dark:bg-slate-900 group-hover:scale-105 transition-transform"
@@ -578,21 +580,21 @@ function AdminDashboard({ role }: { role: string }) {
               <button
                 type="button"
                 onClick={() => setPrescriptionModalOpen(true)}
-                className="px-2 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-3xs font-bold cursor-pointer truncate"
+                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-3xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
               >
                 نسخه‌نویس
               </button>
               <button
                 type="button"
                 onClick={() => setLabWorkOrderOpen(true)}
-                className="px-2 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-3xs font-bold cursor-pointer truncate"
+                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-cyan-500/10 hover:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-3xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
               >
                 سفارش لاب
               </button>
               <button
                 type="button"
                 onClick={() => setImplantProtocolOpen(true)}
-                className="px-2 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-3xs font-bold cursor-pointer truncate"
+                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-3xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
               >
                 پروتکل ایمپلنت
               </button>
@@ -612,7 +614,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => setSecurityModalOpen(true)}
-              className="inline-flex items-center gap-1 text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2 rounded-lg text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-emerald-500/10 touch-manipulation transition-colors"
             >
               <Shield size={12} />
               امنیت
@@ -623,7 +625,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/billing')}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20 text-right cursor-pointer hover:bg-amber-500/12 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-between p-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20 text-right cursor-pointer hover:bg-amber-500/12 active:scale-[0.99] touch-manipulation transition-all"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <AlertCircle size={15} className="text-amber-600 shrink-0" />
@@ -639,7 +641,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/roadmap')}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-right cursor-pointer hover:bg-emerald-500/12 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-right cursor-pointer hover:bg-emerald-500/12 active:scale-[0.99] touch-manipulation transition-all"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
@@ -653,7 +655,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/laboratory')}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-cyan-500/8 border border-cyan-500/20 text-right cursor-pointer hover:bg-cyan-500/12 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-between p-2.5 rounded-xl bg-cyan-500/8 border border-cyan-500/20 text-right cursor-pointer hover:bg-cyan-500/12 active:scale-[0.99] touch-manipulation transition-all"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <GlyphLaboratory size={15} />
@@ -669,7 +671,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => setSmsSettingsOpen(true)}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-right cursor-pointer hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-right cursor-pointer hover:bg-slate-200/60 dark:hover:bg-white/10 active:scale-[0.99] touch-manipulation transition-all"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <FileText size={15} className="text-indigo-500 shrink-0" />
@@ -686,7 +688,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/roadmap')}
-              className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
+              className="min-h-[36px] px-2 rounded-lg text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer touch-manipulation"
             >
               رودمپ ممیزی
             </button>

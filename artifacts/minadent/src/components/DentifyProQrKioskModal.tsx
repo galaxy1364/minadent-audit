@@ -12,6 +12,7 @@ import {
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProQrKioskModalProps {
   open: boolean
@@ -29,6 +30,9 @@ export function DentifyProQrKioskModal({
   const [syncedCount, setSyncedCount] = useState<number>(3)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
+
   if (!open) return null
 
   const handlePullKioskForm = () => {
@@ -43,18 +47,18 @@ export function DentifyProQrKioskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-kiosk-modal-title"
       data-testid="dentify-pro-qr-kiosk-modal"
     >
       <div
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up text-center"
+        className="w-full max-w-md clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up text-center"
         dir="rtl"
       >
         {/* Header matching Photo 9 */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-purple-50/60 via-indigo-50/40 to-transparent dark:from-purple-950/20">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-purple-50/70 via-indigo-50/40 to-transparent dark:from-purple-950/30 dark:via-slate-900/80 dark:to-transparent">
           <button
             type="button"
             onClick={() => {

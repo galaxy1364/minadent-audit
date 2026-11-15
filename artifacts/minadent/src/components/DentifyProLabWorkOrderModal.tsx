@@ -16,6 +16,7 @@ import {
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProLabWorkOrderModalProps {
   open: boolean
@@ -61,6 +62,9 @@ export function DentifyProLabWorkOrderModal({
   const [orderBarcode, setOrderBarcode] = useState('LAB-2026-9814')
   const [shelfLocationState, setShelfLocationState] = useState(shelfLocation)
   const [instructions, setInstructions] = useState('کنتاکت پروگزیمال دقیق، اکلوزال لایت، زیرکونیا ترنسلوسنت بالا.')
+
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
 
   if (!open) return null
 
@@ -164,15 +168,15 @@ export function DentifyProLabWorkOrderModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="lab-work-order-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[94vh] overflow-hidden text-right select-none"
+        className="w-full max-w-lg clinical-bento-card rounded-3xl shadow-2xl flex flex-col max-h-[94vh] overflow-hidden text-right select-none"
         data-testid="dentify-pro-lab-modal"
         dir="rtl"
       >
         {/* Header Matching Photo 4 */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-l from-indigo-50/70 via-white to-transparent dark:from-indigo-950/30 dark:via-slate-900/80 dark:to-transparent">
           <div className="flex items-center gap-2">
             <button
               type="button"

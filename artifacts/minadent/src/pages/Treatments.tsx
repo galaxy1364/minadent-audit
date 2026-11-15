@@ -2110,7 +2110,7 @@ export default function Treatments() {
                     h.tap()
                     setSelectedTreatmentGroup(g)
                   }}
-                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md cursor-pointer group"
+                  className="clinical-bento-card rounded-3xl p-4 sm:p-5 space-y-3 transition-all cursor-pointer group"
                 >
                   {/* Top Row (True RTL: Squircle Layers + Procedure/Patient Info on Right, Status + Chevron on Left) */}
                   <div className="flex items-start sm:items-center justify-between gap-3">

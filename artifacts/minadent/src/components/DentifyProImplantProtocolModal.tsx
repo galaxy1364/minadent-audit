@@ -17,6 +17,7 @@ import {
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProImplantProtocolModalProps {
   open: boolean
@@ -64,6 +65,9 @@ export function DentifyProImplantProtocolModal({
   const [sinusLift, setSinusLift] = useState(false)
   const [lotNumber, setLotNumber] = useState('STR-2026-X9412')
   const [notes, setNotes] = useState('تورک اولیه ۳۵ نیوتن‌سانتی‌متر، پایداری بیومکانیکی عالی، استئواینتگریشن مطلوب.')
+
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
 
   if (!open) return null
 
@@ -201,14 +205,14 @@ export function DentifyProImplantProtocolModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="implant-protocol-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden text-right select-none"
+        className="w-full max-w-2xl clinical-bento-card rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-right select-none"
         data-testid="dentify-pro-implant-modal"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-cyan-50/70 via-sky-50/40 to-white dark:from-slate-900 dark:to-slate-900">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-l from-cyan-50/70 via-sky-50/40 to-white dark:from-cyan-950/30 dark:via-slate-900/80 dark:to-slate-900">
           <div className="flex items-center gap-2">
             <button
               type="button"

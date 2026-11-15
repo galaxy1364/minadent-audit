@@ -1574,7 +1574,7 @@ export default function Billing() {
   }
 
   const renderPaymentsTable = () => (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+    <div className="clinical-bento-card overflow-x-auto rounded-2xl">
       <table className="w-full text-right border-collapse text-xs">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold">
@@ -4739,7 +4739,7 @@ export default function Billing() {
       {/* 2 Stat Cards Side by Side (Photo 6 Match: هزینه کل / درآمد کل on Desktop) */}
       <div className="hidden sm:grid grid-cols-2 gap-3">
         {/* هزینه کل (چپ در RTL) */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        <div className="clinical-bento-card p-4 rounded-3xl flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
             <span>هزینه کل</span>
             <TrendingDown size={16} className="text-rose-500" />
@@ -4750,7 +4750,7 @@ export default function Billing() {
         </div>
 
         {/* درآمد کل (راست در RTL) */}
-        <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        <div className="clinical-bento-card p-4 rounded-3xl flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
             <span>درآمد کل</span>
             <TrendingUp size={16} className="text-emerald-500" />
@@ -4765,7 +4765,7 @@ export default function Billing() {
       {(() => {
         const netProfit = (stats?.totalRevenue || 0) - (stats?.totalExpenses || 0)
         return (
-          <div className="hidden sm:block p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-rose-300/80 dark:border-rose-900/80 shadow-xs relative overflow-hidden">
+          <div className="hidden sm:block clinical-bento-card p-4 sm:p-5 rounded-3xl border-rose-300/80 dark:border-rose-900/80 relative overflow-hidden">
             <div className="h-1 bg-rose-500 rounded-full w-full mb-3" />
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-1 text-right">

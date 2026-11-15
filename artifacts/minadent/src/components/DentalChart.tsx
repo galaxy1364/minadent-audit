@@ -16,6 +16,7 @@ import { matchesRadiologyTooth } from '../lib/radiologyExport'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { parseDentalVoiceExam } from '../lib/persianClinicNlp'
 import { Badge, showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -155,6 +156,9 @@ function ToothDetailPanel({
   const [notes, setNotes] = useState(tooth.notes || '')
   const [activeSurface, setActiveSurface] = useState<ToothSurface | null>(null)
 
+  // Android & iOS system Predictive Back gesture and back-button integration
+  useBackDismiss(true, onClose)
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -182,11 +186,11 @@ function ToothDetailPanel({
 
   return createPortal(
     <div
-      className="app-modal-overlay fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm"
+      className="app-modal-overlay fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/65 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto border border-slate-100 dark:border-slate-800"
+        className="clinical-bento-card rounded-t-3xl md:rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -426,14 +430,14 @@ function ToothDetailPanel({
                 {tooth.treatments.map((t) => (
                   <div
                     key={t.id}
-                    className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100"
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/70"
                   >
                     <div>
-                      <p className="text-sm text-slate-700">{t.procedure_name || t.description || 'درمان'}</p>
-                      <p className="text-xs text-slate-400">{toJalaliStringPretty(t.created_at)}</p>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{t.procedure_name || t.description || 'درمان'}</p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">{toJalaliStringPretty(t.created_at)}</p>
                     </div>
                     {t.total_price != null && (
-                      <span className="text-xs font-bold text-slate-600">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
                         {toPersianDigits(t.total_price.toLocaleString('en-US'))} ت
                       </span>
                     )}
@@ -717,6 +721,41 @@ export default function DentalChart({
     setSelectedTooth(data)
   }
 
+  // Keyboard arrow navigation for dental chart (WCAG 2.1.1 Keyboard Accessible & Ergonomics)
+  const handleArrowKeyNavigation = (currentNum: number, key: string) => {
+    const isPrimary = currentNum >= 51 && currentNum <= 85
+    const uRow = isPrimary ? [...primaryUpperRight, ...primaryUpperLeft] : [...upperRight, ...upperLeft]
+    const lRow = isPrimary ? [...primaryLowerRight, ...primaryLowerLeft] : [...lowerRight, ...lowerLeft]
+
+    let targetNum: number | null = null
+
+    if (uRow.includes(currentNum)) {
+      const idx = uRow.indexOf(currentNum)
+      if (key === 'ArrowLeft' && idx < uRow.length - 1) {
+        targetNum = uRow[idx + 1]
+      } else if (key === 'ArrowRight' && idx > 0) {
+        targetNum = uRow[idx - 1]
+      } else if (key === 'ArrowDown') {
+        targetNum = lRow[idx]
+      }
+    } else if (lRow.includes(currentNum)) {
+      const idx = lRow.indexOf(currentNum)
+      if (key === 'ArrowLeft' && idx < lRow.length - 1) {
+        targetNum = lRow[idx + 1]
+      } else if (key === 'ArrowRight' && idx > 0) {
+        targetNum = lRow[idx - 1]
+      } else if (key === 'ArrowUp') {
+        targetNum = uRow[idx]
+      }
+    }
+
+    if (targetNum !== null) {
+      h.select()
+      const targetEl = document.querySelector<HTMLElement>(`[data-tooth="${targetNum}"]`)
+      targetEl?.focus()
+    }
+  }
+
   const allTeeth = useMemo(() => {
     const permanent = [...upperRight, ...upperLeft, ...lowerLeft, ...lowerRight]
     const primary = [...primaryUpperRight, ...primaryUpperLeft, ...primaryLowerLeft, ...primaryLowerRight]
@@ -784,7 +823,8 @@ export default function DentalChart({
   // only becomes a single scrollable row again at the `sm` breakpoint
   // and up, where there is room for it.
   const isQuadrantZoom = ['UR', 'UL', 'LL', 'LR'].includes(jawView)
-  const glyphSize = jawView === 'all' ? 28 : isQuadrantZoom ? 48 : 38
+  const isSingleJaw = jawView === 'upper' || jawView === 'lower'
+  const glyphSize = jawView === 'all' ? 32 : isQuadrantZoom ? 48 : 40
 
   const renderQuadrant = (teeth: number[], jaw: 'upper' | 'lower') => (
     <div
@@ -798,6 +838,7 @@ export default function DentalChart({
         return (
           <div
             key={num}
+            data-tooth={num}
             role="button"
             tabIndex={0}
             aria-label={`دندان ${toothLabel(num)}${data.condition && data.condition !== 'healthy' ? ` — ${conditionMeta[data.condition]?.label ?? ''}` : ''}`}
@@ -807,13 +848,21 @@ export default function DentalChart({
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 handleToothClick(data, num)
+              } else if (
+                e.key === 'ArrowRight' ||
+                e.key === 'ArrowLeft' ||
+                e.key === 'ArrowUp' ||
+                e.key === 'ArrowDown'
+              ) {
+                e.preventDefault()
+                handleArrowKeyNavigation(num, e.key)
               }
             }}
             className={`flex flex-col items-center justify-center relative rounded-xl ${
               isQuadrantZoom
-                ? 'p-2 min-w-[50px] min-h-[62px] border border-slate-200/70 dark:border-slate-700/60 shadow-xs bg-white dark:bg-slate-800/80'
-                : 'p-0.5 sm:p-1'
-            } cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus:ring-2 focus:ring-primary-400 ${
+                ? 'p-2 min-w-[52px] min-h-[64px] border border-slate-200/70 dark:border-slate-700/60 shadow-xs bg-white dark:bg-slate-800/80'
+                : 'p-0.5 sm:p-1 min-w-[34px] sm:min-w-[40px] min-h-[48px] sm:min-h-[52px]'
+            } cursor-pointer transition-all-smooth hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 press-scale focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-500 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-slate-900 ${
               selectedTooth?.number === num ? 'bg-primary-50 ring-2 ring-primary-400 dark:bg-primary-950/40' : ''
             } ${data.isPlannedOnly ? 'opacity-60' : ''}`}
           >
@@ -905,7 +954,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('all')
               }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth shrink-0 ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
                 jawView === 'all'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -921,7 +970,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('upper')
               }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth shrink-0 ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
                 jawView === 'upper'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -937,7 +986,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('lower')
               }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all-smooth shrink-0 ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 touch-manipulation ${
                 jawView === 'lower'
                   ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100'
@@ -955,7 +1004,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('UR')
               }}
-              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'UR'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -972,7 +1021,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('UL')
               }}
-              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'UL'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -989,7 +1038,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('LL')
               }}
-              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'LL'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -1006,7 +1055,7 @@ export default function DentalChart({
                 h.select()
                 setJawView('LR')
               }}
-              className={`px-2 py-1 rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs ${
+              className={`px-2.5 py-1.5 min-h-[38px] rounded-lg font-medium transition-all-smooth shrink-0 text-3xs sm:text-xs touch-manipulation ${
                 jawView === 'LR'
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'hover:text-slate-900 dark:hover:text-slate-100 text-sky-700 dark:text-sky-400'
@@ -1155,7 +1204,7 @@ export default function DentalChart({
       )}
 
       {/* Permanent Teeth Chart */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-3 sm:p-5 shadow-xs">
+      <div className="clinical-bento-card rounded-2xl p-3 sm:p-5">
         {/* Upper Jaw */}
         {(jawView === 'all' || jawView === 'upper' || jawView === 'UR' || jawView === 'UL') && (
           <div className={jawView === 'all' ? 'mb-6' : ''}>
@@ -1177,7 +1226,7 @@ export default function DentalChart({
             </div>
             <div
               dir="ltr"
-              className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+              className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full [overscroll-behavior-x:contain] touch-pan-x"
             >
               {jawView !== 'UL' && (
                 <div className="flex items-center gap-0.5 shrink-0">
@@ -1225,7 +1274,7 @@ export default function DentalChart({
             </div>
             <div
               dir="ltr"
-              className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+              className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full [overscroll-behavior-x:contain] touch-pan-x"
             >
               {jawView !== 'LL' && (
                 <div className="flex items-center gap-0.5 shrink-0">
@@ -1261,7 +1310,7 @@ export default function DentalChart({
             <div className={jawView === 'all' ? 'mb-4' : ''}>
               <div
                 dir="ltr"
-                className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+                className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full [overscroll-behavior-x:contain] touch-pan-x"
               >
                 {jawView !== 'UL' && (
                   <div className="flex items-center gap-0.5 shrink-0">
@@ -1289,7 +1338,7 @@ export default function DentalChart({
             <div>
               <div
                 dir="ltr"
-                className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full"
+                className="flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1 overflow-x-auto dock-scroll min-w-full [overscroll-behavior-x:contain] touch-pan-x"
               >
                 {jawView !== 'LL' && (
                   <div className="flex items-center gap-0.5 shrink-0">

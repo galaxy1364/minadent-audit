@@ -14,6 +14,7 @@ import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { InsuranceClaimWithRelations } from '../types'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProDisketteExportModalProps {
   open: boolean
@@ -41,6 +42,9 @@ export function DentifyProDisketteExportModal({
 }: DentifyProDisketteExportModalProps) {
   const [exportFormat, setExportFormat] = useState<'excel' | 'diskette' | 'json'>('excel')
   const [copied, setCopied] = useState(false)
+
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
 
   if (!open) return null
 
@@ -134,14 +138,14 @@ export function DentifyProDisketteExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="diskette-modal-title"
       data-testid="dentify-pro-diskette-export-modal"
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
+        className="w-full max-w-lg clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header matching Photo 2 */}

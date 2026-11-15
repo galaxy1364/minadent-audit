@@ -16,6 +16,7 @@ import {
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProPalmerChartModalProps {
   open: boolean
@@ -88,6 +89,9 @@ export function DentifyProPalmerChartModal({
   const [rootCanalsOpen, setRootCanalsOpen] = useState(false)
   const [canalCount, setCanalCount] = useState<number>(3)
 
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
+
   if (!open) return null
 
   const toothNotation = `${activeQuadrant}${selectedToothNum}`
@@ -144,18 +148,18 @@ export function DentifyProPalmerChartModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="palmer-chart-title"
       data-testid="dentify-pro-palmer-chart-modal"
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh] transition-transform animate-slide-up"
+        className="w-full max-w-2xl clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header matching Photo 5 & 7 */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50/60 via-teal-50/40 to-transparent dark:from-emerald-950/20 dark:via-teal-950/20">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-emerald-50/70 via-teal-50/40 to-transparent dark:from-emerald-950/30 dark:via-slate-900/80 dark:to-transparent">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
               <Layers size={22} />

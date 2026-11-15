@@ -21,6 +21,7 @@ import {
 import { toPersianDigits, formatCurrency, toJalaliStringPretty } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentalServiceOption {
   id: string
@@ -134,6 +135,9 @@ export function DentifyProSelfBookingModal({
     depositAmount: number
   } | null>(null)
 
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
+
   if (!open) return null
 
   const selectedService =
@@ -196,14 +200,14 @@ export function DentifyProSelfBookingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="self-booking-title"
       data-testid="dentify-pro-self-booking-modal"
     >
       <div
-        className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[92vh] transition-transform animate-slide-up"
+        className="w-full max-w-xl clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[92vh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* ── Top Header Banner (Matching Image 4) ────────────────────────── */}

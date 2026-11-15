@@ -5,6 +5,7 @@
 import React, { useEffect, useRef } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { h } from '../lib/haptics'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface FlootNestedDrawerProps {
   open: boolean
@@ -49,6 +50,12 @@ export function FlootNestedDrawer({
 }: FlootNestedDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null)
 
+  // Hardware/gesture back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, () => {
+    if (onBack) onBack()
+    else onClose()
+  })
+
   useEffect(() => {
     if (!open) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +72,7 @@ export function FlootNestedDrawer({
   if (!open) return null
 
   const zIndex = level > 1 ? 'z-[60]' : 'z-50'
-  const backdropOpacity = level > 1 ? 'bg-black/35' : 'bg-black/45'
+  const backdropOpacity = level > 1 ? 'bg-slate-950/45' : 'bg-slate-950/60'
 
   return (
     <div
@@ -76,7 +83,7 @@ export function FlootNestedDrawer({
     >
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 ${backdropOpacity} backdrop-blur-xs transition-opacity duration-200`}
+        className={`fixed inset-0 ${backdropOpacity} backdrop-blur-sm transition-opacity duration-200`}
         onClick={() => {
           h.cancel()
           onClose()
@@ -87,7 +94,7 @@ export function FlootNestedDrawer({
       <div
         ref={drawerRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidthClass} mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-t-[28px] sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-800 shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden transition-transform duration-300 transform translate-y-0`}
+        className={`relative w-full ${maxWidthClass} mx-auto clinical-bento-card rounded-t-[28px] sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden transition-transform duration-300 transform translate-y-0`}
       >
         {/* Grab Handle */}
         <div className="flex justify-center pt-2.5 pb-1 shrink-0">
@@ -95,7 +102,7 @@ export function FlootNestedDrawer({
         </div>
 
         {/* Drawer Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-l from-emerald-50/70 via-white to-transparent dark:from-emerald-950/30 dark:via-slate-900/80 dark:to-transparent shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {onBack && (
               <button

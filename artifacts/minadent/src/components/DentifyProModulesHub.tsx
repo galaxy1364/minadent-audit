@@ -344,7 +344,7 @@ export function DentifyProModulesHub({
                   navigate(m.path)
                 }
               }}
-              className={`p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl border ${m.pastelBg} ${m.borderColor} shadow-xs flex flex-col justify-between cursor-pointer group hover:scale-[1.01] transition-all`}
+              className={`clinical-bento-card p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl border ${m.pastelBg} ${m.borderColor} shadow-xs flex flex-col justify-between cursor-pointer group hover:scale-[1.01] transition-all`}
             >
               {isTwoCol ? (
                 /* Two-Column Card: Ergonomic Vertical Squircle Architecture */

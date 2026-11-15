@@ -12,6 +12,7 @@ import {
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProInvoiceModalProps {
   open: boolean
@@ -89,6 +90,9 @@ export function DentifyProInvoiceModal({
   totalPaid = 22000000,
   remainingDebt = 16500000,
 }: DentifyProInvoiceModalProps) {
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, onClose)
+
   if (!open) return null
 
   const handlePrint = () => {
@@ -101,18 +105,18 @@ export function DentifyProInvoiceModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="invoice-modal-title"
       data-testid="dentify-pro-invoice-modal"
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
+        className="w-full max-w-2xl clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header Matching Photo 2 & 7 */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-teal-50/60 to-transparent dark:from-teal-950/20">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-teal-50/70 via-white to-transparent dark:from-teal-950/30 dark:via-slate-900/80 dark:to-transparent">
           <div className="flex items-center gap-2">
             <button
               type="button"

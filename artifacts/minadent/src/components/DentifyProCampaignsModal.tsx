@@ -15,6 +15,7 @@ import {
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
 
 export interface DentifyProCampaignsModalProps {
   open: boolean
@@ -85,6 +86,12 @@ export function DentifyProCampaignsModal({
     'سلام [نام] گرامی؛ تخفیف ویژه کلینیک مینادنتال به مناسبت جشنواره لبخند. جهت رزرو با ما تماس بگیرید.'
   )
 
+  // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
+  useBackDismiss(open, () => {
+    if (isNewModalOpen) setIsNewModalOpen(false)
+    else onClose()
+  })
+
   if (!open) return null
 
   const handleCopyCode = (code: string) => {
@@ -132,18 +139,18 @@ export function DentifyProCampaignsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="campaigns-modal-title"
       data-testid="dentify-pro-campaigns-modal"
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
+        className="w-full max-w-2xl clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header matching Photo 6 */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-pink-50/60 to-transparent dark:from-pink-950/20">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-pink-50/70 via-white to-transparent dark:from-pink-950/30 dark:via-slate-900/80 dark:to-transparent">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -331,15 +338,15 @@ export function DentifyProCampaignsModal({
         {/* Sub-modal: New Campaign Creation (Matching Photo 5) */}
         {isNewModalOpen && (
           <div
-            className="fixed inset-0 z-60 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 animate-fade-in"
+            className="fixed inset-0 z-60 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 animate-fade-in"
             role="dialog"
             aria-modal="true"
           >
             <div
-              className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-slide-up"
+              className="w-full max-w-lg clinical-bento-card rounded-3xl shadow-2xl overflow-hidden animate-slide-up"
               dir="rtl"
             >
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-pink-50/60 to-transparent dark:from-pink-950/20">
+              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-pink-50/70 via-white to-transparent dark:from-pink-950/30 dark:via-slate-900/80 dark:to-transparent">
                 <button
                   type="button"
                   onClick={() => setIsNewModalOpen(false)}

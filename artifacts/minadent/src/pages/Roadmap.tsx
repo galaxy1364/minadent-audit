@@ -56,6 +56,46 @@ interface Pillar {
 
 const PILLARS: Pillar[] = [
   {
+    id: 'obsidian-ivory-redesign',
+    title: 'بازطراحی صفر تا صد Obsidian & Ivory Clinical Pro',
+    subtitle: 'شناسه ممیزی MD-AUDIT-20261115-UIUX-01 · نسخه ۳.۸.۷۶',
+    icon: Palette,
+    color: 'from-emerald-600 to-teal-700',
+    badgeText: 'نسخه ۳.۸.۷۶ فعال',
+    route: '/',
+    actionLabel: 'مشاهده داشبورد جدید Bento-Grid',
+    features: [
+      {
+        name: 'MD-REDESIGN-01 · توکن‌های Obsidian & Ivory و حذف نویز پس‌زمینه',
+        description:
+          'جایگزینی حباب‌های پاستلی با سطوح معماری تمیز، خطوط مرزی ظریف، کنتراست WCAG 2.2 AA و تم تاریک Obsidian.',
+        status: 'completed',
+        highlight: 'TRK-20261115-T01',
+      },
+      {
+        name: 'MD-REDESIGN-02 · لوگوی هندسی و آیکون‌های Duotone Precision 24×24',
+        description:
+          'بازطراحی لوگوی مینادنتال و یکپارچه‌سازی وزن بصری تمام ۲۱ آیکون ماژول با خطوط ۱.۷۵px و لایه Duotone.',
+        status: 'completed',
+        highlight: 'TRK-20261115-T02',
+      },
+      {
+        name: 'MD-REDESIGN-03 · سایدبار تاشو راست RTL و Command Palette (Ctrl+K)',
+        description:
+          'معماری ناوبری ۴ دامنه‌ای در دسکتاپ، هدر مینیمال، داک شیشه‌ای موبایل و جستجوی سریع فرمان‌ها با Ctrl+K.',
+        status: 'completed',
+        highlight: 'TRK-20261115-T03',
+      },
+      {
+        name: 'MD-REDESIGN-05/06 · داشبورد Bento-Grid و صفحه ورود Split-Screen',
+        description:
+          'نمای یکپارچه تایم‌لاین نوبت‌های امروز، ۴ کارت KPI، ماتریس ماژول‌ها و صفحه ورود دو-ستونه با حفظ کامل قواعد مالی.',
+        status: 'completed',
+        highlight: 'TRK-20261115-T05',
+      },
+    ],
+  },
+  {
     id: 'clinical-core',
     title: 'هسته بالینی و چارتینگ آناتومیک',
     subtitle: 'استاندارد جهانی چارت دندانی پالمر و معاینات پریودنتال',

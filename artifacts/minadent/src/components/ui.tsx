@@ -127,18 +127,18 @@ export function StatCard({
   subtitle?: string
 }) {
   const colorMap: Record<string, string> = {
-    primary: 'from-primary-500 to-primary-700',
-    success: 'from-success-500 to-success-700',
-    warning: 'from-warning-500 to-warning-700',
-    error: 'from-error-500 to-error-700',
-    accent: 'from-accent-500 to-accent-700',
-    secondary: 'from-secondary-500 to-secondary-700',
+    primary: 'bg-primary-500/12 text-primary-700 dark:text-primary-300 border-primary-500/20',
+    success: 'bg-success-500/12 text-success-700 dark:text-success-300 border-success-500/20',
+    warning: 'bg-warning-500/12 text-warning-700 dark:text-warning-300 border-warning-500/20',
+    error: 'bg-error-500/12 text-error-700 dark:text-error-300 border-error-500/20',
+    accent: 'bg-accent-500/12 text-accent-700 dark:text-accent-300 border-accent-500/20',
+    secondary: 'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-500/20',
   }
   return (
-    <Card className="p-4 md:p-5 card-tactile-3d">
-      <div className="flex items-center gap-3">
+    <Card className="p-4 md:p-5">
+      <div className="flex items-center gap-3.5">
         <div
-          className={`icon-blink raised-surface w-12 h-12 rounded-2xl bg-gradient-to-br ${colorMap[color] || colorMap.primary} flex items-center justify-center text-white flex-shrink-0`}
+          className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 ${colorMap[color] || colorMap.primary}`}
         >
           {icon}
         </div>

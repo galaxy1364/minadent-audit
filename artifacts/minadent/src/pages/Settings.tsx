@@ -1926,14 +1926,14 @@ export default function Settings() {
                     }}
                     className={`w-full flex items-center justify-between p-4 rounded-xl transition-all-smooth press-scale border-2 ${
                       isActive
-                        ? 'border-primary-400 bg-primary-50'
-                        : 'border-transparent bg-slate-50 hover:bg-slate-100'
+                        ? 'border-primary-400 bg-primary-50 dark:bg-primary-950/40 dark:border-primary-600'
+                        : 'border-transparent bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className={`text-sm font-medium ${isActive ? 'text-primary-700' : 'text-slate-700'}`}>
+                    <span className={`text-sm font-medium ${isActive ? 'text-primary-700 dark:text-primary-300' : 'text-slate-700 dark:text-slate-200'}`}>
                       {MATERIAL_LEVELS[level]}
                     </span>
-                    {isActive && <CheckCircle2 size={18} className="text-primary-600" />}
+                    {isActive && <CheckCircle2 size={18} className="text-primary-600 dark:text-primary-400" />}
                   </button>
                 )
               })}
@@ -1947,10 +1947,10 @@ export default function Settings() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-              <Sparkles size={18} className="text-primary-600" /> پالت رنگی و تم بالینی
+            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-2">
+              <Sparkles size={18} className="text-primary-600 dark:text-primary-400" /> پالت رنگی و تم بالینی
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               انتخاب پوسته بصری برنامه بدون تغییر در منطق بالینی یا مالی کلینیک.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1967,8 +1967,8 @@ export default function Settings() {
                     }}
                     className={`flex items-center justify-between p-3.5 rounded-xl border-2 transition-all-smooth press-scale ${
                       isSelected
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-slate-200/70 bg-slate-50 hover:bg-slate-100'
+                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40 dark:border-primary-500'
+                        : 'border-slate-200/70 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -1976,11 +1976,11 @@ export default function Settings() {
                         className="w-5 h-5 rounded-full border border-white shadow-sm shrink-0"
                         style={{ backgroundColor: theme.primary }}
                       />
-                      <span className={`text-sm font-medium ${isSelected ? 'text-primary-700' : 'text-slate-700'}`}>
+                      <span className={`text-sm font-medium ${isSelected ? 'text-primary-700 dark:text-primary-300' : 'text-slate-700 dark:text-slate-200'}`}>
                         {theme.persianName}
                       </span>
                     </div>
-                    {isSelected && <CheckCircle2 size={18} className="text-primary-600" />}
+                    {isSelected && <CheckCircle2 size={18} className="text-primary-600 dark:text-primary-400" />}
                   </button>
                 )
               })}
@@ -1992,27 +1992,27 @@ export default function Settings() {
       {subView === 'haptics' && canOpenSettingsSection(profile?.role, 'haptics') && (
         <div className="space-y-4">
           <Card className="p-5">
-            <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <Vibrate size={18} className="text-primary-600" /> لرزش و بازخورد لمسی
+            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <Vibrate size={18} className="text-primary-600 dark:text-primary-400" /> لرزش و بازخورد لمسی
             </h2>
             <div className="space-y-3">
               <button
                 onClick={toggleHaptics}
-                className="w-full flex items-center justify-between p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all-smooth press-scale"
+                className="w-full flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all-smooth press-scale"
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${hapticsOn ? 'bg-primary-100 text-primary-600' : 'bg-slate-200 text-slate-400'}`}
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${hapticsOn ? 'bg-primary-100 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400' : 'bg-slate-200 dark:bg-slate-700 text-slate-400'}`}
                   >
                     <Vibrate size={20} />
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-slate-800">لرزش هپتیک</p>
-                    <p className="text-2xs text-slate-500">بازخورد لمسی</p>
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">لرزش هپتیک</p>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400">بازخورد لمسی</p>
                   </div>
                 </div>
                 <div
-                  className={`w-12 h-7 rounded-full transition-all-smooth relative ${hapticsOn ? 'bg-primary-500' : 'bg-slate-300'}`}
+                  className={`w-12 h-7 rounded-full transition-all-smooth relative ${hapticsOn ? 'bg-primary-500' : 'bg-slate-300 dark:bg-slate-700'}`}
                 >
                   <div
                     className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md transition-all-smooth ${hapticsOn ? 'left-0.5' : 'right-0.5'}`}
@@ -2021,21 +2021,21 @@ export default function Settings() {
               </button>
               <button
                 onClick={toggleSound}
-                className="w-full flex items-center justify-between p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all-smooth press-scale"
+                className="w-full flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all-smooth press-scale"
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${soundOn ? 'bg-accent-100 text-accent-600' : 'bg-slate-200 text-slate-400'}`}
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${soundOn ? 'bg-accent-100 dark:bg-accent-950/60 text-accent-600 dark:text-accent-400' : 'bg-slate-200 dark:bg-slate-700 text-slate-400'}`}
                   >
                     <Volume2 size={20} />
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-slate-800">صدای رابط</p>
-                    <p className="text-2xs text-slate-500">افکت‌های صوتی</p>
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">صدای رابط</p>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400">افکت‌های صوتی</p>
                   </div>
                 </div>
                 <div
-                  className={`w-12 h-7 rounded-full transition-all-smooth relative ${soundOn ? 'bg-accent-500' : 'bg-slate-300'}`}
+                  className={`w-12 h-7 rounded-full transition-all-smooth relative ${soundOn ? 'bg-accent-500' : 'bg-slate-300 dark:bg-slate-700'}`}
                 >
                   <div
                     className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md transition-all-smooth ${soundOn ? 'left-0.5' : 'right-0.5'}`}
@@ -2046,7 +2046,7 @@ export default function Settings() {
           </Card>
           <Card className="p-5">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-slate-800">تست بازخورد بالینی و هپتیک</h3>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">تست بازخورد بالینی و هپتیک</h3>
               <span className="text-2xs text-slate-400">لرزش و افکت‌های صوتی کلینیک</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -2056,7 +2056,7 @@ export default function Settings() {
                   h.tap()
                   chimes.playPop()
                 }}
-                className="p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold text-center transition-all-smooth press-scale border border-slate-200/60 flex flex-col items-center gap-1.5"
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold text-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/70 flex flex-col items-center gap-1.5"
               >
                 <span>👆 کلیک نرم</span>
                 <span className="text-3xs font-normal text-slate-400">Pop Chime</span>

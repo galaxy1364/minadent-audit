@@ -4692,7 +4692,7 @@ export default function PatientDetail() {
                     )}
                   </div>
                 )}
-                {pres.notes && <p className="text-xs text-slate-500 mt-2 bg-slate-50 p-2 rounded-lg">{pres.notes}</p>}
+                {pres.notes && <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 bg-slate-50 dark:bg-slate-800/70 p-2 rounded-lg border border-slate-100 dark:border-slate-700/60">{pres.notes}</p>}
               </Card>
             )
           })}

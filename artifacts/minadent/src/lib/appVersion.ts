@@ -5,7 +5,7 @@
  */
 export const APP_VERSION = '3.8.77'
 export const BUILD_DATE = '2026-11-15'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261115-63'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-63'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',

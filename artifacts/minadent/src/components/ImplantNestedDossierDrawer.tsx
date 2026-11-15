@@ -419,12 +419,12 @@ export function ImplantNestedDossierDrawer({
             </div>
           }
         >
-          <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2 text-right">
-            <h4 className="text-sm font-black text-amber-900">MinaDental ITI Implant Certificate</h4>
-            <p className="text-xs text-amber-800">
+          <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2 text-right">
+            <h4 className="text-sm font-black text-amber-900 dark:text-amber-200">MinaDental ITI Implant Certificate</h4>
+            <p className="text-xs text-amber-800 dark:text-amber-300">
               این سند گواهی اصالت فیکسچر با بارکد و شماره سریال رسمی شرکت سازنده است.
             </p>
-            <div className="p-3 bg-white rounded-xl text-3xs font-mono space-y-1 text-slate-700" dir="ltr">
+            <div className="p-3 bg-white dark:bg-slate-900/90 rounded-xl text-3xs font-mono space-y-1 text-slate-700 dark:text-slate-200 border border-amber-100 dark:border-amber-900/40" dir="ltr">
               <div>PATIENT: {patientDisplayName}</div>
               <div>TOOTH: #{implantCase.tooth_number}</div>
               <div>SYSTEM: {implantCase.brand || 'ITI Straumann BLX'}</div>

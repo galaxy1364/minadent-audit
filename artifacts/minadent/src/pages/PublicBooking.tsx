@@ -273,16 +273,16 @@ export default function PublicBooking() {
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-ios p-5 space-y-4">
+        <div className="clinical-bento-card rounded-2xl p-5 space-y-4">
           <div>
-            <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
               <User size={14} /> نام و نام خانوادگی *
             </label>
             <input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="نام کامل"
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 text-base focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
           <div>

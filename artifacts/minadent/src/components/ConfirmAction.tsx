@@ -227,7 +227,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       className="app-modal-overlay fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={executing ? undefined : onClose}
     >
-      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-md" onClick={executing ? undefined : onClose} />
+      <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-md" onClick={executing ? undefined : onClose} />
 
       <div
         ref={panelRef}
@@ -257,7 +257,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             first.focus()
           }
         }}
-        className="relative w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-dialog sm:rounded-dialog shadow-ios-xl border border-slate-200/60 dark:border-slate-800 overflow-hidden wizard-enter"
+        className="relative w-full sm:max-w-md clinical-bento-card rounded-t-dialog sm:rounded-dialog shadow-2xl overflow-hidden wizard-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Header with gradient + glass ── */}

@@ -149,7 +149,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
       aria-label="جستجوی سریع و فرمان‌های سامانه"
     >
       <div
-        className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#0e1525] border border-slate-200/80 dark:border-white/10 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl clinical-bento-card rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200/70 dark:border-white/10">

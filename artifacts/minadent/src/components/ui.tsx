@@ -556,7 +556,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
-        className={`w-full ${sizes[size]} bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl shadow-2xl border border-slate-200/60 dark:border-slate-800/80 overflow-y-auto focus:outline-none ${
+        className={`w-full ${sizes[size]} clinical-bento-card backdrop-blur-2xl shadow-2xl overflow-y-auto focus:outline-none ${
           isFull
             ? 'h-[100dvh] rounded-none fullmodal-in'
             : 'rounded-t-3xl sm:rounded-3xl min-h-[50dvh] sm:min-h-0 max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200 pb-safe sm:pb-0 flex flex-col justify-between'
@@ -570,7 +570,7 @@ export function Modal({
           </div>
         )}
         <div
-          className={`flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-slate-100/80 dark:border-slate-800/80 sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10 ${isFull ? '' : 'sm:rounded-t-3xl'}`}
+          className={`flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-slate-100/80 dark:border-slate-800/80 sticky top-0 bg-gradient-to-l from-emerald-50/40 via-white/95 to-white/95 dark:from-emerald-950/20 dark:via-slate-900/95 dark:to-slate-900/95 backdrop-blur-md z-10 ${isFull ? '' : 'sm:rounded-t-3xl'}`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <h2 id={titleId} className="text-base sm:text-lg font-black text-slate-850 dark:text-slate-100 truncate">

@@ -1217,21 +1217,21 @@ export default function Staff() {
               ))}
             {/* Summary */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-slate-50 rounded-xl p-3">
-                <div className="text-xs text-slate-500 mb-1">کل کارکرد</div>
-                <div className="text-sm font-bold text-slate-800">{formatCurrency(shareSummary.totalProduction)} ت</div>
+              <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
+                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">کل کارکرد</div>
+                <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatCurrency(shareSummary.totalProduction)} ت</div>
               </div>
-              <div className="bg-slate-50 rounded-xl p-3">
-                <div className="text-xs text-slate-500 mb-1">کل لابراتوار</div>
-                <div className="text-sm font-bold text-error-600">{formatCurrency(shareSummary.totalLabCost)} ت</div>
+              <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
+                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">کل لابراتوار</div>
+                <div className="text-sm font-bold text-error-600 dark:text-rose-400">{formatCurrency(shareSummary.totalLabCost)} ت</div>
               </div>
-              <div className="bg-slate-50 rounded-xl p-3">
-                <div className="text-xs text-slate-500 mb-1">سود خالص</div>
-                <div className="text-sm font-bold text-success-600">{formatCurrency(shareSummary.totalNet)} ت</div>
+              <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
+                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">سود خالص</div>
+                <div className="text-sm font-bold text-success-600 dark:text-emerald-400">{formatCurrency(shareSummary.totalNet)} ت</div>
               </div>
-              <div className="bg-primary-50 rounded-xl p-3">
-                <div className="text-xs text-primary-600 mb-1">سهم {shareSummary.ownerName}</div>
-                <div className="text-sm font-bold text-primary-700">{formatCurrency(shareSummary.clinicShare)} ت</div>
+              <div className="bg-primary-50 dark:bg-primary-950/40 rounded-xl p-3">
+                <div className="text-xs text-primary-600 dark:text-primary-400 mb-1">سهم {shareSummary.ownerName}</div>
+                <div className="text-sm font-bold text-primary-700 dark:text-primary-300">{formatCurrency(shareSummary.clinicShare)} ت</div>
               </div>
             </div>
 

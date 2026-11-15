@@ -557,7 +557,7 @@ export default function Inventory() {
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'all' && !lowStockOnly
                 ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+                : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
             }`}
           >
             <span>همه اقلام</span>
@@ -641,14 +641,14 @@ export default function Inventory() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی انبار"
               placeholder="جستجوی نام یا برند..."
-              className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             aria-label="فیلتر دسته‌بندی کالا"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه دسته‌ها</option>
             {categoryOptions.map((c) => (
@@ -657,7 +657,7 @@ export default function Inventory() {
               </option>
             ))}
           </select>
-          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm cursor-pointer">
+          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-sm cursor-pointer">
             <input
               type="checkbox"
               checked={lowStockOnly}

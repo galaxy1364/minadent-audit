@@ -1520,11 +1520,11 @@ export default function Implants() {
               className={`shrink-0 px-4 py-2 min-h-[38px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
                   ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-xs font-black'
-                  : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+                  : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>
@@ -1859,30 +1859,30 @@ export default function Implants() {
 
                 {/* Brand/Model info */}
                 <div className="grid grid-cols-2 gap-2 text-xs mb-3">
-                  <div className="bg-slate-50 rounded-lg p-2">
+                  <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
                     <span className="text-slate-400">برند: </span>
-                    <span className="text-slate-700 font-medium">{getBrandLabel(c.brand)}</span>
+                    <span className="text-slate-700 dark:text-slate-200 font-medium">{getBrandLabel(c.brand)}</span>
                   </div>
-                  <div className="bg-slate-50 rounded-lg p-2">
+                  <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
                     <span className="text-slate-400">مدل: </span>
-                    <span className="text-slate-700 font-medium">{c.model || '-'}</span>
+                    <span className="text-slate-700 dark:text-slate-200 font-medium">{c.model || '-'}</span>
                   </div>
                   {c.diameter && (
-                    <div className="bg-slate-50 rounded-lg p-2">
+                    <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
                       <span className="text-slate-400">قطر: </span>
-                      <span className="text-slate-700 font-medium">{toPersianDigits(c.diameter)} mm</span>
+                      <span className="text-slate-700 dark:text-slate-200 font-medium">{toPersianDigits(c.diameter)} mm</span>
                     </div>
                   )}
                   {c.length && (
-                    <div className="bg-slate-50 rounded-lg p-2">
+                    <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
                       <span className="text-slate-400">طول: </span>
-                      <span className="text-slate-700 font-medium">{toPersianDigits(c.length)} mm</span>
+                      <span className="text-slate-700 dark:text-slate-200 font-medium">{toPersianDigits(c.length)} mm</span>
                     </div>
                   )}
                   {c.torque_ncm != null && (
-                    <div className="bg-teal-50/70 rounded-lg p-2 border border-teal-100/60">
-                      <span className="text-teal-600 text-2xs">تورک: </span>
-                      <span className="text-teal-800 font-bold">{toPersianDigits(c.torque_ncm)} N.cm</span>
+                    <div className="bg-teal-50/70 dark:bg-teal-950/40 rounded-lg p-2 border border-teal-100/60 dark:border-teal-800/60">
+                      <span className="text-teal-600 dark:text-teal-400 text-2xs">تورک: </span>
+                      <span className="text-teal-800 dark:text-teal-200 font-bold">{toPersianDigits(c.torque_ncm)} N.cm</span>
                     </div>
                   )}
                   {c.isq_value != null && (

@@ -901,7 +901,7 @@ export default function Radiology() {
           className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
               ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs font-black'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
           }`}
         >
           <span>همه تصاویر</span>
@@ -1567,11 +1567,11 @@ export default function Radiology() {
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-200">-</p>
                 )}
               </div>
-              <div className="bg-slate-50 rounded-xl p-3">
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-xl p-3">
                 <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
                   <Calendar size={12} /> تاریخ
                 </p>
-                <p className="text-sm font-medium text-slate-800">
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                   {selectedImage.taken_at
                     ? toJalaliStringPretty(selectedImage.taken_at)
                     : toJalaliDisplay(selectedImage.created_at)}
@@ -1585,7 +1585,7 @@ export default function Radiology() {
                 <p className="text-xs text-slate-400 flex items-center gap-1 mb-1">
                   <FileText size={12} /> توضیحات
                 </p>
-                <p className="text-sm text-slate-700 bg-slate-50 rounded-xl p-3">{selectedImage.description}</p>
+                <p className="text-sm text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-xl p-3">{selectedImage.description}</p>
               </div>
             )}
 
@@ -1593,7 +1593,7 @@ export default function Radiology() {
             {selectedImage.notes && (
               <div>
                 <p className="text-xs text-slate-400 mb-1">یادداشت</p>
-                <p className="text-sm text-slate-600 bg-slate-50 rounded-xl p-3">{selectedImage.notes}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-xl p-3">{selectedImage.notes}</p>
               </div>
             )}
 

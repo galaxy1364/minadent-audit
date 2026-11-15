@@ -963,11 +963,11 @@ export default function Prescriptions() {
               className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
                 isActive
                   ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
-                  : 'bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50'
+                  : 'bg-white dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>
@@ -1292,9 +1292,9 @@ export default function Prescriptions() {
                   <Badge color={meta.color}>{meta.label}</Badge>
                 </div>
 
-                <div className="bg-slate-50 rounded-xl p-3 mb-3">
-                  <p className="text-xs text-slate-500 mb-1">داروها ({toPersianDigits(medicationsCount(p))} مورد)</p>
-                  <p className="text-sm text-slate-700 line-clamp-2">{medicationsSummary(p)}</p>
+                <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-xl p-3 mb-3">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">داروها ({toPersianDigits(medicationsCount(p))} مورد)</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-200 line-clamp-2">{medicationsSummary(p)}</p>
                 </div>
 
                 {p.electronic_tracking_code && (

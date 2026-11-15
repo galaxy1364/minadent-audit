@@ -2279,7 +2279,7 @@ export default function Appointments() {
                     }}
                     onFocus={() => setShowPatientResults(true)}
                     placeholder="نام یا شماره بیمار را جستجو کنید..."
-                    className="w-full pr-10 pl-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    className="w-full pr-10 pl-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                   />
                   {wizardData.patient_id && (
                     <button
@@ -2322,7 +2322,7 @@ export default function Appointments() {
 
                 {/* Search results dropdown */}
                 {showPatientResults && (
-                  <div className="space-y-1 max-h-[280px] overflow-y-auto dock-scroll rounded-xl border border-slate-200 bg-white divide-y divide-slate-50">
+                  <div className="space-y-1 max-h-[280px] overflow-y-auto dock-scroll rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 divide-y divide-slate-50 dark:divide-slate-800">
                     {patientSearchResults.length > 0 ? (
                       patientSearchResults.map((p) => (
                         <button

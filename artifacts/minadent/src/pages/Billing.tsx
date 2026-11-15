@@ -3380,24 +3380,24 @@ export default function Billing() {
 
     return (
       <div className="space-y-4">
-        <div className="p-5 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white border border-purple-500/20 shadow-xl flex items-center justify-between gap-4 flex-wrap">
+        <div className="clinical-bento-card p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-300 shadow-inner shrink-0">
-              <DollarSign size={22} strokeWidth={2.4} />
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shadow-xs shrink-0">
+              <DollarSign size={20} strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <span>کارکرد پزشکان؛ مستقل از وصول مطب</span>
               </h2>
-              <p className="text-xs text-purple-200/80 font-medium mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                 فرمول قفل‌شده کلینیک: سهم مهدی (کل کارکرد − هزینه لابراتوار)، سهم دکتر مینا ((کارکرد − قطعات ایمپلنت − لابراتوار) ÷ ۲)
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-left bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 shadow-sm">
-              <p className="text-3xs text-purple-200/70 font-bold">مجموع سهم محاسبه‌شدهٔ پزشکان</p>
-              <p className="text-base font-black text-emerald-300 font-mono mt-0.5" dir="ltr">
+            <div className="text-left bg-emerald-50/80 dark:bg-emerald-950/30 px-4 py-2.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+              <p className="text-3xs text-emerald-800 dark:text-emerald-300 font-bold">مجموع سهم محاسبه‌شدهٔ پزشکان</p>
+              <p className="text-base font-black text-emerald-900 dark:text-emerald-200 font-mono mt-0.5" dir="ltr">
                 {periodError ? '—' : `${formatCurrency(totalPayable)} ت`}
               </p>
             </div>

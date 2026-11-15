@@ -1173,14 +1173,14 @@ export function MobilePatientsDemo({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50/70 to-indigo-50/40 dark:from-slate-800/80 dark:to-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 shadow-xs flex items-center justify-between gap-3">
+                <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20 flex items-center justify-center shrink-0">
                       <FileSignature size={18} />
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
-                      <p className="text-3xs text-purple-700/80 dark:text-purple-300/80 font-bold mt-0.5">فرم استاندارد نظام پزشکی</p>
+                      <p className="text-3xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">فرم استاندارد نظام پزشکی</p>
                     </div>
                   </div>
                   <button
@@ -1188,21 +1188,21 @@ export function MobilePatientsDemo({
                       h.tap()
                       showToast('info', 'پیش‌نمایش فرم رضایت عمومی باز شد')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
                     <Printer size={13} />
                     <span>چاپ</span>
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50/70 to-indigo-50/40 dark:from-slate-800/80 dark:to-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 shadow-xs flex items-center justify-between gap-3">
+                <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 flex items-center justify-center shrink-0">
                       <Bone size={18} />
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
-                      <p className="text-3xs text-indigo-700/80 dark:text-indigo-300/80 font-bold mt-0.5">پروتکل توافق پیوند استخوان و فیکسچر</p>
+                      <p className="text-3xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">پروتکل توافق پیوند استخوان و فیکسچر</p>
                     </div>
                   </div>
                   <button
@@ -1210,14 +1210,14 @@ export function MobilePatientsDemo({
                       h.tap()
                       showToast('info', 'پیش‌نمایش فرم جراحی ایمپلنت باز شد')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
                     <Printer size={13} />
                     <span>چاپ</span>
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50/70 to-indigo-50/40 dark:from-slate-800/80 dark:to-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 shadow-xs flex items-center justify-between gap-3 sm:col-span-2">
+                <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3 sm:col-span-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
                       <Camera size={18} />

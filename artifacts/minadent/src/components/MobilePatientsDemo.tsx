@@ -629,8 +629,8 @@ export function MobilePatientsDemo({
           </div>
         </div>
 
-        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-teal-200/60 text-right">
+        {/* 4 Clinical Capacity Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 text-right">
           <button
             type="button"
             onClick={() => {
@@ -638,10 +638,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-teal-100/90 hover:bg-teal-200/80 active:scale-95 border border-teal-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-teal-800/90 block truncate">کل پرونده‌ها</span>
-            <span className="text-base sm:text-xl font-black text-teal-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">کل پرونده‌ها</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(metrics.totalPatients)} بیمار
             </span>
           </button>
@@ -653,10 +653,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('debtors')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-rose-100/90 hover:bg-rose-200/80 active:scale-95 border border-rose-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800/90 block truncate">بدهکاران مالی</span>
-            <span className="text-base sm:text-xl font-black text-rose-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">بدهکاران مالی</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(metrics.debtorsCount)} نفر
             </span>
           </button>
@@ -668,10 +668,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('plans')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 active:scale-95 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">دارای طرح درمان</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">دارای طرح درمان</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(metrics.vipCount)} پرونده
             </span>
           </button>
@@ -683,10 +683,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 active:scale-95 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">وضعیت ثبت دیجیتال</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               ۱۰۰٪ FDI
             </span>
           </button>
@@ -702,13 +702,13 @@ export function MobilePatientsDemo({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو با نام، تلفن یا کد ملی..."
-              className="w-full bg-transparent text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-slate-400 hover:text-slate-700 p-0.5"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5"
                 title="پاک کردن جستجو"
               >
                 <X size={15} />
@@ -722,10 +722,10 @@ export function MobilePatientsDemo({
         </div>
       </div>
 
-      {/* ── 2. FLOOT 4-SEGMENTED TABS RAIL (Daylight Pro) ── */}
+      {/* ── 2. FLOOT 4-SEGMENTED TABS RAIL (Obsidian & Ivory Pro) ── */}
       <div
         data-testid="floot-patient-tabs"
-        className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs"
+        className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
       >
         <button
           type="button"
@@ -735,8 +735,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
             moduleTab === 'directory'
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black shadow-xs'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
+              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           بیماران
@@ -750,8 +750,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
             moduleTab === 'quick_intake'
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black shadow-xs'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
+              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           پذیرش سریع
@@ -765,8 +765,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
             moduleTab === 'medical_history'
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black shadow-xs'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
+              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           سوابق پزشکی
@@ -780,8 +780,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer ${
             moduleTab === 'consents'
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black shadow-xs'
-              : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
+              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           مدارک و رضایت

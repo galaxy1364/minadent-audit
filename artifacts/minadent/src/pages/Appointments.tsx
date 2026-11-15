@@ -1410,8 +1410,8 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* ── Floot Photo 4 Segmented Navigation & Filter Rails (Vibrant Daylight Standard) ── */}
-      <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-sm" data-testid="floot-appointments-pills">
+      {/* ── Floot Segmented Navigation & Filter Rails (Obsidian & Ivory Pro) ── */}
+      <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-sm" data-testid="floot-appointments-pills">
         {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم شمسی -> همه نوبت‌ها -> پزشکان و یونیت‌ها) */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-3 flex-1 justify-start" data-testid="dentalcare-appointments-nav">
           <button
@@ -1423,8 +1423,8 @@ export default function Appointments() {
             }}
             className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               viewMode === 'list' && activeFilter === 'today'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-900 border border-slate-200/90 font-bold shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             امروز
@@ -1437,8 +1437,8 @@ export default function Appointments() {
             }}
             className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               viewMode === 'calendar'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-900 border border-slate-200/90 font-bold shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             تقویم شمسی
@@ -1452,8 +1452,8 @@ export default function Appointments() {
             }}
             className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               viewMode === 'list' && activeFilter === 'all'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-900 border border-slate-200/90 font-bold shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             همه نوبت‌ها
@@ -1466,8 +1466,8 @@ export default function Appointments() {
             }}
             className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               viewMode === 'operatory'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-900 border border-slate-200/90 font-bold shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             پزشکان و یونیت‌ها

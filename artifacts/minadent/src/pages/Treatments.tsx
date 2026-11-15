@@ -1737,18 +1737,18 @@ export default function Treatments() {
           </div>
         </div>
 
-        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-purple-200/60 text-right">
+        {/* 4 Clinical Capacity Capsules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 text-right">
           <button
             type="button"
             onClick={() => {
               h.tap()
               setActiveTab('procedures')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-purple-100/90 hover:bg-purple-200/80 border border-purple-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-purple-800/90 block truncate">کل رویه‌های ثبت‌شده</span>
-            <span className="text-base sm:text-xl font-black text-purple-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">کل رویه‌های ثبت‌شده</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(treatments.length)} رویه
             </span>
           </button>
@@ -1759,10 +1759,10 @@ export default function Treatments() {
               h.tap()
               setActiveTab('encounters')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 hover:bg-sky-200/80 border border-sky-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">جلسات بالینی (ویزیت)</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">جلسات بالینی (ویزیت)</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(encounters.length)} ویزیت
             </span>
           </button>
@@ -1773,10 +1773,10 @@ export default function Treatments() {
               h.tap()
               setFlootPill('treatment_plan')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-pink-100/90 hover:bg-pink-200/80 border border-pink-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-pink-800/90 block truncate">بیماران دارای درمان</span>
-            <span className="text-base sm:text-xl font-black text-pink-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">بیماران دارای درمان</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
             </span>
           </button>
@@ -1787,10 +1787,10 @@ export default function Treatments() {
               h.tap()
               setFlootPill('fdi_chart')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-right transition-all cursor-pointer shadow-2xs press-scale flex flex-col justify-between"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">وضعیت ثبت دیجیتال</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               ۱۰۰٪ استاندارد FDI
             </span>
           </button>
@@ -1864,9 +1864,9 @@ export default function Treatments() {
         </div>
       </div>
 
-      {/* ── Photo 9 Floot Segmented Navigation & Filter Rails (Daylight Pro) ── */}
+      {/* ── Segmented Navigation & Filter Rails (Obsidian & Ivory Pro) ── */}
       <div
-        className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs"
+        className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
         data-testid="floot-treatment-pills"
       >
         {/* Sub-tabs Capsule Pills in RTL Order (طرح درمان -> چارت FDI -> در حال انجام -> درمان‌های تکمیل‌شده) */}
@@ -1880,8 +1880,8 @@ export default function Treatments() {
             }}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               flootPill === 'treatment_plan' && !filterStatus
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+                ? 'bg-rose-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             طرح درمان
@@ -1897,8 +1897,8 @@ export default function Treatments() {
             }}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               flootPill === 'fdi_chart'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+                ? 'bg-rose-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             چارت FDI
@@ -1912,8 +1912,8 @@ export default function Treatments() {
             }}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               filterStatus === 'in_progress'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+                ? 'bg-rose-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             در حال انجام
@@ -1927,8 +1927,8 @@ export default function Treatments() {
             }}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               filterStatus === 'completed'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                : 'bg-white text-slate-800 hover:text-slate-950 border border-slate-200/90 font-bold shadow-2xs'
+                ? 'bg-rose-600 text-white shadow-xs font-black'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             <span className="sm:hidden">تکمیل‌شده</span>

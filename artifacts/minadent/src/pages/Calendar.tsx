@@ -298,7 +298,7 @@ export default function CalendarPage() {
                 h.tap()
                 navigate('/appointments')
               }}
-              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
               <Plus size={15} strokeWidth={2.6} />
               <span>+ نوبت‌دهی جدید</span>
@@ -349,7 +349,7 @@ export default function CalendarPage() {
               h.tap()
               navigate(m.path)
             }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-purple-300 dark:hover:border-purple-700 shrink-0 active:scale-95 transition-all-smooth cursor-pointer shadow-2xs"
+            className="flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-purple-300 dark:hover:border-purple-700 shrink-0 active:scale-95 transition-all-smooth cursor-pointer shadow-2xs touch-manipulation"
           >
             {m.icon} <span>{m.label}</span>
           </button>

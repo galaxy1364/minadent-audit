@@ -124,7 +124,7 @@ export function AppointmentNestedDetailDrawer({
               h.tap()
               onClose()
             }}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 dark:text-slate-400 flex items-center justify-center transition cursor-pointer shrink-0"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 dark:text-slate-400 flex items-center justify-center transition cursor-pointer shrink-0 touch-manipulation"
             aria-label="بستن"
           >
             <X size={16} />
@@ -132,14 +132,14 @@ export function AppointmentNestedDetailDrawer({
         </div>
 
         {/* ═══ Flat Action Navigation Bar (Zero Sub-Drawers) ═════════ */}
-        <div className="px-4 sm:px-5 pt-3 pb-2 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-850/60 shrink-0">
+        <div className="px-4 sm:px-5 pt-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-850/60 shrink-0">
           <button
             type="button"
             onClick={() => {
               h.tap()
               setActiveTab('overview')
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation ${
               activeTab === 'overview'
                 ? 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -155,7 +155,7 @@ export function AppointmentNestedDetailDrawer({
               h.tap()
               setActiveTab('reschedule')
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation ${
               activeTab === 'reschedule'
                 ? 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -171,7 +171,7 @@ export function AppointmentNestedDetailDrawer({
               h.tap()
               setActiveTab('sms')
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation ${
               activeTab === 'sms'
                 ? 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'

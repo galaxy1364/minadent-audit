@@ -220,7 +220,7 @@ export function DentifyProSelfBookingModal({
                 h.cancel()
                 onClose()
               }}
-              className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer touch-manipulation"
               aria-label="بستن پورتال"
             >
               <X size={20} />
@@ -674,7 +674,7 @@ export function DentifyProSelfBookingModal({
               type="button"
               onClick={handleNextStep}
               disabled={isSubmitting}
-              className="flex-1 py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-black text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="flex-1 min-h-[44px] py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-black text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 touch-manipulation"
             >
               {isSubmitting ? (
                 <span>در حال ثبت...</span>

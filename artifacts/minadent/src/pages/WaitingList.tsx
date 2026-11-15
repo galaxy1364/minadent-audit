@@ -633,7 +633,7 @@ export default function WaitingList() {
                           h.tap()
                           chimes.playPop()
                         }}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="تماس تلفنی با بیمار"
                       >
                         <Phone size={15} />
@@ -646,7 +646,7 @@ export default function WaitingList() {
                         href={`https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="پیام به واتساپ بیمار"
                       >
                         <MessageSquare size={15} />
@@ -658,7 +658,7 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => handleConvertToAppointment(e)}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="تبدیل به نوبت تقویم"
                       >
                         <Calendar size={15} />
@@ -670,7 +670,7 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => handleStatusChange(e, 'notified')}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="علامت‌گذاری به عنوان اطلاع داده شد"
                       >
                         <Bell size={15} />
@@ -681,7 +681,7 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => openEditModal(e)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="ویرایش"
                     >
                       <Edit2 size={15} />
@@ -692,7 +692,7 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => handleDelete(e)}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="لغو از لیست انتظار"
                       >
                         <Ban size={15} />
@@ -944,7 +944,7 @@ export default function WaitingList() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="افزودن به لیست انتظار"
             >
               <Plus size={16} strokeWidth={2.6} />
@@ -993,7 +993,7 @@ export default function WaitingList() {
             h.select()
             setFilterStatus('all')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
             filterStatus === 'all'
               ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-xs font-black'
               : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
@@ -1008,7 +1008,7 @@ export default function WaitingList() {
             h.select()
             setFilterStatus('waiting')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
             filterStatus === 'waiting'
               ? 'bg-amber-600 text-white shadow-xs font-black'
               : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100 font-bold'
@@ -1024,7 +1024,7 @@ export default function WaitingList() {
             h.select()
             setFilterStatus('notified')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
             filterStatus === 'notified'
               ? 'bg-blue-600 text-white shadow-xs font-black'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100 font-bold'
@@ -1040,7 +1040,7 @@ export default function WaitingList() {
             h.select()
             setFilterStatus('scheduled')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
             filterStatus === 'scheduled'
               ? 'bg-emerald-600 text-white shadow-xs font-black'
               : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100 font-bold'
@@ -1057,7 +1057,7 @@ export default function WaitingList() {
               h.select()
               setFilterStatus('cancelled')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
               filterStatus === 'cancelled'
                 ? 'bg-rose-600 text-white shadow-xs font-black'
                 : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100 font-bold'
@@ -1079,7 +1079,7 @@ export default function WaitingList() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی لیست انتظار"
               placeholder="جستجوی بیمار، پرونده #، علت یا پزشک..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
             {searchQuery && (
               <button

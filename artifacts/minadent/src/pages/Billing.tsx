@@ -4542,7 +4542,7 @@ export default function Billing() {
                 setPaymentWizardStep(0)
                 setPaymentModalOpen(true)
               }}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید تراکنش"
             >
               <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید پرداخت</span>
@@ -4557,7 +4557,7 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyPaymentModalOpen(true)
               }}
-              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="ثبت پرداخت کارتخوان POS / نقد"
             >
               <CreditCard size={14} className="text-emerald-600 dark:text-emerald-400" />
@@ -4572,7 +4572,7 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="صدور و چاپ فاکتور رسمی"
             >
               <Printer size={14} className="text-amber-600 dark:text-amber-400" />
@@ -4671,7 +4671,7 @@ export default function Billing() {
                   setActiveTab(tab.key as any)
                 }
               }}
-              className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
+              className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
                   ? 'bg-emerald-700 dark:bg-emerald-600 text-white shadow-xs font-black'
                   : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'

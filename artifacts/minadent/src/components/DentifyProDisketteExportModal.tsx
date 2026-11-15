@@ -157,7 +157,7 @@ export function DentifyProDisketteExportModal({
                 h.cancel()
                 onClose()
               }}
-              className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer touch-manipulation"
               aria-label="بستن پنجره خروجی دیسکت"
             >
               <X size={20} />

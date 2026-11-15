@@ -1113,7 +1113,7 @@ export default function Insurance() {
                   <button
                     type="button"
                     onClick={() => openEditCompany(c)}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                     title="ویرایش"
                   >
                     <Edit2 size={13} />
@@ -1121,7 +1121,7 @@ export default function Insurance() {
                   <button
                     type="button"
                     onClick={() => handleDeleteCompany(c)}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                     title="غیرفعال کردن"
                   >
                     <Archive size={13} />
@@ -1163,7 +1163,7 @@ export default function Insurance() {
                 onClick={() => openEditCompany(c)}
                 aria-label="ویرایش شرکت بیمه"
                 title="ویرایش"
-                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer press-scale"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer press-scale"
               >
                 <Edit2 size={15} />
               </button>
@@ -1172,7 +1172,7 @@ export default function Insurance() {
                 onClick={() => handleDeleteCompany(c)}
                 aria-label="غیرفعال کردن شرکت بیمه"
                 title="غیرفعال کردن"
-                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer press-scale"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors border border-slate-200/60 dark:border-slate-700/60 touch-manipulation cursor-pointer press-scale"
               >
                 <Archive size={15} />
               </button>
@@ -1273,7 +1273,7 @@ export default function Insurance() {
             <button
               type="button"
               onClick={openCreateClaim}
-              className="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all"
+              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all touch-manipulation"
               aria-label="ثبت پرونده بیمه"
             >
               <Plus size={16} strokeWidth={2.6} />

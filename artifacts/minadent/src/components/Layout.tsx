@@ -1722,12 +1722,17 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         )}
         <div
           key={location.pathname}
-          className="slide-in-right w-full min-h-full lg:h-full flex flex-col lg:min-h-0 max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
+          className="slide-in-right w-full lg:h-full flex flex-col lg:min-h-0 max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
         >
           <LayoutContext.Provider value={{ inLayout: true }}>
             {children}
           </LayoutContext.Provider>
         </div>
+        {/* Guaranteed mobile scroll clearance above fixed floating bottom dock (flex padding-bottom is ignored on overflow) */}
+        <div
+          className="h-[calc(6.5rem+env(safe-area-inset-bottom,0px))] shrink-0 lg:hidden"
+          aria-hidden="true"
+        />
       </main>
 
       <BottomTabBar />

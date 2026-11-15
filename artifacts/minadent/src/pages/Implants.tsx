@@ -1,6 +1,7 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
 import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { GlyphImplants } from '../components/ModuleGlyphs'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
@@ -1418,25 +1419,25 @@ export default function Implants() {
 
   return (
     <div className="space-y-4">
-      {/* ── Luminous Cyan Surgical Command Center (True RTL: Icon + Title on Right, Actions on Left) ── */}
+      {/* ── Obsidian & Ivory Surgical Command Center ── */}
       <div
-        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-cyan-50 via-sky-50 to-indigo-50 text-slate-900 shadow-xs border border-cyan-200/80"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
         data-testid="floot-implants-hero"
       >
-        <div data-testid="dentalcare-implants-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+        <div data-testid="dentalcare-implants-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <Anchor size={19} strokeWidth={2.4} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-cyan-600/10 dark:bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shadow-xs shrink-0">
+              <GlyphImplants size={20} />
             </div>
             <div className="min-w-0 text-right">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900">ایمپلنت</h1>
-                <span className="px-2.5 py-0.5 rounded-xl text-xs font-black bg-purple-600 text-white shadow-sm border border-purple-400/40">
+                <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">ایمپلنت</h1>
+                <span className="px-2.5 py-0.5 rounded-xl text-2xs font-black bg-purple-600/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-400/30">
                   اتاق عمل ایمپلنت
                 </span>
               </div>
-              <p className="text-2xs sm:text-xs text-cyan-800/90 font-bold truncate">
+              <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 font-bold truncate">
                 روند درمان ایمپلنت
               </p>
             </div>
@@ -1447,7 +1448,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={openCreateCaseModal}
-              className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="ثبت جدید کیس ایمپلنت"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -1456,7 +1457,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={() => setDentifyImplantModalOpen(true)}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               data-testid="dentify-implant-modal-button"
               aria-label="شناسنامه بالینی دنتیفای پرو"
             >
@@ -1467,39 +1468,39 @@ export default function Implants() {
         </div>
 
         {/* 4 Live Surgical Pipeline Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-cyan-200/60">
-          <div className="p-2 sm:p-2.5 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-cyan-800/90 block truncate">کیس‌های ایمپلنت</span>
-            <span className="text-xs sm:text-sm font-black text-cyan-950 font-mono mt-0.5 block truncate">
+        <div data-testid="implants-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
+          <div className="p-2.5 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200/80 dark:border-cyan-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-cyan-800 dark:text-cyan-300 block truncate">کیس‌های ایمپلنت</span>
+            <span className="text-xs sm:text-sm font-black text-cyan-950 dark:text-cyan-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(cases.length)} مورد ثبت‌شده
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">فاز جراحی فیکسچر</span>
-            <span className="text-xs sm:text-sm font-black text-amber-950 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800 dark:text-amber-300 block truncate">فاز جراحی فیکسچر</span>
+            <span className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">دوره استئواینتگریشن</span>
-            <span className="text-xs sm:text-sm font-black text-sky-950 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800 dark:text-sky-300 block truncate">دوره استئواینتگریشن</span>
+            <span className="text-xs sm:text-sm font-black text-sky-950 dark:text-sky-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(quickCounts.healing)} در هیلینگ
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800/90 block truncate">روکش و پروتز نهایی</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-950 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 block truncate">روکش و پروتز نهایی</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
           </div>
         </div>
       </div>
 
-      {/* Floot Capsule Filter Pills (Unified 10/10 Stage Rail) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-implants-pills">
+      {/* Floot Capsule Filter Pills (Obsidian & Ivory Pro) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-implants-pills">
         {[
           { key: 'all', label: 'همه موارد', count: quickCounts.all },
           { key: 'surgery', label: 'جراحی و فیکسچر', count: quickCounts.surgery },

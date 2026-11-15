@@ -40,7 +40,7 @@ import {
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { CommandPalette } from './CommandPalette'
 import { usePrivacyMode } from '../lib/privacyMask'
-import { useBackDismiss } from '../hooks/useBackDismiss'
+import { useBackDismiss } from '../lib/useBackDismiss'
 import { colorTokens } from '../lib/colorTokens'
 import AICommandBar from './AICommandBar'
 import { DynamicIsland, pushIslandNotification } from './DynamicIsland'

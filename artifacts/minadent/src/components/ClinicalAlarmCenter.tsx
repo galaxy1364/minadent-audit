@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { colorTokens } from '../lib/colorTokens'
+import { useBackDismiss } from '../lib/useBackDismiss'
 import { useNavigate } from 'react-router-dom'
 import {
   X,
@@ -153,6 +154,7 @@ export interface ClinicalAlarmCenterProps {
 }
 
 export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps) {
+  useBackDismiss(open, onClose)
   const navigate = useNavigate()
   const { bundle, loading, refresh } = useClinicAlarmSummary()
   const [activeTab, setActiveTab] = useState<FilterTab>('all')

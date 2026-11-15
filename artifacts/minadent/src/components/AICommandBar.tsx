@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { useBackDismiss } from '../hooks/useBackDismiss'
+import { useBackDismiss } from '../lib/useBackDismiss'
 import { Sparkles, X, ArrowRight, Mic, MicOff } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { GlyphLaboratory } from '../components/ModuleGlyphs'
 
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
 import { usePullToRefresh } from '../lib/usePullToRefresh'
@@ -2432,20 +2433,20 @@ export default function Laboratory() {
           </div>
         </div>
       )}
-      {/* ── Dentify Pro Ultra-Compact Dental Lab Command Center (True RTL: Icon + Title on Right, Actions on Left) ── */}
+      {/* ── Obsidian & Ivory Clinical Pro Lab Command Center ── */}
       <div
         data-testid="floot-lab-hero"
-        className="relative overflow-hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-r from-cyan-50 via-teal-50 to-blue-50 text-slate-900 shadow-xs border border-cyan-200/80"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div data-testid="dentalcare-lab-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+        <div data-testid="dentalcare-lab-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-600 border border-cyan-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <FlaskConical size={19} strokeWidth={2.4} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-teal-600/10 dark:bg-teal-500/15 border border-teal-500/25 flex items-center justify-center text-teal-700 dark:text-teal-300 shadow-xs shrink-0">
+              <GlyphLaboratory size={20} />
             </div>
             <div className="min-w-0 text-right">
-              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900">لابراتوار و پروتز</h1>
-              <p className="text-2xs sm:text-xs font-bold text-cyan-800/90 truncate">
+              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">لابراتوار و پروتز</h1>
+              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
                 ارسال و دریافت کار لابراتوار
               </p>
             </div>
@@ -2459,7 +2460,7 @@ export default function Laboratory() {
                 openCreateOrderModal()
                 setOrderModalOpen(true)
               }}
-              className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0"
+              className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="ثبت جدید سفارش لابراتوار"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -2468,7 +2469,7 @@ export default function Laboratory() {
             <button
               type="button"
               onClick={() => setDentifyLabModalOpen(true)}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
               data-testid="dentify-lab-modal-button"
               aria-label="سفارش رسمی پروتز"
             >
@@ -2478,40 +2479,40 @@ export default function Laboratory() {
           </div>
         </div>
 
-        {/* 4 Compact Tinted Pastel Capacity Capsules with DISPLAY NUMBERS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-cyan-200/60">
-          <div className="p-2 sm:p-2.5 rounded-xl bg-cyan-100/90 border border-cyan-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-cyan-800/90 block truncate">کل سفارش‌های فعال</span>
-            <span className="text-base sm:text-xl font-black text-cyan-950 font-mono mt-0.5 block truncate">
+        {/* 4 Compact Clinical Capacity Capsules */}
+        <div data-testid="lab-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
+          <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-teal-800 dark:text-teal-300 block truncate">کل سفارش‌های فعال</span>
+            <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.total)} سفارش
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-amber-100/90 border border-amber-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800/90 block truncate">در حال ساخت لابراتوار</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800 dark:text-amber-300 block truncate">در حال ساخت لابراتوار</span>
+            <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.inProgress)} سفارش
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-sky-100/90 border border-sky-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800/90 block truncate">آماده تحویل به مطب</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800 dark:text-sky-300 block truncate">آماده تحویل به مطب</span>
+            <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.readyCount)} کست / پروتز
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800/90 block truncate">تحویل‌شده به بیمار</span>
-            <span className="text-base sm:text-xl font-black text-emerald-950 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 block truncate">تحویل‌شده به بیمار</span>
+            <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.deliveredCount)} تحویل قطعی
             </span>
           </div>
         </div>
       </div>
 
-      {/* Floot Capsule Filter Pills (Daylight Pro Standard) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-lab-pills">
+      {/* Floot Capsule Filter Pills (Obsidian & Ivory Pro) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-lab-pills">
         {[
           { key: 'orders', label: 'همه سفارش‌ها', ariaLabel: 'همه', count: stats.total },
           { key: 'sent', label: 'ارسال‌شده', ariaLabel: 'ارسال‌شده', count: stats.total },

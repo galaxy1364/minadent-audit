@@ -1,6 +1,7 @@
 // Prescriptions.tsx - Persian RTL Dental Clinic Prescriptions Management
 import React from 'react'
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { GlyphPrescriptions } from '../components/ModuleGlyphs'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
@@ -861,25 +862,25 @@ export default function Prescriptions() {
           </div>
         </div>
       )}
-      {/* Floot Luminous Prescriptions Hero Header Card (True RTL: Icon + Title on Right, Actions on Left) */}
+      {/* Obsidian & Ivory Pro Prescriptions Hero Header Card */}
       <div
         data-testid="floot-prescriptions-hero"
-        className="p-3 sm:p-4 rounded-2xl bg-gradient-to-l from-emerald-50 via-teal-50 to-emerald-100/60 dark:from-slate-900/95 dark:to-teal-950/20 border border-teal-200/80 dark:border-teal-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full"
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-teal-600 text-white shadow-xs flex items-center justify-center shrink-0 border border-teal-500">
-            <Pill size={20} strokeWidth={2.3} />
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-teal-600/10 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 shadow-xs flex items-center justify-center shrink-0 border border-teal-500/25">
+            <GlyphPrescriptions size={20} />
           </div>
           <div className="text-right flex-1 min-w-0">
-            <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">نسخه‌نویسی و دارودرمانی</h1>
-            <p className="text-2xs sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate">ثبت نسخه دارویی، کد پیگیری بیمه و دوز ایمن بی‌حسی (MRD)</p>
+            <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">نسخه‌نویسی و دارودرمانی</h1>
+            <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">ثبت نسخه دارویی، کد پیگیری بیمه و دوز ایمن بی‌حسی (MRD)</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto justify-end shrink-0">
           <button
             type="button"
             onClick={openCreateModal}
-            className="flex-1 sm:flex-none min-h-[38px] px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+            className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             aria-label="ثبت جدید نسخه دارویی"
           >
             <Plus size={15} strokeWidth={2.6} />
@@ -893,7 +894,7 @@ export default function Prescriptions() {
               setDentifyRxPatient(patients[0] || null)
               setDentifyRxModalOpen(true)
             }}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-teal-800 dark:text-teal-300 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
             title="صدور نسخه رسمی دنتیفای پرو"
           >
             <Pill size={14} />

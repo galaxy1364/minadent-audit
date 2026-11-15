@@ -175,6 +175,7 @@ import { groupPhasesByPlan, comparePlanOptions, generateComparativePlanPrintData
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { chimes } from '../lib/chimes'
 import { calculateAge } from '../lib/patientUtils'
 import { db } from '../lib/db'
@@ -719,6 +720,10 @@ export default function PatientDetail() {
       console.error('Error loading tab data:', err)
     }
   }, [id])
+
+  const ptr = usePullToRefresh(async () => {
+    await Promise.all([loadPatient(), loadTabData()])
+  })
 
   useEffect(() => {
     loadPatient()
@@ -2093,7 +2098,7 @@ export default function PatientDetail() {
     return (
       <div>
         <div
-          className={`rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-2 ${theme.border} p-5 sm:p-6 shadow-xl transition-all space-y-4`}
+          className={`clinical-bento-card border-2 ${theme.border} p-4 sm:p-6 transition-all space-y-4`}
         >
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
@@ -6376,8 +6381,22 @@ export default function PatientDetail() {
 
   return (
     <div
+      {...ptr.handlers}
       className="w-full flex flex-col justify-start gap-2.5 max-w-5xl mx-auto px-1 sm:px-2 pt-0 pb-20 select-text relative transition-all duration-300"
     >
+      {ptr.pullDistance > 0 && (
+        <div className="pull-indicator" style={{ opacity: ptr.isRefreshing ? 1 : ptr.pullProgress, top: -4 }}>
+          <div className="pull-indicator-content">
+            <div
+              className={`w-7 h-7 rounded-full border-2 border-primary-300 dark:border-primary-600 border-t-primary-600 dark:border-t-primary-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
+              style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
+            />
+            <span className="text-2xs font-bold text-slate-600 dark:text-slate-300">
+              {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
+            </span>
+          </div>
+        </div>
+      )}
       {/* Dynamic Gemini Breathing Aura */}
       <div
         className={`absolute -top-24 -right-24 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br ${pageTheme.blob} pointer-events-none breathe-slow opacity-65 blur-3xl`}
@@ -7202,7 +7221,11 @@ export default function PatientDetail() {
                   <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
                   <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
                   <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
-                  {chequeToTransfer.sayad_id && <span dir="ltr">صیاد: {formatSayadId(chequeToTransfer.sayad_id)}</span>}
+                  {chequeToTransfer.sayad_id && (
+                    <span className="font-mono">
+                      <span>صیاد:</span> <bdi dir="ltr">{formatSayadId(chequeToTransfer.sayad_id)}</bdi>
+                    </span>
+                  )}
                 </div>
               </div>
 

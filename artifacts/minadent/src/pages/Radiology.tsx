@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
 import { useNavigate } from 'react-router-dom'
+import { GlyphRadiology } from '../components/ModuleGlyphs'
 import {
   Image,
   Search,
@@ -819,19 +820,19 @@ export default function Radiology() {
           </div>
         </div>
       )}
-      {/* Floot Luminous Hero Header */}
+      {/* Obsidian & Ivory Pro Radiology Hero Header */}
       <section
         data-testid="floot-radiology-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-sky-50/90 via-indigo-50/60 to-blue-100/50 dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-900/90 border border-indigo-200/70 dark:border-indigo-800/60 shadow-xs"
+        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 border border-indigo-100 dark:border-indigo-800/50 shadow-xs flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-              <Camera size={24} strokeWidth={2.4} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 border border-indigo-500/25 shadow-xs flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+              <GlyphRadiology size={20} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   رادیولوژی و تصویربرداری تشخیصی
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
@@ -839,7 +840,7 @@ export default function Radiology() {
                   <span>آرشیو DICOM / PACS</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
                 آرشیو تصاویر OPG، پری‌اپیکال، CBCT، تگ‌گذاری دندانی و خروجی ZIP
               </p>
             </div>
@@ -848,7 +849,7 @@ export default function Radiology() {
             <button
               type="button"
               onClick={openUploadModal}
-              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-600/20 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               aria-label="ثبت جدید تصویر رادیولوژی"
             >
               <Plus size={16} strokeWidth={2.6} />

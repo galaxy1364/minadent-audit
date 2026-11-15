@@ -85,13 +85,13 @@ export function AppointmentNestedDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
       data-testid="appointment-nested-detail-drawer"
       dir="rtl"
     >
       <div
-        className="w-full sm:max-w-xl max-h-[92vh] sm:max-h-[88vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-right select-none animate-in slide-in-from-bottom duration-250"
+        className="w-full sm:max-w-xl max-h-[92vh] sm:max-h-[88vh] clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-right select-none animate-in slide-in-from-bottom duration-250"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Grab Handle for Mobile */}

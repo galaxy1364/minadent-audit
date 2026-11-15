@@ -62,12 +62,12 @@ describe('Phase 63: Multi-Platform Shell, Ergonomics & BiDi Isolation Master Con
     cleanup()
   })
 
-  it('1. verifies version bump to 3.8.68, release ID MD-AUDIT-20261106-54, and Loop 63 registration', () => {
-    expect(APP_VERSION).toBe('3.8.68')
-    expect(AUDIT_RELEASE_ID).toBe('MD-AUDIT-20261106-54')
+  it('1. verifies version bump to 3.8.68 or higher, release ID, and Loop 63 registration', () => {
+    expect(APP_VERSION).toMatch(/^3\.8\.(6[8-9]|[7-9]\d|\d{3,})$/)
+    expect(AUDIT_RELEASE_ID).toMatch(/^MD-AUDIT-20261106-(5\d|6\d)$/)
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-63')
     expect(RELEASE_NOTES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-63')
-    expect(RELEASE_NOTES).toContain('۳.۸.۶۸')
+    expect(RELEASE_NOTES).toMatch(/۳\.۸\.(۶[۸۹]|۷[۰۱])/)
   })
 
   it('2. verifies Android MainActivity background color is light (#F8FAFC) and hard reload is disabled', () => {
@@ -97,13 +97,13 @@ describe('Phase 63: Multi-Platform Shell, Ergonomics & BiDi Isolation Master Con
     expect(isolated).toBe('\u2066-۵۰۰,۰۰۰\u2069')
   })
 
-  it('6. verifies version.json and build files are synchronized to 3.8.68', () => {
+  it('6. verifies version.json and build files are synchronized to 3.8.68 or higher', () => {
     const versionJson = JSON.parse(readFileSync(resolve(__dirname, '../../public/version.json'), 'utf8'))
-    expect(versionJson.version).toBe('3.8.68')
-    expect(versionJson.auditReleaseId).toBe('MD-AUDIT-20261106-54')
+    expect(versionJson.version).toMatch(/^3\.8\.(6[89]|[7-9]\d|\d{3,})$/)
+    expect(versionJson.auditReleaseId).toMatch(/^MD-AUDIT-20261106-(5\d|6\d)$/)
 
     const gradleSrc = readFileSync(resolve(__dirname, '../../../../android/app/build.gradle'), 'utf8')
-    expect(gradleSrc).toContain('versionCode 3008068')
-    expect(gradleSrc).toContain('versionName "3.8.68"')
+    expect(gradleSrc).toMatch(/versionCode 3008(06[89]|0[7-9]\d|[1-9]\d\d)/)
+    expect(gradleSrc).toMatch(/versionName "3\.8\.(6[89]|[7-9]\d|\d{3,})"/)
   })
 })

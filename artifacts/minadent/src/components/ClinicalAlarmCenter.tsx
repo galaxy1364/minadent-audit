@@ -278,7 +278,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-start bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex justify-start bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
       dir="rtl"
       role="dialog"
       aria-modal="true"
@@ -288,7 +288,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Drawer content */}
-      <div className="relative w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-left duration-300">
+      <div className="relative w-full max-w-md h-full clinical-bento-card rounded-none shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-left duration-300">
         {/* Header — MOD-FIX: pad for the iPhone notch/status bar so the
             title, refresh, and close (X) buttons never sit under it. */}
         <div

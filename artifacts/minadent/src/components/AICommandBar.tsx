@@ -482,7 +482,7 @@ export default function AICommandBar() {
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/30 backdrop-blur-sm -z-10"
+        className="fixed inset-0 bg-slate-950/55 backdrop-blur-sm -z-10"
         onClick={() => {
           h.cancel()
           setOpen(false)
@@ -491,7 +491,7 @@ export default function AICommandBar() {
 
       {/* Command panel */}
       <div className="w-full max-w-2xl">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden modal-in">
+        <div className="clinical-bento-card rounded-2xl shadow-2xl overflow-hidden modal-in">
           {/* Input row */}
           <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-slate-800">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-600 flex items-center justify-center text-white flex-shrink-0">

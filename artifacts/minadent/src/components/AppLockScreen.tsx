@@ -66,7 +66,7 @@ export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[300] bg-white dark:bg-slate-900 flex flex-col items-center justify-center px-6"
+      className="fixed inset-0 z-[300] bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center px-6"
       dir="rtl"
     >
       <MinadentLogo size={56} />

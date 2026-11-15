@@ -219,7 +219,7 @@ function AdminDashboard({ role }: { role: string }) {
   return (
     <div
       ref={ptr.containerRef}
-      className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden px-1 sm:px-1.5 py-1.5 lg:py-2 flex flex-col gap-2.5 lg:gap-3"
+      className="lg:flex-1 lg:min-h-0 lg:overflow-hidden px-1 sm:px-1.5 py-1.5 lg:py-2 flex flex-col gap-2.5 lg:gap-3"
       onTouchStart={ptr.handlers.onTouchStart}
       onTouchMove={ptr.handlers.onTouchMove}
       onTouchEnd={ptr.handlers.onTouchEnd}
@@ -424,7 +424,7 @@ function AdminDashboard({ role }: { role: string }) {
       </section>
 
       {/* ── 3. Zero-Scroll 12-Column Bento Workspace ──────────────── */}
-      <section className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3">
+      <section className="lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3">
         {/* Col 1 (5 Cols): Live Operatory & Today's Queue (Internal Scroll) */}
         <div className="lg:col-span-5 clinical-bento-card p-3.5 flex flex-col min-h-[260px] lg:min-h-0">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-white/10 shrink-0">

@@ -1708,7 +1708,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-3 flex flex-col select-text"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-3 flex flex-col select-text"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.
@@ -1722,7 +1722,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         )}
         <div
           key={location.pathname}
-          className="slide-in-right w-full h-full flex flex-col min-h-0 max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
+          className="slide-in-right w-full min-h-full lg:h-full flex flex-col lg:min-h-0 max-w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto"
         >
           <LayoutContext.Provider value={{ inLayout: true }}>
             {children}

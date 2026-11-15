@@ -224,36 +224,38 @@ function AdminDashboard({ role }: { role: string }) {
       onTouchMove={ptr.handlers.onTouchMove}
       onTouchEnd={ptr.handlers.onTouchEnd}
     >
-      {/* ── 1. Compact Zero-Scroll Command Strip ──────────────────── */}
-      <section className="clinical-bento-card px-3.5 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0 bg-gradient-to-l from-emerald-50/70 via-white to-transparent dark:from-emerald-950/30 dark:via-[#11192c]/90 dark:to-transparent">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="hidden sm:flex w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/40 items-center justify-center shrink-0">
+      {/* ── 1. Obsidian & Ivory Flagship Command Center ──────────────────── */}
+      <section className="relative overflow-hidden rounded-[24px] px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 bg-gradient-to-bl from-[#0D111A] via-[#131A26] to-[#0A1D1B] text-white border border-amber-400/25 shadow-[0_16px_42px_rgba(10,13,20,0.26)]">
+        <div className="pointer-events-none absolute -left-16 -top-16 w-52 h-52 rounded-full bg-amber-400/10 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-12 -bottom-16 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl" aria-hidden="true" />
+        <div className="relative flex items-center gap-3 min-w-0">
+          <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400/20 to-emerald-500/20 text-amber-200 border border-amber-300/30 items-center justify-center shrink-0 shadow-inner">
             <Activity size={20} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-3xs font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                سیستم آنلاین
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                سیستم آنلاین · Obsidian Pro
               </span>
-              <span className="text-3xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-3xs font-semibold text-stone-300/85">
                 {toJalaliStringPretty(todayStr)}
               </span>
             </div>
-            <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate mt-0.5">
+            <h1 className="text-base sm:text-lg font-black text-white tracking-tight truncate mt-1">
               {profile?.full_name ? `سلام، ${profile.full_name} — ${roleTitle}` : roleTitle}
             </h1>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="relative flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
               h.select()
               navigate('/appointments')
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
           >
             <CalendarPlus size={14} />
             <span>نوبت جدید</span>
@@ -264,7 +266,7 @@ function AdminDashboard({ role }: { role: string }) {
               h.select()
               navigate('/patients')
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#FAF7F0] hover:bg-white text-stone-950 text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
           >
             <UserPlus size={14} />
             <span>پذیرش بیمار</span>
@@ -276,9 +278,9 @@ function AdminDashboard({ role }: { role: string }) {
               setPalmerChartOpen(true)
             }}
             aria-label="چارت پالمر"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] touch-manipulation"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-bold transition-all active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] touch-manipulation"
           >
-            <Activity size={15} className="text-rose-500" />
+            <Activity size={15} className="text-amber-300" />
             <span className="hidden sm:inline">چارت پالمر</span>
           </button>
           <button
@@ -288,9 +290,9 @@ function AdminDashboard({ role }: { role: string }) {
               setPaymentModalOpen(true)
             }}
             aria-label="پرداخت سریع"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] touch-manipulation"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-white/15 text-xs font-bold transition-all active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] touch-manipulation"
           >
-            <Wallet size={15} className="text-emerald-600 dark:text-emerald-400" />
+            <Wallet size={15} className="text-emerald-300" />
             <span className="hidden md:inline">پرداخت سریع</span>
           </button>
           <button

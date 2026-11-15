@@ -23,29 +23,34 @@ export function ModuleHeader({
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 bg-white dark:bg-[#0e1525] border border-slate-200/80 dark:border-white/10 shadow-2xs"
+      className="relative overflow-hidden rounded-[24px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 bg-gradient-to-bl from-[#0D111A] via-[#131A26] to-[#0E1722] text-white border border-amber-400/20 shadow-[0_14px_38px_rgba(10,13,20,0.24)]"
     >
       <div
-        className="absolute inset-y-0 right-0 w-1.5 rounded-r-2xl"
+        className="absolute -left-16 -top-16 w-48 h-48 rounded-full blur-3xl opacity-25 pointer-events-none"
+        style={{ backgroundColor: mod.color }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-y-0 right-0 w-1.5 rounded-r-[24px]"
         style={{ backgroundColor: mod.color }}
         aria-hidden="true"
       />
       <div className="relative flex items-center gap-3.5 pr-1">
         <div
-          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0 shadow-2xs"
+          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-2xl border border-white/15 flex items-center justify-center shrink-0 shadow-inner"
           style={{
-            backgroundColor: `color-mix(in srgb, ${mod.color} 10%, transparent)`,
-            color: mod.color,
+            backgroundColor: `color-mix(in srgb, ${mod.color} 22%, rgba(255,255,255,0.06))`,
+            color: '#fff',
           }}
         >
-          <Icon size={24} strokeWidth={1.85} />
+          <Icon size={24} strokeWidth={1.9} />
         </div>
         <div>
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight tracking-tight">
+          <h1 className="text-lg sm:text-xl font-black text-white leading-tight tracking-tight">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-2xs sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
+            <p className="text-2xs sm:text-xs font-medium text-stone-300/85 mt-1">{subtitle}</p>
           )}
         </div>
       </div>

@@ -106,7 +106,7 @@ export function Card({
       tabIndex={tabIndex}
       onKeyDown={onKeyDown}
       aria-label={ariaLabel}
-      className={`clinical-bento-card module-surface rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all duration-200 ${className}`}
+      className={`clinical-bento-card module-surface rounded-[22px] border border-stone-200/80 dark:border-white/10 transition-all duration-200 ${className}`}
     >
       {children}
     </div>

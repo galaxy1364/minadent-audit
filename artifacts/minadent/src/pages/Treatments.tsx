@@ -1713,7 +1713,7 @@ export default function Treatments() {
                 h.confirm()
                 openQuickTreatModal()
               }}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید درمان"
             >
               <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید درمان</span>
@@ -1728,7 +1728,7 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
               <Layers size={14} className="text-rose-600 dark:text-rose-400" />

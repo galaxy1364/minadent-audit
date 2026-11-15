@@ -99,7 +99,7 @@ export function ImplantNestedDossierDrawer({
               {pat?.phone && (
                 <a
                   href={`tel:${pat.phone.replace(/\D/g, '')}`}
-                  className="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 font-bold text-xs flex items-center gap-1.5 transition-colors touch-manipulation"
                 >
                   <Phone size={14} /> تماس مستقیم
                 </a>
@@ -111,7 +111,7 @@ export function ImplantNestedDossierDrawer({
                   if (onOpenPassport) onOpenPassport()
                   else setNestedSubDrawer('passport_preview')
                 }}
-                className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer touch-manipulation"
               >
                 <Award size={14} /> شناسنامه ITI
               </button>
@@ -119,7 +119,7 @@ export function ImplantNestedDossierDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold text-xs cursor-pointer touch-manipulation"
             >
               بستن
             </button>
@@ -143,7 +143,7 @@ export function ImplantNestedDossierDrawer({
                   h.tap()
                   setActiveTab(tab.id as any)
                 }}
-                className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                className={`flex-1 min-w-[120px] min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer touch-manipulation ${
                   isActive
                     ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'

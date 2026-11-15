@@ -573,7 +573,7 @@ export default function Archive() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -586,7 +586,7 @@ export default function Archive() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -786,7 +786,7 @@ export default function Archive() {
                             <button
                               type="button"
                               onClick={() => navigate(`/patients/${p.id}`)}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer"
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors press-scale cursor-pointer touch-manipulation"
                               title="مشاهده پرونده"
                             >
                               <Eye size={14} />
@@ -866,7 +866,7 @@ export default function Archive() {
                       <button
                         type="button"
                         onClick={() => navigate(`/patients/${p.id}`)}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                         title="مشاهده پرونده"
                       >
                         <Eye size={15} />

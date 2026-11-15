@@ -181,19 +181,19 @@ export function DentifyProLabWorkOrderModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer transition-colors"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer transition-colors touch-manipulation"
               aria-label="بستن"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
             <button
               type="button"
               onClick={handlePrintSlip}
-              className="p-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 flex items-center justify-center transition-colors touch-manipulation"
               title="چاپ فیش"
               data-testid="lab-slip-print-button"
             >
-              <Printer size={15} />
+              <Printer size={18} />
               <span className="sr-only">چاپ فیش (Print)</span>
             </button>
           </div>

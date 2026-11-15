@@ -703,7 +703,7 @@ export default function Radiology() {
                       {pat?.phone && (
                         <a
                           href={`tel:${pat.phone.replace(/\s+/g, '')}`}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-primary-600 bg-primary-50 dark:bg-primary-950/40 hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-colors press-scale cursor-pointer"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-primary-600 bg-primary-50 dark:bg-primary-950/40 hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-colors press-scale cursor-pointer touch-manipulation"
                           title={`تماس تلفنی مستقیم با ${pName} (${pat.phone})`}
                           aria-label={`تماس با ${pName}`}
                         >
@@ -715,7 +715,7 @@ export default function Radiology() {
                       <button
                         type="button"
                         onClick={() => setSelectedImage(img)}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-primary-600 dark:text-primary-400 bg-primary-50/50 hover:bg-primary-100 dark:hover:bg-primary-950/40 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-primary-600 dark:text-primary-400 bg-primary-50/50 hover:bg-primary-100 dark:hover:bg-primary-950/40 transition-colors press-scale cursor-pointer touch-manipulation"
                         title="نمایشگر تشخیصی"
                         aria-label="نمایشگر تشخیصی"
                       >
@@ -728,7 +728,7 @@ export default function Radiology() {
                           href={img.image_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition-colors press-scale"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition-colors press-scale touch-manipulation"
                           title="دانلود فایل تصویر"
                           aria-label="دانلود فایل تصویر"
                         >
@@ -745,7 +745,7 @@ export default function Radiology() {
                             const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${meta.label}${img.tooth_number ? `\nشماره دندان: ${toothLabel(img.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(img.taken_at || img.created_at)}${img.image_url ? `\nلینک تصویر:\n${img.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
                             window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`, '_blank')
                           }}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition-colors press-scale cursor-pointer"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition-colors press-scale cursor-pointer touch-manipulation"
                           title="ارسال در واتساپ"
                           aria-label="ارسال در واتساپ"
                         >
@@ -757,7 +757,7 @@ export default function Radiology() {
                       <button
                         type="button"
                         onClick={() => openEditImageModal(img)}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400 bg-amber-50/50 hover:bg-amber-100 dark:hover:bg-amber-950/40 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400 bg-amber-50/50 hover:bg-amber-100 dark:hover:bg-amber-950/40 transition-colors press-scale cursor-pointer touch-manipulation"
                         title="ویرایش مشخصات تصویر"
                         aria-label="ویرایش مشخصات تصویر"
                       >
@@ -768,7 +768,7 @@ export default function Radiology() {
                       <button
                         type="button"
                         onClick={() => handleDeleteImage(img)}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50/50 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50/50 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-colors press-scale cursor-pointer touch-manipulation"
                         title="آرشیو تصویر"
                         aria-label="آرشیو تصویر"
                       >
@@ -849,7 +849,7 @@ export default function Radiology() {
             <button
               type="button"
               onClick={openUploadModal}
-              className="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید تصویر رادیولوژی"
             >
               <Plus size={16} strokeWidth={2.6} />
@@ -1018,7 +1018,7 @@ export default function Radiology() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی رادیولوژی"
               placeholder="جستجوی بیمار، شماره پرونده (#)، دندان، نوع یا توضیحات..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
 
@@ -1026,7 +1026,7 @@ export default function Radiology() {
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             aria-label="فیلتر نوع تصویر رادیولوژی"
-            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه انواع تصویر</option>
             {imageTypes.map((t) => (

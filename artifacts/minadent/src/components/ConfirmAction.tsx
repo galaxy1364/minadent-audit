@@ -292,7 +292,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
                   onClose()
                 }}
                 aria-label="بستن"
-                className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-white/70 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-all press-scale touch-manipulation"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/70 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-all press-scale touch-manipulation"
               >
                 <X size={18} strokeWidth={2.4} />
               </button>

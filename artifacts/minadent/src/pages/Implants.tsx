@@ -1448,7 +1448,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={openCreateCaseModal}
-              className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید کیس ایمپلنت"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -1457,7 +1457,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={() => setDentifyImplantModalOpen(true)}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0 touch-manipulation"
               data-testid="dentify-implant-modal-button"
               aria-label="شناسنامه بالینی دنتیفای پرو"
             >
@@ -1517,7 +1517,7 @@ export default function Implants() {
                 h.select()
                 setQuickFilter(pill.key as any)
               }}
-              className={`shrink-0 px-4 py-2 min-h-[38px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
+              className={`shrink-0 px-4 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
                   ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-xs font-black'
                   : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
@@ -1549,7 +1549,7 @@ export default function Implants() {
             h.confirm()
             openCreateCaseModal()
           }}
-          className="px-4 py-2 min-h-[38px] rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1.5 shrink-0"
+          className="px-4 py-2 min-h-[44px] rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
           aria-label="افزودن"
         >
           <Plus size={16} strokeWidth={2.8} />
@@ -1645,7 +1645,7 @@ export default function Implants() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="جستجوی پرونده‌های ایمپلنت"
                 placeholder="جستجو بیمار..."
-                className="w-full pr-10 pl-3 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             {/* Dual View Modes Toggler: Grid vs Table */}

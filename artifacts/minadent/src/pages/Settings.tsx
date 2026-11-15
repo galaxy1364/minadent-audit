@@ -1416,7 +1416,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setNewPromoModal(true)}
-              className="w-10 h-10 rounded-2xl bg-slate-700 dark:bg-slate-800 text-white flex items-center justify-center shadow-xs hover:bg-slate-800 transition-all cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-slate-700 dark:bg-slate-800 text-white flex items-center justify-center shadow-xs hover:bg-slate-800 transition-all cursor-pointer touch-manipulation"
               aria-label="افزودن تبلیغ جدید"
               title="افزودن تبلیغ"
             >
@@ -1442,7 +1442,7 @@ export default function Settings() {
                     <button
                       type="button"
                       onClick={() => handleDeletePromo(p.id)}
-                      className="w-8 h-8 rounded-xl bg-white/80 dark:bg-slate-800 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 flex items-center justify-center transition-all cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/80 dark:bg-slate-800 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 flex items-center justify-center transition-all cursor-pointer touch-manipulation"
                       title="حذف"
                       aria-label={`حذف تبلیغ ${p.title}`}
                     >
@@ -1451,7 +1451,7 @@ export default function Settings() {
                     <button
                       type="button"
                       onClick={() => handleTogglePromo(p.id)}
-                      className="w-8 h-8 rounded-xl bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition-all cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition-all cursor-pointer touch-manipulation"
                       title={p.active ? 'غیرفعال کردن' : 'فعال کردن'}
                       aria-label={`تغییر وضعیت تبلیغ ${p.title}`}
                     >
@@ -2348,14 +2348,14 @@ export default function Settings() {
                             type="time"
                             value={sched.start_time}
                             onChange={(e) => updateDayTime(day, 'start_time', e.target.value)}
-                            className="flex-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 text-xs bg-white dark:bg-slate-700"
+                            className="flex-1 min-h-[44px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-base sm:text-xs bg-white dark:bg-slate-700"
                           />
                           <span className="text-slate-400 text-xs">تا</span>
                           <input
                             type="time"
                             value={sched.end_time}
                             onChange={(e) => updateDayTime(day, 'end_time', e.target.value)}
-                            className="flex-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 text-xs bg-white dark:bg-slate-700"
+                            className="flex-1 min-h-[44px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-base sm:text-xs bg-white dark:bg-slate-700"
                           />
                         </div>
                       ) : (

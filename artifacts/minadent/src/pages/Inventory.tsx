@@ -496,14 +496,14 @@ export default function Inventory() {
                 setScannerOpen(true)
               }}
               variant="secondary"
-              className="flex-1 sm:flex-initial min-h-[40px] rounded-xl"
+              className="flex-1 sm:flex-initial min-h-[44px] rounded-xl touch-manipulation"
             >
               <ScanLine size={16} className="inline ml-1" /> اسکن بارکد
             </Button>
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="افزودن اقلام جدید"
             >
               <Plus size={16} strokeWidth={2.6} />
@@ -812,7 +812,7 @@ export default function Inventory() {
                                 onClick={() => handleQuickIncrement(i)}
                                 aria-label="افزایش یک عدد موجودی"
                                 title="افزایش سریع موجودی (+۱)"
-                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition-all-smooth press-scale border border-emerald-200/60 dark:border-emerald-800/40"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition-all-smooth press-scale border border-emerald-200/60 dark:border-emerald-800/40 touch-manipulation"
                               >
                                 <Plus size={16} />
                               </button>
@@ -820,7 +820,7 @@ export default function Inventory() {
                                 onClick={() => handleQuickDecrement(i)}
                                 aria-label="مصرف یا کاهش یک عدد موجودی"
                                 title="ثبت مصرف و کاهش موجودی (-۱)"
-                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 flex items-center justify-center transition-all-smooth press-scale border border-amber-200/60 dark:border-amber-800/40"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 flex items-center justify-center transition-all-smooth press-scale border border-amber-200/60 dark:border-amber-800/40 touch-manipulation"
                               >
                                 <Minus size={16} />
                               </button>
@@ -828,7 +828,7 @@ export default function Inventory() {
                                 onClick={() => openEditModal(i)}
                                 aria-label="ویرایش کالا"
                                 title="ویرایش کالا"
-                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/60"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                               >
                                 <Edit2 size={16} />
                               </button>
@@ -836,7 +836,7 @@ export default function Inventory() {
                                 onClick={() => handleDelete(i)}
                                 aria-label="غیرفعال کردن کالا"
                                 title="غیرفعال‌سازی"
-                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition-all-smooth press-scale border border-rose-200/60 dark:border-rose-800/40"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition-all-smooth press-scale border border-rose-200/60 dark:border-rose-800/40 touch-manipulation"
                               >
                                 <Archive size={16} />
                               </button>

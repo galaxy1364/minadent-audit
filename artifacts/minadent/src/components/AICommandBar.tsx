@@ -508,7 +508,7 @@ export default function AICommandBar() {
             {/* Voice button */}
             <button
               onClick={toggleVoice}
-              className={`w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl transition-all press-scale touch-manipulation ${listening ? 'bg-error-100 text-error-600 animate-pulse' : 'text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800'}`}
+              className={`w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl transition-all press-scale touch-manipulation ${listening ? 'bg-error-100 text-error-600 animate-pulse' : 'text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800'}`}
               aria-label="ورودی صوتی"
             >
               {listening ? <MicOff size={18} /> : <Mic size={18} />}
@@ -521,7 +521,7 @@ export default function AICommandBar() {
                 setResult(null)
               }}
               aria-label="بستن"
-              className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
             >
               <X size={18} strokeWidth={2.4} />
             </button>

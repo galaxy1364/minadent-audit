@@ -111,7 +111,7 @@ export function FlootNestedDrawer({
                   h.tap()
                   onBack()
                 }}
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition-colors shrink-0"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition-colors shrink-0 touch-manipulation"
                 aria-label="بازگشت به سطح قبلی"
               >
                 <ChevronRight size={18} />
@@ -153,7 +153,7 @@ export function FlootNestedDrawer({
               h.cancel()
               onClose()
             }}
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors shrink-0 press-scale cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors shrink-0 press-scale cursor-pointer touch-manipulation"
             aria-label="بستن پنجره"
           >
             <X size={18} />

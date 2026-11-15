@@ -507,19 +507,19 @@ export default function Roadmap() {
 
   return (
     <div className="space-y-6 pb-20 animate-in fade-in duration-300">
-      {/* Floot Luminous Hero */}
+      {/* Obsidian & Ivory Pro Roadmap Hero */}
       <div
         data-testid="floot-roadmap-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-l from-violet-50/90 via-indigo-50/60 to-purple-100/50 dark:from-slate-900/90 dark:via-violet-950/40 dark:to-slate-900/90 border border-violet-200/70 dark:border-violet-800/60 shadow-xs"
+        className="clinical-bento-card p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 dark:bg-slate-800/90 shadow-xs border border-violet-200/60 dark:border-violet-700/50 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
-              <Sparkles size={24} strokeWidth={2.2} />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-600/10 dark:bg-violet-500/15 shadow-xs border border-violet-500/25 flex items-center justify-center text-violet-700 dark:text-violet-300 shrink-0">
+              <Sparkles size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   نقشه راه و مرکز هوشمندی مینادنت
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-violet-600/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
@@ -527,7 +527,7 @@ export default function Roadmap() {
                   <span>هوشمندی بین‌ماژولی و پایش سلامت سیستم</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {`ماتریس جامع صفر تا صد قابلیت‌های بالینی، هوشمندی بین‌ماژولی و پایش سلامت سیستم — نسخه ${toPersianDigits(APP_VERSION)}`}
               </p>
             </div>

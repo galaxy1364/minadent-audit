@@ -1485,7 +1485,7 @@ export default function Appointments() {
             className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${
               showSearch
                 ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                : 'bg-white text-slate-700 hover:text-slate-900 border-slate-200/90 shadow-xs'
+                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border-slate-200/90 dark:border-slate-700 shadow-xs'
             }`}
             aria-label="جستجوی نوبت بر اساس نام بیمار"
             title="جستجو در نوبت‌ها"
@@ -1534,7 +1534,7 @@ export default function Appointments() {
                 w.document.close()
               }
             }}
-            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-white text-slate-700 hover:text-slate-900 border border-slate-200/90 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs"
+            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs"
             title="پرینت نوبت‌نامه امروز"
             aria-label="پرینت نوبت‌نامه امروز"
           >
@@ -2814,11 +2814,11 @@ export default function Appointments() {
             {wizardStep === 3 && (
               <div className="space-y-4">
                 {/* Summary card */}
-                <div className="rounded-2xl border border-primary-100 bg-gradient-to-br from-primary-50/60 to-white p-4 space-y-2.5">
-                  <p className="text-xs font-bold text-primary-700 mb-1">پیش‌نمایش نوبت</p>
+                <div className="clinical-bento-card p-4 space-y-2.5">
+                  <p className="text-xs font-bold text-teal-700 dark:text-teal-300 mb-1">پیش‌نمایش نوبت</p>
                   <div className="flex items-center gap-2.5 text-sm">
                     <User size={16} className="text-slate-400" />
-                    <span className="text-slate-700">
+                    <span className="text-slate-800 dark:text-slate-200">
                       {wizardData.patient_id
                         ? (() => {
                             const p = patients.find((p) => p.id === wizardData.patient_id)
@@ -2829,7 +2829,7 @@ export default function Appointments() {
                   </div>
                   <div className="flex items-center gap-2.5 text-sm">
                     <Stethoscope size={16} className="text-slate-400" />
-                    <span className="text-slate-700">
+                    <span className="text-slate-800 dark:text-slate-200">
                       {wizardData.doctor_id
                         ? (() => {
                             const d = doctors.find((d) => d.id === wizardData.doctor_id)

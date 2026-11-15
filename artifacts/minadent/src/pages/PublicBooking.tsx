@@ -126,15 +126,15 @@ export default function PublicBooking() {
   if (done) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-50 p-4 sm:p-6"
+        className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 sm:p-6"
         dir="rtl"
       >
-        <div className="max-w-md w-full bg-white/95 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-6 text-center shadow-xl space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto text-emerald-600 shadow-sm animate-bounce">
+        <div className="clinical-bento-card max-w-md w-full p-6 text-center space-y-5">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 shadow-sm animate-bounce">
             <CheckCircle2 size={32} />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold text-slate-800 mb-1">درخواست شما با موفقیت ثبت شد</h1>
+            <h1 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">درخواست شما با موفقیت ثبت شد</h1>
             <p className="text-xs text-slate-500 leading-relaxed">
               همکاران ما در کلینیک دندانپزشکی مینا به‌زودی جهت هماهنگی نهایی با شماره{' '}
               <span className="font-mono font-bold text-primary-600 dir-ltr inline-block">
@@ -237,12 +237,12 @@ export default function PublicBooking() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-50" dir="rtl">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950" dir="rtl">
       <div className="max-w-md mx-auto px-5 py-8">
         <div className="flex flex-col items-center mb-6">
           <MinadentLogo size={56} />
-          <h1 className="text-lg font-extrabold text-slate-800 mt-3">درخواست نوبت آنلاین</h1>
-          <p className="text-xs text-slate-500 mt-1">فرم زیر را پر کنید تا همکاران ما با شما تماس بگیرند</p>
+          <h1 className="text-lg font-extrabold text-slate-900 dark:text-white mt-3">درخواست نوبت آنلاین</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">فرم زیر را پر کنید تا همکاران ما با شما تماس بگیرند</p>
         </div>
 
         {/* ── World-Class Patient Self-Booking Portal Launcher (Matching Image 4) ── */}

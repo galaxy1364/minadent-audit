@@ -23,29 +23,29 @@ export function ModuleHeader({
 
   return (
     <div
-      className="relative overflow-hidden rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 border border-slate-200/70 dark:border-slate-700/60 shadow-xs"
-      style={{
-        background: `linear-gradient(135deg, color-mix(in srgb, ${mod.color} 10%, white) 0%, color-mix(in srgb, ${mod.color} 22%, white) 100%)`,
-      }}
+      className="relative overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 bg-white dark:bg-[#0e1525] border border-slate-200/80 dark:border-white/10 shadow-2xs"
     >
-      <div className="dark:bg-slate-900/95 absolute inset-0 -z-10 dark:block hidden" />
       <div
-        className="absolute -top-10 -left-10 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-40 breathe-slow"
-        style={{ background: `radial-gradient(circle, ${mod.color}, transparent 70%)` }}
+        className="absolute inset-y-0 right-0 w-1.5 rounded-r-2xl"
+        style={{ backgroundColor: mod.color }}
+        aria-hidden="true"
       />
-      <div className="relative flex items-center gap-3.5">
+      <div className="relative flex items-center gap-3.5 pr-1">
         <div
-          className="w-13 h-13 min-w-[52px] min-h-[52px] rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center shrink-0"
-          style={{ color: mod.color }}
+          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0 shadow-2xs"
+          style={{
+            backgroundColor: `color-mix(in srgb, ${mod.color} 10%, transparent)`,
+            color: mod.color,
+          }}
         >
-          <Icon size={28} strokeWidth={2.2} />
+          <Icon size={24} strokeWidth={1.85} />
         </div>
         <div>
           <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight tracking-tight">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-2xs sm:text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">{subtitle}</p>
+            <p className="text-2xs sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
           )}
         </div>
       </div>
@@ -69,16 +69,19 @@ export function ModuleStatCard({
   if (!mod) return null
 
   return (
-    <div className="relative overflow-hidden rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700/70 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-xs hover:shadow-md transition-all-smooth press-scale">
+    <div className="clinical-bento-card relative overflow-hidden p-3.5 press-scale">
       <div className="relative flex items-center gap-3">
         <div
-          className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center shrink-0"
-          style={{ color: mod.color }}
+          className="w-10 h-10 rounded-xl border border-slate-200/60 dark:border-white/10 flex items-center justify-center shrink-0"
+          style={{
+            backgroundColor: `color-mix(in srgb, ${mod.color} 11%, transparent)`,
+            color: mod.color,
+          }}
         >
-          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 22, strokeWidth: 2.2 }) : icon}
+          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 20, strokeWidth: 1.9 }) : icon}
         </div>
         <div className="min-w-0">
-          <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">{label}</p>
+          <p className="text-2xs font-semibold text-slate-500 dark:text-slate-400 truncate">{label}</p>
           <p className="text-base font-black text-slate-900 dark:text-slate-100 whitespace-normal break-words tabular-nums">
             {value}
           </p>

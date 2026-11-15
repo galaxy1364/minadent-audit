@@ -1,11 +1,11 @@
-/**
+﻿/**
  * Single source of truth for the currently-running app version.
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.68'
-export const BUILD_DATE = '2026-11-10'
-export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-54'
+export const APP_VERSION = '3.8.76'
+export const BUILD_DATE = '2026-11-15'
+export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-62'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',
   'MD-CLINICAL-LOOP-02',
@@ -73,6 +73,13 @@ export const AUDIT_EXTENDED_LOOP_PHASES = [
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62',
   'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-63',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-64',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-65',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-66',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-67',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-68',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-69',
+  'MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-70',
 ] as const
 export const RELEASE_NOTES =
-  'نسخه ۳.۸.۶۸ (شناسه ممیزی MD-AUDIT-20261106-54 / فاز ۴ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-63 / سیر تکامل نسخه‌ها: ۳.۸.۶۴ -> ۳.۸.۶۵ -> ۳.۸.۶۶ -> ۳.۸.۶۷ -> ۳.۸.۶۸) — ارتقای فوق‌هوشمند اسکلت چندسکویی بر پایه استانداردهای بدون اسکرول کیوبانک و بانک مهر، مهار پرش رنگی وب‌ویو اندروید به #F8FAFC، حذف تداخل رفرش سخت SwipeRefreshLayout، رفع ناپدید شدن استاتوس بار آیفون در حالت لایت، ارتقای ابعاد اهداف لمسی به ۴۴x۴۴ پیکسل (WCAG 2.5.5 / 2.5.8)، افزودن پدینگ ایمن افقی px-safe برای چرخش لنداسکیپ و ناچ، و ایزولاسیون استانداردهای BiDi مبالغ ریالی و کدهای صیاد.'
+  'نسخه ۳.۸.۷۵ (شناسه ممیزی MD-AUDIT-20261106-61 / فاز ۵ / چرخه‌ها: MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-70 (کپسول‌های آماری موبایل در پرسنل، گزارشات، تقویم، لابراتوار، ایمپلنت و مالی شخصی) / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-61 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-62 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-63 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-64 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-65 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-66 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-67 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-68 / MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-69 / سیر تکامل: ۳.۸.۷۰ -> ۳.۸.۷۱ -> ۳.۸.۷۲ -> ۳.۸.۷۳ -> ۳.۸.۷۴ -> ۳.۸.۷۵) — ناوبری پیشرفته کیبورد در چارت دندانپزشکی با کلیدهای جهتی و بازخورد هپتیک فیزیکی، رینگ فوکوس با کنتراست بالا طبق WCAG 2.2 AA، ارتقای جامع معماری بدون اسکرول و کیوبانک، و ارگونومی فوق‌پیشرفته چندسکویی PWA/APK/IPA.'

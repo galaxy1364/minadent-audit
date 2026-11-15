@@ -106,7 +106,7 @@ export function Card({
       tabIndex={tabIndex}
       onKeyDown={onKeyDown}
       aria-label={ariaLabel}
-      className={`module-surface gemini-ambient-card card-tactile-3d rounded-card border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 ${className}`}
+      className={`clinical-bento-card module-surface rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all duration-200 ${className}`}
     >
       {children}
     </div>

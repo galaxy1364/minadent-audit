@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>مینادنتال — سامانه هوشمند کلینیک دندانپزشکی</title>
   <meta name="description" content="سیستم فوق‌هوشمند مدیریت مطب دندانپزشکی مینادنتال — نوبت‌دهی، پرونده بیماران، صورت‌حساب و تقویم درمانی." />
   <meta name="robots" content="noindex, nofollow" />
@@ -31,15 +31,15 @@
       }
     })()
   </script>
-  <link rel="manifest" href="/manifest.json?v=3.8.68" />
+  <link rel="manifest" href="/manifest.json?v=3.8.76" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="مینادنتال" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="theme-color" content="#7c3aed" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#060a12" />
   <!-- MOD-FIX-020 | Apply the colour scheme before first paint.
        The `dark` class used to be toggled only inside the header toggle's
        onClick, so it was never applied during boot: a user whose system asked
@@ -76,13 +76,13 @@
         animation: minadentFadeIn 3s ease forwards;
       }
     </style>
-    <div id="minadent-boot-fallback" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:system-ui,-apple-system,sans-serif;">
-      <div style="background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(226,232,240,0.8);border-radius:28px;padding:28px;max-width:380px;width:100%;text-align:center;box-shadow:0 25px 50px -12px rgba(124,58,237,0.15);">
-        <div style="width:60px;height:60px;margin:0 auto 16px;border-radius:20px;background:linear-gradient(135deg,#7c3aed,#0d9488);display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;box-shadow:0 8px 20px rgba(124,58,237,0.3);">🦷</div>
-        <h2 style="font-size:18px;font-weight:900;color:#0f172a;margin-bottom:6px;">سامانه مدیریت مطب مینادنت</h2>
-        <p style="font-size:13px;color:#64748b;margin-bottom:18px;line-height:1.6;">در حال راه‌اندازی و بارگذاری ماژول‌های فوق‌پیشرفته کلینیک...</p>
-        <button id="minadent-force-refresh-btn" type="button" class="minadent-auto-show-btn" style="width:100%;padding:12px 18px;border-radius:16px;border:none;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 20px -5px rgba(124,58,237,0.4);">
-          🔄 پاکسازی حافظه موقت و بارگذاری مجدد
+    <div id="minadent-boot-fallback" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:system-ui,-apple-system,sans-serif;background:#060a12;">
+      <div style="background:rgba(14,21,37,0.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.09);border-radius:24px;padding:32px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px -12px rgba(0,0,0,0.6);">
+        <div style="width:56px;height:56px;margin:0 auto 18px;border-radius:16px;background:linear-gradient(135deg,#059669,#0d9488);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:0 8px 24px rgba(5,150,105,0.35);">◆</div>
+        <h2 style="font-size:18px;font-weight:800;color:#f8fafc;margin-bottom:6px;letter-spacing:-0.01em;">مینادنتال کلینیک پرو</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:20px;line-height:1.6;">در حال آماده‌سازی میز کار بالینی و همگام‌سازی داده‌ها...</p>
+        <button id="minadent-force-refresh-btn" type="button" class="minadent-auto-show-btn" style="width:100%;padding:12px 18px;border-radius:12px;border:1px solid rgba(16,185,129,0.4);background:linear-gradient(135deg,#059669,#047857);color:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 20px -4px rgba(5,150,105,0.4);">
+          بازنشانی حافظه موقت و ورود مجدد
         </button>
       </div>
     </div>

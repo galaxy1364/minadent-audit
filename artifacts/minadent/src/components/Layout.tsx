@@ -33,9 +33,14 @@ import {
   Zap,
   Lock,
   User,
+  PanelRightClose,
+  PanelRightOpen,
+  Command,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
+import { CommandPalette } from './CommandPalette'
 import { usePrivacyMode } from '../lib/privacyMask'
+import { useBackDismiss } from '../hooks/useBackDismiss'
 import { colorTokens } from '../lib/colorTokens'
 import AICommandBar from './AICommandBar'
 import { DynamicIsland, pushIslandNotification } from './DynamicIsland'
@@ -122,7 +127,7 @@ function DarkModeToggle() {
       }}
       aria-label={dark ? 'حالت روشن' : 'حالت تاریک'}
       title={dark ? 'تغییر به حالت روشن' : 'تغییر به حالت شب / تاریک'}
-      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+      className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
     >
       {dark ? <Sun size={17} strokeWidth={2.4} className="drop-shadow-xs" /> : <Moon size={17} strokeWidth={2.4} className="drop-shadow-xs" />}
     </button>
@@ -151,7 +156,7 @@ function PrivacyModeToggle() {
           ? 'حالت محرمانگی پیشخوان فعال است (کد ملی و تلفن ماسک شده) — جهت نمایش کامل کلیک کنید'
           : 'حالت محرمانگی پیشخوان (مخفی‌سازی کد ملی و تلفن در برابر مراجعین)'
       }
-      className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl border transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer ${
+      className={`relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-xl sm:rounded-2xl border transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer ${
         privacyMode
           ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20 shadow-[0_2px_8px_rgba(16,185,129,0.15)]'
           : 'border-teal-200/80 dark:border-teal-800/80 bg-teal-500/10 text-teal-700 dark:text-teal-300 shadow-xs'
@@ -529,6 +534,7 @@ const MODULE_PASTEL_CLASS: Record<string, string> = {
 
 // ── More drawer (Enterprise Services Hub) ─────────────────────────────
 export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useBackDismiss(open, onClose)
   const navigate = useNavigate()
   const location = useLocation()
   const { profile, signOut } = useAuth()
@@ -781,16 +787,8 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   )
 }
 
-// ── Bottom Tab Bar ──────────────────────────────────────
-export function BottomTabBar() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const { profile, signOut } = useAuth()
-  const [moreOpen, setMoreOpen] = useState(false)
+function useOpenWorkCounts() {
   const [openWork, setOpenWork] = useState<Record<string, OpenWork>>({})
-  const isActive = (path: string) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path))
-  const effectiveRole = profile?.role || undefined
-
   useEffect(() => {
     let cancelled = false
     const today = new Date().toISOString().slice(0, 10)
@@ -810,6 +808,18 @@ export function BottomTabBar() {
       cancelled = true
     }
   }, [])
+  return openWork
+}
+
+// ── Bottom Tab Bar ──────────────────────────────────────
+export function BottomTabBar() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { profile, signOut } = useAuth()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const openWork = useOpenWorkCounts()
+  const isActive = (path: string) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path))
+  const effectiveRole = profile?.role || undefined
   const visiblePrimary = primaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
   const visibleSecondary = secondaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
   const isMoreActive =
@@ -835,30 +845,13 @@ export function BottomTabBar() {
 
   return (
     <>
-      {/* MOD-FIX-023 | The dock is centred with auto margins, never with a
-         translate. */}
-      {/* Quick Action Lightning Button: visible on desktop, hidden on mobile to avoid obscuring touch controls */}
-      <button
-        type="button"
-        onClick={() => {
-          h.pop()
-          window.dispatchEvent(new CustomEvent('minadent-open-clinic-ai'))
-        }}
-        aria-label="دسترسی سریع و میانبرها"
-        title="دسترسی سریع و دستیار هوشمند"
-        className="hidden lg:flex fixed bottom-24 left-6 z-40 w-12 h-12 rounded-full bg-[#D4F400] hover:bg-[#c2e000] active:scale-95 text-slate-900 shadow-xl items-center justify-center font-black transition-all press-scale cursor-pointer border-2 border-white/80 dark:border-slate-800"
-        data-testid="floating-quick-action-lightning-btn"
-      >
-        <Zap size={22} className="fill-slate-900 text-slate-900" />
-      </button>
-
       <nav
-        className="bottom-dock floot-dock-floating fixed bottom-0 left-0 right-0 z-40 tab-bar pb-safe px-safe sm:bottom-4 sm:mx-auto sm:w-[94%] sm:max-w-2xl sm:rounded-3xl sm:pb-0"
+        className="bottom-dock clinical-mobile-dock lg:hidden fixed bottom-2.5 left-2.5 right-2.5 z-40 tab-bar pb-safe px-safe rounded-[22px] sm:mx-auto sm:max-w-xl"
         role="navigation"
         aria-label="ناوبری اصلی"
       >
-        <div className="flex items-center justify-around h-[4.75rem] max-w-2xl mx-auto px-1 sm:px-2 w-full">
-          {/* Mobile Bottom Dock (sm:hidden) matching Photos 1-4 */}
+        <div className="flex items-center justify-around h-[4.25rem] px-1.5 w-full">
+          {/* Mobile Bottom Dock (sm:hidden) */}
           <div className="flex sm:hidden items-center justify-around w-full">
             {mobileNavItems.map((item) => {
               const Icon = item.icon
@@ -878,13 +871,13 @@ export function BottomTabBar() {
                   className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 >
                   {active ? (
-                    <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
-                      <Icon size={18} strokeWidth={2.5} />
-                      <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{item.label}</span>
+                    <div className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center gap-1 font-bold transition-all duration-200">
+                      <Icon size={18} strokeWidth={2.2} />
+                      <span className="tab-bar-label text-2xs font-bold leading-none text-white">{item.label}</span>
                       {w && w.count > 0 && (
                         <span
-                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
-                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
@@ -892,18 +885,18 @@ export function BottomTabBar() {
                       )}
                     </div>
                   ) : (
-                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
-                      <Icon size={20} strokeWidth={2.1} />
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                      <Icon size={19} strokeWidth={1.9} />
                       {w && w.count > 0 && (
                         <span
-                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
-                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -921,14 +914,14 @@ export function BottomTabBar() {
               className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
             >
               {isMoreActive ? (
-                <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
-                  <MoreHorizontal size={18} strokeWidth={2.5} />
-                  <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                <div className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center gap-1 font-bold transition-all duration-200">
+                  <MoreHorizontal size={18} strokeWidth={2.2} />
+                  <span className="tab-bar-label text-2xs font-bold leading-none text-white">{currentMod ? currentMod.label : 'بیشتر'}</span>
                 </div>
               ) : (
-                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
-                  <MoreHorizontal size={20} strokeWidth={2.1} />
-                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                  <MoreHorizontal size={19} strokeWidth={1.9} />
+                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>
@@ -936,7 +929,7 @@ export function BottomTabBar() {
             </button>
           </div>
 
-          {/* Desktop/Tablet Tab Bar (hidden sm:flex) */}
+          {/* Tablet Tab Bar (sm to lg) */}
           <div className="hidden sm:flex items-center justify-around w-full">
             {visiblePrimary.map((item: ModuleIdentity) => {
               const Icon = item.icon
@@ -956,13 +949,13 @@ export function BottomTabBar() {
                   className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 >
                   {active ? (
-                    <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
-                      <Icon size={18} strokeWidth={2.5} />
-                      <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{item.label}</span>
+                    <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center gap-1.5 font-bold transition-all duration-200">
+                      <Icon size={18} strokeWidth={2.2} />
+                      <span className="tab-bar-label text-xs font-bold leading-none text-white">{item.label}</span>
                       {w && w.count > 0 && (
                         <span
-                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
-                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
@@ -970,18 +963,18 @@ export function BottomTabBar() {
                       )}
                     </div>
                   ) : (
-                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
-                      <Icon size={20} strokeWidth={2.1} />
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                      <Icon size={19} strokeWidth={1.9} />
                       {w && w.count > 0 && (
                         <span
-                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center shadow-xs"
-                          style={{ backgroundColor: LEVEL_COLORS[w.level] }}
+                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -999,14 +992,14 @@ export function BottomTabBar() {
               className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
             >
               {isMoreActive ? (
-                <div className="dock-active-pill px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl flex items-center gap-1 font-bold transition-all duration-300 scale-105 shadow-md">
-                  <MoreHorizontal size={18} strokeWidth={2.5} />
-                  <span className="tab-bar-label text-2xs sm:text-xs font-black leading-none">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center gap-1.5 font-bold transition-all duration-200">
+                  <MoreHorizontal size={18} strokeWidth={2.2} />
+                  <span className="tab-bar-label text-xs font-bold leading-none text-white">{currentMod ? currentMod.label : 'بیشتر'}</span>
                 </div>
               ) : (
-                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-300 dark:text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
-                  <MoreHorizontal size={20} strokeWidth={2.1} />
-                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-300 dark:text-slate-400 group-hover:text-white">
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
+                  <MoreHorizontal size={19} strokeWidth={1.9} />
+                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>
@@ -1046,7 +1039,7 @@ function LogoutButton() {
         }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
+        className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer"
       >
         <LogOut size={16} strokeWidth={2.4} />
       </button>
@@ -1074,7 +1067,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible"
+      className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 sm:min-w-[44px] sm:min-h-[44px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible"
     >
       <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
@@ -1174,6 +1167,188 @@ function DockLockAndSaveButton() {
   )
 }
 
+export const SIDEBAR_GROUPS: { title: string; keys: (keyof typeof modules)[] }[] = [
+  { title: 'میز کار و پذیرش', keys: ['dashboard', 'appointments', 'calendar', 'waitingList'] },
+  { title: 'پرونده و بالین', keys: ['patients', 'treatments', 'radiology', 'prescriptions', 'implants', 'laboratory'] },
+  { title: 'مالی و اداری', keys: ['billing', 'personalFinance', 'insurance', 'reports', 'inventory'] },
+  { title: 'ارتباطات و سیستم', keys: ['reminders', 'sms', 'staff', 'archive', 'settings', 'roadmap'] },
+]
+
+function DesktopSidebar({
+  collapsed,
+  onToggleCollapse,
+  onOpenCommandPalette,
+}: {
+  collapsed: boolean
+  onToggleCollapse: () => void
+  onOpenCommandPalette: () => void
+}) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { profile } = useAuth()
+  const openWork = useOpenWorkCounts()
+  const role = profile?.role || undefined
+
+  const isActive = (path: string) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
+
+  return (
+    <aside
+      className={`clinical-sidebar hidden lg:flex flex-col shrink-0 h-[100dvh] transition-all duration-200 select-none z-30 ${
+        collapsed ? 'w-[76px]' : 'w-64'
+      }`}
+      aria-label="منوی اصلی دسکتاپ"
+    >
+      {/* Brand Header */}
+      <div className={`flex items-center h-[58px] px-3.5 border-b border-slate-200/70 dark:border-white/10 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            navigate('/')
+          }}
+          className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+          title="مینادنتال کلینیک پرو"
+        >
+          <MinadentLogo size={32} className="group-hover:scale-105 transition-transform" />
+          {!collapsed && (
+            <div className="text-right min-w-0">
+              <span className="block text-sm font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                مینادنتال پرو
+              </span>
+              <span className="block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                Clinical Obsidian v{APP_VERSION}
+              </span>
+            </div>
+          )}
+        </button>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              onToggleCollapse()
+            }}
+            aria-label="جمع‌کردن منوی کناری"
+            title="جمع‌کردن منوی کناری"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <PanelRightClose size={16} />
+          </button>
+        )}
+      </div>
+
+      {/* Quick Command Search */}
+      <div className="px-3 pt-3 pb-1">
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            onOpenCommandPalette()
+          }}
+          aria-label="جستجوی سریع فرمان‌ها"
+          title="جستجوی سریع (Ctrl+K)"
+          className={`w-full flex items-center ${collapsed ? 'justify-center px-0' : 'justify-between px-3'} h-9 rounded-xl bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/70 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-slate-500 dark:text-slate-400 text-xs transition-colors cursor-pointer`}
+        >
+          <span className="flex items-center gap-2">
+            <Search size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+            {!collapsed && <span className="font-medium">جستجوی سریع...</span>}
+          </span>
+          {!collapsed && (
+            <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono text-slate-500">
+              ⌘K
+            </kbd>
+          )}
+        </button>
+      </div>
+
+      {/* Grouped Navigation */}
+      <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+        {SIDEBAR_GROUPS.map((group) => {
+          const items = group.keys
+            .map((k) => modules[k])
+            .filter((m): m is ModuleIdentity => Boolean(m) && canAccess(role, m.path))
+          if (items.length === 0) return null
+          return (
+            <div key={group.title} className="space-y-1">
+              {!collapsed && (
+                <p className="px-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                  {group.title}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const Icon = item.icon
+                  const active = isActive(item.path)
+                  const w = openWork[item.path]
+                  return (
+                    <button
+                      key={item.path}
+                      type="button"
+                      onPointerEnter={() => prefetchRoute(item.path)}
+                      onClick={() => {
+                        h.select()
+                        navigate(item.path, { replace: active && location.pathname !== item.path })
+                      }}
+                      aria-label={item.label}
+                      aria-current={active ? 'page' : undefined}
+                      title={collapsed ? item.label : undefined}
+                      className={`relative w-full flex items-center ${collapsed ? 'justify-center px-0' : 'justify-between px-2.5'} py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${
+                        active
+                          ? 'bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <span className="absolute right-0 top-1.5 bottom-1.5 w-[3px] rounded-l-full bg-emerald-600 dark:bg-emerald-400" />
+                      )}
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="shrink-0 transition-transform group-hover:scale-105"
+                          style={{ color: active ? undefined : item.color }}
+                        >
+                          <Icon size={18} strokeWidth={active ? 2 : 1.75} />
+                        </span>
+                        {!collapsed && <span className="truncate">{item.label}</span>}
+                      </span>
+                      {!collapsed && w && w.count > 0 && (
+                        <span
+                          className="min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
+                        >
+                          {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
+      </nav>
+
+      {/* Expand button when collapsed */}
+      {collapsed && (
+        <div className="p-2.5 border-t border-slate-200/70 dark:border-white/10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              onToggleCollapse()
+            }}
+            aria-label="بازکردن منوی کناری"
+            title="بازکردن منوی کناری"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <PanelRightOpen size={18} />
+          </button>
+        </div>
+      )}
+    </aside>
+  )
+}
+
 export function LayoutInner({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -1264,6 +1439,37 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
   const [roleMenuOpen, setRoleMenuOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('minadent-sidebar-collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('minadent-sidebar-collapsed', String(next))
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const handleConfirmLogout = async () => {
     setLoggingOut(true)
@@ -1278,22 +1484,23 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="qbank-app-shell h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-50 dark:bg-slate-950 flex flex-col w-full max-w-full select-none"
+      className="qbank-app-shell h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row w-full max-w-full select-none"
       dir="rtl"
     >
-      <div className="module-page-bg" aria-hidden="true">
-        <div className="module-page-blob module-page-blob-1" />
-        <div className="module-page-blob module-page-blob-2" />
-        <div className="module-page-blob module-page-blob-3" />
-        <div className="module-page-blob module-page-blob-4" />
-      </div>
+      <DesktopSidebar
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebar}
+        onOpenCommandPalette={() => setCommandOpen(true)}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 relative">
       <header
         ref={headerRef}
-        className="app-header raised-surface sticky top-0 z-40 glass dark:glass border-b border-white/60 dark:border-white/10 pt-safe px-safe transition-colors duration-200 transform-gpu"
+        className="app-header raised-surface sticky top-0 z-40 pt-safe px-safe transition-colors duration-200 transform-gpu"
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
-        <div className="flex items-center justify-between px-2.5 sm:px-3.5 h-[52px] sm:h-[58px] max-w-7xl mx-auto w-full">
+        <div className="flex items-center justify-between px-3 sm:px-5 h-[56px] w-full gap-3">
           {isPatientDetailRoute ? (
             <button
               onClick={() => {
@@ -1301,38 +1508,45 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 navigate('/patients')
               }}
               aria-label="بازگشت به فهرست بیماران"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-800/95 text-primary-700 dark:text-primary-300 font-black text-xs border border-primary-200/80 dark:border-primary-800/80 shadow-xs press-scale shrink-0 min-h-[38px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-slate-200/80 dark:border-white/10 shadow-2xs press-scale shrink-0 min-h-[38px]"
             >
-              <ChevronRight size={17} strokeWidth={2.6} />
+              <ChevronRight size={17} strokeWidth={2.4} />
               <span className="hidden sm:inline">فهرست بیماران</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              {/* Dental Logo & App Name (Bare vector logo, no square wrapper, size 34) */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              {/* Mobile Logo (Desktop uses Sidebar) */}
               <button
                 onClick={() => {
                   h.tap()
                   navigate('/')
                 }}
-                className="flex items-center gap-1.5 sm:gap-2 py-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group"
+                className="flex lg:hidden items-center gap-2 py-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group"
                 title="کلینیک دندانپزشکی مینادنتال"
               >
-                <MinadentLogo
-                  size={34}
-                  className="shrink-0 drop-shadow-[0_2px_6px_rgba(124,58,237,0.25)] text-[#7C3AED] dark:text-[#A78BFA] group-hover:scale-105 transition-transform"
-                />
+                <MinadentLogo size={32} className="shrink-0 group-hover:scale-105 transition-transform" />
                 <div className="text-right flex items-center gap-1">
-                  <span className="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-teal-700 via-primary-700 to-indigo-800 dark:from-teal-300 dark:via-primary-300 dark:to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-snug select-none">
+                  <span className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug select-none">
                     مینادنتال
                   </span>
                   <span className="sr-only">مدیریت یکپارچه بالینی</span>
-                  {isDemoMode() && <span className="text-amber-800 dark:text-amber-200 text-3xs font-bold">· نمایشی</span>}
+                  {isDemoMode() && <span className="text-amber-700 dark:text-amber-300 text-3xs font-bold">· نمایشی</span>}
                 </div>
               </button>
 
+              {/* Current Module Breadcrumb Pill (Desktop) */}
+              {currentItem && (
+                <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <span style={{ color: currentItem.color }}>
+                    <currentItem.icon size={16} />
+                  </span>
+                  <span>{currentItem.label}</span>
+                </div>
+              )}
+
               {/* Integrated Single-Dock Role & Account Chip */}
               <div
-                className="relative flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50/90 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/50 dark:border-purple-800/40 transition select-none"
+                className="relative flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 transition select-none"
                 data-testid="floot-account-bar"
               >
                 <div className="sr-only">
@@ -1343,7 +1557,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 cursor-pointer bg-transparent border-0 py-1 px-1.5 min-h-[36px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation"
+                  className="flex items-center gap-1.5 cursor-pointer bg-transparent border-0 py-0.5 px-1 min-h-[34px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()
@@ -1353,14 +1567,14 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   aria-haspopup="true"
                   aria-expanded={roleMenuOpen}
                 >
-                  <User size={14} strokeWidth={2.4} className="text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span className="font-black text-2xs sm:text-xs" data-testid="dock-active-role">
+                  <User size={14} strokeWidth={2.2} className="shrink-0" />
+                  <span className="font-bold text-2xs sm:text-xs" data-testid="dock-active-role">
                     {displayRole(profile?.role || 'owner')}
                   </span>
-                  <ChevronDown size={13} className="text-purple-400" />
+                  <ChevronDown size={13} className="opacity-70" />
                 </button>
                 {roleMenuOpen && (
-                  <div className="absolute right-0 sm:right-auto sm:left-0 top-full mt-1.5 w-36 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-right">
+                  <div className="absolute right-0 top-full mt-1.5 w-40 rounded-2xl bg-white dark:bg-[#0e1525] shadow-xl border border-slate-200/80 dark:border-white/10 py-1.5 z-50 text-right">
                     {['owner', 'doctor', 'receptionist', 'assistant', 'accountant'].map((r) => (
                       <button
                         key={r}
@@ -1369,12 +1583,12 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                           h.select()
                           setRoleMenuOpen(false)
                         }}
-                        className="w-full px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/50 text-right block font-bold cursor-pointer"
+                        className="w-full px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 text-right block font-bold cursor-pointer"
                       >
                         {displayRole(r)}
                       </button>
                     ))}
-                    <div className="border-t border-slate-100 dark:border-slate-800 my-1" />
+                    <div className="border-t border-slate-100 dark:border-white/10 my-1" />
                     <button
                       type="button"
                       onClick={() => {
@@ -1382,7 +1596,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                         setRoleMenuOpen(false)
                         navigate('/staff')
                       }}
-                      className="w-full px-3 py-1.5 text-3xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-right block font-medium cursor-pointer"
+                      className="w-full px-3 py-1.5 text-3xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 text-right block font-medium cursor-pointer"
                     >
                       مدیریت کارکنان
                     </button>
@@ -1393,7 +1607,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                         setRoleMenuOpen(false)
                         navigate('/staff')
                       }}
-                      className="w-full px-3 py-1.5 text-3xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-right block font-medium cursor-pointer"
+                      className="w-full px-3 py-1.5 text-3xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 text-right block font-medium cursor-pointer"
                     >
                       حساب پزشکان
                     </button>
@@ -1413,61 +1627,36 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               </div>
 
               {/* Live Jalali Persian Clock (Desktop & Tablet) */}
-              <div className="hidden sm:block">
+              <div className="hidden md:block">
                 <JalaliLiveClock />
               </div>
             </div>
           )}
 
-          {/* Executive Desktop Quick Nav Bar (LG screens and above) */}
-          <nav
-            className="hidden lg:flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100/70 dark:bg-slate-850/70 border border-slate-200/60 dark:border-slate-700/60 backdrop-blur-md shadow-2xs mx-2"
-            role="navigation"
-            aria-label="دسترسی سریع دسکتاپ"
-          >
-            {primaryModules.slice(0, 6).map((item: ModuleIdentity) => {
-              const active = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path)
-              const Icon = item.icon
-              return (
-                <button
-                  key={item.path}
-                  onClick={() => {
-                    h.select()
-                    navigate(item.path)
-                  }}
-                  aria-label={item.label}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1 px-2.5 py-1 min-h-[34px] rounded-full text-xs font-bold transition-all press-scale ${
-                    active
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-black'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <span style={{ color: item.color }}>
-                    <Icon size={14} strokeWidth={active ? 2.5 : 2} />
-                  </span>
-                  <span>{item.label}</span>
-                </button>
-              )
-            })}
-          </nav>
+          {/* Action Cluster */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setCommandOpen(true)
+              }}
+              aria-label="جستجوی سریع"
+              title="جستجوی سریع (Ctrl+K)"
+              className="flex lg:hidden items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <Search size={16} />
+            </button>
 
-          {/* Borderless Action Icons (Zero square boxes/frames) */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Quick Backup, Security Shield, Dock Lock & Save (Visible on tablet & desktop, accessible always) */}
             <div className="hidden md:flex items-center gap-1">
               <QuickBackupButton />
               <SecurityShieldButton />
               <DockLockAndSaveButton />
             </div>
 
-            {/* Reception Privacy Mode Toggle (HIPAA / Patient Data Masking) */}
             <PrivacyModeToggle />
-
-            {/* Dark Mode Toggle */}
             <DarkModeToggle />
 
-            {/* AI Assistant Button */}
             <button
               onClick={() => {
                 h.pop()
@@ -1475,18 +1664,13 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="relative flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] rounded-full text-violet-600 dark:text-violet-300 hover:bg-violet-100/70 dark:hover:bg-violet-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
+              className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
             >
-              <Sparkles size={18} strokeWidth={2.4} className="animate-pulse" />
+              <Sparkles size={17} strokeWidth={2.2} />
             </button>
 
-            {/* Header Alarm Button */}
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
-
-            {/* Sync Indicator */}
             <SyncIndicator />
-
-            {/* Logout Button */}
             <LogoutButton />
           </div>
         </div>
@@ -1520,7 +1704,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-24 flex flex-col select-text"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] flex flex-col select-text"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.
@@ -1543,12 +1727,14 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
       </main>
 
       <BottomTabBar />
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} onQuickBackup={() => navigate('/settings')} />
       <AICommandBar />
       <ToastContainer />
       <DynamicIsland />
       <ClinicalAlarmCenter open={alarmCenterOpen} onClose={() => setAlarmCenterOpen(false)} />
       <PersianClinicAiAssistant />
       <LogoutConfirmModal open={logoutConfirmOpen} onClose={() => setLogoutConfirmOpen(false)} onConfirm={handleConfirmLogout} loading={loggingOut} />
+      </div>
     </div>
   )
 }

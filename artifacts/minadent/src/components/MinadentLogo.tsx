@@ -1,5 +1,9 @@
 import React from 'react'
 
+/**
+ * MinadentLogo — 2026 Obsidian & Ivory Clinical Pro Geometric Emblem
+ * Tracking: MD-REDESIGN-02 / TRK-20261115-T02
+ */
 export function MinadentLogo({ size = 36, className = '' }: { size?: number; className?: string }) {
   return (
     <svg
@@ -10,57 +14,49 @@ export function MinadentLogo({ size = 36, className = '' }: { size?: number; cla
       className={`shrink-0 ${className}`}
       role="img"
       aria-label="مینادنتال"
-      style={{ filter: 'drop-shadow(0 3px 1px rgba(20,61,70,.36)) drop-shadow(0 7px 6px rgba(12,99,105,.25))' }}
     >
       <defs>
-        <linearGradient id="mina-tooth" x1="9" y1="5" x2="36" y2="43" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ede9fe" />
-          <stop offset=".49" stopColor="#ddd6fe" />
-          <stop offset="1" stopColor="#c4b5fd" />
+        <linearGradient id="md-emblem-bg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#059669" />
+          <stop offset="55%" stopColor="#0D9488" />
+          <stop offset="100%" stopColor="#4F46E5" />
         </linearGradient>
-        <linearGradient id="mina-inlay" x1="19" y1="16" x2="35" y2="39" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#c084fc" />
-          <stop offset=".55" stopColor="#9333ea" />
-          <stop offset="1" stopColor="#6d28d9" />
+        <linearGradient id="md-emblem-shine" x1="12" y1="8" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+          <stop offset="100%" stopColor="#D1FAE5" stopOpacity="0.9" />
         </linearGradient>
       </defs>
+      <rect x="3" y="3" width="42" height="42" rx="13" fill="url(#md-emblem-bg)" />
+      <rect
+        x="3.75"
+        y="3.75"
+        width="40.5"
+        height="40.5"
+        rx="12.25"
+        stroke="#FFFFFF"
+        strokeOpacity="0.22"
+        strokeWidth="1.5"
+      />
       <path
-        d="M24 7.4c-4.8-2.7-11.8-2.2-15 2.5-4.1 6.2-.9 13.6 1.2 20.1 1.6 5.2 2.6 11.6 6.5 11.6 4.7 0 3.4-13.4 7.3-13.4s2.6 13.4 7.3 13.4c3.9 0 4.9-6.4 6.5-11.6 2.1-6.5 5.3-13.9 1.2-20.1C35.8 5.2 28.8 4.7 24 7.4Z"
-        fill="url(#mina-tooth)"
-        stroke="#116b75"
-        strokeWidth="1.6"
+        d="M24 12.2c-3.1-1.6-7.6-1.2-9.8 1.9-2.6 3.7-.7 8.8.8 13.3 1 3.1 1.7 7.1 4.2 7.1 2.7 0 2.3-7.8 4.8-7.8s2.1 7.8 4.8 7.8c2.5 0 3.2-4 4.2-7.1 1.5-4.5 3.4-9.6.8-13.3-2.2-3.1-6.7-3.5-9.8-1.9Z"
+        fill="url(#md-emblem-shine)"
+      />
+      <path
+        d="M17.5 19.5c2 1.4 4.2 1.6 6.5.3 2.3 1.3 4.5 1.1 6.5-.3"
+        stroke="#059669"
+        strokeWidth="1.9"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M14 10.5c3.3-2.4 6.8-1.8 10-.1 3.2-1.7 6.7-2.3 10 .1"
-        stroke="#fff"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12.6 23.7c1.4 6.7 2.7 12.4 4.2 14.2M35.4 23.7c-1.4 6.7-2.7 12.4-4.2 14.2"
-        stroke="#fff"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        opacity=".8"
-      />
-      <path
-        d="M18 17c4.1 3.6 7 4 12 1.2 2.2-1.2 4.2-2.1 6.4-2.1-1.4 5.7-5.8 8-8.6 9.2-2.7 1.2-5.9 2.5-7.7 7.3-.8 2.1-1.2 4.4-1.5 7.1-1-8.5-2.3-11-8.8-16.7Z"
-        fill="url(#mina-inlay)"
-        stroke="#076a74"
-        strokeWidth=".8"
-        strokeLinejoin="round"
-      />
-      <path d="M22 18.7c4.5 2.8 8.7-.7 12-1" stroke="#a7fff0" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }
 
 export function MinadentLogoMonochrome({ size = 20, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className} aria-label="مینادنتال">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-label="مینادنتال">
       <path
-        d="M24 9.2 C20.6 9.2 17.9 10.1 16.6 12.6 C15.4 14.9 15.2 18 15.7 21.3 C16.2 24.7 17.1 29 18.3 33.6 C18.9 35.9 19.5 37.6 20 38.6 C20.5 39.6 21.2 40.2 22 39.6 C22.7 39.1 23.1 37.6 23.5 35.7 C23.7 34.7 23.9 33.6 24 32.6 C24.1 33.6 24.3 34.7 24.5 35.7 C24.9 37.6 25.3 39.1 26 39.6 C26.8 40.2 27.5 39.6 28 38.6 C28.5 37.6 29.1 35.9 29.7 33.6 C30.9 29 31.8 24.7 32.3 21.3 C32.8 18 32.6 14.9 31.4 12.6 C30.1 10.1 27.4 9.2 24 9.2 Z"
+        d="M12 4.8c-2.2-1.1-5.3-.8-6.8 1.4-1.8 2.6-.5 6.1.6 9.2.7 2.2 1.2 4.9 2.9 4.9 1.9 0 1.6-5.4 3.3-5.4s1.4 5.4 3.3 5.4c1.7 0 2.2-2.7 2.9-4.9 1.1-3.1 2.4-6.6.6-9.2-1.5-2.2-4.6-2.5-6.8-1.4Z"
         fill="currentColor"
       />
     </svg>

@@ -196,44 +196,66 @@ function AdminDashboard({ role }: { role: string }) {
     []
   )
 
+  const [queueFilter, setQueueFilter] = useState<'all' | 'pending' | 'done'>('all')
+
+  const filteredTodayAppointments = useMemo(() => {
+    if (queueFilter === 'pending') {
+      return todayAppointments.filter((a) => a.status === 'scheduled' || a.status === 'confirmed' || a.status === 'in_progress')
+    }
+    if (queueFilter === 'done') {
+      return todayAppointments.filter((a) => a.status === 'completed')
+    }
+    return todayAppointments
+  }, [todayAppointments, queueFilter])
+
+  const completedTodayCount = useMemo(
+    () => todayAppointments.filter((a) => a.status === 'completed').length,
+    [todayAppointments]
+  )
+  const completionPct = todayAppointments.length > 0
+    ? Math.round((completedTodayCount / todayAppointments.length) * 100)
+    : 0
+
   return (
     <div
       ref={ptr.containerRef}
-      className="flex-1 min-h-0 overflow-y-auto px-1 sm:px-2 py-2 sm:py-3 space-y-4"
+      className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden px-1 sm:px-1.5 py-1.5 lg:py-2 flex flex-col gap-2.5 lg:gap-3"
       onTouchStart={ptr.handlers.onTouchStart}
       onTouchMove={ptr.handlers.onTouchMove}
       onTouchEnd={ptr.handlers.onTouchEnd}
     >
-      {/* ── 1. Hero Command Strip ─────────────────────────────────── */}
-      <section className="clinical-bento-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              سیستم آنلاین و آماده
-            </span>
-            <span className="text-3xs font-semibold text-slate-500 dark:text-slate-400">
-              {toJalaliStringPretty(todayStr)}
-            </span>
+      {/* ── 1. Compact Zero-Scroll Command Strip ──────────────────── */}
+      <section className="clinical-bento-card px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="hidden sm:flex w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/40 items-center justify-center shrink-0">
+            <Activity size={20} />
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            {profile?.full_name ? `سلام، ${profile.full_name}` : roleTitle}
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            نمای یکپارچه پذیرش، نوبت‌های امروز، صندوق مطب و جریان‌های بالینی
-          </p>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-3xs font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                سیستم آنلاین
+              </span>
+              <span className="text-3xs font-semibold text-slate-500 dark:text-slate-400">
+                {toJalaliStringPretty(todayStr)}
+              </span>
+            </div>
+            <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate mt-0.5">
+              {profile?.full_name ? `سلام، ${profile.full_name} — ${roleTitle}` : roleTitle}
+            </h1>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               h.select()
               navigate('/appointments')
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[38px]"
           >
-            <CalendarPlus size={15} />
+            <CalendarPlus size={14} />
             <span>نوبت جدید</span>
           </button>
           <button
@@ -242,9 +264,9 @@ function AdminDashboard({ role }: { role: string }) {
               h.select()
               navigate('/patients')
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer min-h-[38px]"
           >
-            <UserPlus size={15} />
+            <UserPlus size={14} />
             <span>پذیرش بیمار</span>
           </button>
           <button
@@ -253,45 +275,66 @@ function AdminDashboard({ role }: { role: string }) {
               h.tap()
               setPalmerChartOpen(true)
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-h-[38px]"
           >
-            <Activity size={15} className="text-rose-500" />
+            <Activity size={14} className="text-rose-500" />
             <span className="hidden sm:inline">چارت پالمر</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setPaymentModalOpen(true)
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer min-h-[38px]"
+          >
+            <Wallet size={14} className="text-emerald-600 dark:text-emerald-400" />
+            <span className="hidden md:inline">پرداخت سریع</span>
           </button>
           <button
             type="button"
             onClick={handleRefresh}
             aria-label="بروزرسانی داشبورد"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 transition-all cursor-pointer"
           >
-            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
       </section>
 
-      {/* ── 2. Asymmetric Bento KPI Strip ─────────────────────────── */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* ── 2. Precision Bento KPI Strip (Compact 4-Col) ──────────── */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         <button
           type="button"
           onClick={() => {
             h.select()
             navigate('/appointments')
           }}
-          className="clinical-bento-card p-4 text-right cursor-pointer group"
+          className="clinical-bento-card p-3 text-right cursor-pointer group flex flex-col justify-between gap-1.5"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <GlyphAppointments size={20} />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <GlyphAppointments size={17} />
+              </div>
+              <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">نوبت‌های امروز</p>
             </div>
-            <ArrowUpLeft size={15} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
+            <ArrowUpLeft size={14} className="text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0" />
           </div>
-          <p className="text-2xs font-semibold text-slate-500 dark:text-slate-400">نوبت‌های امروز</p>
-          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
-            {loading ? '...' : toPersianDigits(todayAppointments.length)}
-          </p>
-          <p className="text-3xs text-slate-400 dark:text-slate-500 mt-1">
-            کل پرونده‌های زمان‌بندی: {toPersianDigits(appointments.length)}
-          </p>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
+              {loading ? '...' : toPersianDigits(todayAppointments.length)}
+            </p>
+            <span className="text-3xs font-bold text-amber-700 dark:text-amber-300">
+              {toPersianDigits(completionPct)}٪ تکمیل
+            </span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-amber-500 transition-all"
+              style={{ width: `${completionPct}%` }}
+            />
+          </div>
         </button>
 
         <button
@@ -300,19 +343,26 @@ function AdminDashboard({ role }: { role: string }) {
             h.select()
             navigate('/patients')
           }}
-          className="clinical-bento-card p-4 text-right cursor-pointer group"
+          className="clinical-bento-card p-3 text-right cursor-pointer group flex flex-col justify-between gap-1.5"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <GlyphPatients size={20} />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <GlyphPatients size={17} />
+              </div>
+              <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">بیماران ثبت‌شده</p>
             </div>
-            <ArrowUpLeft size={15} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
+            <ArrowUpLeft size={14} className="text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0" />
           </div>
-          <p className="text-2xs font-semibold text-slate-500 dark:text-slate-400">بیماران ثبت‌شده</p>
-          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
-            {loading ? '...' : toPersianDigits(patients.length || (stats as any)?.totalPatients || 0)}
-          </p>
-          <p className="text-3xs text-slate-400 dark:text-slate-500 mt-1">پرونده فعال در سیستم</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
+              {loading ? '...' : toPersianDigits(patients.length || (stats as any)?.totalPatients || 0)}
+            </p>
+            <span className="text-3xs font-semibold text-slate-400 dark:text-slate-500">پرونده فعال</span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+            <div className="h-full rounded-full bg-indigo-500 w-3/4" />
+          </div>
         </button>
 
         <button
@@ -321,19 +371,23 @@ function AdminDashboard({ role }: { role: string }) {
             h.select()
             navigate('/billing')
           }}
-          className="clinical-bento-card p-4 text-right cursor-pointer group"
+          className="clinical-bento-card p-3 text-right cursor-pointer group flex flex-col justify-between gap-1.5"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Wallet size={20} />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Wallet size={17} />
+              </div>
+              <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">دریافتی امروز صندوق</p>
             </div>
-            <ArrowUpLeft size={15} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
+            <ArrowUpLeft size={14} className="text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0" />
           </div>
-          <p className="text-2xs font-semibold text-slate-500 dark:text-slate-400">دریافتی امروز صندوق مطب</p>
-          <p className="text-lg sm:text-xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums truncate">
-            {loading ? '...' : privacyMode ? '••••••' : formatCurrency(todayRevenue)}
-          </p>
-          <p className="text-3xs text-slate-400 dark:text-slate-500 mt-1">دفتر مستقل مطالبات مطب</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
+              {loading ? '...' : privacyMode ? '••••••' : formatCurrency(todayRevenue)}
+            </p>
+          </div>
+          <p className="text-3xs text-slate-400 dark:text-slate-500 truncate">دفتر مستقل مطالبات مطب</p>
         </button>
 
         <button
@@ -342,74 +396,90 @@ function AdminDashboard({ role }: { role: string }) {
             h.select()
             navigate('/laboratory')
           }}
-          className="clinical-bento-card p-4 text-right cursor-pointer group"
+          className="clinical-bento-card p-3 text-right cursor-pointer group flex flex-col justify-between gap-1.5"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
-              <GlyphLaboratory size={20} />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                <GlyphLaboratory size={17} />
+              </div>
+              <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">لابراتوار و ایمپلنت</p>
             </div>
-            <ArrowUpLeft size={15} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
+            <ArrowUpLeft size={14} className="text-slate-400 group-hover:text-emerald-600 transition-colors shrink-0" />
           </div>
-          <p className="text-2xs font-semibold text-slate-500 dark:text-slate-400">لابراتوار و ایمپلنت باز</p>
-          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
-            {loading ? '...' : toPersianDigits(pendingLabsCount + activeImplantsCount)}
-          </p>
-          <p className="text-3xs text-slate-400 dark:text-slate-500 mt-1">
-            {toPersianDigits(pendingLabsCount)} سفارش لابراتوار · {toPersianDigits(activeImplantsCount)} ایمپلنت
-          </p>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
+              {loading ? '...' : toPersianDigits(pendingLabsCount + activeImplantsCount)}
+            </p>
+            <span className="text-3xs text-slate-500 dark:text-slate-400 truncate">
+              {toPersianDigits(pendingLabsCount)} لاب · {toPersianDigits(activeImplantsCount)} ایمپلنت
+            </span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+            <div className="h-full rounded-full bg-cyan-500 w-1/2" />
+          </div>
         </button>
       </section>
 
-      {/* ── 3. Main Bento Workspace (12-Col Grid) ─────────────────── */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Right 7 Cols: Today's Clinical Timeline */}
-        <div className="lg:col-span-7 clinical-bento-card p-4 sm:p-5 flex flex-col">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-white/10">
-            <div className="flex items-center gap-2">
-              <Clock size={17} className="text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                برنامه ویزیت و نوبت‌های امروز
+      {/* ── 3. Zero-Scroll 12-Column Bento Workspace ──────────────── */}
+      <section className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3">
+        {/* Col 1 (5 Cols): Live Operatory & Today's Queue (Internal Scroll) */}
+        <div className="lg:col-span-5 clinical-bento-card p-3.5 flex flex-col min-h-[260px] lg:min-h-0">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-white/10 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <Clock size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                صف ویزیت و نوبت‌های امروز
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/appointments')}
-              className="text-2xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-            >
-              مشاهده تقویم کامل ←
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              {(['all', 'pending', 'done'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    setQueueFilter(tab)
+                  }}
+                  className={`px-2 py-0.5 rounded-lg text-3xs font-bold cursor-pointer transition-colors ${
+                    queueFilter === tab
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70'
+                  }`}
+                >
+                  {tab === 'all' ? 'همه' : tab === 'pending' ? 'در انتظار' : 'تکمیل'}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-3 space-y-2 flex-1">
+          <div className="mt-2.5 space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5">
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-14 rounded-xl bg-slate-100 dark:bg-white/5 animate-pulse"
+                  className="h-12 rounded-xl bg-slate-100 dark:bg-white/5 animate-pulse"
                 />
               ))
-            ) : todayAppointments.length === 0 ? (
-              <div className="py-10 text-center space-y-2.5">
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-400">
-                  <GlyphAppointments size={24} />
+            ) : filteredTodayAppointments.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center py-6 text-center space-y-2">
+                <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-400">
+                  <GlyphAppointments size={22} />
                 </div>
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                  برای امروز نوبتی ثبت نشده است
-                </p>
-                <p className="text-3xs text-slate-500 dark:text-slate-400">
-                  می‌توانید از دکمه زیر یا نوار بالا نوبت جدید ثبت کنید.
+                  نوبتی در این فیلتر ثبت نشده است
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate('/appointments')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-2xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-2xs font-bold cursor-pointer"
                 >
-                  <Plus size={14} />
-                  ثبت اولین نوبت امروز
+                  <Plus size={13} />
+                  مدیریت نوبت‌ها
                 </button>
               </div>
             ) : (
-              todayAppointments.slice(0, 7).map((appt) => {
+              filteredTodayAppointments.map((appt) => {
                 const st = STATUS_BADGE[appt.status] || STATUS_BADGE.scheduled
                 const patientName = (appt.patient as any)?.full_name || (appt.patient as any)?.name || 'بیمار'
                 const doctorName = (appt.doctor as any)?.full_name || (appt.doctor as any)?.name || 'پزشک کلینیک'
@@ -423,14 +493,14 @@ function AdminDashboard({ role }: { role: string }) {
                       if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
                       else navigate('/appointments')
                     }}
-                    className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 border border-slate-200/60 dark:border-white/[0.06] transition-colors text-right cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 border border-slate-200/60 dark:border-white/[0.06] transition-colors text-right cursor-pointer"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-xs font-black text-slate-800 dark:text-slate-100 tabular-nums shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-2xs font-black text-slate-800 dark:text-slate-100 tabular-nums shrink-0">
                         {toPersianDigits(appt.start_time || '--:--')}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {privacyMode ? '•••• ••••' : patientName}
                         </p>
                         <p className="text-3xs text-slate-500 dark:text-slate-400 truncate">
@@ -438,7 +508,7 @@ function AdminDashboard({ role }: { role: string }) {
                         </p>
                       </div>
                     </div>
-                    <span className={`px-2.5 py-1 rounded-full text-3xs font-bold border shrink-0 ${st.cls}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-3xs font-bold border shrink-0 ${st.cls}`}>
                       {st.label}
                     </span>
                   </button>
@@ -446,19 +516,31 @@ function AdminDashboard({ role }: { role: string }) {
               })
             )}
           </div>
+
+          <div className="pt-2 mt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-3xs shrink-0">
+            <span className="text-slate-500 dark:text-slate-400 font-semibold">
+              کل نوبت‌های امروز: {toPersianDigits(todayAppointments.length)}
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate('/appointments')}
+              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+            >
+              مشاهده تقویم کامل ←
+            </button>
+          </div>
         </div>
 
-        {/* Left 5 Cols: Precision Module Matrix + Clinic Pulse */}
-        <div className="lg:col-span-5 space-y-4">
-          {/* Quick Module Matrix */}
-          <div className="clinical-bento-card p-4 sm:p-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-white/10">
-              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+        {/* Col 2 (4 Cols): Precision Module Matrix + Chairside Tools */}
+        <div className="lg:col-span-4 flex flex-col min-h-0 gap-2.5">
+          <div className="clinical-bento-card p-3.5 flex-1 min-h-0 flex flex-col">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-white/10 shrink-0">
+              <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
                 دسترسی مستقیم ماژول‌ها
               </h2>
               <span className="text-3xs font-semibold text-slate-400">۸ ماژول کلیدی</span>
             </div>
-            <div className="grid grid-cols-2 gap-2.5 mt-3">
+            <div className="grid grid-cols-2 gap-2 mt-2.5 flex-1 min-h-0 overflow-y-auto content-start">
               {moduleShortcuts.map((m) => {
                 const Icon = m.icon
                 return (
@@ -469,16 +551,16 @@ function AdminDashboard({ role }: { role: string }) {
                       h.select()
                       navigate(m.path)
                     }}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.08] border border-slate-200/70 dark:border-white/[0.07] hover:border-emerald-500/30 transition-all text-right cursor-pointer group"
+                    className="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.08] border border-slate-200/70 dark:border-white/[0.07] hover:border-emerald-500/30 transition-all text-right cursor-pointer group"
                   >
                     <div
-                      className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-slate-200/60 dark:border-white/10 bg-white dark:bg-slate-900 group-hover:scale-105 transition-transform"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-slate-200/60 dark:border-white/10 bg-white dark:bg-slate-900 group-hover:scale-105 transition-transform"
                       style={{ color: m.color }}
                     >
-                      <Icon size={18} />
+                      <Icon size={16} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{m.label}</p>
+                      <p className="text-2xs font-bold text-slate-900 dark:text-slate-100 truncate">{m.label}</p>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{m.sub}</p>
                     </div>
                   </button>
@@ -487,70 +569,127 @@ function AdminDashboard({ role }: { role: string }) {
             </div>
           </div>
 
-          {/* Clinic Pulse & Dual-Ledger Integrity */}
-          <div className="clinical-bento-card p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-indigo-500" />
-                <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                  پایش وضعیت و هشدارهای مطب
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSecurityModalOpen(true)}
-                className="inline-flex items-center gap-1 text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer"
-              >
-                <Shield size={12} />
-                وضعیت امنیت
-              </button>
+          <div className="clinical-bento-card p-3 shrink-0">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-2xs font-black text-slate-900 dark:text-white">ابزارهای سریع کنار یونیت</span>
+              <span className="text-3xs text-slate-400">Chairside</span>
             </div>
-
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => navigate('/billing')}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20 text-right cursor-pointer hover:bg-amber-500/12 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <AlertCircle size={16} className="text-amber-600 shrink-0" />
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    چک‌های در جریان / نیازمند پیگیری
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-2xs font-black tabular-nums">
-                  {toPersianDigits(dueChequesCount)}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/roadmap')}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-right cursor-pointer hover:bg-emerald-500/12 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    تفکیک کامل دفتر پزشک و مطالبات مطب
-                  </span>
-                </div>
-                <span className="text-3xs font-bold text-emerald-700 dark:text-emerald-400">فعال</span>
-              </button>
-
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => setPrescriptionModalOpen(true)}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-right cursor-pointer hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
+                className="px-2 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-3xs font-bold cursor-pointer truncate"
               >
-                <div className="flex items-center gap-2">
-                  <FileText size={16} className="text-indigo-500 shrink-0" />
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    نسخه‌نویس سریع و ایمنی دارویی
-                  </span>
-                </div>
-                <ArrowUpLeft size={14} className="text-slate-400" />
+                نسخه‌نویس
+              </button>
+              <button
+                type="button"
+                onClick={() => setLabWorkOrderOpen(true)}
+                className="px-2 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-3xs font-bold cursor-pointer truncate"
+              >
+                سفارش لاب
+              </button>
+              <button
+                type="button"
+                onClick={() => setImplantProtocolOpen(true)}
+                className="px-2 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-3xs font-bold cursor-pointer truncate"
+              >
+                پروتکل ایمپلنت
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Col 3 (3 Cols): Dual-Ledger Integrity & Live Clinic Alerts */}
+        <div className="lg:col-span-3 clinical-bento-card p-3.5 flex flex-col min-h-0">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-200/70 dark:border-white/10 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <Sparkles size={15} className="text-indigo-500 shrink-0" />
+              <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                پایش و هشدارها
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSecurityModalOpen(true)}
+              className="inline-flex items-center gap-1 text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer"
+            >
+              <Shield size={12} />
+              امنیت
+            </button>
+          </div>
+
+          <div className="mt-2.5 space-y-2 flex-1 min-h-0 overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => navigate('/billing')}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20 text-right cursor-pointer hover:bg-amber-500/12 transition-colors"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertCircle size={15} className="text-amber-600 shrink-0" />
+                <span className="text-2xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                  چک‌های در جریان
+                </span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-3xs font-black tabular-nums shrink-0">
+                {toPersianDigits(dueChequesCount)}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/roadmap')}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-right cursor-pointer hover:bg-emerald-500/12 transition-colors"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                <span className="text-2xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                  تفکیک دو-دفتره مالی
+                </span>
+              </div>
+              <span className="text-3xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0">فعال</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/laboratory')}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-cyan-500/8 border border-cyan-500/20 text-right cursor-pointer hover:bg-cyan-500/12 transition-colors"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <GlyphLaboratory size={15} />
+                <span className="text-2xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                  سفارشات لابراتوار باز
+                </span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 text-3xs font-black tabular-nums shrink-0">
+                {toPersianDigits(pendingLabsCount)}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSmsSettingsOpen(true)}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-right cursor-pointer hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText size={15} className="text-indigo-500 shrink-0" />
+                <span className="text-2xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                  تنظیمات پیامک و فراخوان
+                </span>
+              </div>
+              <ArrowUpLeft size={13} className="text-slate-400 shrink-0" />
+            </button>
+          </div>
+
+          <div className="pt-2 mt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+            <span>نسخه هسته: {APP_VERSION}</span>
+            <button
+              type="button"
+              onClick={() => navigate('/roadmap')}
+              className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
+            >
+              رودمپ ممیزی
+            </button>
           </div>
         </div>
       </section>

@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { useBackDismiss } from '../hooks/useBackDismiss'
 import { Sparkles, X, ArrowRight, Mic, MicOff } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -160,6 +161,7 @@ const SUGGESTIONS = [
 export default function AICommandBar() {
   const [open, setOpen] = useState(false)
   const [hidden, setHidden] = useState(false)
+  useBackDismiss(open, () => setOpen(false))
 
   /**
    * Hides the floating trigger while the page is scrolled downward.
@@ -455,7 +457,7 @@ export default function AICommandBar() {
            rather than gone. `pointer-events` is dropped with it so a tap
            in that corner reaches the row, not the hidden button.
            It never hides on desktop, where nothing is that cramped. */
-        className={`hidden lg:flex fixed bottom-6 left-6 z-30 items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold shadow-md backdrop-blur-md border border-white/10 transition-all-smooth press-scale ${
+        className={`hidden fixed bottom-6 left-6 z-30 items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold shadow-md backdrop-blur-md border border-white/10 transition-all-smooth press-scale ${
           hidden ? 'opacity-0 translate-y-16 pointer-events-none' : 'opacity-100 translate-y-0'
         }`}
         aria-hidden={hidden}

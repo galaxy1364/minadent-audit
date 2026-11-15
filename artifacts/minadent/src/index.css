@@ -3282,7 +3282,6 @@ select {
   width: 100%;
   overflow: hidden !important;
   display: flex;
-  flex-direction: column;
   position: relative;
 }
 

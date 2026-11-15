@@ -1526,11 +1526,11 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               >
                 <MinadentLogo size={32} className="shrink-0 group-hover:scale-105 transition-transform" />
                 <div className="text-right flex items-center gap-1">
-                  <span className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug select-none">
+                  <span className="hidden sm:inline text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug select-none">
                     مینادنتال
                   </span>
-                  <span className="sr-only">مدیریت یکپارچه بالینی</span>
-                  {isDemoMode() && <span className="text-amber-700 dark:text-amber-300 text-3xs font-bold">· نمایشی</span>}
+                  <span className="sr-only">مینادنتال — مدیریت یکپارچه بالینی</span>
+                  {isDemoMode() && <span className="hidden sm:inline text-amber-700 dark:text-amber-300 text-3xs font-bold">· نمایشی</span>}
                 </div>
               </button>
 
@@ -1546,7 +1546,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
               {/* Integrated Single-Dock Role & Account Chip */}
               <div
-                className="relative flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 transition select-none"
+                className="relative flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 transition select-none shrink-0"
                 data-testid="floot-account-bar"
               >
                 <div className="sr-only">
@@ -1557,7 +1557,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 cursor-pointer bg-transparent border-0 py-0.5 px-1 min-h-[34px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation"
+                  className="flex items-center gap-1 sm:gap-1.5 cursor-pointer bg-transparent border-0 py-0.5 px-1 min-h-[34px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()
@@ -1568,7 +1568,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   aria-expanded={roleMenuOpen}
                 >
                   <User size={14} strokeWidth={2.2} className="shrink-0" />
-                  <span className="font-bold text-2xs sm:text-xs" data-testid="dock-active-role">
+                  <span className="font-bold text-[11px] sm:text-xs whitespace-nowrap" data-testid="dock-active-role">
                     {displayRole(profile?.role || 'owner')}
                   </span>
                   <ChevronDown size={13} className="opacity-70" />
@@ -1634,7 +1634,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
           )}
 
           {/* Action Cluster */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1643,9 +1643,9 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="جستجوی سریع"
               title="جستجوی سریع (Ctrl+K)"
-              className="flex lg:hidden items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="flex lg:hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
-              <Search size={16} />
+              <Search size={15} />
             </button>
 
             <div className="hidden md:flex items-center gap-1">
@@ -1654,7 +1654,9 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               <DockLockAndSaveButton />
             </div>
 
-            <PrivacyModeToggle />
+            <div className="hidden sm:flex items-center gap-1">
+              <PrivacyModeToggle />
+            </div>
             <DarkModeToggle />
 
             <button
@@ -1664,13 +1666,15 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="دستیار هوشمند بالینی مینادنت"
               title="دستیار هوشمند صوتی و متنی مینادنت"
-              className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
+              className="relative hidden sm:flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
             >
               <Sparkles size={17} strokeWidth={2.2} />
             </button>
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
-            <SyncIndicator />
+            <div className="hidden sm:flex items-center">
+              <SyncIndicator />
+            </div>
             <LogoutButton />
           </div>
         </div>
@@ -1704,7 +1708,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] flex flex-col select-text"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-3 flex flex-col select-text"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

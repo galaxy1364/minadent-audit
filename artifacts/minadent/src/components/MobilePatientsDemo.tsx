@@ -797,7 +797,7 @@ export function MobilePatientsDemo({
           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all cursor-pointer ${
             showSearchBar
               ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-              : 'bg-white text-slate-700 hover:text-slate-950 border-slate-200/90 hover:bg-slate-50 shadow-2xs'
+              : 'bg-white dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs'
           }`}
         >
           <Search size={16} />
@@ -1580,7 +1580,7 @@ export function MobilePatientsDemo({
                                 h.tap()
                                 showToast('info', 'آماده‌سازی چاپ A4 پالمر')
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-xl bg-white hover:bg-slate-50 border border-teal-300 text-teal-800 font-black flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer shrink-0"
+                              className="min-h-[34px] px-3 py-1 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-teal-300 dark:border-teal-700/80 text-teal-800 dark:text-teal-300 font-black flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer shrink-0"
                             >
                               <Printer size={13} className="text-teal-600 shrink-0" />
                               <span>چاپ پرونده A4 پالمر</span>
@@ -1640,7 +1640,7 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 navigate('/reminders')
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all cursor-pointer shrink-0"
+                              className="min-h-[34px] px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer shrink-0"
                             >
                               ۵. پیگیری
                             </button>

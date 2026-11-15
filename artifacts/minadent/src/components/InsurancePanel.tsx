@@ -336,9 +336,9 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-slate-50 p-2">
-      <span className="block text-xs text-slate-500">{label}</span>
-      <span className="font-bold text-slate-800">{value}</span>
+    <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-2 border border-slate-100 dark:border-slate-700/60">
+      <span className="block text-xs text-slate-500 dark:text-slate-400">{label}</span>
+      <span className="font-bold text-slate-800 dark:text-slate-100">{value}</span>
     </div>
   )
 }

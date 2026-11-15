@@ -266,44 +266,67 @@ export default function CalendarPage() {
         </span>
       </div>
 
-      {/* MinaDental 10/10 Royal Purple Calendar Hero */}
+      {/* MinaDental Calendar Hero - Obsidian & Ivory Clinical Pro */}
       <div
         data-testid="floot-calendar-hero"
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 dark:from-purple-950 dark:via-slate-900 dark:to-slate-950 border border-purple-500/30 shadow-lg text-white"
+        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 dark:bg-white/5 shadow-inner border border-purple-300/30 flex items-center justify-center text-purple-300 shrink-0 backdrop-blur-xs">
-              <CalIcon size={24} strokeWidth={2.2} />
+            <div className="w-10 h-10 rounded-xl bg-purple-600/10 dark:bg-purple-500/15 shadow-xs border border-purple-500/25 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
+              <CalIcon size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
                   تقویم جامع بالینی و زمان‌بندی کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-600/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>هماهنگ با شیفت‌های کاری پزشکان و یادآوری خودکار</span>
                 </span>
               </div>
-              <p className="text-2xs sm:text-xs text-purple-200/80 mt-1">
+              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 همه‌ی نوبت‌ها، مهلت‌های لابراتوار، جراحی‌های ایمپلنت و رویدادهای درمانی در تقویم خورشیدی
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
             <button
               type="button"
               onClick={() => {
                 h.tap()
                 navigate('/appointments')
               }}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             >
-              <Plus size={16} strokeWidth={2.6} />
+              <Plus size={15} strokeWidth={2.6} />
               <span>+ نوبت‌دهی جدید</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Dentify Pro Tinted Pastel Metric Capsules */}
+      <div
+        data-testid="calendar-quick-stats"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
+      >
+        <div className="p-3 rounded-2xl bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">کل رویدادهای تقویم</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(allEvents.length)} رویداد</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-teal-100/90 text-teal-950 dark:bg-teal-950/60 dark:text-teal-200 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">نوبت‌های بیماران</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(appointments.length)} نوبت</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-amber-100/90 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200/60 dark:border-amber-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">کارهای لابراتوار</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(labOrders.length)} سفارش</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-rose-100/90 text-rose-950 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200/60 dark:border-rose-800/50 flex items-center justify-between shadow-xs">
+          <span className="text-xs font-bold text-rose-900 dark:text-rose-300">جراحی‌های ایمپلنت</span>
+          <span className="text-base font-black font-mono">{toPersianDigits(implantCases.length)} کیس</span>
         </div>
       </div>
 

@@ -345,27 +345,27 @@ export default function PersonalFinance() {
           </div>
         </div>
       )}
-      {/* ── Royal Purple Personal Finance Command Center (10/10 Enterprise Gold Standard) ── */}
+      {/* ── Obsidian & Ivory Pro Personal Finance Command Center ── */}
       <div
         data-testid="floot-personal-finance-hero"
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl border border-purple-500/20"
+        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner shrink-0">
-              <Wallet size={26} strokeWidth={2.4} />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-600/10 dark:bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-700 dark:text-purple-300 shadow-xs shrink-0">
+              <Wallet size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   مدیریت مالی شخصی پزشکان و مدیران
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-600/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>تراز دفاتر مالی مستقل (طبق سند CLINIC-RULES.md)</span>
                 </span>
               </div>
-              <p className="text-xs text-purple-200/80 font-medium mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                 وام، اجاره، چک و تعهدات شخصی — کاملاً تفکیک‌شده از دفاتر صندوق و درآمدهای کلینیک
               </p>
             </div>
@@ -374,7 +374,7 @@ export default function PersonalFinance() {
             <button
               type="button"
               onClick={openCreate}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-purple-900/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
             >
               <Plus size={16} strokeWidth={2.8} />
               <span>+ ثبت تعهد مالی جدید</span>
@@ -383,31 +383,31 @@ export default function PersonalFinance() {
         </div>
 
         {/* 4 Live Personal Finance Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3 pt-3 border-t border-white/10 text-right">
-          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">مانده بدهی فعال</span>
-            <span className="text-xs sm:text-sm font-black text-rose-300 font-mono mt-0.5 block truncate">
+        <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80 text-right">
+          <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800 dark:text-rose-300 block truncate">مانده بدهی فعال</span>
+            <span className="text-xs sm:text-sm font-black text-rose-950 dark:text-rose-200 font-mono mt-0.5 block truncate">
               {formatCurrency(stats.totalOwed)} تومان
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">کل پرداخت‌شده</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-400 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 block truncate">کل پرداخت‌شده</span>
+            <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-200 font-mono mt-0.5 block truncate">
               {formatCurrency(stats.totalPaid)} تومان
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">تعهدات فعال</span>
-            <span className="text-xs sm:text-sm font-black text-amber-300 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800 dark:text-amber-300 block truncate">تعهدات فعال</span>
+            <span className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-200 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.activeCount)} مورد
             </span>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-purple-200/80 block truncate">تسویه کامل</span>
-            <span className="text-xs sm:text-sm font-black text-purple-200 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-extrabold text-purple-800 dark:text-purple-300 block truncate">تسویه کامل</span>
+            <span className="text-xs sm:text-sm font-black text-purple-950 dark:text-purple-200 font-mono mt-0.5 block truncate">
               {toPersianDigits(stats.completedCount)} مورد
             </span>
           </div>

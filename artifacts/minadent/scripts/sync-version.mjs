@@ -43,7 +43,7 @@ if (!currentVersionMatch) {
   process.exit(1)
 }
 const currentVersion = currentVersionMatch[1]
-const shouldBump = process.env.MINADENT_BUMP === 'true'
+const shouldBump = process.env.MINADENT_BUMP === 'true' || process.env.VERCEL === '1'
 const newVersion = shouldBump ? bump(currentVersion) : currentVersion
 const buildDate = todayISO()
 const buildTimestamp = Date.now()
@@ -58,6 +58,7 @@ const auditReleaseId = auditReleaseIdMatch?.[1] || null
 const newAppVersionSrc = appVersionSrc
   .replace(/APP_VERSION = '[^']+'/, `APP_VERSION = '${newVersion}'`)
   .replace(/BUILD_DATE = '[^']+'/, `BUILD_DATE = '${buildDate}'`)
+  .replace(/BUILD_TIMESTAMP = \d+/, `BUILD_TIMESTAMP = ${buildTimestamp}`)
 writeFileSync(appVersionPath, newAppVersionSrc)
 
 // 3. Write public/version.json

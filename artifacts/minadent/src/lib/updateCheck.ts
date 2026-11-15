@@ -1,4 +1,4 @@
-import { APP_VERSION, AUDIT_RELEASE_ID } from './appVersion'
+import { APP_VERSION, AUDIT_RELEASE_ID, BUILD_TIMESTAMP } from './appVersion'
 
 export const AUTO_CHECK_KEY = 'minadent-auto-update-check'
 export const AUTO_APPLY_KEY = 'minadent-auto-apply-update'
@@ -80,8 +80,9 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
     const remoteAuditReleaseId =
       typeof data.auditReleaseId === 'string' && data.auditReleaseId ? data.auditReleaseId : null
     const auditChanged = remoteAuditReleaseId !== null && remoteAuditReleaseId !== AUDIT_RELEASE_ID
+    const buildNewer = typeof data.buildTimestamp === 'number' && data.buildTimestamp > BUILD_TIMESTAMP
     return {
-      updateAvailable: remoteVersion !== APP_VERSION || auditChanged,
+      updateAvailable: remoteVersion !== APP_VERSION || auditChanged || buildNewer,
       remoteVersion,
       remoteBuildDate: data.buildDate ?? null,
       remoteTimestamp: data.buildTimestamp ?? null,

@@ -569,12 +569,12 @@ export default function Patients() {
         >
           <div className="space-y-4">
             {/* ── File number at top, always editable ── */}
-            <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-sky-50 border border-teal-100">
+            <div className="clinical-bento-card flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50/90 to-sky-50/80 dark:from-teal-950/40 dark:to-sky-950/30 border border-teal-100 dark:border-teal-800/60">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white shadow-md flex-shrink-0">
                 <FileText size={20} />
               </div>
               <div className="flex-1">
-                <label className="block text-3xs font-bold text-teal-700 mb-1 uppercase tracking-wider">
+                <label className="block text-3xs font-bold text-teal-700 dark:text-teal-300 mb-1 uppercase tracking-wider">
                   شماره پرونده
                 </label>
                 <input
@@ -585,7 +585,7 @@ export default function Patients() {
                   }}
                   placeholder="شماره پرونده"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white text-lg font-extrabold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  className="w-full px-3 py-2 rounded-xl border border-teal-200 dark:border-teal-700/70 bg-white dark:bg-slate-900 text-lg font-extrabold text-teal-800 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400"
                 />
               </div>
               {!editingPatient && !formData.file_number_manual && (

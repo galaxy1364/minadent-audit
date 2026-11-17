@@ -1157,7 +1157,7 @@ export default function Implants() {
                         h.tap()
                         if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                       }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-[#0D111A] text-amber-200 border border-amber-400/30 font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer touch-manipulation"
                       title="مشاهده پرونده ایمپلنت بیمار"
                       aria-label={`پرونده ${patientName(c)}`}
                     >

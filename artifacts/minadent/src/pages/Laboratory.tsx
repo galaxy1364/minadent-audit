@@ -1483,7 +1483,7 @@ export default function Laboratory() {
                         if (o.patient_id)
                           appointmentNav(`/patients/${o.patient_id}`, { state: { initialTab: 'labOrders' } })
                       }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-cyan-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-[#0D111A] text-amber-200 border border-amber-400/30 font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform touch-manipulation"
                       title="مشاهده پرونده بیمار"
                     >
                       {initials}
@@ -2540,14 +2540,14 @@ export default function Laboratory() {
                   setQuickFilter(pill.key === 'orders' || pill.key === 'sent' ? 'all' : (pill.key as any))
                 }
               }}
-              className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
+              className={`shrink-0 px-4 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-xs font-black'
-                  : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
+                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>

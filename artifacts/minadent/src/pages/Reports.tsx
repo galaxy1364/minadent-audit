@@ -1981,17 +1981,17 @@ export default function Reports() {
                 h.select()
                 setQuickPeriod(period.key)
               }}
-              className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl flex items-center gap-2 transition-all-smooth press-scale cursor-pointer ${
+              className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-xl flex items-center gap-2 transition-all-smooth press-scale cursor-pointer touch-manipulation ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xs font-black'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
+                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  : 'bg-[#FFFDF9] dark:bg-slate-800 text-stone-700 dark:text-slate-300 border border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-700/60'
               }`}
             >
               <span>{period.label}</span>
               <span
                 className={`text-3xs px-1.5 py-0.5 rounded-full font-bold ${
                   isActive
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-amber-400/20 text-amber-200'
                     : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
                 }`}
               >

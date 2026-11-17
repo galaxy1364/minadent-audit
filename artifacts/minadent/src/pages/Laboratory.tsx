@@ -2436,17 +2436,17 @@ export default function Laboratory() {
       {/* ── Obsidian & Ivory Clinical Pro Lab Command Center ── */}
       <div
         data-testid="floot-lab-hero"
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
       >
         <div data-testid="dentalcare-lab-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-teal-600/10 dark:bg-teal-500/15 border border-teal-500/25 flex items-center justify-center text-teal-700 dark:text-teal-300 shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-amber-200 shadow-inner shrink-0">
               <GlyphLaboratory size={20} />
             </div>
             <div className="min-w-0 text-right">
-              <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">لابراتوار و پروتز</h1>
-              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
+              <h1 className="text-sm sm:text-lg font-black tracking-tight text-white">لابراتوار و پروتز</h1>
+              <p className="text-2xs sm:text-xs font-bold text-stone-300/85 truncate">
                 ارسال و دریافت کار لابراتوار
               </p>
             </div>
@@ -2460,7 +2460,7 @@ export default function Laboratory() {
                 openCreateOrderModal()
                 setOrderModalOpen(true)
               }}
-              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید سفارش لابراتوار"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -2469,7 +2469,7 @@ export default function Laboratory() {
             <button
               type="button"
               onClick={() => setDentifyLabModalOpen(true)}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0 touch-manipulation"
               data-testid="dentify-lab-modal-button"
               aria-label="سفارش رسمی پروتز"
             >

@@ -865,22 +865,22 @@ export default function Prescriptions() {
       {/* Obsidian & Ivory Pro Prescriptions Hero Header Card */}
       <div
         data-testid="floot-prescriptions-hero"
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-teal-600/10 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 shadow-xs flex items-center justify-center shrink-0 border border-teal-500/25">
+          <div className="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-200 shadow-inner flex items-center justify-center shrink-0 border border-amber-300/30">
             <GlyphPrescriptions size={20} />
           </div>
           <div className="text-right flex-1 min-w-0">
-            <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">نسخه‌نویسی و دارودرمانی</h1>
-            <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">ثبت نسخه دارویی، کد پیگیری بیمه و دوز ایمن بی‌حسی (MRD)</p>
+            <h1 className="text-base sm:text-lg font-black text-white">نسخه‌نویسی و دارودرمانی</h1>
+            <p className="text-2xs sm:text-xs text-stone-300/85 mt-0.5 truncate">ثبت نسخه دارویی، کد پیگیری بیمه و دوز ایمن بی‌حسی (MRD)</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto justify-end shrink-0">
           <button
             type="button"
             onClick={openCreateModal}
-            className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+            className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             aria-label="ثبت جدید نسخه دارویی"
           >
             <Plus size={15} strokeWidth={2.6} />
@@ -894,7 +894,7 @@ export default function Prescriptions() {
               setDentifyRxPatient(patients[0] || null)
               setDentifyRxModalOpen(true)
             }}
-            className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-teal-800 dark:text-teal-300 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+            className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
             title="صدور نسخه رسمی دنتیفای پرو"
           >
             <Pill size={14} />

@@ -1330,18 +1330,18 @@ export default function Reminders() {
       {/* ── Obsidian & Ivory Pro Reminders Command Center ── */}
       <section
         data-testid="floot-reminders-hero"
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
       >
         <div data-testid="dentalcare-reminders-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-amber-200 shadow-inner shrink-0">
               <Bell size={20} strokeWidth={2.2} />
             </div>
             <div className="min-w-0 text-right">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">مرکز یادآوری و آلارم</h1>
+                <h1 className="text-sm sm:text-lg font-black tracking-tight text-white">مرکز یادآوری و آلارم</h1>
                 <div
-                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-600/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shadow-2xs cursor-pointer hover:bg-emerald-600/25 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shadow-2xs cursor-pointer hover:bg-emerald-500/30 transition-colors"
                   onClick={() => setSmsSettingsModalOpen(true)}
                   title="اعتبار شارژ پنل پیامک خدماتی"
                 >
@@ -1349,7 +1349,7 @@ export default function Reminders() {
                   <span className="text-2xs font-black font-mono">۲,۸۵۰</span>
                 </div>
               </div>
-              <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+              <p className="text-2xs sm:text-xs text-stone-300/85 font-semibold mt-0.5">
                 یادآوری و آلارم‌های هوشمند
               </p>
             </div>
@@ -1359,7 +1359,7 @@ export default function Reminders() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5"
+              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation"
               aria-label="یادآوری دستی جدید"
             >
               <Plus size={15} strokeWidth={2.8} />

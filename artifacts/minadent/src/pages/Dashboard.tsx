@@ -299,7 +299,7 @@ function AdminDashboard({ role }: { role: string }) {
             type="button"
             onClick={handleRefresh}
             aria-label="بروزرسانی داشبورد"
-            className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 transition-all active:scale-95 cursor-pointer touch-manipulation"
+            className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-white/15 transition-all active:scale-95 cursor-pointer touch-manipulation"
           >
             <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
           </button>
@@ -445,10 +445,10 @@ function AdminDashboard({ role }: { role: string }) {
                     h.tap()
                     setQueueFilter(tab)
                   }}
-                  className={`px-2.5 py-1.5 min-h-[36px] sm:min-h-[32px] rounded-lg text-3xs font-bold cursor-pointer transition-colors touch-manipulation ${
+                  className={`px-3 py-1.5 min-h-[44px] rounded-xl text-3xs font-bold cursor-pointer transition-colors touch-manipulation ${
                     queueFilter === tab
-                      ? 'bg-emerald-600 text-white shadow-2xs'
-                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                      ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-xs'
+                      : 'bg-stone-100 dark:bg-white/5 text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-white/10'
                   }`}
                 >
                   {tab === 'all' ? 'همه' : tab === 'pending' ? 'در انتظار' : 'تکمیل'}

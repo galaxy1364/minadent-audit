@@ -3476,3 +3476,14 @@ select {
 .dark .clinical-bento-card:hover {
   border-color: rgba(212, 175, 55, 0.32);
 }
+
+/* Obsidian & Ivory Clinical Pro — Signature Hero Banner */
+:where(#root) .obsidian-hero-banner {
+  background: linear-gradient(135deg, #0d111a 0%, #141c29 55%, #0a1f1c 100%) !important;
+  color: #faf7f0 !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 40px rgba(10, 13, 20, 0.24) !important;
+}

@@ -1683,22 +1683,22 @@ export default function Treatments() {
       )}
       {/* ── Dentify Pro Ultra-Compact Treatments Command Center (< 1/4 Phone Height) with Tinted Capsules ── */}
       <div
-        className="clinical-bento-card relative overflow-hidden p-3 sm:p-4"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
         data-testid="dentalcare-treatments-hero"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           {/* Right (Start in RTL): Duotone Clinical Icon & Title */}
           <div className="flex items-center gap-3 min-w-0" data-testid="floot-treatments-hero">
-            <div className="w-11 h-11 rounded-2xl bg-rose-500/10 dark:bg-rose-400/15 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-700/40 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-200 border border-amber-300/30 flex items-center justify-center shrink-0">
               <GlyphTreatments size={22} />
             </div>
             <div className="min-w-0 text-right flex-1">
-              <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5 leading-snug">
+              <h1 className="text-base sm:text-xl font-black tracking-tight text-white flex items-center gap-1.5 leading-snug">
                 <span>درمان و چارت</span>
                 <span className="sr-only">درمان و چارت دندانپزشکی</span>
                 <span className="sr-only">درمان‌ها</span>
               </h1>
-              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-2xs sm:text-xs font-bold text-stone-300/85 truncate">
                 <span>مدیریت یکپارچه رویه‌های بالینی • استاندارد FDI و پالمر</span>
                 <span className="sr-only">چارت دندان‌ها، طرح و سوابق درمان</span>
               </p>
@@ -1713,7 +1713,7 @@ export default function Treatments() {
                 h.confirm()
                 openQuickTreatModal()
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید درمان"
             >
               <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید درمان</span>
@@ -1728,10 +1728,10 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
-              <Layers size={14} className="text-rose-600 dark:text-rose-400" />
+              <Layers size={14} className="text-amber-300" />
               <span>چارت پالمر ۴ ربع</span>
             </button>
           </div>

@@ -348,24 +348,24 @@ export default function PersonalFinance() {
       {/* ── Obsidian & Ivory Pro Personal Finance Command Center ── */}
       <div
         data-testid="floot-personal-finance-hero"
-        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden rounded-2xl p-3.5 sm:p-4"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/10 dark:bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-700 dark:text-purple-300 shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-amber-200 shadow-inner shrink-0">
               <Wallet size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   مدیریت مالی شخصی پزشکان و مدیران
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-600/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>تراز دفاتر مالی مستقل (طبق سند CLINIC-RULES.md)</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+              <p className="text-xs text-stone-300/85 font-medium mt-0.5">
                 وام، اجاره، چک و تعهدات شخصی — کاملاً تفکیک‌شده از دفاتر صندوق و درآمدهای کلینیک
               </p>
             </div>
@@ -374,7 +374,7 @@ export default function PersonalFinance() {
             <button
               type="button"
               onClick={openCreate}
-              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
               <Plus size={16} strokeWidth={2.8} />
               <span>+ ثبت تعهد مالی جدید</span>

@@ -424,24 +424,24 @@ export default function Archive() {
       {/* Obsidian & Ivory Pro Archive Hero */}
       <div
         data-testid="floot-archive-hero"
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 shadow-xs border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 shadow-inner border border-amber-300/30 flex items-center justify-center text-amber-200 shrink-0">
               <ArchiveIcon size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   بایگانی و بازیابی سوابق غیرفعال کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-extrabold bg-amber-600/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه بایگانی امن و بازیابی بدون حذف فیزیکی (Soft Delete)</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-3xs sm:text-xs text-stone-300/85 mt-0.5">
                 {`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} رکورد غیرفعال در ۶ حوزه عملیاتی با قابلیت بازیابی آنی`}
               </p>
             </div>
@@ -451,7 +451,7 @@ export default function Archive() {
               type="button"
               onClick={handleExportCsv}
               disabled={filteredPatients.length === 0}
-              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
               <Download size={14} />
               <span>خروجی پرونده‌ها</span>

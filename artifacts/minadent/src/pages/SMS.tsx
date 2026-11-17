@@ -331,16 +331,16 @@ export default function SMS() {
 
       {/* Obsidian & Ivory Pro Messages Hero Header Card */}
       <div
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         data-testid="dentalcare-messages-hero"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-sky-600/10 dark:bg-sky-500/15 border border-sky-500/25 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 text-amber-200 flex items-center justify-center shrink-0 shadow-inner">
             <MessageSquareText size={20} strokeWidth={2.2} />
           </div>
           <div className="text-right min-w-0">
-            <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white truncate">پیام‌ها و پیامک</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+            <h1 className="text-base sm:text-xl font-black text-white truncate">پیام‌ها و پیامک</h1>
+            <p className="text-xs text-stone-300/85 mt-0.5 truncate">
               {toPersianDigits(unreadCount)} پیام خوانده‌نشده • وب‌سرویس و کمپین‌ها
             </p>
           </div>
@@ -352,7 +352,7 @@ export default function SMS() {
               h.tap()
               setNewMessageModalOpen(true)
             }}
-            className="w-10 h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white flex items-center justify-center shrink-0 shadow-xs press-scale cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 shadow-sm press-scale cursor-pointer touch-manipulation"
             aria-label="پیام جدید"
           >
             <Plus size={19} />

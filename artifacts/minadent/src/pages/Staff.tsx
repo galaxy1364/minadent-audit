@@ -978,24 +978,24 @@ export default function Staff() {
       {/* Obsidian & Ivory Pro Staff Hero Header */}
       <section
         data-testid="floot-staff-hero"
-        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden rounded-2xl p-3.5 sm:p-4"
       >
         <div data-testid="dentalcare-staff-hero" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 border border-indigo-500/25 shadow-xs flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 shadow-inner flex items-center justify-center text-amber-200 shrink-0">
               <Users size={20} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   پرسنل، پزشکان و تسویه کارانه
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>{toPersianDigits(filterCounts.active || stats.total)} همکار فعال</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+              <p className="text-3xs sm:text-xs text-stone-300/85 font-medium line-clamp-1 mt-0.5">
                 مدیریت همکاران، قراردادها، حقوق، و تسویه مستقل کارانه پزشکان
               </p>
             </div>
@@ -1005,7 +1005,7 @@ export default function Staff() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="پرسنل جدید"
             >
               <Plus size={15} strokeWidth={2.6} />

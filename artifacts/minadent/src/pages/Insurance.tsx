@@ -1246,24 +1246,24 @@ export default function Insurance() {
       {/* Obsidian & Ivory Pro Insurance Hero Header Card */}
       <section
         data-testid="floot-insurance-hero"
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 border border-blue-500/25 shadow-xs flex items-center justify-center text-blue-700 dark:text-blue-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 shadow-inner flex items-center justify-center text-amber-200 shrink-0">
               <Shield size={20} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   بیمه‌های پایه و تکمیلی درمان
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-blue-600/10 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300 border border-blue-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه کدهای ارزش نسبی سلامت</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1 mt-0.5">
+              <p className="text-xs text-stone-300/85 font-medium line-clamp-1 mt-0.5">
                 صدور گواهی خسارت با کدهای رسمی کتابچه ارزش نسبی سلامت
               </p>
             </div>
@@ -1273,7 +1273,7 @@ export default function Insurance() {
             <button
               type="button"
               onClick={openCreateClaim}
-              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all touch-manipulation"
+              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all touch-manipulation"
               aria-label="ثبت پرونده بیمه"
             >
               <Plus size={16} strokeWidth={2.6} />

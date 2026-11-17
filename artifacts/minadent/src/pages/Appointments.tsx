@@ -1248,19 +1248,19 @@ export default function Appointments() {
 
       {/* MinaDental Dentify Pro Ultra-Compact Header (True RTL: Icon + Title on Right, Action Buttons on Left) */}
       <div
-        className="clinical-bento-card p-3 sm:p-4 flex flex-col gap-3"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4 flex flex-col gap-3"
         data-testid="floot-appointments-hero"
       >
         <div data-testid="dentalcare-appointments-hero" className="flex items-center justify-between gap-2 w-full">
           {/* Right (Start in RTL): Duotone Clinical Icon & Title + Subtitle */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0 border border-indigo-200/80 dark:border-indigo-700/40">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-200 flex items-center justify-center shrink-0 border border-amber-300/30">
               <GlyphAppointments size={22} />
             </div>
             <div className="min-w-0 text-right">
-              <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">نوبت‌دهی</h1>
+              <h1 className="text-base sm:text-xl font-black text-white tracking-tight">نوبت‌دهی</h1>
               <span className="sr-only">نوبت‌دهی و تقویم</span>
-              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              <p className="text-2xs sm:text-xs font-bold text-stone-300/85 whitespace-nowrap">
                 زمان‌بندی و مدیریت نوبت
               </p>
             </div>
@@ -1270,7 +1270,7 @@ export default function Appointments() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => openWizard()}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید نوبت"
             >
               <Plus size={15} strokeWidth={2.6} />
@@ -1284,7 +1284,7 @@ export default function Appointments() {
                 setSelfBookingModalOpen(true)
               }}
               data-testid="appointments-self-booking-button"
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-black text-xs press-scale flex items-center gap-1.5 cursor-pointer transition-all shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 font-black text-xs press-scale flex items-center gap-1.5 cursor-pointer transition-all shrink-0 touch-manipulation"
               title="پورتال نوبت‌دهی آنلاین اختصاصی بیمار"
               aria-label="پورتال نوبت‌دهی آنلاین"
             >

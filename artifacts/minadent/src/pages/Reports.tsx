@@ -1792,31 +1792,31 @@ export default function Reports() {
       {/* Obsidian & Ivory Pro Reports Hero */}
       <div
         data-testid="floot-reports-hero"
-        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden rounded-2xl p-3.5 sm:p-4"
       >
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 shadow-xs border border-indigo-500/25 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 shadow-inner border border-amber-300/30 flex items-center justify-center text-amber-200 shrink-0">
               <TrendingUp size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   گزارشات و آنالیز جامع عملکرد کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300 border border-indigo-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>گزارش‌گیری بلادرنگ و تراز دفاتر دوگانه</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-3xs sm:text-xs text-stone-300/85 mt-0.5">
                 تحلیل یکپارچه مالی، بالینی، بیماران و گردش نقدینگی بر اساس دفاتر مستقل مطب
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
             {/* Dual View Modes Toggler: Charts vs Table */}
-            <div className="flex items-center p-1 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs">
+            <div className="flex items-center p-1 rounded-2xl bg-white/10 border border-amber-300/25 shrink-0 shadow-xs">
               <button
                 type="button"
                 onClick={() => handleViewModeChange('charts')}

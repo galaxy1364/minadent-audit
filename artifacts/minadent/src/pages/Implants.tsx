@@ -1421,23 +1421,23 @@ export default function Implants() {
     <div className="space-y-4">
       {/* ── Obsidian & Ivory Surgical Command Center ── */}
       <div
-        className="clinical-bento-card p-3 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
         data-testid="floot-implants-hero"
       >
         <div data-testid="dentalcare-implants-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           {/* Right (Start in RTL): Squircle Icon & Title + Subtitle */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-cyan-600/10 dark:bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-amber-200 shadow-inner shrink-0">
               <GlyphImplants size={20} />
             </div>
             <div className="min-w-0 text-right">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">ایمپلنت</h1>
-                <span className="px-2.5 py-0.5 rounded-xl text-2xs font-black bg-purple-600/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-400/30">
+                <h1 className="text-sm sm:text-lg font-black tracking-tight text-white">ایمپلنت</h1>
+                <span className="px-2.5 py-0.5 rounded-full text-2xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   اتاق عمل ایمپلنت
                 </span>
               </div>
-              <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 font-bold truncate">
+              <p className="text-2xs sm:text-xs text-stone-300/85 font-bold truncate mt-0.5">
                 روند درمان ایمپلنت
               </p>
             </div>
@@ -1448,7 +1448,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={openCreateCaseModal}
-              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید کیس ایمپلنت"
             >
               <Plus size={15} strokeWidth={2.8} />
@@ -1457,7 +1457,7 @@ export default function Implants() {
             <button
               type="button"
               onClick={() => setDentifyImplantModalOpen(true)}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs shrink-0 touch-manipulation"
               data-testid="dentify-implant-modal-button"
               aria-label="شناسنامه بالینی دنتیفای پرو"
             >

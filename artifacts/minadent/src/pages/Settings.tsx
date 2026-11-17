@@ -1246,23 +1246,23 @@ export default function Settings() {
     >
       {/* ═══ Obsidian & Ivory Pro Settings Hero Card ═══ */}
       <div
-        className="clinical-bento-card p-3.5 sm:p-5 space-y-4"
+        className="obsidian-hero-banner relative overflow-hidden p-4 sm:p-5 space-y-4"
         data-testid="dentalcare-settings-hero"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-slate-700/10 dark:bg-slate-700/40 border border-slate-500/25 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/30 text-amber-200 flex items-center justify-center shrink-0 shadow-inner">
               <SettingsIcon size={20} strokeWidth={2.2} />
             </div>
             <div className="text-right flex-1 min-w-0">
-              <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white">تنظیمات</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">پیکربندی کلینیک و تبلیغات</p>
+              <h1 className="text-base sm:text-xl font-black text-white">تنظیمات</h1>
+              <p className="text-xs text-stone-300/85 mt-0.5">پیکربندی کلینیک و تبلیغات</p>
             </div>
           </div>
         </div>
 
         {/* Segmented Switch: کلینیک / تبلیغات (Photo 7 & Photo 9) */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 gap-1" role="tablist">
+        <div className="grid grid-cols-2 p-1 rounded-2xl bg-white/10 border border-white/10 gap-1" role="tablist">
           <button
             type="button"
             role="tab"
@@ -1272,7 +1272,7 @@ export default function Settings() {
               setActiveSettingsTab('promotions')
               setSubView('general')
             }}
-            className={`flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeSettingsTab === 'promotions' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${activeSettingsTab === 'promotions' ? 'bg-[#FAF7F0] text-stone-950 shadow-sm' : 'text-stone-300 hover:text-white'}`}
           >
             <Megaphone size={16} />
             <span>تبلیغات</span>
@@ -1286,7 +1286,7 @@ export default function Settings() {
               setActiveSettingsTab('clinic')
               setSubView('general')
             }}
-            className={`flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeSettingsTab === 'clinic' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}
+            className={`flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${activeSettingsTab === 'clinic' ? 'bg-[#FAF7F0] text-stone-950 shadow-sm' : 'text-stone-300 hover:text-white'}`}
           >
             <Building2 size={16} />
             <span>کلینیک</span>

@@ -269,24 +269,24 @@ export default function CalendarPage() {
       {/* MinaDental Calendar Hero - Obsidian & Ivory Clinical Pro */}
       <div
         data-testid="floot-calendar-hero"
-        className="clinical-bento-card rounded-2xl p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden rounded-2xl p-3.5 sm:p-4"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/10 dark:bg-purple-500/15 shadow-xs border border-purple-500/25 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 shadow-inner border border-amber-300/30 flex items-center justify-center text-amber-200 shrink-0">
               <CalIcon size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   تقویم جامع بالینی و زمان‌بندی کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-purple-600/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>هماهنگ با شیفت‌های کاری پزشکان و یادآوری خودکار</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-3xs sm:text-xs text-stone-300/85 mt-0.5">
                 همه‌ی نوبت‌ها، مهلت‌های لابراتوار، جراحی‌های ایمپلنت و رویدادهای درمانی در تقویم خورشیدی
               </p>
             </div>

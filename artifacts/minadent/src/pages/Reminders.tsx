@@ -1388,32 +1388,32 @@ export default function Reminders() {
           </div>
         </div>
 
-        {/* 4 Live Reminder Capsules (Obsidian & Ivory Pro) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
-          <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800 dark:text-amber-300 block truncate">کل یادآوری‌های فعال</span>
-            <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono mt-0.5 block truncate">
+        {/* 4 Live Reminder Capsules (Obsidian Glass) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
+          <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">کل یادآوری‌های فعال</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(categoryCounts.all)} مورد
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800 dark:text-rose-300 block truncate">سررسید امروز و معوق</span>
-            <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-rose-200 block truncate">سررسید امروز و معوق</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(items.filter((it) => it.daysLeft <= 0).length)} اقدام فوری
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800 dark:text-sky-300 block truncate">مراقبت‌های جراحی</span>
-            <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">مراقبت‌های جراحی</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits((categoryCounts.post_op || 0) + (categoryCounts.suture || 0))} چک‌آپ / بخیه
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 block truncate">ریکال و بازگشت بیمار</span>
-            <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">ریکال و بازگشت بیمار</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
             </span>
           </div>

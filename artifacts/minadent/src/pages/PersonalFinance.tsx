@@ -382,32 +382,32 @@ export default function PersonalFinance() {
           </div>
         </div>
 
-        {/* 4 Live Personal Finance Capsules */}
-        <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80 text-right">
-          <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-extrabold text-rose-800 dark:text-rose-300 block truncate">مانده بدهی فعال</span>
-            <span className="text-xs sm:text-sm font-black text-rose-950 dark:text-rose-200 font-mono mt-0.5 block truncate">
+        {/* 4 Live Personal Finance Capsules (Obsidian Glass) */}
+        <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
+          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-rose-200 block truncate">مانده بدهی فعال</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {formatCurrency(stats.totalOwed)} تومان
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 block truncate">کل پرداخت‌شده</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-200 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">کل پرداخت‌شده</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {formatCurrency(stats.totalPaid)} تومان
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800 dark:text-amber-300 block truncate">تعهدات فعال</span>
-            <span className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-200 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">تعهدات فعال</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.activeCount)} مورد
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-extrabold text-purple-800 dark:text-purple-300 block truncate">تسویه کامل</span>
-            <span className="text-xs sm:text-sm font-black text-purple-950 dark:text-purple-200 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between">
+            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">تسویه کامل</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.completedCount)} مورد
             </span>
           </div>

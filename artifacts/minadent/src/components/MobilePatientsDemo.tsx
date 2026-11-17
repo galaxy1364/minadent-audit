@@ -564,19 +564,19 @@ export function MobilePatientsDemo({
       {/* ── 1. Dentify Pro Ultra-Compact Patients Hero (< 1/4 Phone Height) with Tinted Capsules ── */}
       <div
         data-testid="floot-patients-hero"
-        className="clinical-bento-card relative overflow-hidden p-3 sm:p-4"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
       >
         <div data-testid="dentalcare-patients-hero" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
           {/* Right (Start in RTL): Duotone Clinical Icon & Module Title */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-700/40 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-200 border border-amber-300/30 flex items-center justify-center shrink-0">
               <GlyphPatients size={22} />
             </div>
             <div className="min-w-0 text-right flex-1">
-              <h2 className="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-snug">
+              <h2 className="text-base sm:text-xl font-black tracking-tight text-white leading-snug">
                 <span>پذیرش و پرونده بیماران</span>
               </h2>
-              <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-2xs sm:text-xs font-bold text-stone-300/85 truncate">
                 پرونده الکترونیک ۳۶۰ درجه، چارت پالمر و تراز مالی
               </p>
             </div>
@@ -592,7 +592,7 @@ export function MobilePatientsDemo({
               }}
               title="ثبت جدید"
               aria-label="ثبت جدید"
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
               <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت جدید</span>
@@ -605,9 +605,9 @@ export function MobilePatientsDemo({
               }}
               title="کیوسک QR خودپذیرش"
               aria-label="کیوسک QR خودپذیرش"
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+              className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
             >
-              <QrCode size={14} className="text-indigo-600 dark:text-indigo-400" />
+              <QrCode size={14} className="text-amber-300" />
               <span>کیوسک QR</span>
             </button>
 

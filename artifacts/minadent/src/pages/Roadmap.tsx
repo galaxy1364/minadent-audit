@@ -510,30 +510,30 @@ export default function Roadmap() {
       {/* Obsidian & Ivory Pro Roadmap Hero */}
       <div
         data-testid="floot-roadmap-hero"
-        className="clinical-bento-card p-3.5 sm:p-4 text-slate-900 dark:text-slate-100"
+        className="obsidian-hero-banner relative overflow-hidden p-3.5 sm:p-4"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-600/10 dark:bg-violet-500/15 shadow-xs border border-violet-500/25 flex items-center justify-center text-violet-700 dark:text-violet-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/15 shadow-inner border border-amber-300/30 flex items-center justify-center text-amber-200 shrink-0">
               <Sparkles size={20} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   نقشه راه و مرکز هوشمندی مینادنت
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-violet-600/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>هوشمندی بین‌ماژولی و پایش سلامت سیستم</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-stone-300/85 mt-0.5">
                 {`ماتریس جامع صفر تا صد قابلیت‌های بالینی، هوشمندی بین‌ماژولی و پایش سلامت سیستم — نسخه ${toPersianDigits(APP_VERSION)}`}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-            <Button variant="secondary" size="sm" onClick={runDiagnosticScan} disabled={scanning} className="gap-1.5 cursor-pointer shadow-xs press-scale">
+            <Button variant="secondary" size="sm" onClick={runDiagnosticScan} disabled={scanning} className="min-h-[44px] gap-1.5 bg-white/10 hover:bg-white/15 text-stone-100 border-amber-300/25 cursor-pointer shadow-xs press-scale touch-manipulation">
               <RefreshCw size={14} className={scanning ? 'animate-spin' : ''} />
               <span>پایش سلامت زنده</span>
             </Button>
@@ -544,7 +544,7 @@ export default function Roadmap() {
                 h.tap()
                 navigate('/treatments')
               }}
-              className="gap-1.5 bg-gradient-to-l from-violet-600 to-indigo-600 text-white cursor-pointer shadow-xs press-scale"
+              className="min-h-[44px] gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer shadow-sm press-scale touch-manipulation"
             >
               <Stethoscope size={14} />
               <span>ورود به ویزیت بالینی</span>

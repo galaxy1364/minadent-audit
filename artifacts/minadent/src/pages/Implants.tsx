@@ -1467,32 +1467,32 @@ export default function Implants() {
           </div>
         </div>
 
-        {/* 4 Live Surgical Pipeline Capsules */}
-        <div data-testid="implants-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
-          <div className="p-2.5 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200/80 dark:border-cyan-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-cyan-800 dark:text-cyan-300 block truncate">کیس‌های ایمپلنت</span>
-            <span className="text-xs sm:text-sm font-black text-cyan-950 dark:text-cyan-100 font-mono mt-0.5 block truncate">
+        {/* 4 Live Surgical Pipeline Capsules (Obsidian Glass) */}
+        <div data-testid="implants-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
+          <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">کیس‌های ایمپلنت</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(cases.length)} مورد ثبت‌شده
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-800 dark:text-amber-300 block truncate">فاز جراحی فیکسچر</span>
-            <span className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-100 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">فاز جراحی فیکسچر</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-800 dark:text-sky-300 block truncate">دوره استئواینتگریشن</span>
-            <span className="text-xs sm:text-sm font-black text-sky-950 dark:text-sky-100 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">دوره استئواینتگریشن</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.healing)} در هیلینگ
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 block truncate">روکش و پروتز نهایی</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-100 font-mono mt-0.5 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
+            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">روکش و پروتز نهایی</span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
           </div>
@@ -1500,7 +1500,7 @@ export default function Implants() {
       </div>
 
       {/* Floot Capsule Filter Pills (Obsidian & Ivory Pro) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-implants-pills">
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs" data-testid="floot-implants-pills">
         {[
           { key: 'all', label: 'همه موارد', count: quickCounts.all },
           { key: 'surgery', label: 'جراحی و فیکسچر', count: quickCounts.surgery },
@@ -1519,12 +1519,12 @@ export default function Implants() {
               }}
               className={`shrink-0 px-4 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-xs font-black'
-                  : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
+                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>
@@ -1549,7 +1549,7 @@ export default function Implants() {
             h.confirm()
             openCreateCaseModal()
           }}
-          className="px-4 py-2 min-h-[44px] rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-black text-xs shadow-xs press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
+          className="px-4 py-2 min-h-[44px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
           aria-label="افزودن"
         >
           <Plus size={16} strokeWidth={2.8} />

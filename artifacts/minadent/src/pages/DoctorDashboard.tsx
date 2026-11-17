@@ -257,25 +257,25 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
       </div>
 
       {/* Hero Doctor Header */}
-      <div className="flex items-center justify-between gap-3 bg-gradient-to-l from-primary-500/10 via-slate-50 to-white dark:from-primary-950/20 dark:via-slate-900 dark:to-slate-900/60 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="obsidian-hero-banner relative overflow-hidden flex items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center font-black text-lg shadow-md shrink-0">
+          <div className="w-13 h-13 rounded-2xl bg-amber-400/20 border border-amber-300/35 text-amber-200 flex items-center justify-center font-black text-lg shadow-inner shrink-0">
             {doctorName.trim().slice(0, 2) || 'دک'}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-2xs font-extrabold text-primary-600 dark:text-primary-400 bg-primary-100/70 dark:bg-primary-900/40 px-2 py-0.5 rounded-full">
+              <span className="text-2xs font-extrabold text-emerald-300 bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
                 میز کار پزشک
               </span>
-              <span className="text-3xs text-slate-400 font-mono">
+              <span className="text-3xs text-stone-300 font-mono">
                 {toPersianDigits(todayAppointments.length)} ویزیت امروز
               </span>
             </div>
-            <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 truncate mt-0.5">
+            <h1 className="text-lg sm:text-xl font-black text-white truncate mt-0.5">
               دکتر {doctorName}
             </h1>
-            <p className="text-2xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-              <Clock size={12} className="text-slate-400" />
+            <p className="text-2xs sm:text-xs text-stone-300/85 mt-0.5 flex items-center gap-1.5">
+              <Clock size={12} className="text-amber-300" />
               <span>{toJalaliStringPretty(todayStr)}</span>
             </p>
           </div>
@@ -288,7 +288,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             loadData()
           }}
           disabled={refreshing}
-          className="p-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-primary-600 transition-all-smooth press-scale shadow-sm shrink-0"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-stone-100 transition-all-smooth press-scale shadow-sm shrink-0 touch-manipulation"
           title="تازه‌سازی نوبت‌ها"
           aria-label="تازه‌سازی"
         >

@@ -1501,7 +1501,7 @@ export default function Settings() {
                     value={newPromoForm.title}
                     onChange={(e) => setNewPromoForm({ ...newPromoForm, title: e.target.value })}
                     placeholder="مثال: جشنواره ویژه زمستان"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1511,7 +1511,7 @@ export default function Settings() {
                     onChange={(e) => setNewPromoForm({ ...newPromoForm, description: e.target.value })}
                     rows={3}
                     placeholder="توضیحات تخفیف یا شرایط ویژه..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-base sm:text-sm"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -1521,7 +1521,7 @@ export default function Settings() {
                       type="text"
                       value={newPromoForm.startDate}
                       onChange={(e) => setNewPromoForm({ ...newPromoForm, startDate: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center font-mono"
+                      className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-base sm:text-sm text-center font-mono"
                     />
                   </div>
                   <div>
@@ -1530,7 +1530,7 @@ export default function Settings() {
                       type="text"
                       value={newPromoForm.endDate}
                       onChange={(e) => setNewPromoForm({ ...newPromoForm, endDate: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center font-mono"
+                      className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-base sm:text-sm text-center font-mono"
                     />
                   </div>
                 </div>

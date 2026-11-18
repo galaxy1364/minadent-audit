@@ -1684,7 +1684,7 @@ export default function Implants() {
               value={filterStage}
               onChange={(e) => setFilterStage(e.target.value)}
               aria-label="فیلتر مرحله ایمپلنت"
-              className="px-1.5 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-3xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-1.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">همه مراحل</option>
               {implantStages.map((s) => (
@@ -1697,7 +1697,7 @@ export default function Implants() {
               value={filterBrand}
               onChange={(e) => setFilterBrand(e.target.value)}
               aria-label="فیلتر برند ایمپلنت"
-              className="px-1.5 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-3xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-1.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">همه برندها</option>
               {implantBrands.map((b) => (
@@ -1710,7 +1710,7 @@ export default function Implants() {
               value={filterSuccess}
               onChange={(e) => setFilterSuccess(e.target.value)}
               aria-label="فیلتر وضعیت نتیجه ایمپلنت"
-              className="px-1.5 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-3xs sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-1.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">همه وضعیت‌ها</option>
               {successStatuses.map((s) => (

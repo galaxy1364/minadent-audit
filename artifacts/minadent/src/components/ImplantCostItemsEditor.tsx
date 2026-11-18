@@ -155,7 +155,7 @@ export function ImplantCostItemsEditor({ items, onChange, doctors, fixturePrice 
                       value={item.label}
                       onChange={(e) => update(item._key, { label: e.target.value })}
                       placeholder="عنوان — مثلاً لیزر"
-                      className="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs"
+                      className="flex-1 min-w-0 min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-base sm:text-xs"
                     />
                   ) : (
                     <span className="flex-1 min-w-0 text-xs font-bold text-slate-700 dark:text-slate-200 truncate">

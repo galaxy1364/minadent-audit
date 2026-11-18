@@ -619,7 +619,7 @@ export function SmileDesignStudio({
                   step="0.1"
                   value={centralWidthMm}
                   onChange={(e) => setCentralWidthMm(parseFloat(e.target.value) || 8.5)}
-                  className="w-full p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
+                  className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>
 
@@ -630,7 +630,7 @@ export function SmileDesignStudio({
                   step="0.1"
                   value={centralLengthMm}
                   onChange={(e) => setCentralLengthMm(parseFloat(e.target.value) || 10.5)}
-                  className="w-full p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
+                  className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>
             </div>
@@ -669,7 +669,7 @@ export function SmileDesignStudio({
               <select
                 value={targetShade}
                 onChange={(e) => setTargetShade(e.target.value as VitaShade)}
-                className="w-full p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold"
+                className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold"
               >
                 <option value="BL1_BLEACH">BL1 Bleach (سوپر هالیوودی بسیار سفید)</option>
                 <option value="BL2_BLEACH">BL2 Bleach (سفید بلیچ نچرال)</option>

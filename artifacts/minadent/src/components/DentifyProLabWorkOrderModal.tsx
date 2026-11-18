@@ -228,7 +228,7 @@ export function DentifyProLabWorkOrderModal({
               <select
                 value={selectedPatient}
                 onChange={(e) => setSelectedPatient(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer"
+                className="w-full min-h-[44px] px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer"
               >
                 <option value="علی مرادی (D-1048)">علی مرادی (D-1048)</option>
                 <option value="سارا رضایی (D-1049)">سارا رضایی (D-1049)</option>
@@ -248,7 +248,7 @@ export function DentifyProLabWorkOrderModal({
               <select
                 value={selectedWorkType}
                 onChange={(e) => setSelectedWorkType(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer"
+                className="w-full min-h-[44px] px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer"
               >
                 <option value="روکش تمام زیرکونیا">روکش تمام زیرکونیا</option>
                 <option value="روکش تمام زیرکونیا مولتی‌لیر">روکش تمام زیرکونیا مولتی‌لیر</option>
@@ -272,7 +272,7 @@ export function DentifyProLabWorkOrderModal({
                 type="text"
                 value={selectedShade}
                 onChange={(e) => setSelectedShade(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-black text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-black text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
                 placeholder="A2"
               />
             </div>
@@ -286,7 +286,7 @@ export function DentifyProLabWorkOrderModal({
                 type="text"
                 value={selectedToothPosition}
                 onChange={(e) => setSelectedToothPosition(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 text-right focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-900 dark:text-slate-100 text-right focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
                 placeholder="دندان ۶ بالا راست (UR6)"
               />
             </div>
@@ -302,7 +302,7 @@ export function DentifyProLabWorkOrderModal({
                 type="text"
                 value={selectedDueDate}
                 onChange={(e) => setSelectedDueDate(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
                 placeholder="۱۴۰۳/۰۸/۲۲"
               />
             </div>
@@ -315,7 +315,7 @@ export function DentifyProLabWorkOrderModal({
                 <select
                   value={selectedLab}
                   onChange={(e) => setSelectedLab(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer truncate"
+                  className="w-full min-h-[44px] px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs cursor-pointer truncate"
                 >
                   <option value="لابراتوار دیجیتال پیشرو">لابراتوار دیجیتال پیشرو</option>
                   <option value="لابراتوار تخصصی پارس پروتز">لابراتوار تخصصی پارس پروتز</option>
@@ -336,7 +336,7 @@ export function DentifyProLabWorkOrderModal({
               type="text"
               value={orderCost}
               onChange={(e) => setOrderCost(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-black text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm font-black text-slate-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-2xs"
               placeholder="2500000"
             />
             <p className="text-2xs font-black text-[#9333EA] dark:text-purple-400 text-left pt-0.5">

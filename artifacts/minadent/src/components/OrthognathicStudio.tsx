@@ -567,7 +567,7 @@ export function OrthognathicStudio({
                   step="0.5"
                   value={genioplastyAdvancementMm}
                   onChange={(e) => setGenioplastyAdvancementMm(parseFloat(e.target.value) || 0)}
-                  className="w-full p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
+                  className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>
 
@@ -580,7 +580,7 @@ export function OrthognathicStudio({
                   step="0.5"
                   value={genioplastyVerticalReductionMm}
                   onChange={(e) => setGenioplastyVerticalReductionMm(parseFloat(e.target.value) || 0)}
-                  className="w-full p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
+                  className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>
             </div>

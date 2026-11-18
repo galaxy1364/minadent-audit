@@ -412,7 +412,7 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                     value={currentToothData.mobility || 0}
                     onChange={(e) => updateToothAttr('mobility', Number(e.target.value))}
                     aria-label="لقی (Mobility)"
-                    className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800"
+                    className="min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-base sm:text-xs bg-white dark:bg-slate-800"
                   >
                     <option value={0}>درجه ۰ (طبیعی)</option>
                     <option value={1}>درجه ۱ (افقی تا ۱mm)</option>
@@ -426,7 +426,7 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                     value={currentToothData.furcation || 0}
                     onChange={(e) => updateToothAttr('furcation', Number(e.target.value))}
                     aria-label="فورکا (Furcation)"
-                    className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800"
+                    className="min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-base sm:text-xs bg-white dark:bg-slate-800"
                   >
                     <option value={0}>بدون درگیری</option>
                     <option value={1}>کلاس I (ابتدایی)</option>

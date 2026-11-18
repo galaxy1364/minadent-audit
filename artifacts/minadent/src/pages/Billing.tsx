@@ -1729,7 +1729,7 @@ export default function Billing() {
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار'} عزیز، رسید پرداخت: ${formatCurrency(p.amount)} تومان.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors touch-manipulation"
                         title="ارسال رسید به واتساپ"
                       >
                         <MessageSquare size={14} />
@@ -1741,7 +1741,7 @@ export default function Billing() {
                           h.tap()
                           openPaymentModal(p.patient_id)
                         }}
-                        className="min-h-[36px] px-2 rounded-xl text-3xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors flex items-center gap-1"
+                        className="min-h-[44px] px-2.5 rounded-xl text-3xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors flex items-center gap-1 touch-manipulation"
                         title="پرداخت جدید برای این پرونده"
                       >
                         <Plus size={12} /> پرداخت
@@ -2464,7 +2464,7 @@ export default function Billing() {
                 h.tap()
                 setChequeFilterTab(tab.key)
               }}
-              className={`shrink-0 px-3.5 py-1.5 min-h-[34px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer flex items-center gap-1.5 ${
+              className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
                   ? 'bg-purple-700 text-white shadow-sm shadow-purple-900/30 font-black'
                   : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700/60'
@@ -2858,7 +2858,7 @@ export default function Billing() {
                               e.stopPropagation()
                               chimes.playPop()
                             }}
-                            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale touch-manipulation"
                           >
                             <Phone size={14} />
                           </a>
@@ -3439,7 +3439,7 @@ export default function Billing() {
                 setDoctorWorkPeriod(currentDoctorWorkMonth())
                 setDoctorAllTime(false)
               }}
-              className={`px-4 py-2 min-h-[36px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
+              className={`px-4 py-2 min-h-[44px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer touch-manipulation ${
                 !doctorAllTime
                   ? 'bg-purple-600 text-white shadow-sm shadow-purple-600/30'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -3453,7 +3453,7 @@ export default function Billing() {
                 h.select()
                 setDoctorAllTime(true)
               }}
-              className={`px-4 py-2 min-h-[36px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer ${
+              className={`px-4 py-2 min-h-[44px] rounded-2xl text-xs font-bold transition-all press-scale cursor-pointer touch-manipulation ${
                 doctorAllTime
                   ? 'bg-purple-600 text-white shadow-sm shadow-purple-600/30'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'

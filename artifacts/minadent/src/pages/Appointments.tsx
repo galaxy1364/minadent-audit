@@ -1482,7 +1482,7 @@ export default function Appointments() {
               h.tap()
               setShowSearch(!showSearch)
             }}
-            className={`w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${
+            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border touch-manipulation ${
               showSearch
                 ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border-slate-200/90 dark:border-slate-700 shadow-xs'
@@ -1534,7 +1534,7 @@ export default function Appointments() {
                 w.document.close()
               }
             }}
-            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs touch-manipulation"
             title="پرینت نوبت‌نامه امروز"
             aria-label="پرینت نوبت‌نامه امروز"
           >

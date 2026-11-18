@@ -2601,7 +2601,7 @@ export default function Billing() {
                         value={c.status}
                         onChange={(e) => quickChequeStatusChange(c, e.target.value)}
                         aria-label={`تغییر وضعیت چک ${formatCurrency(c.amount)} تومانی بیمار ${getPatientName(c.patient_id)} با سررسید ${toJalaliStringPretty(c.due_date)}`}
-                        className="min-h-[44px] text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                        className="min-h-[44px] text-base sm:text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-primary-400"
                       >
                         {chequeStatuses.map((s) => (
                           <option key={s.value} value={s.value}>

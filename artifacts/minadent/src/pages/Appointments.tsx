@@ -2408,13 +2408,13 @@ export default function Appointments() {
                               value={quickPatient.first_name}
                               onChange={(e) => setQuickPatient((p) => ({ ...p, first_name: e.target.value }))}
                               placeholder="نام"
-                              className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                              className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                             />
                             <input
                               value={quickPatient.last_name}
                               onChange={(e) => setQuickPatient((p) => ({ ...p, last_name: e.target.value }))}
                               placeholder="نام خانوادگی"
-                              className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                              className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                             />
                           </div>
                           <input
@@ -3159,7 +3159,7 @@ export default function Appointments() {
               <select
                 value={checkoutMethod}
                 onChange={(e) => setCheckoutMethod(e.target.value as 'pos' | 'cash' | 'card_to_card' | 'cheque')}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500 font-medium"
+                className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm focus:ring-2 focus:ring-primary-500 font-medium"
               >
                 <option value="pos">کارت‌خوان مطب (POS)</option>
                 <option value="cash">نقدی</option>

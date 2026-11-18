@@ -640,7 +640,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 onClose()
               }}
               aria-label="بستن پنجره خدمات"
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all press-scale touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all press-scale touch-manipulation"
             >
               <X size={18} />
             </button>
@@ -768,7 +768,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 h.tap()
                 setLogoutConfirmOpen(true)
               }}
-              className="btn-tactile-3d flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 transition-all press-scale touch-manipulation"
+              className="btn-tactile-3d flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 transition-all press-scale touch-manipulation"
             >
               <LogOut size={13} />
               <span>خروج</span>
@@ -1508,7 +1508,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 navigate('/patients')
               }}
               aria-label="بازگشت به فهرست بیماران"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-slate-200/80 dark:border-white/10 shadow-2xs press-scale shrink-0 min-h-[38px]"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-slate-200/80 dark:border-white/10 shadow-2xs press-scale shrink-0 min-h-[44px] touch-manipulation"
             >
               <ChevronRight size={17} strokeWidth={2.4} />
               <span className="hidden sm:inline">فهرست بیماران</span>

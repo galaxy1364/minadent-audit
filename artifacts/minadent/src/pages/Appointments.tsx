@@ -1941,7 +1941,7 @@ export default function Appointments() {
                           if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'treatments' } })
                           else navigate('/treatments')
                         }}
-                        className="min-h-[34px] px-2.5 py-1 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         درمان‌های بیمار ↗
                       </button>
@@ -1952,7 +1952,7 @@ export default function Appointments() {
                           if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
                           else navigate('/billing')
                         }}
-                        className="min-h-[34px] px-2.5 py-1 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-3xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-3xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         امور مالی بیمار ↗
                       </button>
@@ -1962,7 +1962,7 @@ export default function Appointments() {
                           h.tap()
                           navigate('/implants')
                         }}
-                        className="min-h-[34px] px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-3xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-3xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         روند ایمپلنت ↗
                       </button>
@@ -1977,11 +1977,11 @@ export default function Appointments() {
                             e.stopPropagation()
                             h.tap()
                           }}
-                          className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 border border-teal-200/60 transition-colors flex items-center justify-center"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 border border-teal-200/60 transition-colors flex items-center justify-center touch-manipulation"
                           title="تماس مستقیم با بیمار"
                           aria-label="تماس مستقیم با بیمار"
                         >
-                          <Phone size={14} />
+                          <Phone size={15} />
                         </a>
                       )}
                       {cardCleanPhone && (
@@ -1993,18 +1993,18 @@ export default function Appointments() {
                             e.stopPropagation()
                             h.tap()
                           }}
-                          className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/60 transition-colors flex items-center justify-center"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/60 transition-colors flex items-center justify-center touch-manipulation"
                           title="ارسال پیام واتساپ"
                           aria-label="ارسال پیام واتساپ"
                         >
-                          <MessageSquare size={14} />
+                          <MessageSquare size={15} />
                         </a>
                       )}
                       {appt.status === 'scheduled' && (
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'confirmed')}
-                          className="min-h-[34px] px-2.5 py-1 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-3xs font-bold border border-primary-200/60 cursor-pointer whitespace-nowrap"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-3xs font-bold border border-primary-200/60 cursor-pointer whitespace-nowrap touch-manipulation"
                           title="تایید نوبت"
                         >
                           تایید نوبت
@@ -2014,7 +2014,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'arrived')}
-                          className="min-h-[34px] px-2.5 py-1 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-3xs font-bold border border-teal-200/60 cursor-pointer whitespace-nowrap"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-3xs font-bold border border-teal-200/60 cursor-pointer whitespace-nowrap touch-manipulation"
                           title="اعلام حضور در مطب"
                         >
                           حضور بیمار

@@ -528,7 +528,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/appointments')}
-              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer min-h-[36px] inline-flex items-center touch-manipulation"
+              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer min-h-[44px] px-2 inline-flex items-center touch-manipulation"
             >
               مشاهده تقویم کامل ←
             </button>
@@ -616,7 +616,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => setSecurityModalOpen(true)}
-              className="inline-flex items-center gap-1 min-h-[36px] px-2 rounded-lg text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-emerald-500/10 touch-manipulation transition-colors"
+              className="inline-flex items-center gap-1 min-h-[44px] px-2.5 rounded-lg text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-emerald-500/10 touch-manipulation transition-colors"
             >
               <Shield size={12} />
               امنیت
@@ -690,7 +690,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/roadmap')}
-              className="min-h-[36px] px-2 rounded-lg text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer touch-manipulation"
+              className="min-h-[44px] px-2.5 rounded-lg text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer touch-manipulation"
             >
               رودمپ ممیزی
             </button>

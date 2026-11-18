@@ -1692,7 +1692,7 @@ export default function Billing() {
                   <div className="flex items-center justify-center gap-1">
                     <button
                       onClick={() => handlePrintReceipt(p)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-primary-600 hover:bg-primary-50 transition-colors"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-primary-600 hover:bg-primary-50 transition-colors touch-manipulation"
                       title="چاپ رسید"
                       aria-label="چاپ رسید"
                     >
@@ -1717,7 +1717,7 @@ export default function Billing() {
                             win.focus()
                           }
                         }}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-colors"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-colors touch-manipulation"
                         title="چاپ فیش پوز"
                         aria-label="چاپ فیش پوز"
                       >

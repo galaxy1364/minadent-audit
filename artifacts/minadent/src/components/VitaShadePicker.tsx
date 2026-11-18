@@ -124,7 +124,7 @@ export function VitaShadePicker({
               onChange={(e) => onChange(e.target.value)}
               placeholder="مثلاً: 0M2، ND2 یا A2/A3 Cervical"
               dir="ltr"
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
             {value && (
               <button

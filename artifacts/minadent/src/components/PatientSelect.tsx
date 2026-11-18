@@ -120,7 +120,7 @@ export function PatientSelect({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`جستجو در ${toPersianDigits(selectable.length)} بیمار…`}
-          className="w-full mb-1.5 px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800"
+          className="w-full mb-1.5 min-h-[44px] px-3 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800"
         />
       )}
       <Select

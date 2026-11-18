@@ -454,7 +454,7 @@ function ToothDetailPanel({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="یادداشت درباره این دندان..."
-              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:focus:ring-primary-950/50 outline-none resize-none"
+              className="w-full min-h-[44px] p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-700 dark:text-slate-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:focus:ring-primary-950/50 outline-none resize-none"
               rows={2}
             />
           </div>

@@ -188,10 +188,10 @@ export default function Login() {
                   setError('')
                   setResetSent(false)
                 }}
-                className={`flex-1 flex items-center justify-center gap-1.5 min-h-[38px] py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 rounded-lg text-xs font-bold transition-all cursor-pointer touch-manipulation ${
                   mode === 'email'
-                    ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-2xs'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm'
+                    : 'text-stone-600 dark:text-slate-400'
                 }`}
               >
                 <Mail size={14} /> ورود با ایمیل
@@ -205,10 +205,10 @@ export default function Login() {
                   setError('')
                   setResetSent(false)
                 }}
-                className={`flex-1 flex items-center justify-center gap-1.5 min-h-[38px] py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 rounded-lg text-xs font-bold transition-all cursor-pointer touch-manipulation ${
                   mode === 'phone'
-                    ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-2xs'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm'
+                    : 'text-stone-600 dark:text-slate-400'
                 }`}
               >
                 <Phone size={14} /> موبایل ایران

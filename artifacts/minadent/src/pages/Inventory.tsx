@@ -554,10 +554,10 @@ export default function Inventory() {
               setQuickFilter('all')
               setLowStockOnly(false)
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
               quickFilter === 'all' && !lowStockOnly
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs font-black'
-                : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
+                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
             }`}
           >
             <span>همه اقلام</span>
@@ -573,10 +573,10 @@ export default function Inventory() {
               setQuickFilter('low')
               setLowStockOnly(false)
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
               quickFilter === 'low'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
+                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                : 'bg-[#FFFDF9] dark:bg-amber-950/40 text-stone-800 dark:text-amber-300 border border-stone-200/90 hover:bg-stone-50'
             }`}
           >
             <TrendingDown size={14} />

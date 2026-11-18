@@ -1431,10 +1431,10 @@ export default function Reminders() {
             h.tap()
             setFilter('all')
           }}
-          className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 touch-manipulation ${
             filter === 'all'
-              ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-xs font-black'
-              : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
+              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+              : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
           }`}
         >
           <Bell size={14} />
@@ -1447,7 +1447,7 @@ export default function Reminders() {
             h.tap()
             setSmsSettingsModalOpen(true)
           }}
-          className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer transition-colors shrink-0 shadow-2xs"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer transition-colors shrink-0 shadow-2xs touch-manipulation"
         >
           <Settings2 size={14} className="text-slate-500 dark:text-slate-400" />
           <span>تنظیم روزهای پیش‌فرض یادآوری</span>

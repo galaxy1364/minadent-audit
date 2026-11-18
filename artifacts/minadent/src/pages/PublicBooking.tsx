@@ -237,16 +237,16 @@ export default function PublicBooking() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950" dir="rtl">
+    <div className="min-h-screen bg-[#F7F4EE] dark:bg-[#080A0F]" dir="rtl">
       <div className="max-w-md mx-auto px-5 py-8">
         <div className="flex flex-col items-center mb-6">
           <MinadentLogo size={56} />
-          <h1 className="text-lg font-extrabold text-slate-900 dark:text-white mt-3">درخواست نوبت آنلاین</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">فرم زیر را پر کنید تا همکاران ما با شما تماس بگیرند</p>
+          <h1 className="text-lg font-extrabold text-stone-900 dark:text-white mt-3">درخواست نوبت آنلاین</h1>
+          <p className="text-xs text-stone-500 dark:text-slate-400 mt-1">فرم زیر را پر کنید تا همکاران ما با شما تماس بگیرند</p>
         </div>
 
-        {/* ── World-Class Patient Self-Booking Portal Launcher (Matching Image 4) ── */}
-        <div className="mb-4 p-4 rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-lg space-y-3">
+        {/* ── Obsidian & Ivory Patient Self-Booking Portal Launcher ── */}
+        <div className="mb-4 p-4 obsidian-hero-banner space-y-3">
           <div className="flex items-center justify-between">
             <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-3xs font-mono font-bold">
               Self-Booking

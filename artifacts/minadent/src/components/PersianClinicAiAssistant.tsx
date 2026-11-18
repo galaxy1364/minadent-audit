@@ -585,7 +585,7 @@ export function PersianClinicAiAssistant() {
                   setIsOpen(false)
                 }}
                 aria-label="بستن دستیار هوش مصنوعی"
-                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition press-scale touch-manipulation"
               >
                 <X size={18} strokeWidth={2.4} />
               </button>

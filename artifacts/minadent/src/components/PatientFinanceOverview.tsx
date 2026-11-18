@@ -425,7 +425,7 @@ export function PatientFinanceOverview({
                                       onPayInstallment(inst, plan)
                                     }}
                                     aria-label={`ثبت پرداخت قسط ${formatCurrency(inst.amount)} تومانی با سررسید ${toJalaliStringPretty(inst.due_date)}`}
-                                    className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 active:scale-95 text-white transition-all-smooth shadow-sm press-scale cursor-pointer flex items-center gap-1.5"
+                                    className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 active:scale-95 text-white transition-all-smooth shadow-sm press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation"
                                   >
                                     <CheckCircle2 size={13} />
                                     <span>ثبت پرداخت</span>
@@ -559,7 +559,7 @@ export function PatientFinanceOverview({
                               onClearCheque(c)
                             }}
                             aria-label={`ثبت وصول چک ${formatCurrency(c.amount)} تومانی با سررسید ${toJalaliStringPretty(c.due_date)}`}
-                            className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all-smooth shadow-sm press-scale cursor-pointer flex items-center gap-1.5"
+                            className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all-smooth shadow-sm press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation"
                           >
                             <CheckCircle2 size={13} />
                             <span>ثبت وصول</span>
@@ -573,7 +573,7 @@ export function PatientFinanceOverview({
                               onTransferCheque(c)
                             }}
                             aria-label={`خرج کردن و واگذاری چک ${formatCurrency(c.amount)} تومانی به غیر`}
-                            className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1.5 border border-sky-200 dark:border-sky-800"
+                            className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1.5 border border-sky-200 dark:border-sky-800 touch-manipulation"
                           >
                             <ArrowRightLeft size={13} />
                             <span>خرج چک</span>
@@ -587,7 +587,7 @@ export function PatientFinanceOverview({
                               onReturnGuarantee(c)
                             }}
                             aria-label={`استرداد لاشه چک ضمانت ${formatCurrency(c.amount)} تومانی به بیمار`}
-                            className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-100 hover:bg-teal-200 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1.5 border border-teal-200 dark:border-teal-800"
+                            className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-100 hover:bg-teal-200 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1.5 border border-teal-200 dark:border-teal-800 touch-manipulation"
                           >
                             <Undo2 size={13} />
                             <span>عودت به بیمار</span>
@@ -602,7 +602,7 @@ export function PatientFinanceOverview({
                               onBounceCheque(c)
                             }}
                             aria-label={`ثبت برگشت چک ${formatCurrency(c.amount)} تومانی با سررسید ${toJalaliStringPretty(c.due_date)}`}
-                            className="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/40 dark:text-red-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1 border border-red-200 dark:border-red-800"
+                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/40 dark:text-red-300 transition-all-smooth press-scale cursor-pointer flex items-center gap-1 border border-red-200 dark:border-red-800 touch-manipulation"
                           >
                             <AlertTriangle size={13} />
                             <span>برگشت</span>

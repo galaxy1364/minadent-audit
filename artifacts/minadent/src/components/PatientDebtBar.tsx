@@ -124,7 +124,7 @@ export function PatientDebtBar({
           <button
             type="button"
             onClick={goToPayment}
-            className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold press-scale cursor-pointer"
+            className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold press-scale cursor-pointer touch-manipulation"
           >
             <CreditCard size={14} />
             ثبت پرداخت

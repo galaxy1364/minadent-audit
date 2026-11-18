@@ -583,7 +583,7 @@ export function Modal({
               onClose()
             }}
             aria-label="بستن پنجره"
-            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 transition-all press-scale touch-manipulation cursor-pointer shadow-xs"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 transition-all press-scale touch-manipulation cursor-pointer shadow-xs"
           >
             <X size={18} strokeWidth={2.4} />
           </button>
@@ -713,7 +713,7 @@ export function Wizard({
             variant="secondary"
             onClick={goPrev}
             disabled={step === 0}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[42px] px-4 font-bold"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[44px] px-4 font-bold"
           >
             <ChevronRight size={16} /> قبلی
           </Button>
@@ -735,7 +735,7 @@ export function Wizard({
             <Button
               variant="primary"
               onClick={goNext}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[42px] px-5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black shadow-md shadow-purple-600/25"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[44px] px-5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black shadow-md shadow-purple-600/25"
             >
               بعدی <ChevronLeft size={16} />
             </Button>
@@ -744,7 +744,7 @@ export function Wizard({
               variant="primary"
               onClick={onFinish}
               disabled={saving}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[42px] px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black shadow-md shadow-emerald-600/25"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl min-h-[44px] px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black shadow-md shadow-emerald-600/25"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} {finishLabel}
             </Button>

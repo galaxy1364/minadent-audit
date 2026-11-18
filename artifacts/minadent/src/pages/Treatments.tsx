@@ -1878,10 +1878,10 @@ export default function Treatments() {
               setFlootPill('treatment_plan')
               setFilterStatus('')
             }}
-            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               flootPill === 'treatment_plan' && !filterStatus
-                ? 'bg-rose-600 text-white shadow-xs font-black'
-                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             طرح درمان
@@ -1895,10 +1895,10 @@ export default function Treatments() {
               setSelectedDentifyPatient(patients[0] || null)
               setDentifyPalmerModalOpen(true)
             }}
-            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               flootPill === 'fdi_chart'
-                ? 'bg-rose-600 text-white shadow-xs font-black'
-                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             چارت FDI
@@ -1910,10 +1910,10 @@ export default function Treatments() {
               setFlootPill('in_progress')
               setFilterStatus('in_progress')
             }}
-            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               filterStatus === 'in_progress'
-                ? 'bg-rose-600 text-white shadow-xs font-black'
-                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             در حال انجام
@@ -1925,10 +1925,10 @@ export default function Treatments() {
               setFlootPill('completed')
               setFilterStatus('completed')
             }}
-            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               filterStatus === 'completed'
-                ? 'bg-rose-600 text-white shadow-xs font-black'
-                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
             <span className="sm:hidden">تکمیل‌شده</span>

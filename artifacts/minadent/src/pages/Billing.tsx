@@ -4673,8 +4673,8 @@ export default function Billing() {
               }}
               className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-emerald-700 dark:bg-emerald-600 text-white shadow-xs font-black'
-                  : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
               }`}
             >
               {tab.icon}

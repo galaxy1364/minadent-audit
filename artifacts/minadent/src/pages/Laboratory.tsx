@@ -1617,7 +1617,7 @@ export default function Laboratory() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="جستجو بیمار یا لابراتوار..."
             aria-label="جستجو بیمار یا لابراتوار"
-            className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
           <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>

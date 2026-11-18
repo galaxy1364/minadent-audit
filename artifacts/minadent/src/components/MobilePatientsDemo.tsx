@@ -618,10 +618,10 @@ export function MobilePatientsDemo({
               }}
               title="ماسک حریم خصوصی"
               aria-label="ماسک حریم خصوصی"
-              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
+              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
                 privacyMode
-                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-amber-400/20 text-amber-200 border-amber-300/40'
+                  : 'bg-white/10 hover:bg-white/15 text-stone-100 border-white/15'
               }`}
             >
               {privacyMode ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -629,8 +629,8 @@ export function MobilePatientsDemo({
           </div>
         </div>
 
-        {/* 4 Clinical Capacity Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 text-right">
+        {/* 4 Clinical Capacity Capsules (Obsidian Glass) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
           <button
             type="button"
             onClick={() => {
@@ -638,10 +638,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 active:scale-95 border border-white/10 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">کل پرونده‌ها</span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">کل پرونده‌ها</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.totalPatients)} بیمار
             </span>
           </button>
@@ -653,10 +653,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('debtors')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/20 active:scale-95 border border-rose-400/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">بدهکاران مالی</span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-bold text-rose-200 block truncate">بدهکاران مالی</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.debtorsCount)} نفر
             </span>
           </button>
@@ -668,10 +668,10 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('plans')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/15 active:scale-95 border border-amber-300/20 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">دارای طرح درمان</span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">دارای طرح درمان</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.vipCount)} پرونده
             </span>
           </button>
@@ -683,32 +683,32 @@ export function MobilePatientsDemo({
               setModuleTab('directory')
               setFilterChip('all')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/20 active:scale-95 border border-emerald-400/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               ۱۰۰٪ FDI
             </span>
           </button>
         </div>
 
-        {/* Integrated Compact DentalCare Search Bar */}
-        <div className="mt-2 relative">
-          <div className="flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900/90 border border-teal-300 dark:border-teal-700/70 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-all shadow-2xs">
-            <Search size={16} className="text-teal-600 dark:text-teal-400 shrink-0" />
+        {/* Integrated Compact Obsidian Search Bar */}
+        <div className="mt-2.5 relative">
+          <div className="flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-2xl bg-white/10 border border-amber-300/25 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/20 transition-all shadow-inner">
+            <Search size={16} className="text-amber-300 shrink-0" />
             <input
               type="text"
               aria-label="Patient search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو با نام، تلفن یا کد ملی..."
-              className="w-full bg-transparent text-base sm:text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-base sm:text-xs font-bold text-white placeholder:text-stone-400 focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 touch-manipulation"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-stone-300 hover:text-white touch-manipulation"
                 title="پاک کردن جستجو"
               >
                 <X size={15} />

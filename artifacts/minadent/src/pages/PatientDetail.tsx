@@ -2098,7 +2098,7 @@ export default function PatientDetail() {
     return (
       <div>
         <div
-          className={`clinical-bento-card border-2 ${theme.border} p-4 sm:p-6 transition-all space-y-4`}
+          className="obsidian-hero-banner relative overflow-hidden p-4 sm:p-6 transition-all space-y-4"
         >
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
@@ -2147,7 +2147,7 @@ export default function PatientDetail() {
               <div className="min-w-0 flex-1">
                 {/* Full Patient Name + Non-Black Medical File Number Capsule */}
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug break-words">
+                  <h1 className="text-base sm:text-xl font-black text-white tracking-tight leading-snug break-words">
                     {patient.first_name} {patient.last_name}
                   </h1>
                   {patient.file_number ? (
@@ -2174,23 +2174,23 @@ export default function PatientDetail() {
                 </div>
 
                 {/* Demographics & Direct 1-Click Communication Hub */}
-                <div className="flex items-center gap-2.5 flex-wrap text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                <div className="flex items-center gap-2.5 flex-wrap text-xs text-stone-300 mt-1.5">
                   {age !== null && <span className="font-medium">{toPersianDigits(age)} ساله</span>}
                   {patient.gender && <span>{patient.gender === 'male' ? '• آقا' : '• خانم'}</span>}
                   {patient.blood_type && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-3xs font-bold bg-rose-100/80 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-3xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                       {patient.blood_type}
                     </span>
                   )}
                   {patient.national_id && (
-                    <span className="font-mono text-2xs text-slate-500" dir="ltr">
+                    <span className="font-mono text-2xs text-stone-300/85" dir="ltr">
                       کد ملی: {maskNationalId(patient.national_id)}
                     </span>
                   )}
                   {patient.phone && (
-                    <div className="raised-surface inline-flex items-center gap-1.5 p-1 rounded-xl bg-teal-50 dark:bg-slate-800/90 border border-teal-200/80 dark:border-slate-700 text-xs">
-                      <span className="font-mono font-bold text-slate-800 dark:text-slate-200 px-1.5" dir="ltr">
+                    <div className="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-white/[0.08] border border-white/15 text-xs">
+                      <span className="font-mono font-bold text-white px-2" dir="ltr">
                         {privacyMode ? maskPhoneNumber(patient.phone) : toPersianDigits(patient.phone)}
                       </span>
                       <a
@@ -2199,10 +2199,10 @@ export default function PatientDetail() {
                           h.tap()
                           chimes.playPop()
                         }}
-                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 text-2xs font-bold press-scale"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-stone-100 text-2xs font-bold press-scale touch-manipulation"
                         title="تماس تلفنی مستقیم با بیمار"
                       >
-                        <PhoneCall size={12} className="text-teal-600" />
+                        <PhoneCall size={13} className="text-amber-300" />
                         <span>تماس</span>
                       </a>
                       <a
@@ -2211,10 +2211,10 @@ export default function PatientDetail() {
                           h.tap()
                           chimes.playPop()
                         }}
-                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-2xs font-bold press-scale"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-stone-100 text-2xs font-bold press-scale touch-manipulation"
                         title="ارسال پیامک به بیمار"
                       >
-                        <MessageSquare size={12} className="text-sky-600" />
+                        <MessageSquare size={13} className="text-sky-300" />
                         <span>پیامک</span>
                       </a>
                       <a
@@ -2225,10 +2225,10 @@ export default function PatientDetail() {
                           h.tap()
                           chimes.playPop()
                         }}
-                        className="raised-surface icon-blink inline-flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-2xs font-bold press-scale"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-2xs font-bold press-scale touch-manipulation"
                         title="گفتگو در واتساپ"
                       >
-                        <MessageCircle size={12} className="text-emerald-600" />
+                        <MessageCircle size={13} className="text-emerald-300" />
                         <span>واتساپ</span>
                       </a>
                     </div>
@@ -2255,11 +2255,11 @@ export default function PatientDetail() {
               )}
 
               {patientBalance.balance > 0 ? (
-                <div className="raised-surface flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs">
-                  <CreditCard size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-500/20 border border-rose-400/35 text-rose-100 text-xs">
+                  <CreditCard size={14} className="text-rose-300 shrink-0" />
                   <div>
-                    <span className="text-3xs text-rose-500 block leading-none">بدهی بیمار</span>
-                    <span className="font-extrabold">{formatCurrency(patientBalance.balance)} ت</span>
+                    <span className="text-3xs text-rose-200 block leading-none">بدهی بیمار</span>
+                    <span className="font-extrabold tabular-nums">{formatCurrency(patientBalance.balance)} ت</span>
                   </div>
                   <button
                     type="button"
@@ -2267,14 +2267,14 @@ export default function PatientDetail() {
                       h.tap()
                       handleOpenPaymentModal()
                     }}
-                    className="raised-surface px-2.5 py-1 min-h-[44px] rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-2xs press-scale"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-2xs press-scale touch-manipulation"
                   >
                     تسویه
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
-                  <CheckCircle2 size={14} className="text-emerald-600" />
+                <div className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold">
+                  <CheckCircle2 size={14} className="text-emerald-300" />
                   <span>تسویه حساب</span>
                 </div>
               )}
@@ -2370,7 +2370,7 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('labOrders')
                 }}
-                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-3xs shrink-0 transition-colors press-scale touch-manipulation"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-3xs shrink-0 transition-colors press-scale touch-manipulation"
               >
                 پیگیری کارتابل
               </button>

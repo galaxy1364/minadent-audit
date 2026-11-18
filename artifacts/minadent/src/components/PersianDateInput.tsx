@@ -38,7 +38,7 @@ export function PersianDateInput({
           h.tap()
           setOpen(true)
         }}
-        className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth press-scale"
+        className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth press-scale touch-manipulation"
       >
         <span className={value ? '' : 'text-slate-400'}>{value ? toJalaliStringPretty(value) : placeholder}</span>
         <CalIcon size={16} className="text-slate-400 shrink-0" />
@@ -62,7 +62,8 @@ export function PersianDateInput({
                     h.cancel()
                     setOpen(false)
                   }}
-                  className="p-2 rounded-full bg-white dark:bg-slate-800 shadow-ios text-slate-500 press-scale"
+                  aria-label="بستن تقویم"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full bg-white dark:bg-slate-800 shadow-ios text-slate-500 press-scale touch-manipulation"
                 >
                   <XIcon size={16} />
                 </button>

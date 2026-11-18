@@ -1343,7 +1343,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجو بر اساس نام گیرنده، شماره موبایل یا متن پیام..."
-              className="w-full pr-9 pl-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pr-9 pl-8 py-2.5 min-h-[44px] text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
             {search && (
               <button

@@ -1152,7 +1152,7 @@ export default function Prescriptions() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی نسخه‌ها"
               placeholder="جستجوی نام بیمار، شماره پرونده، دارو یا کدرهگیری بیمه..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
 
@@ -1353,14 +1353,14 @@ export default function Prescriptions() {
                     })()}
                     <button
                       onClick={() => handleCopyElectronicRx(p)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1 font-medium transition-colors"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
                       title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"
                     >
                       <Copy size={14} /> کپی پرتال
                     </button>
                     <button
                       onClick={() => handleCopyFhirR4(p)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs flex items-center gap-1 font-bold transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs flex items-center gap-1 font-bold transition-colors cursor-pointer touch-manipulation"
                       title="صادرات بسته استاندارد FHIR R4 به کلیپ‌بورد"
                       data-testid="export-fhir-button"
                     >
@@ -1368,32 +1368,32 @@ export default function Prescriptions() {
                     </button>
                     <button
                       onClick={() => openEditModal(p)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 text-xs flex items-center gap-1 font-medium transition-colors"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
                     >
                       <Edit2 size={14} /> ویرایش
                     </button>
                     <button
                       onClick={() => handlePrint(p)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
                     >
                       <Printer size={14} /> چاپ
                     </button>
                     <button
                       onClick={() => handlePrintGuide(p)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1 font-medium transition-colors"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
                       title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"
                     >
                       <FileHeart size={14} /> راهنمای بیمار
                     </button>
                     <button
                       onClick={() => handleDelete(p)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-rose-200 dark:border-rose-900/40 text-error-500 hover:text-error-700 text-xs flex items-center gap-1 font-medium transition-colors"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-rose-200 dark:border-rose-900/40 text-error-500 hover:text-error-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
                     >
                       <Ban size={14} /> لغو
                     </button>
                     <button
                       onClick={() => navigate(`/patients/${p.patient_id}`)}
-                      className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors"
+                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
                     >
                       <Eye size={14} /> پرونده
                     </button>
@@ -1574,7 +1574,7 @@ export default function Prescriptions() {
                             value={pediaDrug}
                             onChange={(e) => setPediaDrug(e.target.value as PediatricDrug)}
                             aria-label="داروی کودکان"
-                            className="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                            className="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs"
                           >
                             <option value="amoxicillin">آموکسی‌سیلین (شربت)</option>
                             <option value="ibuprofen">ایبوپروفن (شربت مسکن)</option>
@@ -1591,7 +1591,7 @@ export default function Prescriptions() {
                             max="60"
                             value={pediaWeight}
                             onChange={(e) => setPediaWeight(e.target.value)}
-                            className="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                            className="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs"
                           />
                         </div>
                       </div>
@@ -1659,7 +1659,7 @@ export default function Prescriptions() {
                     onChange={(e) => setFormData({ ...formData, medications: e.target.value })}
                     placeholder={'آموکسی‌سیلین | ۵۰۰mg | ۳ بار در روز\nاستامینوفن | ۳۲۵mg | هر ۶ ساعت'}
                     rows={6}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-400 resize-none"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-400 resize-none"
                   />
                   <p className="text-xs text-slate-400 mt-1">برای جدا کردن فیلدها از | استفاده کنید</p>
                 </div>

@@ -5,7 +5,7 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v3.8.108'
+const CACHE_NAME = 'minadent-v3.8.109'
 const STATIC_ASSETS = [
   '/',
   '/index.html',

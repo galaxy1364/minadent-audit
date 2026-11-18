@@ -330,7 +330,7 @@ export default function PublicBooking() {
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               placeholder="مثلاً: درد دندان، مشاوره ایمپلنت..."
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
 

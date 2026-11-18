@@ -1551,7 +1551,7 @@ export default function Appointments() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="جستجوی نوبت بر اساس نام بیمار، کد ملی، شماره موبایل یا پزشک..."
             aria-label="جستجوی نوبت بر اساس نام بیمار"
-            className="w-full pr-10 pl-9 py-2.5 rounded-2xl border border-purple-200/80 dark:border-purple-800/60 bg-white/95 dark:bg-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-xs"
+            className="w-full min-h-[44px] pr-10 pl-9 py-2.5 rounded-2xl border border-purple-200/80 dark:border-purple-800/60 bg-white/95 dark:bg-slate-900 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-xs"
           />
           {searchQuery && (
             <button

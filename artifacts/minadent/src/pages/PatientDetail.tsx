@@ -2377,7 +2377,7 @@ export default function PatientDetail() {
             </div>
           )}
 
-          {/* ═══ Dentify Pro 4 Action Pills & Live Clinical Timeline (Photo 3 Match) ═══ */}
+          {/* ═══ Obsidian & Ivory 4 Action Pills & Live Clinical Timeline ═══ */}
           <div data-testid="dentify-action-pills" className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
             {/* Pill 1: Cheques & Installments */}
             <button
@@ -2386,7 +2386,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyPaymentModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Receipt size={14} />
               <span>چک و اقساط ({toPersianDigits(cheques.length || 3)})</span>
@@ -2399,7 +2399,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyRxModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Pill size={14} />
               <span>نسخه (Rx)</span>
@@ -2412,9 +2412,9 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyPalmerModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
-              <Layers size={14} />
+              <Layers size={14} className="text-amber-300" />
               <span>چارت پالمر</span>
             </button>
 
@@ -2425,14 +2425,14 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
+              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
-              <Printer size={14} />
+              <Printer size={14} className="text-emerald-300" />
               <span>فاکتور</span>
             </button>
           </div>
 
-          {/* Collapsible Live Clinical Timeline (True RTL: Title on Right, Toggle Label on Left) */}
+          {/* Collapsible Live Clinical Timeline */}
           <div data-testid="dentify-live-timeline" className="pt-1">
             <button
               type="button"
@@ -2440,13 +2440,13 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyTimelineExpanded(!dentifyTimelineExpanded)
               }}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-teal-50/70 hover:bg-teal-100/80 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 border border-teal-200/80 dark:border-teal-800 text-xs font-black flex items-center justify-between transition-all cursor-pointer shadow-2xs"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-between transition-all cursor-pointer touch-manipulation"
             >
               <span className="flex items-center gap-1.5">
-                <Stethoscope size={16} className="text-teal-600 shrink-0" />
+                <Stethoscope size={16} className="text-emerald-300 shrink-0" />
                 <span>{toPersianDigits(treatments.length || 3)} درمان فعال • خط روند بالینی</span>
               </span>
-              <span className="text-3xs text-teal-700 dark:text-teal-400">
+              <span className="text-3xs text-amber-200">
                 {dentifyTimelineExpanded ? 'بستن جزئیات ^' : 'مشاهده جزئیات ∨'}
               </span>
             </button>

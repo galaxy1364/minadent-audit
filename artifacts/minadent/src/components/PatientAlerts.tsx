@@ -60,7 +60,7 @@ export function PatientAlerts({ patient, balance }: Props) {
 
   return (
     <div
-      className="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-[min(22rem,calc(100vw-2rem))] animate-fade-in"
+      className="fixed top-[calc(env(safe-area-inset-top,0px)+6.5rem)] sm:top-24 right-4 z-50 flex flex-col gap-2 max-w-xs w-[min(22rem,calc(100vw-2rem))] animate-fade-in"
       role="alert"
       aria-live="polite"
     >
@@ -96,23 +96,23 @@ function AlertCard({ alert, onDismiss }: { alert: PatientAlert; onDismiss: () =>
           {toPersianDigits(alert.items.join(' — '))}
         </p>
       </div>
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-0.5 shrink-0">
         <button
           type="button"
           onClick={handlePlayVoice}
           title="پخش صوتی هشدار پزشکی"
           aria-label={`پخش صوتی هشدار ${alert.title}`}
-          className="p-1 rounded-lg hover:bg-white/25 active:bg-white/35 transition-all-smooth press-scale"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/25 active:bg-white/35 transition-all-smooth press-scale touch-manipulation"
         >
-          <Volume2 size={15} />
+          <Volume2 size={16} />
         </button>
         <button
           type="button"
           onClick={onDismiss}
           aria-label={`بستن هشدار ${alert.title}`}
-          className="p-1 rounded-lg hover:bg-white/20 transition-all-smooth press-scale"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/20 transition-all-smooth press-scale touch-manipulation"
         >
-          <X size={14} />
+          <X size={16} />
         </button>
       </div>
     </div>

@@ -281,7 +281,7 @@ export function Input({
         onFocus={() => h.light()}
         placeholder={placeholder}
         dir={dir}
-        className={`w-full px-3 py-2 rounded-input border bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all-smooth ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${error ? 'border-error-300 dark:border-error-600' : 'border-slate-200 dark:border-slate-600'}`}
+        className={`w-full min-h-[44px] px-3 py-2 rounded-input border bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all-smooth ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${error ? 'border-error-300 dark:border-error-600' : 'border-slate-200 dark:border-slate-600'}`}
       />
       {error && (
         <p id={descriptionId} role="alert" className="text-xs text-error-500 mt-1">
@@ -330,7 +330,7 @@ export function Select({
           h.select()
           onChange(e.target.value)
         }}
-        className="w-full px-3 py-2 rounded-input border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth"
+        className="w-full min-h-[44px] px-3 py-2 rounded-input border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((opt) => (
@@ -373,7 +373,7 @@ export function Textarea({
         onFocus={() => h.light()}
         placeholder={placeholder}
         rows={rows}
-        className="w-full px-3 py-2 rounded-input border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth resize-none"
+        className="w-full min-h-[44px] px-3 py-2 rounded-input border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-400 transition-all-smooth resize-none"
       />
     </div>
   )

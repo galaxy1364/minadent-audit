@@ -1565,11 +1565,11 @@ export function MobilePatientsDemo({
                           </button>
                         </div>
 
-                        {/* ── 360-Degree Patient Dossier Pathway Box (True RTL: Title on Right, Print Action on Left) ── */}
-                        <div className="p-3 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-teal-200/70 dark:border-teal-800/50 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-black text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                              <Sparkles size={14} className="text-teal-600 shrink-0" />
+                        {/* ── 360-Degree Patient Dossier Pathway Box (Obsidian & Ivory 2×2 Mobile Grid) ── */}
+                        <div className="p-3 rounded-2xl bg-stone-100/80 dark:bg-slate-800/50 border border-stone-200/80 dark:border-slate-700/60 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
+                            <span className="font-black text-stone-800 dark:text-slate-100 flex items-center gap-1.5">
+                              <Sparkles size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
                               <span>مسیر ۳۶۰ درجه پرونده بیمار</span>
                             </span>
 
@@ -1580,21 +1580,21 @@ export function MobilePatientsDemo({
                                 h.tap()
                                 showToast('info', 'آماده‌سازی چاپ A4 پالمر')
                               }}
-                              className="min-h-[34px] px-3 py-1 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-teal-300 dark:border-teal-700/80 text-teal-800 dark:text-teal-300 font-black flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer shrink-0"
+                              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#FFFDF9] dark:bg-slate-900/90 hover:bg-stone-50 dark:hover:bg-slate-800 border border-stone-300 dark:border-slate-700 text-stone-800 dark:text-stone-100 font-black flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer shrink-0 touch-manipulation"
                             >
-                              <Printer size={13} className="text-teal-600 shrink-0" />
+                              <Printer size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                               <span>چاپ پرونده A4 پالمر</span>
                             </button>
                           </div>
 
-                          <div className="flex items-center justify-start sm:justify-between gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 onOpenEdit(patient)
                               }}
-                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all cursor-pointer shrink-0 touch-manipulation"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF9] dark:bg-slate-900/80 text-stone-800 dark:text-slate-200 border border-stone-200/90 dark:border-slate-700 hover:bg-stone-50 transition-all cursor-pointer touch-manipulation truncate"
                             >
                               ۱. پذیرش
                             </button>
@@ -1605,7 +1605,7 @@ export function MobilePatientsDemo({
                                 setPalmerModalPatient(patient)
                                 setPalmerModalOpen(true)
                               }}
-                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all cursor-pointer shrink-0 touch-manipulation"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFDF9] dark:bg-slate-900/80 text-stone-800 dark:text-slate-200 border border-stone-200/90 dark:border-slate-700 hover:bg-stone-50 transition-all cursor-pointer touch-manipulation truncate"
                             >
                               ۲. چارت پالمر
                             </button>
@@ -1615,9 +1615,9 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 navigate('/laboratory')
                               }}
-                              className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-black bg-[#0D9467] text-white shadow-xs hover:bg-[#0B8058] transition-all cursor-pointer shrink-0 touch-manipulation"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-black bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm hover:opacity-95 transition-all cursor-pointer touch-manipulation truncate"
                             >
-                              ۳. لابراتوار/ا...
+                              ۳. لابراتوار و ایمپلنت
                             </button>
                             <button
                               type="button"
@@ -1626,10 +1626,10 @@ export function MobilePatientsDemo({
                                 setPosPaymentPatient(patient)
                                 setPosPaymentModalOpen(true)
                               }}
-                              className={`min-h-[44px] px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer touch-manipulation ${
+                              className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer touch-manipulation truncate ${
                                 isDebtor
-                                  ? 'bg-[#0D9467] text-white font-black shadow-xs hover:bg-[#0B8058]'
-                                  : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                                  ? 'bg-emerald-600 text-white font-black shadow-sm hover:bg-emerald-500'
+                                  : 'bg-[#FFFDF9] dark:bg-slate-900/80 text-stone-800 dark:text-slate-200 border border-stone-200/90 dark:border-slate-700 hover:bg-stone-50'
                               }`}
                             >
                               ۴. تسویه مالی

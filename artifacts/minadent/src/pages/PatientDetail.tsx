@@ -2588,9 +2588,9 @@ export default function PatientDetail() {
             )}
           </div>
 
-          {/* ═══ Tier 3: One-Stop All Clinical & Administrative Actions (Responsive Mobile/Desktop Bento Grid) ═══ */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
-            <div className="patient-action-grid grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[54px] sm:[&>button]:min-h-[68px] [&>button]:px-2.5 [&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
+          {/* ═══ Tier 3: One-Stop Obsidian Glass Clinical Actions ═══ */}
+          <div className="pt-3 border-t border-white/10">
+            <div className="patient-action-grid grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[48px] [&>button]:px-2.5 [&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
               {/* New Appointment */}
               <button
                 type="button"
@@ -2604,9 +2604,9 @@ export default function PatientDetail() {
                     },
                   })
                 }}
-                className="appointment-primary icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold press-scale min-h-[72px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm press-scale touch-manipulation"
               >
-                <patientConcepts.appointments.icon size={18} className="shrink-0" />{' '}
+                <patientConcepts.appointments.icon size={16} className="shrink-0" />{' '}
                 <span className="truncate">نوبت جدید</span>
               </button>
 
@@ -2618,10 +2618,10 @@ export default function PatientDetail() {
                   setScannerInitialCategory('paper_record')
                   setScannerModalOpen(true)
                 }}
-                className="raised-surface icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 text-white press-scale min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
                 title="عکس‌برداری با دوربین گوشی و اسکن پرونده کاغذی، اسناد یا رادیولوژی"
               >
-                <Camera size={14} className="shrink-0" /> <span className="truncate">اسکن مدارک / رادیولوژی</span>
+                <Camera size={14} className="text-amber-300 shrink-0" /> <span className="truncate">اسکن مدارک / رادیولوژی</span>
               </button>
 
               {/* Visit / Treatment */}
@@ -2631,9 +2631,9 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('treatments')
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-xs press-scale min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <Stethoscope size={14} className="shrink-0" /> <span className="truncate">ثبت درمان</span>
+                <Stethoscope size={14} className="text-emerald-300 shrink-0" /> <span className="truncate">ثبت درمان</span>
               </button>
 
               {/* Dental Chart (FDI) */}
@@ -2643,9 +2643,9 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('teeth')
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-900/60 press-scale shadow-xs min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <patientConcepts.directory.icon size={18} className="text-teal-700 shrink-0" />{' '}
+                <patientConcepts.directory.icon size={16} className="text-amber-300 shrink-0" />{' '}
                 <span className="truncate">چارت دندان</span>
               </button>
 
@@ -2656,9 +2656,9 @@ export default function PatientDetail() {
                   h.tap()
                   handleOpenPaymentModal()
                 }}
-                className="raised-surface icon-blink flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 press-scale min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 press-scale touch-manipulation"
               >
-                <patientConcepts.plans.icon size={18} className="text-amber-700 shrink-0" />{' '}
+                <patientConcepts.plans.icon size={16} className="text-amber-300 shrink-0" />{' '}
                 <span className="truncate">دریافت وجه</span>
               </button>
 
@@ -2669,9 +2669,9 @@ export default function PatientDetail() {
                   h.tap()
                   handleOpenChequeModal()
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 press-scale shadow-xs min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <patientConcepts.plans.icon size={18} className="text-amber-700 shrink-0" />{' '}
+                <patientConcepts.plans.icon size={16} className="text-amber-300 shrink-0" />{' '}
                 <span className="truncate">ثبت چک صیادی</span>
               </button>
 
@@ -2688,9 +2688,9 @@ export default function PatientDetail() {
                     },
                   })
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/60 press-scale shadow-xs min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <Pill size={14} className="text-purple-600 shrink-0" /> <span className="truncate">صدور نسخه</span>
+                <Pill size={14} className="text-emerald-300 shrink-0" /> <span className="truncate">صدور نسخه</span>
               </button>
 
               {/* Lab Order */}
@@ -2700,9 +2700,9 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('labOrders')
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 press-scale shadow-xs min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <patientConcepts.lab.icon size={18} className="text-cyan-700 shrink-0" />{' '}
+                <patientConcepts.lab.icon size={16} className="text-amber-300 shrink-0" />{' '}
                 <span className="truncate">سفارش لابراتوار</span>
               </button>
 
@@ -2713,9 +2713,9 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('implants')
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 press-scale shadow-xs min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <patientConcepts.implants.icon size={18} className="text-indigo-700 shrink-0" />{' '}
+                <patientConcepts.implants.icon size={16} className="text-emerald-300 shrink-0" />{' '}
                 <span className="truncate">پرونده ایمپلنت</span>
               </button>
 
@@ -2723,9 +2723,9 @@ export default function PatientDetail() {
               <button
                 type="button"
                 onClick={handlePrintFullChart}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 press-scale shadow-xs min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.15] text-stone-100 border border-white/15 press-scale touch-manipulation"
               >
-                <Printer size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />{' '}
+                <Printer size={14} className="text-amber-300 shrink-0" />{' '}
                 <span className="truncate">چاپ پرونده</span>
               </button>
 

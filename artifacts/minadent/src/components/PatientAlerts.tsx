@@ -60,7 +60,7 @@ export function PatientAlerts({ patient, balance }: Props) {
 
   return (
     <div
-      className="fixed top-[calc(env(safe-area-inset-top,0px)+6.5rem)] sm:top-24 right-4 z-50 flex flex-col gap-2 max-w-xs w-[min(22rem,calc(100vw-2rem))] animate-fade-in"
+      className="w-full flex flex-col gap-2 mb-3 animate-fade-in"
       role="alert"
       aria-live="polite"
     >

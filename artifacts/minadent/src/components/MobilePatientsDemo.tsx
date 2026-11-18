@@ -725,7 +725,7 @@ export function MobilePatientsDemo({
       {/* ── 2. FLOOT 4-SEGMENTED TABS RAIL (Obsidian & Ivory Pro) ── */}
       <div
         data-testid="floot-patient-tabs"
-        className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
+        className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs"
       >
         <button
           type="button"
@@ -735,8 +735,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'directory'
-              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
+              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           بیماران
@@ -750,8 +750,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'quick_intake'
-              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
+              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           پذیرش سریع
@@ -765,8 +765,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'medical_history'
-              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
+              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           سوابق پزشکی
@@ -780,8 +780,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'consents'
-              ? 'bg-emerald-700 dark:bg-emerald-600 text-white font-black shadow-xs'
-              : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
+              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
           }`}
         >
           مدارک و رضایت
@@ -796,8 +796,8 @@ export function MobilePatientsDemo({
           aria-label="جستجوی بیماران"
           className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 border transition-all cursor-pointer touch-manipulation ${
             showSearchBar
-              ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-              : 'bg-white dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs'
+              ? 'bg-[#0D111A] text-amber-200 border-amber-400/35 shadow-sm'
+              : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border-stone-200/90 dark:border-slate-700/80 hover:bg-stone-50 dark:hover:bg-slate-800 shadow-2xs'
           }`}
         >
           <Search size={16} />

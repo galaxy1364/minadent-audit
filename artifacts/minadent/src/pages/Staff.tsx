@@ -1407,7 +1407,7 @@ export default function Staff() {
                   value={auditSearchQuery}
                   onChange={(e) => setAuditSearchQuery(e.target.value)}
                   placeholder="جستجو در شرح رویدادها، نام کاربر، یا شناسه رکورد..."
-                  className="w-full pr-8 pl-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-primary-400"
+                  className="w-full pr-8 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-primary-400"
                 />
               </div>
             </div>
@@ -1539,7 +1539,7 @@ export default function Staff() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="جستجوی پرسنل"
               placeholder="جستجوی نام، تلفن، ایمیل، تخصص یا شماره پروانه..."
-              className="w-full pr-9 pl-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800 dark:text-slate-100"
+              className="w-full pr-9 pl-8 py-2.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800 dark:text-slate-100"
             />
             {searchQuery && (
               <button
@@ -1558,7 +1558,7 @@ export default function Staff() {
               value={filterRole}
               onChange={(e) => setFilterRole(e.target.value)}
               aria-label="فیلتر نقش کارمند"
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800 dark:text-slate-100"
+              className="min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800 dark:text-slate-100"
             >
               <option value="">همه نقش‌ها</option>
               {staffRoles.map((r) => (

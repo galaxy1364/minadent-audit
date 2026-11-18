@@ -2422,7 +2422,7 @@ export default function Appointments() {
                             onChange={(e) => setQuickPatient((p) => ({ ...p, phone: e.target.value }))}
                             placeholder="شماره تماس"
                             dir="ltr"
-                            className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                           />
                           <button
                             onClick={async () => {

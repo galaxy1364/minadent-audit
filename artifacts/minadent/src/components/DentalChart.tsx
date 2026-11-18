@@ -209,7 +209,9 @@ function ToothDetailPanel({
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
                 دندان {toothLabel(tooth.number)}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{conditionMeta[condition].label}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {conditionMeta[condition]?.label || conditionMeta.healthy.label}
+              </p>
             </div>
           </div>
           <button
@@ -218,7 +220,8 @@ function ToothDetailPanel({
               chimes.playPop()
               onClose()
             }}
-            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 transition-all press-scale"
+            aria-label="بستن ویرایشگر دندان"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 transition-all press-scale touch-manipulation"
           >
             <span className="text-xl">✕</span>
           </button>
@@ -713,7 +716,7 @@ export default function DentalChart({
         notes: data.notes || '',
         surfaces: JSON.stringify(data.surfaces),
       })
-      showToast('info', `دندان ${toothLabel(num)}: ${conditionMeta[activeStamp].label} ثبت شد`)
+      showToast('info', `دندان ${toothLabel(num)}: ${conditionMeta[activeStamp]?.label || activeStamp} ثبت شد`)
       return
     }
     h.tap()

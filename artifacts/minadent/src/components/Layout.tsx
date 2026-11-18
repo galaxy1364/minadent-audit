@@ -274,7 +274,7 @@ function UpdateBanner() {
             }}
             disabled={updating}
             aria-label="به‌روزرسانی فوری نرم‌افزار"
-            className="px-3 py-2 min-h-[40px] rounded-xl bg-white/25 hover:bg-white/35 active:bg-white/40 text-xs font-bold transition-all-smooth press-scale disabled:opacity-60 shadow-sm touch-manipulation"
+            className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white/25 hover:bg-white/35 active:bg-white/40 text-xs font-bold transition-all-smooth press-scale disabled:opacity-60 shadow-sm touch-manipulation"
           >
             {updating ? 'در حال دریافت...' : 'به‌روزرسانی فوری'}
           </button>
@@ -287,7 +287,7 @@ function UpdateBanner() {
               }}
               title="مکث به‌روزرسانی خودکار جهت اتمام کار جاری"
               aria-label="مکث به‌روزرسانی خودکار"
-              className="px-2 py-2 min-h-[40px] rounded-xl bg-white/10 hover:bg-white/20 text-2xs font-medium touch-manipulation"
+              className="px-3 py-2 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-2xs font-medium touch-manipulation"
             >
               مکث
             </button>
@@ -298,7 +298,7 @@ function UpdateBanner() {
               setDismissed(true)
             }}
             aria-label="بعداً یادآوری کن"
-            className="p-2 min-h-[40px] min-w-[40px] rounded-lg hover:bg-white/20 flex items-center justify-center touch-manipulation"
+            className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl hover:bg-white/20 flex items-center justify-center touch-manipulation"
           >
             <X size={14} />
           </button>
@@ -361,7 +361,7 @@ function SyncIndicator() {
       }}
       aria-label={label}
       title={label}
-      className={`relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible ${
+      className={`relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation ${
         hasFailed
           ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-100/60 dark:hover:bg-rose-950/50'
           : isOnline
@@ -1117,7 +1117,7 @@ function SecurityShieldButton() {
         h.tap()
         showToast('info', 'امنیت فعال: رمزنگاری محلی AES-256 و استانداردهای OWASP/HIPAA')
       }}
-      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 active:scale-95 text-purple-600 dark:text-purple-400 border border-purple-300/80 dark:border-purple-700/80 shadow-[0_2px_8px_rgba(168,85,247,0.12)] transition-all press-scale cursor-pointer shrink-0"
+      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 active:scale-95 text-purple-600 dark:text-purple-400 border border-purple-300/80 dark:border-purple-700/80 shadow-[0_2px_8px_rgba(168,85,247,0.12)] transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
       aria-label="وضعیت امنیت و رمزنگاری داده‌ها"
       title="امنیت داده‌ها و گواهی رمزنگاری بالینی"
       data-testid="dock-security-shield"
@@ -1137,7 +1137,7 @@ function QuickBackupButton() {
         window.dispatchEvent(new CustomEvent('minadent-trigger-quick-backup'))
         showToast('success', 'پشتیبان رمزنگاری‌شده کلینیک دانلود شد')
       }}
-      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 text-amber-600 dark:text-amber-400 border border-amber-300/80 dark:border-amber-700/80 shadow-[0_2px_8px_rgba(245,158,11,0.12)] transition-all press-scale cursor-pointer shrink-0"
+      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 text-amber-600 dark:text-amber-400 border border-amber-300/80 dark:border-amber-700/80 shadow-[0_2px_8px_rgba(245,158,11,0.12)] transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
       aria-label="پشتیبان‌گیری سریع از داده‌ها"
       title="دانلود نسخه پشتیبان امن (Backup)"
       data-testid="dock-quick-backup"
@@ -1156,7 +1156,7 @@ function DockLockAndSaveButton() {
         h.confirm()
         showToast('success', 'قفل امنیتی فعال است • تمام داده‌های بالینی و پرونده‌ها در پایگاه محلی ذخیره و قفل شدند')
       }}
-      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl sm:rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-600 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-700/80 shadow-[0_2px_8px_rgba(16,185,129,0.12)] transition-all press-scale cursor-pointer shrink-0"
+      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-600 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-700/80 shadow-[0_2px_8px_rgba(16,185,129,0.12)] transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
       aria-label="قفل امن و ذخیره داده‌ها"
       title="قفل امنیتی و ذخیره‌سازی داده‌های بالینی"
       data-testid="dock-lock-save-btn"
@@ -1557,7 +1557,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  className="flex items-center gap-1 sm:gap-1.5 cursor-pointer bg-transparent border-0 py-0.5 px-1 min-h-[34px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap"
+                  className="flex items-center gap-1 sm:gap-1.5 cursor-pointer bg-transparent border-0 py-1 px-1.5 min-h-[44px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()

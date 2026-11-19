@@ -1983,7 +1983,7 @@ export default function Reports() {
               }}
               className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-xl flex items-center gap-2 transition-all-smooth press-scale cursor-pointer touch-manipulation ${
                 isActive
-                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                   : 'bg-[#FFFDF9] dark:bg-slate-800 text-stone-700 dark:text-slate-300 border border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-700/60'
               }`}
             >

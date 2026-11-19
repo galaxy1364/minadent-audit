@@ -97,12 +97,12 @@ export function FlootNestedDrawer({
         className={`relative w-full ${maxWidthClass} mx-auto clinical-bento-card rounded-t-[28px] sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden transition-transform duration-300 transform translate-y-0`}
       >
         {/* Grab Handle */}
-        <div className="flex justify-center pt-2.5 pb-1 shrink-0">
-          <div className="w-12 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+        <div className="flex justify-center pt-2 pb-0.5 shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
         </div>
 
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-l from-emerald-50/70 via-white to-transparent dark:from-emerald-950/30 dark:via-slate-900/80 dark:to-transparent shrink-0">
+        {/* Drawer Header — Luminous Liquid Colorful Header */}
+        <div className="flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-teal-200/60 dark:border-teal-800/50 bg-gradient-to-l from-teal-500/15 via-sky-500/10 to-indigo-500/15 dark:from-teal-900/40 dark:via-sky-900/30 dark:to-indigo-950/40 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {onBack && (
               <button

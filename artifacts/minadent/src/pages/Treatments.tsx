@@ -1880,7 +1880,7 @@ export default function Treatments() {
             }}
             className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               flootPill === 'treatment_plan' && !filterStatus
-                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
@@ -1897,7 +1897,7 @@ export default function Treatments() {
             }}
             className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               flootPill === 'fdi_chart'
-                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
@@ -1912,7 +1912,7 @@ export default function Treatments() {
             }}
             className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               filterStatus === 'in_progress'
-                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
@@ -1927,7 +1927,7 @@ export default function Treatments() {
             }}
             className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
               filterStatus === 'completed'
-                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >

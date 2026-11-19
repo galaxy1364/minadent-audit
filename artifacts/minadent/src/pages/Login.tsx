@@ -190,7 +190,7 @@ export default function Login() {
                 }}
                 className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 rounded-lg text-xs font-bold transition-all cursor-pointer touch-manipulation ${
                   mode === 'email'
-                    ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm'
+                    ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm'
                     : 'text-stone-600 dark:text-slate-400'
                 }`}
               >
@@ -207,7 +207,7 @@ export default function Login() {
                 }}
                 className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 rounded-lg text-xs font-bold transition-all cursor-pointer touch-manipulation ${
                   mode === 'phone'
-                    ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm'
+                    ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm'
                     : 'text-stone-600 dark:text-slate-400'
                 }`}
               >

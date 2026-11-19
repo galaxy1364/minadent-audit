@@ -556,7 +556,7 @@ export default function Inventory() {
             }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
               quickFilter === 'all' && !lowStockOnly
-                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
             }`}
           >
@@ -575,7 +575,7 @@ export default function Inventory() {
             }}
             className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
               quickFilter === 'low'
-                ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-amber-950/40 text-stone-800 dark:text-amber-300 border border-stone-200/90 hover:bg-stone-50'
             }`}
           >

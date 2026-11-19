@@ -1611,7 +1611,7 @@ export default function Billing() {
                         h.tap()
                         navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
                       }}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-[#0D111A] text-amber-200 border border-amber-400/30 font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform touch-manipulation"
                       title="مشاهده پرونده بیمار"
                     >
                       {initials}
@@ -4577,7 +4577,7 @@ export default function Billing() {
               }}
               className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                   : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
               }`}
             >

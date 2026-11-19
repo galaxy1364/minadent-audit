@@ -70,10 +70,25 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(css.toLowerCase()).toContain('#f8f4ec')
     expect(css.toLowerCase()).toContain('#0d9488')
     expect(css.toLowerCase()).toContain('#0284c7')
+    expect(css).toContain('var(--module-color')
     expect(css).toContain('liquid-flow')
     expect(css).toContain('.obsidian-hero-banner')
     expect(css).toContain('.clinical-mobile-dock')
     expect(css).toContain('.clinical-bento-card')
+  })
+
+  it('9. locks 100-Point Global Enterprise Standard: single-row Dashboard CTAs with Refresh, 4-col compact Patient chips, and Luminous Nested Drawers', () => {
+    const dashSrc = readFileSync(resolve(PAGES_DIR, 'Dashboard.tsx'), 'utf8')
+    expect(dashSrc).toContain('obsidian-hero-banner')
+    expect(dashSrc).toContain('flex-nowrap')
+    expect(dashSrc).toContain('بروزرسانی داشبورد')
+
+    const patientsDemoSrc = readFileSync(resolve(SRC_DIR, 'components/MobilePatientsDemo.tsx'), 'utf8')
+    expect(patientsDemoSrc).toContain('grid-cols-4 gap-1')
+    expect(patientsDemoSrc).not.toContain('bg-[#0D111A]')
+
+    const nestedDrawerSrc = readFileSync(resolve(SRC_DIR, 'components/FlootNestedDrawer.tsx'), 'utf8')
+    expect(nestedDrawerSrc).toContain('from-teal-500/15')
   })
 
   it('6. locks mobile data-first compact hero density and collapsible mobile search in core modules', () => {

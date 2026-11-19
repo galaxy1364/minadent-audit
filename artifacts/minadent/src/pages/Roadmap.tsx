@@ -565,7 +565,7 @@ export default function Roadmap() {
           }}
           className={`shrink-0 whitespace-nowrap px-3.5 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm transition-all press-scale flex items-center gap-2 cursor-pointer touch-manipulation ${
             activeTab === 'roadmap'
-              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
+              ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 font-black shadow-sm'
               : 'text-stone-600 dark:text-slate-400 hover:text-stone-900 dark:hover:text-white font-bold'
           }`}
         >

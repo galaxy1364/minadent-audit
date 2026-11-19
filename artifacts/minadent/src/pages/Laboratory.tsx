@@ -1483,7 +1483,7 @@ export default function Laboratory() {
                         if (o.patient_id)
                           appointmentNav(`/patients/${o.patient_id}`, { state: { initialTab: 'labOrders' } })
                       }}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-[#0D111A] text-amber-200 border border-amber-400/30 font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform touch-manipulation"
                       title="مشاهده پرونده بیمار"
                     >
                       {initials}
@@ -2542,7 +2542,7 @@ export default function Laboratory() {
               }}
               className={`shrink-0 px-4 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
+                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                   : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
               }`}
             >

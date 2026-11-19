@@ -734,8 +734,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'directory'
-              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
-              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-indigo-600 text-white border border-indigo-600 font-black shadow-sm'
+              : 'bg-indigo-50/90 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 border border-indigo-200/80 dark:border-indigo-800/60 font-bold'
           }`}
         >
           بیماران
@@ -749,8 +749,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'quick_intake'
-              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
-              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-emerald-600 text-white border border-emerald-600 font-black shadow-sm'
+              : 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 border border-emerald-200/80 dark:border-emerald-800/60 font-bold'
           }`}
         >
           پذیرش سریع
@@ -764,8 +764,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'medical_history'
-              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
-              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-rose-600 text-white border border-rose-600 font-black shadow-sm'
+              : 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 hover:bg-rose-100 border border-rose-200/80 dark:border-rose-800/60 font-bold'
           }`}
         >
           سوابق پزشکی
@@ -779,8 +779,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'consents'
-              ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 font-black shadow-sm'
-              : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
+              ? 'bg-violet-600 text-white border border-violet-600 font-black shadow-sm'
+              : 'bg-violet-50/90 dark:bg-violet-950/40 text-violet-800 dark:text-violet-200 hover:bg-violet-100 border border-violet-200/80 dark:border-violet-800/60 font-bold'
           }`}
         >
           مدارک و رضایت
@@ -795,8 +795,8 @@ export function MobilePatientsDemo({
           aria-label="جستجوی بیماران"
           className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 border transition-all cursor-pointer touch-manipulation ${
             showSearchBar
-              ? 'bg-[#0D111A] text-amber-200 border-amber-400/35 shadow-sm'
-              : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border-stone-200/90 dark:border-slate-700/80 hover:bg-stone-50 dark:hover:bg-slate-800 shadow-2xs'
+              ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+              : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800 hover:bg-sky-100 shadow-2xs'
           }`}
         >
           <Search size={16} />
@@ -1367,7 +1367,7 @@ export function MobilePatientsDemo({
                                   setPosPaymentPatient(patient)
                                   setPosPaymentModalOpen(true)
                                 }}
-                                className="min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-full bg-white text-emerald-950 font-black text-xs flex items-center gap-1.5 shadow-xs hover:bg-slate-50 transition-all cursor-pointer"
+                                className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-full bg-white text-emerald-950 font-black text-xs flex items-center gap-1.5 shadow-xs hover:bg-slate-50 transition-all cursor-pointer touch-manipulation"
                               >
                                 <CreditCard size={14} className="text-emerald-700" />
                                 <span>دریافت وجه</span>
@@ -1380,7 +1380,7 @@ export function MobilePatientsDemo({
                                   h.tap()
                                   navigate('/appointments')
                                 }}
-                                className="min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-full bg-[#CCFF00] hover:bg-[#B8E600] text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                                className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-full bg-[#CCFF00] hover:bg-[#B8E600] text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer touch-manipulation"
                               >
                                 <Calendar size={14} className="text-slate-950" />
                                 <span>نوبت جدید</span>
@@ -1392,7 +1392,7 @@ export function MobilePatientsDemo({
                                   e.stopPropagation()
                                   h.tap()
                                 }}
-                                className="min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs flex items-center gap-1.5 transition-all"
+                                className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs flex items-center gap-1.5 transition-all touch-manipulation"
                               >
                                 <Phone size={13} />
                                 <span>تماس</span>
@@ -1405,7 +1405,7 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 setActiveCardPatientId('none')
                               }}
-                              className="w-8 h-8 rounded-xl bg-emerald-800/80 hover:bg-emerald-900 text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-800/80 hover:bg-emerald-900 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 touch-manipulation"
                               aria-label="بستن نوار عملیات"
                             >
                               <X size={15} />
@@ -1419,31 +1419,30 @@ export function MobilePatientsDemo({
                             h.tap()
                             setActiveCardPatientId(isActiveCard ? 'none' : patient.id)
                           }}
-                          className="flex flex-col gap-2 cursor-pointer w-full"
+                          className="flex flex-col gap-1.5 cursor-pointer w-full"
                         >
                           <div className="flex items-center justify-between gap-2 w-full">
-                            {/* Right (Start in RTL): Squircle Avatar + Patient Full Name & File Code */}
-                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                              <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/80 border border-teal-200 text-teal-900 flex items-center justify-center shrink-0 font-black text-base shadow-2xs">
+                            {/* Right (Start in RTL): Squircle Avatar + Patient Full Name & Inline File Code */}
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100/80 border border-teal-200 text-teal-900 flex items-center justify-center shrink-0 font-black text-sm shadow-2xs">
                                 <span>{initialLetter}</span>
                                 <span
                                   aria-hidden="true"
-                                  className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${
+                                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${
                                     isDebtor ? 'bg-rose-500' : 'bg-emerald-500'
                                   }`}
                                 />
                               </div>
 
                               <div className="flex-1 min-w-0 text-right">
-                                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-snug">
-                                  {patient.first_name} {patient.last_name}
-                                </h3>
-                                <div className="mt-0.5 flex items-center justify-start">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
+                                    {patient.first_name} {patient.last_name}
+                                  </h3>
                                   <span
                                     dir="ltr"
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-3xs sm:text-2xs font-mono font-bold shrink-0"
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-2xs font-mono font-bold shrink-0"
                                   >
-                                    <Edit2 size={10} className="text-slate-500" />
                                     <span>{fileCode}</span>
                                   </span>
                                 </div>
@@ -1451,13 +1450,13 @@ export function MobilePatientsDemo({
                             </div>
 
                             {/* Left (End in RTL): Financial Status Badge & 3-dots Menu */}
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex items-center gap-1 shrink-0">
                               {isDebtor ? (
-                                <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-3xs sm:text-xs font-black whitespace-nowrap">
-                                  بدهکار: {formatCurrency(fin.balance || 16500000)} تومان
+                                <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-2xs sm:text-xs font-black whitespace-nowrap">
+                                  بدهکار: {formatCurrency(fin.balance || 16500000)} ت
                                 </span>
                               ) : (
-                                <span className="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-3xs sm:text-xs font-black whitespace-nowrap">
+                                <span className="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-2xs sm:text-xs font-black whitespace-nowrap">
                                   تسویه کامل
                                 </span>
                               )}
@@ -1469,7 +1468,7 @@ export function MobilePatientsDemo({
                                   h.tap()
                                   onOpenEdit(patient)
                                 }}
-                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all cursor-pointer shrink-0"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all cursor-pointer shrink-0 touch-manipulation"
                                 aria-label="منوی بیمار"
                               >
                                 <MoreVertical size={16} />
@@ -1477,9 +1476,9 @@ export function MobilePatientsDemo({
                             </div>
                           </div>
 
-                          {/* ── Row 2: Full-Width Horizontal Metadata Strip (Zero Vertical Stacking) ── */}
-                          <div className="flex items-center justify-start gap-1.5 flex-wrap w-full text-3xs sm:text-xs text-slate-600 dark:text-slate-400 font-bold">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 whitespace-nowrap">
+                          {/* ── Row 2: Single-Line Horizontal Metadata Strip ── */}
+                          <div className="flex items-center justify-start gap-1 flex-nowrap overflow-x-auto no-scrollbar w-full text-2xs sm:text-xs text-slate-600 dark:text-slate-400 font-bold">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 whitespace-nowrap shrink-0">
                               {patient.birth_date
                                 ? `${toPersianDigits(Math.max(1, new Date().getFullYear() - new Date(patient.birth_date).getFullYear()))} ساله`
                                 : (patient as any).age
@@ -1489,29 +1488,29 @@ export function MobilePatientsDemo({
                             </span>
                             <span
                               dir="ltr"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800 text-teal-900 dark:text-teal-200 font-mono whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800 text-teal-900 dark:text-teal-200 font-mono whitespace-nowrap shrink-0"
                             >
-                              <Phone size={11} className="text-teal-600 shrink-0" />
+                              <Phone size={10} className="text-teal-600 shrink-0" />
                               <span>{displayPhone}</span>
                             </span>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 whitespace-nowrap">
-                              آخرین مراجعه: {toPersianDigits(index === 0 ? '۱۴۰۵/۰۸/۱۴' : '۱۴۰۵/۰۸/۱۲')}
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 whitespace-nowrap shrink-0">
+                              مراجعه: {toPersianDigits(index === 0 ? '۱۴۰۵/۰۸/۱۴' : '۱۴۰۵/۰۸/۱۲')}
                             </span>
                           </div>
                         </div>
 
                         {/* ── Amber Medical Conditions Alert (only when patient actually has conditions/allergies) ── */}
                         {(patient.medical_conditions || patient.allergies) && (
-                          <div className="px-2.5 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-bold flex items-center justify-start gap-1.5 shadow-2xs text-right">
-                            <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+                          <div className="px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-2xs font-bold flex items-center justify-start gap-1.5 shadow-2xs text-right">
+                            <AlertTriangle size={12} className="text-amber-600 shrink-0" />
                             <span className="truncate">
                               سوابق پزشکی: {patient.medical_conditions || patient.allergies}
                             </span>
                           </div>
                         )}
 
-                        {/* ── 4 Clinical Status Chips (2x2 on Mobile Phones for Zero Stacking, 4-col on Tablet/Desktop) ── */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+                        {/* ── 4 Clinical Status Chips (Single-Row 4-Col on Mobile & Desktop for Ultra-Compact Card Height!) ── */}
+                        <div className="grid grid-cols-4 gap-1 sm:gap-2">
                           {/* Chip 1: چارت پالمر */}
                           <button
                             type="button"
@@ -1521,10 +1520,10 @@ export function MobilePatientsDemo({
                               setPalmerModalPatient(patient)
                               setPalmerModalOpen(true)
                             }}
-                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-white hover:bg-teal-50 border border-teal-200 text-teal-800 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-teal-50/80 hover:bg-teal-100 border border-teal-200 text-teal-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
-                            <Layers size={14} className="text-teal-600 shrink-0" />
-                            <span className="truncate">چارت پالمر</span>
+                            <Layers size={12} className="text-teal-600 shrink-0" />
+                            <span className="truncate">پالمر</span>
                           </button>
 
                           {/* Chip 2: لابراتوار */}
@@ -1535,9 +1534,9 @@ export function MobilePatientsDemo({
                               h.tap()
                               navigate('/laboratory')
                             }}
-                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-purple-50/70 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-purple-50/80 hover:bg-purple-100 border border-purple-200 text-purple-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
-                            <FlaskConical size={14} className="text-purple-600 shrink-0" />
+                            <FlaskConical size={12} className="text-purple-600 shrink-0" />
                             <span className="truncate">لابراتوار ({toPersianDigits(patientLabOrdersMap.get(patient.id) || 0)})</span>
                           </button>
 
@@ -1549,9 +1548,9 @@ export function MobilePatientsDemo({
                               h.tap()
                               navigate(`/patients/${patient.id}?tab=implants`)
                             }}
-                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-sky-50/70 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 border border-sky-200 text-sky-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
-                            <Activity size={14} className="text-sky-600 shrink-0" />
+                            <Activity size={12} className="text-sky-600 shrink-0" />
                             <span className="truncate">ایمپلنت ({toPersianDigits(patientImplantsMap.get(patient.id) || 0)})</span>
                           </button>
 
@@ -1563,10 +1562,10 @@ export function MobilePatientsDemo({
                               h.tap()
                               setExpandedClinicalCardId(expandedClinicalCardId === patient.id ? null : patient.id)
                             }}
-                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-teal-50/70 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 border border-amber-200 text-amber-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
-                            <Stethoscope size={14} className="text-teal-600 shrink-0" />
-                            <span className="truncate">خط روند ({toPersianDigits(treatmentCount)}) ∨</span>
+                            <Stethoscope size={12} className="text-amber-600 shrink-0" />
+                            <span className="truncate">روند ({toPersianDigits(treatmentCount)}) ∨</span>
                           </button>
                         </div>
 
@@ -1620,7 +1619,7 @@ export function MobilePatientsDemo({
                                 e.stopPropagation()
                                 navigate('/laboratory')
                               }}
-                              className="min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-black bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm hover:opacity-95 transition-all cursor-pointer touch-manipulation truncate"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-indigo-600 to-teal-600 text-white border border-indigo-400/35 shadow-sm hover:opacity-95 transition-all cursor-pointer touch-manipulation truncate"
                             >
                               ۳. لابراتوار و ایمپلنت
                             </button>
@@ -1652,10 +1651,10 @@ export function MobilePatientsDemo({
                           </div>
                         </div>
 
-                        {/* Collapsible Clinical Timeline (when opened via Chip 4) */}
+                        {/* Collapsible Clinical Timeline (when opened via Chip 4 — Luminous Liquid gradient, not dark) */}
                         {expandedClinicalCardId === patient.id && (
                           <div
-                            className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-900 border border-purple-500/30 shadow-xl space-y-4 animate-in fade-in"
+                            className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-700 via-teal-700 to-sky-700 border border-white/25 shadow-lg space-y-3 animate-in fade-in text-white"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="space-y-2.5">

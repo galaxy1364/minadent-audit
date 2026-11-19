@@ -225,8 +225,8 @@ function AdminDashboard({ role }: { role: string }) {
       onTouchMove={ptr.handlers.onTouchMove}
       onTouchEnd={ptr.handlers.onTouchEnd}
     >
-      {/* ── 1. Obsidian & Ivory Flagship Command Center ──────────────────── */}
-      <section className="relative overflow-hidden rounded-[24px] px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 bg-gradient-to-bl from-[#0D111A] via-[#131A26] to-[#0A1D1B] text-white border border-amber-400/25 shadow-[0_16px_42px_rgba(10,13,20,0.26)]">
+      {/* ── 1. Luminous Liquid Flagship Command Center ──────────────────── */}
+      <section className="obsidian-hero-banner relative overflow-hidden px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
         <div className="pointer-events-none absolute -left-16 -top-16 w-52 h-52 rounded-full bg-amber-400/10 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-12 -bottom-16 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl" aria-hidden="true" />
         <div className="relative flex items-center gap-3 min-w-0">

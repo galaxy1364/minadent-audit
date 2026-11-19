@@ -1,6 +1,7 @@
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
 import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { GlyphImplants } from '../components/ModuleGlyphs'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -258,6 +259,8 @@ export default function Implants() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
   const [filterStage, setFilterStage] = useState('')
   const [filterBrand, setFilterBrand] = useState('')
   const [filterSuccess, setFilterSuccess] = useState('')
@@ -1499,187 +1502,45 @@ export default function Implants() {
         </div>
       </div>
 
-      {/* Floot Capsule Filter Pills (Obsidian & Ivory Pro) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs" data-testid="floot-implants-pills">
-        {[
-          { key: 'all', label: 'همه موارد', count: quickCounts.all },
-          { key: 'surgery', label: 'جراحی و فیکسچر', count: quickCounts.surgery },
-          { key: 'healing', label: 'هیلینگ', count: quickCounts.healing },
-          { key: 'impression', label: 'قالب‌گیری روکش', count: quickCounts.crown },
-          { key: 'completed', label: 'تکمیل‌شده', count: quickCounts.completed },
-        ].map((pill) => {
-          const isActive = quickFilter === pill.key
-          return (
-            <button
-              key={pill.key}
-              type="button"
-              onClick={() => {
-                h.select()
-                setQuickFilter(pill.key as any)
-              }}
-              className={`shrink-0 px-4 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
-                isActive
-                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-                  : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
-              }`}
-            >
-              <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
-                {toPersianDigits(pill.count)}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Floot Section Subheader (True RTL: Title on Right, Quick Add on Left) */}
-      <div className="flex items-center justify-between gap-3 pt-1 px-0.5" data-testid="floot-implants-section-header">
-        <div className="text-right">
-          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
-            کیس‌های ایمپلنت
-          </h2>
-          <p className="text-2xs sm:text-xs font-bold text-slate-500 dark:text-slate-400">
-            {toPersianDigits(filteredCases.length)} رکورد ثبت‌شده
-          </p>
-        </div>
-        <button
-          type="button"
-          data-testid="implants-quick-add"
-          onClick={() => {
-            h.confirm()
-            openCreateCaseModal()
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Filter + Non-Repeating Stage Chips */}
+      <div data-testid="floot-implants-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={4}
+          chips={[
+            { key: 'all', label: 'همه موارد', count: toPersianDigits(quickCounts.all) },
+            { key: 'surgery', label: 'جراحی و فیکسچر', count: toPersianDigits(quickCounts.surgery) },
+            { key: 'healing', label: 'هیلینگ', count: toPersianDigits(quickCounts.healing) },
+            { key: 'impression', label: 'قالب‌گیری روکش', count: toPersianDigits(quickCounts.crown) },
+            { key: 'completed', label: 'تکمیل‌شده', count: toPersianDigits(quickCounts.completed) },
+          ]}
+          activeKey={quickFilter}
+          onSelect={(key) => {
+            h.select()
+            setQuickFilter(key as any)
           }}
-          className="px-4 py-2 min-h-[44px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
-          aria-label="افزودن"
-        >
-          <Plus size={16} strokeWidth={2.8} />
-          <span>+ افزودن</span>
-        </button>
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجو بیمار..."
+          searchAriaLabel="جستجوی پرونده‌های ایمپلنت"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+          showFilters={showMobileFilters || Boolean(filterStage || filterBrand || filterSuccess)}
+          onToggleFilters={() => {
+            h.tap()
+            setShowMobileFilters((v) => !v)
+          }}
+        />
       </div>
 
-
-
-      {/* Stats Cards on desktop */}
-      <div className="hidden sm:block">
-      <ReorderableStatGrid
-        storageKey="implants"
-        items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="implants"
-                icon={<Smile size={20} />}
-                label="کل موارد"
-                value={formatNumber(stats.total)}
-              />
-            ),
-          },
-          {
-            key: 'surgery',
-            node: (
-              <ModuleStatCard
-                moduleKey="implants"
-                icon={<Activity size={20} />}
-                label="در جراحی"
-                value={formatNumber(stats.inSurgery)}
-              />
-            ),
-          },
-          {
-            key: 'healing',
-            node: (
-              <ModuleStatCard
-                moduleKey="implants"
-                icon={<Clock size={20} />}
-                label="در حال بهبود"
-                value={formatNumber(stats.healing)}
-              />
-            ),
-          },
-          {
-            key: 'completed',
-            node: (
-              <ModuleStatCard
-                moduleKey="implants"
-                icon={<CheckCircle2 size={20} />}
-                label="تکمیل شده"
-                value={formatNumber(stats.completed)}
-              />
-            ),
-          },
-          {
-            key: 'success',
-            node: (
-              <ModuleStatCard
-                moduleKey="implants"
-                icon={<ShieldCheck size={20} />}
-                label="نرخ موفقیت"
-                value={`${toPersianDigits(Math.round(stats.successRate))}٪`}
-              />
-            ),
-          },
-          {
-            key: 'value',
-            node: (
-              <ModuleStatCard
-                moduleKey="implants"
-                icon={<DollarSign size={20} />}
-                label="ارزش کل"
-                value={`${formatCurrency(stats.totalValue)} ت`}
-              />
-            ),
-          },
-        ]}
-      />
-      </div>
-
-      {/* Main Toolbar: Search + Selects + Dual ViewMode (Grid/Table) */}
-      <Card className="p-2.5 sm:p-3">
+      {/* Collapsible Advanced Filters (Stage / Brand / Success) */}
+      <Card className={`p-2.5 sm:p-3 ${showMobileFilters || filterStage || filterBrand || filterSuccess ? 'block' : 'hidden sm:block'}`}>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-          <div className="flex items-center gap-2 w-full sm:flex-1">
-            <div className="relative flex-1 min-w-0">
-              <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="جستجوی پرونده‌های ایمپلنت"
-                placeholder="جستجو بیمار..."
-                className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-            {/* Dual View Modes Toggler: Grid vs Table */}
-            <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleViewModeChange('grid')}
-                aria-label="نمای کارتی"
-                title="نمای کارتی"
-                className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
-                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-                }`}
-              >
-                <LayoutGrid size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleViewModeChange('table')}
-                aria-label="نمای جدولی"
-                title="نمای جدولی"
-                className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
-                  viewMode === 'table'
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
-                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-                }`}
-              >
-                <List size={15} />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
+          <div className="grid grid-cols-3 gap-1.5 w-full sm:flex-1">
             <select
               value={filterStage}
               onChange={(e) => setFilterStage(e.target.value)}
@@ -1720,7 +1581,6 @@ export default function Implants() {
               ))}
             </select>
           </div>
-
           {(searchQuery || filterStage || filterBrand || filterSuccess || quickFilter !== 'all') && (
             <Button
               variant="ghost"

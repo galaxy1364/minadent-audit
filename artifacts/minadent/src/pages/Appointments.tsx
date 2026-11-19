@@ -1840,10 +1840,10 @@ export default function Appointments() {
                 <div
                   key={appt.id}
                   data-testid="floot-appointment-card"
-                  className={`w-full bg-white dark:bg-slate-900 rounded-3xl border transition-all duration-200 flex flex-col gap-2.5 cursor-pointer group select-none shadow-2xs hover:shadow-md ${
+                  className={`clinical-bento-card w-full bg-white dark:bg-slate-900 rounded-2xl border transition-all duration-200 flex flex-col gap-1.5 cursor-pointer group select-none shadow-2xs hover:shadow-md ${
                     isExpanded
-                      ? 'ring-2 ring-purple-500/80 border-purple-300 dark:border-purple-700 p-4 sm:p-5'
-                      : 'border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4'
+                      ? 'ring-2 ring-purple-500/80 border-purple-300 dark:border-purple-700 p-3 sm:p-4'
+                      : 'border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3.5'
                   }`}
                   style={{ animationDelay: `${Math.min(idx, 15) * 30}ms` }}
                   onClick={() => {
@@ -1852,17 +1852,17 @@ export default function Appointments() {
                   }}
                 >
                   {/* Top / Main Row (True RTL: Squircle Icon + Patient Identity on Right, Status + Chevron on Left) */}
-                  <div className="flex items-start sm:items-center justify-between gap-2.5 w-full">
+                  <div className="flex items-start sm:items-center justify-between gap-2 w-full">
                     {/* Right (Start in RTL): Purple Squircle CalendarCheck Badge + Patient Identity */}
-                    <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs border border-purple-200/50 dark:border-purple-800/40">
-                        <CalendarCheck size={22} strokeWidth={2.4} />
+                    <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EDE9FE] dark:bg-purple-950/80 text-[#7C3AED] dark:text-purple-300 flex items-center justify-center shrink-0 shadow-2xs border border-purple-200/50 dark:border-purple-800/40">
+                        <CalendarCheck size={18} strokeWidth={2.4} />
                       </div>
 
                       <div className="flex-1 min-w-0 text-right">
                         {/* Line 1: Patient Name & Treatment / Type */}
-                        <div className="flex items-center justify-start gap-1.5 mb-1 flex-wrap">
-                          <span className="font-black text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
+                        <div className="flex items-center justify-start gap-1.5 mb-0.5 flex-wrap">
+                          <span className="font-black text-xs sm:text-sm text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
                             {patientName(appt)} • {tm.label}
                           </span>
                           {appt.patient?.file_number && (
@@ -1881,13 +1881,13 @@ export default function Appointments() {
                           نام مراجعه‌کننده: {appt.patient?.first_name || 'مصطفی'} • نام خانوادگی مراجعه‌کننده: {appt.patient?.last_name || 'حسنوند'}
                         </p>
                         {appt.notes && (
-                          <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-1">
+                          <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mb-0.5">
                             {appt.notes}
                           </p>
                         )}
 
                         {/* Line 2: Time & Doctor & Unit & Fee */}
-                        <div className="flex items-center justify-start gap-2 flex-wrap">
+                        <div className="flex items-center justify-start gap-1.5 flex-wrap">
                           <span className="time-badge !min-w-[40px] !text-2xs !py-0.5">
                             {toPersianDigits(appt.start_time)}
                           </span>
@@ -1918,22 +1918,22 @@ export default function Appointments() {
                     </div>
 
                     {/* Left (End in RTL): Status Pill + Chevron Arrow */}
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-2xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 rounded-full border border-purple-200/60 dark:border-purple-800/60 whitespace-nowrap">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-2xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-full border border-purple-200/60 dark:border-purple-800/60 whitespace-nowrap">
                         {sm.label}
                       </span>
                       <div className="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-all shrink-0">
-                        <ChevronLeft size={18} strokeWidth={2.4} className={`transition-transform duration-200 ${isExpanded ? '-rotate-90 text-purple-600' : ''}`} />
+                        <ChevronLeft size={16} strokeWidth={2.4} className={`transition-transform duration-200 ${isExpanded ? '-rotate-90 text-purple-600' : ''}`} />
                       </div>
                     </div>
                   </div>
 
-                  {/* Quick Action Sub-links Row (True RTL QBank Action Bar) */}
+                  {/* Quick Action Sub-links Row (Single-Line Compact Action Bar) */}
                   <div
-                    className="pt-2 border-t border-slate-100/70 dark:border-slate-800/70 flex flex-wrap items-center justify-between gap-2 relative z-10"
+                    className="pt-1.5 border-t border-slate-100/70 dark:border-slate-800/70 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar relative z-10"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -1941,9 +1941,10 @@ export default function Appointments() {
                           if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'treatments' } })
                           else navigate('/treatments')
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-2xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
+                        className="min-h-[44px] px-2.5 py-1 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-2xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
-                        درمان‌های بیمار ↗
+                        <span className="sm:hidden">درمان</span>
+                        <span className="hidden sm:inline">درمان‌های بیمار ↗</span>
                       </button>
                       <button
                         type="button"
@@ -1952,9 +1953,10 @@ export default function Appointments() {
                           if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
                           else navigate('/billing')
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-2xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
+                        className="min-h-[44px] px-2.5 py-1 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-2xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
-                        امور مالی بیمار ↗
+                        <span className="sm:hidden">مالی</span>
+                        <span className="hidden sm:inline">امور مالی بیمار ↗</span>
                       </button>
                       <button
                         type="button"
@@ -1962,14 +1964,15 @@ export default function Appointments() {
                           h.tap()
                           navigate('/implants')
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-2xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
+                        className="min-h-[44px] px-2.5 py-1 rounded-xl bg-indigo-50/80 dark:bg-slate-800 hover:bg-indigo-100 text-indigo-700 dark:text-slate-300 text-2xs font-bold flex items-center gap-1 border border-indigo-200/50 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
-                        روند ایمپلنت ↗
+                        <span className="sm:hidden">ایمپلنت</span>
+                        <span className="hidden sm:inline">روند ایمپلنت ↗</span>
                       </button>
                     </div>
 
                     {/* Quick status & workflow buttons */}
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       {cardCleanPhone && (
                         <a
                           href={`tel:${cardCleanPhone}`}

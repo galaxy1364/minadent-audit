@@ -1,4 +1,5 @@
 import { useViewMode } from '../hooks/useViewMode'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 
 // Archive.tsx - Persian RTL Dental Clinic Archive Management
 import { useState, useEffect, useMemo } from 'react'
@@ -108,6 +109,7 @@ export default function Archive() {
   >([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
 
   const loadData = async () => {
     setLoading(true)
@@ -487,22 +489,34 @@ export default function Archive() {
         </div>
       </div>
 
-      {/* Tabs with Live Count Badges */}
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Non-Repeating Archive Category Chips */}
       <div data-testid="floot-archive-pills">
-        <Tabs
-          tabs={[
-            { key: 'patients', label: `بیماران (${toPersianDigits(patients.length)})`, icon: <Users size={16} /> },
-            { key: 'staff', label: `پرسنل (${toPersianDigits(staff.length)})`, icon: <IdCard size={16} /> },
-            { key: 'insurance', label: `بیمه (${toPersianDigits(companies.length)})`, icon: <Building2 size={16} /> },
-            { key: 'implants', label: `ایمپلنت (${toPersianDigits(implantCases.length)})`, icon: <Syringe size={16} /> },
-            { key: 'labs', label: `لابراتوار (${toPersianDigits(labs.length)})`, icon: <FlaskConical size={16} /> },
-            { key: 'config', label: `تنظیمات (${toPersianDigits(configRows.length)})`, icon: <Settings2 size={16} /> },
+        <EnterpriseChipToolbar
+          paletteOffset={3}
+          chips={[
+            { key: 'patients', label: 'بیماران', count: toPersianDigits(patients.length), icon: <Users size={15} /> },
+            { key: 'staff', label: 'پرسنل', count: toPersianDigits(staff.length), icon: <IdCard size={15} /> },
+            { key: 'insurance', label: 'بیمه', count: toPersianDigits(companies.length), icon: <Building2 size={15} /> },
+            { key: 'implants', label: 'ایمپلنت', count: toPersianDigits(implantCases.length), icon: <Syringe size={15} /> },
+            { key: 'labs', label: 'لابراتوار', count: toPersianDigits(labs.length), icon: <FlaskConical size={15} /> },
+            { key: 'config', label: 'تنظیمات', count: toPersianDigits(configRows.length), icon: <Settings2 size={15} /> },
           ]}
-          active={tab}
-          onChange={(k) => {
+          activeKey={tab}
+          onSelect={(k) => {
             h.select()
             setTab(k as typeof tab)
           }}
+          searchQuery={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="جستجو در بایگانی..."
+          searchAriaLabel="جستجو در بایگانی"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
         />
       </div>
 
@@ -542,61 +556,6 @@ export default function Archive() {
           <span>تازه‌سازی سوابق</span>
         </button>
       </div>
-
-      {/* Main Filter & ViewMode Toolbar */}
-      <Card className="p-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="جستجو در بایگانی..."
-              aria-label="جستجو در بایگانی"
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-        </div>
-      </Card>
 
       {/* Tab: Config */}
       {tab === 'config' &&

@@ -1195,7 +1195,7 @@ export default function Reminders() {
 
                 <div className="flex-1 min-w-0 text-right space-y-1">
                   <div className="flex items-center justify-start gap-2 flex-wrap">
-                    <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
+                    <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 leading-snug">{it.title}</h2>
                     <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-2xs font-bold shrink-0">
                       {it.patientName}
                     </span>
@@ -1350,7 +1350,7 @@ export default function Reminders() {
                 </div>
               </div>
               <p className="text-2xs sm:text-xs text-stone-300/85 font-semibold mt-0.5">
-                یادآوری و آلارم‌های هوشمند
+                یادآوری دقیق همه بخش‌ها
               </p>
             </div>
           </div>
@@ -1480,8 +1480,8 @@ export default function Reminders() {
         </button>
       </div>
 
-      {/* DentalCare Photo 6 Stats Counters: Right: امروز ۰, Center: گذشته ۵, Left: فوری ۱ */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3" data-testid="dentalcare-reminder-stats">
+      {/* DentalCare Photo 6 Stats Counters: Right: امروز ۰, Center: گذشته ۵, Left: فوری ۱ (Desktop-only because mobile hero banner already shows live stats) */}
+      <div className="hidden sm:grid grid-cols-3 gap-2 sm:gap-3" data-testid="dentalcare-reminder-stats">
         <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-1">
             <CalendarClock size={16} />
@@ -1511,8 +1511,8 @@ export default function Reminders() {
         </div>
       </div>
 
-      {/* Search Input matching Photo 6 */}
-      <div className="relative">
+      {/* Search Input matching Photo 6 (Hidden on mobile when EnterpriseChipToolbar search is collapsed) */}
+      <div className={`relative ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
         <input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -1642,8 +1642,8 @@ export default function Reminders() {
         </Card>
       )}
 
-      {/* KPI Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      {/* KPI Stats (Desktop-only since Hero Banner already shows 4 stats on mobile) */}
+      <div className="hidden sm:grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <Card className="p-3.5 border border-slate-200/80 dark:border-slate-800">
           <p className="text-2xs text-slate-400">کل یادآوری‌های فعال</p>
           <p className="text-xl font-extrabold text-slate-800 dark:text-slate-100">{toPersianDigits(items.length)}</p>

@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -127,6 +128,7 @@ export default function WaitingList() {
   // Quick Filter Rail
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false)
@@ -982,147 +984,37 @@ export default function WaitingList() {
         </div>
       </div>
 
-      {/* Horizontal Quick Filter Scroll Rail */}
-      <div
-        data-testid="floot-waitinglist-pills"
-        className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1"
-      >
-        <button
-          type="button"
-          onClick={() => {
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Non-Repeating Status Chips */}
+      <div data-testid="floot-waitinglist-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={1}
+          chips={[
+            { key: 'all', label: 'همه', count: toPersianDigits(statusCounts.all) },
+            { key: 'waiting', label: 'در انتظار', count: toPersianDigits(statusCounts.waiting), icon: <Clock size={14} /> },
+            { key: 'notified', label: 'اطلاع داده شد', count: toPersianDigits(statusCounts.notified), icon: <Bell size={14} /> },
+            { key: 'scheduled', label: 'زمان‌بندی شد', count: toPersianDigits(statusCounts.scheduled), icon: <CheckCircle2 size={14} /> },
+            ...(statusCounts.cancelled > 0
+              ? [{ key: 'cancelled', label: 'لغو شد', count: toPersianDigits(statusCounts.cancelled), icon: <Ban size={14} /> }]
+              : []),
+          ]}
+          activeKey={filterStatus}
+          onSelect={(key) => {
             h.select()
-            setFilterStatus('all')
+            setFilterStatus(key)
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-            filterStatus === 'all'
-              ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-              : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
-          }`}
-        >
-          <span>همه ({toPersianDigits(statusCounts.all)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setFilterStatus('waiting')
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی بیمار، پرونده #، علت یا پزشک..."
+          searchAriaLabel="جستجوی لیست انتظار"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-            filterStatus === 'waiting'
-              ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-              : 'bg-[#FFFDF9] dark:bg-amber-950/40 text-stone-800 dark:text-amber-300 border border-stone-200/90 hover:bg-stone-50 font-bold'
-          }`}
-        >
-          <Clock size={14} />
-          <span>در انتظار ({toPersianDigits(statusCounts.waiting)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setFilterStatus('notified')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-            filterStatus === 'notified'
-              ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-              : 'bg-[#FFFDF9] dark:bg-blue-950/40 text-stone-800 dark:text-blue-300 border border-stone-200/90 hover:bg-stone-50 font-bold'
-          }`}
-        >
-          <Bell size={14} />
-          <span>اطلاع داده شد ({toPersianDigits(statusCounts.notified)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setFilterStatus('scheduled')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-            filterStatus === 'scheduled'
-              ? 'bg-emerald-600 text-white shadow-xs font-black'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100 font-bold'
-          }`}
-        >
-          <CheckCircle2 size={14} />
-          <span>زمان‌بندی شد ({toPersianDigits(statusCounts.scheduled)})</span>
-        </button>
-
-        {statusCounts.cancelled > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setFilterStatus('cancelled')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-              filterStatus === 'cancelled'
-                ? 'bg-rose-600 text-white shadow-xs font-black'
-                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100 font-bold'
-            }`}
-          >
-            <Ban size={14} />
-            <span>لغو شد ({toPersianDigits(statusCounts.cancelled)})</span>
-          </button>
-        )}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+        />
       </div>
-
-      {/* Main Filter & ViewMode Toolbar */}
-      <Card className="p-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی لیست انتظار"
-              placeholder="جستجوی بیمار، پرونده #، علت یا پزشک..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-        </div>
-      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Waiting List Grid or Table */}

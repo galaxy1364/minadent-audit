@@ -3,6 +3,7 @@
 // this tracks the owner's personal financial obligations.
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import {
   PiggyBank,
   Plus,
@@ -58,6 +59,7 @@ export default function PersonalFinance() {
   const [tab, setTab] = useState<PersonalFinanceItem['item_type']>('loan')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'overdue' | 'completed' | 'cancelled'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
   const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
     return (localStorage.getItem('minadent-personal-finance-view') as 'grid' | 'table') || 'grid'
   })
@@ -483,48 +485,34 @@ export default function PersonalFinance() {
         </Button>
       </div>
 
-      {/* Quick Filter Status Rail */}
-      <div
-        data-testid="floot-personal-finance-pills"
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
-      >
-        {(
-          [
-            { key: 'all', label: 'همه موارد', count: tabStatusCounts.all },
-            { key: 'active', label: 'فعال', count: tabStatusCounts.active },
-            { key: 'overdue', label: 'سررسید گذشته', count: tabStatusCounts.overdue },
-            { key: 'completed', label: 'تسویه شده', count: tabStatusCounts.completed },
-            { key: 'cancelled', label: 'لغو شده', count: tabStatusCounts.cancelled },
-          ] as const
-        ).map((f) => {
-          const isActive = statusFilter === f.key
-          return (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => {
-                h.tap()
-                setStatusFilter(f.key)
-              }}
-              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer touch-manipulation ${
-                isActive
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs font-black'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
-              }`}
-            >
-              <span>{f.label}</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-bold ${
-                  isActive
-                    ? 'bg-white/25 text-white'
-                    : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {toPersianDigits(f.count)}
-              </span>
-            </button>
-          )
-        })}
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Non-Repeating Status Chips */}
+      <div data-testid="floot-personal-finance-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={2}
+          chips={[
+            { key: 'all', label: 'همه موارد', count: toPersianDigits(tabStatusCounts.all) },
+            { key: 'active', label: 'فعال', count: toPersianDigits(tabStatusCounts.active) },
+            { key: 'overdue', label: 'سررسید گذشته', count: toPersianDigits(tabStatusCounts.overdue) },
+            { key: 'completed', label: 'تسویه شده', count: toPersianDigits(tabStatusCounts.completed) },
+            { key: 'cancelled', label: 'لغو شده', count: toPersianDigits(tabStatusCounts.cancelled) },
+          ]}
+          activeKey={statusFilter}
+          onSelect={(key) => {
+            h.tap()
+            setStatusFilter(key as any)
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجو در عنوان، طرف حساب، شماره چک یا بانک..."
+          searchAriaLabel="جستجوی مالی شخصی"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+        />
       </div>
 
       {/* Section Subheader */}
@@ -548,63 +536,6 @@ export default function PersonalFinance() {
           <span>افزودن مورد جدید</span>
         </button>
       </div>
-
-      {/* Search and View Switcher */}
-      <Card className="p-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی مالی شخصی"
-              placeholder="جستجو در عنوان، طرف حساب، شماره چک یا بانک..."
-              className="w-full pr-8 pl-8 py-2 min-h-[44px] text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                title="پاک کردن"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {/* View Mode Toggle */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-              }`}
-              title="نمایش کارتی"
-              aria-label="نمایش کارتی"
-            >
-              <LayoutGrid size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-              }`}
-              title="نمایش جدولی"
-              aria-label="نمایش جدولی"
-            >
-              <List size={15} />
-            </button>
-          </div>
-        </div>
-      </Card>
 
       {itemsForTab.length === 0 ? (
         <EmptyState

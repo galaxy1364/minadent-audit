@@ -39,17 +39,17 @@ export function DemoBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="relative z-40 flex items-center justify-between gap-2 px-3 py-1 min-h-[30px] bg-gradient-to-r from-amber-700 via-amber-800 to-amber-900 text-white text-3xs sm:text-2xs font-bold shadow-xs border-b border-amber-600/40 select-none"
+      className="relative z-40 flex items-center justify-between gap-2 px-3 py-0.5 bg-gradient-to-r from-amber-700 via-amber-800 to-amber-900 text-white text-2xs font-bold shadow-xs border-b border-amber-600/40 select-none"
     >
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-        <span className="sm:hidden text-3xs font-extrabold whitespace-nowrap">حالت نمایشی (داده‌های شبیه‌سازی‌شده)</span>
+        <span className="sm:hidden text-2xs font-extrabold whitespace-nowrap">حالت نمایشی (داده‌های شبیه‌سازی‌شده)</span>
         <span className="hidden sm:inline truncate">حالت نمایشی — داده‌ها ساختگی است و هیچ ارتباطی با سرور کلینیک برقرار نمی‌شود.</span>
       </div>
       <button
         type="button"
         onClick={leave}
-        className="min-h-[44px] min-w-[44px] flex items-center justify-center px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-xs sm:text-2xs transition-all shrink-0 cursor-pointer touch-manipulation"
+        className="flex items-center justify-center px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-2xs transition-all shrink-0 cursor-pointer touch-manipulation"
       >
         <span className="sm:hidden">خروج</span>
         <span className="hidden sm:inline">خروج از حالت نمایشی</span>

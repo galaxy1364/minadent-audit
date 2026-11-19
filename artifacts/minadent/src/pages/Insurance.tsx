@@ -1,4 +1,5 @@
 import { useViewMode } from '../hooks/useViewMode'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 
 // Insurance.tsx - Persian RTL Dental Clinic Insurance Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
@@ -212,6 +213,7 @@ export default function Insurance() {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [showMobileSearch, setShowMobileSearch] = useState(false)
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
 
   // Company modal
   const [companyModalOpen, setCompanyModalOpen] = useState(false)
@@ -1418,8 +1420,8 @@ export default function Insurance() {
         </button>
       </div>
 
-      {/* ═══ Photo 2 Style Company Filter Pills ═══ */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" data-testid="insurance-company-pills">
+      {/* ═══ Photo 2 Style Company Filter Pills (Collapsible on mobile via filter button) ═══ */}
+      <div className={`${showMobileFilters || selectedCompanyPill !== 'همه' ? 'flex' : 'hidden sm:flex'} items-center gap-1.5 overflow-x-auto no-scrollbar py-1`} data-testid="insurance-company-pills">
         {['همه', 'بیمه دانا', 'بیمه ایران', 'بیمه آسیا', 'بیمه البرز', 'تامین اجتماعی'].map((comp) => {
           const isSelected = selectedCompanyPill === comp
           return (
@@ -1442,314 +1444,71 @@ export default function Insurance() {
         })}
       </div>
 
-      {/* Horizontal Quick Filter Scroll Rail */}
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Filter + Non-Repeating Status Chips */}
       {activeTab === 'claims' ? (
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('all')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'all'
-                ? 'bg-teal-700 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            <span>همه ادعاها ({toPersianDigits(claimCounts.all)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('submitted')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'submitted'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
-            }`}
-          >
-            <Clock size={14} />
-            <span>ارسال شده ({toPersianDigits(claimCounts.submitted)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('under_review')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'under_review'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
-            }`}
-          >
-            <AlertCircle size={14} />
-            <span>در حال بررسی ({toPersianDigits(claimCounts.under_review)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('approved')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'approved'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-            }`}
-          >
-            <CheckCircle2 size={14} />
-            <span>تایید شده ({toPersianDigits(claimCounts.approved)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('partially_approved')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'partially_approved'
-                ? 'bg-cyan-600 text-white shadow-xs'
-                : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
-            }`}
-          >
-            <Percent size={14} />
-            <span>تایید بخشی ({toPersianDigits(claimCounts.partially_approved)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('paid')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'paid'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-            }`}
-          >
-            <Wallet size={14} />
-            <span>تسویه شده ({toPersianDigits(claimCounts.paid)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setClaimStatusFilter('draft')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              claimStatusFilter === 'draft'
-                ? 'bg-slate-700 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 hover:bg-slate-200'
-            }`}
-          >
-            <span>پیش‌نویس ({toPersianDigits(claimCounts.draft)})</span>
-          </button>
-
-          {claimCounts.rejected > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setClaimStatusFilter('rejected')
-              }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-                claimStatusFilter === 'rejected'
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-              }`}
-            >
-              <Ban size={14} />
-              <span>رد شده ({toPersianDigits(claimCounts.rejected)})</span>
-            </button>
-          )}
-
-          {claimCounts.cancelled > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setClaimStatusFilter('cancelled')
-              }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-                claimStatusFilter === 'cancelled'
-                  ? 'bg-slate-600 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/80 hover:bg-slate-200'
-              }`}
-            >
-              <Ban size={14} />
-              <span>لغو شده ({toPersianDigits(claimCounts.cancelled)})</span>
-            </button>
-          )}
-        </div>
+        <EnterpriseChipToolbar
+          paletteOffset={6}
+          chips={[
+            { key: 'all', label: 'همه ادعاها', count: toPersianDigits(claimCounts.all) },
+            { key: 'submitted', label: 'ارسال شده', count: toPersianDigits(claimCounts.submitted), icon: <Clock size={14} /> },
+            { key: 'under_review', label: 'در حال بررسی', count: toPersianDigits(claimCounts.under_review), icon: <AlertCircle size={14} /> },
+            { key: 'approved', label: 'تایید شده', count: toPersianDigits(claimCounts.approved), icon: <CheckCircle2 size={14} /> },
+            { key: 'partially_approved', label: 'تایید بخشی', count: toPersianDigits(claimCounts.partially_approved), icon: <Percent size={14} /> },
+            { key: 'paid', label: 'تسویه شده', count: toPersianDigits(claimCounts.paid), icon: <Wallet size={14} /> },
+            { key: 'draft', label: 'پیش‌نویس', count: toPersianDigits(claimCounts.draft) },
+            ...(claimCounts.rejected > 0 ? [{ key: 'rejected', label: 'رد شده', count: toPersianDigits(claimCounts.rejected), icon: <Ban size={14} /> }] : []),
+            ...(claimCounts.cancelled > 0 ? [{ key: 'cancelled', label: 'لغو شده', count: toPersianDigits(claimCounts.cancelled), icon: <Ban size={14} /> }] : []),
+          ]}
+          activeKey={claimStatusFilter}
+          onSelect={(key) => {
+            h.select()
+            setClaimStatusFilter(key)
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی نام بیمار، شماره پرونده #، شرکت بیمه یا یادداشت..."
+          searchAriaLabel="جستجوی مطالبات بیمه"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+          showFilters={showMobileFilters || selectedCompanyPill !== 'همه'}
+          onToggleFilters={() => {
+            h.tap()
+            setShowMobileFilters((v) => !v)
+          }}
+        />
       ) : (
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('all')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              companyTierFilter === 'all'
-                ? 'bg-teal-700 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            <span>همه شرکت‌ها ({toPersianDigits(companyCounts.all)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('supplementary')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              companyTierFilter === 'supplementary'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
-            }`}
-          >
-            <Shield size={14} />
-            <span>بیمه تکمیلی ({toPersianDigits(companyCounts.supplementary)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('primary')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              companyTierFilter === 'primary'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-            }`}
-          >
-            <Building2 size={14} />
-            <span>بیمه پایه درمان ({toPersianDigits(companyCounts.primary)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setCompanyTierFilter('active')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              companyTierFilter === 'active'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-            }`}
-          >
-            <CheckCircle2 size={14} />
-            <span>فعال ({toPersianDigits(companyCounts.active)})</span>
-          </button>
-
-          {companyCounts.inactive > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setCompanyTierFilter('inactive')
-              }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-                companyTierFilter === 'inactive'
-                  ? 'bg-slate-600 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/80 hover:bg-slate-200'
-              }`}
-            >
-              <span>غیرفعال ({toPersianDigits(companyCounts.inactive)})</span>
-            </button>
-          )}
-        </div>
+        <EnterpriseChipToolbar
+          paletteOffset={7}
+          chips={[
+            { key: 'all', label: 'همه شرکت‌ها', count: toPersianDigits(companyCounts.all) },
+            { key: 'supplementary', label: 'بیمه تکمیلی', count: toPersianDigits(companyCounts.supplementary), icon: <Shield size={14} /> },
+            { key: 'primary', label: 'بیمه پایه درمان', count: toPersianDigits(companyCounts.primary), icon: <Building2 size={14} /> },
+            { key: 'active', label: 'فعال', count: toPersianDigits(companyCounts.active), icon: <CheckCircle2 size={14} /> },
+            ...(companyCounts.inactive > 0 ? [{ key: 'inactive', label: 'غیرفعال', count: toPersianDigits(companyCounts.inactive) }] : []),
+          ]}
+          activeKey={companyTierFilter}
+          onSelect={(key) => {
+            h.select()
+            setCompanyTierFilter(key as any)
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی نام، کد، تلفن یا نشانی شرکت بیمه..."
+          searchAriaLabel="جستجوی شرکت‌های بیمه"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+        />
       )}
-
-      {/* Main Filter & ViewMode Toolbar */}
-      <Card className="p-2.5 sm:p-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label={activeTab === 'companies' ? 'جستجوی شرکت‌های بیمه' : 'جستجوی مطالبات بیمه'}
-              placeholder={
-                activeTab === 'companies'
-                  ? 'جستجوی نام، کد، تلفن یا نشانی شرکت بیمه...'
-                  : 'جستجوی نام بیمار، شماره پرونده #، شرکت بیمه یا یادداشت...'
-              }
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setShowMobileSearch((v) => !v)
-            }}
-            aria-label="جستجو"
-            aria-expanded={showMobileSearch}
-            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
-              showMobileSearch || searchQuery
-                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Search size={17} />
-          </button>
-
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-        </div>
-      </Card>
 
       {/* Floot Section Subheader */}
       <div

@@ -2,6 +2,7 @@
 import React from 'react'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { GlyphPrescriptions } from '../components/ModuleGlyphs'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
@@ -944,37 +945,34 @@ export default function Prescriptions() {
         </div>
       </div>
 
-      {/* Floot Capsule Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs" data-testid="floot-prescriptions-pills">
-        {[
-          { key: 'all', label: 'همه نسخه‌ها', count: quickCounts.all },
-          { key: 'active', label: 'نسخه‌های فعال', count: quickCounts.active },
-          { key: 'completed', label: 'تکمیل‌شده', count: quickCounts.completed },
-          { key: 'electronic', label: 'نسخه الکترونیک', count: quickCounts.electronic },
-          { key: 'cancelled', label: 'لغو شده', count: quickCounts.cancelled },
-        ].map((pill) => {
-          const isActive = quickFilter === pill.key
-          return (
-            <button
-              key={pill.key}
-              type="button"
-              onClick={() => {
-                h.select()
-                setQuickFilter(pill.key as any)
-              }}
-              className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
-                isActive
-                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm'
-                  : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-700 dark:text-slate-200 border border-stone-200/90 dark:border-slate-700/80 hover:bg-stone-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
-                {toPersianDigits(pill.count)}
-              </span>
-            </button>
-          )
-        })}
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Non-Repeating Status Chips */}
+      <div data-testid="floot-prescriptions-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={9}
+          chips={[
+            { key: 'all', label: 'همه نسخه‌ها', count: toPersianDigits(quickCounts.all) },
+            { key: 'active', label: 'نسخه‌های فعال', count: toPersianDigits(quickCounts.active) },
+            { key: 'completed', label: 'تکمیل‌شده', count: toPersianDigits(quickCounts.completed) },
+            { key: 'electronic', label: 'نسخه الکترونیک', count: toPersianDigits(quickCounts.electronic) },
+            { key: 'cancelled', label: 'لغو شده', count: toPersianDigits(quickCounts.cancelled) },
+          ]}
+          activeKey={quickFilter}
+          onSelect={(key) => {
+            h.select()
+            setQuickFilter(key as any)
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی نام بیمار، شماره پرونده، دارو یا کدرهگیری بیمه..."
+          searchAriaLabel="جستجوی نسخه‌ها"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+        />
       </div>
 
       {/* Floot Section Subheader (True RTL: Title on Right, Quick Add on Left) */}
@@ -1001,224 +999,6 @@ export default function Prescriptions() {
           <span>+ افزودن</span>
         </button>
       </div>
-
-      {/* Stats Cards on desktop */}
-      <div className="hidden sm:block">
-      <ReorderableStatGrid
-        storageKey="prescriptions"
-        items={[
-          {
-            key: 'total',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<FileText size={20} />}
-                label="کل نسخه‌ها"
-                value={formatNumber(stats.total)}
-              />
-            ),
-          },
-          {
-            key: 'active',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<Pill size={20} />}
-                label="نسخه‌های فعال"
-                value={formatNumber(stats.active)}
-              />
-            ),
-          },
-          {
-            key: 'completed',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<Smile size={20} />}
-                label="تکمیل شده"
-                value={formatNumber(stats.completed)}
-              />
-            ),
-          },
-          {
-            key: 'month',
-            node: (
-              <ModuleStatCard
-                moduleKey="prescriptions"
-                icon={<TrendingUp size={20} />}
-                label="نسخه‌های این ماه"
-                value={formatNumber(stats.thisMonth)}
-              />
-            ),
-          },
-        ]}
-      />
-      </div>
-
-      {/* Quick Filter Pills (kept in sr-only for contract compatibility) */}
-      <div
-        className="sr-only"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('all')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'all'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <span>همه نسخه‌ها</span>
-          <span className="text-2xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
-            {toPersianDigits(quickCounts.all)}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('active')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'active'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-          }`}
-        >
-          <Clock size={14} />
-          <span>نسخه‌های فعال ({toPersianDigits(quickCounts.active)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('completed')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'completed'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-          }`}
-        >
-          <CheckCircle2 size={14} />
-          <span>تکمیل شده ({toPersianDigits(quickCounts.completed)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('electronic')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'electronic'
-              ? 'bg-cyan-600 text-white shadow-xs'
-              : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
-          }`}
-        >
-          <FileText size={14} />
-          <span>بیمه آنلاین ({toPersianDigits(quickCounts.electronic)})</span>
-        </button>
-
-        {quickCounts.cancelled > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('cancelled')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              quickFilter === 'cancelled'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-            }`}
-          >
-            <Ban size={14} />
-            <span>لغو شده ({toPersianDigits(quickCounts.cancelled)})</span>
-          </button>
-        )}
-      </div>
-
-      {/* Main Toolbar: Collapsible Mobile Search + Dual ViewMode (Grid/Table) */}
-      <Card className="p-2.5 sm:p-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی نسخه‌ها"
-              placeholder="جستجوی نام بیمار، شماره پرونده، دارو یا کدرهگیری بیمه..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setShowMobileSearch((v) => !v)
-            }}
-            aria-label="جستجو"
-            aria-expanded={showMobileSearch}
-            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
-              showMobileSearch || searchQuery
-                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Search size={17} />
-          </button>
-
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-
-          {(searchQuery || quickFilter !== 'all') && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearchQuery('')
-                setQuickFilter('all')
-              }}
-            >
-              پاک کردن
-            </Button>
-          )}
-        </div>
-      </Card>
 
       {/* Prescriptions List: Cards vs Table */}
       {filteredPrescriptions.length === 0 ? (

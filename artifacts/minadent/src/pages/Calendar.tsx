@@ -30,6 +30,7 @@ import {
   fetchDoctorSchedules,
 } from '../lib/api'
 import { toJalaliStringPretty, toPersianDigits, toJalaliString, getHoliday, todayLocalISO } from '../lib/persianDate'
+import { formatDoctorTitle } from '../lib/doctorName'
 import { PersianCalendar } from '../components/PersianCalendar'
 import { Card, EmptyState, Badge, Button } from '../components/ui'
 import { ModuleHeader } from '../components/ModuleHeader'
@@ -119,7 +120,7 @@ export default function CalendarPage() {
       if (a.status === 'cancelled') continue
       const specialty = a.type ? detectSpecialty(a.type).label : ''
       const unitText = a.unit?.name ? `یونیت ${a.unit.name}` : ''
-      const doctorText = a.doctor?.name ? `دکتر ${a.doctor.name}` : ''
+      const doctorText = a.doctor?.name ? formatDoctorTitle(a.doctor.name) : ''
       const subtitleParts = [`ساعت ${toPersianDigits(a.start_time)}`]
       if (doctorText) subtitleParts.push(doctorText)
       if (unitText) subtitleParts.push(unitText)

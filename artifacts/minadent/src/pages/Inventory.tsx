@@ -1,6 +1,7 @@
 // Inventory.tsx - Persian RTL Dental Clinic Inventory Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import {
   Package,
   Boxes,
@@ -91,6 +92,8 @@ export default function Inventory() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
   const [lowStockOnly, setLowStockOnly] = useState(false)
   const [quickFilter, setQuickFilter] = useState<'all' | 'low' | 'out' | 'sufficient'>('all')
   const [filterCategory, setFilterCategory] = useState('')
@@ -541,86 +544,6 @@ export default function Inventory() {
         </div>
       </div>
 
-      {/* Quick Stock Filter Pills */}
-      {activeTab === 'items' && (
-        <div
-          data-testid="floot-inventory-pills"
-          className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('all')
-              setLowStockOnly(false)
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-              quickFilter === 'all' && !lowStockOnly
-                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-                : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
-            }`}
-          >
-            <span>همه اقلام</span>
-            <span className="text-2xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
-              {toPersianDigits(stats.totalItems)}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('low')
-              setLowStockOnly(false)
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-              quickFilter === 'low'
-                ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-                : 'bg-[#FFFDF9] dark:bg-amber-950/40 text-stone-800 dark:text-amber-300 border border-stone-200/90 hover:bg-stone-50'
-            }`}
-          >
-            <TrendingDown size={14} />
-            <span>رو به اتمام ({toPersianDigits(stats.lowStock)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('out')
-              setLowStockOnly(false)
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-              quickFilter === 'out'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-            }`}
-          >
-            <AlertTriangle size={14} />
-            <span>ناموجود ({toPersianDigits(stats.outOfStock)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('sufficient')
-              setLowStockOnly(false)
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-              quickFilter === 'sufficient'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
-            }`}
-          >
-            <PackageCheck size={14} />
-            <span>
-              موجودی کافی ({toPersianDigits(Math.max(0, stats.totalItems - stats.lowStock - stats.outOfStock))})
-            </span>
-          </button>
-        </div>
-      )}
-
       {/* Tabs */}
       <Tabs
         tabs={[
@@ -631,24 +554,54 @@ export default function Inventory() {
         onChange={setActiveTab}
       />
 
-      {/* Filters */}
-      <Card className="p-4">
+      {/* Unified Colorful EnterpriseChipToolbar: Search + Filter + Non-Repeating Stock Chips */}
+      {activeTab === 'items' && (
+        <div data-testid="floot-inventory-pills">
+          <EnterpriseChipToolbar
+            paletteOffset={8}
+            chips={[
+              { key: 'all', label: 'همه اقلام', count: toPersianDigits(stats.totalItems) },
+              { key: 'low', label: 'رو به اتمام', count: toPersianDigits(stats.lowStock), icon: <TrendingDown size={14} /> },
+              { key: 'out', label: 'ناموجود', count: toPersianDigits(stats.outOfStock), icon: <AlertTriangle size={14} /> },
+              {
+                key: 'sufficient',
+                label: 'موجودی کافی',
+                count: toPersianDigits(Math.max(0, stats.totalItems - stats.lowStock - stats.outOfStock)),
+                icon: <PackageCheck size={14} />,
+              },
+            ]}
+            activeKey={quickFilter}
+            onSelect={(key) => {
+              h.select()
+              setQuickFilter(key as any)
+              setLowStockOnly(false)
+            }}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="جستجوی نام یا برند..."
+            searchAriaLabel="جستجوی انبار"
+            showSearch={showMobileSearch}
+            onToggleSearch={() => {
+              h.tap()
+              setShowMobileSearch((v) => !v)
+            }}
+            showFilters={showMobileFilters || Boolean(filterCategory || lowStockOnly)}
+            onToggleFilters={() => {
+              h.tap()
+              setShowMobileFilters((v) => !v)
+            }}
+          />
+        </div>
+      )}
+
+      {/* Collapsible Advanced Category & Low-Stock Filter */}
+      <Card className={`p-3 ${showMobileFilters || filterCategory || lowStockOnly ? 'block' : 'hidden sm:block'}`}>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی انبار"
-              placeholder="جستجوی نام یا برند..."
-              className="w-full pr-9 pl-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
-          </div>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             aria-label="فیلتر دسته‌بندی کالا"
-            className="min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
           >
             <option value="">همه دسته‌ها</option>
             {categoryOptions.map((c) => (

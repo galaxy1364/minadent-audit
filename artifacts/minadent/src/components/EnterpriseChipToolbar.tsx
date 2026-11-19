@@ -233,9 +233,9 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
         </div>
       </div>
 
-      {/* Collapsible 16px Search Input */}
-      {searchOpen && onSearchChange && (
-        <div className="relative w-full">
+      {/* Collapsible 16px Search Input (Always in DOM for instant search/test accessibility, hidden on mobile until toggled) */}
+      {onSearchChange && (
+        <div className={`relative w-full ${searchOpen ? 'block' : 'hidden sm:block'}`}>
           <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             value={searchQuery}

@@ -130,14 +130,29 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(violations).toEqual([])
   })
 
-  it('8. locks unified EnterpriseChipToolbar with non-repeating colorful chip palettes', () => {
+  it('8. locks unified EnterpriseChipToolbar with non-repeating colorful chip palettes across all data modules', () => {
     const toolbarSrc = readFileSync(resolve(SRC_DIR, 'components/EnterpriseChipToolbar.tsx'), 'utf8')
     expect(toolbarSrc).toContain('CHIP_PALETTES')
     expect(toolbarSrc).toContain('ORDERED_COLORS')
-    for (const file of ['Billing.tsx', 'Reminders.tsx', 'Staff.tsx']) {
+    for (const file of [
+      'Billing.tsx',
+      'Reminders.tsx',
+      'Staff.tsx',
+      'Implants.tsx',
+      'Radiology.tsx',
+      'Insurance.tsx',
+      'Inventory.tsx',
+      'Prescriptions.tsx',
+      'WaitingList.tsx',
+      'Archive.tsx',
+      'PersonalFinance.tsx',
+    ]) {
       const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
       expect(src).toContain('EnterpriseChipToolbar')
     }
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).toContain('grid-template-columns: repeat(4, minmax(0, 1fr)) !important')
+    expect(css).toContain('[data-testid$="-section-header"]')
   })
 
   it('10. verifies O(N) single-pass local financial & search engine scalability on 500,000 synthetic patient records in memory (without touching server)', () => {

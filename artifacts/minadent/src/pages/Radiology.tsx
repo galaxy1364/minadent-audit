@@ -4,6 +4,7 @@ import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
 import { useNavigate } from 'react-router-dom'
 import { GlyphRadiology } from '../components/ModuleGlyphs'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import {
   Image,
   Search,
@@ -111,6 +112,7 @@ export default function Radiology() {
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
   const [showMobileSearch, setShowMobileSearch] = useState(false)
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
   const [filterType, setFilterType] = useState('')
 
   // Batch Selection & ZIP export
@@ -888,158 +890,48 @@ export default function Radiology() {
         </div>
       </div>
 
-      {/* Quick Type Filter Pills */}
-      <div
-        data-testid="floot-radiology-pills"
-        className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1"
-      >
-        <button
-          type="button"
-          onClick={() => {
+      {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Filter + Non-Repeating Image Type Chips */}
+      <div data-testid="floot-radiology-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={5}
+          chips={[
+            { key: 'all', label: 'همه تصاویر', count: toPersianDigits(quickCounts.all) },
+            { key: 'panoramic', label: 'پانورامیک OPG', count: toPersianDigits(quickCounts.panoramic), icon: <Camera size={14} /> },
+            { key: 'periapical', label: 'پری‌اپیکال PA', count: toPersianDigits(quickCounts.periapical), icon: <Smile size={14} /> },
+            { key: 'cbct', label: 'سه‌بعدی CBCT', count: toPersianDigits(quickCounts.cbct), icon: <ZoomIn size={14} /> },
+            { key: 'bitewing', label: 'بایت‌وینگ', count: toPersianDigits(quickCounts.bitewing), icon: <Image size={14} /> },
+            { key: 'cephalometric', label: 'سفالومتریک', count: toPersianDigits(quickCounts.cephalometric), icon: <Smile size={14} /> },
+            ...(quickCounts.other > 0
+              ? [{ key: 'other', label: 'سایر', count: toPersianDigits(quickCounts.other) }]
+              : []),
+          ]}
+          activeKey={quickFilter}
+          onSelect={(key) => {
             h.select()
-            setQuickFilter('all')
+            setQuickFilter(key as any)
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'all'
-              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs font-black'
-              : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
-          }`}
-        >
-          <span>همه تصاویر</span>
-          <span className="text-2xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
-            {toPersianDigits(quickCounts.all)}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('panoramic')
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی بیمار، شماره پرونده (#)، دندان، نوع یا توضیحات..."
+          searchAriaLabel="جستجوی رادیولوژی"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'panoramic'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
-          }`}
-        >
-          <Camera size={14} />
-          <span>پانورامیک OPG ({toPersianDigits(quickCounts.panoramic)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('periapical')
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+          showFilters={showMobileFilters || Boolean(filterType)}
+          onToggleFilters={() => {
+            h.tap()
+            setShowMobileFilters((v) => !v)
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'periapical'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
-          }`}
-        >
-          <Smile size={14} />
-          <span>پری‌اپیکال PA ({toPersianDigits(quickCounts.periapical)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('cbct')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'cbct'
-              ? 'bg-rose-600 text-white shadow-xs'
-              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
-          }`}
-        >
-          <ZoomIn size={14} />
-          <span>سه‌بعدی CBCT ({toPersianDigits(quickCounts.cbct)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('bitewing')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'bitewing'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 hover:bg-indigo-100'
-          }`}
-        >
-          <Image size={14} />
-          <span>بایت‌وینگ ({toPersianDigits(quickCounts.bitewing)})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setQuickFilter('cephalometric')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-            quickFilter === 'cephalometric'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
-          }`}
-        >
-          <Smile size={14} />
-          <span>سفالومتریک ({toPersianDigits(quickCounts.cephalometric)})</span>
-        </button>
-
-        {quickCounts.other > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setQuickFilter('other')
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
-              quickFilter === 'other'
-                ? 'bg-slate-700 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            <span>سایر ({toPersianDigits(quickCounts.other)})</span>
-          </button>
-        )}
+        />
       </div>
 
-      {/* Filters Toolbar */}
-      <Card className="p-2.5 sm:p-4">
+      {/* Collapsible Advanced Type Filter */}
+      <Card className={`p-2.5 sm:p-3 ${showMobileFilters || filterType ? 'block' : 'hidden'}`}>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی رادیولوژی"
-              placeholder="جستجوی بیمار، شماره پرونده (#)، دندان، نوع یا توضیحات..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setShowMobileSearch((v) => !v)
-            }}
-            aria-label="جستجو"
-            aria-expanded={showMobileSearch}
-            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
-              showMobileSearch || searchQuery
-                ? 'bg-primary-600 text-white border-primary-600 shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Search size={17} />
-          </button>
-
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
@@ -1053,36 +945,6 @@ export default function Radiology() {
               </option>
             ))}
           </select>
-
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
 
           {(searchQuery || filterType || quickFilter !== 'all') && (
             <Button

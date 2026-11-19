@@ -225,6 +225,7 @@ export default function Laboratory() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
   const [filterStatus, setFilterStatus] = useState('')
   const [filterLab, setFilterLab] = useState('')
   const [filterOverdue, setFilterOverdue] = useState(false)
@@ -1319,74 +1320,63 @@ export default function Laboratory() {
           h.tap()
           setSelectedLabOrder(order)
         }}
-        className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3 cursor-pointer"
+        className="clinical-bento-card p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-2 cursor-pointer"
       >
         {/* Top line: Pink squircle icon + Patient & Lab Name + Status Pill */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-pink-100/90 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-200/60 flex items-center justify-center shrink-0 shadow-xs">
-              <FlaskConical size={20} strokeWidth={2.2} />
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-pink-100/90 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-200/60 flex items-center justify-center shrink-0 shadow-xs">
+              <FlaskConical size={17} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <button
-                type="button"
-                onClick={() => {
-                  h.tap()
-                  if (order.patient_id)
-                    appointmentNav(`/patients/${order.patient_id}`, { state: { initialTab: 'labOrders' } })
-                }}
-                className="text-sm font-black text-slate-800 dark:text-slate-100 hover:text-pink-600 transition-colors text-right block truncate"
-              >
-                {getPatientName(order.patient_id)}
-              </button>
-              <span className="text-xs text-slate-400 font-medium block truncate">{getLabName(order.lab_id)}</span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    if (order.patient_id)
+                      appointmentNav(`/patients/${order.patient_id}`, { state: { initialTab: 'labOrders' } })
+                  }}
+                  className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 hover:text-pink-600 transition-colors text-right block truncate"
+                >
+                  {getPatientName(order.patient_id)}
+                </button>
+                <span className="text-2xs text-slate-400 font-medium truncate">• {getLabName(order.lab_id)}</span>
+              </div>
+              <div className="text-2xs text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5 flex-wrap mt-0.5">
+                <span>{workTypeMeta?.label || order.work_type || 'روکش'}</span>
+                {order.tooth_number && (
+                  <>
+                    <span>•</span>
+                    <span>دندان: {toothLabel(order.tooth_number)}</span>
+                  </>
+                )}
+                {order.shade && (
+                  <>
+                    <span>•</span>
+                    <span>رنگ: {order.shade}</span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
-          <span className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${statusPillCls}`}>{statusLabel}</span>
-        </div>
-
-        {/* Restoration details line */}
-        <div className="text-xs text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5 flex-wrap">
-          <span>{workTypeMeta?.label || order.work_type || 'روکش'}</span>
-          {order.tooth_number && (
-            <>
-              <span>•</span>
-              <span>دندان: {toothLabel(order.tooth_number)}</span>
-            </>
-          )}
-          {order.shade && (
-            <>
-              <span>•</span>
-              <span>رنگ: {order.shade}</span>
-            </>
-          )}
-        </div>
-
-        {/* Separator line */}
-        <div className="border-t border-slate-100 dark:border-slate-800/80" />
-
-        {/* Dates and Price row */}
-        <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
-          <div className="flex items-center gap-3 text-slate-400 font-medium">
-            <span className="flex items-center gap-1">
-              <span>{sentDateStr}</span>
-              <span>✈️</span>
+          <div className="flex flex-col items-end gap-0.5 shrink-0">
+            <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold shrink-0 ${statusPillCls}`}>{statusLabel}</span>
+            <span className="text-xs font-black text-rose-600 dark:text-rose-400 font-mono">
+              {costFormatted}
             </span>
+          </div>
+        </div>
+
+        {/* Dates and Action buttons row */}
+        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center gap-2 text-2xs text-slate-500 font-medium">
+            <span>✈️ {sentDateStr}</span>
             {deadlineStr && (
-              <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
-                <span>موعد: {deadlineStr}</span>
-                <span>⏰</span>
-              </span>
+              <span className="text-amber-600 dark:text-amber-400 font-bold">⏰ {deadlineStr}</span>
             )}
           </div>
-          <span className="text-sm font-black text-rose-600 dark:text-rose-400 font-mono">
-            {costFormatted}
-          </span>
-        </div>
-
-        {/* Action buttons row matching Photo 5 */}
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1">
             {order.status !== 'in_progress' && order.status !== 'delivered' && (
               <button
                 type="button"
@@ -1395,7 +1385,7 @@ export default function Laboratory() {
                   h.tap()
                   quickStatusChange(order, 'in_progress')
                 }}
-                className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-xs press-scale cursor-pointer hover:bg-amber-100 transition-colors touch-manipulation"
+                className="min-h-[44px] px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-2xs press-scale cursor-pointer hover:bg-amber-100 transition-colors touch-manipulation"
               >
                 در حال ساخت
               </button>
@@ -1408,10 +1398,9 @@ export default function Laboratory() {
                   h.tap()
                   quickStatusChange(order, 'delivered')
                 }}
-                className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors touch-manipulation"
+                className="min-h-[44px] px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-2xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors touch-manipulation"
               >
                 <span>دریافت</span>
-                <span>📦</span>
               </button>
             )}
             <button
@@ -1421,12 +1410,10 @@ export default function Laboratory() {
                 h.warning()
                 handleDeleteOrder(order)
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 font-bold text-xs press-scale cursor-pointer transition-colors touch-manipulation"
+              className="min-h-[44px] px-2.5 py-1 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 font-bold text-2xs press-scale cursor-pointer transition-colors touch-manipulation"
             >
               حذف
             </button>
-          </div>
-          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={(e) => {
@@ -1436,7 +1423,7 @@ export default function Laboratory() {
               className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors touch-manipulation"
               title="ویرایش سفارش"
             >
-              <Edit2 size={15} />
+              <Edit2 size={14} />
             </button>
           </div>
         </div>
@@ -1609,63 +1596,16 @@ export default function Laboratory() {
 
   const renderOrdersView = () => (
     <div className="space-y-3.5">
-      {/* Search Input & View Controls (Consolidated 10/10 Standard) */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجو بیمار یا لابراتوار..."
-            aria-label="جستجو بیمار یا لابراتوار"
-            className="w-full pr-10 pl-4 py-2.5 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
-          />
-          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-        </div>
-
-        {/* View Mode & Filter Toggles */}
-        <div className="flex items-center gap-1 shrink-0">
-          <div className="flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`p-1.5 rounded-lg transition-all press-scale ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`p-1.5 rounded-lg transition-all press-scale ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowFilters(!showFilters)}
-            aria-label="فیلتر پیشرفته"
-            className={`p-2.5 rounded-xl border transition-all press-scale ${
-              showFilters || filterLab || filterStatus
-                ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300'
-                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            <Filter size={16} />
-          </button>
-        </div>
+      {/* Search Input (Collapsible on mobile via top chip rail) */}
+      <div className={`relative ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="جستجو بیمار یا لابراتوار..."
+          aria-label="جستجو بیمار یا لابراتوار"
+          className="w-full pr-10 pl-4 py-2 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+        />
+        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
       </div>
 
       {/* Advanced Filters Card */}
@@ -2511,15 +2451,70 @@ export default function Laboratory() {
         </div>
       </div>
 
-      {/* Floot Capsule Filter Pills (Obsidian & Ivory Pro) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-lab-pills">
+      {/* Floot Capsule Filter Pills (Colorful Non-Repeating Jewel Palettes + Inline Search, ViewMode & Filter) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-2xs" data-testid="floot-lab-pills">
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          aria-label="جستجو"
+          className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border shrink-0 press-scale cursor-pointer touch-manipulation ${
+            showMobileSearch || searchQuery
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-sky-50 text-sky-700 border-sky-200'
+          }`}
+        >
+          <Search size={16} />
+        </button>
+        <div className="flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleViewModeChange('grid')}
+            aria-label="نمای کارتی"
+            title="نمای کارتی"
+            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale ${
+              viewMode === 'grid'
+                ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+            }`}
+          >
+            <LayoutGrid size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleViewModeChange('table')}
+            aria-label="نمای جدولی"
+            title="نمای جدولی"
+            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale ${
+              viewMode === 'table'
+                ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+            }`}
+          >
+            <List size={16} />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowFilters(!showFilters)}
+          aria-label="فیلتر پیشرفته"
+          className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border shrink-0 transition-all press-scale ${
+            showFilters || filterLab || filterStatus
+              ? 'bg-purple-600 text-white border-purple-600'
+              : 'bg-purple-50 text-purple-700 border-purple-200'
+          }`}
+        >
+          <Filter size={16} />
+        </button>
         {[
-          { key: 'orders', label: 'همه سفارش‌ها', ariaLabel: 'همه', count: stats.total },
-          { key: 'sent', label: 'ارسال‌شده', ariaLabel: 'ارسال‌شده', count: stats.total },
-          { key: 'in_progress', label: 'در حال ساخت', ariaLabel: 'در حال ساخت', count: stats.inProgress },
-          { key: 'ready', label: 'آماده تحویل', ariaLabel: 'دریافت‌شده', count: stats.readyCount },
-          { key: 'delivered', label: 'تحویل بیمار', ariaLabel: 'تحویل بیمار', count: stats.deliveredCount },
-          { key: 'labs', label: 'لابراتوارها', ariaLabel: 'لابراتوارها', count: labs.length },
+          { key: 'orders', label: 'همه سفارش‌ها', ariaLabel: 'همه', count: stats.total, idle: 'bg-indigo-50 text-indigo-800 border-indigo-200', active: 'bg-indigo-600 text-white border-indigo-600' },
+          { key: 'sent', label: 'ارسال‌شده', ariaLabel: 'ارسال‌شده', count: stats.total, idle: 'bg-sky-50 text-sky-800 border-sky-200', active: 'bg-sky-600 text-white border-sky-600' },
+          { key: 'in_progress', label: 'در حال ساخت', ariaLabel: 'در حال ساخت', count: stats.inProgress, idle: 'bg-amber-50 text-amber-800 border-amber-200', active: 'bg-amber-600 text-white border-amber-600' },
+          { key: 'ready', label: 'آماده تحویل', ariaLabel: 'دریافت‌شده', count: stats.readyCount, idle: 'bg-emerald-50 text-emerald-800 border-emerald-200', active: 'bg-emerald-600 text-white border-emerald-600' },
+          { key: 'delivered', label: 'تحویل بیمار', ariaLabel: 'تحویل بیمار', count: stats.deliveredCount, idle: 'bg-violet-50 text-violet-800 border-violet-200', active: 'bg-violet-600 text-white border-violet-600' },
+          { key: 'labs', label: 'لابراتوارها', ariaLabel: 'لابراتوارها', count: labs.length, idle: 'bg-rose-50 text-rose-800 border-rose-200', active: 'bg-rose-600 text-white border-rose-600' },
         ].map((pill) => {
           const isActive =
             pill.key === 'labs'
@@ -2540,14 +2535,12 @@ export default function Laboratory() {
                   setQuickFilter(pill.key === 'orders' || pill.key === 'sent' ? 'all' : (pill.key as any))
                 }
               }}
-              className={`shrink-0 px-4 py-2 min-h-[44px] rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
-                isActive
-                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
-                  : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
+              className={`shrink-0 px-3 py-2 min-h-[44px] rounded-xl text-xs font-black border transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
+                isActive ? `${pill.active} shadow-sm` : pill.idle
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-white/25 text-white' : 'bg-white/80 text-current'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>

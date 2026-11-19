@@ -691,8 +691,8 @@ export function MobilePatientsDemo({
           </button>
         </div>
 
-        {/* Integrated Compact Obsidian Search Bar */}
-        <div className="mt-2.5 relative">
+        {/* Integrated Compact Obsidian Search Bar (Collapsible on mobile via search chip) */}
+        <div className={`mt-2 relative ${showSearchBar || searchQuery ? 'block' : 'hidden sm:block'}`}>
           <div className="flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-2xl bg-white/10 border border-amber-300/25 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/20 transition-all shadow-inner">
             <Search size={16} className="text-amber-300 shrink-0" />
             <input
@@ -1244,7 +1244,7 @@ export function MobilePatientsDemo({
           {/* Directory: Subheader matching Photo 4 */}
           {moduleTab === 'directory' && (
             <>
-              <div className="flex items-center justify-between px-1 mt-1 mb-1">
+              <div data-testid="patients-section-header" className="hidden sm:flex items-center justify-between px-1 mt-1 mb-1">
                 <div className="flex flex-col text-right">
                   <div className="flex items-center gap-2">
                     <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 leading-tight">بیماران</h2>
@@ -1594,6 +1594,7 @@ export function MobilePatientsDemo({
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
                             <button
                               type="button"
+                              aria-label="ویرایش پرونده بیمار"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 onOpenEdit(patient)

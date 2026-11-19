@@ -1500,7 +1500,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
-        <div className="flex items-center justify-between px-2 sm:px-5 h-[56px] w-full max-w-full gap-1.5 sm:gap-3">
+        <div className="flex items-center justify-between px-2 sm:px-5 h-[48px] sm:h-[56px] w-full max-w-full gap-1.5 sm:gap-3">
           {isPatientDetailRoute ? (
             <button
               onClick={() => {

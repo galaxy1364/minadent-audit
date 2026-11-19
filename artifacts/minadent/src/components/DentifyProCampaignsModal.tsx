@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   X,
   Megaphone,
@@ -137,9 +138,9 @@ export function DentifyProCampaignsModal({
     showToast('success', 'کمپین تبلیغاتی جدید با موفقیت فعال و ذخیره گردید')
   }
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="app-modal-overlay fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="campaigns-modal-title"
@@ -338,7 +339,7 @@ export function DentifyProCampaignsModal({
         {/* Sub-modal: New Campaign Creation (Matching Photo 5) */}
         {isNewModalOpen && (
           <div
-            className="fixed inset-0 z-60 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 animate-fade-in"
+            className="fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 animate-fade-in"
             role="dialog"
             aria-modal="true"
           >
@@ -456,4 +457,6 @@ export function DentifyProCampaignsModal({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent
 }

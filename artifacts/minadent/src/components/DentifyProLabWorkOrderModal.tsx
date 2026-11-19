@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   X,
   Printer,
@@ -163,12 +164,12 @@ export function DentifyProLabWorkOrderModal({
     onClose()
   }
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="lab-work-order-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
+      className="app-modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
         className="w-full max-w-lg clinical-bento-card rounded-3xl shadow-2xl flex flex-col max-h-[94vh] overflow-hidden text-right select-none"
@@ -419,5 +420,7 @@ export function DentifyProLabWorkOrderModal({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent
 }
 

@@ -217,4 +217,41 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     const waitSrc = readFileSync(resolve(PAGES_DIR, 'WaitingList.tsx'), 'utf8')
     expect(waitSrc).toContain('formatDoctorTitle')
   })
+
+  it('12. locks hidden-scrollbar utility rules (.no-scrollbar & .scrollbar-none) in index.css', () => {
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).toContain('.no-scrollbar')
+    expect(css).toContain('.scrollbar-none')
+    expect(css).toContain('scrollbar-width: none')
+  })
+
+  it('13. locks WCAG white label contrast on .clinical-mobile-dock and frosted hero actions in index.css', () => {
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).toContain('.clinical-mobile-dock .tab-bar-label')
+    expect(css).toContain('rgba(255, 255, 255, 0.96)')
+    expect(css).toContain('.obsidian-hero-banner .patient-action-grid > button')
+  })
+
+  it('14. locks unique useId() SVG gradients in MinadentLogo.tsx so hidden instances never blank header emblem', () => {
+    const logoSrc = readFileSync(resolve(SRC_DIR, 'components/MinadentLogo.tsx'), 'utf8')
+    expect(logoSrc).toContain('useId')
+    expect(logoSrc).not.toContain('id="md-emblem-bg"')
+    expect(logoSrc).not.toContain('id="md-emblem-shine"')
+  })
+
+  it('15. locks document.body createPortal + app-modal-overlay across FlootNestedDrawer and all 14 DentifyPro modals', () => {
+    const compDir = resolve(SRC_DIR, 'components')
+    const overlayFiles = [
+      'FlootNestedDrawer.tsx',
+      ...readdirSync(compDir)
+        .filter((f) => /^DentifyPro.*Modal\.tsx$/.test(f))
+        .sort(),
+    ]
+    expect(overlayFiles.length).toBe(15)
+    for (const file of overlayFiles) {
+      const src = readFileSync(resolve(compDir, file), 'utf8')
+      expect(src, `${file} must import/use createPortal`).toContain('createPortal(')
+      expect(src, `${file} must carry app-modal-overlay`).toContain('app-modal-overlay')
+    }
+  })
 })

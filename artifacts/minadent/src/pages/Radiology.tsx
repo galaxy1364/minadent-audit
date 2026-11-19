@@ -855,7 +855,6 @@ export default function Radiology() {
               className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید تصویر رادیولوژی"
             >
-              <Plus size={16} strokeWidth={2.6} />
               <span>+ ثبت جدید</span>
             </button>
           </div>

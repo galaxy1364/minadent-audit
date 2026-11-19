@@ -36,6 +36,7 @@ import {
   LayoutGrid,
   List,
   Layers,
+  User,
 } from 'lucide-react'
 import {
   DISPATCH_TYPE_OPTIONS,
@@ -1325,23 +1326,15 @@ export default function Laboratory() {
         {/* Top line: Pink squircle icon + Patient & Lab Name + Status Pill */}
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-pink-100/90 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-200/60 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-pink-100/90 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-200/60 flex items-center justify-center shrink-0 shadow-xs">
               <FlaskConical size={17} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => {
-                    h.tap()
-                    if (order.patient_id)
-                      appointmentNav(`/patients/${order.patient_id}`, { state: { initialTab: 'labOrders' } })
-                  }}
-                  className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 hover:text-pink-600 transition-colors text-right block truncate"
-                >
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 truncate">
                   {getPatientName(order.patient_id)}
-                </button>
-                <span className="text-2xs text-slate-400 font-medium truncate">• {getLabName(order.lab_id)}</span>
+                </span>
+                <span className="text-2xs text-slate-500 font-medium truncate">• {getLabName(order.lab_id)}</span>
               </div>
               <div className="text-2xs text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5 flex-wrap mt-0.5">
                 <span>{workTypeMeta?.label || order.work_type || 'روکش'}</span>
@@ -1368,64 +1361,76 @@ export default function Laboratory() {
           </div>
         </div>
 
-        {/* Dates and Action buttons row */}
-        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
-          <div className="flex items-center gap-2 text-2xs text-slate-500 font-medium">
-            <span>✈️ {sentDateStr}</span>
-            {deadlineStr && (
-              <span className="text-amber-600 dark:text-amber-400 font-bold">⏰ {deadlineStr}</span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {order.status !== 'in_progress' && order.status !== 'delivered' && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  h.tap()
-                  quickStatusChange(order, 'in_progress')
-                }}
-                className="min-h-[44px] px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-2xs press-scale cursor-pointer hover:bg-amber-100 transition-colors touch-manipulation"
-              >
-                در حال ساخت
-              </button>
-            )}
-            {order.status !== 'delivered' && order.status !== 'cancelled' && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  h.tap()
-                  quickStatusChange(order, 'delivered')
-                }}
-                className="min-h-[44px] px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-2xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors touch-manipulation"
-              >
-                <span>دریافت</span>
-              </button>
-            )}
+        {/* Single-Line Dates Metadata Row */}
+        <div className="flex items-center gap-3 text-2xs text-slate-500 font-medium whitespace-nowrap overflow-x-auto no-scrollbar">
+          <span>✈️ {sentDateStr}</span>
+          {deadlineStr && (
+            <span className="text-amber-700 dark:text-amber-400 font-bold">⏰ {deadlineStr}</span>
+          )}
+        </div>
+
+        {/* Single-Row Non-Wrapping Horizontal Action Rail */}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800/80"
+        >
+          {order.patient_id && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                h.warning()
-                handleDeleteOrder(order)
+              onClick={() => {
+                h.tap()
+                appointmentNav(`/patients/${order.patient_id}`, { state: { initialTab: 'labOrders' } })
               }}
-              className="min-h-[44px] px-2.5 py-1 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 font-bold text-2xs press-scale cursor-pointer transition-colors touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 flex items-center justify-center transition-colors press-scale cursor-pointer touch-manipulation"
+              title="مشاهده پرونده بیمار"
+              aria-label={`پرونده ${getPatientName(order.patient_id)}`}
             >
-              حذف
+              <User size={15} />
             </button>
+          )}
+          {order.status !== 'in_progress' && order.status !== 'delivered' && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                openEditOrderModal(order)
+              onClick={() => {
+                h.tap()
+                quickStatusChange(order, 'in_progress')
               }}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors touch-manipulation"
-              title="ویرایش سفارش"
+              className="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 font-bold text-2xs press-scale cursor-pointer hover:bg-amber-100 transition-colors touch-manipulation"
             >
-              <Edit2 size={14} />
+              در حال ساخت
             </button>
-          </div>
+          )}
+          {order.status !== 'delivered' && order.status !== 'cancelled' && (
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                quickStatusChange(order, 'delivered')
+              }}
+              className="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 font-bold text-2xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors touch-manipulation"
+            >
+              <span>دریافت</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => openEditOrderModal(order)}
+            className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition-colors touch-manipulation cursor-pointer"
+            title="ویرایش سفارش"
+            aria-label="ویرایش سفارش"
+          >
+            <Edit2 size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.warning()
+              handleDeleteOrder(order)
+            }}
+            className="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 font-bold text-2xs press-scale cursor-pointer transition-colors touch-manipulation"
+          >
+            حذف
+          </button>
         </div>
       </div>
     )
@@ -2400,10 +2405,9 @@ export default function Laboratory() {
                 openCreateOrderModal()
                 setOrderModalOpen(true)
               }}
-              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
+              className="flex-1 sm:flex-none whitespace-nowrap min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید سفارش لابراتوار"
             >
-              <Plus size={15} strokeWidth={2.8} />
               <span>+ ثبت سفارش جدید</span>
             </button>
             <button
@@ -2422,28 +2426,40 @@ export default function Laboratory() {
         {/* 4 Compact Clinical Capacity Capsules (Obsidian Glass) */}
         <div data-testid="lab-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">کل سفارش‌های فعال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">
+              <span className="sm:hidden">کل سفارش</span>
+              <span className="hidden sm:inline">کل سفارش‌های فعال</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.total)} سفارش
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">در حال ساخت لابراتوار</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">
+              <span className="sm:hidden">در ساخت</span>
+              <span className="hidden sm:inline">در حال ساخت لابراتوار</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.inProgress)} سفارش
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">آماده تحویل به مطب</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">
+              <span className="sm:hidden">آماده</span>
+              <span className="hidden sm:inline">آماده تحویل به مطب</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.readyCount)} کست / پروتز
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">تحویل‌شده به بیمار</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">
+              <span className="sm:hidden">تحویل‌شده</span>
+              <span className="hidden sm:inline">تحویل‌شده به بیمار</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.deliveredCount)} تحویل قطعی
             </span>

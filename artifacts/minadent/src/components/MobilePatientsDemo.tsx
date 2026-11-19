@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { groupRowsByPatient } from '../lib/patientGrouping'
+import { isNegativeValue } from '../lib/patientAlerts'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { GlyphPatients } from './ModuleGlyphs'
@@ -593,7 +594,6 @@ export function MobilePatientsDemo({
               aria-label="ثبت جدید"
               className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
-              <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت جدید</span>
             </button>
 
@@ -1340,7 +1340,11 @@ export function MobilePatientsDemo({
                     const summary = clinicalSummary.get(patient.id)
                     const treatmentCount = summary?.items.length || 0
                     const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
-                    const fileCode = patient.file_number ? `D-${patient.file_number}` : `D-${1000 + index}`
+                    const fileCode = patient.file_number
+                      ? /^(?:MD|D)-/i.test(patient.file_number)
+                        ? `#${toPersianDigits(patient.file_number)}`
+                        : `D-${toPersianDigits(patient.file_number)}`
+                      : `D-${toPersianDigits(1000 + index)}`
                     const isActiveCard = activeCardPatientId === patient.id
 
                     const displayPhone = privacyMode
@@ -1508,18 +1512,18 @@ export function MobilePatientsDemo({
                           </div>
                         </div>
 
-                        {/* ── Amber Medical Conditions Alert (only when patient actually has conditions/allergies) ── */}
-                        {(patient.medical_conditions || patient.allergies) && (
+                        {/* ── Amber Medical Conditions Alert (only when patient actually has real clinical findings) ── */}
+                        {(!isNegativeValue(patient.medical_conditions) || !isNegativeValue(patient.allergies)) && (
                           <div className="px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-2xs font-bold flex items-center justify-start gap-1.5 shadow-2xs text-right">
                             <AlertTriangle size={12} className="text-amber-600 shrink-0" />
                             <span className="truncate">
-                              سوابق پزشکی: {patient.medical_conditions || patient.allergies}
+                              سوابق پزشکی: {!isNegativeValue(patient.medical_conditions) ? patient.medical_conditions : patient.allergies}
                             </span>
                           </div>
                         )}
 
-                        {/* ── 4 Clinical Status Chips (Single-Row 4-Col on Mobile & Desktop for Ultra-Compact Card Height!) ── */}
-                        <div className="grid grid-cols-4 gap-1 sm:gap-2">
+                        {/* ── 4 Clinical Status Chips (Non-Truncating Horizontal Scroll Strip on Mobile, 4-Col on Desktop) ── */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-4 sm:gap-2">
                           {/* Chip 1: چارت پالمر */}
                           <button
                             type="button"
@@ -1529,10 +1533,10 @@ export function MobilePatientsDemo({
                               setPalmerModalPatient(patient)
                               setPalmerModalOpen(true)
                             }}
-                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-teal-50/80 hover:bg-teal-100 border border-teal-200 text-teal-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-2.5 rounded-xl bg-teal-50/80 hover:bg-teal-100 border border-teal-200 text-teal-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
                             <Layers size={12} className="text-teal-600 shrink-0" />
-                            <span className="truncate">پالمر</span>
+                            <span>پالمر</span>
                           </button>
 
                           {/* Chip 2: لابراتوار */}
@@ -1543,10 +1547,10 @@ export function MobilePatientsDemo({
                               h.tap()
                               navigate('/laboratory')
                             }}
-                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-purple-50/80 hover:bg-purple-100 border border-purple-200 text-purple-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-2.5 rounded-xl bg-purple-50/80 hover:bg-purple-100 border border-purple-200 text-purple-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
                             <FlaskConical size={12} className="text-purple-600 shrink-0" />
-                            <span className="truncate">لابراتوار ({toPersianDigits(patientLabOrdersMap.get(patient.id) || 0)})</span>
+                            <span>لابراتوار ({toPersianDigits(patientLabOrdersMap.get(patient.id) || 0)})</span>
                           </button>
 
                           {/* Chip 3: ایمپلنت */}
@@ -1557,10 +1561,10 @@ export function MobilePatientsDemo({
                               h.tap()
                               navigate(`/patients/${patient.id}?tab=implants`)
                             }}
-                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 border border-sky-200 text-sky-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-2.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 border border-sky-200 text-sky-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
                             <Activity size={12} className="text-sky-600 shrink-0" />
-                            <span className="truncate">ایمپلنت ({toPersianDigits(patientImplantsMap.get(patient.id) || 0)})</span>
+                            <span>ایمپلنت ({toPersianDigits(patientImplantsMap.get(patient.id) || 0)})</span>
                           </button>
 
                           {/* Chip 4: خط روند */}
@@ -1571,10 +1575,10 @@ export function MobilePatientsDemo({
                               h.tap()
                               setExpandedClinicalCardId(expandedClinicalCardId === patient.id ? null : patient.id)
                             }}
-                            className="min-h-[44px] py-1.5 px-1.5 sm:px-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 border border-amber-200 text-amber-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 border border-amber-200 text-amber-900 text-2xs sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer touch-manipulation"
                           >
                             <Stethoscope size={12} className="text-amber-600 shrink-0" />
-                            <span className="truncate">روند ({toPersianDigits(treatmentCount)}) ∨</span>
+                            <span>روند ({toPersianDigits(treatmentCount)}) ∨</span>
                           </button>
                         </div>
 
@@ -2177,7 +2181,7 @@ export function MobilePatientsDemo({
           setPalmerModalPatient(null)
         }}
         patientName={palmerModalPatient ? `${palmerModalPatient.first_name} ${palmerModalPatient.last_name}` : 'علی مرادی'}
-        fileNumber={palmerModalPatient?.file_number ? `D-${palmerModalPatient.file_number}` : 'D-1048'}
+        fileNumber={palmerModalPatient?.file_number || 'D-1048'}
       />
 
       {/* POS & Cash Payment Modal (Photo 1 Match) */}
@@ -2188,7 +2192,7 @@ export function MobilePatientsDemo({
           setPosPaymentPatient(null)
         }}
         patientName={posPaymentPatient ? `${posPaymentPatient.first_name} ${posPaymentPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={posPaymentPatient?.file_number ? `D-${posPaymentPatient.file_number}` : 'D-1048'}
+        patientFileCode={posPaymentPatient?.file_number || 'D-1048'}
         currentDebt={posPaymentPatient ? (patientFinances.get(posPaymentPatient.id)?.balance ?? 16500000) : 16500000}
       />
 
@@ -2200,7 +2204,7 @@ export function MobilePatientsDemo({
           setInvoiceModalPatient(null)
         }}
         patientName={invoiceModalPatient ? `${invoiceModalPatient.first_name} ${invoiceModalPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={invoiceModalPatient?.file_number ? `D-${invoiceModalPatient.file_number}` : 'D-1048'}
+        patientFileCode={invoiceModalPatient?.file_number || 'D-1048'}
         nationalId={invoiceModalPatient?.national_id || '۰۰۱۲۸۴۷۵۹۱'}
         phone={invoiceModalPatient?.phone || '۰۹۱۲۳۴۵۶۷۸۹'}
         remainingDebt={invoiceModalPatient ? (patientFinances.get(invoiceModalPatient.id)?.balance ?? 0) : 0}
@@ -2226,7 +2230,7 @@ export function MobilePatientsDemo({
           setRxModalPatient(null)
         }}
         patientName={rxModalPatient ? `${rxModalPatient.first_name} ${rxModalPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={rxModalPatient?.file_number ? `D-${rxModalPatient.file_number}` : 'D-1048'}
+        patientFileCode={rxModalPatient?.file_number || 'D-1048'}
         nationalId={rxModalPatient?.national_id || '0012847591'}
         phone={rxModalPatient?.phone || '09123456789'}
         allergies={rxModalPatient?.allergies || ''}

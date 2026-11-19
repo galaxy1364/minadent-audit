@@ -1416,7 +1416,6 @@ export default function Implants() {
               className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید کیس ایمپلنت"
             >
-              <Plus size={15} strokeWidth={2.8} />
               <span>+ ثبت کیس ایمپلنت</span>
             </button>
             <button
@@ -1435,28 +1434,40 @@ export default function Implants() {
         {/* 4 Live Surgical Pipeline Capsules (Obsidian Glass) */}
         <div data-testid="implants-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">کیس‌های ایمپلنت</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">
+              <span className="sm:hidden">کل کیس‌ها</span>
+              <span className="hidden sm:inline">کیس‌های ایمپلنت</span>
+            </span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(cases.length)} مورد ثبت‌شده
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">فاز جراحی فیکسچر</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">
+              <span className="sm:hidden">جراحی</span>
+              <span className="hidden sm:inline">فاز جراحی فیکسچر</span>
+            </span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">دوره استئواینتگریشن</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">
+              <span className="sm:hidden">هیلینگ</span>
+              <span className="hidden sm:inline">دوره استئواینتگریشن</span>
+            </span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.healing)} در هیلینگ
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">روکش و پروتز نهایی</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">
+              <span className="sm:hidden">تکمیل‌شده</span>
+              <span className="hidden sm:inline">روکش و پروتز نهایی</span>
+            </span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
@@ -1893,6 +1904,7 @@ export default function Implants() {
                     <PatientAlerts
                       patient={patients.find((p) => p.id === caseForm.patient_id) || null}
                       balance={patientBalancesMap.get(caseForm.patient_id) || null}
+                      hideDebt
                     />
                     <PatientDebtBar
                       patientId={caseForm.patient_id}

@@ -1202,7 +1202,7 @@ export default function Reminders() {
                     </span>
                     {it.traceId && (
                       <span
-                        className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-2xs"
+                        className="sr-only"
                         data-testid="reminder-trace-id"
                       >
                         {it.traceId}
@@ -1350,10 +1350,9 @@ export default function Reminders() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation"
+              className="flex-1 sm:flex-none whitespace-nowrap min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation"
               aria-label="یادآوری دستی جدید"
             >
-              <Plus size={15} strokeWidth={2.8} />
               <span>+ یادآوری جدید</span>
             </button>
             <button
@@ -1382,28 +1381,40 @@ export default function Reminders() {
         {/* 4 Live Reminder Capsules (Obsidian Glass) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">کل یادآوری‌های فعال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">
+              <span className="sm:hidden">فعال</span>
+              <span className="hidden sm:inline">کل یادآوری‌های فعال</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(categoryCounts.all)} مورد
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">سررسید امروز و معوق</span>
+            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">
+              <span className="sm:hidden">امروز/معوق</span>
+              <span className="hidden sm:inline">سررسید امروز و معوق</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(items.filter((it) => it.daysLeft <= 0).length)} اقدام فوری
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">مراقبت‌های جراحی</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">
+              <span className="sm:hidden">جراحی</span>
+              <span className="hidden sm:inline">مراقبت‌های جراحی</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits((categoryCounts.post_op || 0) + (categoryCounts.suture || 0))} چک‌آپ / بخیه
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">ریکال و بازگشت بیمار</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">
+              <span className="sm:hidden">ریکال</span>
+              <span className="hidden sm:inline">ریکال و بازگشت بیمار</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
             </span>

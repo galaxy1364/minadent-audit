@@ -720,10 +720,10 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             )}
           </div>
 
-          {/* Floating Search Dock at Bottom matching Floot */}
+          {/* Floating Luminous Search Dock at Bottom */}
           <div className="px-4 py-2 shrink-0 bg-transparent">
-            <div className="floot-dock-floating rounded-full p-1.5 flex items-center gap-2 max-w-md mx-auto shadow-xl">
-              <div className="w-9 h-9 rounded-full bg-[#A7F3D0] text-emerald-950 flex items-center justify-center shrink-0 shadow-sm">
+            <div className="bg-gradient-to-l from-teal-50/95 via-sky-50/95 to-indigo-50/95 dark:from-slate-800 dark:to-slate-900 border border-teal-200/80 dark:border-slate-700 rounded-full p-1.5 flex items-center gap-2 max-w-md mx-auto shadow-md">
+              <div className="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                 <ArrowLeft size={16} strokeWidth={2.5} />
               </div>
               <div className="relative flex-1">
@@ -733,18 +733,19 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="جستجوی خدمات"
                   placeholder="جستجو در همه بخش‌ها..."
-                  className="w-full bg-transparent text-white placeholder:text-slate-400 text-xs font-bold outline-none px-2"
+                  className="w-full bg-transparent text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 text-xs font-bold outline-none px-2"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute left-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    aria-label="پاک کردن جستجو"
+                    className="absolute left-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   >
                     <X size={14} />
                   </button>
                 )}
               </div>
-              <Search size={16} className="text-slate-400 shrink-0 ml-2 pointer-events-none" />
+              <Search size={16} className="text-teal-700 dark:text-teal-300 shrink-0 ml-2 pointer-events-none" />
             </div>
           </div>
 

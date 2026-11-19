@@ -3,6 +3,7 @@
 // Zero-scroll compact view, luminous pastel styling, keyboard and haptic enabled.
 
 import React, { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { useBackDismiss } from '../lib/useBackDismiss'
@@ -72,12 +73,12 @@ export function FlootNestedDrawer({
 
   if (!open) return null
 
-  const zIndex = level > 1 ? 'z-[60]' : 'z-50'
+  const zIndex = level > 1 ? 'z-[80]' : 'z-[70]'
   const backdropOpacity = level > 1 ? 'bg-slate-950/45' : 'bg-slate-950/60'
 
-  return (
+  const drawerContent = (
     <div
-      className={`fixed inset-0 ${zIndex} flex flex-col justify-end`}
+      className={`app-modal-overlay fixed inset-0 ${zIndex} flex flex-col justify-end`}
       role="dialog"
       aria-modal="true"
       data-testid={testId || `floot-nested-drawer-level-${level}`}
@@ -95,7 +96,7 @@ export function FlootNestedDrawer({
       <div
         ref={drawerRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidthClass} mx-auto clinical-bento-card rounded-t-[28px] sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden transition-transform duration-300 transform translate-y-0`}
+        className={`relative w-full ${maxWidthClass} mx-auto clinical-bento-card rounded-t-[28px] sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col max-h-[90dvh] pb-safe overflow-hidden transition-transform duration-300 transform translate-y-0`}
       >
         {/* Grab Handle */}
         <div className="flex justify-center pt-2 pb-0.5 shrink-0">
@@ -180,4 +181,6 @@ export function FlootNestedDrawer({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(drawerContent, document.body) : drawerContent
 }

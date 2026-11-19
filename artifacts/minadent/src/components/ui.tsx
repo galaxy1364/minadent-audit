@@ -1627,7 +1627,7 @@ export function FilterChip({
   const heightClass = size === 'sm' ? 'min-h-[44px] py-1 px-3 text-2xs' : 'min-h-[44px] py-2 px-3.5 text-xs'
 
   const activeStyles: Record<string, string> = {
-    default: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm border-slate-900 dark:border-white',
+    default: 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white shadow-sm border-teal-500/40',
     primary: 'bg-primary-700 dark:bg-primary-600 text-white shadow-sm border-primary-600 dark:border-primary-500',
     teal: 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 shadow-sm border-teal-600 dark:border-teal-400',
     emerald:

@@ -1716,7 +1716,7 @@ export default function Treatments() {
               className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید درمان"
             >
-              <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید درمان</span>
+              <span>+ ثبت جدید درمان</span>
             </button>
 
             {/* Quick Button for Dentify Pro Palmer Dental Chart */}
@@ -1747,7 +1747,10 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">کل رویه‌های ثبت‌شده</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">
+              <span className="sm:hidden">رویه‌ها</span>
+              <span className="hidden sm:inline">کل رویه‌های ثبت‌شده</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(treatments.length)} رویه
             </span>
@@ -1761,7 +1764,10 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">جلسات بالینی (ویزیت)</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">
+              <span className="sm:hidden">ویزیت‌ها</span>
+              <span className="hidden sm:inline">جلسات بالینی (ویزیت)</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(encounters.length)} ویزیت
             </span>
@@ -1775,7 +1781,10 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">بیماران دارای درمان</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">
+              <span className="sm:hidden">پرونده‌ها</span>
+              <span className="hidden sm:inline">بیماران دارای درمان</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
             </span>
@@ -1789,9 +1798,13 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">
+              <span className="sm:hidden">استاندارد FDI</span>
+              <span className="hidden sm:inline">وضعیت ثبت دیجیتال</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
-              ۱۰۰٪ استاندارد FDI
+              <span className="sm:hidden">۱۰۰٪ FDI</span>
+              <span className="hidden sm:inline">۱۰۰٪ استاندارد FDI</span>
             </span>
           </button>
         </div>

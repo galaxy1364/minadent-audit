@@ -237,7 +237,7 @@ function AdminDashboard({ role }: { role: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                سیستم آنلاین · Obsidian Pro
+                سیستم آنلاین · آماده خدمت
               </span>
               <span className="text-2xs font-semibold text-stone-300/85">
                 {toJalaliStringPretty(todayStr)}
@@ -429,12 +429,13 @@ function AdminDashboard({ role }: { role: string }) {
       {/* ── 3. Zero-Scroll 12-Column Bento Workspace ──────────────── */}
       <section className="lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3">
         {/* Col 1 (5 Cols): Live Operatory & Today's Queue (Internal Scroll) */}
-        <div className="lg:col-span-5 clinical-bento-card p-3.5 flex flex-col min-h-[260px] lg:min-h-0">
+        <div className="lg:col-span-5 clinical-bento-card p-3.5 flex flex-col min-h-0">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-white/10 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <Clock size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
-                صف ویزیت و نوبت‌های امروز
+                <span className="sm:hidden">نوبت‌های امروز</span>
+                <span className="hidden sm:inline">صف ویزیت و نوبت‌های امروز</span>
               </h2>
             </div>
             <div className="flex items-center gap-1 shrink-0">

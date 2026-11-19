@@ -1194,7 +1194,6 @@ export default function Staff() {
               className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="پرسنل جدید"
             >
-              <Plus size={15} strokeWidth={2.6} />
               <span>+ ثبت پرسنل جدید</span>
             </button>
           </div>
@@ -1207,19 +1206,31 @@ export default function Staff() {
         className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
       >
         <div className="p-3 rounded-2xl bg-indigo-100/90 text-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-200 border border-indigo-200/60 dark:border-indigo-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">کل همکاران</span>
+          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">
+            <span className="sm:hidden">همکاران</span>
+            <span className="hidden sm:inline">کل همکاران</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(stats.total)} نفر</span>
         </div>
         <div className="p-3 rounded-2xl bg-teal-100/90 text-teal-950 dark:bg-teal-950/60 dark:text-teal-200 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">پزشکان کلینیک</span>
+          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">
+            <span className="sm:hidden">پزشکان</span>
+            <span className="hidden sm:inline">پزشکان کلینیک</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(stats.doctorCount)} پزشک</span>
         </div>
         <div className="p-3 rounded-2xl bg-sky-100/90 text-sky-950 dark:bg-sky-950/60 dark:text-sky-200 border border-sky-200/60 dark:border-sky-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">نقش‌های فعال مطب</span>
+          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">
+            <span className="sm:hidden">نقش‌ها</span>
+            <span className="hidden sm:inline">نقش‌های فعال مطب</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(stats.roles)} ردیف</span>
         </div>
         <div className="p-3 rounded-2xl bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">مجموع حقوق ماهانه</span>
+          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">
+            <span className="sm:hidden">حقوق ماهانه</span>
+            <span className="hidden sm:inline">مجموع حقوق ماهانه</span>
+          </span>
           <span className="text-base font-black font-mono">{formatCurrency(stats.totalSalary)} ت</span>
         </div>
       </div>

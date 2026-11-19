@@ -1273,7 +1273,6 @@ export default function Appointments() {
               className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="ثبت جدید نوبت"
             >
-              <Plus size={15} strokeWidth={2.6} />
               <span className="hidden sm:inline">+ ثبت جدید نوبت</span>
               <span className="sm:hidden">+ نوبت جدید</span>
             </button>

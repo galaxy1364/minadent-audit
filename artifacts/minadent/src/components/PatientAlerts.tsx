@@ -31,9 +31,10 @@ const STYLES: Record<PatientAlertKind, string> = {
 interface Props {
   patient: AlertPatientFields | null
   balance: AlertBalance | null
+  hideDebt?: boolean
 }
 
-export function PatientAlerts({ patient, balance }: Props) {
+export function PatientAlerts({ patient, balance, hideDebt = false }: Props) {
   const alerts = useMemo(() => (patient ? buildPatientAlerts(patient, balance) : []), [patient, balance])
 
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
@@ -45,7 +46,7 @@ export function PatientAlerts({ patient, balance }: Props) {
     setDismissed(new Set())
   }, [patient?.id])
 
-  const visible = alerts.filter((a) => !dismissed.has(a.id))
+  const visible = alerts.filter((a) => (!hideDebt || a.kind !== 'debt') && !dismissed.has(a.id))
   const highRisk = visible.some((a) => a.kind === 'allergy' || a.kind === 'condition')
 
   // Alert dentist with clinical chime when high-risk medical alerts appear
@@ -60,7 +61,7 @@ export function PatientAlerts({ patient, balance }: Props) {
 
   return (
     <div
-      className="w-full flex flex-col gap-2 mb-3 animate-fade-in"
+      className="w-full flex flex-col gap-1.5 mb-1.5 animate-fade-in"
       role="alert"
       aria-live="polite"
     >
@@ -86,16 +87,13 @@ function AlertCard({ alert, onDismiss }: { alert: PatientAlert; onDismiss: () =>
   }
 
   return (
-    <div className={`rounded-xl border shadow-lg px-3 py-2.5 flex items-start gap-2 ${STYLES[alert.kind]}`}>
-      <span className="mt-0.5 flex-shrink-0">{ICONS[alert.kind]}</span>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold">{alert.title}</p>
-        <p className="text-sm leading-6 break-words">
-          {/* Persian digits so a balance reads the way the rest of the
-              app writes numbers. */}
-          {toPersianDigits(alert.items.join(' — '))}
-        </p>
-      </div>
+    <div className={`rounded-xl border shadow-sm px-2.5 py-1 flex items-center gap-2 ${STYLES[alert.kind]}`}>
+      <span className="shrink-0">{ICONS[alert.kind]}</span>
+      <p className="text-xs leading-5 truncate min-w-0 flex-1">
+        <span className="font-black ml-1">{alert.title}:</span>
+        {/* Persian digits so a balance reads the way the rest of the app writes numbers. */}
+        <span>{toPersianDigits(alert.items.join(' — '))}</span>
+      </p>
       <div className="flex items-center gap-0.5 shrink-0">
         <button
           type="button"
@@ -104,7 +102,7 @@ function AlertCard({ alert, onDismiss }: { alert: PatientAlert; onDismiss: () =>
           aria-label={`پخش صوتی هشدار ${alert.title}`}
           className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/25 active:bg-white/35 transition-all-smooth press-scale touch-manipulation"
         >
-          <Volume2 size={16} />
+          <Volume2 size={15} />
         </button>
         <button
           type="button"
@@ -112,7 +110,7 @@ function AlertCard({ alert, onDismiss }: { alert: PatientAlert; onDismiss: () =>
           aria-label={`بستن هشدار ${alert.title}`}
           className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/20 transition-all-smooth press-scale touch-manipulation"
         >
-          <X size={16} />
+          <X size={15} />
         </button>
       </div>
     </div>

@@ -10,7 +10,7 @@ import { toothLabel, toothCode } from '../lib/toothLabel'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { buildPatientAlerts, alertChips } from '../lib/patientAlerts'
+import { buildPatientAlerts, alertChips, isNegativeValue } from '../lib/patientAlerts'
 import { buildDoctorLedger } from '../lib/doctorLedger'
 import {
   phasePlanProgress,
@@ -2092,9 +2092,9 @@ export default function PatientDetail() {
     const theme = tileThemes[getHashColor(patient.id)]
     const age = calculateAge(patient.birth_date)
     const vipMeta = getVipLabel(patient.vip_level)
-    const hasAllergies = patient.allergies && patient.allergies.trim().length > 0
-    const hasConditions = patient.medical_conditions && patient.medical_conditions.trim().length > 0
-    const hasMedications = patient.medications && patient.medications.trim().length > 0
+    const hasAllergies = !isNegativeValue(patient.allergies)
+    const hasConditions = !isNegativeValue(patient.medical_conditions)
+    const hasMedications = !isNegativeValue(patient.medications)
 
     return (
       <div>
@@ -6376,11 +6376,11 @@ export default function PatientDetail() {
             rather than inside it: the whole point is that they interrupt
             regardless of how far down the file has been scrolled. */}
         <div id="medical-alerts">
-          <PatientAlerts patient={patient} balance={{ balance: patientBalance.balance }} />
+          <PatientAlerts patient={patient} balance={{ balance: patientBalance.balance }} hideDebt />
         </div>
 
         {patient && (
-          <div id="patient-debt-bar" className="my-2">
+          <div id="patient-debt-bar" className="hidden sm:block my-2">
             <PatientDebtBar
               patientId={patient.id}
               balance={patientBalance}

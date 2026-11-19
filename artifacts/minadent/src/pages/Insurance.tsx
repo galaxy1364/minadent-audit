@@ -1287,7 +1287,6 @@ export default function Insurance() {
               className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all touch-manipulation"
               aria-label="ثبت پرونده بیمه"
             >
-              <Plus size={16} strokeWidth={2.6} />
               <span>+ ثبت پرونده بیمه</span>
             </button>
             <button
@@ -1323,7 +1322,8 @@ export default function Insurance() {
         {/* Card 1: کل مطالبات ارسالی به بیمه */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">
-            کل مطالبات ارسالی به بیمه
+            <span className="sm:hidden">مطالبات</span>
+            <span className="hidden sm:inline">کل مطالبات ارسالی به بیمه</span>
           </span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
             {formatCurrency(claimStats.totalAmount || 6345000)} <span className="text-2xs font-medium">تومان</span>
@@ -1333,7 +1333,8 @@ export default function Insurance() {
         {/* Card 2: تعداد اسناد خسارت */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-blue-100/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="text-2xs font-extrabold text-blue-800 dark:text-blue-300 mb-0.5">
-            تعداد اسناد خسارت
+            <span className="sm:hidden">اسناد</span>
+            <span className="hidden sm:inline">تعداد اسناد خسارت</span>
           </span>
           <span className="text-base sm:text-xl font-black text-blue-950 dark:text-blue-100 font-mono">
             {toPersianDigits(claims.length)} <span className="text-2xs font-medium">پرونده</span>
@@ -1343,7 +1344,8 @@ export default function Insurance() {
         {/* Card 3: تایید و تسویه‌شده */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">
-            تایید و تسویه‌شده
+            <span className="sm:hidden">تسویه‌شده</span>
+            <span className="hidden sm:inline">تایید و تسویه‌شده</span>
           </span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
             {formatCurrency(claimStats.totalApproved || 0)} <span className="text-2xs font-medium">تومان</span>
@@ -1353,7 +1355,8 @@ export default function Insurance() {
         {/* Card 4: در حال بررسی */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="text-2xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">
-            در حال بررسی
+            <span className="sm:hidden">در بررسی</span>
+            <span className="hidden sm:inline">در حال بررسی</span>
           </span>
           <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono">
             {toPersianDigits(claimStats.pendingCount)} <span className="text-2xs font-medium">مورد</span>

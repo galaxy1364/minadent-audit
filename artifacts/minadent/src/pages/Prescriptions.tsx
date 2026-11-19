@@ -886,7 +886,6 @@ export default function Prescriptions() {
             className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             aria-label="ثبت جدید نسخه دارویی"
           >
-            <Plus size={15} strokeWidth={2.6} />
             <span>+ ثبت جدید</span>
           </button>
           <button
@@ -926,7 +925,10 @@ export default function Prescriptions() {
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">نسخه‌های فعال</span>
+          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">
+            <span className="sm:hidden">فعال</span>
+            <span className="hidden sm:inline">نسخه‌های فعال</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
             {toPersianDigits(stats.active)} <span className="text-2xs font-medium">نسخه</span>
           </span>
@@ -938,7 +940,10 @@ export default function Prescriptions() {
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">کد رهگیری الکترونیک</span>
+          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">
+            <span className="sm:hidden">کد رهگیری</span>
+            <span className="hidden sm:inline">کد رهگیری الکترونیک</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
             {toPersianDigits(quickCounts.electronic)} <span className="text-2xs font-medium">مورد</span>
           </span>

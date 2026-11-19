@@ -1862,7 +1862,7 @@ export default function Billing() {
                 style={{ animationDelay: `${staggerDelay}s` }}
               >
                 <div className="relative z-10 space-y-1.5">
-                  {/* Row 1: Amount + Method/Date on right, Status & Balance on left */}
+                  {/* Row 1: Amount + Method/Date on right, Status Badge on left */}
                   <div className="flex items-center justify-between gap-2 w-full">
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <button
@@ -1878,68 +1878,61 @@ export default function Billing() {
                         {initials}
                       </button>
                       <div className="min-w-0 flex-1 text-right">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 tabular-nums">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 tabular-nums shrink-0">
                             {formatCurrency(p.amount)} ت
                           </span>
-                          <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">
+                          <span className="text-2xs font-bold text-slate-500 dark:text-slate-400 truncate">
                             • {methodMeta.label} • {toJalaliStringPretty(p.payment_date)}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-2xs sm:text-xs mt-0.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              h.tap()
-                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
-                            }}
-                            className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer shrink-0 whitespace-nowrap"
-                          >
+                          <span className="font-bold text-slate-800 dark:text-slate-100 shrink-0 whitespace-nowrap">
                             {getPatientName(p.patient_id)}
-                          </button>
+                          </span>
                           {pat?.file_number && (
-                            <span className="px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold shrink-0" dir="ltr">
-                              {toPersianDigits(pat.file_number)}
+                            <span
+                              className="px-1.5 py-0.5 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold shrink-0 whitespace-nowrap"
+                              dir="ltr"
+                            >
+                              #{toPersianDigits(pat.file_number)}
                             </span>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              h.tap()
-                              setFinanceOverviewPatientId(p.patient_id)
-                            }}
-                            className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-2xs font-bold shrink-0 whitespace-nowrap cursor-pointer"
-                          >
-                            خلاصه مالی
-                          </button>
                           <span className="text-2xs text-slate-500 dark:text-slate-400 font-bold shrink-0 whitespace-nowrap">
                             • {resolveAttribution(p, treatments as never, doctors as never).label.replace(/(دکتر\s+)+/g, 'دکتر ')}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1 shrink-0">
+                    <div className="shrink-0">
                       <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
-                      {(() => {
-                        const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
-                        return bal > 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              h.tap()
-                              navigate(`/patients/${p.patient_id}`, {
-                                state: { initialTab: 'payments', openPaymentModal: true },
-                              })
-                            }}
-                            className="text-2xs font-black text-rose-600 hover:underline cursor-pointer whitespace-nowrap"
-                          >
-                            مانده‌حساب این بیمار: {formatCurrency(bal)} ت
-                          </button>
-                        ) : (
-                          <span className="text-2xs text-emerald-700 font-bold whitespace-nowrap">تسویه کامل</span>
-                        )
-                      })()}
                     </div>
+                  </div>
+
+                  {/* Row 2: Compact Balance + Finance Overview Row */}
+                  <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                    {(() => {
+                      const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
+                      return bal > 0 ? (
+                        <span className="text-2xs sm:text-xs font-black text-rose-600 dark:text-rose-400 truncate">
+                          مانده‌حساب این بیمار: {formatCurrency(bal)} ت
+                        </span>
+                      ) : (
+                        <span className="text-2xs sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold truncate">
+                          تسویه کامل
+                        </span>
+                      )
+                    })()}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.tap()
+                        setFinanceOverviewPatientId(p.patient_id)
+                      }}
+                      className="min-h-[44px] px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-2xs font-bold shrink-0 whitespace-nowrap cursor-pointer press-scale touch-manipulation"
+                    >
+                      خلاصه مالی
+                    </button>
                   </div>
 
                   {/* Row 2 (Optional): RRN / Ref / Notes compact single line */}
@@ -4462,7 +4455,10 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-xs font-black text-emerald-700 dark:text-emerald-300 block truncate">وصولی ماه جاری</span>
+            <span className="text-2xs sm:text-xs font-black text-emerald-700 dark:text-emerald-300 block truncate">
+              <span className="sm:hidden">وصولی ماه</span>
+              <span className="hidden sm:inline">وصولی ماه جاری</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {formatCurrency(stats.monthlyRevenue)} ت
             </span>
@@ -4477,7 +4473,10 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">مطالبات باز بیماران</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">
+              <span className="sm:hidden">مطالبات</span>
+              <span className="hidden sm:inline">مطالبات باز بیماران</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {formatCurrency(stats.outstandingBalance)} ت
             </span>
@@ -4491,7 +4490,10 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-amber-700 dark:text-amber-300 block truncate">چک‌های نزد صندوق</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-amber-700 dark:text-amber-300 block truncate">
+              <span className="sm:hidden">چک‌ها</span>
+              <span className="hidden sm:inline">چک‌های نزد صندوق</span>
+            </span>
             <div className="flex items-center justify-between gap-1 mt-0.5">
               <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono truncate">
                 {formatCurrency(stats.pendingChequeAmount)} ت
@@ -4511,7 +4513,10 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">کل تراکنش‌ها</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">
+              <span className="sm:hidden">تراکنش‌ها</span>
+              <span className="hidden sm:inline">کل تراکنش‌ها</span>
+            </span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(payments.length)} رکورد
             </span>

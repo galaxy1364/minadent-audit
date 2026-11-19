@@ -445,7 +445,7 @@ function AdminDashboard({ role }: { role: string }) {
                     h.tap()
                     setQueueFilter(tab)
                   }}
-                  className={`px-3 py-1.5 min-h-[44px] rounded-xl text-3xs font-bold cursor-pointer transition-colors touch-manipulation ${
+                  className={`px-3 py-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-3xs font-bold cursor-pointer transition-colors touch-manipulation ${
                     queueFilter === tab
                       ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-xs'
                       : 'bg-stone-100 dark:bg-white/5 text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-white/10'

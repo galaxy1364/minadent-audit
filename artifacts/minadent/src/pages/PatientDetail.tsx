@@ -2791,7 +2791,7 @@ export default function PatientDetail() {
                   h.tap()
                   setAnestheticModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-amber-500/10 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800/80 hover:bg-amber-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-amber-500/10 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800/80 hover:bg-amber-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
                 title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی و سقف اپی‌نفرین قلبی بر اساس وزن بیمار"
                 aria-label="محاسبه‌گر دوز بی‌حسی موضعی"
               >
@@ -2805,7 +2805,7 @@ export default function PatientDetail() {
                   h.tap()
                   setEndoSafetyModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300/60 dark:border-rose-800/80 hover:bg-rose-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300/60 dark:border-rose-800/80 hover:bg-rose-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
                 title="پروتکل ایمنی شستشوی روت‌کانال، جلوگیری از تزریق ناخواسته هیپوکلریت و پیشگیری از رسوب سمی PCA"
                 aria-label="پروتکل ایمنی شستشوی روت‌کانال"
               >
@@ -2819,7 +2819,7 @@ export default function PatientDetail() {
                   h.tap()
                   setAllOnFourModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-2xs font-bold bg-purple-500/10 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-300/60 dark:border-purple-800/80 hover:bg-purple-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-purple-500/10 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-300/60 dark:border-purple-800/80 hover:bg-purple-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
                 title="طرح درمان بازسازی کامل فک All-on-4 و All-on-6، محاسبه اسپرد AP، آستانه کانتلیور و بارگذاری فوری"
                 aria-label="بیومکانیک All-on-4 و All-on-6"
               >
@@ -4356,7 +4356,7 @@ export default function PatientDetail() {
           </button>
         </div>
         {renderDoctorLedger()}
-        <Card className="p-4">
+        <Card className="p-4 min-w-0 max-w-full overflow-x-hidden">
           <PatientFinanceOverview
             hasMedicalAlerts={!!patient?.allergies || !!patient?.medical_conditions}
             patientId={patient!.id}
@@ -5662,7 +5662,7 @@ export default function PatientDetail() {
         {/* Encounters & Prescriptions Clinical Paper Trail */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
           {encounters.length > 0 && (
-            <Card className="p-4">
+            <Card className="p-4 min-w-0 max-w-full overflow-x-hidden">
               <h3 className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-3 flex items-center justify-between">
                 <span>سوابق مراجعات و ویزیت‌ها</span>
                 <span className="font-mono text-xs opacity-70">{toPersianDigits(encounters.length)} مورد</span>
@@ -5691,7 +5691,7 @@ export default function PatientDetail() {
           )}
 
           {prescriptions.length > 0 && (
-            <Card className="p-4">
+            <Card className="p-4 min-w-0 max-w-full overflow-x-hidden">
               <h3 className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-3 flex items-center justify-between">
                 <span>نسخه‌های دارویی صادرشده</span>
                 <span className="font-mono text-xs opacity-70">{toPersianDigits(prescriptions.length)} نسخه</span>

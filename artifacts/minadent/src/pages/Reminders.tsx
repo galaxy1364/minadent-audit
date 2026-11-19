@@ -1024,7 +1024,7 @@ export default function Reminders() {
                           onClick={() => handleResolve(it.manualSource!, 'completed')}
                           title="انجام شد"
                           aria-label="علامت‌گذاری به عنوان انجام شده"
-                          className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale cursor-pointer"
                         >
                           <Check size={16} />
                         </button>
@@ -1033,7 +1033,7 @@ export default function Reminders() {
                           onClick={() => handleResolve(it.manualSource!, 'cancelled')}
                           title="لغو"
                           aria-label="لغو یادآوری دستی"
-                          className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                         >
                           <XIcon size={16} />
                         </button>
@@ -1048,7 +1048,7 @@ export default function Reminders() {
                           h.tap()
                           navigate(it.actionPath!)
                         }}
-                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 hover:bg-indigo-100 transition-colors press-scale cursor-pointer"
                         title={it.actionNeeded || 'انتقال به پرونده یا نوبت'}
                         aria-label={it.actionNeeded || 'مشاهده پرونده یا نوبت'}
                       >
@@ -1060,7 +1060,7 @@ export default function Reminders() {
                     {pat?.phone && (
                       <a
                         href={`tel:${pat.phone}`}
-                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
+                        className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors press-scale"
                         title={`تماس تلفنی با بیمار (${pat.phone})`}
                         aria-label={`تماس با ${it.patientName}`}
                         onClick={(e) => {
@@ -1081,7 +1081,7 @@ export default function Reminders() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
+                        className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
                         title="پیام در واتساپ"
                         aria-label={`ارسال پیام واتساپ به ${it.patientName}`}
                         onClick={(e) => {
@@ -1098,7 +1098,7 @@ export default function Reminders() {
                       type="button"
                       onClick={() => handleSendSms(it)}
                       disabled={sendingSmsId === it.id}
-                      className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
+                      className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-blue-50 dark:bg-blue-950/40 text-blue-600 hover:bg-blue-100 transition-colors press-scale cursor-pointer disabled:opacity-50"
                       title="ارسال پیامک یادآوری"
                       aria-label={`ارسال پیامک یادآوری به ${it.patientName}`}
                     >
@@ -1116,7 +1116,7 @@ export default function Reminders() {
                           filename: `reminder-${it.id}.ics`,
                         })
                       }
-                      className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 transition-colors press-scale cursor-pointer"
                       title="افزودن به تقویم گوشی"
                       aria-label="دانلود رویداد تقویم"
                     >
@@ -1279,7 +1279,7 @@ export default function Reminders() {
                 {pat?.phone && (
                   <a
                     href={`tel:${pat.phone}`}
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
                     title={`تماس تلفنی با ${it.patientName}`}
                   >
                     <Phone size={15} />
@@ -1290,7 +1290,7 @@ export default function Reminders() {
                     href={`https://wa.me/${cleanPhone}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:text-emerald-700 border border-emerald-200/80 transition-colors"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:text-emerald-700 border border-emerald-200/80 transition-colors"
                     title="واتساپ"
                   >
                     <MessageSquare size={15} />
@@ -1368,7 +1368,7 @@ export default function Reminders() {
             <button
               type="button"
               onClick={() => setCampaignsModalOpen(true)}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
               data-testid="dentify-campaigns-button"
               aria-label="کمپین‌های پیامکی دنتیفای پرو"
             >
@@ -1378,7 +1378,7 @@ export default function Reminders() {
             <button
               type="button"
               onClick={() => setSmsSettingsModalOpen(true)}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shadow-2xs touch-manipulation"
               data-testid="dentify-sms-settings-button"
               aria-label="تنظیمات پنل پیامک"
             >
@@ -1753,7 +1753,7 @@ export default function Reminders() {
             h.select()
             setFilter('all')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
             filter === 'all'
               ? 'bg-teal-700 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -1788,7 +1788,7 @@ export default function Reminders() {
                 h.select()
                 setFilter(cat)
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
                 filter === cat
                   ? 'bg-teal-700 text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -2069,7 +2069,7 @@ export default function Reminders() {
                           <>
                             <a
                               href={`tel:${pat.phone}`}
-                              className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
                               title={`تماس تلفنی با ${fullName}`}
                             >
                               <Phone size={14} />
@@ -2079,7 +2079,7 @@ export default function Reminders() {
                                 href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
                                 title="پیام در واتساپ"
                               >
                                 <MessageSquare size={14} />
@@ -2093,7 +2093,7 @@ export default function Reminders() {
                             setAtRiskModalOpen(false)
                             navigate(`/patients/${profile.patientId}`)
                           }}
-                          className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-200 transition-colors cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-200 transition-colors cursor-pointer"
                           title="مشاهده پرونده کامل بیمار"
                         >
                           <ExternalLink size={14} />

@@ -49,7 +49,7 @@ export function DemoBanner() {
       <button
         type="button"
         onClick={leave}
-        className="px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-4xs sm:text-3xs transition-all shrink-0 cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex items-center justify-center px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-xs sm:text-2xs transition-all shrink-0 cursor-pointer touch-manipulation"
       >
         <span className="sm:hidden">خروج</span>
         <span className="hidden sm:inline">خروج از حالت نمایشی</span>

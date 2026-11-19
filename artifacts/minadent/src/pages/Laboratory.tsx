@@ -1395,7 +1395,7 @@ export default function Laboratory() {
                   h.tap()
                   quickStatusChange(order, 'in_progress')
                 }}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-xs press-scale cursor-pointer hover:bg-amber-100 transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 font-bold text-xs press-scale cursor-pointer hover:bg-amber-100 transition-colors touch-manipulation"
               >
                 در حال ساخت
               </button>
@@ -1408,7 +1408,7 @@ export default function Laboratory() {
                   h.tap()
                   quickStatusChange(order, 'delivered')
                 }}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-bold text-xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors touch-manipulation"
               >
                 <span>دریافت</span>
                 <span>📦</span>
@@ -1421,7 +1421,7 @@ export default function Laboratory() {
                 h.warning()
                 handleDeleteOrder(order)
               }}
-              className="min-h-[36px] px-3 py-1.5 rounded-2xl text-slate-500 hover:text-rose-600 font-bold text-xs press-scale cursor-pointer transition-colors"
+              className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 font-bold text-xs press-scale cursor-pointer transition-colors touch-manipulation"
             >
               حذف
             </button>
@@ -1433,7 +1433,7 @@ export default function Laboratory() {
                 e.stopPropagation()
                 openEditOrderModal(order)
               }}
-              className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors touch-manipulation"
               title="ویرایش سفارش"
             >
               <Edit2 size={15} />

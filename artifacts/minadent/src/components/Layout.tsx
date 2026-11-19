@@ -916,7 +916,7 @@ export function BottomTabBar() {
               {isMoreActive ? (
                 <div className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center gap-1 font-bold transition-all duration-200">
                   <MoreHorizontal size={18} strokeWidth={2.2} />
-                  <span className="tab-bar-label text-2xs font-bold leading-none text-white">{currentMod ? currentMod.label : 'بیشتر'}</span>
+                  <span className="tab-bar-label text-2xs font-bold leading-none text-white">بیشتر</span>
                 </div>
               ) : (
                 <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
@@ -1493,14 +1493,14 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 relative">
+      <div className="flex-1 flex flex-col w-full max-w-full min-w-0 min-h-0 overflow-x-hidden relative">
       <header
         ref={headerRef}
-        className="app-header raised-surface sticky top-0 z-40 pt-safe px-safe transition-colors duration-200 transform-gpu"
+        className="app-header raised-surface sticky top-0 z-40 w-full max-w-full pt-safe px-safe transition-colors duration-200 transform-gpu"
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
-        <div className="flex items-center justify-between px-3 sm:px-5 h-[56px] w-full gap-3">
+        <div className="flex items-center justify-between px-2 sm:px-5 h-[56px] w-full max-w-full gap-1.5 sm:gap-3">
           {isPatientDetailRoute ? (
             <button
               onClick={() => {
@@ -1521,7 +1521,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   h.tap()
                   navigate('/')
                 }}
-                className="flex lg:hidden items-center gap-2 py-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group"
+                className="flex lg:hidden items-center justify-center gap-2 min-w-[44px] min-h-[44px] p-1 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group touch-manipulation"
                 title="کلینیک دندانپزشکی مینادنتال"
               >
                 <MinadentLogo size={32} className="shrink-0 group-hover:scale-105 transition-transform" />
@@ -1708,7 +1708,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-3 flex flex-col select-text"
+        className="qbank-scroll-pane relative z-[1] flex-1 min-h-0 w-full max-w-full overflow-x-hidden px-1.5 sm:px-3 pt-0.5 sm:pt-1 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-3 flex flex-col select-text"
         role="main"
       >
         {/* WCAG 2.4.6 / axe page-has-heading-one.

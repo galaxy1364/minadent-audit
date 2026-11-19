@@ -1313,7 +1313,7 @@ export default function Settings() {
                   type="text"
                   value={generalForm.clinic_name}
                   onChange={(e) => setGeneralForm({ ...generalForm, clinic_name: e.target.value })}
-                  className="w-full pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
                   placeholder="کلینیک دندانپزشکی دکتر مینا مازندرانی"
                 />
                 <Building2 size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
@@ -1329,7 +1329,7 @@ export default function Settings() {
                   dir="ltr"
                   value={generalForm.phone}
                   onChange={(e) => setGeneralForm({ ...generalForm, phone: e.target.value })}
-                  className="w-full pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
                   placeholder="09105306142"
                 />
                 <Phone size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
@@ -1344,7 +1344,7 @@ export default function Settings() {
                   type="text"
                   value={generalForm.address}
                   onChange={(e) => setGeneralForm({ ...generalForm, address: e.target.value })}
-                  className="w-full pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
                   placeholder="آدرس"
                 />
                 <MapPin size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
@@ -1359,7 +1359,7 @@ export default function Settings() {
                   type="text"
                   value={generalForm.currency || 'تومان'}
                   onChange={(e) => setGeneralForm({ ...generalForm, currency: e.target.value })}
-                  className="w-full pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
                   placeholder="تومان"
                 />
                 <Coins size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
@@ -1375,7 +1375,7 @@ export default function Settings() {
                   dir="ltr"
                   value={generalForm.default_duration || '30'}
                   onChange={(e) => setGeneralForm({ ...generalForm, default_duration: e.target.value })}
-                  className="w-full pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
                   placeholder="30"
                 />
                 <Calendar size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
@@ -1390,7 +1390,7 @@ export default function Settings() {
                 dir="ltr"
                 value={generalForm.email}
                 onChange={(e) => setGeneralForm({ ...generalForm, email: e.target.value })}
-                className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right placeholder:text-right"
                 placeholder="email@example.com"
               />
             </div>
@@ -1416,11 +1416,12 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setNewPromoModal(true)}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-slate-700 dark:bg-slate-800 text-white flex items-center justify-center shadow-xs hover:bg-slate-800 transition-all cursor-pointer touch-manipulation"
+              className="min-w-[44px] min-h-[44px] px-3.5 rounded-2xl bg-slate-700 dark:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:bg-slate-800 transition-all cursor-pointer touch-manipulation"
               aria-label="افزودن تبلیغ جدید"
               title="افزودن تبلیغ"
             >
-              <Plus size={18} strokeWidth={2.4} />
+              <Plus size={16} strokeWidth={2.4} />
+              <span>افزودن تبلیغ</span>
             </button>
             <div className="text-right flex items-center gap-2">
               <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">

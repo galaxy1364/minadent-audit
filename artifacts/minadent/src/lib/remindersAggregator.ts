@@ -216,7 +216,9 @@ export function aggregateChequeReminders(
           category: 'cheque',
           ledgerScope: 'clinic_receivables',
           traceId: `MD-REM-GUA-HELD-${c.id}`,
-          title: `چک ضمانت نزد صندوق (امانی — شماره ${c.cheque_number || ''})`,
+          title: c.cheque_number
+            ? `چک ضمانت نزد صندوق (امانی — شماره ${c.cheque_number})`
+            : 'چک ضمانت نزد صندوق (امانی)',
           patientName: pName,
           patientId: c.patient_id || undefined,
           dueDate: c.due_date,

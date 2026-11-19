@@ -1710,7 +1710,15 @@ export function MobilePatientsDemo({
                                 <div className="flex items-center justify-between text-xs font-bold text-slate-200">
                                   <span>رویه‌های بالینی:</span>
                                   <span className="font-mono text-emerald-300 font-black">
-                                    کل هزینه: {toPersianDigits(formatCurrency(fin.totalCost || 0))} تومان
+                                    کل هزینه:{' '}
+                                    {toPersianDigits(
+                                      formatCurrency(
+                                        summary?.items
+                                          ? summary.items.reduce((sum, item) => sum + (item.total_price || 0), 0)
+                                          : fin.totalCost || 0
+                                      )
+                                    )}{' '}
+                                    تومان
                                   </span>
                                 </div>
                                 {summary && summary.items.length > 0 ? (

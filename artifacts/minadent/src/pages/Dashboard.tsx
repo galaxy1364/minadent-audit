@@ -235,11 +235,11 @@ function AdminDashboard({ role }: { role: string }) {
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 سیستم آنلاین · Obsidian Pro
               </span>
-              <span className="text-3xs font-semibold text-stone-300/85">
+              <span className="text-2xs font-semibold text-stone-300/85">
                 {toJalaliStringPretty(todayStr)}
               </span>
             </div>
@@ -330,7 +330,7 @@ function AdminDashboard({ role }: { role: string }) {
             <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
               {loading ? '...' : toPersianDigits(todayAppointments.length)}
             </p>
-            <span className="text-3xs font-bold text-amber-700 dark:text-amber-300">
+            <span className="text-2xs font-bold text-amber-700 dark:text-amber-300">
               {toPersianDigits(completionPct)}٪ تکمیل
             </span>
           </div>
@@ -363,7 +363,7 @@ function AdminDashboard({ role }: { role: string }) {
             <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
               {loading ? '...' : toPersianDigits(patients.length || (stats as any)?.totalPatients || 0)}
             </p>
-            <span className="text-3xs font-semibold text-slate-400 dark:text-slate-500">پرونده فعال</span>
+            <span className="text-2xs font-semibold text-slate-400 dark:text-slate-500">پرونده فعال</span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
             <div className="h-full rounded-full bg-indigo-500 w-3/4" />
@@ -392,7 +392,7 @@ function AdminDashboard({ role }: { role: string }) {
               {loading ? '...' : privacyMode ? '••••••' : formatCurrency(todayRevenue)}
             </p>
           </div>
-          <p className="text-3xs text-slate-400 dark:text-slate-500 truncate">دفتر مستقل مطالبات مطب</p>
+          <p className="text-2xs text-slate-400 dark:text-slate-500 truncate">دفتر مستقل مطالبات مطب</p>
         </button>
 
         <button
@@ -416,7 +416,7 @@ function AdminDashboard({ role }: { role: string }) {
             <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
               {loading ? '...' : toPersianDigits(pendingLabsCount + activeImplantsCount)}
             </p>
-            <span className="text-3xs text-slate-500 dark:text-slate-400 truncate">
+            <span className="text-2xs text-slate-500 dark:text-slate-400 truncate">
               {toPersianDigits(pendingLabsCount)} لاب · {toPersianDigits(activeImplantsCount)} ایمپلنت
             </span>
           </div>
@@ -446,7 +446,7 @@ function AdminDashboard({ role }: { role: string }) {
                     h.tap()
                     setQueueFilter(tab)
                   }}
-                  className={`px-3 py-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-3xs font-bold cursor-pointer transition-colors touch-manipulation ${
+                  className={`px-3 py-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-2xs font-bold cursor-pointer transition-colors touch-manipulation ${
                     queueFilter === tab
                       ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-xs'
                       : 'bg-stone-100 dark:bg-white/5 text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-white/10'
@@ -513,12 +513,12 @@ function AdminDashboard({ role }: { role: string }) {
                         <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {privacyMode ? '•••• ••••' : patientName}
                         </p>
-                        <p className="text-3xs text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">
                           {doctorName} {noteText ? `· ${noteText}` : ''}
                         </p>
                       </div>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-3xs font-bold border shrink-0 ${st.cls}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-2xs font-bold border shrink-0 ${st.cls}`}>
                       {st.label}
                     </span>
                   </button>
@@ -527,7 +527,7 @@ function AdminDashboard({ role }: { role: string }) {
             )}
           </div>
 
-          <div className="pt-2 mt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-3xs shrink-0">
+          <div className="pt-2 mt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-2xs shrink-0">
             <span className="text-slate-500 dark:text-slate-400 font-semibold">
               کل نوبت‌های امروز: {toPersianDigits(todayAppointments.length)}
             </span>
@@ -548,7 +548,7 @@ function AdminDashboard({ role }: { role: string }) {
               <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
                 دسترسی مستقیم ماژول‌ها
               </h2>
-              <span className="text-3xs font-semibold text-slate-400">۸ ماژول کلیدی</span>
+              <span className="text-2xs font-semibold text-slate-400">۸ ماژول کلیدی</span>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2.5 flex-1 min-h-0 overflow-y-auto content-start">
               {moduleShortcuts.map((m) => {
@@ -582,27 +582,27 @@ function AdminDashboard({ role }: { role: string }) {
           <div className="clinical-bento-card p-3 shrink-0">
             <div className="flex items-center justify-between mb-2">
               <span className="text-2xs font-black text-slate-900 dark:text-white">ابزارهای سریع کنار یونیت</span>
-              <span className="text-3xs text-slate-400">Chairside</span>
+              <span className="text-2xs text-slate-400">Chairside</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => setPrescriptionModalOpen(true)}
-                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-3xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
+                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-2xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
               >
                 نسخه‌نویس
               </button>
               <button
                 type="button"
                 onClick={() => setLabWorkOrderOpen(true)}
-                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-cyan-500/10 hover:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-3xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
+                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-cyan-500/10 hover:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-2xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
               >
                 سفارش لاب
               </button>
               <button
                 type="button"
                 onClick={() => setImplantProtocolOpen(true)}
-                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-3xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
+                className="px-2 py-2 min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-2xs font-bold cursor-pointer truncate active:scale-95 transition-all touch-manipulation"
               >
                 پروتکل ایمپلنت
               </button>
@@ -622,7 +622,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => setSecurityModalOpen(true)}
-              className="inline-flex items-center gap-1 min-h-[44px] px-2.5 rounded-lg text-3xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-emerald-500/10 touch-manipulation transition-colors"
+              className="inline-flex items-center gap-1 min-h-[44px] px-2.5 rounded-lg text-2xs font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-emerald-500/10 touch-manipulation transition-colors"
             >
               <Shield size={12} />
               امنیت
@@ -641,7 +641,7 @@ function AdminDashboard({ role }: { role: string }) {
                   چک‌های در جریان
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-3xs font-black tabular-nums shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-2xs font-black tabular-nums shrink-0">
                 {toPersianDigits(dueChequesCount)}
               </span>
             </button>
@@ -657,7 +657,7 @@ function AdminDashboard({ role }: { role: string }) {
                   تفکیک دو-دفتره مالی
                 </span>
               </div>
-              <span className="text-3xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0">فعال</span>
+              <span className="text-2xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0">فعال</span>
             </button>
 
             <button
@@ -671,7 +671,7 @@ function AdminDashboard({ role }: { role: string }) {
                   سفارشات لابراتوار باز
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 text-3xs font-black tabular-nums shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 text-2xs font-black tabular-nums shrink-0">
                 {toPersianDigits(pendingLabsCount)}
               </span>
             </button>
@@ -720,7 +720,7 @@ function AdminDashboard({ role }: { role: string }) {
               <h5 className="text-xs font-black text-emerald-900 dark:text-emerald-200">
                 حفاظت دوگانه مالی (Dual Ledger)
               </h5>
-              <p className="text-3xs text-slate-600 dark:text-slate-300 mt-0.5">
+              <p className="text-2xs text-slate-600 dark:text-slate-300 mt-0.5">
                 حساب تسویه پزشک و مطالبات کلینیک کاملاً تفکیک‌شده و مصون از خطاست.
               </p>
             </div>

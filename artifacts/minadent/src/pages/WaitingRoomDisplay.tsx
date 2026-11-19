@@ -213,11 +213,11 @@ export default function WaitingRoomDisplay() {
           <div>
             <h1 className="text-base sm:text-xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
               <span>کلینیک تخصصی دندانپزشکی مینا</span>
-              <span className="text-3xs sm:text-xs px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-bold">
+              <span className="text-2xs sm:text-xs px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-bold">
                 سالن انتظار
               </span>
             </h1>
-            <p className="text-3xs sm:text-xs text-slate-300 mt-0.5">سامانه هوشمند فراخوان مراجعین و تریاژ نوبت‌ها</p>
+            <p className="text-2xs sm:text-xs text-slate-300 mt-0.5">سامانه هوشمند فراخوان مراجعین و تریاژ نوبت‌ها</p>
           </div>
         </div>
 
@@ -436,7 +436,7 @@ export default function WaitingRoomDisplay() {
                     <div className="flex items-center gap-4">
                       {/* Queue Number */}
                       <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-teal-400 font-black">
-                        <span className="text-3xs text-slate-300">نوبت</span>
+                        <span className="text-2xs text-slate-300">نوبت</span>
                         <span className="text-base leading-none">{toPersianDigits(idx + 1)}</span>
                       </div>
 
@@ -546,7 +546,7 @@ export default function WaitingRoomDisplay() {
                         <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
                           در حال درمان
                         </span>
-                        <p className="text-3xs text-slate-300 mt-1">
+                        <p className="text-2xs text-slate-300 mt-1">
                           شروع:{' '}
                           {currentAppt.chair_entry_time
                             ? toPersianDigits(formatTime(currentAppt.chair_entry_time))

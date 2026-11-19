@@ -634,7 +634,7 @@ export default function Prescriptions() {
                         h.tap()
                         if (p.patient_id) navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
                       }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-xs cursor-pointer"
                       title="مشاهده پرونده بیمار"
                       aria-label={`پرونده ${patientName(p)}`}
                     >
@@ -659,7 +659,7 @@ export default function Prescriptions() {
                             h.tap()
                             if (p.patient_id) navigate(`/patients/${p.patient_id}`)
                           }}
-                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-teal-600 cursor-pointer"
+                          className="inline-block text-2xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-teal-600 cursor-pointer"
                           dir="ltr"
                         >
                           #{toPersianDigits(pat.file_number)}
@@ -675,7 +675,7 @@ export default function Prescriptions() {
                   {items.length > 0 ? (
                     <div className="flex flex-col gap-1 max-w-xs">
                       {items.slice(0, 3).map((m, idx) => (
-                        <div key={idx} className="flex items-center gap-1 text-3xs text-slate-700 dark:text-slate-300">
+                        <div key={idx} className="flex items-center gap-1 text-2xs text-slate-700 dark:text-slate-300">
                           <span className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
                           <span className="font-bold">{m.name}</span>
                           {m.dose && <span className="text-slate-400 font-mono">({m.dose})</span>}
@@ -683,21 +683,21 @@ export default function Prescriptions() {
                         </div>
                       ))}
                       {items.length > 3 && (
-                        <span className="text-3xs text-teal-600 font-medium">
+                        <span className="text-2xs text-teal-600 font-medium">
                           +{toPersianDigits(items.length - 3)} داروی دیگر...
                         </span>
                       )}
                     </div>
                   ) : (
-                    <span className="text-slate-400 text-3xs">-</span>
+                    <span className="text-slate-400 text-2xs">-</span>
                   )}
-                  {p.notes && <p className="text-3xs text-slate-400 mt-1 line-clamp-1">{p.notes}</p>}
+                  {p.notes && <p className="text-2xs text-slate-400 mt-1 line-clamp-1">{p.notes}</p>}
                 </td>
                 <td className="py-3 px-3">
                   {p.electronic_tracking_code ? (
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="font-mono text-3xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 px-2 py-0.5 rounded-lg"
+                        className="font-mono text-2xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 px-2 py-0.5 rounded-lg"
                         dir="ltr"
                       >
                         {p.electronic_tracking_code}
@@ -722,13 +722,13 @@ export default function Prescriptions() {
                       </button>
                     </div>
                   ) : (
-                    <span className="text-3xs text-slate-400">نسخه دستی (بدون کد)</span>
+                    <span className="text-2xs text-slate-400">نسخه دستی (بدون کد)</span>
                   )}
                 </td>
                 <td className="py-3 px-3">
                   <div className="flex flex-col gap-1 items-start">
                     <Badge color={meta.color}>{meta.label}</Badge>
-                    <span className="text-3xs text-slate-400">{toJalaliStringPretty(p.created_at)}</span>
+                    <span className="text-2xs text-slate-400">{toJalaliStringPretty(p.created_at)}</span>
                   </div>
                 </td>
                 <td className="py-3 px-3 text-center">
@@ -857,7 +857,7 @@ export default function Prescriptions() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -918,27 +918,27 @@ export default function Prescriptions() {
       {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="prescriptions-quick-stats">
         <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل نسخه‌ها</span>
+          <span className="text-2xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل نسخه‌ها</span>
           <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
-            {toPersianDigits(stats.total)} <span className="text-3xs font-medium">نسخه</span>
+            {toPersianDigits(stats.total)} <span className="text-2xs font-medium">نسخه</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">نسخه‌های فعال</span>
+          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">نسخه‌های فعال</span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
-            {toPersianDigits(stats.active)} <span className="text-3xs font-medium">نسخه</span>
+            {toPersianDigits(stats.active)} <span className="text-2xs font-medium">نسخه</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">تکمیل‌شده</span>
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">تکمیل‌شده</span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {toPersianDigits(stats.completed)} <span className="text-3xs font-medium">نسخه</span>
+            {toPersianDigits(stats.completed)} <span className="text-2xs font-medium">نسخه</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">کد رهگیری الکترونیک</span>
+          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">کد رهگیری الکترونیک</span>
           <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
-            {toPersianDigits(quickCounts.electronic)} <span className="text-3xs font-medium">مورد</span>
+            {toPersianDigits(quickCounts.electronic)} <span className="text-2xs font-medium">مورد</span>
           </span>
         </div>
       </div>
@@ -968,7 +968,7 @@ export default function Prescriptions() {
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>
@@ -1071,7 +1071,7 @@ export default function Prescriptions() {
           }`}
         >
           <span>همه نسخه‌ها</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+          <span className="text-2xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
             {toPersianDigits(quickCounts.all)}
           </span>
         </button>
@@ -1279,7 +1279,7 @@ export default function Prescriptions() {
                                 if (p.patient_id) navigate(`/patients/${p.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <span>{toPersianDigits(pat.file_number)}</span>
@@ -1333,7 +1333,7 @@ export default function Prescriptions() {
                         <>
                           <a
                             href={`tel:${pat!.phone!.replace(/\s+/g, '')}`}
-                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
+                            className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
                             title={`تماس تلفنی مستقیم با ${patientName(p)} (${pat!.phone})`}
                             aria-label={`تماس با ${patientName(p)}`}
                           >
@@ -1343,7 +1343,7 @@ export default function Prescriptions() {
                             href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
+                            className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
                             title="ارسال اقلام نسخه در واتساپ"
                             onClick={() => chimes.playPop()}
                           >
@@ -1513,7 +1513,7 @@ export default function Prescriptions() {
                                     }))
                                     showToast('info', 'داروی جایگزین اضافه شد')
                                   }}
-                                  className="px-2 py-0.5 rounded-lg text-3xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200 dark:border-slate-700"
+                                  className="px-2 py-0.5 rounded-lg text-2xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200 dark:border-slate-700"
                                 >
                                   + افزودن جایگزین
                                 </button>
@@ -1540,7 +1540,7 @@ export default function Prescriptions() {
                         className={`p-2.5 rounded-xl border text-right transition-all hover:scale-[1.01] active:scale-[0.99] ${p.badgeColor}`}
                       >
                         <p className="text-xs font-bold mb-0.5">{p.title}</p>
-                        <p className="text-3xs opacity-80 line-clamp-1">{p.description}</p>
+                        <p className="text-2xs opacity-80 line-clamp-1">{p.description}</p>
                       </button>
                     ))}
                   </div>
@@ -1612,7 +1612,7 @@ export default function Prescriptions() {
                               <span className="font-bold text-primary-700 dark:text-primary-400">
                                 {calc.recommendedSingleDoseMg} میلی‌گرم هر نوبت
                               </span>
-                              <p className="text-3xs text-slate-500">{calc.suspensionNote || calc.dailyFrequency}</p>
+                              <p className="text-2xs text-slate-500">{calc.suspensionNote || calc.dailyFrequency}</p>
                             </div>
                             <button
                               type="button"

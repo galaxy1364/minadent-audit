@@ -1493,7 +1493,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
-      <div className="flex-1 flex flex-col w-full max-w-full min-w-0 min-h-0 overflow-x-hidden relative">
+      <div className="flex-1 flex flex-col w-full max-w-full min-w-0 min-h-0 overflow-x-clip relative">
       <header
         ref={headerRef}
         className="app-header raised-surface sticky top-0 z-40 w-full max-w-full pt-safe px-safe transition-colors duration-200 transform-gpu"

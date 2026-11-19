@@ -267,7 +267,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
               <span className="text-2xs font-extrabold text-emerald-300 bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
                 میز کار پزشک
               </span>
-              <span className="text-3xs text-stone-300 font-mono">
+              <span className="text-2xs text-stone-300 font-mono">
                 {toPersianDigits(todayAppointments.length)} ویزیت امروز
               </span>
             </div>
@@ -310,7 +310,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 flex items-center justify-center">
               <Calendar size={16} />
             </div>
-            <span className="text-3xs font-bold text-slate-400">{toPersianDigits(completedToday.length)} تکمیل</span>
+            <span className="text-2xs font-bold text-slate-400">{toPersianDigits(completedToday.length)} تکمیل</span>
           </div>
           <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">نوبت‌های امروز</p>
           <p className="text-xl font-black text-slate-800 dark:text-slate-100 mt-0.5">
@@ -359,7 +359,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Wallet size={16} />
             </div>
-            <span className="text-3xs text-emerald-600 font-bold">تومان</span>
+            <span className="text-2xs text-emerald-600 font-bold">تومان</span>
           </div>
           <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">کارکرد ثبت‌شدهٔ این ماه</p>
           <p className="text-base sm:text-lg font-black text-slate-800 dark:text-slate-100 mt-0.5 truncate">
@@ -379,7 +379,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             <div className="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 flex items-center justify-center">
               <FlaskConical size={16} />
             </div>
-            <span className="text-3xs font-bold text-slate-400">در گردش</span>
+            <span className="text-2xs font-bold text-slate-400">در گردش</span>
           </div>
           <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">کارهای لابراتوار</p>
           <p className="text-xl font-black text-slate-800 dark:text-slate-100 mt-0.5">
@@ -416,7 +416,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
           >
             <span>{item.label}</span>
             <span
-              className={`text-3xs px-1.5 py-0.2 rounded-full font-mono ${
+              className={`text-2xs px-1.5 py-0.2 rounded-full font-mono ${
                 quickFilter === item.key ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
               }`}
             >
@@ -458,7 +458,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                           {p ? `${p.first_name} ${p.last_name}` : 'بیمار بدون نام'}
                         </p>
                         {p?.file_number && (
-                          <span className="text-3xs font-mono font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-md">
+                          <span className="text-2xs font-mono font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-md">
                             #{toPersianDigits(p.file_number)}
                           </span>
                         )}
@@ -618,7 +618,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                         {/* Time Badge */}
                         <div className="w-11 h-11 rounded-2xl bg-primary-50 dark:bg-primary-950/40 border border-primary-200/60 dark:border-primary-800/40 flex flex-col items-center justify-center shrink-0">
                           <Clock size={12} className="text-primary-500" />
-                          <span className="text-3xs font-extrabold text-primary-700 dark:text-primary-300 font-mono mt-0.5">
+                          <span className="text-2xs font-extrabold text-primary-700 dark:text-primary-300 font-mono mt-0.5">
                             {timeParts(a.start_time).clock || a.start_time || '--:--'}
                           </span>
                         </div>
@@ -634,7 +634,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
                                 {p ? `${p.first_name} ${p.last_name}` : 'بیمار'}
                               </p>
                               {p?.file_number && (
-                                <span className="text-3xs font-mono font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-md">
+                                <span className="text-2xs font-mono font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-md">
                                   #{toPersianDigits(p.file_number)}
                                 </span>
                               )}
@@ -700,7 +700,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             </div>
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">ثبت درمان</p>
-              <p className="text-3xs text-slate-400 truncate">اقدامات بالینی</p>
+              <p className="text-2xs text-slate-400 truncate">اقدامات بالینی</p>
             </div>
           </button>
 
@@ -717,7 +717,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             </div>
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">صدور نسخه</p>
-              <p className="text-3xs text-slate-400 truncate">دارو و پروتکل</p>
+              <p className="text-2xs text-slate-400 truncate">دارو و پروتکل</p>
             </div>
           </button>
 
@@ -734,7 +734,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             </div>
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">رادیولوژی</p>
-              <p className="text-3xs text-slate-400 truncate">گرافی و عکس‌ها</p>
+              <p className="text-2xs text-slate-400 truncate">گرافی و عکس‌ها</p>
             </div>
           </button>
 
@@ -751,7 +751,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
             </div>
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">پرونده‌ها</p>
-              <p className="text-3xs text-slate-400 truncate">سوابق بالینی</p>
+              <p className="text-2xs text-slate-400 truncate">سوابق بالینی</p>
             </div>
           </button>
         </div>

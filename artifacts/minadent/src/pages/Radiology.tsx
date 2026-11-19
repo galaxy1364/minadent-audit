@@ -618,7 +618,7 @@ export default function Radiology() {
                           h.tap()
                           if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                         }}
-                        className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                         title="مشاهده پرونده کامل بیمار"
                       >
                         {initials}
@@ -640,7 +640,7 @@ export default function Radiology() {
                               h.tap()
                               if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                             }}
-                            className="inline-flex items-center gap-0.5 text-3xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:text-primary-600 cursor-pointer"
+                            className="inline-flex items-center gap-0.5 text-2xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:text-primary-600 cursor-pointer"
                             dir="ltr"
                           >
                             <span>#{toPersianDigits(pat.file_number)}</span>
@@ -814,7 +814,7 @@ export default function Radiology() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -835,7 +835,7 @@ export default function Radiology() {
                 <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   رادیولوژی و تصویربرداری تشخیصی
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>آرشیو DICOM / PACS</span>
                 </span>
@@ -862,27 +862,27 @@ export default function Radiology() {
       {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="radiology-quick-stats">
         <div className="p-3 sm:p-3.5 rounded-2xl bg-indigo-100/90 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-indigo-800 dark:text-indigo-300 mb-0.5">کل تصاویر</span>
+          <span className="text-2xs font-extrabold text-indigo-800 dark:text-indigo-300 mb-0.5">کل تصاویر</span>
           <span className="text-base sm:text-xl font-black text-indigo-950 dark:text-indigo-100 font-mono">
-            {formatNumber(stats.total)} <span className="text-3xs font-medium">تصویر</span>
+            {formatNumber(stats.total)} <span className="text-2xs font-medium">تصویر</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">پانورامیک OPG</span>
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">پانورامیک OPG</span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {formatNumber(stats.panoramic)} <span className="text-3xs font-medium">تصویر</span>
+            {formatNumber(stats.panoramic)} <span className="text-2xs font-medium">تصویر</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">پری‌اپیکال PA</span>
+          <span className="text-2xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">پری‌اپیکال PA</span>
           <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
-            {formatNumber(stats.periapical)} <span className="text-3xs font-medium">تصویر</span>
+            {formatNumber(stats.periapical)} <span className="text-2xs font-medium">تصویر</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">تصاویر این ماه</span>
+          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">تصاویر این ماه</span>
           <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
-            {formatNumber(stats.thisMonth)} <span className="text-3xs font-medium">تصویر</span>
+            {formatNumber(stats.thisMonth)} <span className="text-2xs font-medium">تصویر</span>
           </span>
         </div>
       </div>
@@ -905,7 +905,7 @@ export default function Radiology() {
           }`}
         >
           <span>همه تصاویر</span>
-          <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+          <span className="text-2xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
             {toPersianDigits(quickCounts.all)}
           </span>
         </button>
@@ -1236,7 +1236,7 @@ export default function Radiology() {
                         type="button"
                         aria-label={isSelected ? 'لغو انتخاب تصویر' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
                         aria-pressed={isSelected}
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-primary-700 text-white shadow-sm'
                             : 'bg-black/50 text-white/90 hover:bg-black/70'
@@ -1278,7 +1278,7 @@ export default function Radiology() {
                             h.tap()
                             if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                           }}
-                          className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-gradient-to-br from-sky-600 to-blue-700 text-white font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-gradient-to-br from-sky-600 to-blue-700 text-white font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
                           title="مشاهده پرونده کامل بیمار"
                           aria-label={`پرونده ${pName}`}
                         >
@@ -1305,7 +1305,7 @@ export default function Radiology() {
                                   if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                                 }}
                                 title="شماره پرونده بیمار"
-                                className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                                 dir="ltr"
                               >
                                 <span>#{toPersianDigits(pat.file_number)}</span>

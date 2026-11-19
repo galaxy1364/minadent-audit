@@ -248,14 +248,14 @@ export default function PublicBooking() {
         {/* ── Obsidian & Ivory Patient Self-Booking Portal Launcher ── */}
         <div className="mb-4 p-4 obsidian-hero-banner space-y-3">
           <div className="flex items-center justify-between">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-3xs font-mono font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-2xs font-mono font-bold">
               Self-Booking
             </span>
             <span className="text-xs font-black">رزرو ۲۴ ساعته</span>
           </div>
           <div>
             <h2 className="text-sm font-black">پورتال نوبت‌دهی آنلاین اختصاصی بیمار</h2>
-            <p className="text-3xs opacity-90 mt-0.5">
+            <p className="text-2xs opacity-90 mt-0.5">
               انتخاب نوع خدمت درمانی، پزشک معالج، زمان نوبت و پرداخت بیعانه آنلاین
             </p>
           </div>

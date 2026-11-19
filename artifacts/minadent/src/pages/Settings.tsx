@@ -1459,7 +1459,7 @@ export default function Settings() {
                       {p.active ? <Eye size={15} /> : <EyeOff size={15} />}
                     </button>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-3xs font-extrabold ${
+                      className={`px-2.5 py-0.5 rounded-full text-2xs font-extrabold ${
                         p.active
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                           : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-400'
@@ -1475,7 +1475,7 @@ export default function Settings() {
                 <p className="text-xs text-slate-600 dark:text-slate-300 text-right leading-relaxed">
                   {p.description}
                 </p>
-                <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between text-3xs text-slate-400 dark:text-slate-500">
+                <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between text-2xs text-slate-400 dark:text-slate-500">
                   <div className="flex items-center gap-1 font-mono">
                     <span>{p.startDate} تا {p.endDate}</span>
                     <Calendar size={12} />
@@ -1595,7 +1595,7 @@ export default function Settings() {
                   setActiveFullScreenSection(t.key as SettingsSection)
                 }}
                 aria-pressed={subView === t.key}
-                className={`settings-tab flex flex-col items-center justify-center gap-1.5 min-h-[62px] sm:min-h-[68px] rounded-2xl p-2 text-3xs sm:text-2xs font-extrabold leading-tight text-center press-scale transition-all ${subView === t.key ? 'settings-tab-active' : ''}`}
+                className={`settings-tab flex flex-col items-center justify-center gap-1.5 min-h-[62px] sm:min-h-[68px] rounded-2xl p-2 text-2xs sm:text-2xs font-extrabold leading-tight text-center press-scale transition-all ${subView === t.key ? 'settings-tab-active' : ''}`}
                 style={{ '--tab-color': t.color } as React.CSSProperties}
               >
                 {t.icon}
@@ -1780,11 +1780,11 @@ export default function Settings() {
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div className="p-3 rounded-xl bg-primary-50 text-center">
                 <p className="text-2xl font-extrabold text-primary-700">{toPersianDigits(totalRecords)}</p>
-                <p className="text-3xs text-slate-500">کل رکوردها</p>
+                <p className="text-2xs text-slate-500">کل رکوردها</p>
               </div>
               <div className="p-3 rounded-xl bg-accent-50 text-center">
                 <p className="text-2xl font-extrabold text-accent-700">{toPersianDigits(TABLE_NAMES.length)}</p>
-                <p className="text-3xs text-slate-500">جداول</p>
+                <p className="text-2xs text-slate-500">جداول</p>
               </div>
             </div>
             <Button variant="primary" onClick={handleServerSync} disabled={backing} className="w-full">
@@ -2060,7 +2060,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold text-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/70 flex flex-col items-center gap-1.5"
               >
                 <span>👆 کلیک نرم</span>
-                <span className="text-3xs font-normal text-slate-400">Pop Chime</span>
+                <span className="text-2xs font-normal text-slate-400">Pop Chime</span>
               </button>
               <button
                 type="button"
@@ -2071,7 +2071,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-success-50 hover:bg-success-100 text-success-700 text-xs font-bold text-center transition-all-smooth press-scale border border-success-200/60 flex flex-col items-center gap-1.5"
               >
                 <span>✅ موفقیت</span>
-                <span className="text-3xs font-normal text-success-500">Success Chime</span>
+                <span className="text-2xs font-normal text-success-500">Success Chime</span>
               </button>
               <button
                 type="button"
@@ -2082,7 +2082,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-warning-50 hover:bg-warning-100 text-warning-700 text-xs font-bold text-center transition-all-smooth press-scale border border-warning-200/60 flex flex-col items-center gap-1.5"
               >
                 <span>⚠️ هشدار</span>
-                <span className="text-3xs font-normal text-warning-500">Warning Chime</span>
+                <span className="text-2xs font-normal text-warning-500">Warning Chime</span>
               </button>
               <button
                 type="button"
@@ -2093,7 +2093,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-error-50 hover:bg-error-100 text-error-700 text-xs font-bold text-center transition-all-smooth press-scale border border-error-200/60 flex flex-col items-center gap-1.5"
               >
                 <span>🚨 آلارم بحرانی</span>
-                <span className="text-3xs font-normal text-error-500">Alarm Chime</span>
+                <span className="text-2xs font-normal text-error-500">Alarm Chime</span>
               </button>
             </div>
           </Card>
@@ -2299,7 +2299,7 @@ export default function Settings() {
                   type="button"
                   onClick={() => setDoctorForm({ ...doctorForm, color: c })}
                   aria-label={`انتخاب رنگ ${c}`}
-                  className={`w-9 h-9 rounded-full transition-all-smooth ${doctorForm.color === c ? 'ring-2 ring-offset-2 ring-slate-800 dark:ring-slate-200 scale-110' : ''}`}
+                  className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full transition-all-smooth ${doctorForm.color === c ? 'ring-2 ring-offset-2 ring-slate-800 dark:ring-slate-200 scale-110' : ''}`}
                   style={{ background: c }}
                 />
               ))}
@@ -2748,9 +2748,9 @@ function ErrorLogTab() {
                     </p>
                     <Badge color="slate">{err.source}</Badge>
                   </div>
-                  <p className="text-3xs text-slate-400 mt-1">{toJalaliStringPretty(err.timestamp)}</p>
+                  <p className="text-2xs text-slate-400 mt-1">{toJalaliStringPretty(err.timestamp)}</p>
                   {expandedId === err.id && err.stack && (
-                    <pre className="text-3xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-wrap break-all bg-white dark:bg-slate-900 rounded-lg p-2 max-h-[200px] overflow-y-auto">
+                    <pre className="text-2xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-wrap break-all bg-white dark:bg-slate-900 rounded-lg p-2 max-h-[200px] overflow-y-auto">
                       {err.stack}
                     </pre>
                   )}
@@ -3534,7 +3534,7 @@ function AuditLogTab() {
               <div key={e.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                 <Badge color={opColor[e.operation] || 'slate'}>{e.summary}</Badge>
                 <span className="text-xs text-slate-500 dark:text-slate-400 flex-1 truncate">{e.actor_name}</span>
-                <span className="text-3xs text-slate-400">{toJalaliStringPretty(e.created_at)}</span>
+                <span className="text-2xs text-slate-400">{toJalaliStringPretty(e.created_at)}</span>
               </div>
             ))}
           </div>
@@ -3660,7 +3660,7 @@ function PushDevicesTab() {
                   <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">
                     {summarizeUserAgent(sub.user_agent)}
                   </p>
-                  <p className="text-3xs text-slate-400 mt-0.5">
+                  <p className="text-2xs text-slate-400 mt-0.5">
                     ثبت: {toJalaliStringPretty(sub.created_at)} · آخرین فعالیت: {toJalaliStringPretty(sub.last_seen_at)}
                   </p>
                 </div>
@@ -3954,7 +3954,7 @@ function FailedSyncTab() {
                   <Badge color="error">{toPersianDigits(entry.retry_count)} بار تلاش</Badge>
                 </div>
                 {expandedId === entry.id && (
-                  <pre className="text-3xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-wrap break-all bg-white dark:bg-slate-900 rounded-lg p-2 max-h-[160px] overflow-y-auto">
+                  <pre className="text-2xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-wrap break-all bg-white dark:bg-slate-900 rounded-lg p-2 max-h-[160px] overflow-y-auto">
                     {JSON.stringify(entry.data, null, 2)}
                   </pre>
                 )}
@@ -4170,7 +4170,7 @@ function UpdatesTab() {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100">فایل نصبی اندروید (APK)</p>
-                  <p className="text-3xs text-emerald-700 dark:text-emerald-400">
+                  <p className="text-2xs text-emerald-700 dark:text-emerald-400">
                     دانلود و نصب مستقیم روی گوشی‌ها و تبلت‌های اندروید
                   </p>
                 </div>
@@ -4186,7 +4186,7 @@ function UpdatesTab() {
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
                     {result ? 'نصب روی اندروید' : 'در حال بررسی بسته نصبی اندروید'}
                   </p>
-                  <p className="text-3xs text-slate-500 dark:text-slate-400">
+                  <p className="text-2xs text-slate-500 dark:text-slate-400">
                     {result ? (
                       <>
                         در حال حاضر بسته نصبی اندروید منتشر نشده است. در Chrome روی گوشی اندروید، منو &larr; سپس
@@ -4212,7 +4212,7 @@ function UpdatesTab() {
               </div>
               <div>
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-100">نصب روی آیفون/آیپد</p>
-                <p className="text-3xs text-sky-700 dark:text-sky-400">
+                <p className="text-2xs text-sky-700 dark:text-sky-400">
                   اپل اجازه توزیع IPA خارج از App Store را نمی‌دهد؛ در Safari دکمه اشتراک‌گذاری را بزنید و «Add to Home
                   Screen» را انتخاب کنید
                 </p>
@@ -4222,7 +4222,7 @@ function UpdatesTab() {
         </div>
 
         {result?.apkUrl && (
-          <p className="text-3xs text-amber-700 dark:text-amber-400 mt-3 leading-relaxed">
+          <p className="text-2xs text-amber-700 dark:text-amber-400 mt-3 leading-relaxed">
             اگر پیش‌تر نسخه‌ای از مینادنت را به‌صورت APK نصب کرده‌اید، ابتدا آن را
             <span className="font-medium"> حذف (Uninstall)</span> کنید و سپس این فایل را نصب کنید. کلید امضای این نسخه
             با نسخه قبلی متفاوت است و اندروید اجازه نصب روی نسخه قبلی را نمی‌دهد.

@@ -563,7 +563,7 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                      className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                       title="مشاهده پرونده بیمار"
                       aria-label={pName}
                     >
@@ -582,7 +582,7 @@ export default function WaitingList() {
                         <button
                           type="button"
                           onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-2xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                           title="شماره پرونده بیمار"
                         >
                           #{toPersianDigits(pat.file_number)}
@@ -603,18 +603,18 @@ export default function WaitingList() {
                         {toJalaliDisplay(e.preferred_date)}
                       </span>
                       {e.preferred_time && (
-                        <span className="text-3xs text-slate-400 font-mono">ساعت {formatTime(e.preferred_time)}</span>
+                        <span className="text-2xs text-slate-400 font-mono">ساعت {formatTime(e.preferred_time)}</span>
                       )}
                     </div>
                   ) : (
-                    <span className="text-3xs text-slate-400">بدون تاریخ معین</span>
+                    <span className="text-2xs text-slate-400">بدون تاریخ معین</span>
                   )}
                 </td>
 
                 {/* Reason & Notes */}
                 <td className="py-3 px-3 text-slate-600 dark:text-slate-300 max-w-[200px]">
                   <p className="truncate font-medium">{e.reason || 'ویزیت عمومی'}</p>
-                  {e.notes && <p className="text-3xs text-slate-400 truncate">{e.notes}</p>}
+                  {e.notes && <p className="text-2xs text-slate-400 truncate">{e.notes}</p>}
                 </td>
 
                 {/* Status */}
@@ -768,7 +768,7 @@ export default function WaitingList() {
                           type="button"
                           onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
                           title="شماره پرونده بیمار"
-                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-3xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-2xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                         >
                           #{toPersianDigits(pat.file_number)}
                         </button>
@@ -908,7 +908,7 @@ export default function WaitingList() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -930,7 +930,7 @@ export default function WaitingList() {
                 <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   لیست انتظار نوبت و زمان‌های شناور
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه تخصیص خودکار وقت کنسلی</span>
                 </span>
@@ -957,27 +957,27 @@ export default function WaitingList() {
       {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="waitinglist-quick-stats">
         <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل در انتظار</span>
+          <span className="text-2xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل در انتظار</span>
           <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
-            {toPersianDigits(stats.total)} <span className="text-3xs font-medium">نفر</span>
+            {toPersianDigits(stats.total)} <span className="text-2xs font-medium">نفر</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">فوری و اورژانسی</span>
+          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">فوری و اورژانسی</span>
           <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
-            {toPersianDigits(stats.urgent)} <span className="text-3xs font-medium">مورد</span>
+            {toPersianDigits(stats.urgent)} <span className="text-2xs font-medium">مورد</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">اطلاع داده شد</span>
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">اطلاع داده شد</span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {toPersianDigits(stats.notified)} <span className="text-3xs font-medium">نفر</span>
+            {toPersianDigits(stats.notified)} <span className="text-2xs font-medium">نفر</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">زمان‌بندی شد</span>
+          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">زمان‌بندی شد</span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
-            {toPersianDigits(stats.scheduled)} <span className="text-3xs font-medium">نفر</span>
+            {toPersianDigits(stats.scheduled)} <span className="text-2xs font-medium">نفر</span>
           </span>
         </div>
       </div>
@@ -1134,7 +1134,7 @@ export default function WaitingList() {
           >
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-black text-slate-900 dark:text-white">فهرست بیماران در انتظار</h2>
-              <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800">
+              <span className="px-2 py-0.5 rounded-full text-2xs font-black bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800">
                 {toPersianDigits(filteredEntries.length)} بیمار
               </span>
             </div>
@@ -1207,7 +1207,7 @@ export default function WaitingList() {
               </ResponsiveContainer>
             )}
 
-            <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-3xs">
+            <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-2xs">
               {priorityChartData.map((p, idx) => (
                 <div
                   key={p.name}

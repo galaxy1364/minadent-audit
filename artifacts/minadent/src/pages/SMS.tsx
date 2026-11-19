@@ -322,7 +322,7 @@ export default function SMS() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -394,27 +394,27 @@ export default function SMS() {
       {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="sms-quick-stats">
         <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">پیام‌های خوانده‌نشده</span>
+          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">پیام‌های خوانده‌نشده</span>
           <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
-            {toPersianDigits(unreadCount)} <span className="text-3xs font-medium">پیام</span>
+            {toPersianDigits(unreadCount)} <span className="text-2xs font-medium">پیام</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">کل پیام‌ها</span>
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">کل پیام‌ها</span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {toPersianDigits(clinicMessages.length)} <span className="text-3xs font-medium">پیام</span>
+            {toPersianDigits(clinicMessages.length)} <span className="text-2xs font-medium">پیام</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">پیامک‌های تحویل‌شده</span>
+          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">پیامک‌های تحویل‌شده</span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
-            {toPersianDigits(deliveryLogs.filter((l) => l.status === 'delivered').length)} <span className="text-3xs font-medium">پیامک</span>
+            {toPersianDigits(deliveryLogs.filter((l) => l.status === 'delivered').length)} <span className="text-2xs font-medium">پیامک</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">قالب‌های فعال پیامک</span>
+          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">قالب‌های فعال پیامک</span>
           <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
-            {toPersianDigits(templates.length)} <span className="text-3xs font-medium">قالب</span>
+            {toPersianDigits(templates.length)} <span className="text-2xs font-medium">قالب</span>
           </span>
         </div>
       </div>
@@ -1240,28 +1240,28 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
     switch (status) {
       case 'delivered':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 whitespace-nowrap">
             <CheckCheck size={12} className="text-emerald-600 dark:text-emerald-400" />
             تحویل‌شده
           </span>
         )
       case 'queued':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 whitespace-nowrap">
             <Clock size={12} className="text-amber-600 dark:text-amber-400" />
             در صف دکل
           </span>
         )
       case 'failed':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 whitespace-nowrap">
             <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
             ناموفق / بلک‌لیست
           </span>
         )
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800 whitespace-nowrap">
             <Send size={12} className="text-blue-600 dark:text-blue-400" />
             ارسال‌شده
           </span>
@@ -1320,7 +1320,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
             >
               <span>{f.label}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
+                className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-bold ${
                   isActive
                     ? 'bg-white/25 text-white'
                     : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
@@ -1432,7 +1432,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                         <a
                           href={`tel:${log.recipientPhone}`}
                           dir="ltr"
-                          className="font-mono text-3xs text-teal-600 dark:text-teal-400 hover:underline block"
+                          className="font-mono text-2xs text-teal-600 dark:text-teal-400 hover:underline block"
                         >
                           {toPersianDigits(log.recipientPhone)}
                         </a>
@@ -1447,7 +1447,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                       {log.message}
                     </p>
                     {log.statusText && log.status !== 'delivered' && (
-                      <span className="text-3xs text-rose-500 block mt-0.5 truncate" title={log.statusText}>
+                      <span className="text-2xs text-rose-500 block mt-0.5 truncate" title={log.statusText}>
                         علت: {log.statusText}
                       </span>
                     )}
@@ -1456,7 +1456,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                     {log.carrier || 'همراه اول'}
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap">{renderDeliveryBadge(log.status, log.statusText)}</td>
-                  <td className="py-3 px-3 whitespace-nowrap font-mono text-3xs text-slate-500">
+                  <td className="py-3 px-3 whitespace-nowrap font-mono text-2xs text-slate-500">
                     <div>{toJalaliStringPretty(log.sentAt)}</div>
                     {log.deliveredAt && (
                       <span className="text-emerald-600 dark:text-emerald-400 block mt-0.5">
@@ -1538,7 +1538,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 text-3xs text-slate-400">
+              <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 text-2xs text-slate-400">
                 <span>ارسال: {toJalaliStringPretty(log.sentAt)}</span>
                 <div className="flex items-center gap-1">
                   {log.status === 'failed' && (

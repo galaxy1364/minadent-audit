@@ -339,7 +339,7 @@ export default function PersonalFinance() {
               className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-purple-600 font-medium">
+            <span className="text-2xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -360,7 +360,7 @@ export default function PersonalFinance() {
                 <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   مدیریت مالی شخصی پزشکان و مدیران
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>تراز دفاتر مالی مستقل (طبق سند CLINIC-RULES.md)</span>
                 </span>
@@ -385,28 +385,28 @@ export default function PersonalFinance() {
         {/* 4 Live Personal Finance Capsules (Obsidian Glass) */}
         <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
           <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-rose-200 block truncate">مانده بدهی فعال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">مانده بدهی فعال</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {formatCurrency(stats.totalOwed)} تومان
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">کل پرداخت‌شده</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">کل پرداخت‌شده</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {formatCurrency(stats.totalPaid)} تومان
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">تعهدات فعال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">تعهدات فعال</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.activeCount)} مورد
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between">
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">تسویه کامل</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">تسویه کامل</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.completedCount)} مورد
             </span>
@@ -514,7 +514,7 @@ export default function PersonalFinance() {
             >
               <span>{f.label}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
+                className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-bold ${
                   isActive
                     ? 'bg-white/25 text-white'
                     : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
@@ -534,7 +534,7 @@ export default function PersonalFinance() {
       >
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-black text-slate-900 dark:text-white">فهرست اقلام مالی و تعهدات</h2>
-          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800">
+          <span className="px-2 py-0.5 rounded-full text-2xs font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800">
             {toPersianDigits(itemsForTab.length)} مورد
           </span>
         </div>
@@ -639,19 +639,19 @@ export default function PersonalFinance() {
                     <td className="py-3 px-3">
                       <div className="font-bold text-slate-800 dark:text-slate-100">{item.title}</div>
                       {item.counterparty && (
-                        <div className="text-3xs text-slate-400 mt-0.5">طرف حساب: {item.counterparty}</div>
+                        <div className="text-2xs text-slate-400 mt-0.5">طرف حساب: {item.counterparty}</div>
                       )}
                     </td>
                     <td className="py-3 px-3">
                       <div className="font-bold text-slate-800 dark:text-slate-100">
                         {formatCurrency(item.total_amount)} ت
                       </div>
-                      <div className="text-3xs text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      <div className="text-2xs text-emerald-600 dark:text-emerald-400 mt-0.5">
                         پرداختی: {formatCurrency(item.paid_amount)} ت
                       </div>
                     </td>
                     <td className="py-3 px-3 min-w-[130px]">
-                      <div className="flex items-center justify-between text-3xs font-mono text-slate-500 mb-1">
+                      <div className="flex items-center justify-between text-2xs font-mono text-slate-500 mb-1">
                         <span>مانده: {formatCurrency(remaining)} ت</span>
                         <span>{toPersianDigits(Math.round(progress))}٪</span>
                       </div>
@@ -668,7 +668,7 @@ export default function PersonalFinance() {
                           className={`font-mono text-2xs ${isOverdue ? 'text-rose-600 font-bold' : 'text-slate-600 dark:text-slate-300'}`}
                         >
                           {toJalaliStringPretty(item.due_date)}
-                          {isOverdue && <span className="text-3xs block text-rose-500">(گذشته)</span>}
+                          {isOverdue && <span className="text-2xs block text-rose-500">(گذشته)</span>}
                         </div>
                       ) : (
                         <span className="text-slate-300">-</span>
@@ -676,11 +676,11 @@ export default function PersonalFinance() {
                     </td>
                     <td className="py-3 px-3">
                       {item.monthly_amount != null && item.monthly_amount > 0 ? (
-                        <div className="text-3xs text-slate-600 dark:text-slate-300">
+                        <div className="text-2xs text-slate-600 dark:text-slate-300">
                           قسط: {formatCurrency(item.monthly_amount)} ت
                         </div>
                       ) : item.cheque_number ? (
-                        <div className="text-3xs text-slate-600 dark:text-slate-300 font-mono">
+                        <div className="text-2xs text-slate-600 dark:text-slate-300 font-mono">
                           چک #{toPersianDigits(item.cheque_number)} {item.bank_name && `(${item.bank_name})`}
                         </div>
                       ) : (
@@ -699,7 +699,7 @@ export default function PersonalFinance() {
                             <button
                               type="button"
                               onClick={() => quickMarkMonthPaid(item)}
-                              className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-3xs font-bold hover:bg-teal-100 transition-colors press-scale cursor-pointer border border-teal-200/60 dark:border-teal-800/60 touch-manipulation"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-2xs font-bold hover:bg-teal-100 transition-colors press-scale cursor-pointer border border-teal-200/60 dark:border-teal-800/60 touch-manipulation"
                               title="ثبت پرداخت این ماه"
                             >
                               پرداخت قسط
@@ -709,7 +709,7 @@ export default function PersonalFinance() {
                           <button
                             type="button"
                             onClick={() => quickMarkPaid(item)}
-                            className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-3xs font-bold hover:bg-emerald-100 transition-colors press-scale cursor-pointer border border-emerald-200/60 dark:border-emerald-800/60 touch-manipulation"
+                            className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-2xs font-bold hover:bg-emerald-100 transition-colors press-scale cursor-pointer border border-emerald-200/60 dark:border-emerald-800/60 touch-manipulation"
                             title="تسویه کامل"
                           >
                             تسویه

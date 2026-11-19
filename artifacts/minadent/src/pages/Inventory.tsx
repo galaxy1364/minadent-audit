@@ -456,7 +456,7 @@ export default function Inventory() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -477,7 +477,7 @@ export default function Inventory() {
                 <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   مدیریت انبار و اقلام مصرفی
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه ردیابی بارکد و مواد مصرفی</span>
                 </span>
@@ -516,27 +516,27 @@ export default function Inventory() {
       {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="inventory-quick-stats">
         <div className="p-3 sm:p-3.5 rounded-2xl bg-teal-100/90 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل اقلام</span>
+          <span className="text-2xs font-extrabold text-teal-800 dark:text-teal-300 mb-0.5">کل اقلام</span>
           <span className="text-base sm:text-xl font-black text-teal-950 dark:text-teal-100 font-mono">
-            {formatNumber(stats.totalItems)} <span className="text-3xs font-medium">قلم</span>
+            {formatNumber(stats.totalItems)} <span className="text-2xs font-medium">قلم</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">رو به اتمام</span>
+          <span className="text-2xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">رو به اتمام</span>
           <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono">
-            {formatNumber(stats.lowStock)} <span className="text-3xs font-medium">قلم</span>
+            {formatNumber(stats.lowStock)} <span className="text-2xs font-medium">قلم</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">ناموجود</span>
+          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">ناموجود</span>
           <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
-            {formatNumber(stats.outOfStock)} <span className="text-3xs font-medium">قلم</span>
+            {formatNumber(stats.outOfStock)} <span className="text-2xs font-medium">قلم</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">ارزش ریالی موجودی</span>
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">ارزش ریالی موجودی</span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {formatCurrency(stats.totalValue)} <span className="text-3xs font-medium">ت</span>
+            {formatCurrency(stats.totalValue)} <span className="text-2xs font-medium">ت</span>
           </span>
         </div>
       </div>
@@ -561,7 +561,7 @@ export default function Inventory() {
             }`}
           >
             <span>همه اقلام</span>
-            <span className="text-3xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
+            <span className="text-2xs font-mono px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
               {toPersianDigits(stats.totalItems)}
             </span>
           </button>

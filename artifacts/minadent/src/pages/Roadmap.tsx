@@ -522,7 +522,7 @@ export default function Roadmap() {
                 <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   نقشه راه و مرکز هوشمندی مینادنت
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>هوشمندی بین‌ماژولی و پایش سلامت سیستم</span>
                 </span>
@@ -629,7 +629,7 @@ export default function Roadmap() {
             {activeTab === 'standards' && 'ماتریس انطباق با استانداردهای جهانی نرم‌افزار'}
             {activeTab === 'uiux-evolution' && 'برنامه زمان‌بندی دگرگونی امن UI/UX'}
           </h2>
-          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800">
+          <span className="px-2 py-0.5 rounded-full text-2xs font-black bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800">
             {activeTab === 'roadmap' && `${toPersianDigits(PILLARS.length)} ستون اصلی`}
             {activeTab === 'health' && 'اسکن زنده فعال'}
             {activeTab === 'standards' && 'ISO / OWASP / WCAG'}
@@ -799,7 +799,7 @@ export default function Roadmap() {
               </div>
               <div>
                 <span className="font-black text-slate-800 dark:text-slate-100">پایش سرعت پردازش و حافظه محلی</span>
-                <p className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
                   ارزیابی موتور داخلی بدون تاخیر شبکه • نرخ پاسخگویی زیر ۱۰۰ میلی‌ثانیه طبق ISO/IEC 25010
                 </p>
               </div>

@@ -414,7 +414,7 @@ export default function Archive() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -436,12 +436,12 @@ export default function Archive() {
                 <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   بایگانی و بازیابی سوابق غیرفعال کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه بایگانی امن و بازیابی بدون حذف فیزیکی (Soft Delete)</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-stone-300/85 mt-0.5">
+              <p className="text-2xs sm:text-xs text-stone-300/85 mt-0.5">
                 {`${toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)} رکورد غیرفعال در ۶ حوزه عملیاتی با قابلیت بازیابی آنی`}
               </p>
             </div>
@@ -520,7 +520,7 @@ export default function Archive() {
             {tab === 'labs' && 'سوابق لابراتوارهای غیرفعال'}
             {tab === 'config' && 'تنظیمات و تعاریف پایه غیرفعال'}
           </h2>
-          <span className="px-2 py-0.5 rounded-full text-3xs font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800">
+          <span className="px-2 py-0.5 rounded-full text-2xs font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800">
             {tab === 'patients' && `${toPersianDigits(filteredPatients.length)} بیمار`}
             {tab === 'staff' && `${toPersianDigits(filteredStaff.length)} پرسنل`}
             {tab === 'insurance' && `${toPersianDigits(filteredCompanies.length)} شرکت`}
@@ -617,7 +617,7 @@ export default function Archive() {
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{r.name}</p>
-                  <p className="text-3xs text-slate-400">{r.label}</p>
+                  <p className="text-2xs text-slate-400">{r.label}</p>
                 </div>
                 <Button
                   size="sm"
@@ -738,7 +738,7 @@ export default function Archive() {
                             <button
                               type="button"
                               onClick={() => navigate(`/patients/${p.id}`)}
-                              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                               title="مشاهده پرونده"
                             >
                               {initials}
@@ -755,7 +755,7 @@ export default function Archive() {
                                 <button
                                   type="button"
                                   onClick={() => navigate(`/patients/${p.id}`)}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-2xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                                 >
                                   #{toPersianDigits(p.file_number)}
                                 </button>
@@ -769,7 +769,7 @@ export default function Archive() {
                         <td className="py-3 px-3 text-center text-slate-500 font-mono">
                           {p.national_id ? toPersianDigits(p.national_id) : '-'}
                         </td>
-                        <td className="py-3 px-3 text-center text-3xs text-slate-400">
+                        <td className="py-3 px-3 text-center text-2xs text-slate-400">
                           {p.updated_at ? toJalaliString(p.updated_at) : '-'}
                         </td>
                         <td className="py-3 px-3 text-center">
@@ -777,7 +777,7 @@ export default function Archive() {
                             <button
                               type="button"
                               onClick={() => handleRestorePatient(p)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 transition-colors text-3xs font-bold press-scale cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 transition-colors text-2xs font-bold press-scale cursor-pointer"
                               title="بازگردانی بیمار"
                             >
                               <RotateCcw size={13} />
@@ -818,7 +818,7 @@ export default function Archive() {
                           <button
                             type="button"
                             onClick={() => navigate(`/patients/${p.id}`)}
-                            className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                           >
                             {initials}
                           </button>
@@ -834,7 +834,7 @@ export default function Archive() {
                               <button
                                 type="button"
                                 onClick={() => navigate(`/patients/${p.id}`)}
-                                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-2xs font-bold mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                               >
                                 #{toPersianDigits(p.file_number)}
                               </button>
@@ -844,7 +844,7 @@ export default function Archive() {
                         <Badge color="slate">بایگانی‌شده</Badge>
                       </div>
 
-                      <div className="text-3xs text-slate-400 space-y-1 mt-2">
+                      <div className="text-2xs text-slate-400 space-y-1 mt-2">
                         {p.phone && (
                           <p className="flex items-center gap-1 font-mono">
                             <Phone size={11} /> {toPersianDigits(p.phone)}
@@ -905,7 +905,7 @@ export default function Archive() {
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                       <HighlightText text={s.full_name} query={search} />
                     </p>
-                    <p className="text-3xs text-slate-400">غیرفعال از {toJalaliStringPretty(s.updated_at)}</p>
+                    <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(s.updated_at)}</p>
                   </div>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestoreStaff(s)} className="press-scale">
@@ -941,7 +941,7 @@ export default function Archive() {
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                       <HighlightText text={c.name} query={search} />
                     </p>
-                    <p className="text-3xs text-slate-400">غیرفعال از {toJalaliStringPretty(c.updated_at)}</p>
+                    <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(c.updated_at)}</p>
                   </div>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestoreCompany(c)} className="press-scale">
@@ -980,7 +980,7 @@ export default function Archive() {
                         query={search}
                       />
                     </p>
-                    <p className="text-3xs text-slate-400">
+                    <p className="text-2xs text-slate-400">
                       {c.brand || 'بدون برند'} — دندان {toothLabel(c.tooth_number) || '-'} —{' '}
                       {formatCurrency(c.total_cost || 0)} ت
                     </p>
@@ -1024,7 +1024,7 @@ export default function Archive() {
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                       <HighlightText text={l.name} query={search} />
                     </p>
-                    <p className="text-3xs text-slate-400">غیرفعال از {toJalaliStringPretty(l.updated_at)}</p>
+                    <p className="text-2xs text-slate-400">غیرفعال از {toJalaliStringPretty(l.updated_at)}</p>
                   </div>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => handleRestoreLab(l)} className="press-scale">

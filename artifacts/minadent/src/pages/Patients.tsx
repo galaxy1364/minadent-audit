@@ -535,7 +535,7 @@ export default function Patients() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -575,7 +575,7 @@ export default function Patients() {
                 <FileText size={20} />
               </div>
               <div className="flex-1">
-                <label className="block text-3xs font-bold text-teal-700 dark:text-teal-300 mb-1 uppercase tracking-wider">
+                <label className="block text-2xs font-bold text-teal-700 dark:text-teal-300 mb-1 uppercase tracking-wider">
                   شماره پرونده
                 </label>
                 <input
@@ -590,7 +590,7 @@ export default function Patients() {
                 />
               </div>
               {!editingPatient && !formData.file_number_manual && (
-                <span className="text-3xs text-teal-600 font-medium whitespace-nowrap">خودکار پیشنهاد شد</span>
+                <span className="text-2xs text-teal-600 font-medium whitespace-nowrap">خودکار پیشنهاد شد</span>
               )}
             </div>
             <div>

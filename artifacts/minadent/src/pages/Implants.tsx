@@ -1028,7 +1028,7 @@ export default function Implants() {
                 ) : (
                   <div
                     title={m.label}
-                    className="w-7 h-7 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center text-3xs cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center text-2xs cursor-pointer"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
                   </div>
@@ -1182,7 +1182,7 @@ export default function Implants() {
                             h.tap()
                             if (c.patient_id) navigate(`/patients/${c.patient_id}`)
                           }}
-                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-indigo-600 cursor-pointer"
+                          className="inline-block text-2xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5 hover:text-indigo-600 cursor-pointer"
                           dir="ltr"
                         >
                           #{toPersianDigits(p.file_number)}
@@ -1209,16 +1209,16 @@ export default function Implants() {
                       <span className="text-slate-400">-</span>
                     )}
                   </div>
-                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1 font-medium">جراح: {doctorName(c)}</p>
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 font-medium">جراح: {doctorName(c)}</p>
                   {c.prosthesis_doctor_id && c.prosthesis_doctor_id !== c.doctor_id && (
-                    <p className="text-3xs text-secondary-600 font-medium">
+                    <p className="text-2xs text-secondary-600 font-medium">
                       پروتز: {doctors.find((d) => d.id === c.prosthesis_doctor_id)?.name || '؟'}
                     </p>
                   )}
                 </td>
                 <td className="py-3 px-3">
                   <div className="font-bold text-slate-800 dark:text-slate-100">{getBrandLabel(c.brand)}</div>
-                  <div className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                  <div className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
                     <span>{c.model || '-'}</span>
                     {(c.diameter || c.length) && (
                       <span className="font-mono text-slate-600 dark:text-slate-300" dir="ltr">
@@ -1228,7 +1228,7 @@ export default function Implants() {
                     )}
                   </div>
                   {c.lot_number && (
-                    <span className="text-3xs font-mono text-slate-400 block mt-0.5" dir="ltr">
+                    <span className="text-2xs font-mono text-slate-400 block mt-0.5" dir="ltr">
                       LOT: {c.lot_number}
                     </span>
                   )}
@@ -1236,18 +1236,18 @@ export default function Implants() {
                 <td className="py-3 px-3">
                   <div className="flex flex-col gap-0.5">
                     {c.torque_ncm != null ? (
-                      <span className="text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80 inline-block w-fit">
+                      <span className="text-2xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80 inline-block w-fit">
                         تورک: {toPersianDigits(c.torque_ncm)} N.cm
                       </span>
                     ) : null}
                     {c.isq_value != null ? (
-                      <span className="text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80 inline-block w-fit">
+                      <span className="text-2xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80 inline-block w-fit">
                         ISQ: {toPersianDigits(c.isq_value)}
                       </span>
                     ) : null}
-                    {c.bone_density && <span className="text-3xs text-slate-400">تراکم: {c.bone_density}</span>}
+                    {c.bone_density && <span className="text-2xs text-slate-400">تراکم: {c.bone_density}</span>}
                     {c.torque_ncm == null && c.isq_value == null && !c.bone_density && (
-                      <span className="text-slate-400 text-3xs">-</span>
+                      <span className="text-slate-400 text-2xs">-</span>
                     )}
                   </div>
                 </td>
@@ -1258,7 +1258,7 @@ export default function Implants() {
                       <Badge color={successMeta.color}>{successMeta.label}</Badge>
                     </div>
                     {c.surgery_date && (
-                      <span className="text-3xs text-slate-400 flex items-center gap-0.5">
+                      <span className="text-2xs text-slate-400 flex items-center gap-0.5">
                         <Calendar size={10} />
                         {toJalaliDisplay(c.surgery_date)}
                       </span>
@@ -1285,13 +1285,13 @@ export default function Implants() {
                             })
                           }
                         }}
-                        className="text-3xs font-bold text-error-700 dark:text-error-300 bg-error-50 dark:bg-error-950/40 border border-error-200/80 px-1.5 py-0.5 rounded hover:bg-error-100 transition-colors w-fit cursor-pointer"
+                        className="text-2xs font-bold text-error-700 dark:text-error-300 bg-error-50 dark:bg-error-950/40 border border-error-200/80 px-1.5 py-0.5 rounded hover:bg-error-100 transition-colors w-fit cursor-pointer"
                         title="تسویه مانده بیمار"
                       >
                         مانده: {formatCurrency(remaining)} ت
                       </button>
                     ) : (
-                      <span className="text-3xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded w-fit">
+                      <span className="text-2xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded w-fit">
                         تسویه کامل
                       </span>
                     )}
@@ -1470,28 +1470,28 @@ export default function Implants() {
         {/* 4 Live Surgical Pipeline Capsules (Obsidian Glass) */}
         <div data-testid="implants-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">کیس‌های ایمپلنت</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">کیس‌های ایمپلنت</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(cases.length)} مورد ثبت‌شده
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">فاز جراحی فیکسچر</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">فاز جراحی فیکسچر</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.surgery)} در جراحی
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">دوره استئواینتگریشن</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">دوره استئواینتگریشن</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.healing)} در هیلینگ
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">روکش و پروتز نهایی</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">روکش و پروتز نهایی</span>
             <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(quickCounts.crown + quickCounts.completed)} تکمیل‌شده
             </span>
@@ -1524,7 +1524,7 @@ export default function Implants() {
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>
@@ -1655,7 +1655,7 @@ export default function Implants() {
                 onClick={() => handleViewModeChange('grid')}
                 aria-label="نمای کارتی"
                 title="نمای کارتی"
-                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1668,7 +1668,7 @@ export default function Implants() {
                 onClick={() => handleViewModeChange('table')}
                 aria-label="نمای جدولی"
                 title="نمای جدولی"
-                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                   viewMode === 'table'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1821,7 +1821,7 @@ export default function Implants() {
                               if (c.patient_id) navigate(`/patients/${c.patient_id}`)
                             }}
                             title="شماره پرونده بیمار"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                             dir="ltr"
                           >
                             <span>{toPersianDigits(c.patient.file_number)}</span>

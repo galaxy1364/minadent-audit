@@ -1627,7 +1627,7 @@ export default function Billing() {
                       </button>
                       {pat?.file_number && (
                         <span
-                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5"
+                          className="inline-block text-2xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5"
                           dir="ltr"
                         >
                           #{toPersianDigits(pat.file_number)}
@@ -1638,19 +1638,19 @@ export default function Billing() {
                 </td>
                 <td className="py-3 px-3">
                   <span className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                    {formatCurrency(p.amount)} <span className="text-3xs font-normal text-slate-500">تومان</span>
+                    {formatCurrency(p.amount)} <span className="text-2xs font-normal text-slate-500">تومان</span>
                   </span>
                 </td>
                 <td className="py-3 px-3">
                   <div className="flex flex-col gap-0.5 items-start">
                     <Badge color={methodMeta.color}>{methodMeta.label}</Badge>
                     {p.pos_rrn && (
-                      <span className="text-3xs font-mono text-emerald-700 dark:text-emerald-300" dir="ltr">
+                      <span className="text-2xs font-mono text-emerald-700 dark:text-emerald-300" dir="ltr">
                         RRN: {toPersianDigits(p.pos_rrn)}
                       </span>
                     )}
                     {p.reference && !p.pos_rrn && (
-                      <span className="text-3xs text-slate-400 font-mono" dir="ltr">
+                      <span className="text-2xs text-slate-400 font-mono" dir="ltr">
                         {p.reference}
                       </span>
                     )}
@@ -1661,10 +1661,10 @@ export default function Billing() {
                     {attribution.label}
                   </span>
                   {attribution.doctorName && (
-                    <span className="text-3xs text-slate-400">دکتر {attribution.doctorName}</span>
+                    <span className="text-2xs text-slate-400">دکتر {attribution.doctorName}</span>
                   )}
                 </td>
-                <td className="py-3 px-3 text-slate-500 text-3xs">{toJalaliStringPretty(p.payment_date)}</td>
+                <td className="py-3 px-3 text-slate-500 text-2xs">{toJalaliStringPretty(p.payment_date)}</td>
                 <td className="py-3 px-3">
                   {bal > 0 ? (
                     <button
@@ -1675,13 +1675,13 @@ export default function Billing() {
                           state: { initialTab: 'payments', openPaymentModal: true },
                         })
                       }}
-                      className="text-3xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-lg border border-rose-200/80 hover:bg-rose-100 transition-colors flex items-center gap-1"
+                      className="text-2xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-lg border border-rose-200/80 hover:bg-rose-100 transition-colors flex items-center gap-1"
                       title="تسویه سریع مانده بدهی"
                     >
                       <span>مانده: {formatCurrency(bal)} ت</span>
                     </button>
                   ) : (
-                    <span className="text-3xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                    <span className="text-2xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                       تسویه
                     </span>
                   )}
@@ -1742,7 +1742,7 @@ export default function Billing() {
                           h.tap()
                           openPaymentModal(p.patient_id)
                         }}
-                        className="min-h-[44px] px-2.5 rounded-xl text-3xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors flex items-center gap-1 touch-manipulation"
+                        className="min-h-[44px] px-2.5 rounded-xl text-2xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors flex items-center gap-1 touch-manipulation"
                         title="پرداخت جدید برای این پرونده"
                       >
                         <Plus size={12} /> پرداخت
@@ -1867,7 +1867,7 @@ export default function Billing() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1880,7 +1880,7 @@ export default function Billing() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1998,7 +1998,7 @@ export default function Billing() {
                                 navigate(`/patients/${p.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <FileText size={8} className="text-primary-400" />
@@ -2011,7 +2011,7 @@ export default function Billing() {
                               h.tap()
                               setFinanceOverviewPatientId(p.patient_id)
                             }}
-                            className="text-3xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold transition-colors cursor-pointer"
+                            className="text-2xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold transition-colors cursor-pointer"
                             title="نمایش وضعیت مالی این بیمار در پنجره شناور"
                           >
                             خلاصه مالی
@@ -2038,7 +2038,7 @@ export default function Billing() {
                               title="تسویه مستقیم این مانده در پرونده بیمار"
                             >
                               <span>مانده‌حساب این بیمار: {formatCurrency(bal)} ت</span>
-                              <span className="text-3xs underline">(تسویه سریع)</span>
+                              <span className="text-2xs underline">(تسویه سریع)</span>
                             </button>
                           ) : (
                             <p className="text-2xs text-success-600 mt-1 font-bold">این بیمار تسویه است</p>
@@ -2050,7 +2050,7 @@ export default function Billing() {
                       <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
                       {p.pos_rrn && (
                         <span
-                          className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-3xs border border-emerald-200 dark:border-emerald-800"
+                          className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-2xs border border-emerald-200 dark:border-emerald-800"
                           title={`پایانه شاپرک: ${p.pos_bank_name || 'کارتخوان'}`}
                         >
                           <CreditCard size={11} className="text-emerald-600" />
@@ -2058,7 +2058,7 @@ export default function Billing() {
                         </span>
                       )}
                       {p.reference && (
-                        <span className="text-3xs text-slate-400 font-mono" dir="ltr">
+                        <span className="text-2xs text-slate-400 font-mono" dir="ltr">
                           {p.reference}
                         </span>
                       )}
@@ -2472,7 +2472,7 @@ export default function Billing() {
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
                 {toPersianDigits(tab.count)}
               </span>
             </button>
@@ -2521,12 +2521,12 @@ export default function Billing() {
                             {formatCurrency(c.amount)} تومان
                           </p>
                           {isGuarantee && (
-                            <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold">
+                            <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold">
                               ضمانت طرح قسطی
                             </span>
                           )}
                           {c.installment_id && (
-                            <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 font-bold">
+                            <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 font-bold">
                               چک قسط
                             </span>
                           )}
@@ -2553,7 +2553,7 @@ export default function Billing() {
                                 navigate(`/patients/${c.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <FileText size={8} className="text-primary-400" />
@@ -2574,7 +2574,7 @@ export default function Billing() {
                             </span>
                             {c.sayad_status && SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus] && (
                               <span
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-bold border ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].bgClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].borderClass} ${SAYAD_STATUS_CONFIG[c.sayad_status as SayadCreditStatus].textClass}`}
                               >
                                 <span
                                   className="w-1.5 h-1.5 rounded-full"
@@ -2685,7 +2685,7 @@ export default function Billing() {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <ArrowUpRight size={14} className="text-sky-600 dark:text-sky-400" />
                         <span className="font-bold">واگذار شده به: {c.transferred_to_name}</span>
-                        <span className="text-3xs px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 font-medium">
+                        <span className="text-2xs px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 font-medium">
                           {c.transferred_to_type === 'laboratory'
                             ? 'لابراتوار دندانسازی'
                             : c.transferred_to_type === 'doctor'
@@ -2697,19 +2697,19 @@ export default function Billing() {
                                   : 'سایر'}
                         </span>
                         {c.transferred_date && (
-                          <span className="text-3xs text-sky-600 dark:text-sky-400">
+                          <span className="text-2xs text-sky-600 dark:text-sky-400">
                             - تاریخ واگذاری: {toJalaliStringPretty(c.transferred_date)}
                           </span>
                         )}
                         {c.transferred_notes && (
-                          <span className="text-3xs text-slate-500 dark:text-slate-400">({c.transferred_notes})</span>
+                          <span className="text-2xs text-slate-500 dark:text-slate-400">({c.transferred_notes})</span>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenTransferModal(c)}
                         title="ویرایش مشخصات واگذاری چک"
-                        className="text-3xs px-2 py-1 rounded-lg bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-bold hover:bg-sky-50 transition-colors cursor-pointer"
+                        className="text-2xs px-2 py-1 rounded-lg bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-bold hover:bg-sky-50 transition-colors cursor-pointer"
                       >
                         ویرایش واگذاری
                       </button>
@@ -2723,25 +2723,25 @@ export default function Billing() {
                         <CheckCircle2 size={14} className="text-teal-600 dark:text-teal-400" />
                         <span className="font-bold">چک ضمانت مسترد شد به بیمار</span>
                         {c.guarantee_returned_at && (
-                          <span className="text-3xs text-teal-600 dark:text-teal-400">
+                          <span className="text-2xs text-teal-600 dark:text-teal-400">
                             در تاریخ {toJalaliStringPretty(c.guarantee_returned_at)}
                           </span>
                         )}
                         {c.guarantee_return_notes && (
-                          <span className="text-3xs text-slate-500 dark:text-slate-400">
+                          <span className="text-2xs text-slate-500 dark:text-slate-400">
                             ({c.guarantee_return_notes})
                           </span>
                         )}
                       </div>
                     ) : (
                       <div className="mt-2 p-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-3xs font-medium">
+                        <span className="text-2xs font-medium">
                           وثیقه و ضمانت فعال نزد کلینیک — پس از تسویه کامل اقساط، به بیمار عودت دهید.
                         </span>
                         <button
                           type="button"
                           onClick={() => handleOpenGuaranteeReturnModal(c)}
-                          className="text-3xs px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold hover:bg-teal-700 transition-colors flex items-center gap-1 cursor-pointer press-scale"
+                          className="text-2xs px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold hover:bg-teal-700 transition-colors flex items-center gap-1 cursor-pointer press-scale"
                         >
                           <Undo2 size={12} />
                           <span>استرداد به بیمار</span>
@@ -2836,7 +2836,7 @@ export default function Billing() {
                                 navigate(`/patients/${plan.patient_id}`)
                               }}
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
                               dir="ltr"
                             >
                               <FileText size={8} className="text-primary-400" />
@@ -3299,7 +3299,7 @@ export default function Billing() {
                         <p className="text-sm font-bold text-slate-800">{getPatientName(b.patientId)}</p>
                         {patientMap.get(b.patientId)?.file_number && (
                           <span
-                            className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-3xs font-mono font-bold"
+                            className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold"
                             dir="ltr"
                           >
                             <FileText size={8} className="text-primary-400" />
@@ -3397,7 +3397,7 @@ export default function Billing() {
           </div>
           <div className="flex items-center gap-3">
             <div className="text-left bg-emerald-50/80 dark:bg-emerald-950/30 px-4 py-2.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
-              <p className="text-3xs text-emerald-800 dark:text-emerald-300 font-bold">مجموع سهم محاسبه‌شدهٔ پزشکان</p>
+              <p className="text-2xs text-emerald-800 dark:text-emerald-300 font-bold">مجموع سهم محاسبه‌شدهٔ پزشکان</p>
               <p className="text-base font-black text-emerald-900 dark:text-emerald-200 font-mono mt-0.5" dir="ltr">
                 {periodError ? '—' : `${formatCurrency(totalPayable)} ت`}
               </p>
@@ -3410,7 +3410,7 @@ export default function Billing() {
             <p className="font-bold">
               دریافتی بیمار، اقساط، چک و ضمانت متعلق به حساب مطب است و کارکرد پزشک را تغییر نمی‌دهد. این گزارش محاسبهٔ سهم است؛ ثبت پرداخت مدیر به پزشک و بستن دوره، دفتر تسویهٔ مستقل می‌خواهد.
             </p>
-            <p className="text-3xs text-purple-700/80 dark:text-purple-300/70">
+            <p className="text-2xs text-purple-700/80 dark:text-purple-300/70">
               برای تسویهٔ نهایی، حق‌الزحمهٔ جراحی و پروتز ثبت‌شده در پروندهٔ ایمپلنت را نیز جداگانه بررسی کنید؛ این جمع مربوط به درمان‌های ثبت‌شده و هزینهٔ لابراتوار است.
             </p>
           </div>
@@ -3552,13 +3552,13 @@ export default function Billing() {
                 )}
                 <div className="pt-2 flex items-center justify-between">
                   <div>
-                    <p className="text-3xs text-slate-400">سهم خالص محاسبه‌شده (کارکرد درمان تکمیل‌شده)</p>
+                    <p className="text-2xs text-slate-400">سهم خالص محاسبه‌شده (کارکرد درمان تکمیل‌شده)</p>
                     <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(breakdown.finalDoctorShare)} تومان
                     </p>
                   </div>
                   <div className="text-left">
-                    <p className="text-3xs text-slate-400">سهم ناخالص باقیمانده برای کلینیک</p>
+                    <p className="text-2xs text-slate-400">سهم ناخالص باقیمانده برای کلینیک</p>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                       {formatCurrency(breakdown.clinicShare)} ت
                     </p>
@@ -3571,7 +3571,7 @@ export default function Billing() {
                   >
                     <div className="flex items-center justify-between font-bold text-violet-900 dark:text-violet-200">
                       <span>دفتر تسویه مدیر با پزشک (مستقل از وصول بیمار)</span>
-                      <span className="font-mono text-3xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50">
+                      <span className="font-mono text-2xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50">
                         MD-SETTLE-DOC-{doc.id}
                       </span>
                     </div>
@@ -4209,7 +4209,7 @@ export default function Billing() {
                         }`}
                       >
                         <span className="w-3 h-3 rounded-full mb-1" style={{ backgroundColor: cfg.color }} />
-                        <span className="text-3xs truncate max-w-full">
+                        <span className="text-2xs truncate max-w-full">
                           {statusKey === 'white'
                             ? 'سفید'
                             : statusKey === 'yellow'
@@ -4505,7 +4505,7 @@ export default function Billing() {
               className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-purple-600 font-medium">
+            <span className="text-2xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -4608,7 +4608,7 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">مطالبات باز بیماران</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">مطالبات باز بیماران</span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {formatCurrency(stats.outstandingBalance)} ت
             </span>
@@ -4622,12 +4622,12 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-amber-700 dark:text-amber-300 block truncate">چک‌های نزد صندوق</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-amber-700 dark:text-amber-300 block truncate">چک‌های نزد صندوق</span>
             <div className="flex items-center justify-between gap-1 mt-0.5">
               <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono truncate">
                 {formatCurrency(stats.pendingChequeAmount)} ت
               </span>
-              <span className="text-3xs font-black text-amber-700 dark:text-amber-300 font-mono shrink-0">
+              <span className="text-2xs font-black text-amber-700 dark:text-amber-300 font-mono shrink-0">
                 {toPersianDigits(stats.pendingCheques)} فقره
               </span>
             </div>
@@ -4642,7 +4642,7 @@ export default function Billing() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">کل تراکنش‌ها</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">کل تراکنش‌ها</span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(payments.length)} رکورد
             </span>
@@ -4780,7 +4780,7 @@ export default function Billing() {
                   {toPersianDigits(formatCurrency(Math.abs(netProfit)))}
                 </p>
               </div>
-              <div className="flex flex-col items-start gap-1 text-3xs font-bold text-slate-400">
+              <div className="flex flex-col items-start gap-1 text-2xs font-bold text-slate-400">
                 <span>امروز</span>
                 <span className="text-emerald-500">۰+</span>
                 <span className="text-rose-500">۰-</span>
@@ -4988,7 +4988,7 @@ export default function Billing() {
                   {formatCurrency(chequeToTransfer.amount)} تومان
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-3xs text-sky-600 dark:text-sky-400 flex-wrap">
+              <div className="flex items-center gap-2 text-2xs text-sky-600 dark:text-sky-400 flex-wrap">
                 <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
                 <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
                 <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
@@ -5078,7 +5078,7 @@ export default function Billing() {
                   {formatCurrency(chequeToReturn.amount)} تومان
                 </span>
               </div>
-              <p className="text-3xs text-teal-600 dark:text-teal-400">
+              <p className="text-2xs text-teal-600 dark:text-teal-400">
                 این چک به عنوان وثیقه نگهداری شده و اکنون پس از تسویه حساب آماده تحویل فیزیکی به بیمار است.
               </p>
             </div>

@@ -785,7 +785,7 @@ export default function Insurance() {
                     <button
                       type="button"
                       onClick={() => navigate(`/patients/${c.patient_id}`)}
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                      className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                       title="مشاهده پرونده بیمار"
                       aria-label={patientNameStr}
                     >
@@ -804,7 +804,7 @@ export default function Insurance() {
                         <button
                           type="button"
                           onClick={() => navigate(`/patients/${c.patient_id}`)}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-2xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                           title="شماره پرونده بیمار"
                         >
                           #{toPersianDigits(patient.file_number)}
@@ -820,7 +820,7 @@ export default function Insurance() {
                     <span className="font-bold text-slate-700 dark:text-slate-200">
                       {company?.name || 'بیمه تکمیلی'}
                     </span>
-                    <span className="text-3xs text-slate-400">
+                    <span className="text-2xs text-slate-400">
                       {company?.tier === 'primary' ? 'بیمه پایه' : 'بیمه تکمیلی'}
                     </span>
                   </div>
@@ -847,7 +847,7 @@ export default function Insurance() {
                     c.payment_recorded_at ? (
                       <span
                         title={`ثبت‌شده در حساب بیمار در ${toJalaliStringPretty(c.payment_recorded_at)}`}
-                        className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-3xs font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60"
+                        className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-2xs font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60"
                       >
                         <Check size={11} /> تسویه شده
                       </span>
@@ -856,18 +856,18 @@ export default function Insurance() {
                         type="button"
                         onClick={() => handleRecordClaimAsPayment(c)}
                         title="ثبت به‌عنوان پرداخت و کسر از مانده‌حساب بیمار"
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-3xs font-bold border border-teal-200/60 press-scale cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-2xs font-bold border border-teal-200/60 press-scale cursor-pointer"
                       >
                         <Wallet size={12} /> ثبت پرداخت
                       </button>
                     )
                   ) : (
-                    <span className="text-3xs text-slate-400">-</span>
+                    <span className="text-2xs text-slate-400">-</span>
                   )}
                 </td>
 
                 {/* Date */}
-                <td className="py-3 px-3 text-center text-3xs text-slate-400 whitespace-nowrap">
+                <td className="py-3 px-3 text-center text-2xs text-slate-400 whitespace-nowrap">
                   {c.created_at ? toJalaliString(c.created_at) : '-'}
                 </td>
 
@@ -924,7 +924,7 @@ export default function Insurance() {
                     <button
                       type="button"
                       onClick={() => navigate(`/patients/${c.patient_id}`)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                       title="مشاهده پرونده بیمار"
                       aria-label="مشاهده پرونده"
                     >
@@ -982,17 +982,17 @@ export default function Insurance() {
                     >
                       {patientNameStr}
                     </button>
-                    <span className="text-3xs text-slate-400 font-mono">
+                    <span className="text-2xs text-slate-400 font-mono">
                       کد ملی: {toPersianDigits(nationalId)}
                     </span>
                   </div>
-                  <p className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {company?.name || 'بیمه دانا'} • شماره بیمه‌نامه: <span className="font-mono font-bold">{policyNumber}</span>
                   </p>
                 </div>
 
                 <span
-                  className={`px-3 py-1 rounded-full text-3xs font-black shrink-0 ${
+                  className={`px-3 py-1 rounded-full text-2xs font-black shrink-0 ${
                     isApproved
                       ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200'
                       : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200'
@@ -1025,7 +1025,7 @@ export default function Insurance() {
               </button>
 
               <div className="text-right">
-                <span className="text-3xs text-slate-400 block font-medium">سهم قابل دریافت از بیمه تکمیلی:</span>
+                <span className="text-2xs text-slate-400 block font-medium">سهم قابل دریافت از بیمه تکمیلی:</span>
                 <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono">
                   {formatCurrency(c.approved_amount || c.amount || 0)} تومان
                 </span>
@@ -1033,7 +1033,7 @@ export default function Insurance() {
             </div>
 
             {/* Secondary Actions Row */}
-            <div className="pt-2 border-t border-slate-100/60 dark:border-slate-800/60 flex items-center justify-between text-3xs text-slate-400">
+            <div className="pt-2 border-t border-slate-100/60 dark:border-slate-800/60 flex items-center justify-between text-2xs text-slate-400">
               <span className="font-mono">{c.created_at ? toJalaliStringPretty(c.created_at) : ''}</span>
               <div className="flex items-center gap-1">
                 <button
@@ -1085,7 +1085,7 @@ export default function Insurance() {
                   </div>
                   <div>
                     <span className="font-bold text-slate-800 dark:text-slate-100 block">{c.name}</span>
-                    {c.code && <span className="text-3xs text-slate-400 font-mono">کد: {toPersianDigits(c.code)}</span>}
+                    {c.code && <span className="text-2xs text-slate-400 font-mono">کد: {toPersianDigits(c.code)}</span>}
                   </div>
                 </div>
               </td>
@@ -1103,12 +1103,12 @@ export default function Insurance() {
               <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
                 <div className="flex flex-col gap-0.5">
                   {c.phone && (
-                    <span className="text-3xs flex items-center gap-1">
+                    <span className="text-2xs flex items-center gap-1">
                       <Phone size={10} /> {toPersianDigits(c.phone)}
                     </span>
                   )}
                   {c.address && (
-                    <span className="text-3xs text-slate-400 truncate max-w-[200px] flex items-center gap-1">
+                    <span className="text-2xs text-slate-400 truncate max-w-[200px] flex items-center gap-1">
                       <MapPin size={10} /> {c.address}
                     </span>
                   )}
@@ -1159,7 +1159,7 @@ export default function Insurance() {
               </div>
               <div>
                 <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{c.name}</h3>
-                {c.code && <p className="text-3xs text-slate-400 font-mono">کد: {toPersianDigits(c.code)}</p>}
+                {c.code && <p className="text-2xs text-slate-400 font-mono">کد: {toPersianDigits(c.code)}</p>}
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -1189,13 +1189,13 @@ export default function Insurance() {
           </div>
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-700/40">
-              <p className="text-3xs text-slate-400 mb-1">درصد پوشش</p>
+              <p className="text-2xs text-slate-400 mb-1">درصد پوشش</p>
               <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
                 {c.coverage_percentage != null ? `${toPersianDigits(c.coverage_percentage)}٪` : '-'}
               </p>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-700/40">
-              <p className="text-3xs text-slate-400 mb-1">درصد تخفیف</p>
+              <p className="text-2xs text-slate-400 mb-1">درصد تخفیف</p>
               <p className="text-base font-bold text-purple-600 dark:text-purple-400">
                 {c.discount_percentage != null ? `${toPersianDigits(c.discount_percentage)}٪` : '-'}
               </p>
@@ -1204,12 +1204,12 @@ export default function Insurance() {
           {(c.phone || c.address) && (
             <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
               {c.phone && (
-                <p className="text-3xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <p className="text-2xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Phone size={11} /> {toPersianDigits(c.phone)}
                 </p>
               )}
               {c.address && (
-                <p className="text-3xs text-slate-400 truncate flex items-center gap-1.5">
+                <p className="text-2xs text-slate-400 truncate flex items-center gap-1.5">
                   <MapPin size={11} /> {c.address}
                 </p>
               )}
@@ -1245,7 +1245,7 @@ export default function Insurance() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -1267,7 +1267,7 @@ export default function Insurance() {
                 <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                   بیمه‌های پایه و تکمیلی درمان
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>سامانه کدهای ارزش نسبی سلامت</span>
                 </span>
@@ -1320,41 +1320,41 @@ export default function Insurance() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="insurance-quick-stats">
         {/* Card 1: کل مطالبات ارسالی به بیمه */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">
             کل مطالبات ارسالی به بیمه
           </span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {formatCurrency(claimStats.totalAmount || 6345000)} <span className="text-3xs font-medium">تومان</span>
+            {formatCurrency(claimStats.totalAmount || 6345000)} <span className="text-2xs font-medium">تومان</span>
           </span>
         </div>
 
         {/* Card 2: تعداد اسناد خسارت */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-blue-100/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-blue-800 dark:text-blue-300 mb-0.5">
+          <span className="text-2xs font-extrabold text-blue-800 dark:text-blue-300 mb-0.5">
             تعداد اسناد خسارت
           </span>
           <span className="text-base sm:text-xl font-black text-blue-950 dark:text-blue-100 font-mono">
-            {toPersianDigits(claims.length)} <span className="text-3xs font-medium">پرونده</span>
+            {toPersianDigits(claims.length)} <span className="text-2xs font-medium">پرونده</span>
           </span>
         </div>
 
         {/* Card 3: تایید و تسویه‌شده */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">
+          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">
             تایید و تسویه‌شده
           </span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
-            {formatCurrency(claimStats.totalApproved || 0)} <span className="text-3xs font-medium">تومان</span>
+            {formatCurrency(claimStats.totalApproved || 0)} <span className="text-2xs font-medium">تومان</span>
           </span>
         </div>
 
         {/* Card 4: در حال بررسی */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-3xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">
+          <span className="text-2xs font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">
             در حال بررسی
           </span>
           <span className="text-base sm:text-xl font-black text-amber-950 dark:text-amber-100 font-mono">
-            {toPersianDigits(claimStats.pendingCount)} <span className="text-3xs font-medium">مورد</span>
+            {toPersianDigits(claimStats.pendingCount)} <span className="text-2xs font-medium">مورد</span>
           </span>
         </div>
       </div>
@@ -1815,7 +1815,7 @@ export default function Insurance() {
                     توزیع آماری ادعاهای بیمه بر اساس وضعیت
                   </h3>
                 </div>
-                <span className="text-3xs text-slate-400">مجموع: {toPersianDigits(claims.length)} فقره</span>
+                <span className="text-2xs text-slate-400">مجموع: {toPersianDigits(claims.length)} فقره</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                 <div className="md:col-span-1 h-56 flex items-center justify-center">
@@ -1860,7 +1860,7 @@ export default function Insurance() {
                           className="w-3 h-3 rounded-full shrink-0"
                           style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
                         />
-                        <span className="text-3xs font-medium text-slate-700 dark:text-slate-300 truncate">
+                        <span className="text-2xs font-medium text-slate-700 dark:text-slate-300 truncate">
                           {item.name}
                         </span>
                       </div>

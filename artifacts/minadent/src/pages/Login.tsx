@@ -146,16 +146,16 @@ export default function Login() {
           <div className="grid grid-cols-2 gap-3 pt-2">
             <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
               <p className="text-xs font-bold text-emerald-400">تفکیک دو دفتر مالی</p>
-              <p className="text-3xs text-slate-400 mt-1">استقلال کامل کارکرد پزشک از چک و اقساط</p>
+              <p className="text-2xs text-slate-400 mt-1">استقلال کامل کارکرد پزشک از چک و اقساط</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
               <p className="text-xs font-bold text-indigo-300">همگام‌سازی آفلاین/ابری</p>
-              <p className="text-3xs text-slate-400 mt-1">عملکرد پایدار در زمان قطع اینترنت</p>
+              <p className="text-2xs text-slate-400 mt-1">عملکرد پایدار در زمان قطع اینترنت</p>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-3xs text-slate-400 border-t border-white/10 pt-4">
+        <div className="relative z-10 flex items-center justify-between text-2xs text-slate-400 border-t border-white/10 pt-4">
           <span>استاندارد دسترس‌پذیری WCAG 2.2 AA</span>
           <span className="font-mono">minadent-audit</span>
         </div>

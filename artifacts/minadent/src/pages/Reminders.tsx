@@ -919,7 +919,7 @@ export default function Reminders() {
               >
                 {/* Category */}
                 <td className="py-3 px-3 text-center">
-                  <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-3xs font-bold">
+                  <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-2xs font-bold">
                     <span className={`p-1 rounded-lg ${meta.color}`}>{meta.icon}</span>
                     <span className="hidden sm:inline">{meta.label}</span>
                   </div>
@@ -932,14 +932,14 @@ export default function Reminders() {
                       <button
                         type="button"
                         onClick={() => navigate(`/patients/${it.patientId}`)}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                         title="مشاهده پرونده"
                       >
                         {initials}
                       </button>
                     ) : (
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-3xs border shrink-0 ${colorClass}`}
+                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-2xs border shrink-0 ${colorClass}`}
                       >
                         {initials}
                       </div>
@@ -962,7 +962,7 @@ export default function Reminders() {
                         <button
                           type="button"
                           onClick={() => it.patientId && navigate(`/patients/${it.patientId}`)}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-3xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-2xs font-bold w-fit mt-0.5 hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                         >
                           #{toPersianDigits(pat.file_number)}
                         </button>
@@ -975,7 +975,7 @@ export default function Reminders() {
                 <td className="py-3 px-3 text-slate-700 dark:text-slate-200">
                   <span className="font-bold block">{it.title}</span>
                   {it.manualSource?.notes && (
-                    <span className="text-3xs text-slate-400 block line-clamp-1">{it.manualSource.notes}</span>
+                    <span className="text-2xs text-slate-400 block line-clamp-1">{it.manualSource.notes}</span>
                   )}
                 </td>
 
@@ -984,7 +984,7 @@ export default function Reminders() {
                   <div className="flex flex-col items-center">
                     <span className="font-bold text-slate-700 dark:text-slate-200">{toJalaliString(it.dueDate)}</span>
                     {isUrgent ? (
-                      <span className="text-3xs font-bold text-rose-600 dark:text-rose-400">
+                      <span className="text-2xs font-bold text-rose-600 dark:text-rose-400">
                         {it.daysLeft < 0
                           ? `${toPersianDigits(Math.abs(it.daysLeft))} روز تاخیر`
                           : it.daysLeft === 0
@@ -992,7 +992,7 @@ export default function Reminders() {
                             : `${toPersianDigits(it.daysLeft)} روز مانده`}
                       </span>
                     ) : (
-                      <span className="text-3xs text-slate-400">{it.daysLeft} روز دیگر</span>
+                      <span className="text-2xs text-slate-400">{it.daysLeft} روز دیگر</span>
                     )}
                   </div>
                 </td>
@@ -1003,7 +1003,7 @@ export default function Reminders() {
                 </td>
 
                 {/* SMS Status */}
-                <td className="py-3 px-3 text-center text-3xs">
+                <td className="py-3 px-3 text-center text-2xs">
                   {it.reminderSentAt ? (
                     <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
                       <CheckCircle2 size={12} /> ارسال شده
@@ -1194,19 +1194,19 @@ export default function Reminders() {
                 <div className="flex-1 min-w-0 text-right space-y-1">
                   <div className="flex items-center justify-start gap-2 flex-wrap">
                     <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{it.title}</h2>
-                    <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-3xs font-bold shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-2xs font-bold shrink-0">
                       {it.patientName}
                     </span>
                     {it.traceId && (
                       <span
-                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-3xs"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-2xs"
                         data-testid="reminder-trace-id"
                       >
                         {it.traceId}
                       </span>
                     )}
                   </div>
-                  <p className="text-3xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
+                  <p className="text-2xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
                     موعد:{' '}
                     {it.daysLeft === 0
                       ? 'امروز'
@@ -1221,7 +1221,7 @@ export default function Reminders() {
 
               {/* Left (End in RTL): Status Pill + Expand chevron */}
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className={`px-2.5 py-1 rounded-full text-3xs font-black whitespace-nowrap ${statusPillCls}`}>
+                <span className={`px-2.5 py-1 rounded-full text-2xs font-black whitespace-nowrap ${statusPillCls}`}>
                   {statusLabel}
                 </span>
                 <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
@@ -1320,7 +1320,7 @@ export default function Reminders() {
               className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-purple-600 font-medium">
+            <span className="text-2xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -1391,28 +1391,28 @@ export default function Reminders() {
         {/* 4 Live Reminder Capsules (Obsidian Glass) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">کل یادآوری‌های فعال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">کل یادآوری‌های فعال</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(categoryCounts.all)} مورد
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-rose-200 block truncate">سررسید امروز و معوق</span>
+            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">سررسید امروز و معوق</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(items.filter((it) => it.daysLeft <= 0).length)} اقدام فوری
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">مراقبت‌های جراحی</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">مراقبت‌های جراحی</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits((categoryCounts.post_op || 0) + (categoryCounts.suture || 0))} چک‌آپ / بخیه
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">ریکال و بازگشت بیمار</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">ریکال و بازگشت بیمار</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
             </span>
@@ -1489,7 +1489,7 @@ export default function Reminders() {
           <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
             {toPersianDigits(items.filter((it) => it.daysLeft === 0).length)}
           </span>
-          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">امروز</span>
+          <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">امروز</span>
         </div>
         <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mb-1">
@@ -1498,7 +1498,7 @@ export default function Reminders() {
           <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
             {toPersianDigits(items.filter((it) => it.daysLeft < 0).length)}
           </span>
-          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">گذشته</span>
+          <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">گذشته</span>
         </div>
         <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center mb-1">
@@ -1507,7 +1507,7 @@ export default function Reminders() {
           <span className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100">
             {toPersianDigits(items.filter((it) => it.daysLeft > 0 && it.daysLeft <= Number(leadDays)).length)}
           </span>
-          <span className="text-3xs font-bold text-slate-500 dark:text-slate-400">فوری</span>
+          <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">فوری</span>
         </div>
       </div>
 
@@ -1563,7 +1563,7 @@ export default function Reminders() {
           <p className="text-sm font-black text-slate-800 dark:text-slate-100">
             جمع سررسیدهای وصول مطب: {formatCurrency(ledgerSplit.clinicReceivablesTotal)} تومان
           </p>
-          <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1">
             این مبالغ متعلق به حساب صندوق مطب است و هیچ تغییری در کارکرد یا سهم پزشک ایجاد نمی‌کند.
           </p>
         </Card>
@@ -1578,7 +1578,7 @@ export default function Reminders() {
           <p className="text-sm font-black text-slate-800 dark:text-slate-100">
             مانده تسویه‌نشده کارکرد پزشکان: {formatCurrency(ledgerSplit.doctorSettlementsTotal)} تومان
           </p>
-          <p className="text-3xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1">
             محاسبه‌شده صرفاً از درمان‌های تکمیل‌شده هر پزشک طبق قرارداد؛ کاملاً جدا از پرداخت نقد، قسط یا چک بیمار.
           </p>
         </Card>
@@ -1833,7 +1833,7 @@ export default function Reminders() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1846,7 +1846,7 @@ export default function Reminders() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1928,7 +1928,7 @@ export default function Reminders() {
               { value: '14', label: '۱۴ روز قبل' },
             ]}
           />
-          <p className="text-3xs text-slate-400 mt-1.5">
+          <p className="text-2xs text-slate-400 mt-1.5">
             مواردی که کمتر از این فاصله تا سررسید دارند، «فوری» علامت‌گذاری می‌شوند. این آستانه روی همه‌ی دستگاه‌ها
             یکسان است و سرور طبق همین فاصله برای لابراتوار، ایمپلنت و یادآوری‌های دستی پیامک ارسال می‌کند.
           </p>
@@ -1953,13 +1953,13 @@ export default function Reminders() {
           </button>
           {deliveryLogsOpen &&
             (deliveryLogs.length === 0 ? (
-              <p className="text-3xs text-slate-400 mt-2">هنوز پیامک یادآوری‌ای توسط سرور ثبت نشده است.</p>
+              <p className="text-2xs text-slate-400 mt-2">هنوز پیامک یادآوری‌ای توسط سرور ثبت نشده است.</p>
             ) : (
               <div className="mt-2 space-y-1.5 max-h-64 overflow-y-auto">
                 {deliveryLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between gap-2 text-3xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"
+                    className="flex items-center justify-between gap-2 text-2xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"
                   >
                     <span className="text-slate-600 dark:text-slate-300 truncate">{log.recipient || 'بدون شماره'}</span>
                     <span className="text-slate-400 shrink-0">{new Date(log.sent_at).toLocaleString('fa-IR')}</span>
@@ -2108,7 +2108,7 @@ export default function Reminders() {
                           {profile.riskFactors.map((rf, rIdx) => (
                             <span
                               key={rIdx}
-                              className="text-3xs bg-white dark:bg-slate-850 px-2 py-0.5 rounded-lg text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/40"
+                              className="text-2xs bg-white dark:bg-slate-850 px-2 py-0.5 rounded-lg text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/40"
                             >
                               • {rf}
                             </span>

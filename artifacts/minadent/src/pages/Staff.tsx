@@ -969,7 +969,7 @@ export default function Staff() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -990,12 +990,12 @@ export default function Staff() {
                 <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   پرسنل، پزشکان و تسویه کارانه
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>{toPersianDigits(filterCounts.active || stats.total)} همکار فعال</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-stone-300/85 font-medium line-clamp-1 mt-0.5">
+              <p className="text-2xs sm:text-xs text-stone-300/85 font-medium line-clamp-1 mt-0.5">
                 مدیریت همکاران، قراردادها، حقوق، و تسویه مستقل کارانه پزشکان
               </p>
             </div>
@@ -1468,7 +1468,7 @@ export default function Staff() {
                             <td className="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-slate-400">
                               <span className="font-bold text-slate-700 dark:text-slate-300">{log.actor_name}</span>
                               {log.actor_role && (
-                                <span className="text-3xs text-slate-400 mr-1">({log.actor_role})</span>
+                                <span className="text-2xs text-slate-400 mr-1">({log.actor_role})</span>
                               )}
                             </td>
                           </tr>
@@ -1516,7 +1516,7 @@ export default function Staff() {
             >
               <span>{f.label}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-bold ${
+                className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-bold ${
                   isActive
                     ? 'bg-white/25 text-white'
                     : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
@@ -1691,7 +1691,7 @@ export default function Staff() {
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
                             <div
-                              className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border ${
+                              className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-xs font-bold shrink-0 border ${
                                 isDoctor
                                   ? 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800'
                                   : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
@@ -1703,13 +1703,13 @@ export default function Staff() {
                               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                                 <span>{s.full_name}</span>
                                 {s.is_clinic_owner && (
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-3xs font-bold border border-amber-200 dark:border-amber-800">
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-2xs font-bold border border-amber-200 dark:border-amber-800">
                                     <Award size={9} /> مالک
                                   </span>
                                 )}
                               </div>
                               {s.hire_date && (
-                                <span className="text-3xs text-slate-400 block mt-0.5">
+                                <span className="text-2xs text-slate-400 block mt-0.5">
                                   استخدام: {toJalaliDisplay(s.hire_date)}
                                 </span>
                               )}
@@ -1720,7 +1720,7 @@ export default function Staff() {
                           <div className="space-y-1">
                             <Badge color={meta.color}>{meta.label}</Badge>
                             {isDoctor && s.specialty && (
-                              <span className="text-3xs text-slate-500 dark:text-slate-400 block font-medium">
+                              <span className="text-2xs text-slate-500 dark:text-slate-400 block font-medium">
                                 تخصص: {s.specialty}
                               </span>
                             )}
@@ -1763,13 +1763,13 @@ export default function Staff() {
                                 )}
                               </div>
                             ) : (
-                              <span className="text-slate-400 text-3xs">بدون شماره</span>
+                              <span className="text-slate-400 text-2xs">بدون شماره</span>
                             )}
                             {s.email && (
                               <a
                                 href={`mailto:${s.email}`}
                                 dir="ltr"
-                                className="text-3xs text-slate-400 hover:text-teal-600 truncate block max-w-[130px]"
+                                className="text-2xs text-slate-400 hover:text-teal-600 truncate block max-w-[130px]"
                                 title={s.email}
                               >
                                 {s.email}
@@ -1785,7 +1785,7 @@ export default function Staff() {
                               </span>
                             )}
                             {isDoctor && (
-                              <span className="text-3xs text-teal-600 dark:text-teal-400 font-bold block">
+                              <span className="text-2xs text-teal-600 dark:text-teal-400 font-bold block">
                                 {s.share_type === 'net_split'
                                   ? `کارانه: ${toPersianDigits(s.share_percentage ?? 50)}٪ خالص`
                                   : s.share_type === 'percentage'
@@ -1799,7 +1799,7 @@ export default function Staff() {
                           {login ? (
                             <div className="flex items-center gap-1.5">
                               <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-bold ${
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-bold ${
                                   login.isActive
                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
                                     : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
@@ -1822,7 +1822,7 @@ export default function Staff() {
                               </button>
                             </div>
                           ) : (
-                            <span className="text-3xs text-slate-400">بدون حساب</span>
+                            <span className="text-2xs text-slate-400">بدون حساب</span>
                           )}
                         </td>
                         <td className="py-3 px-3">

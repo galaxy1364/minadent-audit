@@ -1234,7 +1234,7 @@ export default function Laboratory() {
                             href={`tel:${pPhone}`}
                             aria-label={`تماس با بیمار ${patient ? `${patient.first_name} ${patient.last_name}` : ''}`}
                             title={`تماس مستقیم با بیمار (${pPhone})`}
-                            className="press-scale min-w-[38px] min-h-[38px] p-2 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center justify-center cursor-pointer"
+                            className="press-scale min-w-[44px] min-h-[44px] p-2 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center justify-center cursor-pointer"
                             onClick={() => chimes.playPop()}
                           >
                             <Phone size={14} />
@@ -1502,7 +1502,7 @@ export default function Laboratory() {
                       </button>
                       {p?.file_number && (
                         <span
-                          className="inline-block text-3xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5"
+                          className="inline-block text-2xs font-mono font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded mt-0.5"
                           dir="ltr"
                         >
                           #{toPersianDigits(p.file_number)}
@@ -1515,22 +1515,22 @@ export default function Laboratory() {
                   <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1">
                     <span>{workTypeMeta?.label || o.work_type || 'سفارش'}</span>
                     {o.tooth_number && (
-                      <span className="text-3xs px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-bold">
+                      <span className="text-2xs px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-bold">
                         {toothLabel(o.tooth_number)}
                       </span>
                     )}
                   </div>
-                  {o.shade && <p className="text-3xs text-slate-400 mt-0.5">رنگ: {o.shade}</p>}
+                  {o.shade && <p className="text-2xs text-slate-400 mt-0.5">رنگ: {o.shade}</p>}
                 </td>
                 <td className="py-3 px-3 text-slate-700 dark:text-slate-200">
                   <span className="font-medium">{getLabName(o.lab_id)}</span>
-                  <p className="text-3xs text-slate-400 mt-0.5">{getDoctorName(o.doctor_id)}</p>
+                  <p className="text-2xs text-slate-400 mt-0.5">{getDoctorName(o.doctor_id)}</p>
                 </td>
                 <td className="py-3 px-3">
                   <div className="flex flex-col gap-1 items-start">
                     <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
                     {formatShelfLocation(o) ? (
-                      <span className="text-3xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80">
+                      <span className="text-2xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded border border-teal-200/80">
                         قفسه {toPersianDigits(formatShelfLocation(o)!)}
                       </span>
                     ) : null}
@@ -1538,19 +1538,19 @@ export default function Laboratory() {
                 </td>
                 <td className="py-3 px-3">
                   {dl.kind === 'late' ? (
-                    <span className="text-3xs font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 border border-rose-200">
+                    <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 border border-rose-200">
                       تاخیر {toPersianDigits(dl.days)} روز
                     </span>
                   ) : dl.kind === 'due_today' ? (
-                    <span className="text-3xs font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 border border-amber-200">
+                    <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 border border-amber-200">
                       امروز
                     </span>
                   ) : o.deadline ? (
-                    <span className="text-3xs text-slate-600 dark:text-slate-300">
+                    <span className="text-2xs text-slate-600 dark:text-slate-300">
                       {toJalaliStringPretty(o.deadline)} ({toPersianDigits(dl.days)} روز)
                     </span>
                   ) : (
-                    <span className="text-3xs text-slate-400">—</span>
+                    <span className="text-2xs text-slate-400">—</span>
                   )}
                 </td>
                 <td className="py-3 px-3 font-bold text-slate-700 dark:text-slate-200">
@@ -1561,7 +1561,7 @@ export default function Laboratory() {
                     {next && (
                       <button
                         onClick={() => advanceClinicStep(o, next.key)}
-                        className="press-scale min-h-[38px] px-2.5 rounded-xl text-white text-3xs font-bold shadow-xs flex items-center gap-1"
+                        className="press-scale min-h-[44px] px-2.5 rounded-xl text-white text-2xs font-bold shadow-xs flex items-center gap-1"
                         style={{ backgroundColor: MILESTONE_COLORS[next.key] }}
                         title={next.label}
                       >
@@ -1573,7 +1573,7 @@ export default function Laboratory() {
                         href={`tel:${p.phone}`}
                         aria-label={`تماس تلفنی با بیمار ${p.first_name || ''} ${p.last_name || ''}`}
                         title={`تماس مستقیم با بیمار (${p.phone})`}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer"
                         onClick={() => chimes.playPop()}
                       >
                         <Phone size={14} />
@@ -1584,7 +1584,7 @@ export default function Laboratory() {
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${p ? `${p.first_name} ${p.last_name}` : 'بیمار'} عزیز، وضعیت سفارش کار دندانپزشکی شما: «${statusMeta.label}».`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
                         title="پیام در واتساپ"
                       >
                         <MessageSquare size={14} />
@@ -1592,7 +1592,7 @@ export default function Laboratory() {
                     )}
                     <button
                       onClick={() => openEditOrderModal(o)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       title="ویرایش سفارش"
                     >
                       <Edit2 size={14} />
@@ -1826,13 +1826,13 @@ export default function Laboratory() {
                         href={`tel:${lab.phone}`}
                         aria-label={`تماس با لابراتوار ${lab.name}`}
                         title={`تماس مستقیم با لابراتوار (${lab.phone})`}
-                        className="min-h-[40px] px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors cursor-pointer"
+                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors cursor-pointer"
                       >
                         <Phone size={13} className="text-teal-600 shrink-0" />
                         <span dir="ltr" className="font-bold">
                           {toPersianDigits(lab.phone)}
                         </span>
-                        <span className="text-3xs text-teal-600 mr-auto font-medium">تماس مستقیم</span>
+                        <span className="text-2xs text-teal-600 mr-auto font-medium">تماس مستقیم</span>
                       </a>
                     )}
                     {lab.email && (
@@ -1855,11 +1855,11 @@ export default function Laboratory() {
                   <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <div className="flex-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center">
                       <p className="text-lg font-bold text-slate-700 dark:text-slate-200">{toPersianDigits(labOrdersCount)}</p>
-                      <p className="text-3xs text-slate-400">کل سفارش‌ها</p>
+                      <p className="text-2xs text-slate-400">کل سفارش‌ها</p>
                     </div>
                     <div className="flex-1 p-2 rounded-lg bg-warning-50 dark:bg-amber-950/30 text-center">
                       <p className="text-lg font-bold text-warning-700 dark:text-amber-300">{toPersianDigits(activeOrders)}</p>
-                      <p className="text-3xs text-slate-400">در حال انجام</p>
+                      <p className="text-2xs text-slate-400">در حال انجام</p>
                     </div>
                   </div>
 
@@ -2427,7 +2427,7 @@ export default function Laboratory() {
               className={`w-7 h-7 rounded-full border-2 border-teal-300 dark:border-teal-600 border-t-teal-600 dark:border-t-teal-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-teal-600 font-medium">
+            <span className="text-2xs text-teal-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -2482,28 +2482,28 @@ export default function Laboratory() {
         {/* 4 Compact Clinical Capacity Capsules (Obsidian Glass) */}
         <div data-testid="lab-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10">
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">کل سفارش‌های فعال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">کل سفارش‌های فعال</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.total)} سفارش
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">در حال ساخت لابراتوار</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">در حال ساخت لابراتوار</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.inProgress)} سفارش
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">آماده تحویل به مطب</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">آماده تحویل به مطب</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.readyCount)} کست / پروتز
             </span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between text-right">
-            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">تحویل‌شده به بیمار</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">تحویل‌شده به بیمار</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.deliveredCount)} تحویل قطعی
             </span>
@@ -2547,7 +2547,7 @@ export default function Laboratory() {
               }`}
             >
               <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-3xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-amber-400/20 text-amber-200' : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300'}`}>
                 {toPersianDigits(pill.count)}
               </span>
             </button>

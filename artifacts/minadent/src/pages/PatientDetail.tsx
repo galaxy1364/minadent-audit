@@ -2179,7 +2179,7 @@ export default function PatientDetail() {
                   {age !== null && <span className="font-medium">{toPersianDigits(age)} ساله</span>}
                   {patient.gender && <span>{patient.gender === 'male' ? '• آقا' : '• خانم'}</span>}
                   {patient.blood_type && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-3xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                       {patient.blood_type}
                     </span>
@@ -2259,7 +2259,7 @@ export default function PatientDetail() {
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-500/20 border border-rose-400/35 text-rose-100 text-xs">
                   <CreditCard size={14} className="text-rose-300 shrink-0" />
                   <div>
-                    <span className="text-3xs text-rose-200 block leading-none">بدهی بیمار</span>
+                    <span className="text-2xs text-rose-200 block leading-none">بدهی بیمار</span>
                     <span className="font-extrabold tabular-nums">{formatCurrency(patientBalance.balance)} ت</span>
                   </div>
                   <button
@@ -2371,7 +2371,7 @@ export default function PatientDetail() {
                   h.tap()
                   switchTab('labOrders')
                 }}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-3xs shrink-0 transition-colors press-scale touch-manipulation"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-2xs shrink-0 transition-colors press-scale touch-manipulation"
               >
                 پیگیری کارتابل
               </button>
@@ -2447,7 +2447,7 @@ export default function PatientDetail() {
                 <Stethoscope size={16} className="text-emerald-300 shrink-0" />
                 <span>{toPersianDigits(treatments.length)} درمان فعال • خط روند بالینی</span>
               </span>
-              <span className="text-3xs text-amber-200">
+              <span className="text-2xs text-amber-200">
                 {dentifyTimelineExpanded ? 'بستن جزئیات ^' : 'مشاهده جزئیات ∨'}
               </span>
             </button>
@@ -2461,12 +2461,12 @@ export default function PatientDetail() {
                       <Clock size={14} className="text-teal-600 shrink-0" />
                       <span>خط روند درمان بیمار (Live Clinical Timeline)</span>
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-3xs font-black shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-2xs font-black shrink-0">
                       پروتکل ایمپلنت
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-1 text-center text-3xs font-bold pt-1">
+                  <div className="grid grid-cols-5 gap-1 text-center text-2xs font-bold pt-1">
                     <div className="flex flex-col items-center gap-1">
                       <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                         ✓
@@ -2538,7 +2538,7 @@ export default function PatientDetail() {
                               <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
                                 {t.procedure_name || 'درمان'}
                               </h5>
-                              <p className="text-3xs text-slate-500 mt-0.5 truncate">
+                              <p className="text-2xs text-slate-500 mt-0.5 truncate">
                                 پزشک: {getDoctorName(t.doctor_id)}
                                 {t.tooth_surface ? ` • سطح: ${formatSurfaces(t.tooth_surface)}` : ''}
                               </p>
@@ -2546,7 +2546,7 @@ export default function PatientDetail() {
                           </div>
 
                           <div className="text-left font-mono shrink-0">
-                            <span className={`px-2 py-0.5 rounded-lg text-3xs font-black block text-center mb-1 ${stCls}`}>
+                            <span className={`px-2 py-0.5 rounded-lg text-2xs font-black block text-center mb-1 ${stCls}`}>
                               {stLabel}
                             </span>
                             <span className="text-xs font-black text-slate-800 dark:text-slate-200">
@@ -2757,7 +2757,7 @@ export default function PatientDetail() {
 
             {/* Quick Specialized Clinical Protocols Rail */}
             <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-right">
-              <span className="text-3xs font-black text-purple-700 dark:text-purple-300 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی بالینی:</span>
+              <span className="text-2xs font-black text-purple-700 dark:text-purple-300 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی بالینی:</span>
 
               <button
                 type="button"
@@ -2852,7 +2852,7 @@ export default function PatientDetail() {
                 h.tap()
                 setEditModalOpen(true)
               }}
-              className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
+              className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
             >
               <Edit2 size={14} />
               <span>ویرایش</span>
@@ -2885,7 +2885,7 @@ export default function PatientDetail() {
                   h.tap()
                   chimes.playPop()
                 }}
-                className="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
+                className="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
               >
                 <PhoneCall size={14} />
                 <span>تماس مستقیم</span>
@@ -2929,7 +2929,7 @@ export default function PatientDetail() {
                 h.tap()
                 setEditModalOpen(true)
               }}
-              className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
+              className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 font-bold flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 transition-colors press-scale touch-manipulation cursor-pointer"
             >
               <FileHeart size={14} />
               <span>ویرایش سوابق</span>
@@ -3409,7 +3409,7 @@ export default function PatientDetail() {
                       onClick={() => advanceStatus(t)}
                       disabled={isDone}
                       aria-label={isDone ? 'انجام شده' : `ثبت پیشرفت برای ${t.procedure_name || 'درمان'}`}
-                      className={`shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all-smooth ${
+                      className={`shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border-2 flex items-center justify-center transition-all-smooth ${
                         isDone
                           ? 'bg-success-600 border-success-600 text-white'
                           : 'border-slate-300 hover:border-primary-600 hover:bg-primary-50'
@@ -3833,7 +3833,7 @@ export default function PatientDetail() {
                             فاز {toPersianDigits(ph.phase_number)}: {ph.title}
                           </span>
                           {ph.estimated_duration_days && (
-                            <span className="text-3xs text-slate-400 block">
+                            <span className="text-2xs text-slate-400 block">
                               طول دوره: {toPersianDigits(ph.estimated_duration_days)} روز
                             </span>
                           )}
@@ -3897,7 +3897,7 @@ export default function PatientDetail() {
                 <div key={p.id} className="relative flex gap-3">
                   <div className="flex flex-col items-center">
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                      className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
                         p.status === 'completed'
                           ? 'bg-success-500 text-white'
                           : p.status === 'in_progress'
@@ -4009,7 +4009,7 @@ export default function PatientDetail() {
                     {signature.image && (
                       <div className="mt-2 inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src={signature.image} alt="امضا" className="h-6 max-w-[80px] object-contain" />
-                        <span className="text-3xs text-slate-600 dark:text-slate-300 font-bold">
+                        <span className="text-2xs text-slate-600 dark:text-slate-300 font-bold">
                           {integrity ? integrity.statusMessageFa : 'تصویر امضا بدون اثر انگشت ثبت‌شده'}
                         </span>
                       </div>
@@ -5033,7 +5033,7 @@ export default function PatientDetail() {
                         type="button"
                         aria-label={isSelected ? 'لغو انتخاب تصویر' : 'انتخاب تصویر جهت عملیات دسته‌ای'}
                         aria-pressed={isSelected}
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-primary-700 text-white shadow-sm'
                             : 'bg-black/50 text-white/90 hover:bg-black/70'
@@ -5564,7 +5564,7 @@ export default function PatientDetail() {
                     {/* Category Capsule on Image */}
                     <div className="absolute top-2 right-2">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-3xs font-bold backdrop-blur-md shadow-xs ${meta.color}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-2xs font-bold backdrop-blur-md shadow-xs ${meta.color}`}
                       >
                         <span>{meta.icon}</span>
                         <span>{meta.label}</span>
@@ -5574,7 +5574,7 @@ export default function PatientDetail() {
                     {/* Tooth Number Capsule if present */}
                     {img.tooth_number && (
                       <div className="absolute bottom-2 right-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-black/70 text-white font-mono text-3xs font-bold">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-black/70 text-white font-mono text-2xs font-bold">
                           دندان {toothLabel(img.tooth_number)}
                         </span>
                       </div>
@@ -5583,7 +5583,7 @@ export default function PatientDetail() {
                     {/* Date on Image */}
                     {img.taken_at && (
                       <div className="absolute bottom-2 left-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-black/70 text-slate-200 font-mono text-3xs">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-black/70 text-slate-200 font-mono text-2xs">
                           {toJalaliString(img.taken_at)}
                         </span>
                       </div>
@@ -5604,7 +5604,7 @@ export default function PatientDetail() {
 
                   {/* Action Buttons Bar */}
                   <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-                    <span className="text-3xs text-primary-600 dark:text-primary-400 font-bold group-hover:underline">
+                    <span className="text-2xs text-primary-600 dark:text-primary-400 font-bold group-hover:underline">
                       مشاهده و بزرگنمایی
                     </span>
 
@@ -7090,7 +7090,7 @@ export default function PatientDetail() {
                 <label className="text-xs font-bold text-slate-800 dark:text-slate-100 block">
                   ماهیت چک: {chequeForm.isGuarantee ? 'چک ضمانت (امانی)' : 'چک پرداخت درمان (وصولی)'}
                 </label>
-                <p className="text-3xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {chequeForm.isGuarantee
                     ? 'این چک بابت ضمانت اقساط نزد صندوق نگهداری می‌شود و تا پایان تسویه وصول نمی‌گردد.'
                     : 'این چک بابت هزینه درمان دریافت شده و در موعد سررسید به حساب واریز می‌شود.'}
@@ -7191,7 +7191,7 @@ export default function PatientDetail() {
                     {formatCurrency(chequeToTransfer.amount)} تومان
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-3xs text-sky-600 dark:text-sky-400 flex-wrap">
+                <div className="flex items-center gap-2 text-2xs text-sky-600 dark:text-sky-400 flex-wrap">
                   <span>بانک: {chequeToTransfer.bank_name || '-'}</span>
                   <span>سریال: {chequeToTransfer.cheque_number || '-'}</span>
                   <span>سررسید: {toJalaliStringPretty(chequeToTransfer.due_date)}</span>
@@ -7286,7 +7286,7 @@ export default function PatientDetail() {
                     {formatCurrency(chequeToReturn.amount)} تومان
                   </span>
                 </div>
-                <p className="text-3xs text-teal-600 dark:text-teal-400">
+                <p className="text-2xs text-teal-600 dark:text-teal-400">
                   این چک به عنوان وثیقه نگهداری شده و اکنون پس از تسویه حساب آماده تحویل فیزیکی به بیمار است.
                 </p>
               </div>
@@ -7371,7 +7371,7 @@ export default function PatientDetail() {
                         <span>{toJalaliStringPretty(row.due_date)}</span>
                       </div>
                       <p className="font-extrabold text-primary-600 dark:text-primary-400 mt-1">
-                        {formatCurrency(row.amount)} <span className="text-3xs font-normal">ت</span>
+                        {formatCurrency(row.amount)} <span className="text-2xs font-normal">ت</span>
                       </p>
                     </div>
                   ))}

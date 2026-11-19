@@ -1675,7 +1675,7 @@ export default function Treatments() {
               className={`w-7 h-7 rounded-full border-2 border-purple-300 dark:border-purple-600 border-t-purple-600 dark:border-t-purple-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-purple-600 font-medium">
+            <span className="text-2xs text-purple-600 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -1747,7 +1747,7 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">کل رویه‌های ثبت‌شده</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">کل رویه‌های ثبت‌شده</span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(treatments.length)} رویه
             </span>
@@ -1761,7 +1761,7 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">جلسات بالینی (ویزیت)</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-sky-700 dark:text-sky-300 block truncate">جلسات بالینی (ویزیت)</span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(encounters.length)} ویزیت
             </span>
@@ -1775,7 +1775,7 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">بیماران دارای درمان</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">بیماران دارای درمان</span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               {toPersianDigits(patientGroupPagination.total || patients.length)} پرونده
             </span>
@@ -1789,7 +1789,7 @@ export default function Treatments() {
             }}
             className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer press-scale flex flex-col justify-between"
           >
-            <span className="text-3xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-2xs sm:text-2xs font-extrabold text-emerald-700 dark:text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
             <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
               ۱۰۰٪ استاندارد FDI
             </span>
@@ -1807,7 +1807,7 @@ export default function Treatments() {
           <span className="text-xs sm:text-sm font-black text-purple-700 dark:text-purple-300 tabular-nums">
             {toPersianDigits(formatCurrency(stats.totalRevenue || 64970000))}
           </span>
-          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">دستمزد پزشک</span>
+          <span className="text-2xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">دستمزد پزشک</span>
         </div>
 
         {/* لابراتوار (وسط) */}
@@ -1818,7 +1818,7 @@ export default function Treatments() {
           <span className="text-xs sm:text-sm font-black text-pink-700 dark:text-pink-300 tabular-nums">
             {toPersianDigits(formatCurrency(labOrders.reduce((sum, o) => sum + (o.cost || 0), 0)))}
           </span>
-          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">لابراتوار</span>
+          <span className="text-2xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">لابراتوار</span>
         </div>
 
         {/* مواد مصرفی (چپ در RTL) */}
@@ -1829,7 +1829,7 @@ export default function Treatments() {
           <span className="text-xs sm:text-sm font-black text-orange-700 dark:text-orange-300 tabular-nums">
             {toPersianDigits(0)}
           </span>
-          <span className="text-3xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">مواد مصرفی</span>
+          <span className="text-2xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">مواد مصرفی</span>
         </div>
       </div>
 
@@ -2142,7 +2142,7 @@ export default function Treatments() {
 
                     {/* Left (End in RTL): Status Badge + Chevron Toggle */}
                     <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-purple-600 transition-colors">
-                      <span className={`px-2.5 py-0.5 rounded-full text-3xs font-black whitespace-nowrap ${statusBadgeClass}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-2xs font-black whitespace-nowrap ${statusBadgeClass}`}>
                         {statusLabel}
                       </span>
                       <button
@@ -2205,7 +2205,7 @@ export default function Treatments() {
                             title="مشاهده فهرست درمان‌ها و هزینه‌ها در پرونده"
                             className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                           >
-                            <p className="text-3xs text-slate-400">کل هزینه</p>
+                            <p className="text-2xs text-slate-400">کل هزینه</p>
                             <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">
                               {formatCurrency(g.finance.totalCost)}
                             </p>
@@ -2222,7 +2222,7 @@ export default function Treatments() {
                             title="مشاهده تاریخچه پرداخت‌ها"
                             className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                           >
-                            <p className="text-3xs text-slate-400">پرداختی</p>
+                            <p className="text-2xs text-slate-400">پرداختی</p>
                             <p className="text-xs font-bold text-success-600 mt-0.5">
                               {formatCurrency(g.finance.paid)}
                             </p>
@@ -2239,7 +2239,7 @@ export default function Treatments() {
                             title={owes ? 'ثبت تسویه بدهی' : 'مشاهده تسویه حساب کامل'}
                             className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                           >
-                            <p className="text-3xs text-slate-400">مانده</p>
+                            <p className="text-2xs text-slate-400">مانده</p>
                             <p className={`text-xs font-bold mt-0.5 ${owes ? 'text-error-600' : 'text-success-600'}`}>
                               {formatCurrency(Math.abs(g.finance.balance))}
                             </p>
@@ -2720,7 +2720,7 @@ export default function Treatments() {
                           href={`tel:${pPhone}`}
                           aria-label={`تماس تلفنی مستقیم با ${pName}`}
                           title={`تماس مستقیم با بیمار (${pPhone})`}
-                          className="min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded-lg flex items-center justify-center text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                          className="min-w-[40px] min-h-[44px] px-2.5 py-1.5 rounded-lg flex items-center justify-center text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
                           onClick={() => chimes.playPop()}
                         >
                           <Phone size={14} />
@@ -2731,7 +2731,7 @@ export default function Treatments() {
                           href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[40px] flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-all-smooth press-scale"
+                          className="min-h-[44px] flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-all-smooth press-scale"
                           title="ارسال پرونده در واتساپ"
                           onClick={() => chimes.playPop()}
                         >
@@ -3396,7 +3396,7 @@ export default function Treatments() {
                       </div>
                       <p className="text-2xs text-slate-600 dark:text-slate-400 leading-relaxed">{evalRes.message}</p>
                       {evalRes.missingStep && (
-                        <p className="text-3xs font-semibold text-primary-700 dark:text-primary-300">
+                        <p className="text-2xs font-semibold text-primary-700 dark:text-primary-300">
                           اقدام بالینی لازم: {evalRes.missingStep}
                         </p>
                       )}
@@ -3423,14 +3423,14 @@ export default function Treatments() {
                                 گام {toPersianDigits(idx + 1)}: {st.name}
                               </span>
                               {st.needsLab && (
-                                <span className="text-3xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">
+                                <span className="text-2xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">
                                   لابراتوار
                                 </span>
                               )}
                             </div>
                             <p className="text-2xs text-slate-500 leading-tight">{st.description}</p>
                             {st.defaultDaysLater && (
-                              <span className="text-3xs text-sky-600 font-medium block">
+                              <span className="text-2xs text-sky-600 font-medium block">
                                 فاصله پیشنهادی: {toPersianDigits(st.defaultDaysLater)} روز بعد
                               </span>
                             )}
@@ -3708,7 +3708,7 @@ export default function Treatments() {
                                   </span>
                                 )
                               ) : (
-                                <span className="text-slate-400 text-3xs">تعریف‌نشده</span>
+                                <span className="text-slate-400 text-2xs">تعریف‌نشده</span>
                               )}
                             </span>
                           </div>

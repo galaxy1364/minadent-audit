@@ -281,12 +281,12 @@ export default function CalendarPage() {
                 <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
                   تقویم جامع بالینی و زمان‌بندی کلینیک
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-3xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck size={11} strokeWidth={2.6} />
                   <span>هماهنگ با شیفت‌های کاری پزشکان و یادآوری خودکار</span>
                 </span>
               </div>
-              <p className="text-3xs sm:text-xs text-stone-300/85 mt-0.5">
+              <p className="text-2xs sm:text-xs text-stone-300/85 mt-0.5">
                 همه‌ی نوبت‌ها، مهلت‌های لابراتوار، جراحی‌های ایمپلنت و رویدادهای درمانی در تقویم خورشیدی
               </p>
             </div>
@@ -363,7 +363,7 @@ export default function CalendarPage() {
       >
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-black text-slate-900 dark:text-white">نمای تقویم خورشیدی و رخدادها</h2>
-          <span className="px-2.5 py-0.5 rounded-full text-3xs font-black bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800">
+          <span className="px-2.5 py-0.5 rounded-full text-2xs font-black bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800">
             {toJalaliStringPretty(selectedDate)}
           </span>
         </div>

@@ -1185,7 +1185,7 @@ export default function Appointments() {
               className={`w-7 h-7 rounded-full border-2 border-primary-300 dark:border-primary-600 border-t-primary-600 dark:border-t-primary-400 ${ptr.isRefreshing ? 'animate-spin' : ''}`}
               style={{ transform: `scale(${0.6 + ptr.pullProgress * 0.4})` }}
             />
-            <span className="text-3xs text-primary-500 font-medium">
+            <span className="text-2xs text-primary-500 font-medium">
               {ptr.isRefreshing ? 'در حال به‌روزرسانی...' : 'برای به‌روزرسانی بکشید'}
             </span>
           </div>
@@ -1193,14 +1193,14 @@ export default function Appointments() {
       )}
       {/* ═══ MinaDental Floot Account & Navigation Bar (rendered only if NOT inLayout to eliminate duplication) ═══ */}
       {!inLayout && (
-        <div className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-3xs sm:text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
+        <div className="flex items-center justify-between gap-1.5 px-3 py-1 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/50 dark:border-slate-800/50 text-2xs sm:text-xs shadow-2xs backdrop-blur-xs" data-testid="floot-account-bar">
           <div className="text-right flex items-center gap-1.5">
             <span className="text-slate-400 font-medium">حساب: </span>
             <span className="font-extrabold text-slate-800 dark:text-slate-100">
               {profile?.full_name || 'Mostafa Hasanvand'}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-3xs">
+          <div className="flex items-center gap-2 text-2xs">
             <button
               type="button"
               onClick={() => navigate('/staff')}
@@ -1230,7 +1230,7 @@ export default function Appointments() {
 
       {/* ═══ Safety Testing Advisory Banner ══════════════ */}
       {!inLayout && showTestBanner && (
-        <div className="px-3 py-1.5 rounded-xl bg-purple-50/60 dark:bg-slate-900/80 border border-purple-200/50 dark:border-purple-900/40 flex items-center justify-between gap-2 text-3xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
+        <div className="px-3 py-1.5 rounded-xl bg-purple-50/60 dark:bg-slate-900/80 border border-purple-200/50 dark:border-purple-900/40 flex items-center justify-between gap-2 text-2xs text-slate-700 dark:text-slate-300 shadow-2xs" data-testid="floot-safety-banner">
           <button
             type="button"
             onClick={() => setShowTestBanner(false)}
@@ -1643,12 +1643,12 @@ export default function Appointments() {
               <h3 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 flex items-center gap-1.5 justify-end">
                 <span>{toJalaliStringPretty(selectedCalDate)}</span>
                 {getHoliday(toJalaliString(selectedCalDate)) && (
-                  <span className="status-pill bg-error-50 text-error-600 text-3xs">
+                  <span className="status-pill bg-error-50 text-error-600 text-2xs">
                     {getHoliday(toJalaliString(selectedCalDate))}
                   </span>
                 )}
               </h3>
-              <p className="text-3xs text-slate-400 dark:text-slate-500 mt-0.5">
+              <p className="text-2xs text-slate-400 dark:text-slate-500 mt-0.5">
                 {toPersianDigits(appointments.filter((a) => a.date === selectedCalDate).length)} نوبت ثبت‌شده در این روز
               </p>
             </div>
@@ -1707,14 +1707,14 @@ export default function Appointments() {
                         >
                           {toPersianDigits(appt.start_time)}
                         </button>
-                        <span className={`status-pill ${sm.bg} ${sm.color} text-3xs`}>{sm.label}</span>
+                        <span className={`status-pill ${sm.bg} ${sm.color} text-2xs`}>{sm.label}</span>
                       </div>
 
                       <div className="flex-1 min-w-0 text-right">
                         <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 truncate group-hover:text-purple-600 transition-colors">
                           {patientName(appt)} • {tm.label}
                         </p>
-                        <p className="text-3xs text-slate-400 mt-0.5 truncate">
+                        <p className="text-2xs text-slate-400 mt-0.5 truncate">
                           پزشک: {doctorName(appt)} {unitName(appt) ? `• ${unitName(appt)}` : ''}
                         </p>
                       </div>
@@ -1735,7 +1735,7 @@ export default function Appointments() {
                             h.tap()
                             setSelectedDrawerAppt(appt)
                           }}
-                          className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 flex items-center justify-center hover:bg-purple-100 hover:text-purple-600"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 flex items-center justify-center hover:bg-purple-100 hover:text-purple-600"
                           title="جزئیات پرونده و نوبت"
                         >
                           <ChevronLeft size={16} />
@@ -1761,7 +1761,7 @@ export default function Appointments() {
                     </button>
 
                     <div className="flex-1 text-right">
-                      <span className="text-3xs text-slate-400 dark:text-slate-500 font-medium">
+                      <span className="text-2xs text-slate-400 dark:text-slate-500 font-medium">
                         اسلات خالی — آماده پذیرش و رزرو نوبت
                       </span>
                     </div>
@@ -1769,7 +1769,7 @@ export default function Appointments() {
                     <button
                       type="button"
                       onClick={() => openWizard(null, { date: selectedCalDate, start_time: slot, end_time: addMinutes(slot, 30) })}
-                      className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 hover:bg-purple-600 hover:text-white text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-3xs font-black shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 hover:bg-purple-600 hover:text-white text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-2xs font-black shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
                     >
                       <Plus size={12} strokeWidth={2.4} /> رزرو این ساعت
                     </button>
@@ -1867,7 +1867,7 @@ export default function Appointments() {
                           </span>
                           {appt.patient?.file_number && (
                             <span
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-3xs font-mono font-bold"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-2xs font-mono font-bold"
                               dir="ltr"
                               title="شماره پرونده"
                             >
@@ -1888,14 +1888,14 @@ export default function Appointments() {
 
                         {/* Line 2: Time & Doctor & Unit & Fee */}
                         <div className="flex items-center justify-start gap-2 flex-wrap">
-                          <span className="time-badge !min-w-[40px] !text-3xs !py-0.5">
+                          <span className="time-badge !min-w-[40px] !text-2xs !py-0.5">
                             {toPersianDigits(appt.start_time)}
                           </span>
-                          <span className="text-3xs text-slate-600 dark:text-slate-400 font-bold">
+                          <span className="text-2xs text-slate-600 dark:text-slate-400 font-bold">
                             {doctorName(appt)}
                           </span>
                           {unitName(appt) && (
-                            <span className="text-3xs text-teal-600 dark:text-teal-400 font-medium flex items-center gap-0.5">
+                            <span className="text-2xs text-teal-600 dark:text-teal-400 font-medium flex items-center gap-0.5">
                               <Armchair size={11} /> {unitName(appt)}
                             </span>
                           )}
@@ -1908,7 +1908,7 @@ export default function Appointments() {
                                 if (appt.patient_id)
                                   navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
                               }}
-                              className="font-mono text-3xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                              className="font-mono text-2xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                             >
                               {toPersianDigits(formatCurrency(appt.estimated_fee))} ت
                             </button>
@@ -1919,7 +1919,7 @@ export default function Appointments() {
 
                     {/* Left (End in RTL): Status Pill + Chevron Arrow */}
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-3xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 rounded-full border border-purple-200/60 dark:border-purple-800/60 whitespace-nowrap">
+                      <span className="text-2xs text-purple-700 dark:text-purple-300 font-bold bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 rounded-full border border-purple-200/60 dark:border-purple-800/60 whitespace-nowrap">
                         {sm.label}
                       </span>
                       <div className="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-all shrink-0">
@@ -1941,7 +1941,7 @@ export default function Appointments() {
                           if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'treatments' } })
                           else navigate('/treatments')
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-3xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-2xs font-bold flex items-center gap-1 border border-purple-200/50 dark:border-purple-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         درمان‌های بیمار ↗
                       </button>
@@ -1952,7 +1952,7 @@ export default function Appointments() {
                           if (appt.patient_id) navigate(`/patients/${appt.patient_id}`, { state: { initialTab: 'payments' } })
                           else navigate('/billing')
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-3xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-2xs font-bold flex items-center gap-1 border border-emerald-200/50 dark:border-emerald-800/40 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         امور مالی بیمار ↗
                       </button>
@@ -1962,7 +1962,7 @@ export default function Appointments() {
                           h.tap()
                           navigate('/implants')
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-3xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 text-2xs font-bold flex items-center gap-1 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         روند ایمپلنت ↗
                       </button>
@@ -2004,7 +2004,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'confirmed')}
-                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-3xs font-bold border border-primary-200/60 cursor-pointer whitespace-nowrap touch-manipulation"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-2xs font-bold border border-primary-200/60 cursor-pointer whitespace-nowrap touch-manipulation"
                           title="تایید نوبت"
                         >
                           تایید نوبت
@@ -2014,7 +2014,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'arrived')}
-                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-3xs font-bold border border-teal-200/60 cursor-pointer whitespace-nowrap touch-manipulation"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-2xs font-bold border border-teal-200/60 cursor-pointer whitespace-nowrap touch-manipulation"
                           title="اعلام حضور در مطب"
                         >
                           حضور بیمار
@@ -2024,7 +2024,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'in_chair')}
-                          className="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-3xs font-bold border border-amber-200/60 cursor-pointer"
+                          className="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-2xs font-bold border border-amber-200/60 cursor-pointer"
                           title="ورود به یونیت"
                         >
                           روی یونیت
@@ -2034,7 +2034,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => quickStatus(appt, 'completed')}
-                          className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-3xs font-bold border border-emerald-200/60 cursor-pointer"
+                          className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-2xs font-bold border border-emerald-200/60 cursor-pointer"
                           title="تکمیل نوبت"
                         >
                           تکمیل درمان
@@ -2051,7 +2051,7 @@ export default function Appointments() {
                             setCheckoutMethod('pos')
                             setCheckoutRrn('')
                           }}
-                          className="px-2.5 py-1 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-3xs font-black shadow-2xs cursor-pointer"
+                          className="px-2.5 py-1 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-2xs font-black shadow-2xs cursor-pointer"
                           title="تسویه حساب"
                         >
                           تسویه 💳
@@ -2060,7 +2060,7 @@ export default function Appointments() {
                       <button
                         type="button"
                         onClick={() => handleDelete(appt)}
-                        className="w-8 h-8 rounded-xl border border-rose-200/80 bg-rose-50/60 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all press-scale cursor-pointer shrink-0"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-rose-200/80 bg-rose-50/60 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all press-scale cursor-pointer shrink-0"
                         title="لغو نوبت"
                         aria-label="لغو نوبت"
                       >
@@ -2078,7 +2078,7 @@ export default function Appointments() {
                     >
                       {/* 1-Tap Status Switcher */}
                       <div className="flex flex-col gap-1.5">
-                        <span className="text-3xs font-extrabold text-slate-500 dark:text-slate-400">
+                        <span className="text-2xs font-extrabold text-slate-500 dark:text-slate-400">
                           تغییر سریع وضعیت بالینی نوبت:
                         </span>
                         <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
@@ -2115,7 +2115,7 @@ export default function Appointments() {
                                     showToast('error', 'خطا در تغییر وضعیت نوبت')
                                   }
                                 }}
-                                className={`py-1.5 px-2 rounded-xl text-3xs font-extrabold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                                className={`py-1.5 px-2 rounded-xl text-2xs font-extrabold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
                                   isActive
                                     ? 'ring-2 ring-purple-600 bg-purple-600 text-white border-purple-600 shadow-xs'
                                     : `${s.bg} hover:opacity-90`
@@ -2189,7 +2189,7 @@ export default function Appointments() {
                       </div>
 
                       {/* Secondary Management Line */}
-                      <div className="flex items-center justify-between pt-1 text-3xs text-slate-500">
+                      <div className="flex items-center justify-between pt-1 text-2xs text-slate-500">
                         <button
                           type="button"
                           onClick={() => openWizard(appt)}
@@ -2240,7 +2240,7 @@ export default function Appointments() {
                   className="flex-1 flex flex-col items-center gap-1.5 cursor-pointer"
                 >
                   <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth ${
+                    className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-sm font-bold transition-all-smooth ${
                       i < wizardStep
                         ? 'bg-purple-600 text-white'
                         : i === wizardStep
@@ -2357,7 +2357,7 @@ export default function Appointments() {
                             <p className="font-medium text-sm text-slate-800 truncate flex items-center gap-1.5">
                               {p.first_name} {p.last_name}
                               {!p.is_active && (
-                                <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-500 font-bold shrink-0">
+                                <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-500 font-bold shrink-0">
                                   بایگانی
                                 </span>
                               )}
@@ -2381,14 +2381,14 @@ export default function Appointments() {
                               return (
                                 <div className="flex items-center gap-1 flex-wrap mt-1">
                                   {hint.debt > 0 && (
-                                    <span className="text-3xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
+                                    <span className="text-2xs px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold">
                                       بدهکار {formatCurrency(hint.debt)} ت
                                     </span>
                                   )}
                                   {hint.clinical.map((c) => (
                                     <span
                                       key={c}
-                                      className="text-3xs px-1.5 py-0.5 rounded-lg bg-error-100 text-error-700 font-bold"
+                                      className="text-2xs px-1.5 py-0.5 rounded-lg bg-error-100 text-error-700 font-bold"
                                     >
                                       {c}
                                     </span>

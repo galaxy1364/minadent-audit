@@ -1004,76 +1004,77 @@ export default function Implants() {
     const labNext = order ? nextClinicAction(order as never) : null
 
     return (
-      <div className="mt-1.5 space-y-1">
-        {/* Continuous Interconnected Stepper (Compact) */}
-        <div dir="ltr" className="relative flex items-center justify-between px-1.5 py-0.5">
-          <div className="absolute top-1/2 left-3 right-3 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
+      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+        {/* Continuous Interconnected Stepper + Inline Caption */}
+        <div className="flex-1 min-w-0 space-y-0.5">
+          <div dir="ltr" className="relative flex items-center justify-between px-1 py-0.5">
+            <div className="absolute top-1/2 left-2.5 right-2.5 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
 
-          {chain.map((m, idx) => {
-            const isDone = m.done
-            const isActive = !isDone && idx === effectiveActiveIndex
+            {chain.map((m, idx) => {
+              const isDone = m.done
+              const isActive = !isDone && idx === effectiveActiveIndex
 
-            return (
-              <div key={m.key} className="relative z-10 flex flex-col items-center">
-                {isDone ? (
-                  <div
-                    title={`${m.label} (تکمیل شده)`}
-                    className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-2xs"
-                  >
-                    <CheckCircle2 size={12} strokeWidth={2.6} />
-                  </div>
-                ) : isActive ? (
-                  <div
-                    title={`${m.label} (مرحله جاری)`}
-                    className="w-5 h-5 rounded-full bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900 flex items-center justify-center font-bold shadow-xs"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                  </div>
-                ) : (
-                  <div
-                    title={m.label}
-                    className="w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700 flex items-center justify-center"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
+              return (
+                <div key={m.key} className="relative z-10 flex flex-col items-center">
+                  {isDone ? (
+                    <div
+                      title={`${m.label} (تکمیل شده)`}
+                      className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-2xs"
+                    >
+                      <CheckCircle2 size={10} strokeWidth={2.6} />
+                    </div>
+                  ) : isActive ? (
+                    <div
+                      title={`${m.label} (مرحله جاری)`}
+                      className="w-4 h-4 rounded-full bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900 flex items-center justify-center font-bold shadow-xs"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    </div>
+                  ) : (
+                    <div
+                      title={m.label}
+                      className="w-4 h-4 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700 flex items-center justify-center"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
 
-        <div className="flex items-center justify-between gap-2 text-2xs" onClick={(e) => e.stopPropagation()}>
-          <span className="text-slate-500 truncate">
+          <p className="text-2xs text-slate-500 truncate leading-none">
             {doneCount ? chain.filter((m) => m.done).slice(-1)[0].label : 'برنامه‌ریزی'} · {toPersianDigits(doneCount)}/
             {toPersianDigits(chain.length)}
             {order && (
-              <span className="text-emerald-700 dark:text-emerald-300 font-bold mr-1.5">
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold mr-1">
                 • لاب: {labDone.length ? labDone[labDone.length - 1].label : 'ثبت'}
                 {labNext ? ` (${labNext.label})` : ''}
               </span>
             )}
-          </span>
-          {next &&
-            (next.key === 'wait' || next.key === 'surgery' ? (
-              <span className="text-2xs text-violet-700 dark:text-violet-300 font-bold shrink-0">{next.label}</span>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  advanceImplantStep(c, next.key)
-                }}
-                style={{
-                  backgroundColor:
-                    IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ??
-                    colorTokens.primary[700],
-                }}
-                className="min-h-[44px] text-2xs font-bold text-white px-2.5 py-1 rounded-xl flex items-center gap-1 press-scale shadow-xs shrink-0 whitespace-nowrap"
-              >
-                {next.label} <ChevronLeft size={12} />
-              </button>
-            ))}
+          </p>
         </div>
+
+        {next &&
+          (next.key === 'wait' || next.key === 'surgery' ? (
+            <span className="text-2xs text-violet-700 dark:text-violet-300 font-bold shrink-0 whitespace-nowrap">{next.label}</span>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                advanceImplantStep(c, next.key)
+              }}
+              style={{
+                backgroundColor:
+                  IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ??
+                  colorTokens.primary[700],
+              }}
+              className="min-h-[44px] text-2xs font-bold text-white px-2.5 py-1 rounded-xl flex items-center gap-1 press-scale shadow-xs shrink-0 whitespace-nowrap"
+            >
+              {next.label} <ChevronLeft size={12} />
+            </button>
+          ))}
       </div>
     )
   }
@@ -1601,10 +1602,10 @@ export default function Implants() {
                   h.tap()
                   setSelectedDossierCase(c)
                 }}
-                className="p-3 sm:p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all-smooth cursor-pointer space-y-2"
+                className="p-2.5 sm:p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all-smooth cursor-pointer space-y-1.5"
               >
                 {/* Row 1: Identity + Stage */}
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <button
                       type="button"
@@ -1660,7 +1661,7 @@ export default function Implants() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0">
                     <Badge color={meta.color}>{meta.label}</Badge>
                     <Badge color={successMeta.color}>{successMeta.label}</Badge>
                   </div>
@@ -1705,7 +1706,7 @@ export default function Implants() {
                 </div>
 
                 {/* Row 3: Compact 3-Col Cost Bar + Milestone Chain */}
-                <div className="grid grid-cols-3 gap-1.5 py-1.5 px-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                <div className="grid grid-cols-3 gap-1 py-1 px-1.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1713,11 +1714,11 @@ export default function Implants() {
                       h.tap()
                       if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                     }}
-                    className="text-right px-1.5 py-0.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="text-right px-1 py-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     title="مشاهده درمان‌ها در پرونده بیمار"
                   >
-                    <p className="text-2xs text-slate-400 leading-tight">کل هزینه</p>
-                    <p className="text-xs font-black text-slate-800 dark:text-slate-100 tabular-nums truncate">
+                    <p className="text-2xs text-slate-400 leading-none">کل هزینه</p>
+                    <p className="text-xs font-black text-slate-800 dark:text-slate-100 tabular-nums truncate mt-0.5">
                       {formatCurrency(totalCaseCost)} ت
                     </p>
                   </button>
@@ -1731,11 +1732,11 @@ export default function Implants() {
                           state: { initialTab: 'payments', focusSection: 'section-payments-ledger' },
                         })
                     }}
-                    className="text-right px-1.5 py-0.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
+                    className="text-right px-1 py-0 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
                     title="مشاهده صورت‌حساب پرداختی‌ها"
                   >
-                    <p className="text-2xs text-slate-400 leading-tight">پرداختی</p>
-                    <p className="text-xs font-black text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
+                    <p className="text-2xs text-slate-400 leading-none">پرداختی</p>
+                    <p className="text-xs font-black text-emerald-700 dark:text-emerald-400 tabular-nums truncate mt-0.5">
                       {formatCurrency(paidCaseAmount)} ت
                     </p>
                   </button>
@@ -1754,11 +1755,11 @@ export default function Implants() {
                         })
                       }
                     }}
-                    className="text-right px-1.5 py-0.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                    className="text-right px-1 py-0 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                     title={remaining > 0 ? 'تسویه حساب مستقیم این مانده' : 'وضعیت تسویه'}
                   >
-                    <p className="text-2xs text-slate-400 leading-tight">باقی‌مانده</p>
-                    <p className={`text-xs font-black tabular-nums truncate ${remaining > 0 ? 'text-rose-600 underline' : 'text-slate-600 dark:text-slate-300'}`}>
+                    <p className="text-2xs text-slate-400 leading-none">باقی‌مانده</p>
+                    <p className={`text-xs font-black tabular-nums truncate mt-0.5 ${remaining > 0 ? 'text-rose-600 underline' : 'text-slate-600 dark:text-slate-300'}`}>
                       {formatCurrency(remaining)} ت
                     </p>
                   </button>
@@ -1770,7 +1771,7 @@ export default function Implants() {
                 {/* Row 4: Single-Row Non-Wrapping Horizontal Action Rail */}
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100 dark:border-slate-800"
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800"
                 >
                   <button
                     type="button"

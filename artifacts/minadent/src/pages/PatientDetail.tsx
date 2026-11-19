@@ -395,7 +395,7 @@ export default function PatientDetail() {
   const [dentifyInvoiceModalOpen, setDentifyInvoiceModalOpen] = useState(false)
   const [dentifyPaymentModalOpen, setDentifyPaymentModalOpen] = useState(false)
   const [dentifyRxModalOpen, setDentifyRxModalOpen] = useState(false)
-  const [dentifyTimelineExpanded, setDentifyTimelineExpanded] = useState(true)
+  const [dentifyTimelineExpanded, setDentifyTimelineExpanded] = useState(false)
 
   // Tab state
   type MainTabType = 'overview' | 'clinical' | 'appointments' | 'finance_docs'
@@ -2099,7 +2099,7 @@ export default function PatientDetail() {
     return (
       <div>
         <div
-          className="obsidian-hero-banner relative overflow-hidden p-3 sm:p-5 transition-all space-y-2.5 sm:space-y-4"
+          className="obsidian-hero-banner relative overflow-hidden p-2.5 sm:p-5 transition-all space-y-1.5 sm:space-y-3"
         >
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
@@ -2133,11 +2133,11 @@ export default function PatientDetail() {
           )}
 
           {/* ═══ Tier 1: Identity & Financial Bento Row ═══ */}
-          <div className="flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap [&>*:last-child]:mt-1.5 sm:[&>*:last-child]:mt-0">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-3">
             {/* Patient Profile & Demographics */}
-            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
               <div
-                className={`w-11 h-11 sm:w-16 sm:h-16 rounded-full overflow-hidden ${patient.avatar_url ? '' : theme.iconBg} flex items-center justify-center text-white font-black text-base sm:text-2xl shrink-0 shadow-md border-2 border-white/80 dark:border-slate-700`}
+                className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full overflow-hidden ${patient.avatar_url ? '' : theme.iconBg} flex items-center justify-center text-white font-black text-sm sm:text-xl shrink-0 shadow-md border-2 border-white/80 dark:border-slate-700`}
               >
                 {patient.avatar_url ? (
                   <img src={patient.avatar_url} alt="" className="w-full h-full object-cover" />
@@ -2147,21 +2147,21 @@ export default function PatientDetail() {
               </div>
               <div className="min-w-0 flex-1">
                 {/* Full Patient Name + Non-Black Medical File Number Capsule */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-base sm:text-xl font-black text-white tracking-tight leading-snug break-words">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <h1 className="text-sm sm:text-xl font-black text-white tracking-tight leading-snug break-words">
                     {patient.first_name} {patient.last_name}
                   </h1>
                   {patient.file_number ? (
                     <span
-                      className={`raised-surface inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-xl ${theme.capsuleBg} ${theme.capsuleText} border ${theme.capsuleBorder} tracking-wider backdrop-blur-md`}
+                      className={`raised-surface inline-flex items-center gap-1 font-mono text-2xs sm:text-sm font-black px-2 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl ${theme.capsuleBg} ${theme.capsuleText} border ${theme.capsuleBorder} tracking-wider backdrop-blur-md`}
                       dir="ltr"
                       title="شماره پرونده بالینی بیمار"
                     >
-                      <FileText size={14} className="opacity-80 shrink-0" />
+                      <FileText size={12} className="opacity-80 shrink-0" />
                       <span>#{toPersianDigits(patient.file_number)}</span>
                     </span>
                   ) : (
-                    <span className="font-mono text-2xs font-medium px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+                    <span className="font-mono text-2xs font-medium px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
                       شناسه: {toPersianDigits(patient.id.slice(0, 6))}
                     </span>
                   )}
@@ -2174,12 +2174,12 @@ export default function PatientDetail() {
                   ))}
                 </div>
 
-                {/* Demographics & Direct 1-Click Communication Hub */}
-                <div className="flex items-center gap-2.5 flex-wrap text-xs text-stone-300 mt-1.5">
+                {/* Demographics Single Non-Wrapping Rail */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-2xs text-stone-300 mt-0.5 whitespace-nowrap">
                   {age !== null && <span className="font-medium">{toPersianDigits(age)} ساله</span>}
                   {patient.gender && <span>{patient.gender === 'male' ? '• آقا' : '• خانم'}</span>}
                   {patient.blood_type && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                       {patient.blood_type}
                     </span>
@@ -2189,43 +2189,44 @@ export default function PatientDetail() {
                       کد ملی: {maskNationalId(patient.national_id)}
                     </span>
                   )}
-                  {patient.phone && (
-                    <div className="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-white/[0.08] border border-white/15 text-xs">
-                      <span className="font-mono font-bold text-white px-2" dir="ltr">
-                        {privacyMode ? maskPhoneNumber(patient.phone) : toPersianDigits(patient.phone)}
-                      </span>
-                      <a
-                        href={`tel:${patient.phone}`}
-                        onClick={() => {
-                          h.tap()
-                          chimes.playPop()
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-stone-100 text-2xs font-bold press-scale touch-manipulation"
-                        title="تماس تلفنی مستقیم با بیمار"
-                      >
-                        <PhoneCall size={13} className="text-amber-300" />
-                        <span>تماس</span>
-                      </a>
-                      <a
-                        href={`sms:+${patient.phone.replace(/\D/g, '').replace(/^0/, '98')}`}
-                        onClick={() => {
-                          h.tap()
-                          chimes.playPop()
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 text-2xs font-bold press-scale touch-manipulation"
-                        title="ارسال پیامک به بیمار"
-                      >
-                        <MessageSquare size={13} className="text-emerald-300" />
-                        <span>پیامک</span>
-                      </a>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
 
-            {/* Quick Financial Bento Pod (RTL Left) */}
-            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center flex-wrap">
+            {/* Single-Row Phone + Cheques + Financial Balance Rail */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:shrink-0 sm:self-center">
+              {patient.phone && (
+                <div className="shrink-0 inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/[0.08] border border-white/15 text-2xs">
+                  <span className="font-mono font-bold text-white px-1.5 whitespace-nowrap" dir="ltr">
+                    {privacyMode ? maskPhoneNumber(patient.phone) : toPersianDigits(patient.phone)}
+                  </span>
+                  <a
+                    href={`tel:${patient.phone}`}
+                    onClick={() => {
+                      h.tap()
+                      chimes.playPop()
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-1 min-h-[44px] rounded-lg bg-white/10 hover:bg-white/20 text-stone-100 text-2xs font-bold press-scale touch-manipulation whitespace-nowrap"
+                    title="تماس تلفنی مستقیم با بیمار"
+                  >
+                    <PhoneCall size={12} className="text-amber-300" />
+                    <span>تماس</span>
+                  </a>
+                  <a
+                    href={`sms:+${patient.phone.replace(/\D/g, '').replace(/^0/, '98')}`}
+                    onClick={() => {
+                      h.tap()
+                      chimes.playPop()
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-1 min-h-[44px] rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 text-2xs font-bold press-scale touch-manipulation whitespace-nowrap"
+                    title="ارسال پیامک به بیمار"
+                  >
+                    <MessageSquare size={12} className="text-emerald-300" />
+                    <span>پیامک</span>
+                  </a>
+                </div>
+              )}
+
               {cheques.length > 0 && (
                 <button
                   type="button"
@@ -2233,19 +2234,19 @@ export default function PatientDetail() {
                     h.tap()
                     switchTab('payments')
                   }}
-                  className="raised-surface icon-blink flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 press-scale"
+                  className="shrink-0 whitespace-nowrap raised-surface icon-blink flex items-center gap-1 px-2 py-1 min-h-[44px] rounded-xl bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-2xs font-bold hover:bg-amber-100 press-scale touch-manipulation"
                   title="مشاهده چک‌ها"
                 >
-                  <FileSignature size={14} className="text-amber-600" />
+                  <FileSignature size={13} className="text-amber-600" />
                   <span>{toPersianDigits(cheques.length)} چک</span>
                 </button>
               )}
 
               {patientBalance.balance > 0 ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-500/20 border border-rose-400/35 text-rose-100 text-xs">
-                  <CreditCard size={14} className="text-rose-300 shrink-0" />
-                  <div>
-                    <span className="text-2xs text-rose-200 block leading-none">بدهی بیمار</span>
+                <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-0.5 min-h-[44px] rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-100 text-2xs">
+                  <CreditCard size={13} className="text-rose-300 shrink-0" />
+                  <div className="whitespace-nowrap">
+                    <span className="text-2xs text-rose-200 ml-1">بدهی بیمار:</span>
                     <span className="font-extrabold tabular-nums">{formatCurrency(patientBalance.balance)} ت</span>
                   </div>
                   <button
@@ -2254,14 +2255,14 @@ export default function PatientDetail() {
                       h.tap()
                       handleOpenPaymentModal()
                     }}
-                    className="px-3 py-1.5 min-h-[44px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-2xs press-scale touch-manipulation"
+                    className="px-2.5 py-1 min-h-[44px] rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-2xs press-scale touch-manipulation whitespace-nowrap"
                   >
                     تسویه
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold">
-                  <CheckCircle2 size={14} className="text-emerald-300" />
+                <div className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-2xs font-bold">
+                  <CheckCircle2 size={13} className="text-emerald-300" />
                   <span>تسویه حساب</span>
                 </div>
               )}
@@ -2285,7 +2286,7 @@ export default function PatientDetail() {
             (patient.bp_systolic != null && patient.bp_systolic >= 140) ||
             (patient.diabetes_hba1c != null && patient.diabetes_hba1c >= 7) ||
             (patient.pregnancy_trimester != null && patient.pregnancy_trimester > 0)) && (
-            <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-2xs">
+            <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none text-2xs">
               {hasAllergies && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shrink-0 font-bold">
                   <AlertCircle size={12} className="text-rose-600" /> حساسیت: {patient.allergies}
@@ -2334,7 +2335,7 @@ export default function PatientDetail() {
 
           {/* Active Lab Order Ribbon */}
           {activeLabOrder && (
-            <div className="p-2.5 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 text-cyan-950 dark:text-cyan-200 flex items-center justify-between gap-2 text-xs">
+            <div className="px-2.5 py-1 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 text-cyan-950 dark:text-cyan-200 flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <FlaskConical size={14} className="text-cyan-600 shrink-0" />
                 <span className="font-bold truncate">
@@ -2365,7 +2366,7 @@ export default function PatientDetail() {
           )}
 
           {/* ═══ Obsidian & Ivory 4 Action Pills & Live Clinical Timeline ═══ */}
-          <div data-testid="dentify-action-pills" className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-4 pt-1">
+          <div data-testid="dentify-action-pills" className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-4">
             {/* Pill 1: Cheques & Installments */}
             <button
               type="button"
@@ -2420,7 +2421,7 @@ export default function PatientDetail() {
           </div>
 
           {/* Collapsible Live Clinical Timeline */}
-          <div data-testid="dentify-live-timeline" className="pt-0.5">
+          <div data-testid="dentify-live-timeline">
             <button
               type="button"
               onClick={() => {
@@ -2549,8 +2550,8 @@ export default function PatientDetail() {
           </div>
 
           {/* ═══ Tier 3: One-Stop Obsidian Glass Clinical Actions ═══ */}
-          <div className="pt-2 border-t border-white/10">
-            <div className="patient-action-grid flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-4 sm:gap-2.5 [&>button]:shrink-0 [&>button]:whitespace-nowrap sm:[&>button]:w-full [&>button]:min-h-[44px] [&>button]:px-3 [&>button]:flex-row">
+          <div className="pt-1.5 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:block">
+            <div className="patient-action-grid contents sm:grid sm:grid-cols-4 sm:gap-2.5 [&>button]:shrink-0 [&>button]:whitespace-nowrap sm:[&>button]:w-full [&>button]:min-h-[44px] [&>button]:px-3 [&>button]:flex-row">
               {/* New Appointment */}
               <button
                 type="button"
@@ -2735,14 +2736,14 @@ export default function PatientDetail() {
                   }
                   setEditModalOpen(true)
                 }}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 press-scale min-h-[48px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 press-scale min-h-[44px]"
               >
                 <Edit2 size={14} className="shrink-0" /> <span className="truncate">ویرایش پرونده</span>
               </button>
             </div>
 
             {/* Quick Specialized Clinical Protocols Rail */}
-            <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-right">
+            <div className="contents sm:mt-2.5 sm:pt-2 sm:border-t sm:border-slate-100 dark:sm:border-slate-800/60 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto sm:no-scrollbar sm:py-1 text-right">
               <span className="text-2xs font-black text-purple-700 dark:text-purple-300 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی بالینی:</span>
 
               <button

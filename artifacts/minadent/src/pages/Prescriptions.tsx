@@ -1038,9 +1038,9 @@ export default function Prescriptions() {
               <Card
                 key={p.id}
                 data-testid="floot-prescription-card"
-                className="p-3 sm:p-3.5 rounded-2xl hover:card-shadow-lg transition-all-smooth space-y-2"
+                className="p-2.5 sm:p-3.5 rounded-2xl hover:card-shadow-lg transition-all-smooth space-y-1.5"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <button
                       type="button"
@@ -1092,14 +1092,8 @@ export default function Prescriptions() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
+                  <div className="shrink-0">
                     <Badge color={meta.color}>{meta.label}</Badge>
-                    {p.electronic_tracking_code && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono text-2xs font-bold">
-                        {INSURANCE_SYSTEMS[(p.insurance_system as InsuranceSystemType) || 'tamin']?.label || 'بیمه'}:{' '}
-                        {p.electronic_tracking_code}
-                      </span>
-                    )}
                   </div>
                 </div>
 
@@ -1110,6 +1104,14 @@ export default function Prescriptions() {
                     </span>
                     {medicationsSummary(p)}
                   </p>
+                  {p.electronic_tracking_code && (
+                    <span
+                      title={`${INSURANCE_SYSTEMS[(p.insurance_system as InsuranceSystemType) || 'tamin']?.label || 'بیمه'}: ${p.electronic_tracking_code}`}
+                      className="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono text-2xs font-bold"
+                    >
+                      رهگیری: {p.electronic_tracking_code}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800">

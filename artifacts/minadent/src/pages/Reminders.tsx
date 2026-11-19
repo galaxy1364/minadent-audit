@@ -1524,7 +1524,7 @@ export default function Reminders() {
       </div>
 
       {/* Filter Chips Rail matching Photo 6 */}
-      <div className="scroll-rail-affordance flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-1">
+      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar py-0.5">
         {[
           { key: 'all', label: 'همه' },
           { key: 'today', label: 'امروز' },
@@ -1539,7 +1539,7 @@ export default function Reminders() {
                 h.select()
                 setTimingFilter(chip.key as any)
               }}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
                 isActive
                   ? 'bg-rose-500 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
@@ -1552,49 +1552,51 @@ export default function Reminders() {
       </div>
 
       {/* Dual-Ledger Separation Banner (Clinic Receivables vs Independent Doctor Work Settlement) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="dual-ledger-reminders-banner">
-        <Card className="p-4 border border-blue-200/80 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/20">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-xs font-extrabold text-blue-800 dark:text-blue-200 flex items-center gap-1.5">
-              <CreditCard size={15} className="text-blue-600" /> دفتر مطالبات مطب از بیماران (نقد، اقساط، چک و ضمانت)
+      <div className="grid grid-cols-2 gap-1.5 sm:gap-3" data-testid="dual-ledger-reminders-banner">
+        <Card className="p-2 sm:p-4 border border-blue-200/80 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/20">
+          <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+            <span className="text-[11px] sm:text-xs font-extrabold text-blue-800 dark:text-blue-200 flex items-center gap-1 truncate">
+              <CreditCard size={13} className="text-blue-600 shrink-0" />
+              <span className="truncate">دفتر مطالبات مطب از بیماران (نقد، اقساط، چک و ضمانت)</span>
             </span>
             <Badge color="info">{toPersianDigits(ledgerSplit.clinicReceivables.length)} مورد</Badge>
           </div>
-          <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+          <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 truncate">
             جمع سررسیدهای وصول مطب: {formatCurrency(ledgerSplit.clinicReceivablesTotal)} تومان
           </p>
-          <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="hidden sm:block text-2xs text-slate-500 dark:text-slate-400 mt-1">
             این مبالغ متعلق به حساب صندوق مطب است و هیچ تغییری در کارکرد یا سهم پزشک ایجاد نمی‌کند.
           </p>
         </Card>
 
-        <Card className="p-4 border border-violet-200/80 dark:border-violet-800/80 bg-violet-50/40 dark:bg-violet-950/20">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-xs font-extrabold text-violet-800 dark:text-violet-200 flex items-center gap-1.5">
-              <Users size={15} className="text-violet-600" /> دفتر کارکرد و تسویه پزشکان با مدیر (مستقل از وصول بیمار)
+        <Card className="p-2 sm:p-4 border border-violet-200/80 dark:border-violet-800/80 bg-violet-50/40 dark:bg-violet-950/20">
+          <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+            <span className="text-[11px] sm:text-xs font-extrabold text-violet-800 dark:text-violet-200 flex items-center gap-1 truncate">
+              <Users size={13} className="text-violet-600 shrink-0" />
+              <span className="truncate">دفتر کارکرد و تسویه پزشکان با مدیر (مستقل از وصول بیمار)</span>
             </span>
             <Badge color="neutral">{toPersianDigits(ledgerSplit.doctorSettlements.length)} مورد</Badge>
           </div>
-          <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+          <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 truncate">
             مانده تسویه‌نشده کارکرد پزشکان: {formatCurrency(ledgerSplit.doctorSettlementsTotal)} تومان
           </p>
-          <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="hidden sm:block text-2xs text-slate-500 dark:text-slate-400 mt-1">
             محاسبه‌شده صرفاً از درمان‌های تکمیل‌شده هر پزشک طبق قرارداد؛ کاملاً جدا از پرداخت نقد، قسط یا چک بیمار.
           </p>
         </Card>
       </div>
 
       {providerConfigIssue && (
-        <Card className="p-4 border-2 border-error-300 bg-error-50 dark:bg-error-900/10">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-error-100 dark:bg-error-900/30 flex items-center justify-center shrink-0">
-              <AlertTriangle size={18} className="text-error-600" />
+        <Card className="p-2.5 sm:p-4 border border-error-300 bg-error-50 dark:bg-error-900/10">
+          <div className="flex items-center sm:items-start gap-2.5">
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl bg-error-100 dark:bg-error-900/30 flex items-center justify-center shrink-0">
+              <AlertTriangle size={15} className="text-error-600" />
             </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold text-error-700 dark:text-error-400">
+            <div className="flex-1 min-w-0">
+              <p className="text-xs sm:text-sm font-bold text-error-700 dark:text-error-400 truncate">
                 پیامک‌های یادآوری به بیماران نمی‌رسد
               </p>
-              <p className="text-2xs text-error-600 dark:text-error-500 mt-0.5">
+              <p className="hidden sm:block text-2xs text-error-600 dark:text-error-500 mt-0.5">
                 سرویس پیامک تنظیم نشده است ({providerConfigIssue}). همه‌ی یادآوری‌های خودکار سرور در حال شکست خوردن
                 هستند.
               </p>
@@ -1606,17 +1608,17 @@ export default function Reminders() {
       {/* Push Notifications Configuration */}
       {isPushSupported() && (
         <Card
-          className={`p-4 border-2 ${pushSubscribed ? 'border-success-200 bg-success-50 dark:bg-success-900/10' : 'border-slate-200 dark:border-slate-700'}`}
+          className={`p-2.5 sm:p-4 border ${pushSubscribed ? 'border-success-200 bg-success-50 dark:bg-success-900/10' : 'border-slate-200 dark:border-slate-700'}`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${pushSubscribed ? 'bg-success-100 dark:bg-success-900/30' : 'bg-slate-100 dark:bg-slate-800'}`}
+              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${pushSubscribed ? 'bg-success-100 dark:bg-success-900/30' : 'bg-slate-100 dark:bg-slate-800'}`}
             >
-              <Bell size={18} className={pushSubscribed ? 'text-success-600' : 'text-slate-500'} />
+              <Bell size={15} className={pushSubscribed ? 'text-success-600' : 'text-slate-500'} />
             </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">اعلان هشدارهای بالینی روی گوشی</p>
-              <p className="text-2xs text-slate-500">
+            <div className="flex-1 min-w-0">
+              <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 truncate">اعلان هشدارهای بالینی روی گوشی</p>
+              <p className="hidden sm:block text-2xs text-slate-500">
                 {pushSubscribed
                   ? 'این دستگاه برای دریافت هشدارهای فوری ثبت شده است'
                   : 'با فعال‌سازی، یادآوری‌ها حتی وقتی برنامه بسته باشد به این دستگاه می‌رسد'}
@@ -1632,7 +1634,7 @@ export default function Reminders() {
             </Button>
           </div>
           {pushSubscribed && (
-            <div className="mt-3 pt-3 border-t border-success-200 dark:border-success-900/30 flex items-center justify-between gap-3">
+            <div className="mt-2 pt-2 border-t border-success-200 dark:border-success-900/30 flex items-center justify-between gap-2">
               <p className="text-2xs text-slate-500">ارسال با تأخیر ۱۲ ثانیه‌ای جهت تست واقعی بسته بودن برنامه</p>
               <Button size="sm" variant="secondary" onClick={handleTestPush} disabled={testPushBusy}>
                 {testPushBusy ? <Spinner size={14} /> : 'ارسال اعلان آزمایشی'}
@@ -1668,17 +1670,17 @@ export default function Reminders() {
 
       {/* CRM Retention Summary */}
       {retentionSummary && (
-        <Card className="p-4 bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/40 shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 flex items-center justify-center">
-                <Users size={16} />
+        <Card className="p-2.5 sm:p-4 bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/40 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-3 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 flex items-center justify-center shrink-0">
+                <Users size={15} />
               </div>
-              <div>
-                <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <div className="min-w-0">
+                <h2 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
                   شاخص وفاداری و ماندگاری بیماران (CRM Retention)
                 </h2>
-                <p className="text-2xs text-slate-500">پایش هوشمند مراجعات، نرخ ریزش و یادآوری‌های کلینیکی</p>
+                <p className="hidden sm:block text-2xs text-slate-500">پایش هوشمند مراجعات، نرخ ریزش و یادآوری‌های کلینیکی</p>
               </div>
             </div>
             <Badge
@@ -1694,28 +1696,28 @@ export default function Reminders() {
             </Badge>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60">
-              <span className="text-2xs text-slate-500">بیماران وفادار</span>
-              <p className="text-base font-extrabold text-emerald-600 mt-0.5">
+          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+            <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-center sm:text-right">
+              <span className="text-[10px] sm:text-2xs text-slate-500 block truncate">بیماران وفادار</span>
+              <p className="text-xs sm:text-base font-extrabold text-emerald-600 mt-0.5">
                 {toPersianDigits(retentionSummary.loyalCount)}
               </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60">
-              <span className="text-2xs text-slate-500">پایدار و عادی</span>
-              <p className="text-base font-extrabold text-primary-600 mt-0.5">
+            <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-center sm:text-right">
+              <span className="text-[10px] sm:text-2xs text-slate-500 block truncate">پایدار و عادی</span>
+              <p className="text-xs sm:text-base font-extrabold text-primary-600 mt-0.5">
                 {toPersianDigits(retentionSummary.stableCount)}
               </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-amber-200/60 dark:border-amber-900/40">
-              <span className="text-2xs text-amber-600">در معرض ریزش</span>
-              <p className="text-base font-extrabold text-amber-600 mt-0.5">
+            <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-amber-200/60 dark:border-amber-900/40 text-center sm:text-right">
+              <span className="text-[10px] sm:text-2xs text-amber-600 block truncate">در معرض ریزش</span>
+              <p className="text-xs sm:text-base font-extrabold text-amber-600 mt-0.5">
                 {toPersianDigits(retentionSummary.atRiskCount)}
               </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-200/60 dark:border-rose-900/40">
-              <span className="text-2xs text-rose-600">ریزش‌کرده (بازگشت)</span>
-              <p className="text-base font-extrabold text-rose-600 mt-0.5">
+            <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-200/60 dark:border-rose-900/40 text-center sm:text-right">
+              <span className="text-[10px] sm:text-2xs text-rose-600 block truncate">ریزش‌کرده (بازگشت)</span>
+              <p className="text-xs sm:text-base font-extrabold text-rose-600 mt-0.5">
                 {toPersianDigits(retentionSummary.churnedCount)}
               </p>
             </div>

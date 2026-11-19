@@ -3578,4 +3578,10 @@ select {
   :where(#root) .module-surface {
     border-radius: 16px !important;
   }
+
+  /* Compact EmptyState cards on mobile so zero-result states never consume 300px+ */
+  .module-surface .py-12 {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+  }
 }

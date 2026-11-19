@@ -1364,7 +1364,7 @@ export default function Insurance() {
 
       {/* Floot Action Tabs Strip */}
       <div
-        className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 overflow-x-auto no-scrollbar"
+        className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 overflow-x-auto no-scrollbar"
         data-testid="floot-insurance-pills"
       >
         <button
@@ -1373,7 +1373,7 @@ export default function Insurance() {
             h.select()
             setActiveTab('claims')
           }}
-          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+          className={`min-h-[44px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
             activeTab === 'claims'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
@@ -1388,7 +1388,7 @@ export default function Insurance() {
             h.tap()
             setTariffBookletOpen(true)
           }}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
+          className="min-h-[44px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
         >
           کتابچه کدهای تعرفه ملی
         </button>
@@ -1399,7 +1399,7 @@ export default function Insurance() {
             h.tap()
             setDisketteModalOpen(true)
           }}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
+          className="min-h-[44px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
         >
           خروجی دیسکت و اکسل
         </button>
@@ -1410,7 +1410,7 @@ export default function Insurance() {
             h.select()
             setActiveTab('companies')
           }}
-          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+          className={`min-h-[44px] px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'companies'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'

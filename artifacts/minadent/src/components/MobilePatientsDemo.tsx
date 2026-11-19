@@ -1516,7 +1516,7 @@ export function MobilePatientsDemo({
                               setPalmerModalPatient(patient)
                               setPalmerModalOpen(true)
                             }}
-                            className="min-h-[42px] py-2 px-2.5 rounded-xl bg-white hover:bg-teal-50 border border-teal-200 text-teal-800 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-white hover:bg-teal-50 border border-teal-200 text-teal-800 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <Layers size={14} className="text-teal-600 shrink-0" />
                             <span className="truncate">چارت پالمر</span>
@@ -1530,7 +1530,7 @@ export function MobilePatientsDemo({
                               h.tap()
                               navigate('/laboratory')
                             }}
-                            className="min-h-[42px] py-2 px-2.5 rounded-xl bg-purple-50/70 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-purple-50/70 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <FlaskConical size={14} className="text-purple-600 shrink-0" />
                             <span className="truncate">لابراتوار ({toPersianDigits(patientLabOrdersMap.get(patient.id) || 1)})</span>
@@ -1544,7 +1544,7 @@ export function MobilePatientsDemo({
                               h.tap()
                               navigate(`/patients/${patient.id}?tab=implants`)
                             }}
-                            className="min-h-[42px] py-2 px-2.5 rounded-xl bg-sky-50/70 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-sky-50/70 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <Activity size={14} className="text-sky-600 shrink-0" />
                             <span className="truncate">ایمپلنت ({toPersianDigits(patientImplantsMap.get(patient.id) || (index === 0 ? 0 : 1))})</span>
@@ -1558,7 +1558,7 @@ export function MobilePatientsDemo({
                               h.tap()
                               setExpandedClinicalCardId(expandedClinicalCardId === patient.id ? null : patient.id)
                             }}
-                            className="min-h-[42px] py-2 px-2.5 rounded-xl bg-teal-50/70 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                            className="min-h-[44px] py-2 px-2.5 rounded-xl bg-teal-50/70 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <Stethoscope size={14} className="text-teal-600 shrink-0" />
                             <span className="truncate">خط روند ({toPersianDigits(treatmentCount || 1)}) ∨</span>

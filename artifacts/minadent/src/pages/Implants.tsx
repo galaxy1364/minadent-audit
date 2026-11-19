@@ -1303,7 +1303,7 @@ export default function Implants() {
                     {p?.phone && (
                       <a
                         href={`tel:${p.phone.replace(/\s+/g, '')}`}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-primary-600 bg-primary-50 dark:bg-primary-950/40 hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-primary-600 bg-primary-50 dark:bg-primary-950/40 hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-colors press-scale cursor-pointer"
                         title={`تماس تلفنی مستقیم با ${patientName(c)} (${p.phone})`}
                         aria-label={`تماس با ${patientName(c)}`}
                       >
@@ -1331,7 +1331,7 @@ export default function Implants() {
                           prosthesisDoctor: prosDoctor,
                         })
                       }}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/50 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/50 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
                       title="صدور و چاپ شناسنامه رسمی ایمپلنت"
                       aria-label="شناسنامه ایمپلنت"
                     >
@@ -1342,7 +1342,7 @@ export default function Implants() {
                     <button
                       type="button"
                       onClick={() => openComponentModal(c.id)}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-accent-700 bg-accent-50/50 hover:bg-accent-100 dark:hover:bg-accent-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-accent-700 bg-accent-50/50 hover:bg-accent-100 dark:hover:bg-accent-950/50 transition-colors press-scale cursor-pointer"
                       title="افزودن کامپوننت / اباتمنت"
                       aria-label="افزودن کامپوننت"
                     >
@@ -1357,7 +1357,7 @@ export default function Implants() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
                         title="پیام در واتساپ"
                         aria-label="واتساپ بیمار"
                         onClick={() => chimes.playPop()}
@@ -1370,7 +1370,7 @@ export default function Implants() {
                     <button
                       type="button"
                       onClick={() => openEditCaseModal(c)}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="ویرایش مورد ایمپلنت"
                       aria-label="ویرایش"
                     >
@@ -1384,7 +1384,7 @@ export default function Implants() {
                         h.tap()
                         navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                       }}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="پرونده بیمار"
                       aria-label="پرونده بیمار"
                     >
@@ -2065,7 +2065,7 @@ export default function Implants() {
                   {c.patient?.phone && (
                     <a
                       href={`tel:${c.patient.phone.replace(/\s+/g, '')}`}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-bold hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-all-smooth press-scale cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-bold hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-all-smooth press-scale cursor-pointer touch-manipulation"
                       title={`تماس تلفنی مستقیم با ${patientName(c)} (${c.patient.phone})`}
                       aria-label={`تماس با ${patientName(c)}`}
                     >
@@ -2079,7 +2079,7 @@ export default function Implants() {
                       beside it was a second, contradicting truth. */}
                   <button
                     onClick={() => openComponentModal(c.id)}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-accent-50 text-accent-700 text-xs font-bold hover:bg-accent-100 transition-all-smooth press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-accent-50 text-accent-700 text-xs font-bold hover:bg-accent-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
                   >
                     <Package size={14} />
                     افزودن کامپوننت
@@ -2087,7 +2087,7 @@ export default function Implants() {
                   <button
                     onClick={() => handleSettleSurgery(c)}
                     disabled={!!c.surgery_settled}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-success-50 text-success-700 text-xs font-bold hover:bg-success-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-success-50 text-success-700 text-xs font-bold hover:bg-success-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer touch-manipulation"
                   >
                     <DollarSign size={14} />
                     {c.surgery_settled ? 'جراحی تسویه شده' : 'ثبت تسویه جراحی'}
@@ -2096,7 +2096,7 @@ export default function Implants() {
                     <button
                       onClick={() => handleSettleProsthesis(c)}
                       disabled={!!c.prosthesis_settled}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-secondary-50 text-secondary-700 text-xs font-bold hover:bg-secondary-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-secondary-50 text-secondary-700 text-xs font-bold hover:bg-secondary-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer touch-manipulation"
                     >
                       <DollarSign size={14} />
                       {c.prosthesis_settled ? 'پروتز تسویه شده' : 'ثبت تسویه پروتز'}
@@ -2111,7 +2111,7 @@ export default function Implants() {
                         href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer"
+                        className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
                         title="ارسال گزارش وضعیت ایمپلنت در واتساپ"
                         onClick={() => chimes.playPop()}
                       >
@@ -2139,7 +2139,7 @@ export default function Implants() {
                         prosthesisDoctor: prosDoctor,
                       })
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition-all-smooth press-scale border border-teal-200 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition-all-smooth press-scale border border-teal-200 cursor-pointer touch-manipulation"
                     title="صدور و چاپ شناسنامه رسمی ایمپلنت (پروتکل ITI)"
                   >
                     <Award size={14} className="text-teal-600" />
@@ -2147,7 +2147,7 @@ export default function Implants() {
                   </button>
                   <button
                     onClick={() => openEditCaseModal(c)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-primary-50 text-primary-700 text-xs font-bold hover:bg-primary-100 transition-all-smooth press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-primary-50 text-primary-700 text-xs font-bold hover:bg-primary-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
                   >
                     <Edit2 size={14} />
                     ویرایش
@@ -2183,7 +2183,7 @@ export default function Implants() {
                         },
                       })
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-error-50 text-error-600 text-xs font-bold hover:bg-error-100 transition-all-smooth press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-error-50 text-error-600 text-xs font-bold hover:bg-error-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
                   >
                     <Archive size={14} />
                     آرشیو
@@ -2195,7 +2195,7 @@ export default function Implants() {
                       h.tap()
                       setSelectedDossierCase(c)
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-xs font-black hover:bg-teal-100 transition-all-smooth press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-xs font-black hover:bg-teal-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
                   >
                     <Anchor size={14} />
                     پرونده تخصصی
@@ -2205,7 +2205,7 @@ export default function Implants() {
                       h.tap()
                       navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth mr-auto press-scale cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth mr-auto press-scale cursor-pointer touch-manipulation"
                   >
                     <Eye size={14} />
                     پرونده

@@ -1198,7 +1198,7 @@ export default function Reports() {
                         <button
                           type="button"
                           onClick={() => handlePrintPaymentReceipt(p)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 transition-colors press-scale"
+                          className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 transition-colors press-scale touch-manipulation"
                           title="چاپ رسید رسمی پرداخت"
                         >
                           <Printer size={15} />
@@ -1383,7 +1383,7 @@ export default function Reports() {
                           h.tap()
                           navigate(`/patients/${r.patientId}`, { state: { initialTab: 'payments' } })
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
+                        className="min-h-[44px] px-3 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
                       >
                         پرونده مالی
                       </button>
@@ -1500,7 +1500,7 @@ export default function Reports() {
                           h.tap()
                           navigate(`/patients/${p.id}`)
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
+                        className="min-h-[44px] px-3 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
                       >
                         ورود به پرونده
                       </button>
@@ -1730,7 +1730,7 @@ export default function Reports() {
                           h.tap()
                           navigate('/appointments')
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
+                        className="min-h-[44px] px-3 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 dark:text-teal-300 text-3xs font-bold transition-colors press-scale"
                       >
                         مدیریت نوبت
                       </button>
@@ -1822,7 +1822,7 @@ export default function Reports() {
                 onClick={() => handleViewModeChange('charts')}
                 aria-label="نمای نمودارها و آمار"
                 title="نمای نمودارها و آمار"
-                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                   viewMode === 'charts'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1835,7 +1835,7 @@ export default function Reports() {
                 onClick={() => handleViewModeChange('table')}
                 aria-label="نمای جدول و جزئیات"
                 title="نمای جدول و جزئیات"
-                className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                   viewMode === 'table'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold'
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1848,7 +1848,7 @@ export default function Reports() {
             <button
               type="button"
               onClick={handlePrintOfficialReport}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all-smooth press-scale min-h-[38px] cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all-smooth press-scale min-h-[44px] cursor-pointer"
               title="چاپ کارنامه رسمی و مدیریت کلینیک در فرمت استاندارد A4"
             >
               <Printer size={15} /> <span>چاپ کارنامه رسمی</span>

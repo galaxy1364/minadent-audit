@@ -1008,7 +1008,7 @@ export default function Insurance() {
               <button
                 type="button"
                 onClick={() => handlePrintClaimCertificate(c)}
-                className="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
                 title="چاپ گواهی رسمی خسارت جهت ارائه به بیمه تکمیلی"
               >
                 <Printer size={15} />
@@ -1030,7 +1030,7 @@ export default function Insurance() {
                 <button
                   type="button"
                   onClick={() => handleSendWhatsAppClaim(c)}
-                  className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
+                  className="min-h-[44px] px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
                   title="ارسال واتساپ"
                 >
                   واتساپ
@@ -1038,7 +1038,7 @@ export default function Insurance() {
                 <button
                   type="button"
                   onClick={() => openEditClaim(c)}
-                  className="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                  className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
                   title="ویرایش سند"
                 >
                   ویرایش
@@ -1361,7 +1361,7 @@ export default function Insurance() {
             h.select()
             setActiveTab('claims')
           }}
-          className={`px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
             activeTab === 'claims'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
@@ -1376,7 +1376,7 @@ export default function Insurance() {
             h.tap()
             setTariffBookletOpen(true)
           }}
-          className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
         >
           کتابچه کدهای تعرفه ملی
         </button>
@@ -1387,7 +1387,7 @@ export default function Insurance() {
             h.tap()
             setDisketteModalOpen(true)
           }}
-          className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
         >
           خروجی دیسکت و اکسل
         </button>
@@ -1398,7 +1398,7 @@ export default function Insurance() {
             h.select()
             setActiveTab('companies')
           }}
-          className={`px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'companies'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
@@ -1420,7 +1420,7 @@ export default function Insurance() {
                 h.select()
                 setSelectedCompanyPill(comp)
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                 isSelected
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-blue-300'
@@ -1441,7 +1441,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('all')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'all'
                 ? 'bg-teal-700 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -1456,7 +1456,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('submitted')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'submitted'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
@@ -1472,7 +1472,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('under_review')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'under_review'
                 ? 'bg-amber-600 text-white shadow-xs'
                 : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
@@ -1488,7 +1488,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('approved')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'approved'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
@@ -1504,7 +1504,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('partially_approved')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'partially_approved'
                 ? 'bg-cyan-600 text-white shadow-xs'
                 : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
@@ -1520,7 +1520,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('paid')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'paid'
                 ? 'bg-purple-600 text-white shadow-xs'
                 : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
@@ -1536,7 +1536,7 @@ export default function Insurance() {
               h.select()
               setClaimStatusFilter('draft')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               claimStatusFilter === 'draft'
                 ? 'bg-slate-700 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 hover:bg-slate-200'
@@ -1552,7 +1552,7 @@ export default function Insurance() {
                 h.select()
                 setClaimStatusFilter('rejected')
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 claimStatusFilter === 'rejected'
                   ? 'bg-rose-600 text-white shadow-xs'
                   : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
@@ -1570,7 +1570,7 @@ export default function Insurance() {
                 h.select()
                 setClaimStatusFilter('cancelled')
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 claimStatusFilter === 'cancelled'
                   ? 'bg-slate-600 text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/80 hover:bg-slate-200'
@@ -1589,7 +1589,7 @@ export default function Insurance() {
               h.select()
               setCompanyTierFilter('all')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'all'
                 ? 'bg-teal-700 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -1604,7 +1604,7 @@ export default function Insurance() {
               h.select()
               setCompanyTierFilter('supplementary')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'supplementary'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
@@ -1620,7 +1620,7 @@ export default function Insurance() {
               h.select()
               setCompanyTierFilter('primary')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'primary'
                 ? 'bg-purple-600 text-white shadow-xs'
                 : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
@@ -1636,7 +1636,7 @@ export default function Insurance() {
               h.select()
               setCompanyTierFilter('active')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               companyTierFilter === 'active'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
@@ -1653,7 +1653,7 @@ export default function Insurance() {
                 h.select()
                 setCompanyTierFilter('inactive')
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
                 companyTierFilter === 'inactive'
                   ? 'bg-slate-600 text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/80 hover:bg-slate-200'
@@ -1699,7 +1699,7 @@ export default function Insurance() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1712,7 +1712,7 @@ export default function Insurance() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'

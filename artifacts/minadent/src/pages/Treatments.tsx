@@ -1943,7 +1943,7 @@ export default function Treatments() {
             h.tap()
             setShowSearch(!showSearch)
           }}
-          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${
+          className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${
             showSearch
               ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
               : 'bg-white text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-slate-50 shadow-2xs'
@@ -1985,7 +1985,7 @@ export default function Treatments() {
                 h.select()
                 setFilterStatus(chip.key)
               }}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
                 isActive
                   ? 'bg-purple-600 text-white shadow-sm'
                   : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
@@ -2154,7 +2154,7 @@ export default function Treatments() {
                         }}
                         aria-expanded={open}
                         aria-label={`${open ? 'بستن' : 'باز کردن'} جزئیات درمان‌های ${name}`}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
                       >
                         <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
@@ -3044,7 +3044,7 @@ export default function Treatments() {
                           state: { quickStartPatientId: detailEnc.patient_id, quickStartDoctorId: detailEnc.doctor_id },
                         })
                       }
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all-smooth press-scale"
+                      className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all-smooth press-scale"
                     >
                       <Bone size={14} /> ارسال به ایمپلنت
                     </button>

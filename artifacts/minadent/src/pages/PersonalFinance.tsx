@@ -579,7 +579,7 @@ export default function PersonalFinance() {
             <button
               type="button"
               onClick={() => handleViewModeChange('grid')}
-              className={`min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -592,7 +592,7 @@ export default function PersonalFinance() {
             <button
               type="button"
               onClick={() => handleViewModeChange('table')}
-              className={`min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -699,7 +699,7 @@ export default function PersonalFinance() {
                             <button
                               type="button"
                               onClick={() => quickMarkMonthPaid(item)}
-                              className="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-3xs font-bold hover:bg-teal-100 transition-colors press-scale cursor-pointer border border-teal-200/60 dark:border-teal-800/60 touch-manipulation"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-3xs font-bold hover:bg-teal-100 transition-colors press-scale cursor-pointer border border-teal-200/60 dark:border-teal-800/60 touch-manipulation"
                               title="ثبت پرداخت این ماه"
                             >
                               پرداخت قسط
@@ -709,7 +709,7 @@ export default function PersonalFinance() {
                           <button
                             type="button"
                             onClick={() => quickMarkPaid(item)}
-                            className="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-3xs font-bold hover:bg-emerald-100 transition-colors press-scale cursor-pointer border border-emerald-200/60 dark:border-emerald-800/60 touch-manipulation"
+                            className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-3xs font-bold hover:bg-emerald-100 transition-colors press-scale cursor-pointer border border-emerald-200/60 dark:border-emerald-800/60 touch-manipulation"
                             title="تسویه کامل"
                           >
                             تسویه
@@ -726,7 +726,7 @@ export default function PersonalFinance() {
                                 filename: `finance-reminder-${item.id}.ics`,
                               })
                             }
-                            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer touch-manipulation"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer touch-manipulation"
                             title="دانلود یادآوری تقویم ICS"
                             aria-label="یادآوری"
                           >
@@ -736,7 +736,7 @@ export default function PersonalFinance() {
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer touch-manipulation"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer touch-manipulation"
                           title="ویرایش"
                           aria-label="ویرایش"
                         >
@@ -746,7 +746,7 @@ export default function PersonalFinance() {
                           <button
                             type="button"
                             onClick={() => handleDelete(item)}
-                            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer touch-manipulation"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-slate-200/60 dark:border-slate-700/60 transition-colors press-scale cursor-pointer touch-manipulation"
                             title="لغو"
                             aria-label="لغو"
                           >
@@ -805,7 +805,7 @@ export default function PersonalFinance() {
                   {remaining > 0 && item.status === 'active' && (
                     <button
                       onClick={() => quickMarkPaid(item)}
-                      className="px-2.5 py-1 rounded-lg bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300 text-xs font-medium hover:bg-success-100 transition-colors"
+                      className="min-h-[44px] px-3 py-2 rounded-lg bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300 text-xs font-medium hover:bg-success-100 transition-colors touch-manipulation"
                     >
                       تسویه کامل
                     </button>
@@ -816,7 +816,7 @@ export default function PersonalFinance() {
                     item.monthly_amount > 0 && (
                       <button
                         onClick={() => quickMarkMonthPaid(item)}
-                        className="px-2.5 py-1 rounded-lg bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-medium hover:bg-primary-100 transition-colors"
+                        className="min-h-[44px] px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-medium hover:bg-primary-100 transition-colors touch-manipulation"
                       >
                         ثبت پرداخت این ماه
                       </button>
@@ -831,20 +831,20 @@ export default function PersonalFinance() {
                           filename: `finance-reminder-${item.id}.ics`,
                         })
                       }
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 transition-colors"
+                      className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 transition-colors touch-manipulation"
                     >
                       <CalendarClock size={12} className="inline ml-1" /> یادآوری
                     </button>
                   )}
                   <button
                     onClick={() => openEdit(item)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 transition-colors mr-auto"
+                    className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 transition-colors mr-auto touch-manipulation"
                   >
                     <Edit2 size={12} className="inline ml-1" /> ویرایش
                   </button>
                   <button
                     onClick={() => handleDelete(item)}
-                    className="px-2.5 py-1 rounded-lg bg-error-50 dark:bg-error-950/40 text-error-600 dark:text-error-400 text-xs font-medium hover:bg-error-100 transition-colors"
+                    className="min-h-[44px] px-3 py-2 rounded-lg bg-error-50 dark:bg-error-950/40 text-error-600 dark:text-error-400 text-xs font-medium hover:bg-error-100 transition-colors touch-manipulation"
                   >
                     <Ban size={12} className="inline ml-1" /> لغو
                   </button>

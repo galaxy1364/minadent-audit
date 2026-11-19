@@ -704,7 +704,7 @@ export default function Prescriptions() {
                       <button
                         type="button"
                         onClick={() => handleCopyElectronicRx(p)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors press-scale cursor-pointer"
                         title="کپی برای سامانه بیمه"
                         aria-label="کپی کد رهگیری"
                       >
@@ -713,7 +713,7 @@ export default function Prescriptions() {
                       <button
                         type="button"
                         onClick={() => handleCopyFhirR4(p)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-teal-600 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors press-scale cursor-pointer"
                         title="صادرات بسته FHIR R4 به کلیپ‌بورد"
                         aria-label="صادرات FHIR R4"
                       >
@@ -736,7 +736,7 @@ export default function Prescriptions() {
                     {pat?.phone && (
                       <a
                         href={`tel:${pat.phone.replace(/\s+/g, '')}`}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/70 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/70 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
                         title={`تماس تلفنی مستقیم با ${patientName(p)} (${pat.phone})`}
                         aria-label={`تماس با ${patientName(p)}`}
                       >
@@ -748,7 +748,7 @@ export default function Prescriptions() {
                     <button
                       type="button"
                       onClick={() => handlePrint(p)}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/50 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-700 bg-teal-50/50 hover:bg-teal-100 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer"
                       title="چاپ نسخه رسمی سربرگ‌دار"
                       aria-label="چاپ نسخه"
                     >
@@ -759,7 +759,7 @@ export default function Prescriptions() {
                     <button
                       type="button"
                       onClick={() => handlePrintGuide(p)}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-700 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-700 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
                       title="چاپ راهنمای مصرف دارو برای بیمار"
                       aria-label="راهنمای بیمار"
                     >
@@ -774,7 +774,7 @@ export default function Prescriptions() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
                         title="ارسال اقلام نسخه در واتساپ"
                         aria-label="واتساپ بیمار"
                         onClick={() => chimes.playPop()}
@@ -787,7 +787,7 @@ export default function Prescriptions() {
                     <button
                       type="button"
                       onClick={() => openEditModal(p)}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="ویرایش نسخه"
                       aria-label="ویرایش"
                     >
@@ -801,7 +801,7 @@ export default function Prescriptions() {
                         h.tap()
                         navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
                       }}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="پرونده بیمار"
                       aria-label="پرونده بیمار"
                     >
@@ -813,7 +813,7 @@ export default function Prescriptions() {
                       <button
                         type="button"
                         onClick={() => handleDelete(p)}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-error-500 hover:bg-error-50 dark:hover:bg-error-950/50 transition-colors cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-error-500 hover:bg-error-50 dark:hover:bg-error-950/50 transition-colors cursor-pointer"
                         title="لغو نسخه"
                         aria-label="لغو نسخه"
                       >
@@ -1063,7 +1063,7 @@ export default function Prescriptions() {
             h.select()
             setQuickFilter('all')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
               ? 'bg-teal-700 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1081,7 +1081,7 @@ export default function Prescriptions() {
             h.select()
             setQuickFilter('active')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'active'
               ? 'bg-emerald-600 text-white shadow-xs'
               : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 hover:bg-emerald-100'
@@ -1097,7 +1097,7 @@ export default function Prescriptions() {
             h.select()
             setQuickFilter('completed')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'completed'
               ? 'bg-purple-600 text-white shadow-xs'
               : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
@@ -1113,7 +1113,7 @@ export default function Prescriptions() {
             h.select()
             setQuickFilter('electronic')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'electronic'
               ? 'bg-cyan-600 text-white shadow-xs'
               : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-200/80 hover:bg-cyan-100'
@@ -1130,7 +1130,7 @@ export default function Prescriptions() {
               h.select()
               setQuickFilter('cancelled')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'cancelled'
                 ? 'bg-rose-600 text-white shadow-xs'
                 : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
@@ -1163,7 +1163,7 @@ export default function Prescriptions() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1176,7 +1176,7 @@ export default function Prescriptions() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1623,7 +1623,7 @@ export default function Prescriptions() {
                                 setShowPediaCalc(false)
                                 showToast('success', 'دوز محاسبه‌شده به نسخه اضافه شد')
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-primary-700 text-white font-bold text-xs hover:bg-primary-700"
+                              className="min-h-[44px] px-3 py-2 rounded-lg bg-primary-700 text-white font-bold text-xs hover:bg-primary-700"
                             >
                               + درج در نسخه
                             </button>
@@ -1641,7 +1641,7 @@ export default function Prescriptions() {
                         onClick={() =>
                           setFormData((p) => ({ ...p, medications: p.medications ? `${p.medications}\n${med}` : med }))
                         }
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-all-smooth press-scale"
+                        className="min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-all-smooth press-scale"
                       >
                         + {med.split(' | ')[0]}
                       </button>

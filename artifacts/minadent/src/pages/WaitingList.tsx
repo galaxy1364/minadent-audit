@@ -811,7 +811,7 @@ export default function WaitingList() {
                           h.tap()
                           chimes.playPop()
                         }}
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
                         title="تماس تلفنی با بیمار"
                       >
                         <Phone size={14} />
@@ -820,7 +820,7 @@ export default function WaitingList() {
                         href={`https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
                         title="پیام در واتساپ"
                       >
                         <MessageSquare size={14} />
@@ -832,7 +832,7 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => handleConvertToAppointment(e)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-xl bg-teal-700 text-white hover:bg-teal-700 transition-colors text-3xs font-bold press-scale cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] rounded-xl bg-teal-700 text-white hover:bg-teal-700 transition-colors text-xs font-bold press-scale cursor-pointer touch-manipulation"
                       title="ایجاد نوبت رسمی در تقویم"
                     >
                       <Calendar size={13} />
@@ -844,7 +844,7 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => handleStatusChange(e, 'notified')}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
                       title="ثبت اطلاع‌رسانی به بیمار"
                     >
                       <Bell size={14} />
@@ -854,7 +854,7 @@ export default function WaitingList() {
                   <button
                     type="button"
                     onClick={() => openEditModal(e)}
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
                     title="ویرایش نوبت انتظار"
                   >
                     <Edit2 size={14} />
@@ -864,7 +864,7 @@ export default function WaitingList() {
                     <button
                       type="button"
                       onClick={() => handleDelete(e)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
                       title="لغو از لیست انتظار"
                     >
                       <Ban size={14} />
@@ -1099,7 +1099,7 @@ export default function WaitingList() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1112,7 +1112,7 @@ export default function WaitingList() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'

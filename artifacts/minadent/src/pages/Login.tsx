@@ -288,7 +288,7 @@ export default function Login() {
                         await clearDeviceCacheBoundary()
                         clearNotice?.()
                       }}
-                      className="w-full py-1.5 px-2.5 rounded-lg bg-amber-600 text-white font-bold text-2xs hover:bg-amber-700 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] py-2 px-3 rounded-lg bg-amber-600 text-white font-bold text-xs hover:bg-amber-700 transition-colors cursor-pointer touch-manipulation"
                     >
                       پاک‌سازی کش محلی این دستگاه و ورود با حساب فعلی
                     </button>
@@ -306,7 +306,7 @@ export default function Login() {
                   type="button"
                   onClick={handleForgotPassword}
                   disabled={resetLoading}
-                  className="text-2xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer touch-manipulation"
                 >
                   {resetLoading ? 'در حال ارسال...' : 'فراموشی رمز عبور؟'}
                 </button>
@@ -336,7 +336,7 @@ export default function Login() {
                     chimes.playSuccess()
                     signInOffline?.('owner', 'Mostafa Hasanvand', 'mostafa.hasanvand@gmail.com')
                   }}
-                  className="w-full min-h-[42px] py-2 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+                  className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
                 >
                   <span>ورود مستقیم مدیر کلینیک (دسترسی کامل)</span>
                 </button>
@@ -351,7 +351,7 @@ export default function Login() {
                     } catch (_) {}
                     window.location.href = window.location.origin + window.location.pathname + '?demo=1'
                   }}
-                  className="w-full min-h-[38px] py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-white/10 font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+                  className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-white/10 font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
                 >
                   <span>ورود به محیط نمایشی (دمو)</span>
                 </button>

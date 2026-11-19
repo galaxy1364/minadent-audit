@@ -898,7 +898,7 @@ export default function Radiology() {
             h.select()
             setQuickFilter('all')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'all'
               ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs font-black'
               : 'bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
@@ -916,7 +916,7 @@ export default function Radiology() {
             h.select()
             setQuickFilter('panoramic')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'panoramic'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200/80 hover:bg-blue-100'
@@ -932,7 +932,7 @@ export default function Radiology() {
             h.select()
             setQuickFilter('periapical')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'periapical'
               ? 'bg-purple-600 text-white shadow-xs'
               : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200/80 hover:bg-purple-100'
@@ -948,7 +948,7 @@ export default function Radiology() {
             h.select()
             setQuickFilter('cbct')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'cbct'
               ? 'bg-rose-600 text-white shadow-xs'
               : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/80 hover:bg-rose-100'
@@ -964,7 +964,7 @@ export default function Radiology() {
             h.select()
             setQuickFilter('bitewing')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'bitewing'
               ? 'bg-indigo-600 text-white shadow-xs'
               : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 hover:bg-indigo-100'
@@ -980,7 +980,7 @@ export default function Radiology() {
             h.select()
             setQuickFilter('cephalometric')
           }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
             quickFilter === 'cephalometric'
               ? 'bg-amber-600 text-white shadow-xs'
               : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 hover:bg-amber-100'
@@ -997,7 +997,7 @@ export default function Radiology() {
               h.select()
               setQuickFilter('other')
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer ${
               quickFilter === 'other'
                 ? 'bg-slate-700 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'
@@ -1043,7 +1043,7 @@ export default function Radiology() {
               onClick={() => handleViewModeChange('grid')}
               aria-label="نمای کارتی"
               title="نمای کارتی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1056,7 +1056,7 @@ export default function Radiology() {
               onClick={() => handleViewModeChange('table')}
               aria-label="نمای جدولی"
               title="نمای جدولی"
-              className={`w-10 h-9 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
+              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs font-bold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -1100,7 +1100,7 @@ export default function Radiology() {
                 type="button"
                 data-testid="radiology-quick-add"
                 onClick={openUploadModal}
-                className="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
               >
                 <Plus size={13} strokeWidth={2.6} />
                 <span>+ افزودن</span>
@@ -1110,7 +1110,7 @@ export default function Radiology() {
               {filteredImages.length > 0 && (
                 <button
                   onClick={handleSelectAllRad}
-                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer press-scale"
+                  className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer press-scale"
                   title={selectedRadIds.size === filteredImages.length ? 'لغو انتخاب همه' : 'انتخاب همه تصاویر جاری'}
                 >
                   {selectedRadIds.size === filteredImages.length ? (
@@ -1353,7 +1353,7 @@ export default function Radiology() {
                             h.tap()
                             setSelectedImage(img)
                           }}
-                          className="flex-1 min-h-[40px] py-1.5 px-3 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-xs font-bold flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
+                          className="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 text-xs font-bold flex items-center justify-center gap-1 transition-all press-scale cursor-pointer"
                           title="نمایشگر تشخیصی"
                         >
                           <Eye size={14} />
@@ -1365,7 +1365,7 @@ export default function Radiology() {
                           <a
                             href={`tel:${pat.phone.replace(/\s+/g, '')}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 flex items-center justify-center transition-all press-scale cursor-pointer"
                             title={`تماس تلفنی مستقیم با ${pName} (${pat.phone})`}
                             aria-label={`تماس با ${pName}`}
                           >
@@ -1379,7 +1379,7 @@ export default function Radiology() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 flex items-center justify-center transition-all press-scale"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 flex items-center justify-center transition-all press-scale"
                             title="دانلود فایل تصویر"
                           >
                             <Download size={14} />
@@ -1395,7 +1395,7 @@ export default function Radiology() {
                               const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${meta.label}${img.tooth_number ? `\nشماره دندان: ${toothLabel(img.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(img.taken_at || img.created_at)}${img.image_url ? `\nلینک تصویر:\n${img.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
                               window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`, '_blank')
                             }}
-                            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition-all press-scale cursor-pointer"
                             title="ارسال در واتساپ"
                           >
                             <MessageSquare size={14} />
@@ -1409,7 +1409,7 @@ export default function Radiology() {
                             h.tap()
                             openEditImageModal(img)
                           }}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 hover:bg-amber-100 flex items-center justify-center transition-all press-scale cursor-pointer"
                           title="ویرایش"
                         >
                           <Edit2 size={14} />
@@ -1422,7 +1422,7 @@ export default function Radiology() {
                             h.tap()
                             handleDeleteImage(img)
                           }}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all press-scale cursor-pointer"
                           title="آرشیو"
                         >
                           <Archive size={14} />

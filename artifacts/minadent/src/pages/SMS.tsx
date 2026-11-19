@@ -366,7 +366,7 @@ export default function SMS() {
               h.tap()
               setDentifyCampaignsModalOpen(true)
             }}
-            className="flex-1 sm:flex-initial min-h-[40px] px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[44px] px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer"
             title="تبلیغات و کمپین‌های کلینیک"
           >
             <Megaphone size={15} />
@@ -381,7 +381,7 @@ export default function SMS() {
               h.tap()
               setDentifySmsSettingsModalOpen(true)
             }}
-            className="flex-1 sm:flex-initial min-h-[40px] px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[44px] px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer"
             title="تنظیمات درگاه کاوه‌نگار"
           >
             <Phone size={15} />
@@ -427,7 +427,7 @@ export default function SMS() {
             h.select()
             setActiveTab('messages')
           }}
-          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-2xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'messages'
               ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -442,7 +442,7 @@ export default function SMS() {
             h.select()
             setActiveTab('campaign')
           }}
-          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-2xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'campaign'
               ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -457,7 +457,7 @@ export default function SMS() {
             h.select()
             setActiveTab('templates')
           }}
-          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-2xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'templates'
               ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -472,7 +472,7 @@ export default function SMS() {
             h.select()
             setActiveTab('logs')
           }}
-          className={`flex-1 min-w-[70px] sm:min-w-[90px] py-2 px-2 sm:px-3 rounded-xl text-3xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
+          className={`flex-1 min-w-[70px] sm:min-w-[90px] min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-2xs sm:text-xs font-bold transition-all press-scale flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${
             activeTab === 'logs'
               ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs font-black'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -624,7 +624,7 @@ function MessagesFeedTab({
             h.select()
             onFilterReadChange('all')
           }}
-          className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+          className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
             filterRead === 'all'
               ? 'bg-sky-500 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50'
@@ -638,7 +638,7 @@ function MessagesFeedTab({
             h.select()
             onFilterReadChange('unread')
           }}
-          className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+          className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
             filterRead === 'unread'
               ? 'bg-sky-500 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50'
@@ -709,7 +709,7 @@ function MessagesFeedTab({
                         h.tap()
                         onToggleRead(msg.id)
                       }}
-                      className="p-2 rounded-xl text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title={msg.isRead ? 'علامت‌گذاری به عنوان خوانده‌نشده' : 'علامت‌گذاری به عنوان خوانده‌شده'}
                     >
                       <Mail size={16} className={!msg.isRead ? 'text-sky-500 fill-sky-100' : ''} />
@@ -720,7 +720,7 @@ function MessagesFeedTab({
                         h.warning()
                         onDelete(msg.id)
                       }}
-                      className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="حذف پیام"
                     >
                       <Trash2 size={16} />
@@ -896,19 +896,19 @@ function CampaignTab({
       <div className="flex items-center gap-1.5 flex-wrap mb-3">
         <button
           onClick={() => setTargetType('all')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'all' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold ${targetType === 'all' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
         >
           همه‌ی بیماران فعال
         </button>
         <button
           onClick={() => setTargetType('tag')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'tag' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold ${targetType === 'tag' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
         >
           بر اساس برچسب
         </button>
         <button
           onClick={() => setTargetType('vip')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${targetType === 'vip' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold ${targetType === 'vip' ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
         >
           بر اساس سطح VIP
         </button>
@@ -924,7 +924,7 @@ function CampaignTab({
               <button
                 key={t}
                 onClick={() => setTargetTag(t)}
-                className={`px-2.5 py-1 rounded-full text-2xs font-medium ${targetTag === t ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+                className={`min-h-[44px] px-3 py-2 rounded-full text-xs font-medium ${targetTag === t ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
               >
                 {t}
               </button>
@@ -1091,7 +1091,7 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
                 <div className="flex gap-1 shrink-0">
                   <button
                     onClick={() => openEdit(t)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"
                   >
                     <Edit2 size={14} />
                   </button>
@@ -1099,7 +1099,7 @@ function TemplatesTab({ templates, onChange }: { templates: SmsTemplate[]; onCha
                     onClick={() => handleDelete(t)}
                     aria-label="غیرفعال کردن قالب"
                     title="غیرفعال کردن"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50"
                   >
                     <Archive size={14} />
                   </button>
@@ -1312,7 +1312,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                 h.tap()
                 setStatusFilter(f.key)
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
+              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive
                   ? 'bg-teal-600 text-white shadow-sm ring-2 ring-teal-600/30'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
@@ -1363,7 +1363,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
               <button
                 type="button"
                 onClick={() => handleViewModeChange('table')}
-                className={`p-1.5 rounded-lg transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
                   viewMode === 'table'
                     ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1376,7 +1376,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
               <button
                 type="button"
                 onClick={() => handleViewModeChange('grid')}
-                className={`p-1.5 rounded-lg transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
                   viewMode === 'grid'
                     ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1471,7 +1471,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                           type="button"
                           onClick={() => handleRetrySms(log)}
                           disabled={retryingId === log.id}
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-800 transition-colors press-scale cursor-pointer"
+                          className="w-11 h-11 flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-800 transition-colors press-scale cursor-pointer"
                           title="تلاش مجدد برای ارسال پیامک"
                           aria-label="تلاش مجدد"
                         >
@@ -1480,7 +1480,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                       )}
                       <a
                         href={`tel:${log.recipientPhone}`}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/80 dark:border-slate-700 transition-colors press-scale"
+                        className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 border border-slate-200/80 dark:border-slate-700 transition-colors press-scale"
                         title="تماس تلفنی با گیرنده"
                         aria-label="تماس تلفنی"
                       >
@@ -1546,14 +1546,14 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
                       type="button"
                       onClick={() => handleRetrySms(log)}
                       disabled={retryingId === log.id}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-3xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors press-scale cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors press-scale cursor-pointer"
                     >
                       <RotateCcw size={11} className={retryingId === log.id ? 'animate-spin' : ''} /> ارسال مجدد
                     </button>
                   )}
                   <a
                     href={`tel:${log.recipientPhone}`}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-slate-100 transition-colors press-scale"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-teal-600 hover:bg-slate-100 transition-colors press-scale"
                     title="تماس تلفنی"
                   >
                     <Phone size={13} />

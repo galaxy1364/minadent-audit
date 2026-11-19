@@ -1046,7 +1046,7 @@ export default function Staff() {
             h.select()
             setStaffActiveTab('staff')
           }}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
             staffActiveTab === 'staff'
               ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1061,7 +1061,7 @@ export default function Staff() {
             h.select()
             setStaffActiveTab('salary')
           }}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
             staffActiveTab === 'salary'
               ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1077,7 +1077,7 @@ export default function Staff() {
             setStaffActiveTab('shares')
             setShowSharePanel(true)
           }}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
+          className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all press-scale flex items-center justify-center gap-1.5 ${
             staffActiveTab === 'shares'
               ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1588,7 +1588,7 @@ export default function Staff() {
               <button
                 type="button"
                 onClick={() => handleViewModeChange('grid')}
-                className={`p-2 rounded-lg transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
                   viewMode === 'grid'
                     ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1601,7 +1601,7 @@ export default function Staff() {
               <button
                 type="button"
                 onClick={() => handleViewModeChange('table')}
-                className={`p-2 rounded-lg transition-all press-scale cursor-pointer ${
+                className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
                   viewMode === 'table'
                     ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -1632,7 +1632,7 @@ export default function Staff() {
             type="button"
             data-testid="staff-quick-add"
             onClick={openCreateModal}
-            className="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
           >
             <Plus size={13} strokeWidth={2.6} />
             <span>+ افزودن</span>
@@ -1810,7 +1810,7 @@ export default function Staff() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleLoginAccess(s)}
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors press-scale cursor-pointer border ${
+                                className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors press-scale cursor-pointer border ${
                                   login.isActive
                                     ? 'text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 border-slate-200 dark:border-slate-700'
                                     : 'text-amber-600 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'
@@ -1834,7 +1834,7 @@ export default function Staff() {
                                   h.tap()
                                   navigate('/treatments', { state: { doctorFilter: s.full_name } })
                                 }}
-                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                                 title="پرونده‌های درمانی پزشک"
                                 aria-label="پرونده‌ها"
                               >
@@ -1844,7 +1844,7 @@ export default function Staff() {
                             <button
                               type="button"
                               onClick={() => openEditModal(s)}
-                              className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                               title="ویرایش پرسنل"
                               aria-label="ویرایش"
                             >
@@ -1854,7 +1854,7 @@ export default function Staff() {
                               <button
                                 type="button"
                                 onClick={() => handleDelete(s)}
-                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                                 title="غیرفعال کردن"
                                 aria-label="غیرفعال کردن"
                               >
@@ -1868,7 +1868,7 @@ export default function Staff() {
                                   showToast('success', 'پرسنل مجدداً فعال شد')
                                   loadData()
                                 }}
-                                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
                                 title="فعال‌سازی مجدد"
                                 aria-label="فعال‌سازی"
                               >
@@ -1978,7 +1978,7 @@ export default function Staff() {
                             h.tap()
                             openEditModal(s)
                           }}
-                          className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-bold text-xs press-scale cursor-pointer hover:bg-slate-50 transition-colors"
+                          className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-bold text-xs press-scale cursor-pointer hover:bg-slate-50 transition-colors"
                         >
                           ویرایش
                         </button>
@@ -1989,7 +1989,7 @@ export default function Staff() {
                               h.warning()
                               handleDelete(s)
                             }}
-                            className="px-3.5 py-1.5 rounded-2xl text-rose-500 hover:text-rose-600 bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200/60 font-bold text-xs press-scale cursor-pointer transition-colors"
+                            className="min-h-[44px] px-3.5 py-2 rounded-2xl text-rose-500 hover:text-rose-600 bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200/60 font-bold text-xs press-scale cursor-pointer transition-colors"
                           >
                             حذف
                           </button>
@@ -2001,7 +2001,7 @@ export default function Staff() {
                               showToast('success', 'پرسنل فعال شد')
                               loadData()
                             }}
-                            className="px-3.5 py-1.5 rounded-2xl text-emerald-600 hover:bg-emerald-50 border border-emerald-200 font-bold text-xs press-scale cursor-pointer transition-colors"
+                            className="min-h-[44px] px-3.5 py-2 rounded-2xl text-emerald-600 hover:bg-emerald-50 border border-emerald-200 font-bold text-xs press-scale cursor-pointer transition-colors"
                           >
                             فعال‌سازی
                           </button>

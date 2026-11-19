@@ -1,4 +1,5 @@
 import { isPaymentCounted } from './finance'
+import { formatDoctorTitle } from './doctorName'
 
 import { toothLabel } from './toothLabel'
 
@@ -73,7 +74,7 @@ export function resolveAttribution(
   // number rendered in Latin next to Persian prices is the kind of small
   // inconsistency that makes a clinic record look machine-generated.
   if (toothNumber) parts.push(`دندان ${toothLabel(toothNumber)}`)
-  if (doctorName) parts.push(`دکتر ${doctorName}`)
+  if (doctorName) parts.push(formatDoctorTitle(doctorName))
 
   return {
     procedureName,

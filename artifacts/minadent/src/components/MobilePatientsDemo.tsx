@@ -587,7 +587,6 @@ export function MobilePatientsDemo({
             <button
               onClick={() => {
                 h.pop()
-                setNewPatientModalOpen(true)
                 onOpenCreate()
               }}
               title="ثبت جدید"
@@ -1505,7 +1504,7 @@ export function MobilePatientsDemo({
                         <div className="px-3 py-2 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-black flex items-center justify-start gap-2 shadow-2xs text-right">
                           <AlertTriangle size={15} className="text-amber-600 shrink-0" />
                           <span className="truncate">
-                            سوابق پزشکی: {patient.medical_conditions || patient.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
+                            سوابق پزشکی: {patient.medical_conditions || patient.allergies || 'سابقه خاصی ثبت نشده'}
                           </span>
                         </div>
 
@@ -1537,7 +1536,7 @@ export function MobilePatientsDemo({
                             className="min-h-[44px] py-2 px-2.5 rounded-xl bg-purple-50/70 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <FlaskConical size={14} className="text-purple-600 shrink-0" />
-                            <span className="truncate">لابراتوار ({toPersianDigits(patientLabOrdersMap.get(patient.id) || 1)})</span>
+                            <span className="truncate">لابراتوار ({toPersianDigits(patientLabOrdersMap.get(patient.id) || 0)})</span>
                           </button>
 
                           {/* Chip 3: ایمپلنت */}
@@ -1565,7 +1564,7 @@ export function MobilePatientsDemo({
                             className="min-h-[44px] py-2 px-2.5 rounded-xl bg-teal-50/70 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <Stethoscope size={14} className="text-teal-600 shrink-0" />
-                            <span className="truncate">خط روند ({toPersianDigits(treatmentCount || 1)}) ∨</span>
+                            <span className="truncate">خط روند ({toPersianDigits(treatmentCount)}) ∨</span>
                           </button>
                         </div>
 
@@ -2193,7 +2192,7 @@ export function MobilePatientsDemo({
         patientFileCode={invoiceModalPatient?.file_number ? `D-${invoiceModalPatient.file_number}` : 'D-1048'}
         nationalId={invoiceModalPatient?.national_id || '۰۰۱۲۸۴۷۵۹۱'}
         phone={invoiceModalPatient?.phone || '۰۹۱۲۳۴۵۶۷۸۹'}
-        remainingDebt={invoiceModalPatient ? (patientFinances.get(invoiceModalPatient.id)?.balance ?? 16500000) : 16500000}
+        remainingDebt={invoiceModalPatient ? (patientFinances.get(invoiceModalPatient.id)?.balance ?? 0) : 0}
       />
 
       {/* New Patient Registration Modal (Photo 3 Match) */}
@@ -2219,7 +2218,7 @@ export function MobilePatientsDemo({
         patientFileCode={rxModalPatient?.file_number ? `D-${rxModalPatient.file_number}` : 'D-1048'}
         nationalId={rxModalPatient?.national_id || '0012847591'}
         phone={rxModalPatient?.phone || '09123456789'}
-        allergies={rxModalPatient?.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
+        allergies={rxModalPatient?.allergies || ''}
         doctorName="دکتر مهدی امیری"
         doctorMedicalCode="۱۲۸۴۷"
       />

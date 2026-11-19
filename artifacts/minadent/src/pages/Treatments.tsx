@@ -2096,7 +2096,7 @@ export default function Treatments() {
               )
               const firstTreat = patTreats[0]
               const proc = (firstTreat as any)?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
-              const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'جرم‌گیری'
+              const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'ثبت درمان'
               const toothNum = firstTreat?.tooth_number || '46'
               const toothPalmer = toothLabel(toothNum) || 'پالمر 6┐ - پایین راست'
               const patientNameShort = p?.first_name ? `${p.first_name}` : name.split(' ')[0] || 'مهدی'
@@ -2164,7 +2164,7 @@ export default function Treatments() {
                   {/* Middle Row: Diagnosis & Teeth Info (True RTL) */}
                   <div className="text-right space-y-1 pr-1">
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                      تشخیص: {(g.encounters[0] as any)?.diagnosis || 'جرم‌گیری دوره‌ای'}
+                      تشخیص: {(g.encounters[0] as any)?.diagnosis || 'ثبت‌نشده'}
                     </p>
                     <div className="flex items-center justify-start gap-1.5 text-2xs font-medium text-slate-500 dark:text-slate-400">
                       <Layers size={13} className="text-slate-400" />
@@ -4216,7 +4216,7 @@ export default function Treatments() {
             const d = doctors.find((doc) => doc.id === docId)
             return d?.name ? `دکتر ${d.name}` : 'پزشک معالج'
           })()}
-          diagnosis={(selectedTreatmentGroup.encounters[0] as any)?.diagnosis || 'جرم‌گیری دوره‌ای'}
+          diagnosis={(selectedTreatmentGroup.encounters[0] as any)?.diagnosis || ''}
           status={selectedTreatmentGroup.encounters[0]?.status || 'completed'}
           totalCost={selectedTreatmentGroup.finance.totalCost || 500000}
           paidAmount={selectedTreatmentGroup.finance.paid || 500000}

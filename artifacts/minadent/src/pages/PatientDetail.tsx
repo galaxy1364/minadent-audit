@@ -1902,7 +1902,7 @@ export default function PatientDetail() {
           <h2>سوابق درمانی (${sortedTreatments.length} مورد)</h2>
           <table>
             <thead><tr><th>تاریخ</th><th>دندان</th><th>رویه</th><th>پزشک انجام‌دهنده</th><th>هزینه</th></tr></thead>
-            <tbody>${rows(sortedTreatments.map((t) => `<tr><td>${toJalaliStringPretty(t.created_at)}</td><td>${t.tooth_number ? toothLabel(t.tooth_number) : '—'}</td><td>${t.procedure_name || '—'}</td><td>دکتر ${doctorName(t.doctor_id)}</td><td>${formatCurrency(t.total_price || 0)} ت</td></tr>`).join(''))}</tbody>
+            <tbody>${rows(sortedTreatments.map((t) => `<tr><td>${toJalaliStringPretty(t.created_at)}</td><td>${t.tooth_number ? toothLabel(t.tooth_number) : '—'}</td><td>${t.procedure_name || '—'}</td><td>${doctorName(t.doctor_id)}</td><td>${formatCurrency(t.total_price || 0)} ت</td></tr>`).join(''))}</tbody>
           </table>
         </div>
 
@@ -1926,7 +1926,7 @@ export default function PatientDetail() {
           <h2>موارد ایمپلنت (${sortedImplants.length} مورد)</h2>
           <table>
             <thead><tr><th>تاریخ جراحی</th><th>دندان</th><th>پزشک جراح</th><th>پزشک پروتز</th><th>هزینه</th></tr></thead>
-            <tbody>${rows(sortedImplants.map((c) => `<tr><td>${c.surgery_date ? toJalaliStringPretty(c.surgery_date) : '—'}</td><td>${c.tooth_number ? toothLabel(c.tooth_number) : '—'}</td><td>دکتر ${doctorName(c.doctor_id)}</td><td>دکتر ${doctorName(c.prosthesis_doctor_id)}</td><td>${formatCurrency(c.total_cost || 0)} ت</td></tr>`).join(''))}</tbody>
+            <tbody>${rows(sortedImplants.map((c) => `<tr><td>${c.surgery_date ? toJalaliStringPretty(c.surgery_date) : '—'}</td><td>${c.tooth_number ? toothLabel(c.tooth_number) : '—'}</td><td>${doctorName(c.doctor_id)}</td><td>${doctorName(c.prosthesis_doctor_id)}</td><td>${formatCurrency(c.total_cost || 0)} ت</td></tr>`).join(''))}</tbody>
           </table>
         </div>
 
@@ -2390,7 +2390,7 @@ export default function PatientDetail() {
               className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Receipt size={14} />
-              <span>چک و اقساط ({toPersianDigits(cheques.length || 3)})</span>
+              <span>چک و اقساط ({toPersianDigits(cheques.length)})</span>
             </button>
 
             {/* Pill 2: Prescriptions Rx */}
@@ -2445,7 +2445,7 @@ export default function PatientDetail() {
             >
               <span className="flex items-center gap-1.5">
                 <Stethoscope size={16} className="text-emerald-300 shrink-0" />
-                <span>{toPersianDigits(treatments.length || 3)} درمان فعال • خط روند بالینی</span>
+                <span>{toPersianDigits(treatments.length)} درمان فعال • خط روند بالینی</span>
               </span>
               <span className="text-3xs text-amber-200">
                 {dentifyTimelineExpanded ? 'بستن جزئیات ^' : 'مشاهده جزئیات ∨'}
@@ -7894,7 +7894,7 @@ export default function PatientDetail() {
               patientFileCode={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
               nationalId={patient.national_id || '0012847591'}
               phone={patient.phone || '09123456789'}
-              allergies={patient.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
+              allergies={patient.allergies || ''}
               doctorName="دکتر مهدی امیری"
               doctorMedicalCode="۱۲۸۴۷"
               onSuccess={() => {

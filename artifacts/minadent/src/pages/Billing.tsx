@@ -14,6 +14,7 @@ import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothCode } from '../lib/toothLabel'
 import { buildPrintDocument } from '../lib/printDocument'
+import { formatDoctorTitle } from '../lib/doctorName'
 import { resolveAttribution, attributableTreatments, treatmentRemaining } from '../lib/paymentAttribution'
 import {
   validateCheque,
@@ -1552,7 +1553,7 @@ export default function Billing() {
               rows.push(
                 `<tr><td>بابت</td><td>${a.procedureName}${a.toothNumber ? ` — دندان ${toothCode(a.toothNumber)}` : ''}</td></tr>`
               )
-            if (a.doctorName) rows.push(`<tr><td>پزشک</td><td>دکتر ${a.doctorName}</td></tr>`)
+            if (a.doctorName) rows.push(`<tr><td>پزشک</td><td>${formatDoctorTitle(a.doctorName)}</td></tr>`)
             return rows.join('')
           })()}
           <tr><td>روش پرداخت</td><td>${methodMeta.label}</td></tr>

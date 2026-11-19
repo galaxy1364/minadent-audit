@@ -2,6 +2,7 @@ import { db, TABLE_NAMES } from './db'
 import { toJalaliStringPretty } from './persianDate'
 import { listBackupSnapshots, restoreFromSnapshot, requireBackupOwner } from './autoBackup'
 import { getLastSuccessfulSync } from './sync'
+import { encryptClinicBackup, decryptClinicBackup, type EncryptedBackupContainer } from './encryptedBackup'
 
 export interface TripleBackupStatus {
   lastLocalBackup: string | null
@@ -171,4 +172,28 @@ export async function restoreClinicBackupPayload(payload: unknown): Promise<void
     record_count: 0,
     data: JSON.stringify(data),
   })
+}
+
+/**
+ * Generates a full SHA-256-checksummed clinic backup payload and encrypts it
+ * into a tamper-evident AES-256-GCM / PBKDF2-SHA256 `.minasafe` container.
+ */
+export async function generateEncryptedClinicBackupContainer(password: string): Promise<EncryptedBackupContainer> {
+  const payload = await generateClinicBackupPayload()
+  return encryptClinicBackup(payload, password)
+}
+
+/**
+ * Decrypts an AES-256-GCM `.minasafe` container using `password`, verifies both
+ * the container SHA-256 checksum and the inner `ClinicBackupPayload` SHA-256
+ * checksum + record counts + tenant ownership, and atomically restores into IndexedDB.
+ */
+export async function restoreEncryptedClinicBackupContainer(
+  container: EncryptedBackupContainer,
+  password: string
+): Promise<ClinicBackupPayload> {
+  requireBackupOwner()
+  const decrypted = await decryptClinicBackup<ClinicBackupPayload>(container, password)
+  await restoreClinicBackupPayload(decrypted)
+  return decrypted
 }

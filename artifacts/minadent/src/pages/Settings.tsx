@@ -146,7 +146,13 @@ import {
   allowedSettingsSections,
 } from '../lib/permissions'
 import { listBackupSnapshots, restoreFromSnapshot } from '../lib/autoBackup'
-import { exportToGoogleDriveFile, restoreClinicBackupPayload, generateClinicBackupPayload } from '../lib/backupService'
+import {
+  exportToGoogleDriveFile,
+  restoreClinicBackupPayload,
+  generateClinicBackupPayload,
+  generateEncryptedClinicBackupContainer,
+  restoreEncryptedClinicBackupContainer,
+} from '../lib/backupService'
 import {
   checkForUpdate,
   applyUpdate,
@@ -623,9 +629,7 @@ export default function Settings() {
     setEncryptingBackup(true)
     h.confirm()
     try {
-      const payload = await generateClinicBackupPayload()
-
-      const encryptedContainer = await encryptClinicBackup(payload, backupPassword)
+      const encryptedContainer = await generateEncryptedClinicBackupContainer(backupPassword)
       const blob = new Blob([JSON.stringify(encryptedContainer, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -675,17 +679,7 @@ export default function Settings() {
         throw new Error('ساختار فایل آسیب‌دیده یا فرمت JSON نیست')
       }
 
-      const decryptedPayload = await decryptClinicBackup<any>(parsedContainer, restorePassword)
-      if (!decryptedPayload?.data && !decryptedPayload?.tables) {
-        throw new Error('داده‌های فایل پشتیبان ساختار معتبر ندارند')
-      }
-
-      // MOD-ERR-002 | Same defect as the plain restore above, and worse: this one
-      // plays a success chime. `clear()` before `bulkPut` means a throw leaves
-      // the table empty, and the catch was `{}`, so the user heard confirmation
-      // that the encrypted backup was applied while their records were gone.
-      // MOD-DATA-071: all-or-nothing, same as the plain restore.
-      await restoreClinicBackupPayload(decryptedPayload)
+      await restoreEncryptedClinicBackupContainer(parsedContainer, restorePassword)
 
       showToast('success', 'بازیابی محلی پشتیبان رمزشده انجام شد؛ موارد همگام‌سازی نیازمند بررسی است')
       chimes.playSuccess()

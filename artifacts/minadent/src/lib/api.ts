@@ -198,6 +198,89 @@ export async function peekNextFileNumber(): Promise<string> {
 }
 
 // ── Patients ─────────────────────────────────────────────────
+export interface PatientsCursorPageRequest {
+  /** 0-based page offset or cursor offset in IndexedDB */
+  offset?: number
+  /** Page size (default 50, max 500 to protect mobile RAM on 500,000-record datasets) */
+  limit?: number
+  /** Optional search string (name, phone, national_id, file_number) */
+  search?: string
+  /** Optional active-only filter (default true) */
+  onlyActive?: boolean
+}
+
+export interface PatientsCursorPageResult {
+  items: Patient[]
+  total: number
+  offset: number
+  limit: number
+  hasMore: boolean
+  nextOffset: number | null
+}
+
+/**
+ * Memory-safe IndexedDB cursor pagination for up to 500,000+ patient records on mobile RAM.
+ * Uses Dexie's indexed collection `.offset(offset).limit(limit)` instead of materializing
+ * the entire 500,000-row table via `.toArray()` when no full-text filter is active,
+ * and streams a bounded matching window when `search` is provided.
+ */
+export async function fetchPatientsCursorPage(req: PatientsCursorPageRequest = {}): Promise<PatientsCursorPageResult> {
+  requireClinicId()
+  const offset = Math.max(0, Math.floor(req.offset ?? 0))
+  const limit = Math.max(1, Math.min(500, Math.floor(req.limit ?? 50)))
+  const onlyActive = req.onlyActive ?? true
+  const rawSearch = (req.search ?? '').trim().toLowerCase()
+
+  const baseCollection = db.patients.where('clinic_id').equals(CLINIC_ID)
+
+  if (!rawSearch && !onlyActive) {
+    const [total, items] = await Promise.all([
+      db.patients.where('clinic_id').equals(CLINIC_ID).count(),
+      db.patients.where('clinic_id').equals(CLINIC_ID).offset(offset).limit(limit).toArray(),
+    ])
+    const hasMore = offset + items.length < total
+    return {
+      items,
+      total,
+      offset,
+      limit,
+      hasMore,
+      nextOffset: hasMore ? offset + items.length : null,
+    }
+  }
+
+  // Stream through cursor without allocating a 500,000-element array in RAM
+  const items: Patient[] = []
+  let matchedCount = 0
+
+  await baseCollection.each((p) => {
+    if (onlyActive && p.is_active === false) return
+    if (rawSearch) {
+      const fullName = `${p.first_name || ''} ${p.last_name || ''}`.toLowerCase()
+      const hit =
+        fullName.includes(rawSearch) ||
+        (p.phone && p.phone.includes(rawSearch)) ||
+        (p.national_id && p.national_id.includes(rawSearch)) ||
+        (p.file_number && p.file_number.toLowerCase().includes(rawSearch))
+      if (!hit) return
+    }
+    if (matchedCount >= offset && items.length < limit) {
+      items.push(p)
+    }
+    matchedCount++
+  })
+
+  const hasMore = offset + items.length < matchedCount
+  return {
+    items,
+    total: matchedCount,
+    offset,
+    limit,
+    hasMore,
+    nextOffset: hasMore ? offset + items.length : null,
+  }
+}
+
 export async function fetchPatients(search?: string): Promise<Patient[]> {
   requireClinicId()
   const collection = db.patients.where('clinic_id').equals(CLINIC_ID)

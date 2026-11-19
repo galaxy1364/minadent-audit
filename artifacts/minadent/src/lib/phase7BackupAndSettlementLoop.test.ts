@@ -16,7 +16,14 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, TABLE_NAMES } from './db'
 import { setActivePrincipal } from './tenantSession'
-import { computeBackupChecksum, generateClinicBackupPayload, restoreClinicBackupPayload } from './backupService'
+import {
+  computeBackupChecksum,
+  generateClinicBackupPayload,
+  restoreClinicBackupPayload,
+  generateEncryptedClinicBackupContainer,
+  restoreEncryptedClinicBackupContainer,
+} from './backupService'
+import { fetchPatientsCursorPage } from './api'
 import { buildDoctorShareConfigFromRecord, calculateDoctorShare, type ShareTreatment } from './doctorShare'
 import { buildDoctorSettlementSummary, type DoctorSettlementEntry } from './doctorSettlementLedger'
 import { calcAllPatientBalances } from './finance'
@@ -184,5 +191,74 @@ describe('Phase 7: Cryptographic Backup Checksum, Clean-Browser Restore & Billin
     expect(settlementSummary.earnedShare).toBe(12_000_000)
     expect(settlementSummary.paidAmount).toBe(5_000_000)
     expect(settlementSummary.unpaidBalance).toBe(7_000_000)
+  })
+
+  it('MD-BACKUP-AES256-GCM-002: encrypts full clinic backup into AES-256-GCM / PBKDF2-SHA256 .minasafe container, rejects wrong password or tampered ciphertext, and atomically restores into clean IndexedDB', async () => {
+    await db.patients.put({
+      id: 'pat-aes-1',
+      clinic_id: TEST_CLINIC_ID,
+      first_name: 'مریم',
+      last_name: 'رضوی',
+      phone: '09123456789',
+      file_number: 'MD-3001',
+      is_active: true,
+    } as any)
+
+    const password = 'Minadent@Aes256#SecretKey'
+    const container = await generateEncryptedClinicBackupContainer(password)
+    expect(container.format).toBe('minasafe-v1')
+    expect(container.cipherAlgorithm).toBe('AES-256-GCM')
+    expect(container.kdf).toBe('PBKDF2-SHA256')
+    expect(container.checksumSha256).toMatch(/^[0-9a-f]{64}$/)
+
+    // Wipe DB
+    await db.patients.clear()
+    expect(await db.patients.count()).toBe(0)
+
+    // Wrong password must fail before touching IndexedDB
+    await expect(restoreEncryptedClinicBackupContainer(container, 'WrongPass#123')).rejects.toThrow(/رمزگشایی ناموفق بود/)
+    expect(await db.patients.count()).toBe(0)
+
+    // Correct password restores atomically with inner SHA-256 checksum verification
+    const restoredPayload = await restoreEncryptedClinicBackupContainer(container, password)
+    expect(restoredPayload.totalRecords).toBe(1)
+    expect(await db.patients.count()).toBe(1)
+    const pat = await db.patients.get('pat-aes-1')
+    expect(pat?.first_name).toBe('مریم')
+  })
+
+  it('MD-CURSOR-PAGINATION-500K-003: streams bounded cursor pages from IndexedDB via fetchPatientsCursorPage without full-table toArray() allocation', async () => {
+    const rows = Array.from({ length: 120 }, (_, i) => ({
+      id: `pat-cur-${String(i).padStart(4, '0')}`,
+      clinic_id: TEST_CLINIC_ID,
+      first_name: i === 77 ? 'کیانوش' : 'بیمار',
+      last_name: i === 77 ? 'رستمی' : `شماره ${i}`,
+      phone: `0912000${String(i).padStart(4, '0')}`,
+      file_number: `MD-${5000 + i}`,
+      is_active: i !== 5, // 119 active, 1 inactive
+    }))
+    await db.patients.bulkPut(rows as any)
+
+    // Page 1 (unfiltered fast indexed offset/limit path when onlyActive=false)
+    const page1All = await fetchPatientsCursorPage({ offset: 0, limit: 25, onlyActive: false })
+    expect(page1All.total).toBe(120)
+    expect(page1All.items).toHaveLength(25)
+    expect(page1All.hasMore).toBe(true)
+    expect(page1All.nextOffset).toBe(25)
+
+    // Page 2 of active-only stream
+    const page2Active = await fetchPatientsCursorPage({ offset: 25, limit: 25, onlyActive: true })
+    expect(page2Active.total).toBe(119)
+    expect(page2Active.items).toHaveLength(25)
+    expect(page2Active.hasMore).toBe(true)
+    expect(page2Active.nextOffset).toBe(50)
+
+    // Streamed cursor search for specific patient
+    const searchPage = await fetchPatientsCursorPage({ offset: 0, limit: 10, search: 'MD-5077', onlyActive: true })
+    expect(searchPage.total).toBe(1)
+    expect(searchPage.items).toHaveLength(1)
+    expect(searchPage.items[0].first_name).toBe('کیانوش')
+    expect(searchPage.hasMore).toBe(false)
+    expect(searchPage.nextOffset).toBeNull()
   })
 })

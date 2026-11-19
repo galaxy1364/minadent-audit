@@ -1,6 +1,7 @@
 // Staff.tsx - Persian RTL Dental Clinic Staff Management with Doctor Revenue Sharing
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { useNavigate } from 'react-router-dom'
 import {
   Users,
@@ -1483,156 +1484,39 @@ export default function Staff() {
         )}
       </Card>
 
-      {/* Floot Quick Filter Rail */}
-      <div
-        data-testid="floot-staff-pills"
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
-      >
-        {[
-          { key: 'all', label: 'همه پرسنل', count: filterCounts.all },
-          { key: 'doctors', label: 'پزشکان', count: filterCounts.doctors },
-          { key: 'active', label: 'فعال', count: filterCounts.active },
-          { key: 'receptionist', label: 'پذیرش', count: filterCounts.receptionist },
-          { key: 'assistant', label: 'دستیار', count: filterCounts.assistant },
-          { key: 'hygienist', label: 'بهداشتکار', count: filterCounts.hygienist },
-          { key: 'accountant', label: 'حسابداری', count: filterCounts.accountant },
-          { key: 'manager', label: 'مدیریت', count: filterCounts.manager },
-          { key: 'lab_technician', label: 'لابراتوار', count: filterCounts.lab_technician },
-          { key: 'inactive', label: 'غیرفعال / بایگانی', count: filterCounts.inactive },
-        ].map((f) => {
-          const isActive = quickFilter === f.key
-          return (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => {
-                h.tap()
-                setQuickFilter(f.key)
-              }}
-              className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer touch-manipulation ${
-                isActive
-                  ? 'bg-[#0D111A] text-amber-200 border border-amber-400/35 shadow-sm font-black'
-                  : 'bg-[#FFFDF9] dark:bg-slate-800 text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700/60 border border-stone-200/80 dark:border-slate-700'
-              }`}
-            >
-              <span>{f.label}</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-bold ${
-                  isActive
-                    ? 'bg-white/25 text-white'
-                    : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {toPersianDigits(f.count)}
-              </span>
-            </button>
-          )
-        })}
+      <div data-testid="floot-staff-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={4}
+          chips={[
+            { key: 'all', label: 'همه پرسنل', count: toPersianDigits(filterCounts.all) },
+            { key: 'doctors', label: 'پزشکان', count: toPersianDigits(filterCounts.doctors) },
+            { key: 'active', label: 'فعال', count: toPersianDigits(filterCounts.active) },
+            { key: 'receptionist', label: 'پذیرش', count: toPersianDigits(filterCounts.receptionist) },
+            { key: 'assistant', label: 'دستیار', count: toPersianDigits(filterCounts.assistant) },
+            { key: 'hygienist', label: 'بهداشتکار', count: toPersianDigits(filterCounts.hygienist) },
+            { key: 'accountant', label: 'حسابداری', count: toPersianDigits(filterCounts.accountant) },
+            { key: 'manager', label: 'مدیریت', count: toPersianDigits(filterCounts.manager) },
+            { key: 'lab_technician', label: 'لابراتوار', count: toPersianDigits(filterCounts.lab_technician) },
+            { key: 'inactive', label: 'غیرفعال / بایگانی', count: toPersianDigits(filterCounts.inactive) },
+          ]}
+          activeKey={quickFilter}
+          onSelect={(key) => {
+            h.tap()
+            setQuickFilter(key)
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی نام، تلفن، ایمیل، تخصص یا شماره پروانه..."
+          searchAriaLabel="جستجوی پرسنل"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
+            h.tap()
+            setShowMobileSearch((v) => !v)
+          }}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+        />
       </div>
-
-      {/* Filters Bar & View Mode Toggle */}
-      <Card className="p-2.5 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی پرسنل"
-              placeholder="جستجوی نام، تلفن، ایمیل، تخصص یا شماره پروانه..."
-              className="w-full pr-9 pl-8 py-2.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800 dark:text-slate-100"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                title="پاک کردن جستجو"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setShowMobileSearch((v) => !v)
-            }}
-            aria-label="جستجو"
-            aria-expanded={showMobileSearch}
-            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
-              showMobileSearch || searchQuery
-                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Search size={17} />
-          </button>
-
-          <div className="flex items-center gap-2">
-            <select
-              value={filterRole}
-              onChange={(e) => setFilterRole(e.target.value)}
-              aria-label="فیلتر نقش کارمند"
-              className="min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800 dark:text-slate-100"
-            >
-              <option value="">همه نقش‌ها</option>
-              {staffRoles.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-
-            {(searchQuery || filterRole || quickFilter !== 'all') && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  h.tap()
-                  setSearchQuery('')
-                  setFilterRole('')
-                  setQuickFilter('all')
-                }}
-              >
-                پاک کردن
-              </Button>
-            )}
-
-            {/* View Mode Toggle */}
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleViewModeChange('grid')}
-                className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
-                  viewMode === 'grid'
-                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                }`}
-                title="نمایش کارتی"
-                aria-label="نمایش کارتی"
-              >
-                <LayoutGrid size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleViewModeChange('table')}
-                className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all press-scale cursor-pointer touch-manipulation ${
-                  viewMode === 'table'
-                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                }`}
-                title="نمایش جدولی"
-                aria-label="نمایش جدولی"
-              >
-                <List size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </Card>
 
       {/* Floot Section Subheader */}
       <div
@@ -1770,11 +1654,9 @@ export default function Staff() {
                                 </a>
                                 {waClean && (
                                   <a
-                                    href={`https://wa.me/${waClean}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    href={`sms:+${waClean}`}
                                     className="w-5 h-5 rounded-md flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
-                                    title="ارسال پیام واتس‌اپ"
+                                    title="ارسال پیام پیامک"
                                   >
                                     <MessageSquare size={11} />
                                   </a>

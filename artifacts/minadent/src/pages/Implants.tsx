@@ -1352,14 +1352,14 @@ export default function Implants() {
                     {/* WhatsApp */}
                     {cleanPhone && (
                       <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(
                           `سلام ${patientName(c)} عزیز،\nپیگیری درمان ایمپلنت دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'} شما در کلینیک دندانپزشکی مینا:\nمرحله جاری: ${meta.label}\nبرند پایه ایمپلنت: ${getBrandLabel(c.brand)}\nجهت هماهنگی مراحل بعدی درمان با ما در ارتباط باشید.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
-                        title="پیام در واتساپ"
-                        aria-label="واتساپ بیمار"
+                        title="پیام در پیامک"
+                        aria-label="پیامک بیمار"
                         onClick={() => chimes.playPop()}
                       >
                         <MessageSquare size={15} />
@@ -2108,15 +2108,15 @@ export default function Implants() {
                     const waText = `سلام ${patientName(c)} عزیز،\nپیگیری درمان ایمپلنت دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'} شما در کلینیک دندانپزشکی مینا:\nمرحله جاری: ${meta.label}\nبرند پایه ایمپلنت: ${getBrandLabel(c.brand)}\nجهت هماهنگی مراحل بعدی درمان با ما در ارتباط باشید.`
                     return (
                       <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
-                        title="ارسال گزارش وضعیت ایمپلنت در واتساپ"
+                        title="ارسال گزارش وضعیت ایمپلنت در پیامک"
                         onClick={() => chimes.playPop()}
                       >
                         <MessageSquare size={14} />
-                        واتساپ
+                        پیامک
                       </a>
                     )
                   })()}

@@ -681,7 +681,7 @@ export default function Insurance() {
     })
   }
 
-  const handleSendWhatsAppClaim = (c: InsuranceClaimWithRelations) => {
+  const handleSendSmsClaim = (c: InsuranceClaimWithRelations) => {
     h.tap()
     chimes.playPop()
     const patient = patientMap.get(c.patient_id) || c.patient
@@ -700,8 +700,8 @@ export default function Insurance() {
     const approvedStr = c.approved_amount != null ? `${formatCurrency(c.approved_amount)} تومان` : 'در حال بررسی'
 
     const message = `سلام ${claimPatientName(c)} عزیز\nگزارش وضعیت ادعای بیمه شما در کلینیک دندانپزشکی:\n\n🏢 شرکت بیمه: ${companyName}\n💰 مبلغ درخواستی: ${amountStr}\n✅ مبلغ تایید شده: ${approvedStr}\n📋 وضعیت ادعا: ${meta.label}\n\nبا آرزوی سلامتی شما - کلینیک دندانپزشکی`
-    window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`, '_blank')
-    showToast('success', 'پیام‌رسان واتساپ باز شد')
+    window.location.href = `sms:+${formattedPhone}?body=${encodeURIComponent(message)}`
+    showToast('success', 'برنامه پیامک باز شد')
   }
 
   const handlePrintClaimCertificate = (c: InsuranceClaimWithRelations) => {
@@ -878,10 +878,10 @@ export default function Insurance() {
                     {/* WhatsApp */}
                     <button
                       type="button"
-                      onClick={() => handleSendWhatsAppClaim(c)}
+                      onClick={() => handleSendSmsClaim(c)}
                       className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
-                      title="ارسال وضعیت به واتساپ بیمار"
-                      aria-label="واتساپ"
+                      title="ارسال وضعیت به پیامک بیمار"
+                      aria-label="پیامک"
                     >
                       <MessageSquare size={15} />
                     </button>
@@ -1039,11 +1039,11 @@ export default function Insurance() {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => handleSendWhatsAppClaim(c)}
+                  onClick={() => handleSendSmsClaim(c)}
                   className="min-h-[44px] px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-                  title="ارسال واتساپ"
+                  title="ارسال پیامک"
                 >
-                  واتساپ
+                  پیامک
                 </button>
                 <button
                   type="button"

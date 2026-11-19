@@ -1,5 +1,6 @@
 import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 // Reminders.tsx — مرکز یادآوری یکپارچه: aggregates every date-driven
 // reminder across the whole app (cheques due, installments due, lab
 // deadlines, implant surgeries) into one place, with real phone-
@@ -1076,15 +1077,15 @@ export default function Reminders() {
                     {/* WhatsApp */}
                     {cleanPhone && (
                       <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(
                           it.smsTemplate ||
                             `${it.patientName} عزیز، یادآوری کلینیک دندانپزشکی مینادنت: ${it.title} — سررسید ${it.daysLeft === 0 ? 'امروز' : `${toPersianDigits(it.daysLeft)} روز دیگر`}.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-teal-50 dark:bg-teal-950/40 text-teal-600 hover:bg-teal-100 transition-colors press-scale"
-                        title="پیام در واتساپ"
-                        aria-label={`ارسال پیام واتساپ به ${it.patientName}`}
+                        title="پیام در پیامک"
+                        aria-label={`ارسال پیام پیامک به ${it.patientName}`}
                         onClick={(e) => {
                           e.stopPropagation()
                           chimes.playPop()
@@ -1288,11 +1289,9 @@ export default function Reminders() {
                 )}
                 {cleanPhone && (
                   <a
-                    href={`https://wa.me/${cleanPhone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`sms:+${cleanPhone}`}
                     className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:text-emerald-700 border border-emerald-200/80 transition-colors"
-                    title="واتساپ"
+                    title="پیامک"
                   >
                     <MessageSquare size={15} />
                   </a>
@@ -1746,135 +1745,49 @@ export default function Reminders() {
         </Card>
       )}
 
-      {/* Horizontal Quick Filter Scroll Rail with live badges */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setFilter('all')
-          }}
-          className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-            filter === 'all'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-          }`}
-        >
-          <span>همه یادآوری‌ها ({toPersianDigits(categoryCounts.all)})</span>
-        </button>
-
-        {(
-          [
-            'post_op',
-            'suture',
-            'hygiene',
-            'implant',
-            'lab',
-            'cheque',
-            'installment',
-            'appointment',
-            'manual',
-            'personal',
-          ] as const
-        ).map((cat) => {
-          const meta = categoryMeta[cat]
-          const count = categoryCounts[cat] || 0
-          if (count === 0 && filter !== cat) return null
-
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => {
-                h.select()
-                setFilter(cat)
-              }}
-              className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold shrink-0 press-scale transition-all cursor-pointer touch-manipulation ${
-                filter === cat
-                  ? 'bg-teal-700 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-              }`}
-            >
-              <span>{meta.icon}</span>
-              <span>
-                {meta.label} ({toPersianDigits(count)})
-              </span>
-            </button>
+      <EnterpriseChipToolbar
+        paletteOffset={2}
+        chips={[
+          { key: 'all', label: 'همه یادآوری‌ها', count: toPersianDigits(categoryCounts.all) },
+          ...(
+            [
+              'post_op',
+              'suture',
+              'hygiene',
+              'implant',
+              'lab',
+              'cheque',
+              'installment',
+              'appointment',
+              'manual',
+              'personal',
+            ] as const
           )
-        })}
-      </div>
-
-      {/* Main Filter & ViewMode Toolbar */}
-      <Card className="p-2.5 sm:p-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="جستجوی یادآوری‌ها"
-              placeholder="جستجوی نام بیمار، شماره پرونده #، موضوع یا یادداشت..."
-              className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setShowMobileSearch((v) => !v)
-            }}
-            aria-label="جستجو"
-            aria-expanded={showMobileSearch}
-            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
-              showMobileSearch || searchQuery
-                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Search size={17} />
-          </button>
-
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-        </div>
-      </Card>
+            .filter((cat) => (categoryCounts[cat] || 0) > 0 || filter === cat)
+            .map((cat) => ({
+              key: cat,
+              label: categoryMeta[cat].label,
+              count: toPersianDigits(categoryCounts[cat] || 0),
+              icon: <span>{categoryMeta[cat].icon}</span>,
+            })),
+        ]}
+        activeKey={filter}
+        onSelect={(key) => {
+          h.select()
+          setFilter(key as typeof filter)
+        }}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="جستجوی نام بیمار، شماره پرونده #، موضوع یا یادداشت..."
+        searchAriaLabel="جستجوی یادآوری‌ها"
+        showSearch={showMobileSearch}
+        onToggleSearch={() => {
+          h.tap()
+          setShowMobileSearch((v) => !v)
+        }}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+      />
 
       {/* Floot Section Subheader */}
       <div
@@ -2094,11 +2007,11 @@ export default function Reminders() {
                             </a>
                             {cleanPhone && (
                               <a
-                                href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`}
+                                href={`sms:+${cleanPhone}?body=${encodeURIComponent(waMessage)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 transition-colors"
-                                title="پیام در واتساپ"
+                                title="پیام در پیامک"
                               >
                                 <MessageSquare size={14} />
                               </a>

@@ -217,13 +217,13 @@ export function AppointmentNestedDetailDrawer({
 
                   {cleanPhone && (
                     <a
-                      href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${patientName} عزیز، نوبت دندانپزشکی شما برای تاریخ ${toJalaliStringPretty(appointment.date)} ساعت ${toPersianDigits(appointment.start_time)} در کلینیک ثبت گردیده است.`)}`}
+                      href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${patientName} عزیز، نوبت دندانپزشکی شما برای تاریخ ${toJalaliStringPretty(appointment.date)} ساعت ${toPersianDigits(appointment.start_time)} در کلینیک ثبت گردیده است.`)}`}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => h.tap()}
                       className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-2xs font-black flex items-center gap-1 shadow-2xs transition-colors"
                     >
-                      <MessageSquare size={12} /> واتساپ
+                      <MessageSquare size={12} /> پیامک
                     </a>
                   )}
 

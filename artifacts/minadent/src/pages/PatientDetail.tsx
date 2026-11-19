@@ -2219,18 +2219,16 @@ export default function PatientDetail() {
                         <span>پیامک</span>
                       </a>
                       <a
-                        href={`https://wa.me/${patient.phone.replace(/\D/g, '').replace(/^0/, '98')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={`sms:+${patient.phone.replace(/\D/g, '').replace(/^0/, '98')}`}
                         onClick={() => {
                           h.tap()
                           chimes.playPop()
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-2xs font-bold press-scale touch-manipulation"
-                        title="گفتگو در واتساپ"
+                        title="گفتگو در پیامک"
                       >
                         <MessageCircle size={13} className="text-emerald-300" />
-                        <span>واتساپ</span>
+                        <span>پیامک</span>
                       </a>
                     </div>
                   )}

@@ -1242,11 +1242,11 @@ export default function Laboratory() {
                         )}
                         {cleanPhone && (
                           <a
-                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                            href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="press-scale inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-                            title="اطلاع‌رسانی به بیمار در واتساپ"
+                            title="اطلاع‌رسانی به بیمار در پیامک"
                             onClick={() => chimes.playPop()}
                           >
                             <MessageSquare size={14} />
@@ -1581,11 +1581,11 @@ export default function Laboratory() {
                     )}
                     {cleanPhone && (
                       <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${p ? `${p.first_name} ${p.last_name}` : 'بیمار'} عزیز، وضعیت سفارش کار دندانپزشکی شما: «${statusMeta.label}».`)}`}
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${p ? `${p.first_name} ${p.last_name}` : 'بیمار'} عزیز، وضعیت سفارش کار دندانپزشکی شما: «${statusMeta.label}».`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
-                        title="پیام در واتساپ"
+                        title="پیام در پیامک"
                       >
                         <MessageSquare size={14} />
                       </a>

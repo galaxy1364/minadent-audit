@@ -771,14 +771,14 @@ export default function Prescriptions() {
                     {/* WhatsApp */}
                     {cleanPhone && (
                       <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(
                           `سلام ${patientName(p)} عزیز،\nاقلام نسخه‌ی دارویی شما در کلینیک دندانپزشکی مینادنت:\nپزشک: ${doctorName(p)}\nتاریخ: ${toJalaliStringPretty(p.created_at)}\n\n${items.map((m, idx) => `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`).join('\n')}${p.notes ? `\n\nتوضیحات: ${p.notes}` : ''}\n\nلطفاً طبق دستور مصرف نمایید - کلینیک مینادنت`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors press-scale cursor-pointer"
-                        title="ارسال اقلام نسخه در واتساپ"
-                        aria-label="واتساپ بیمار"
+                        title="ارسال اقلام نسخه در پیامک"
+                        aria-label="پیامک بیمار"
                         onClick={() => chimes.playPop()}
                       >
                         <MessageSquare size={15} />
@@ -1358,14 +1358,14 @@ export default function Prescriptions() {
                             <Phone size={14} /> تماس
                           </a>
                           <a
-                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                            href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
-                            title="ارسال اقلام نسخه در واتساپ"
+                            title="ارسال اقلام نسخه در پیامک"
                             onClick={() => chimes.playPop()}
                           >
-                            <MessageSquare size={14} /> واتساپ
+                            <MessageSquare size={14} /> پیامک
                           </a>
                         </>
                       )

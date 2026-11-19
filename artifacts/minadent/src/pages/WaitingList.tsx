@@ -643,11 +643,11 @@ export default function WaitingList() {
                     {/* WhatsApp */}
                     {phone && (
                       <a
-                        href={`https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
+                        href={`sms:+${phone.replace(/\D/g, '').replace(/^0/, '98')}?body=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-700/60 touch-manipulation"
-                        title="پیام به واتساپ بیمار"
+                        title="پیام به پیامک بیمار"
                       >
                         <MessageSquare size={15} />
                       </a>
@@ -817,11 +817,11 @@ export default function WaitingList() {
                         <Phone size={14} />
                       </a>
                       <a
-                        href={`https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
+                        href={`sms:+${phone.replace(/\D/g, '').replace(/^0/, '98')}?body=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
-                        title="پیام در واتساپ"
+                        title="پیام در پیامک"
                       >
                         <MessageSquare size={14} />
                       </a>

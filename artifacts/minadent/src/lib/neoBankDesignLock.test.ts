@@ -87,4 +87,31 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       expect(src).toContain('showSearch')
     }
   })
+
+  it('7. locks SMS-only messaging: zero WhatsApp links or labels across all pages and components', () => {
+    const compDir = resolve(SRC_DIR, 'components')
+    const compFiles = readdirSync(compDir)
+      .filter((f) => f.endsWith('.tsx'))
+      .sort()
+    const violations: string[] = []
+    for (const file of pageFiles) {
+      const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
+      if (/wa\.me|واتساپ|واتس‌اپ|واتس اپ/i.test(src)) violations.push(`pages/${file}`)
+    }
+    for (const file of compFiles) {
+      const src = readFileSync(resolve(compDir, file), 'utf8')
+      if (/wa\.me|واتساپ|واتس‌اپ|واتس اپ/i.test(src)) violations.push(`components/${file}`)
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('8. locks unified EnterpriseChipToolbar with non-repeating colorful chip palettes', () => {
+    const toolbarSrc = readFileSync(resolve(SRC_DIR, 'components/EnterpriseChipToolbar.tsx'), 'utf8')
+    expect(toolbarSrc).toContain('CHIP_PALETTES')
+    expect(toolbarSrc).toContain('ORDERED_COLORS')
+    for (const file of ['Billing.tsx', 'Reminders.tsx', 'Staff.tsx']) {
+      const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
+      expect(src).toContain('EnterpriseChipToolbar')
+    }
+  })
 })

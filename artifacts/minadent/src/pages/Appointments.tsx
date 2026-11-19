@@ -1986,7 +1986,7 @@ export default function Appointments() {
                       )}
                       {cardCleanPhone && (
                         <a
-                          href={`https://wa.me/${cardCleanPhone}?text=${encodeURIComponent(`سلام ${patientName(appt)} عزیز، نوبت دندانپزشکی شما برای تاریخ ${toJalaliStringPretty(appt.date)} ساعت ${toPersianDigits(appt.start_time)} رزرو شده است.`)}`}
+                          href={`sms:+${cardCleanPhone}?body=${encodeURIComponent(`سلام ${patientName(appt)} عزیز، نوبت دندانپزشکی شما برای تاریخ ${toJalaliStringPretty(appt.date)} ساعت ${toPersianDigits(appt.start_time)} رزرو شده است.`)}`}
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => {
@@ -1994,8 +1994,8 @@ export default function Appointments() {
                             h.tap()
                           }}
                           className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/60 transition-colors flex items-center justify-center touch-manipulation"
-                          title="ارسال پیام واتساپ"
-                          aria-label="ارسال پیام واتساپ"
+                          title="ارسال پیام پیامک"
+                          aria-label="ارسال پیام پیامک"
                         >
                           <MessageSquare size={15} />
                         </a>

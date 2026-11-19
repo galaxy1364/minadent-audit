@@ -2332,12 +2332,12 @@ export default function Treatments() {
                                       const waText = `سلام ${name} عزیز،\nخلاصه ویزیت درمانی شما در کلینیک مینادنت:\nتاریخ ویزیت: ${toJalaliDisplay(e.encounter_date)}\nپزشک معالج: دکتر ${docTitle}${e.diagnosis ? `\nتشخیص: ${e.diagnosis}` : ''}${e.total_amount ? `\nمبلغ: ${formatCurrency(e.total_amount)} تومان` : ''}\nبا آرزوی تندرستی - کلینیک تخصصی مینادنت`
                                       return (
                                         <a
-                                          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                                          href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          aria-label={`ارسال خلاصه ویزیت ${toJalaliDisplay(e.encounter_date)} در واتساپ`}
+                                          aria-label={`ارسال خلاصه ویزیت ${toJalaliDisplay(e.encounter_date)} در پیامک`}
                                           className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all-smooth"
-                                          title="ارسال خلاصه ویزیت در واتساپ"
+                                          title="ارسال خلاصه ویزیت در پیامک"
                                           onClick={() => chimes.playPop()}
                                         >
                                           <MessageSquare size={14} />
@@ -2728,14 +2728,14 @@ export default function Treatments() {
                       )}
                       {cleanPhone && (
                         <a
-                          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                          href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="min-h-[44px] flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-all-smooth press-scale"
-                          title="ارسال پرونده در واتساپ"
+                          title="ارسال پرونده در پیامک"
                           onClick={() => chimes.playPop()}
                         >
-                          <MessageSquare size={14} /> ارسال در واتساپ
+                          <MessageSquare size={14} /> ارسال در پیامک
                         </a>
                       )}
                     </div>

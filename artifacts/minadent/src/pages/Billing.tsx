@@ -15,6 +15,7 @@ import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothCode } from '../lib/toothLabel'
 import { buildPrintDocument } from '../lib/printDocument'
 import { formatDoctorTitle } from '../lib/doctorName'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { resolveAttribution, attributableTreatments, treatmentRemaining } from '../lib/paymentAttribution'
 import {
   validateCheque,
@@ -1728,11 +1729,11 @@ export default function Billing() {
                     )}
                     {cleanPhone && (
                       <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار'} عزیز، رسید پرداخت: ${formatCurrency(p.amount)} تومان.`)}`}
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار'} عزیز، رسید پرداخت: ${formatCurrency(p.amount)} تومان.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors touch-manipulation"
-                        title="ارسال رسید به واتساپ"
+                        title="ارسال رسید به پیامک"
                       >
                         <MessageSquare size={14} />
                       </a>
@@ -1762,165 +1763,50 @@ export default function Billing() {
   const renderPaymentsTab = () => (
     <div className="space-y-3.5">
       {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Global Standard) */}
-      <div className="scroll-rail-affordance flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar -mx-1 px-1 py-1">
-        <FilterChip
-          active={quickFilter === 'all'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('all')
-          }}
-          label="همه پرداخت‌ها"
-          count={payments.length}
-          color="teal"
-        />
-
-        <FilterChip
-          active={quickFilter === 'card'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('card')
-          }}
-          icon={<CreditCard size={14} />}
-          label="کارتخوان POS"
-          count={payments.filter((p) => p.payment_method === 'card').length}
-          color="indigo"
-        />
-
-        <FilterChip
-          active={quickFilter === 'cash'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('cash')
-          }}
-          icon={<Banknote size={14} />}
-          label="نقدی"
-          count={payments.filter((p) => p.payment_method === 'cash').length}
-          color="emerald"
-        />
-
-        <FilterChip
-          active={quickFilter === 'transfer'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('transfer')
-          }}
-          icon={<ArrowUpRight size={14} />}
-          label="انتقال بانکی"
-          count={payments.filter((p) => p.payment_method === 'transfer').length}
-          color="cyan"
-        />
-
-        <FilterChip
-          active={quickFilter === 'installment'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('installment')
-          }}
-          icon={<Clock size={14} />}
-          label="اقساط"
-          count={payments.filter((p) => p.payment_method === 'installment').length}
-          color="amber"
-        />
-
-        <FilterChip
-          active={quickFilter === 'cheque'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('cheque')
-          }}
-          icon={<FileText size={14} />}
-          label="چک صیاد"
-          count={payments.filter((p) => p.payment_method === 'cheque').length}
-          color="purple"
-        />
-
-        <FilterChip
-          active={quickFilter === 'debtors'}
-          onClick={() => {
-            h.select()
-            setQuickFilter('debtors')
-          }}
-          icon={<span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />}
-          label="بدهکاران"
-          count={patientBalanceList.length}
-          color="rose"
-        />
-      </div>
-
-      {/* Main Toolbar: Collapsible Mobile Search + ViewMode (Grid/Table) + Filter */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
-        <div className={`relative flex-1 min-w-0 ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجوی نام بیمار یا پرونده..."
-            aria-label="جستجوی نام بیمار یا پرونده"
-            className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-          />
-        </div>
-
-        <div className="flex items-center gap-2 justify-between sm:justify-end shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              h.tap()
-              setShowMobileSearch((v) => !v)
-            }}
-            aria-label="جستجو"
-            aria-expanded={showMobileSearch}
-            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
-              showMobileSearch || searchQuery
-                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Search size={17} />
-          </button>
-          {/* Dual View Modes Toggler: Grid vs Table */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-label="نمای کارتی"
-              title="نمای کارتی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid size={17} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-label="نمای جدولی"
-              title="نمای جدولی"
-              className={`w-11 h-11 rounded-lg flex items-center justify-center transition-all press-scale ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs font-bold'
-                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <List size={17} />
-            </button>
-          </div>
-
-          <Button variant="secondary" size="md" className="min-h-[44px]" onClick={() => setShowFilters(!showFilters)}>
-            <Filter size={16} /> فیلتر
-          </Button>
+      <EnterpriseChipToolbar
+        paletteOffset={0}
+        chips={[
+          { key: 'all', label: 'همه پرداخت‌ها', count: toPersianDigits(payments.length), color: 'teal' },
+          { key: 'card', label: 'کارتخوان POS', count: toPersianDigits(payments.filter((p) => p.payment_method === 'card').length), icon: <CreditCard size={14} />, color: 'indigo' },
+          { key: 'cash', label: 'نقدی', count: toPersianDigits(payments.filter((p) => p.payment_method === 'cash').length), icon: <Banknote size={14} />, color: 'emerald' },
+          { key: 'transfer', label: 'انتقال بانکی', count: toPersianDigits(payments.filter((p) => p.payment_method === 'transfer').length), icon: <ArrowUpRight size={14} />, color: 'cyan' },
+          { key: 'installment', label: 'اقساط', count: toPersianDigits(payments.filter((p) => p.payment_method === 'installment').length), icon: <Clock size={14} />, color: 'amber' },
+          { key: 'cheque', label: 'چک صیاد', count: toPersianDigits(payments.filter((p) => p.payment_method === 'cheque').length), icon: <FileText size={14} />, color: 'fuchsia' },
+          { key: 'debtors', label: 'بدهکاران', count: toPersianDigits(patientBalanceList.length), icon: <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />, color: 'rose' },
+        ]}
+        activeKey={quickFilter}
+        onSelect={(key) => {
+          h.select()
+          setQuickFilter(key as typeof quickFilter)
+        }}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="جستجوی نام بیمار یا پرونده..."
+        searchAriaLabel="جستجوی نام بیمار یا پرونده"
+        showSearch={showMobileSearch}
+        onToggleSearch={() => {
+          h.tap()
+          setShowMobileSearch((v) => !v)
+        }}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+        showFilters={showFilters}
+        onToggleFilters={() => {
+          h.tap()
+          setShowFilters((v) => !v)
+        }}
+        extraEnd={
           <Button
             onClick={() => {
               setPaymentWizardStep(0)
               setPaymentModalOpen(true)
             }}
-            className="hidden sm:inline-flex min-h-[44px] bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold"
+            className="hidden sm:inline-flex min-h-[44px] bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold shrink-0"
           >
             <Plus size={16} /> ثبت پرداخت
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {showFilters && (
         <Card className="p-4">
@@ -2152,14 +2038,14 @@ export default function Billing() {
                           </a>
                           {cleanPhone && (
                             <a
-                              href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReceiptText)}`}
+                              href={`sms:+${cleanPhone}?body=${encodeURIComponent(waReceiptText)}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
-                              title="ارسال رسید به واتساپ بیمار"
+                              title="ارسال رسید به پیامک بیمار"
                               onClick={() => chimes.playPop()}
                             >
-                              <MessageSquare size={12} /> ارسال واتساپ
+                              <MessageSquare size={12} /> ارسال پیامک
                             </a>
                           )}
                         </>

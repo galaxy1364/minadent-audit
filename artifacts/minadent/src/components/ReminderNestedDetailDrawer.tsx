@@ -145,12 +145,12 @@ export function ReminderNestedDetailDrawer({
 
             {cleanPhone ? (
               <a
-                href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`سلام ${reminder.patientName} عزیز،\nیادآوری کلینیک دندانپزشکی مینا:\n${reminder.title}`)}`}
+                href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${reminder.patientName} عزیز،\nیادآوری کلینیک دندانپزشکی مینا:\n${reminder.title}`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <MessageSquare size={13} /> واتساپ
+                <MessageSquare size={13} /> پیامک
               </a>
             ) : null}
 

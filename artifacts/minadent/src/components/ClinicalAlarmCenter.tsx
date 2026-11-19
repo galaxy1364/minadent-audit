@@ -504,7 +504,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
 
                       {item.patient.phone && (
                         <a
-                          href={`https://wa.me/${item.patient.phone.replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(item.smsMessage || `سلام ${item.patient.first_name} عزیز، پیگیری از طرف کلینیک دندانپزشکی مینا.`)}`}
+                          href={`sms:+${item.patient.phone.replace(/\D/g, '').replace(/^0/, '98')}?body=${encodeURIComponent(item.smsMessage || `سلام ${item.patient.first_name} عزیز، پیگیری از طرف کلینیک دندانپزشکی مینا.`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => {
@@ -512,11 +512,11 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
                             chimes.playPop()
                           }}
                           className="min-w-[44px] min-h-11 flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 transition-colors press-scale"
-                          title={`ارسال پیام در واتساپ به ${item.patient.phone}`}
-                          aria-label={`ارسال پیام واتساپ به ${item.patient.first_name} درباره ${item.title}`}
+                          title={`ارسال پیام در پیامک به ${item.patient.phone}`}
+                          aria-label={`ارسال پیام پیامک به ${item.patient.first_name} درباره ${item.title}`}
                         >
                           <MessageSquare size={12} />
-                          <span className="hidden sm:inline">واتساپ</span>
+                          <span className="hidden sm:inline">پیامک</span>
                         </a>
                       )}
 

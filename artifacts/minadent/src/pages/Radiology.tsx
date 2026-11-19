@@ -744,11 +744,11 @@ export default function Radiology() {
                           onClick={() => {
                             chimes.playPop()
                             const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${meta.label}${img.tooth_number ? `\nشماره دندان: ${toothLabel(img.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(img.taken_at || img.created_at)}${img.image_url ? `\nلینک تصویر:\n${img.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
-                            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`, '_blank')
+                            window.location.href = `sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`
                           }}
                           className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition-colors press-scale cursor-pointer touch-manipulation"
-                          title="ارسال در واتساپ"
-                          aria-label="ارسال در واتساپ"
+                          title="ارسال در پیامک"
+                          aria-label="ارسال در پیامک"
                         >
                           <MessageSquare size={15} />
                         </button>
@@ -1411,10 +1411,10 @@ export default function Radiology() {
                               e.stopPropagation()
                               chimes.playPop()
                               const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${meta.label}${img.tooth_number ? `\nشماره دندان: ${toothLabel(img.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(img.taken_at || img.created_at)}${img.image_url ? `\nلینک تصویر:\n${img.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
-                              window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`, '_blank')
+                              window.location.href = `sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`
                             }}
                             className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition-all press-scale cursor-pointer"
-                            title="ارسال در واتساپ"
+                            title="ارسال در پیامک"
                           >
                             <MessageSquare size={14} />
                           </button>
@@ -1648,15 +1648,15 @@ export default function Radiology() {
                 const waText = `سلام ${pName} عزیز،\nتصویر رادیولوژی شما در کلینیک دندانپزشکی مینادنت:\nنوع رادیولوژی: ${typeLabel}${selectedImage.tooth_number ? `\nشماره دندان: ${toothLabel(selectedImage.tooth_number)}` : ''}\nتاریخ: ${toJalaliStringPretty(selectedImage.taken_at || selectedImage.created_at)}${selectedImage.image_url ? `\nلینک تصویر:\n${selectedImage.image_url}` : ''}\nبا آرزوی تندرستی - کلینیک مینادنت`
                 return (
                   <a
-                    href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`}
+                    href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-sm font-medium transition-all-smooth press-scale"
-                    title="ارسال مشخصات تصویر در واتساپ"
+                    title="ارسال مشخصات تصویر در پیامک"
                     onClick={() => chimes.playPop()}
                   >
                     <MessageSquare size={14} />
-                    واتساپ
+                    پیامک
                   </a>
                 )
               })()}

@@ -7,6 +7,7 @@ import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptio
 import { formatSurfaces } from '../lib/toothSurfaces'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { toothLabel, toothCode } from '../lib/toothLabel'
+import { formatDoctorTitle } from '../lib/doctorName'
 import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPatientAlerts, alertChips } from '../lib/patientAlerts'
@@ -914,7 +915,7 @@ export default function PatientDetail() {
   const getDoctorName = (doctorId: string | null) => {
     if (!doctorId) return 'نامشخص'
     const doc = doctors.find((d) => d.id === doctorId)
-    return doc ? `دکتر ${doc.name || doc.specialty || 'پزشک'}` : 'نامشخص'
+    return doc ? formatDoctorTitle(doc.name || doc.specialty, 'پزشک') : 'نامشخص'
   }
 
   // Shared with Dashboard/Billing/Patients (src/lib/finance.ts) so this
@@ -2507,82 +2508,55 @@ export default function PatientDetail() {
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between text-2xs font-bold text-slate-600 dark:text-slate-400">
                     <span>لیست درمان‌ها، شماره دندان و پزشک:</span>
-                    <span>کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
+                    <span>
+                      کل هزینه: {toPersianDigits(formatCurrency(treatments.reduce((sum, t) => sum + (t.total_price || 0), 0)))} تومان
+                    </span>
                   </div>
 
-                  {/* Treatment 1: UR6 */}
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                        <span className="text-4xs leading-none">UR</span>
-                        <span className="leading-none">6</span>
-                      </div>
-                      <div className="min-w-0">
-                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">کاشت فیکسچر ایمپلنت</h5>
-                        <p className="text-3xs text-slate-500 mt-0.5 truncate">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL BUCCAL</p>
-                      </div>
-                    </div>
+                  {treatments.length === 0 ? (
+                    <p className="text-xs text-slate-400 text-center py-3">هنوز درمانی برای این بیمار ثبت نشده است.</p>
+                  ) : (
+                    treatments.map((t) => {
+                      const isDone = t.status === 'completed'
+                      const isInProgress = t.status === 'in_progress'
+                      const stLabel = isDone ? 'تکمیل شده' : isInProgress ? 'در حال انجام' : 'طرح درمان'
+                      const stCls = isDone
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : isInProgress
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-sky-100 text-sky-800'
+                      return (
+                        <div
+                          key={t.id}
+                          className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex items-center justify-center shrink-0">
+                              {t.tooth_number ? toothLabel(t.tooth_number) : 'کل'}
+                            </div>
+                            <div className="min-w-0">
+                              <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                                {t.procedure_name || 'درمان'}
+                              </h5>
+                              <p className="text-3xs text-slate-500 mt-0.5 truncate">
+                                پزشک: {getDoctorName(t.doctor_id)}
+                                {t.tooth_surface ? ` • سطح: ${formatSurfaces(t.tooth_surface)}` : ''}
+                              </p>
+                            </div>
+                          </div>
 
-                    <div className="text-left font-mono shrink-0">
-                      <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
-                        در حال انجام
-                      </span>
-                      <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                        ۱۸٬۰۰۰٬۰۰۰ تومان
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Treatment 2: UR5 */}
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                        <span className="text-4xs leading-none">UR</span>
-                        <span className="leading-none">5</span>
-                      </div>
-                      <div className="min-w-0">
-                        <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">روکش تمام زیرکونیا</h5>
-                        <p className="text-3xs text-slate-500 mt-0.5 truncate">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL + MESIAL DISTAL</p>
-                      </div>
-                    </div>
-
-                    <div className="text-left font-mono shrink-0">
-                      <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-3xs font-black block text-center mb-1">
-                        در حال انجام
-                      </span>
-                      <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                        ۶٬۵۰۰٬۰۰۰ تومان
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Treatment 3: LL6 */}
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-right">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex flex-col items-center justify-center shrink-0">
-                        <span className="text-4xs leading-none">LL</span>
-                        <span className="leading-none">6</span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center justify-start gap-1.5 flex-wrap">
-                          <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">ترمیم کامپوزیت همرنگ</h5>
-                          <span className="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 text-4xs font-bold">
-                            ترسیم بالینی
-                          </span>
+                          <div className="text-left font-mono shrink-0">
+                            <span className={`px-2 py-0.5 rounded-lg text-3xs font-black block text-center mb-1 ${stCls}`}>
+                              {stLabel}
+                            </span>
+                            <span className="text-xs font-black text-slate-800 dark:text-slate-200">
+                              {toPersianDigits(formatCurrency(t.total_price || 0))} تومان
+                            </span>
+                          </div>
                         </div>
-                        <p className="text-3xs text-slate-500 mt-0.5 truncate">پزشک: دکتر مهدی امیری • سطوح: + OCCLUSAL MESIAL</p>
-                      </div>
-                    </div>
-
-                    <div className="text-left font-mono shrink-0">
-                      <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-3xs font-black block text-center mb-1">
-                        تکمیل شده
-                      </span>
-                      <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                        ۲٬۴۰۰٬۰۰۰ تومان
-                      </span>
-                    </div>
-                  </div>
+                      )
+                    })
+                  )}
                 </div>
               </div>
             )}
@@ -4649,7 +4623,7 @@ export default function PatientDetail() {
                     <div>
                       <p className="text-sm font-medium text-slate-800">نسخه دارویی</p>
                       <p className="text-xs text-slate-500">
-                        {doctor ? `دکتر ${doctor.name || doctor.specialty || 'پزشک'}` : 'نامشخص'} -{' '}
+                        {doctor ? formatDoctorTitle(doctor.name || doctor.specialty, 'پزشک') : 'نامشخص'} -{' '}
                         {toJalaliStringPretty(pres.created_at)}
                       </p>
                     </div>

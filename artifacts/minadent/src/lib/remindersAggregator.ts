@@ -237,7 +237,9 @@ export function aggregateChequeReminders(
         category: 'cheque',
         ledgerScope: 'clinic_receivables',
         traceId: `MD-REM-CHQ-DUE-${c.id}`,
-        title: `سررسید چک دریافتی — شماره ${c.cheque_number || ''} (${c.bank_name || 'بانک'})`,
+        title: c.cheque_number
+          ? `سررسید چک دریافتی — شماره ${c.cheque_number} (${c.bank_name || 'بانک'})`
+          : `سررسید چک دریافتی (${c.bank_name || 'بانک'})`,
         patientName: pName,
         patientId: c.patient_id || undefined,
         dueDate: c.due_date,

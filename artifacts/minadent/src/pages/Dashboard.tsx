@@ -3,6 +3,7 @@
 // Strictly adheres to docs/CLINIC-RULES.md (Dual Ledger Isolation) & WCAG 2.2 AA
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { formatDoctorTitle } from '../lib/doctorName'
 import {
   Plus,
   RefreshCw,
@@ -485,8 +486,13 @@ function AdminDashboard({ role }: { role: string }) {
             ) : (
               filteredTodayAppointments.map((appt) => {
                 const st = STATUS_BADGE[appt.status] || STATUS_BADGE.scheduled
-                const patientName = (appt.patient as any)?.full_name || (appt.patient as any)?.name || 'بیمار'
-                const doctorName = (appt.doctor as any)?.full_name || (appt.doctor as any)?.name || 'پزشک کلینیک'
+                const pat = appt.patient as { first_name?: string; last_name?: string; full_name?: string; name?: string } | undefined
+                const patientName =
+                  pat?.first_name || pat?.last_name
+                    ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim()
+                    : pat?.full_name || pat?.name || 'بیمار'
+                const rawDoc = (appt.doctor as any)?.full_name || (appt.doctor as any)?.name || ''
+                const doctorName = formatDoctorTitle(rawDoc, 'پزشک کلینیک')
                 const noteText = (appt as any).chief_complaint || appt.notes || ''
                 return (
                   <button

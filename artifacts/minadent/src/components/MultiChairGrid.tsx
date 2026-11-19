@@ -7,6 +7,7 @@ import { ChevronRight, ChevronLeft, Plus, Stethoscope, Armchair, Volume2, UserCh
 import { AppointmentWithRelations, Unit, Doctor } from '../types'
 import { toJalaliStringPretty, toPersianDigits, getJalaliDateInfo, persianWeekdaysShort } from '../lib/persianDate'
 import { doctorColor } from '../lib/doctorColors'
+import { formatDoctorTitle } from '../lib/doctorName'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { computeWaitingTimeMinutes, formatWaitingTime, getTriageWaitingStatus } from '../lib/operatoryWorkflow'
@@ -94,7 +95,7 @@ export function MultiChairGrid({
       if (activeDocs.length > 0) {
         return activeDocs.map((d) => ({
           id: d.id,
-          title: `دکتر ${d.name || d.specialty || 'پزشک'}`,
+          title: formatDoctorTitle(d.name || d.specialty, 'پزشک'),
           subtitle: d.specialty || 'دندانپزشک',
           type: 'doctor' as const,
         }))
@@ -298,7 +299,7 @@ export function MultiChairGrid({
                                   </div>
                                   <div className="flex items-center justify-between text-3xs text-slate-500 mt-1 flex-wrap gap-1">
                                     <span className="truncate max-w-[90px]">
-                                      {doc ? `دکتر ${doc.name || doc.specialty}` : 'بدون پزشک'}
+                                      {doc ? formatDoctorTitle(doc.name || doc.specialty, 'پزشک') : 'بدون پزشک'}
                                     </span>
                                     <div className="flex items-center gap-1">
                                       {appt.status === 'arrived' ? (

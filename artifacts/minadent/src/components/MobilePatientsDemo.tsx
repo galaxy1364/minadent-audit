@@ -1481,8 +1481,12 @@ export function MobilePatientsDemo({
                           {/* ── Row 2: Full-Width Horizontal Metadata Strip (Zero Vertical Stacking) ── */}
                           <div className="flex items-center justify-start gap-1.5 flex-wrap w-full text-3xs sm:text-xs text-slate-600 dark:text-slate-400 font-bold">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 whitespace-nowrap">
-                              {toPersianDigits((patient as any).age || (index === 0 ? '۲۹' : '۳۸'))} ساله •{' '}
-                              {patient.gender === 'female' || index === 0 ? 'زن' : 'مرد'}
+                              {patient.birth_date
+                                ? `${toPersianDigits(Math.max(1, new Date().getFullYear() - new Date(patient.birth_date).getFullYear()))} ساله`
+                                : (patient as any).age
+                                  ? `${toPersianDigits((patient as any).age)} ساله`
+                                  : 'سن ثبت‌نشده'}{' '}
+                              • {patient.gender === 'female' ? 'زن' : patient.gender === 'male' ? 'آقا' : 'نامشخص'}
                             </span>
                             <span
                               dir="ltr"
@@ -1705,20 +1709,22 @@ export function MobilePatientsDemo({
                               <div className="pt-3 border-t border-white/10 space-y-2">
                                 <div className="flex items-center justify-between text-xs font-bold text-slate-200">
                                   <span>رویه‌های بالینی:</span>
-                                  <span className="font-mono text-emerald-300 font-black">کل هزینه: ۳۸٬۵۰۰٬۰۰۰ تومان</span>
+                                  <span className="font-mono text-emerald-300 font-black">
+                                    کل هزینه: {toPersianDigits(formatCurrency(fin.totalCost || 0))} تومان
+                                  </span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs">UR6</span>
-                                  <span className="text-xs text-slate-200">کاشت فیکسچر ایمپلنت</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs">UR5</span>
-                                  <span className="text-xs text-slate-200">روکش تمام زیرکونیا</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs">LL6</span>
-                                  <span className="text-xs text-slate-200">ترمیم کامپوزیت همرنگ</span>
-                                </div>
+                                {summary && summary.items.length > 0 ? (
+                                  summary.items.slice(0, 4).map((item, itemIdx) => (
+                                    <div key={itemIdx} className="flex items-center gap-2">
+                                      <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs">
+                                        {item.tooth_number ? toothLabel(item.tooth_number) : 'عمومی'}
+                                      </span>
+                                      <span className="text-xs text-slate-200 truncate">{item.procedure_name}</span>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <p className="text-xs text-slate-400">درمانی ثبت نشده است</p>
+                                )}
                               </div>
                             </div>
                           </div>

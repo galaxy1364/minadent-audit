@@ -1209,7 +1209,7 @@ export default function Reminders() {
                   <p className="text-3xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
                     موعد:{' '}
                     {it.daysLeft === 0
-                      ? 'امروز ساعت ۱۴:۰۰'
+                      ? 'امروز'
                       : it.daysLeft === 3
                         ? '۳ روز دیگر'
                         : it.daysLeft < 0

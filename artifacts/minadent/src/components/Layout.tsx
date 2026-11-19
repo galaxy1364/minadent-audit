@@ -846,7 +846,7 @@ export function BottomTabBar() {
   return (
     <>
       <nav
-        className="bottom-dock clinical-mobile-dock lg:hidden fixed bottom-2.5 left-2.5 right-2.5 z-40 tab-bar pb-safe px-safe rounded-[26px] sm:mx-auto sm:max-w-xl"
+        className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2.5 left-2.5 right-2.5 z-40 tab-bar pb-safe px-safe rounded-[26px] sm:mx-auto sm:max-w-xl"
         role="navigation"
         aria-label="ناوبری اصلی"
       >
@@ -871,7 +871,7 @@ export function BottomTabBar() {
                   className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 >
                   {active ? (
-                    <div className="px-2.5 py-1.5 rounded-2xl bg-white text-teal-900 border border-white/80 flex items-center gap-1.5 font-black shadow-md transition-all duration-200">
+                    <div className="dock-active-pill px-2.5 py-1.5 rounded-2xl bg-white text-teal-900 border border-white/80 flex items-center gap-1.5 font-black shadow-md transition-all duration-200">
                       <Icon size={18} strokeWidth={2.3} />
                       <span className="tab-bar-label text-2xs font-black leading-none text-teal-950">{item.label}</span>
                       {w && w.count > 0 && (

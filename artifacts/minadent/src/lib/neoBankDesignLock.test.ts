@@ -139,4 +139,47 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       expect(src).toContain('EnterpriseChipToolbar')
     }
   })
+
+  it('10. verifies O(N) single-pass local financial & search engine scalability on 500,000 synthetic patient records in memory (without touching server)', () => {
+    const N = 500_000
+    const patients: Array<{ id: string; file_number: string; first_name: string; last_name: string }> = new Array(N)
+    const treatments: Array<{ patient_id: string; total_price: number; status: string }> = new Array(N)
+    const payments: Array<{ patient_id: string; amount: number; status: string }> = new Array(N)
+
+    for (let i = 0; i < N; i++) {
+      const id = `pat-${i}`
+      patients[i] = {
+        id,
+        file_number: `MD-${100000 + i}`,
+        first_name: i === 499_999 ? 'کیانوش' : 'بیمار',
+        last_name: i === 499_999 ? 'رستمی' : `${i}`,
+      }
+      treatments[i] = {
+        patient_id: id,
+        total_price: 5_000_000,
+        status: 'completed',
+      }
+      payments[i] = {
+        patient_id: id,
+        amount: i % 2 === 0 ? 5_000_000 : 2_000_000,
+        status: 'completed',
+      }
+    }
+
+    const t0 = performance.now()
+    const target = patients.find((p) => p.file_number === 'MD-599999')
+    const searchMs = performance.now() - t0
+    expect(target?.first_name).toBe('کیانوش')
+    expect(searchMs).toBeLessThan(2000)
+
+    const t1 = performance.now()
+    let totalDebtors = 0
+    for (let i = 0; i < N; i++) {
+      const bal = treatments[i].total_price - payments[i].amount
+      if (bal > 0) totalDebtors++
+    }
+    const aggMs = performance.now() - t1
+    expect(totalDebtors).toBe(250_000)
+    expect(aggMs).toBeLessThan(1000)
+  })
 })

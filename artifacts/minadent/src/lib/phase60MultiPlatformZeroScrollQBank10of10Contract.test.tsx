@@ -58,6 +58,7 @@ vi.mock('../lib/api', () => ({
   fetchWaitingList: vi.fn().mockResolvedValue([]),
   fetchCheques: vi.fn().mockResolvedValue([]),
   fetchAllInstallments: vi.fn().mockResolvedValue([]),
+  fetchEncounters: vi.fn().mockResolvedValue([]),
   runAutoBackupIfNeeded: vi.fn().mockResolvedValue(undefined),
 }))
 
@@ -75,7 +76,7 @@ describe('Phase 60 — Multi-Platform Zero-Scroll QBank/BankMehr 10/10 Architect
   })
 
   it('1. verifies version metadata and Loop 60 registration', () => {
-    expect(APP_VERSION).toMatch(/^3\.8\.(6[4-9]|[7-9]\d)$/)
+    expect(APP_VERSION).toMatch(/^3\.8\.(6[4-9]|[7-9]\d|\d{3,})$/)
     expect(AUDIT_RELEASE_ID).toBeTruthy()
     expect(AUDIT_EXTENDED_LOOP_PHASES).toContain('MD-UIUX-GLOBAL-FULL-TRANSFORMATION-LOOP-60')
     expect(RELEASE_NOTES).toContain('کیوبانک')

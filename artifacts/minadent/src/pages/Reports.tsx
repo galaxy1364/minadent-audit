@@ -1904,7 +1904,7 @@ export default function Reports() {
                   ])
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 text-slate-800 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-all-smooth press-scale min-h-[38px] border border-slate-200 dark:border-slate-700 cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 text-slate-800 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-all-smooth press-scale min-h-[44px] border border-slate-200 dark:border-slate-700 cursor-pointer shadow-xs touch-manipulation"
             >
               <Download size={15} /> <span>خروجی CSV</span>
             </button>

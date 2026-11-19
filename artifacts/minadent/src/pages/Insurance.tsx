@@ -1285,7 +1285,7 @@ export default function Insurance() {
                 h.tap()
                 setTariffBookletOpen(true)
               }}
-              className="px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all press-scale cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="کتابچه تعرفه سلامت"
             >
               <BookOpen size={15} />
@@ -1297,7 +1297,7 @@ export default function Insurance() {
                 h.tap()
                 setDisketteModalOpen(true)
               }}
-              className="px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all press-scale cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center px-3 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="خروجی دیسکت بیمه"
             >
               <HardDrive size={15} />

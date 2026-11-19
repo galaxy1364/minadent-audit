@@ -116,7 +116,7 @@ if (isDemoMode()) {
   // set before the reload so a second pass does not re-seed and reload again,
   // which would otherwise loop.
   const seededKey = 'minadent-demo-seeded'
-  const DEMO_SEED_VERSION = '2026-11-19-full-modules'
+  const DEMO_SEED_VERSION = '2026-11-19-standard-cards-v2'
   if (window.sessionStorage.getItem(seededKey) !== DEMO_SEED_VERSION) {
     seedDemoData()
       .then(() => {

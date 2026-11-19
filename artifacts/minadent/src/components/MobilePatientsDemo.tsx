@@ -1436,9 +1436,18 @@ export function MobilePatientsDemo({
 
                               <div className="flex-1 min-w-0 text-right">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      h.tap()
+                                      navigate(`/patients/${patient.id}`)
+                                    }}
+                                    className="min-h-[44px] inline-flex items-center text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-300 leading-tight truncate cursor-pointer touch-manipulation"
+                                    title="مشاهده پرونده کامل بیمار"
+                                  >
                                     {patient.first_name} {patient.last_name}
-                                  </h3>
+                                  </button>
                                   <span
                                     dir="ltr"
                                     className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-2xs font-mono font-bold shrink-0"

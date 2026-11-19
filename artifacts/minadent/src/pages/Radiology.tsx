@@ -1128,7 +1128,7 @@ export default function Radiology() {
                     </div>
 
                     {/* Image placeholder / Preview */}
-                    <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center relative overflow-hidden group">
+                    <div className="h-28 sm:h-36 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center relative overflow-hidden group">
                       {img.image_url ? (
                         <img
                           src={img.image_url}
@@ -1136,7 +1136,7 @@ export default function Radiology() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
-                        <Image size={40} className="text-slate-400" />
+                        <Image size={34} className="text-slate-400" />
                       )}
                       <div className="absolute top-2 left-2">
                         <Badge color={meta.color}>{meta.label}</Badge>
@@ -1149,8 +1149,8 @@ export default function Radiology() {
                       </div>
                     </div>
 
-                    <div className="p-3" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center gap-2.5 mb-2">
+                    <div className="p-2.5" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center gap-2 mb-1.5">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1219,13 +1219,13 @@ export default function Radiology() {
                       </div>
 
                       {img.description && (
-                        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 mb-2.5 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <p className="text-2xs text-slate-600 dark:text-slate-300 line-clamp-1 mb-1.5 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 rounded-xl border border-slate-100 dark:border-slate-800">
                           {img.description}
                         </p>
                       )}
 
-                      {/* Glove-Friendly Quick Action Buttons (Min 38px touch targets) */}
-                      <div className="flex items-center justify-between gap-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+                      {/* Glove-Friendly Single-Row Quick Action Strip */}
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800">
                         <button
                           type="button"
                           onClick={(e) => {

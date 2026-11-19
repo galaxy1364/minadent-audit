@@ -1173,42 +1173,43 @@ export default function Reminders() {
               h.tap()
               setSelectedReminder(it)
             }}
-            className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3 cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-2 cursor-pointer"
           >
-            {/* Top row (True RTL: Squircle Category Icon + Title/Patient/Due Date on Right, Status + Chevron on Left) */}
-            <div className="flex items-start justify-between gap-3">
-              {/* Right (Start in RTL): Squircle Category Icon + Title, Patient & Due date */}
-              <div className="flex items-start gap-3 min-w-0 flex-1">
+            {/* Top row */}
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
                 <div
-                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 shadow-xs ${bellBgCls}`}
                 >
                   {it.category === 'lab' ? (
-                    <MessageSquare size={18} />
+                    <MessageSquare size={17} />
                   ) : it.category === 'cheque' ? (
-                    <ShieldCheck size={18} />
+                    <ShieldCheck size={17} />
                   ) : it.category === 'implant' || it.category === 'post_op' ? (
-                    <HeartPulse size={18} />
+                    <HeartPulse size={17} />
                   ) : (
-                    <Bell size={18} />
+                    <Bell size={17} />
                   )}
                 </div>
 
-                <div className="flex-1 min-w-0 text-right space-y-1">
-                  <div className="flex items-center justify-start gap-2 flex-wrap">
-                    <h2 className="text-sm font-black text-slate-800 dark:text-slate-100 leading-snug">{it.title}</h2>
-                    <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-2xs font-bold shrink-0">
+                <div className="flex-1 min-w-0 text-right space-y-0.5">
+                  <div className="flex items-center justify-start gap-1.5 flex-wrap">
+                    <h2 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 leading-snug">
+                      {it.title}
+                    </h2>
+                    <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-2xs font-bold shrink-0">
                       {it.patientName}
                     </span>
                     {it.traceId && (
                       <span
-                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-2xs"
+                        className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-2xs"
                         data-testid="reminder-trace-id"
                       >
                         {it.traceId}
                       </span>
                     )}
                   </div>
-                  <p className="text-2xs sm:text-2xs font-bold text-amber-700 dark:text-amber-400">
+                  <p className="text-2xs font-bold text-amber-700 dark:text-amber-400">
                     موعد:{' '}
                     {it.daysLeft === 0
                       ? 'امروز'
@@ -1221,82 +1222,72 @@ export default function Reminders() {
                 </div>
               </div>
 
-              {/* Left (End in RTL): Status Pill + Expand chevron */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className={`px-2.5 py-1 rounded-full text-2xs font-black whitespace-nowrap ${statusPillCls}`}>
+              <div className="flex items-center gap-1 shrink-0">
+                <span className={`px-2 py-0.5 rounded-full text-2xs font-black whitespace-nowrap ${statusPillCls}`}>
                   {statusLabel}
                 </span>
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
-                  <ChevronUp size={16} />
-                </div>
               </div>
             </div>
 
-            {/* Details Box matching Photo 5 & 6 */}
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed text-right">
+            {/* Compact Details Line */}
+            <div className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-2xs font-medium text-slate-700 dark:text-slate-200 text-right line-clamp-1">
               {it.actionNeeded || it.manualSource?.notes || 'نوبت بیمار فردا ساعت ۱۶:۳۰ است. روکش زیرکونیا آماده و در مطب دریافت شده است.'}
             </div>
 
-            {/* Bottom row actions matching Photo 5 & 6 */}
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
-              <div className="flex items-center gap-2 flex-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleSendSms(it)
-                  }}
-                  className="flex-1 py-2.5 px-4 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-black text-xs press-scale cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-amber-500/20"
-                  aria-label="ارسال پیامک یادآوری هوشمند"
-                >
-                  <Send size={14} />
-                  <span>
-                    {it.category === 'lab'
-                      ? 'ارسال پیامک آماده بودن روکش'
-                      : it.category === 'cheque'
-                        ? 'ارسال پیامک یادآوری چک'
-                        : it.category === 'post_op' || it.category === 'implant'
-                          ? 'پیگیری پس از جراحی'
-                          : 'ارسال پیامک یادآوری'}
-                  </span>
-                </button>
+            {/* Bottom Single-Row Non-Wrapping Actions */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800/80"
+            >
+              <button
+                type="button"
+                onClick={() => handleSendSms(it)}
+                className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-black text-xs press-scale cursor-pointer flex items-center justify-center gap-1 shadow-xs"
+                aria-label="ارسال پیامک یادآوری هوشمند"
+              >
+                <Send size={13} />
+                <span>
+                  {it.category === 'lab'
+                    ? 'ارسال پیامک آماده بودن روکش'
+                    : it.category === 'cheque'
+                      ? 'ارسال پیامک یادآوری چک'
+                      : it.category === 'post_op' || it.category === 'implant'
+                        ? 'پیگیری پس از جراحی'
+                        : 'ارسال پیامک یادآوری'}
+                </span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    h.tap()
-                    if (it.manualSource) handleResolve(it.manualSource, 'completed')
-                    else showToast('success', 'یادآوری انجام شد')
-                  }}
-                  className="py-2.5 px-4 rounded-2xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs press-scale cursor-pointer flex items-center justify-center gap-1 hover:bg-emerald-50 transition-colors"
-                >
-                  <Check size={14} />
-                  <span>انجام شد</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  if (it.manualSource) handleResolve(it.manualSource, 'completed')
+                  else showToast('success', 'یادآوری انجام شد')
+                }}
+                className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs press-scale cursor-pointer flex items-center justify-center gap-1 hover:bg-emerald-50 transition-colors"
+              >
+                <Check size={13} />
+                <span>انجام شد</span>
+              </button>
 
-              {/* Secondary quick phone / whatsapp */}
-              <div className="flex items-center gap-1.5">
-                {pat?.phone && (
-                  <a
-                    href={`tel:${pat.phone}`}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
-                    title={`تماس تلفنی با ${it.patientName}`}
-                  >
-                    <Phone size={15} />
-                  </a>
-                )}
-                {cleanPhone && (
-                  <a
-                    href={`sms:+${cleanPhone}`}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:text-emerald-700 border border-emerald-200/80 transition-colors"
-                    title="پیامک"
-                  >
-                    <MessageSquare size={15} />
-                  </a>
-                )}
-              </div>
+              {pat?.phone && (
+                <a
+                  href={`tel:${pat.phone}`}
+                  className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:text-emerald-600 border border-slate-200/80 dark:border-slate-700/80 transition-colors"
+                  title={`تماس تلفنی با ${it.patientName}`}
+                >
+                  <Phone size={15} />
+                </a>
+              )}
+              {cleanPhone && (
+                <a
+                  href={`sms:+${cleanPhone}`}
+                  className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:text-emerald-700 border border-emerald-200/80 transition-colors"
+                  title="پیامک"
+                >
+                  <MessageSquare size={15} />
+                </a>
+              )}
             </div>
           </div>
         )

@@ -2099,7 +2099,7 @@ export default function PatientDetail() {
     return (
       <div>
         <div
-          className="obsidian-hero-banner relative overflow-hidden p-4 sm:p-6 transition-all space-y-4"
+          className="obsidian-hero-banner relative overflow-hidden p-3 sm:p-5 transition-all space-y-2.5 sm:space-y-4"
         >
           {!patient.is_active && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 flex-wrap text-xs">
@@ -2137,7 +2137,7 @@ export default function PatientDetail() {
             {/* Patient Profile & Demographics */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
               <div
-                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden ${patient.avatar_url ? '' : theme.iconBg} flex items-center justify-center text-white font-black text-xl sm:text-2xl shrink-0 shadow-md border-2 border-white/80 dark:border-slate-700`}
+                className={`w-11 h-11 sm:w-16 sm:h-16 rounded-full overflow-hidden ${patient.avatar_url ? '' : theme.iconBg} flex items-center justify-center text-white font-black text-base sm:text-2xl shrink-0 shadow-md border-2 border-white/80 dark:border-slate-700`}
               >
                 {patient.avatar_url ? (
                   <img src={patient.avatar_url} alt="" className="w-full h-full object-cover" />
@@ -2207,27 +2207,15 @@ export default function PatientDetail() {
                         <span>تماس</span>
                       </a>
                       <a
-                        href={`sms:${patient.phone}`}
-                        onClick={() => {
-                          h.tap()
-                          chimes.playPop()
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-stone-100 text-2xs font-bold press-scale touch-manipulation"
-                        title="ارسال پیامک به بیمار"
-                      >
-                        <MessageSquare size={13} className="text-sky-300" />
-                        <span>پیامک</span>
-                      </a>
-                      <a
                         href={`sms:+${patient.phone.replace(/\D/g, '').replace(/^0/, '98')}`}
                         onClick={() => {
                           h.tap()
                           chimes.playPop()
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-2xs font-bold press-scale touch-manipulation"
-                        title="گفتگو در پیامک"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 text-2xs font-bold press-scale touch-manipulation"
+                        title="ارسال پیامک به بیمار"
                       >
-                        <MessageCircle size={13} className="text-emerald-300" />
+                        <MessageSquare size={13} className="text-emerald-300" />
                         <span>پیامک</span>
                       </a>
                     </div>
@@ -2377,7 +2365,7 @@ export default function PatientDetail() {
           )}
 
           {/* ═══ Obsidian & Ivory 4 Action Pills & Live Clinical Timeline ═══ */}
-          <div data-testid="dentify-action-pills" className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+          <div data-testid="dentify-action-pills" className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-4 pt-1">
             {/* Pill 1: Cheques & Installments */}
             <button
               type="button"
@@ -2385,7 +2373,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyPaymentModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
+              className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Receipt size={14} />
               <span>چک و اقساط ({toPersianDigits(cheques.length)})</span>
@@ -2398,7 +2386,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyRxModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
+              className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Pill size={14} />
               <span>نسخه (Rx)</span>
@@ -2411,7 +2399,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyPalmerModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
+              className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Layers size={14} className="text-amber-300" />
               <span>چارت پالمر</span>
@@ -2424,7 +2412,7 @@ export default function PatientDetail() {
                 h.tap()
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="min-h-[44px] py-2 px-2.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
+              className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-center gap-1.5 transition-all press-scale cursor-pointer touch-manipulation"
             >
               <Printer size={14} className="text-emerald-300" />
               <span>فاکتور</span>
@@ -2432,14 +2420,14 @@ export default function PatientDetail() {
           </div>
 
           {/* Collapsible Live Clinical Timeline */}
-          <div data-testid="dentify-live-timeline" className="pt-1">
+          <div data-testid="dentify-live-timeline" className="pt-0.5">
             <button
               type="button"
               onClick={() => {
                 h.tap()
                 setDentifyTimelineExpanded(!dentifyTimelineExpanded)
               }}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-between transition-all cursor-pointer touch-manipulation"
+              className="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-stone-100 border border-white/15 text-xs font-black flex items-center justify-between transition-all cursor-pointer touch-manipulation"
             >
               <span className="flex items-center gap-1.5">
                 <Stethoscope size={16} className="text-emerald-300 shrink-0" />
@@ -2561,8 +2549,8 @@ export default function PatientDetail() {
           </div>
 
           {/* ═══ Tier 3: One-Stop Obsidian Glass Clinical Actions ═══ */}
-          <div className="pt-3 border-t border-white/10">
-            <div className="patient-action-grid grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 [&>button]:w-full [&>button]:min-w-0 [&>button]:min-h-[48px] [&>button]:px-2.5 [&>button]:flex-row [&>button>span]:whitespace-normal [&>button>span]:break-words [&>button>span]:leading-tight">
+          <div className="pt-2 border-t border-white/10">
+            <div className="patient-action-grid flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-4 sm:gap-2.5 [&>button]:shrink-0 [&>button]:whitespace-nowrap sm:[&>button]:w-full [&>button]:min-h-[44px] [&>button]:px-3 [&>button]:flex-row">
               {/* New Appointment */}
               <button
                 type="button"

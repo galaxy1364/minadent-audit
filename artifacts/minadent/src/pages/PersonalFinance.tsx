@@ -701,16 +701,16 @@ export default function PersonalFinance() {
             return (
               <Card
                 key={item.id}
-                className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 hover:shadow-md transition-all"
+                className="p-3 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 hover:shadow-md transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{item.title}</p>
-                    {item.counterparty && <p className="text-2xs text-slate-400">{item.counterparty}</p>}
+                    {item.counterparty && <p className="text-2xs text-slate-400 truncate">{item.counterparty}</p>}
                   </div>
                   <Badge color={meta.color}>{meta.label}</Badge>
                 </div>
-                <div className="mt-2">
+                <div className="mt-1.5">
                   <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-slate-400 mb-1">
                     <span>
                       {formatCurrency(item.paid_amount)} از {formatCurrency(item.total_amount)} ت
@@ -724,19 +724,18 @@ export default function PersonalFinance() {
                     />
                   </div>
                 </div>
-                {item.monthly_amount != null && (
-                  <p className="text-2xs text-slate-400 mt-1.5">قسط ماهانه: {formatCurrency(item.monthly_amount)} ت</p>
-                )}
-                {item.cheque_number && (
-                  <p className="text-2xs text-slate-400 mt-0.5">
-                    شماره چک: {toPersianDigits(item.cheque_number)} {item.bank_name && `— ${item.bank_name}`}
+                {(item.monthly_amount != null || item.cheque_number) && (
+                  <p className="text-2xs text-slate-400 mt-1 truncate">
+                    {item.monthly_amount != null ? `قسط ماهانه: ${formatCurrency(item.monthly_amount)} ت` : ''}
+                    {item.monthly_amount != null && item.cheque_number ? ' • ' : ''}
+                    {item.cheque_number ? `چک ${toPersianDigits(item.cheque_number)}${item.bank_name ? ` (${item.bank_name})` : ''}` : ''}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-2 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                   {remaining > 0 && item.status === 'active' && (
                     <button
                       onClick={() => quickMarkPaid(item)}
-                      className="min-h-[44px] px-3 py-2 rounded-lg bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300 text-xs font-medium hover:bg-success-100 transition-colors touch-manipulation"
+                      className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300 text-xs font-bold hover:bg-success-100 transition-colors touch-manipulation cursor-pointer"
                     >
                       تسویه کامل
                     </button>
@@ -747,9 +746,9 @@ export default function PersonalFinance() {
                     item.monthly_amount > 0 && (
                       <button
                         onClick={() => quickMarkMonthPaid(item)}
-                        className="min-h-[44px] px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-medium hover:bg-primary-100 transition-colors touch-manipulation"
+                        className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-bold hover:bg-primary-100 transition-colors touch-manipulation cursor-pointer"
                       >
-                        ثبت پرداخت این ماه
+                        پرداخت قسط
                       </button>
                     )}
                   {item.due_date && item.status === 'active' && (
@@ -762,20 +761,20 @@ export default function PersonalFinance() {
                           filename: `finance-reminder-${item.id}.ics`,
                         })
                       }
-                      className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 transition-colors touch-manipulation"
+                      className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition-colors touch-manipulation cursor-pointer"
                     >
                       <CalendarClock size={12} className="inline ml-1" /> یادآوری
                     </button>
                   )}
                   <button
                     onClick={() => openEdit(item)}
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 transition-colors mr-auto touch-manipulation"
+                    className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 transition-colors touch-manipulation cursor-pointer"
                   >
                     <Edit2 size={12} className="inline ml-1" /> ویرایش
                   </button>
                   <button
                     onClick={() => handleDelete(item)}
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-error-50 dark:bg-error-950/40 text-error-600 dark:text-error-400 text-xs font-medium hover:bg-error-100 transition-colors touch-manipulation"
+                    className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 dark:text-error-400 text-xs font-bold hover:bg-error-100 transition-colors touch-manipulation cursor-pointer"
                   >
                     <Ban size={12} className="inline ml-1" /> لغو
                   </button>

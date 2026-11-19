@@ -995,19 +995,20 @@ export default function Implants() {
   const renderTimeline = (c: ImplantCaseWithRelations) => {
     const today = new Date().toISOString().slice(0, 10)
     const chain = implantMilestones(c as never, today)
-    const late = implantDeadline(c as never, today).kind === 'late'
     const next = nextImplantAction(c as never, today)
     const doneCount = chain.filter((m) => m.done).length
     const activeIndex = chain.findIndex((m) => !m.done)
     const effectiveActiveIndex = activeIndex === -1 ? chain.length - 1 : activeIndex
+    const order = c.lab_order_id ? labOrders.find((o) => o.id === c.lab_order_id) : null
+    const labDone = order ? clinicMilestones(order as never).filter((m) => m.done) : []
+    const labNext = order ? nextClinicAction(order as never) : null
 
     return (
-      <div className="mt-3 space-y-2">
-        {/* Continuous Interconnected Stepper matching Photo 1 */}
-        <div dir="ltr" className="relative flex items-center justify-between px-2 py-1">
-          {/* Continuous background track line */}
-          <div className="absolute top-1/2 left-4 right-4 -translate-y-1/2 h-1 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
-          
+      <div className="mt-1.5 space-y-1">
+        {/* Continuous Interconnected Stepper (Compact) */}
+        <div dir="ltr" className="relative flex items-center justify-between px-1.5 py-0.5">
+          <div className="absolute top-1/2 left-3 right-3 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
+
           {chain.map((m, idx) => {
             const isDone = m.done
             const isActive = !isDone && idx === effectiveActiveIndex
@@ -1017,21 +1018,21 @@ export default function Implants() {
                 {isDone ? (
                   <div
                     title={`${m.label} (تکمیل شده)`}
-                    className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-xs transition-transform hover:scale-110 cursor-pointer"
+                    className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-2xs"
                   >
-                    <CheckCircle2 size={15} strokeWidth={2.6} />
+                    <CheckCircle2 size={12} strokeWidth={2.6} />
                   </div>
                 ) : isActive ? (
                   <div
                     title={`${m.label} (مرحله جاری)`}
-                    className="w-7 h-7 rounded-full bg-purple-600 text-white ring-4 ring-purple-100 dark:ring-purple-950 flex items-center justify-center font-bold shadow-sm transition-transform hover:scale-110 cursor-pointer"
+                    className="w-5 h-5 rounded-full bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900 flex items-center justify-center font-bold shadow-xs"
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                   </div>
                 ) : (
                   <div
                     title={m.label}
-                    className="w-7 h-7 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center text-2xs cursor-pointer"
+                    className="w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700 flex items-center justify-center"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
                   </div>
@@ -1041,78 +1042,38 @@ export default function Implants() {
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-2xs text-slate-500">
-            {doneCount ? chain.filter((m) => m.done).slice(-1)[0].label : 'هنوز شروع نشده'}
-            <span className="text-slate-400">
-              {' '}
-              · {toPersianDigits(doneCount)}/{toPersianDigits(chain.length)}
-            </span>
+        <div className="flex items-center justify-between gap-2 text-2xs" onClick={(e) => e.stopPropagation()}>
+          <span className="text-slate-500 truncate">
+            {doneCount ? chain.filter((m) => m.done).slice(-1)[0].label : 'برنامه‌ریزی'} · {toPersianDigits(doneCount)}/
+            {toPersianDigits(chain.length)}
+            {order && (
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold mr-1.5">
+                • لاب: {labDone.length ? labDone[labDone.length - 1].label : 'ثبت'}
+                {labNext ? ` (${labNext.label})` : ''}
+              </span>
+            )}
           </span>
           {next &&
             (next.key === 'wait' || next.key === 'surgery' ? (
-              <span className="text-2xs text-violet-700 font-medium">{next.label}</span>
+              <span className="text-2xs text-violet-700 dark:text-violet-300 font-bold shrink-0">{next.label}</span>
             ) : (
               <button
                 type="button"
-                onClick={() => advanceImplantStep(c, next.key)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  advanceImplantStep(c, next.key)
+                }}
                 style={{
                   backgroundColor:
                     IMPLANT_MILESTONE_COLORS[next.key as keyof typeof IMPLANT_MILESTONE_COLORS] ??
                     colorTokens.primary[700],
                 }}
-                className="text-2xs font-bold text-white px-3 py-1.5 rounded-lg flex items-center gap-1 press-scale shadow-sm"
+                className="min-h-[44px] text-2xs font-bold text-white px-2.5 py-1 rounded-xl flex items-center gap-1 press-scale shadow-xs shrink-0 whitespace-nowrap"
               >
                 {next.label} <ChevronLeft size={12} />
               </button>
             ))}
         </div>
-
-        {/* Once the order exists, the lab chain is the truth for where the
-            crown is. Shown here so nobody opens two modules to answer
-            «روکش کجاست». */}
-        {c.lab_order_id &&
-          (() => {
-            const order = labOrders.find((o) => o.id === c.lab_order_id)
-            if (!order) return null
-            const done = clinicMilestones(order as never).filter((m) => m.done)
-            const labNext = nextClinicAction(order as never)
-            return (
-              <div className="mt-2 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-2xs flex items-center justify-between gap-2">
-                <span className="text-emerald-800 dark:text-emerald-300">
-                  لابراتوار: {done.length ? done[done.length - 1].label : 'ثبت شده'}
-                </span>
-                {labNext && <span className="text-emerald-700 font-bold">{labNext.label}</span>}
-              </div>
-            )
-          })()}
-
-        {/* MOD-FEAT-039: «هر کدام از این مراحل باید قابلیت ارسال به مالی
-            وجود داشته باشد». The case knew its cost and what was paid;
-            the card offered no way to act on the gap. Same shared bar as
-            the patient record, so the number shown and the number
-            prefilled are one number. */}
-        {(() => {
-          // MOD-FEAT-040: the fixture plus every priced line. The two old
-          // cost columns were migrated into lines, so they are not added
-          // again here — that would count them twice.
-          const total = caseTotal(
-            c.total_cost,
-            allCostItems.filter((i) => i.implant_case_id === c.id)
-          )
-          const paid = Number(c.paid_amount || 0)
-          if (total <= 0) return null
-          return (
-            <div className="mt-2">
-              <PatientDebtBar
-                patientId={c.patient_id}
-                balance={patientBalancesMap.get(c.patient_id) || { balance: total - paid, paid, totalCost: total }}
-                cheques={cheques}
-                variant="compact"
-              />
-            </div>
-          )
-        })()}
       </div>
     )
   }
@@ -1617,13 +1578,21 @@ export default function Implants() {
       ) : viewMode === 'table' ? (
         renderCasesTable()
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-4">
           {casePagination.items.map((c) => {
             // MOD-FIX-023: the badge says what the chain says, not the column.
             const meta = getStageMeta(implantPhase(c as never, new Date().toISOString().slice(0, 10)))
             const successMeta = getSuccessMeta(c.success_status)
-            const remaining = (c.total_cost || 0) - (c.paid_amount || 0)
+            const totalCaseCost = caseTotal(
+              c.total_cost,
+              allCostItems.filter((i) => i.implant_case_id === c.id)
+            )
+            const paidCaseAmount = c.paid_amount || 0
+            const remaining = Math.max(0, totalCaseCost - paidCaseAmount)
             const componentCount = c.components?.length || 0
+            const p = c.patient
+            const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ای' : 'ای'
+            const cleanPhone = p?.phone ? p.phone.replace(/\D/g, '').replace(/^0/, '98') : null
             return (
               <Card
                 key={c.id}
@@ -1632,32 +1601,26 @@ export default function Implants() {
                   h.tap()
                   setSelectedDossierCase(c)
                 }}
-                className="p-5 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all-smooth cursor-pointer"
+                className="p-3 sm:p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all-smooth cursor-pointer space-y-2"
               >
-                {/* Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    {(() => {
-                      const p = c.patient
-                      const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ای' : 'ای'
-                      return (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                            if (c.patient_id)
-                              navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
-                          }}
-                          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-sm flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
-                          title="مشاهده پرونده ایمپلنت بیمار"
-                          aria-label={`پرونده ${patientName(c)}`}
-                        >
-                          {initials}
-                        </button>
-                      )
-                    })()}
-                    <div>
+                {/* Row 1: Identity + Stage */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        h.tap()
+                        if (c.patient_id)
+                          navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
+                      }}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0 touch-manipulation"
+                      title="مشاهده پرونده ایمپلنت بیمار"
+                      aria-label={`پرونده ${patientName(c)}`}
+                    >
+                      {initials}
+                    </button>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <button
                           type="button"
@@ -1667,12 +1630,12 @@ export default function Implants() {
                             if (c.patient_id)
                               navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
-                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline cursor-pointer"
+                          className="font-black text-sm text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer truncate"
                           title="مشاهده پرونده کامل بیمار"
                         >
                           {patientName(c)}
                         </button>
-                        {c.patient?.file_number && (
+                        {p?.file_number && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1681,140 +1644,68 @@ export default function Implants() {
                               if (c.patient_id) navigate(`/patients/${c.patient_id}`)
                             }}
                             title="شماره پرونده بیمار"
-                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                            className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
                             dir="ltr"
                           >
-                            <span>{toPersianDigits(c.patient.file_number)}</span>
+                            {toPersianDigits(p.file_number)}
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         دندان:{' '}
-                        {c.tooth_number ? (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              if (c.patient_id)
-                                navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'teeth' } })
-                            }}
-                            className="font-bold text-primary-600 dark:text-primary-400 hover:underline cursor-pointer"
-                            title="مشاهده چارت دندانی در پرونده بیمار"
-                          >
-                            {toothLabel(c.tooth_number)}
-                          </button>
-                        ) : (
-                          '-'
-                        )}
-                        {c.doctor && ` | پزشک: ${doctorName(c)}`}
+                        <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                          {c.tooth_number ? toothLabel(c.tooth_number) : '-'}
+                        </span>
+                        {c.doctor && ` • ${doctorName(c)}`}
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1">
+                  <div className="flex flex-col items-end gap-1 shrink-0">
                     <Badge color={meta.color}>{meta.label}</Badge>
                     <Badge color={successMeta.color}>{successMeta.label}</Badge>
                   </div>
                 </div>
 
-                {/* Brand/Model info */}
-                <div className="grid grid-cols-2 gap-2 text-xs mb-3">
-                  <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
-                    <span className="text-slate-400">برند: </span>
-                    <span className="text-slate-700 dark:text-slate-200 font-medium">{getBrandLabel(c.brand)}</span>
-                  </div>
-                  <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
-                    <span className="text-slate-400">مدل: </span>
-                    <span className="text-slate-700 dark:text-slate-200 font-medium">{c.model || '-'}</span>
-                  </div>
-                  {c.diameter && (
-                    <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
-                      <span className="text-slate-400">قطر: </span>
-                      <span className="text-slate-700 dark:text-slate-200 font-medium">{toPersianDigits(c.diameter)} mm</span>
-                    </div>
-                  )}
-                  {c.length && (
-                    <div className="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2">
-                      <span className="text-slate-400">طول: </span>
-                      <span className="text-slate-700 dark:text-slate-200 font-medium">{toPersianDigits(c.length)} mm</span>
-                    </div>
-                  )}
-                  {c.torque_ncm != null && (
-                    <div className="bg-teal-50/70 dark:bg-teal-950/40 rounded-lg p-2 border border-teal-100/60 dark:border-teal-800/60">
-                      <span className="text-teal-600 dark:text-teal-400 text-2xs">تورک: </span>
-                      <span className="text-teal-800 dark:text-teal-200 font-bold">{toPersianDigits(c.torque_ncm)} N.cm</span>
-                    </div>
-                  )}
-                  {c.isq_value != null && (
-                    <div className="bg-teal-50/70 rounded-lg p-2 border border-teal-100/60">
-                      <span className="text-teal-600 text-2xs">ISQ: </span>
-                      <span className="text-teal-800 font-bold">{toPersianDigits(c.isq_value)}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Surgery date & flags */}
-                <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
-                  {c.surgery_date && (
-                    <span className="flex items-center gap-1 text-slate-500">
-                      <Calendar size={12} />
-                      جراحی: {toJalaliDisplay(c.surgery_date)}
-                      {c.surgery_date >= new Date().toISOString().slice(0, 10) && (
-                        <button
-                          onClick={() =>
-                            downloadICSReminder({
-                              title: `جراحی ایمپلنت — ${patientName(c)}`,
-                              description: `دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'}`,
-                              dueDate: c.surgery_date!,
-                              filename: `implant-surgery-reminder-${c.id}.ics`,
-                            })
-                          }
-                          aria-label="افزودن یادآوری به تقویم گوشی"
-                          title="افزودن یادآوری به تقویم گوشی"
-                          className="p-0.5 rounded hover:bg-black/5"
-                        >
-                          <CalendarClock size={12} />
-                        </button>
-                      )}
+                {/* Row 2: Single-Row Scrollable Specs Strip */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-2xs py-0.5">
+                  <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0">
+                    {getBrandLabel(c.brand)} {c.model || ''}
+                  </span>
+                  {(c.diameter || c.length) && (
+                    <span className="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 font-mono whitespace-nowrap shrink-0" dir="ltr">
+                      {c.diameter ? `Ø${toPersianDigits(c.diameter)}` : ''}
+                      {c.length ? `×${toPersianDigits(c.length)}` : ''}mm
                     </span>
                   )}
-                  {/* MOD-FEAT-040: what was done, from the priced lines. The
-                      six booleans this replaced had no UI to set them, so on
-                      every case created from the app they were all false. */}
-                  {allCostItems
-                    .filter((i) => i.implant_case_id === c.id && i.is_active !== false)
-                    .map((i) => (
-                      <Badge
-                        key={i.id}
-                        color={
-                          costKindMeta(i.kind).group === 'fee'
-                            ? 'primary'
-                            : costKindMeta(i.kind).group === 'prosthetic'
-                              ? 'secondary'
-                              : 'warning'
-                        }
-                      >
-                        {describeItem(i)}
-                        {i.unit_price > 0 ? ` — ${formatCurrency(lineTotal(i))} ت` : ''}
-                      </Badge>
-                    ))}
-                  {c.prosthesis_doctor_id && c.prosthesis_doctor_id !== c.doctor_id && (
-                    <Badge color="secondary">
-                      پروتز: دکتر {doctors.find((d) => d.id === c.prosthesis_doctor_id)?.name || '؟'}
-                    </Badge>
+                  {c.torque_ncm != null && (
+                    <span className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 font-bold whitespace-nowrap shrink-0">
+                      تورک {toPersianDigits(c.torque_ncm)} Ncm
+                    </span>
+                  )}
+                  {c.isq_value != null && (
+                    <span className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold whitespace-nowrap shrink-0">
+                      ISQ {toPersianDigits(c.isq_value)}
+                    </span>
+                  )}
+                  {c.surgery_date && (
+                    <span className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap shrink-0 flex items-center gap-1">
+                      <Calendar size={10} /> {toJalaliDisplay(c.surgery_date)}
+                    </span>
+                  )}
+                  {c.warranty_years != null && c.warranty_years > 0 && (
+                    <span className="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 font-bold whitespace-nowrap shrink-0 flex items-center gap-1">
+                      <ShieldCheck size={10} /> {toPersianDigits(c.warranty_years)} سال گارانتی
+                    </span>
+                  )}
+                  {componentCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-bold whitespace-nowrap shrink-0">
+                      {toPersianDigits(componentCount)} قطعه
+                    </span>
                   )}
                 </div>
 
-                {/* Osseointegration Timeline */}
-                {renderTimeline(c)}
-
-                {/* MOD-FEAT-039: the stage-driven progress bar used to sit
-                    here beside the derived chain — two bars, one card. The
-                    chain reads what happened; the bar read what was last
-                    clicked. Removed. */}
-
-                {/* Cost breakdown */}
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                {/* Row 3: Compact 3-Col Cost Bar + Milestone Chain */}
+                <div className="grid grid-cols-3 gap-1.5 py-1.5 px-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1822,12 +1713,12 @@ export default function Implants() {
                       h.tap()
                       if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                     }}
-                    className="text-right p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer group"
+                    className="text-right px-1.5 py-0.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     title="مشاهده درمان‌ها در پرونده بیمار"
                   >
-                    <p className="text-xs text-slate-400 group-hover:text-primary-600">کل هزینه</p>
-                    <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                      {formatCurrency(c.total_cost || 0)} ت
+                    <p className="text-2xs text-slate-400 leading-tight">کل هزینه</p>
+                    <p className="text-xs font-black text-slate-800 dark:text-slate-100 tabular-nums truncate">
+                      {formatCurrency(totalCaseCost)} ت
                     </p>
                   </button>
                   <button
@@ -1840,11 +1731,13 @@ export default function Implants() {
                           state: { initialTab: 'payments', focusSection: 'section-payments-ledger' },
                         })
                     }}
-                    className="text-right p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer group"
-                    title="مشاهده صورت‌حساب پرداختی‌ها در پرونده بیمار"
+                    className="text-right px-1.5 py-0.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
+                    title="مشاهده صورت‌حساب پرداختی‌ها"
                   >
-                    <p className="text-xs text-slate-400 group-hover:text-emerald-600">پرداختی</p>
-                    <p className="text-sm font-bold text-success-600">{formatCurrency(c.paid_amount || 0)} ت</p>
+                    <p className="text-2xs text-slate-400 leading-tight">پرداختی</p>
+                    <p className="text-xs font-black text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
+                      {formatCurrency(paidCaseAmount)} ت
+                    </p>
                   </button>
                   <button
                     type="button"
@@ -1861,165 +1754,121 @@ export default function Implants() {
                         })
                       }
                     }}
-                    className="text-right p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer group"
-                    title={remaining > 0 ? 'تسویه حساب مستقیم این مانده در پرونده' : 'وضعیت تسویه'}
+                    className="text-right px-1.5 py-0.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                    title={remaining > 0 ? 'تسویه حساب مستقیم این مانده' : 'وضعیت تسویه'}
                   >
-                    <p className="text-xs text-slate-400 group-hover:text-error-600">باقی‌مانده</p>
-                    <p className={`text-sm font-bold ${remaining > 0 ? 'text-error-600 underline' : 'text-slate-600'}`}>
+                    <p className="text-2xs text-slate-400 leading-tight">باقی‌مانده</p>
+                    <p className={`text-xs font-black tabular-nums truncate ${remaining > 0 ? 'text-rose-600 underline' : 'text-slate-600 dark:text-slate-300'}`}>
                       {formatCurrency(remaining)} ت
                     </p>
                   </button>
                 </div>
 
-                {/* Warranty */}
-                {c.warranty_years != null && c.warranty_years > 0 && (
-                  <div className="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                    <ShieldCheck size={12} className="text-success-600" />
-                    گارانتی: {toPersianDigits(c.warranty_years)} سال
-                  </div>
-                )}
+                {/* Compact Osseointegration Timeline */}
+                {renderTimeline(c)}
 
-                {/* Components */}
-                {componentCount > 0 && (
-                  <div className="mt-3 pt-3 border-t border-slate-100">
-                    <p className="text-xs text-slate-500 mb-2 flex items-center gap-1">
-                      <Layers size={12} />
-                      کامپوننت‌ها ({toPersianDigits(componentCount)}):
-                    </p>
-                    <div className="flex flex-col gap-1.5">
-                      {c.components?.map((comp) => (
-                        <div
-                          key={comp.id}
-                          className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-slate-50 dark:bg-slate-700/50"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Badge color="secondary">{getComponentTypeLabel(comp.component_type)}</Badge>
-                            {comp.cost != null && (
-                              <span className="text-2xs text-slate-500 dark:text-slate-400 shrink-0">
-                                {formatCurrency(comp.cost)} ت
-                              </span>
-                            )}
-                            {comp.brand && <span className="text-2xs text-slate-400 truncate">{comp.brand}</span>}
-                          </div>
-                          <button
-                            onClick={() => handleDeleteComponent(comp)}
-                            aria-label="غیرفعال کردن کامپوننت"
-                            className="shrink-0 p-1 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"
-                          >
-                            <Ban size={12} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Notes */}
-                {c.notes && (
-                  <p className="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-50 line-clamp-2">{c.notes}</p>
-                )}
-
-                {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                  {/* Direct 1-Click Phone Dialer */}
-                  {c.patient?.phone && (
+                {/* Row 4: Single-Row Non-Wrapping Horizontal Action Rail */}
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100 dark:border-slate-800"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      h.tap()
+                      setSelectedDossierCase(c)
+                    }}
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-2xs sm:text-xs font-black hover:bg-teal-100 press-scale cursor-pointer touch-manipulation"
+                  >
+                    <Anchor size={13} />
+                    پرونده ایمپلنت
+                  </button>
+                  {p?.phone && (
                     <a
-                      href={`tel:${c.patient.phone.replace(/\s+/g, '')}`}
-                      className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-xs font-bold hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-all-smooth press-scale cursor-pointer touch-manipulation"
-                      title={`تماس تلفنی مستقیم با ${patientName(c)} (${c.patient.phone})`}
-                      aria-label={`تماس با ${patientName(c)}`}
+                      href={`tel:${p.phone.replace(/\s+/g, '')}`}
+                      className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-2xs sm:text-xs font-bold hover:bg-primary-100 press-scale cursor-pointer touch-manipulation"
+                      title={`تماس با ${patientName(c)}`}
                     >
-                      <Phone size={14} />
+                      <Phone size={13} />
                       تماس
                     </a>
                   )}
-                  {/* MOD-FIX-023: the «تغییر مرحله…» dropdown that lived here
-                      wrote a column nothing reads any more. The chain above
-                      moves by recording what happened; a manual override
-                      beside it was a second, contradicting truth. */}
-                  <button
-                    onClick={() => openComponentModal(c.id)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-accent-50 text-accent-700 text-xs font-bold hover:bg-accent-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
-                  >
-                    <Package size={14} />
-                    افزودن کامپوننت
-                  </button>
-                  <button
-                    onClick={() => handleSettleSurgery(c)}
-                    disabled={!!c.surgery_settled}
-                    className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-success-50 text-success-700 text-xs font-bold hover:bg-success-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer touch-manipulation"
-                  >
-                    <DollarSign size={14} />
-                    {c.surgery_settled ? 'جراحی تسویه شده' : 'ثبت تسویه جراحی'}
-                  </button>
-                  {c.prosthesis_doctor_id && (
-                    <button
-                      onClick={() => handleSettleProsthesis(c)}
-                      disabled={!!c.prosthesis_settled}
-                      className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-secondary-50 text-secondary-700 text-xs font-bold hover:bg-secondary-100 transition-all-smooth disabled:opacity-50 press-scale cursor-pointer touch-manipulation"
+                  {cleanPhone && (
+                    <a
+                      href={`sms:+${cleanPhone}?body=${encodeURIComponent(
+                        `سلام ${patientName(c)} عزیز، پیگیری درمان ایمپلنت دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'} (${getBrandLabel(c.brand)}) — مرحله: ${meta.label}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-2xs sm:text-xs font-bold hover:bg-emerald-100 press-scale cursor-pointer touch-manipulation"
+                      onClick={() => chimes.playPop()}
                     >
-                      <DollarSign size={14} />
-                      {c.prosthesis_settled ? 'پروتز تسویه شده' : 'ثبت تسویه پروتز'}
-                    </button>
+                      <MessageSquare size={13} />
+                      پیامک
+                    </a>
                   )}
-                  {(() => {
-                    const cleanPhone = c.patient?.phone ? c.patient.phone.replace(/\D/g, '').replace(/^0/, '98') : null
-                    if (!cleanPhone) return null
-                    const waText = `سلام ${patientName(c)} عزیز،\nپیگیری درمان ایمپلنت دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'} شما در کلینیک دندانپزشکی مینا:\nمرحله جاری: ${meta.label}\nبرند پایه ایمپلنت: ${getBrandLabel(c.brand)}\nجهت هماهنگی مراحل بعدی درمان با ما در ارتباط باشید.`
-                    return (
-                      <a
-                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold hover:bg-emerald-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
-                        title="ارسال گزارش وضعیت ایمپلنت در پیامک"
-                        onClick={() => chimes.playPop()}
-                      >
-                        <MessageSquare size={14} />
-                        پیامک
-                      </a>
-                    )
-                  })()}
                   <button
                     type="button"
                     onClick={() => {
                       chimes.playSuccess()
                       h.select()
-                      const patient = patients.find((p) => p.id === c.patient_id)
+                      const patient = patients.find((pat) => pat.id === c.patient_id)
                       if (!patient) {
                         showToast('error', 'اطلاعات بیمار یافت نشد')
                         return
                       }
-                      const surgeonDoctor = doctors.find((d) => d.id === c.doctor_id)
-                      const prosDoctor = doctors.find((d) => d.id === c.prosthesis_doctor_id)
                       printImplantPassport({
                         implantCase: c,
                         patient,
-                        doctor: surgeonDoctor,
-                        prosthesisDoctor: prosDoctor,
+                        doctor: doctors.find((d) => d.id === c.doctor_id),
+                        prosthesisDoctor: doctors.find((d) => d.id === c.prosthesis_doctor_id),
                       })
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition-all-smooth press-scale border border-teal-200 cursor-pointer touch-manipulation"
-                    title="صدور و چاپ شناسنامه رسمی ایمپلنت (پروتکل ITI)"
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-2xs sm:text-xs font-bold border border-teal-200 press-scale cursor-pointer touch-manipulation"
                   >
-                    <Award size={14} className="text-teal-600" />
+                    <Award size={13} />
                     شناسنامه
                   </button>
                   <button
-                    onClick={() => openEditCaseModal(c)}
-                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-primary-50 text-primary-700 text-xs font-bold hover:bg-primary-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
+                    type="button"
+                    onClick={() => openComponentModal(c.id)}
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-accent-50 text-accent-700 text-2xs sm:text-xs font-bold hover:bg-accent-100 press-scale cursor-pointer touch-manipulation"
                   >
-                    <Edit2 size={14} />
+                    <Package size={13} />
+                    کامپوننت
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSettleSurgery(c)}
+                    disabled={!!c.surgery_settled}
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-success-50 text-success-700 text-2xs sm:text-xs font-bold hover:bg-success-100 disabled:opacity-50 press-scale cursor-pointer touch-manipulation"
+                  >
+                    <DollarSign size={13} />
+                    {c.surgery_settled ? 'جراحی تسویه' : 'تسویه جراحی'}
+                  </button>
+                  {c.prosthesis_doctor_id && (
+                    <button
+                      type="button"
+                      onClick={() => handleSettleProsthesis(c)}
+                      disabled={!!c.prosthesis_settled}
+                      className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-secondary-50 text-secondary-700 text-2xs sm:text-xs font-bold hover:bg-secondary-100 disabled:opacity-50 press-scale cursor-pointer touch-manipulation"
+                    >
+                      <DollarSign size={13} />
+                      {c.prosthesis_settled ? 'پروتز تسویه' : 'تسویه پروتز'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openEditCaseModal(c)}
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-primary-50 text-primary-700 text-2xs sm:text-xs font-bold hover:bg-primary-100 press-scale cursor-pointer touch-manipulation"
+                  >
+                    <Edit2 size={13} />
                     ویرایش
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       h.warning()
-                      // Per clinic policy: an implant case (real clinical +
-                      // financial history, now linked to actual payments)
-                      // is never permanently deleted — archiving hides it
-                      // from the active list while keeping everything
-                      // fully intact and restorable from Archive.
                       confirmAction({
                         type: 'status',
                         title: 'آرشیو مورد ایمپلنت',
@@ -2043,32 +1892,10 @@ export default function Implants() {
                         },
                       })
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-error-50 text-error-600 text-xs font-bold hover:bg-error-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-error-50 text-error-600 text-2xs sm:text-xs font-bold hover:bg-error-100 press-scale cursor-pointer touch-manipulation"
                   >
-                    <Archive size={14} />
+                    <Archive size={13} />
                     آرشیو
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      h.tap()
-                      setSelectedDossierCase(c)
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-xs font-black hover:bg-teal-100 transition-all-smooth press-scale cursor-pointer touch-manipulation"
-                  >
-                    <Anchor size={14} />
-                    پرونده تخصصی
-                  </button>
-                  <button
-                    onClick={() => {
-                      h.tap()
-                      navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth mr-auto press-scale cursor-pointer touch-manipulation"
-                  >
-                    <Eye size={14} />
-                    پرونده
                   </button>
                 </div>
               </Card>

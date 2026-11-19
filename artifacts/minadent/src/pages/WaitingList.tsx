@@ -35,6 +35,7 @@ import {
   checkConflict,
 } from '../lib/api'
 import { toJalaliDisplay, toJalaliStringPretty, formatTime, formatNumber, toPersianDigits } from '../lib/persianDate'
+import { formatDoctorTitle } from '../lib/doctorName'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
@@ -272,7 +273,7 @@ export default function WaitingList() {
   const doctorName = (e: WaitingListEntryWithRelations) => {
     const doc = e.doctor || (e.doctor_id ? doctorMap.get(e.doctor_id) : null)
     if (!doc) return '-'
-    return doc.name ? `دکتر ${doc.name}` : doc.specialty || 'پزشک'
+    return formatDoctorTitle(doc.name, doc.specialty || 'پزشک')
   }
 
   // ===========================================================================
@@ -741,14 +742,14 @@ export default function WaitingList() {
               className={`absolute -right-20 -top-20 w-64 h-64 bg-gradient-to-br ${theme.blob} rounded-full blur-3xl breathe-slow mix-blend-multiply dark:mix-blend-screen pointer-events-none opacity-40 group-hover/row:opacity-70 transition-opacity duration-700`}
             />
 
-            <div className="relative z-10 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="relative z-10 p-3">
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   {/* Patient Avatar */}
                   <button
                     type="button"
                     onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
+                    className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center font-bold text-xs border shrink-0 press-scale cursor-pointer ${colorClass}`}
                     title="مشاهده پرونده کامل بیمار"
                   >
                     {initials}
@@ -759,7 +760,7 @@ export default function WaitingList() {
                       <button
                         type="button"
                         onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
-                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer text-right"
+                        className="font-bold text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer text-right"
                         title="مشاهده پرونده کامل بیمار"
                       >
                         {pName}
@@ -770,7 +771,7 @@ export default function WaitingList() {
                           type="button"
                           onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
                           title="شماره پرونده بیمار"
-                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-2xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-2xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
                         >
                           #{toPersianDigits(pat.file_number)}
                         </button>
@@ -780,99 +781,88 @@ export default function WaitingList() {
                       <Badge color={meta.color}>{meta.label}</Badge>
                     </div>
 
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      پزشک معالج: <span className="font-bold text-slate-700 dark:text-slate-200">{doctorName(e)}</span>
+                    <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      {doctorName(e)}
+                      {e.preferred_date ? ` • ${toJalaliDisplay(e.preferred_date)}` : ''}
+                      {e.preferred_time ? ` ساعت ${formatTime(e.preferred_time)}` : ''}
                     </p>
 
                     {e.reason && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">{e.reason}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">{e.reason}</p>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Details & Sterile Action Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-                <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400">
-                  {e.preferred_date && (
-                    <span className="flex items-center gap-1 font-medium">
-                      <Calendar size={13} className="text-teal-600" />
-                      {toJalaliDisplay(e.preferred_date)}
-                      {e.preferred_time && ` — ساعت ${formatTime(e.preferred_time)}`}
-                    </span>
-                  )}
-                </div>
-
-                {/* Sterile Action Buttons */}
-                <div className="flex items-center gap-1.5">
-                  {phone && (
-                    <>
-                      <a
-                        href={`tel:${phone}`}
-                        onClick={() => {
-                          h.tap()
-                          chimes.playPop()
-                        }}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
-                        title="تماس تلفنی با بیمار"
-                      >
-                        <Phone size={14} />
-                      </a>
-                      <a
-                        href={`sms:+${phone.replace(/\D/g, '').replace(/^0/, '98')}?body=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
-                        title="پیام در پیامک"
-                      >
-                        <MessageSquare size={14} />
-                      </a>
-                    </>
-                  )}
-
-                  {e.status !== 'scheduled' && (
-                    <button
-                      type="button"
-                      onClick={() => handleConvertToAppointment(e)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] rounded-xl bg-teal-700 text-white hover:bg-teal-700 transition-colors text-xs font-bold press-scale cursor-pointer touch-manipulation"
-                      title="ایجاد نوبت رسمی در تقویم"
+              {/* Single-Row Horizontal Action Rail */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+                {phone && (
+                  <>
+                    <a
+                      href={`tel:${phone}`}
+                      onClick={() => {
+                        h.tap()
+                        chimes.playPop()
+                      }}
+                      className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                      title="تماس تلفنی با بیمار"
                     >
-                      <Calendar size={13} />
-                      <span>ثبت نوبت</span>
-                    </button>
-                  )}
-
-                  {e.status === 'waiting' && (
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(e, 'notified')}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
-                      title="ثبت اطلاع‌رسانی به بیمار"
+                      <Phone size={14} />
+                    </a>
+                    <a
+                      href={`sms:+${phone.replace(/\D/g, '').replace(/^0/, '98')}?body=${encodeURIComponent(`سلام ${pName} عزیز، وقت خالی در کلینیک دندانپزشکی مینادنت برای شما فراهم شد. جهت تعیین و ثبت نوبت، لطفاً با کلینیک تماس حاصل فرمایید.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                      title="پیام در پیامک"
                     >
-                      <Bell size={14} />
-                    </button>
-                  )}
+                      <MessageSquare size={14} />
+                    </a>
+                  </>
+                )}
 
+                {e.status !== 'scheduled' && (
                   <button
                     type="button"
-                    onClick={() => openEditModal(e)}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
-                    title="ویرایش نوبت انتظار"
+                    onClick={() => handleConvertToAppointment(e)}
+                    className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] rounded-xl bg-teal-700 text-white hover:bg-teal-700 transition-colors text-xs font-bold press-scale cursor-pointer touch-manipulation"
+                    title="ایجاد نوبت رسمی در تقویم"
                   >
-                    <Edit2 size={14} />
+                    <Calendar size={13} />
+                    <span>ثبت نوبت</span>
                   </button>
+                )}
 
-                  {e.status !== 'cancelled' && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(e)}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
-                      title="لغو از لیست انتظار"
-                    >
-                      <Ban size={14} />
-                    </button>
-                  )}
-                </div>
+                {e.status === 'waiting' && (
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange(e, 'notified')}
+                    className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                    title="ثبت اطلاع‌رسانی به بیمار"
+                  >
+                    <Bell size={14} />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => openEditModal(e)}
+                  className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                  title="ویرایش نوبت انتظار"
+                >
+                  <Edit2 size={14} />
+                </button>
+
+                {e.status !== 'cancelled' && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(e)}
+                    className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-700/80 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors press-scale border border-slate-200/60 dark:border-slate-600"
+                    title="لغو از لیست انتظار"
+                  >
+                    <Ban size={14} />
+                  </button>
+                )}
               </div>
             </div>
           </div>

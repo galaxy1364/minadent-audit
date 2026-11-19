@@ -1858,55 +1858,49 @@ export default function Billing() {
               <Card
                 key={p.id}
                 data-testid="floot-payment-card"
-                className={`p-4 relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
+                className={`p-3 sm:p-3.5 rounded-2xl relative overflow-hidden transition-all duration-300 hover:shadow-lg stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
                 style={{ animationDelay: `${staggerDelay}s` }}
               >
-                <div
-                  className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`}
-                />
-                <div className="relative z-10">
-                  <div className="flex items-start justify-between gap-2.5 w-full">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                <div className="relative z-10 space-y-1.5">
+                  {/* Row 1: Amount + Method/Date on right, Status & Balance on left */}
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => {
                           h.tap()
                           navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
                         }}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer shrink-0 touch-manipulation"
                         title="مشاهده پرونده مالی بیمار"
                         aria-label={`پرونده مالی ${getPatientName(p.patient_id)}`}
                       >
                         {initials}
                       </button>
                       <div className="min-w-0 flex-1 text-right">
-                        <p className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">{formatCurrency(p.amount)} تومان</p>
-                        <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500 mt-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 tabular-nums">
+                            {formatCurrency(p.amount)} ت
+                          </span>
+                          <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">
+                            • {methodMeta.label} • {toJalaliStringPretty(p.payment_date)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-2xs sm:text-xs mt-0.5">
                           <button
                             type="button"
                             onClick={() => {
                               h.tap()
                               navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'payments' } })
                             }}
-                            className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer"
-                            title="مشاهده پرونده کامل بیمار"
+                            className="font-bold text-primary-700 dark:text-primary-400 hover:underline cursor-pointer shrink-0 whitespace-nowrap"
                           >
                             {getPatientName(p.patient_id)}
                           </button>
-                          {patientMap.get(p.patient_id)?.file_number && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                h.tap()
-                                navigate(`/patients/${p.patient_id}`)
-                              }}
-                              title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                              dir="ltr"
-                            >
-                              <FileText size={8} className="text-primary-400" />
-                              <span>{toPersianDigits(patientMap.get(p.patient_id)!.file_number!)}</span>
-                            </button>
+                          {pat?.file_number && (
+                            <span className="px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold shrink-0" dir="ltr">
+                              {toPersianDigits(pat.file_number)}
+                            </span>
                           )}
                           <button
                             type="button"
@@ -1914,80 +1908,71 @@ export default function Billing() {
                               h.tap()
                               setFinanceOverviewPatientId(p.patient_id)
                             }}
-                            className="text-2xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold transition-colors cursor-pointer"
-                            title="نمایش وضعیت مالی این بیمار در پنجره شناور"
+                            className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-2xs font-bold shrink-0 whitespace-nowrap cursor-pointer"
                           >
                             خلاصه مالی
                           </button>
-                          <span className="font-bold text-slate-600 dark:text-slate-400">
-                            • {methodMeta.label} • {toJalaliStringPretty(p.payment_date)}
+                          <span className="text-2xs text-slate-500 dark:text-slate-400 font-bold shrink-0 whitespace-nowrap">
+                            • {resolveAttribution(p, treatments as never, doctors as never).label.replace(/(دکتر\s+)+/g, 'دکتر ')}
                           </span>
                         </div>
-                        <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 font-bold">
-                          {resolveAttribution(p, treatments as never, doctors as never).label.replace(/(دکتر\s+)+/g, 'دکتر ')}
-                        </p>
-                        {(() => {
-                          const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
-                          return bal > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                h.tap()
-                                navigate(`/patients/${p.patient_id}`, {
-                                  state: { initialTab: 'payments', openPaymentModal: true },
-                                })
-                              }}
-                              className="text-2xs font-bold text-error-600 mt-1 hover:underline flex items-center gap-1 cursor-pointer"
-                              title="تسویه مستقیم این مانده در پرونده بیمار"
-                            >
-                              <span>مانده‌حساب این بیمار: {formatCurrency(bal)} ت</span>
-                              <span className="text-2xs underline">(تسویه سریع)</span>
-                            </button>
-                          ) : (
-                            <p className="text-2xs text-success-600 mt-1 font-bold">این بیمار تسویه است</p>
-                          )
-                        })()}
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <div className="flex flex-col items-end gap-1 shrink-0">
                       <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
-                      {p.pos_rrn && (
-                        <span
-                          className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-2xs border border-emerald-200 dark:border-emerald-800"
-                          title={`پایانه شاپرک: ${p.pos_bank_name || 'کارتخوان'}`}
-                        >
-                          <CreditCard size={11} className="text-emerald-600" />
-                          <span dir="ltr">RRN: {toPersianDigits(p.pos_rrn)}</span>
-                        </span>
-                      )}
-                      {p.reference && (
-                        <span className="text-2xs text-slate-400 font-mono" dir="ltr">
-                          {p.reference}
-                        </span>
-                      )}
+                      {(() => {
+                        const bal = patientBalancesMap.get(p.patient_id)?.balance ?? 0
+                        return bal > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${p.patient_id}`, {
+                                state: { initialTab: 'payments', openPaymentModal: true },
+                              })
+                            }}
+                            className="text-2xs font-black text-rose-600 hover:underline cursor-pointer whitespace-nowrap"
+                          >
+                            مانده‌حساب این بیمار: {formatCurrency(bal)} ت
+                          </button>
+                        ) : (
+                          <span className="text-2xs text-emerald-700 font-bold whitespace-nowrap">تسویه کامل</span>
+                        )
+                      })()}
                     </div>
                   </div>
-                  {p.notes && <p className="text-xs text-slate-400 mt-2">{p.notes}</p>}
-                  <div className="flex gap-1 mt-2 pt-2 border-t border-slate-100 flex-wrap">
-                    {/* MOD-FEAT-030: «یه پرداخت هم اضافه کن که مستقیم بزنیم
-                      بتونیم از اینجا هم پرداخت انجام بدیم». The row already
-                      knows the patient and their outstanding balance, so
-                      the next payment starts from here instead of a blank
-                      form and a dropdown. Only shown while they still owe. */}
+
+                  {/* Row 2 (Optional): RRN / Ref / Notes compact single line */}
+                  {(p.pos_rrn || p.reference || p.notes) && (
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar text-2xs text-slate-500">
+                      {p.pos_rrn && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono shrink-0" dir="ltr">
+                          RRN: {toPersianDigits(p.pos_rrn)}
+                        </span>
+                      )}
+                      {p.reference && <span className="font-mono shrink-0" dir="ltr">{p.reference}</span>}
+                      {p.notes && <span className="truncate">{p.notes}</span>}
+                    </div>
+                  )}
+
+                  {/* Row 3: Single-Row Non-Wrapping Horizontal Action Rail */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800">
                     {(patientBalancesMap.get(p.patient_id)?.balance ?? 0) > 0 && (
                       <button
+                        type="button"
                         onClick={() => {
                           h.tap()
                           openPaymentModal(p.patient_id)
                         }}
-                        className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors"
+                        className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 transition-colors cursor-pointer touch-manipulation"
                       >
                         <Plus size={12} /> پرداخت جدید
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => handlePrintReceipt(p)}
-                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-primary-600 hover:bg-primary-50 transition-colors"
+                      className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-primary-600 bg-slate-50 hover:bg-primary-50 transition-colors cursor-pointer touch-manipulation"
                     >
                       <Printer size={12} /> چاپ رسید
                     </button>
@@ -1997,7 +1982,7 @@ export default function Billing() {
                         onClick={() => {
                           chimes.playPop()
                           h.tap()
-                          const patient = patientMap.get(p.patient_id) || {
+                          const patient = pat || {
                             id: p.patient_id,
                             first_name: 'بیمار',
                             last_name: 'محترم',
@@ -2014,14 +1999,14 @@ export default function Billing() {
                             showToast('error', 'اجازه‌ی باز کردن پنجره چاپ داده نشد')
                           }
                         }}
-                        className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors font-medium border border-emerald-200"
+                        className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors font-bold border border-emerald-200 cursor-pointer touch-manipulation"
                         title="چاپ رسید حرارتی کارتخوان (POS Slip)"
                       >
                         <Receipt size={12} className="text-emerald-600" /> رسید پوز
                       </button>
                     )}
                     {(() => {
-                      const patient = patientMap.get(p.patient_id)
+                      const patient = pat
                       if (!patient?.phone) return null
                       const cleanPhone = patient.phone.replace(/\D/g, '').replace(/^0/, '98')
                       const waReceiptText = `سلام ${patient.first_name} ${patient.last_name} عزیز،\nرسید دریافت وجه کلینیک دندانپزشکی مینا:\nمبلغ: ${formatCurrency(p.amount)} تومان\nروش: ${methodMeta.label}\nتاریخ: ${toJalaliStringPretty(p.payment_date)}\nبا تشکر از پرداخت شما.`
@@ -2029,7 +2014,7 @@ export default function Billing() {
                         <>
                           <a
                             href={`tel:${patient.phone}`}
-                            className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors touch-manipulation"
                             title={`تماس تلفنی با بیمار (${patient.phone})`}
                             aria-label={`تماس تلفنی با ${patient.first_name} ${patient.last_name}`}
                             onClick={() => chimes.playPop()}
@@ -2041,39 +2026,20 @@ export default function Billing() {
                               href={`sms:+${cleanPhone}?body=${encodeURIComponent(waReceiptText)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                              className="shrink-0 whitespace-nowrap min-h-[44px] press-scale flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors touch-manipulation"
                               title="ارسال رسید به پیامک بیمار"
                               onClick={() => chimes.playPop()}
                             >
-                              <MessageSquare size={12} /> ارسال پیامک
+                              <MessageSquare size={12} /> پیامک
                             </a>
                           )}
                         </>
                       )
                     })()}
                     <button
+                      type="button"
                       onClick={() => {
                         h.warning()
-                        // Per clinic policy: a recorded payment is never
-                        // permanently deleted — that would erase an
-                        // accounting/legal record with no way back. Marking
-                        // it 'cancelled' reuses updatePayment's existing,
-                        // already-correct recalculation of the linked
-                        // encounter/implant-case paid_amount (it recomputes
-                        // from the payments that still count), so the
-                        // balance corrects itself exactly as a real reversal
-                        // would — the record itself just stays, permanently.
-                        //
-                        // MOD-MONEY-002 | This used to write 'failed'. Every other
-                        // cancel path in the app writes 'cancelled' (api.ts
-                        // cancelPayment, Billing's cheque and plan cancels), and
-                        // isPaymentCounted treats both as voids — but
-                        // treatmentRemaining and duplicatePayment only knew about
-                        // 'cancelled', so a reversed payment was excluded from the
-                        // patient's balance while still being counted as paid
-                        // against its treatment, and re-entering it raised a false
-                        // "duplicate" warning. Using the same word everywhere
-                        // removes the split-brain entirely.
                         confirmAction({
                           type: 'status',
                           title: 'لغو پرداخت',
@@ -2097,7 +2063,7 @@ export default function Billing() {
                           },
                         })
                       }}
-                      className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-error-600 hover:bg-error-50 transition-colors"
+                      className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-500 bg-slate-50 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer touch-manipulation"
                     >
                       <Ban size={12} /> لغو پرداخت
                     </button>

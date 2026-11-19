@@ -197,4 +197,24 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(totalDebtors).toBe(250_000)
     expect(aggMs).toBeLessThan(1000)
   })
+
+  it('11. locks global card standardization (single-row action rails, compact cards, WCAG readable Wizard & NestedDrawer)', () => {
+    const uiSrc = readFileSync(resolve(SRC_DIR, 'components/ui.tsx'), 'utf8')
+    const wizardSection = uiSrc.slice(uiSrc.indexOf('export function Wizard('), uiSrc.indexOf('export interface TabItem'))
+    expect(wizardSection).toContain('minadent-wizard-steps')
+    expect(wizardSection).toContain('overflow-x-auto')
+    expect(wizardSection).toContain('min-h-[44px]')
+    expect(wizardSection).not.toMatch(/\btext-3xs\b/)
+
+    const drawerSrc = readFileSync(resolve(SRC_DIR, 'components/FlootNestedDrawer.tsx'), 'utf8')
+    expect(drawerSrc).not.toMatch(/\btext-3xs\b/)
+
+    for (const file of ['Implants.tsx', 'Billing.tsx', 'Prescriptions.tsx']) {
+      const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
+      expect(src).toContain('overflow-x-auto no-scrollbar')
+    }
+
+    const waitSrc = readFileSync(resolve(PAGES_DIR, 'WaitingList.tsx'), 'utf8')
+    expect(waitSrc).toContain('formatDoctorTitle')
+  })
 })

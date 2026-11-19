@@ -393,7 +393,7 @@ export function demoData() {
       implant_cases: [
         {
           ...base('dddddddd-dddd-4ddd-8ddd-ddddddddddd1'),
-          patient_id: '22222222-2222-4222-8222-222222222223',
+          patient_id: '33333333-3333-4333-8333-333333333334',
           doctor_id: doctorId,
           tooth_number: '36',
           brand: 'Straumann',
@@ -525,7 +525,7 @@ export function demoData() {
         },
         {
           ...base('dddddddd-dddd-4ddd-8ddd-ddddddddddd4'),
-          patient_id: '22222222-2222-4222-8222-222222222223',
+          patient_id: '33333333-3333-4333-8333-333333333334',
           doctor_id: doctorId,
           encounter_id: null,
           medications: {
@@ -563,7 +563,7 @@ export function demoData() {
         },
         {
           ...base('dddddddd-dddd-4ddd-8ddd-ddddddddddd6'),
-          patient_id: '22222222-2222-4222-8222-222222222223',
+          patient_id: '33333333-3333-4333-8333-333333333334',
           doctor_id: doctorId,
           encounter_id: null,
           image_type: 'cbct',
@@ -641,7 +641,7 @@ export function demoData() {
       waiting_list: [
         {
           ...base('dddddddd-dddd-4ddd-8ddd-dddddddddd12'),
-          patient_id: '22222222-2222-4222-8222-222222222224',
+          patient_id: '33333333-3333-4333-8333-333333333335',
           doctor_id: doctorId,
           preferred_date: ymd(plusDays(0)),
           preferred_time: '16:30',
@@ -653,7 +653,7 @@ export function demoData() {
         },
         {
           ...base('dddddddd-dddd-4ddd-8ddd-dddddddddd13'),
-          patient_id: '22222222-2222-4222-8222-222222222223',
+          patient_id: '33333333-3333-4333-8333-333333333334',
           doctor_id: doctorId,
           preferred_date: ymd(plusDays(2)),
           preferred_time: '11:00',

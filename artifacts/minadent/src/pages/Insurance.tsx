@@ -971,7 +971,7 @@ export default function Insurance() {
           <div
             key={c.id}
             data-testid="floot-insurance-claim-card"
-            className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-3"
+            className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-2"
           >
             <div>
               {/* Header: Patient Name + National ID (Right in RTL) & Status Badge (Left in RTL) */}
@@ -989,73 +989,72 @@ export default function Insurance() {
                       کد ملی: {toPersianDigits(nationalId)}
                     </span>
                   </div>
-                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {company?.name || 'بیمه دانا'} • شماره بیمه‌نامه: <span className="font-mono font-bold">{policyNumber}</span>
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                    {company?.name || 'بیمه دانا'} • بیمه‌نامه: <span className="font-mono font-bold">{policyNumber}</span>
+                    {c.created_at ? ` • ${toJalaliStringPretty(c.created_at)}` : ''}
                   </p>
                 </div>
 
-                <span
-                  className={`px-3 py-1 rounded-full text-2xs font-black shrink-0 ${
-                    isApproved
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200'
-                      : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200'
-                  }`}
-                >
-                  {isApproved ? 'تایید و تسویه‌شده' : 'ارسال به بیمه تکمیلی'}
-                </span>
+                <div className="flex flex-col items-end gap-0.5 shrink-0">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-2xs font-black shrink-0 ${
+                      isApproved
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200'
+                        : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200'
+                    }`}
+                  >
+                    {isApproved ? 'تایید و تسویه‌شده' : 'ارسال به بیمه تکمیلی'}
+                  </span>
+                  <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 font-mono">
+                    {formatCurrency(c.approved_amount || c.amount || 0)} ت
+                  </span>
+                </div>
               </div>
 
-              {/* Procedures Breakdown Box (Matching Photo 2) */}
-              <div className="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 space-y-2 text-xs text-right">
-                {procedures.map((line, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
-                    <span className="truncate">{line}</span>
+              {/* Procedures Breakdown Box (Compact Single-Line Preview) */}
+              <div className="mt-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 space-y-1 text-2xs text-right">
+                {procedures.slice(0, 2).map((line, idx) => (
+                  <div key={idx} className="font-bold text-slate-700 dark:text-slate-200 truncate">
+                    {line}
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Bottom Row (Matching Photo 2): Printable button on left, Approved Share on right */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            {/* Merged Single-Row Action Rail */}
+            <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => handlePrintClaimCertificate(c)}
-                className="min-h-[44px] px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 text-xs font-bold flex items-center gap-1.5 transition-all press-scale cursor-pointer"
+                className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/80 text-xs font-bold flex items-center gap-1 press-scale cursor-pointer touch-manipulation"
                 title="چاپ گواهی رسمی خسارت جهت ارائه به بیمه تکمیلی"
               >
-                <Printer size={15} />
-                <span>چاپ گواهی رسمی خسارت</span>
+                <Printer size={14} />
+                <span>گواهی رسمی</span>
               </button>
-
-              <div className="text-right">
-                <span className="text-2xs text-slate-400 block font-medium">سهم قابل دریافت از بیمه تکمیلی:</span>
-                <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono">
-                  {formatCurrency(c.approved_amount || c.amount || 0)} تومان
-                </span>
-              </div>
-            </div>
-
-            {/* Secondary Actions Row */}
-            <div className="pt-2 border-t border-slate-100/60 dark:border-slate-800/60 flex items-center justify-between text-2xs text-slate-400">
-              <span className="font-mono">{c.created_at ? toJalaliStringPretty(c.created_at) : ''}</span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => handleSendSmsClaim(c)}
-                  className="min-h-[44px] px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-                  title="ارسال پیامک"
-                >
-                  پیامک
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditClaim(c)}
-                  className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
-                  title="ویرایش سند"
-                >
-                  ویرایش
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => handleSendSmsClaim(c)}
+                className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold cursor-pointer touch-manipulation"
+                title="ارسال پیامک"
+              >
+                پیامک
+              </button>
+              <button
+                type="button"
+                onClick={() => openEditClaim(c)}
+                className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 text-xs font-bold cursor-pointer touch-manipulation"
+                title="ویرایش سند"
+              >
+                ویرایش
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/patients/${c.patient_id}`)}
+                className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold cursor-pointer touch-manipulation"
+              >
+                پرونده
+              </button>
             </div>
           </div>
         )

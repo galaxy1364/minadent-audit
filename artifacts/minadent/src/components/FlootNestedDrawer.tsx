@@ -6,6 +6,7 @@ import React, { useEffect, useRef } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import { toPersianDigits } from '../lib/persianDate'
 
 export interface FlootNestedDrawerProps {
   open: boolean
@@ -129,9 +130,14 @@ export function FlootNestedDrawer({
                 <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 truncate">
                   {title}
                 </h2>
+                {level > 1 && (
+                  <span className="px-2 py-0.5 rounded-full text-2xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 shrink-0">
+                    مرحله {toPersianDigits(level)}
+                  </span>
+                )}
                 {badge && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-3xs font-extrabold border ${
+                    className={`px-2 py-0.5 rounded-full text-2xs font-extrabold border ${
                       BADGE_STYLES[badge.variant || 'primary']
                     }`}
                   >
@@ -161,7 +167,7 @@ export function FlootNestedDrawer({
         </div>
 
         {/* Drawer Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-right">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 text-right">
           {children}
         </div>
 

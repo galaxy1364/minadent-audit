@@ -1021,37 +1021,42 @@ export default function Prescriptions() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredPrescriptions.map((p) => {
             const meta = getStatusMeta(p.status)
+            const pat = patientMap.get(p.patient_id)
+            const initials = pat
+              ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ن'
+              : 'ن'
+            const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
+            const items = medicationsList(p)
+            const medsFormatted = items
+              .map(
+                (m, idx) =>
+                  `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`
+              )
+              .join('\n')
+            const waText = `سلام ${patientName(p)} عزیز،\nاقلام نسخه‌ی دارویی شما در کلینیک دندانپزشکی مینادنت:\nپزشک: ${doctorName(p)}\nتاریخ: ${toJalaliStringPretty(p.created_at)}\n\n${medsFormatted}${p.notes ? `\n\nتوضیحات: ${p.notes}` : ''}\n\nلطفاً طبق دستور مصرف نمایید - کلینیک مینادنت`
             return (
               <Card
                 key={p.id}
                 data-testid="floot-prescription-card"
-                className="p-5 hover:card-shadow-lg transition-all-smooth"
+                className="p-3 sm:p-3.5 rounded-2xl hover:card-shadow-lg transition-all-smooth space-y-2"
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    {(() => {
-                      const pat = patientMap.get(p.patient_id)
-                      const initials = pat
-                        ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ن'
-                        : 'ن'
-                      return (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                            if (p.patient_id)
-                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
-                          }}
-                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-transform shrink-0"
-                          title="مشاهده پرونده کامل بیمار"
-                          aria-label={`پرونده ${patientName(p)}`}
-                        >
-                          {initials}
-                        </button>
-                      )
-                    })()}
-                    <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        h.tap()
+                        if (p.patient_id)
+                          navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
+                      }}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-xs flex items-center justify-center shadow-xs cursor-pointer shrink-0 touch-manipulation"
+                      title="مشاهده پرونده کامل بیمار"
+                      aria-label={`پرونده ${patientName(p)}`}
+                    >
+                      {initials}
+                    </button>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <button
                           type="button"
@@ -1061,146 +1066,134 @@ export default function Prescriptions() {
                             if (p.patient_id)
                               navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
                           }}
-                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 hover:underline cursor-pointer"
+                          className="font-black text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 cursor-pointer truncate"
                           title="مشاهده پرونده کامل بیمار"
                         >
                           {patientName(p)}
                         </button>
-                        {(() => {
-                          const pat = patients.find((pt) => pt.id === p.patient_id)
-                          return pat?.file_number ? (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                h.tap()
-                                if (p.patient_id) navigate(`/patients/${p.patient_id}`)
-                              }}
-                              title="شماره پرونده بیمار"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                              dir="ltr"
-                            >
-                              <span>{toPersianDigits(pat.file_number)}</span>
-                            </button>
-                          ) : null
-                        })()}
+                        {pat?.file_number && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                              if (p.patient_id) navigate(`/patients/${p.patient_id}`)
+                            }}
+                            title="شماره پرونده بیمار"
+                            className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
+                            dir="ltr"
+                          >
+                            {toPersianDigits(pat.file_number)}
+                          </button>
+                        )}
                       </div>
-                      <p className="text-xs text-slate-500">پزشک: {doctorName(p)}</p>
+                      <p className="text-2xs text-slate-500 truncate mt-0.5">
+                        {doctorName(p)} • {toJalaliStringPretty(p.created_at)}
+                      </p>
                     </div>
                   </div>
-                  <Badge color={meta.color}>{meta.label}</Badge>
-                </div>
-
-                <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-xl p-3 mb-3">
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">داروها ({toPersianDigits(medicationsCount(p))} مورد)</p>
-                  <p className="text-sm text-slate-700 dark:text-slate-200 line-clamp-2">{medicationsSummary(p)}</p>
-                </div>
-
-                {p.electronic_tracking_code && (
-                  <div className="flex items-center justify-between bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-2 mb-3 text-xs">
-                    <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-medium">
-                      <span>
-                        نسخه الکترونیک (
-                        {INSURANCE_SYSTEMS[(p.insurance_system as InsuranceSystemType) || 'tamin']?.label ||
-                          'تأمین اجتماعی'}
-                        ):
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <Badge color={meta.color}>{meta.label}</Badge>
+                    {p.electronic_tracking_code && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono text-2xs font-bold">
+                        {INSURANCE_SYSTEMS[(p.insurance_system as InsuranceSystemType) || 'tamin']?.label || 'بیمه'}:{' '}
+                        {p.electronic_tracking_code}
                       </span>
-                    </div>
-                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 tracking-wider">
-                      {p.electronic_tracking_code}
-                    </span>
+                    )}
                   </div>
-                )}
+                </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                  <span className="text-xs text-slate-500">{toJalaliStringPretty(p.created_at)}</span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {(() => {
-                      const pat = patients.find((pt) => pt.id === p.patient_id)
-                      const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
-                      if (!cleanPhone) return null
-                      const items = medicationsList(p)
-                      const medsFormatted = items
-                        .map(
-                          (m, idx) =>
-                            `${toPersianDigits(idx + 1)}. ${m.name || ''} ${m.dose ? `(${m.dose})` : ''} - ${m.frequency || ''}`
-                        )
-                        .join('\n')
-                      const waText = `سلام ${patientName(p)} عزیز،\nاقلام نسخه‌ی دارویی شما در کلینیک دندانپزشکی مینادنت:\nپزشک: ${doctorName(p)}\nتاریخ: ${toJalaliStringPretty(p.created_at)}\n\n${medsFormatted}${p.notes ? `\n\nتوضیحات: ${p.notes}` : ''}\n\nلطفاً طبق دستور مصرف نمایید - کلینیک مینادنت`
-                      return (
-                        <>
-                          <a
-                            href={`tel:${pat!.phone!.replace(/\s+/g, '')}`}
-                            className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
-                            title={`تماس تلفنی مستقیم با ${patientName(p)} (${pat!.phone})`}
-                            aria-label={`تماس با ${patientName(p)}`}
-                          >
-                            <Phone size={14} /> تماس
-                          </a>
-                          <a
-                            href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale"
-                            title="ارسال اقلام نسخه در پیامک"
-                            onClick={() => chimes.playPop()}
-                          >
-                            <MessageSquare size={14} /> پیامک
-                          </a>
-                        </>
-                      )
-                    })()}
-                    <button
-                      onClick={() => handleCopyElectronicRx(p)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-emerald-600 hover:text-emerald-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
-                      title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"
-                    >
-                      <Copy size={14} /> کپی پرتال
-                    </button>
-                    <button
-                      onClick={() => handleCopyFhirR4(p)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs flex items-center gap-1 font-bold transition-colors cursor-pointer touch-manipulation"
-                      title="صادرات بسته استاندارد FHIR R4 به کلیپ‌بورد"
-                      data-testid="export-fhir-button"
-                    >
-                      <FileText size={14} /> FHIR R4
-                    </button>
-                    <button
-                      onClick={() => openEditModal(p)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
-                    >
-                      <Edit2 size={14} /> ویرایش
-                    </button>
-                    <button
-                      onClick={() => handlePrint(p)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
-                    >
-                      <Printer size={14} /> چاپ
-                    </button>
-                    <button
-                      onClick={() => handlePrintGuide(p)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
-                      title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"
-                    >
-                      <FileHeart size={14} /> راهنمای بیمار
-                    </button>
-                    <button
-                      onClick={() => handleDelete(p)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-rose-200 dark:border-rose-900/40 text-error-500 hover:text-error-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
-                    >
-                      <Ban size={14} /> لغو
-                    </button>
-                    <button
-                      onClick={() => navigate(`/patients/${p.patient_id}`)}
-                      className="px-2.5 py-1.5 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-medium transition-colors touch-manipulation"
-                    >
-                      <Eye size={14} /> پرونده
-                    </button>
-                  </div>
+                <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                  <p className="text-xs text-slate-700 dark:text-slate-200 line-clamp-1 flex-1 min-w-0">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300 ml-1">
+                      داروها ({toPersianDigits(medicationsCount(p))}):
+                    </span>
+                    {medicationsSummary(p)}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                  {cleanPhone && (
+                    <>
+                      <a
+                        href={`tel:${pat!.phone!.replace(/\s+/g, '')}`}
+                        className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale touch-manipulation"
+                        title={`تماس تلفنی مستقیم با ${patientName(p)} (${pat!.phone})`}
+                        aria-label={`تماس با ${patientName(p)}`}
+                      >
+                        <Phone size={13} /> تماس
+                      </a>
+                      <a
+                        href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition-all-smooth press-scale touch-manipulation"
+                        title="ارسال اقلام نسخه در پیامک"
+                        onClick={() => chimes.playPop()}
+                      >
+                        <MessageSquare size={13} /> پیامک
+                      </a>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleCopyElectronicRx(p)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200/80 dark:border-slate-700 text-emerald-700 hover:text-emerald-800 text-xs flex items-center gap-1 font-bold transition-colors touch-manipulation cursor-pointer"
+                    title="کپی مشخصات نسخه جهت ورود در سامانه بیمه"
+                  >
+                    <Copy size={13} /> کپی پرتال
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyFhirR4(p)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs flex items-center gap-1 font-bold transition-colors cursor-pointer touch-manipulation"
+                    title="صادرات بسته استاندارد FHIR R4 به کلیپ‌بورد"
+                    data-testid="export-fhir-button"
+                  >
+                    <FileText size={13} /> FHIR R4
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(p)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 text-xs flex items-center gap-1 font-bold transition-colors touch-manipulation cursor-pointer"
+                  >
+                    <Edit2 size={13} /> ویرایش
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePrint(p)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-bold transition-colors touch-manipulation cursor-pointer"
+                  >
+                    <Printer size={13} /> چاپ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePrintGuide(p)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200/80 dark:border-slate-700 text-teal-600 hover:text-teal-700 text-xs flex items-center gap-1 font-bold transition-colors touch-manipulation cursor-pointer"
+                    title="چاپ برگه راهنمای مصرف دارو و مراقبت‌های پس از درمان بیمار"
+                  >
+                    <FileHeart size={13} /> راهنما
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(p)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-rose-200 dark:border-rose-900/40 text-error-500 hover:text-error-700 text-xs flex items-center gap-1 font-bold transition-colors touch-manipulation cursor-pointer"
+                  >
+                    <Ban size={13} /> لغو
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/patients/${p.patient_id}`)}
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1.5 min-h-[44px] rounded-xl border border-slate-200/80 dark:border-slate-700 text-primary-600 hover:text-primary-700 text-xs flex items-center gap-1 font-bold transition-colors touch-manipulation cursor-pointer"
+                  >
+                    <Eye size={13} /> پرونده
+                  </button>
                 </div>
 
                 {p.notes && (
-                  <p className="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-50">یادداشت: {p.notes}</p>
+                  <p className="text-2xs text-slate-500 truncate pt-1 border-t border-slate-100 dark:border-slate-800">
+                    یادداشت: {p.notes}
+                  </p>
                 )}
               </Card>
             )

@@ -1071,7 +1071,7 @@ export function Tabs({
 
   return (
     <div className={`relative group/tabs z-20 ${className}`} ref={containerRef}>
-      <div className="relative flex items-center gap-1.5 p-1.5 bg-gradient-to-r from-slate-100/90 via-white/80 to-slate-100/90 dark:from-slate-850/90 dark:via-slate-800/90 dark:to-slate-850/90 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+      <div className="relative flex items-center gap-1.5 p-1 sm:p-1.5 bg-gradient-to-r from-slate-100/90 via-white/80 to-slate-100/90 dark:from-slate-850/90 dark:via-slate-800/90 dark:to-slate-850/90 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
         {/* Scroll Left Button (Rightwards in RTL) */}
         <button
           type="button"
@@ -1091,7 +1091,7 @@ export function Tabs({
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
-          className={`flex-1 flex gap-1.5 overflow-x-auto tabs-scroll-container scroll-smooth py-1 px-0.5 select-none ${
+          className={`flex-1 flex gap-1.5 overflow-x-auto tabs-scroll-container scroll-smooth py-0 sm:py-1 px-0.5 select-none ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >

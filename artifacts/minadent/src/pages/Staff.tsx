@@ -959,6 +959,190 @@ export default function Staff() {
     )
   }
 
+  const revenueShareCard = (
+    <Card className="p-5">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <Calculator size={20} className="text-primary-600" />
+          <h2 className="text-sm font-bold text-slate-800">سهم‌بندی پزشکان</h2>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setShowSharePanel(!showSharePanel)}>
+            {showSharePanel ? (
+              <ChevronUp size={14} className="inline ml-1" />
+            ) : (
+              <ChevronDown size={14} className="inline ml-1" />
+            )}
+            {showSharePanel ? 'بستن' : 'باز کردن'}
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={calculateShares}
+            disabled={calculating || doctors.length === 0}
+          >
+            {calculating ? <Spinner size={14} /> : <Calculator size={14} className="inline ml-1" />}
+            محاسبه سهم
+          </Button>
+        </div>
+      </div>
+
+      {showSharePanel && (
+        <div className="flex items-center gap-2 mb-3">
+          <label className="text-2xs font-medium text-slate-500 shrink-0">بازه:</label>
+          <PersianDateInput value={sharePeriodStart} onChange={setSharePeriodStart} className="flex-1" />
+          <span className="text-slate-400 text-xs">تا</span>
+          <PersianDateInput value={sharePeriodEnd} onChange={setSharePeriodEnd} className="flex-1" />
+        </div>
+      )}
+
+      {showSharePanel && (
+        <div className="bg-primary-50/50 rounded-xl p-3 mb-3 text-xs text-slate-600 leading-relaxed">
+          <strong className="text-primary-700">فرمول محاسبه:</strong> سود خالص = کل کارکرد پزشک - کل هزینه لابراتوار آن
+          پزشک
+          <br />
+          سهم پزشک = سود خالص × (درصد سهم ÷ ۱۰۰) — سهم مدیر/مالک = سود خالص کل - مجموع سهم پزشکان
+        </div>
+      )}
+
+      {doctors.length === 0 ? (
+        <EmptyState
+          icon={<Stethoscope size={56} />}
+          title="پزشکی ثبت نشده است"
+          description="برای سهم‌بندی، ابتدا یک پزشک با نقش «پزشک» اضافه کنید"
+        />
+      ) : showSharePanel && shareResults.length > 0 ? (
+        <div className="space-y-3">
+          {shareResults
+            .filter((result) => result.unpricedTreatmentCount > 0)
+            .map((result) => (
+              <p key={result.doctorId} role="alert" className="text-xs text-error-600">
+                {result.doctorName}: {formatNumber(result.unpricedTreatmentCount)} درمان انجام‌شده قیمت معتبر ندارد و در
+                کارکرد محاسبه نشده است. مبلغ نهایی این درمان‌ها را تکمیل کنید.
+              </p>
+            ))}
+          {/* Summary */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
+              <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">کل کارکرد</div>
+              <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                {formatCurrency(shareSummary.totalProduction)} ت
+              </div>
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
+              <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">کل لابراتوار</div>
+              <div className="text-sm font-bold text-error-600 dark:text-rose-400">
+                {formatCurrency(shareSummary.totalLabCost)} ت
+              </div>
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
+              <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">سود خالص</div>
+              <div className="text-sm font-bold text-success-600 dark:text-emerald-400">
+                {formatCurrency(shareSummary.totalNet)} ت
+              </div>
+            </div>
+            <div className="bg-primary-50 dark:bg-primary-950/40 rounded-xl p-3">
+              <div className="text-xs text-primary-600 dark:text-primary-400 mb-1">سهم {shareSummary.ownerName}</div>
+              <div className="text-sm font-bold text-primary-700 dark:text-primary-300">
+                {formatCurrency(shareSummary.clinicShare)} ت
+              </div>
+            </div>
+          </div>
+
+          {/* Per-doctor breakdown */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-slate-500 border-b border-slate-200">
+                  <th className="text-right py-2 px-2">پزشک</th>
+                  <th className="text-right py-2 px-2">کارکرد</th>
+                  <th className="text-right py-2 px-2">لابراتوار</th>
+                  <th className="text-right py-2 px-2">سود خالص</th>
+                  <th className="text-right py-2 px-2">فرمول</th>
+                  <th className="text-right py-2 px-2">سهم پزشک</th>
+                  <th className="text-right py-2 px-2">مانده تسویه</th>
+                  <th className="text-right py-2 px-2">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shareResults.map((r) => (
+                  <tr key={r.doctorId} className="border-b border-slate-100 hover:bg-slate-50">
+                    <td className="py-2 px-2 font-medium text-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          navigate('/treatments', { state: { doctorFilter: r.doctorName } })
+                        }}
+                        className="hover:text-primary-600 dark:hover:text-primary-400 font-bold transition-colors text-right"
+                        title="مشاهده درمان‌های ثبت‌شده این پزشک"
+                      >
+                        {r.doctorName}
+                      </button>
+                    </td>
+                    <td className="py-2 px-2 text-slate-600">{formatCurrency(r.totalProduction)} ت</td>
+                    <td className="py-2 px-2 text-error-600">{formatCurrency(r.totalLabCost)} ت</td>
+                    <td className="py-2 px-2 text-success-600 font-medium">{formatCurrency(r.netProduction)} ت</td>
+                    <td className="py-2 px-2 text-xs text-slate-500">
+                      {r.shareType === 'net_split'
+                        ? `خالص × ${toPersianDigits(r.sharePercentage)}٪`
+                        : r.shareType === 'percentage'
+                          ? `کارکرد × ${toPersianDigits(r.sharePercentage)}٪`
+                          : 'مبلغ ثابت'}
+                    </td>
+                    <td className="py-2 px-2 font-bold text-primary-700">{formatCurrency(r.shareAmount)} ت</td>
+                    <td className="py-2 px-2 text-xs">
+                      {r.settlementSummary.isPeriodClosed ? (
+                        <Badge color="slate">دوره بسته شده</Badge>
+                      ) : r.settlementSummary.isFullySettled ? (
+                        <Badge color="success">تسویه کامل</Badge>
+                      ) : (
+                        <span className="font-bold text-amber-700">
+                          {formatCurrency(r.settlementSummary.unpaidBalance)} ت
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2 px-2">
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => handleSettleShare(r)}
+                          disabled={
+                            r.shareAmount <= 0 ||
+                            r.settlementSummary.isFullySettled ||
+                            r.settlementSummary.isPeriodClosed
+                          }
+                        >
+                          ثبت تسویه
+                        </Button>
+                        {r.settlementSummary.isFullySettled && !r.settlementSummary.isPeriodClosed && (
+                          <Button size="sm" variant="ghost" onClick={() => handleCloseDoctorPeriod(r)}>
+                            <Lock size={12} className="inline ml-1" /> بستن ماه
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : showSharePanel ? (
+        <EmptyState
+          icon={<Calculator size={56} />}
+          title="هنوز محاسبه نشده است"
+          description="روی دکمه «محاسبه سهم» کلیک کنید"
+        />
+      ) : (
+        <p className="text-sm text-slate-500">
+          {formatNumber(doctors.length)} پزشک ثبت شده است. برای مشاهده سهم‌بندی، پنل را باز کنید.
+        </p>
+      )}
+    </Card>
+  )
+
   return (
     <div
       className="space-y-4"
@@ -1090,8 +1274,8 @@ export default function Staff() {
         </button>
       </div>
 
-      {/* Search Input matching Photo 8 */}
-      <div className="relative">
+      {/* Search Input matching Photo 8 (Hidden on mobile when EnterpriseChipToolbar search is collapsed) */}
+      <div className={`relative ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
         <input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -1155,334 +1339,8 @@ export default function Staff() {
         />
       )}
 
-      {/* Revenue Share Panel */}
-      <Card className="p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Calculator size={20} className="text-primary-600" />
-            <h2 className="text-sm font-bold text-slate-800">سهم‌بندی پزشکان</h2>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setShowSharePanel(!showSharePanel)}>
-              {showSharePanel ? (
-                <ChevronUp size={14} className="inline ml-1" />
-              ) : (
-                <ChevronDown size={14} className="inline ml-1" />
-              )}
-              {showSharePanel ? 'بستن' : 'باز کردن'}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={calculateShares}
-              disabled={calculating || doctors.length === 0}
-            >
-              {calculating ? <Spinner size={14} /> : <Calculator size={14} className="inline ml-1" />}
-              محاسبه سهم
-            </Button>
-          </div>
-        </div>
-
-        {showSharePanel && (
-          <div className="flex items-center gap-2 mb-3">
-            <label className="text-2xs font-medium text-slate-500 shrink-0">بازه:</label>
-            <PersianDateInput value={sharePeriodStart} onChange={setSharePeriodStart} className="flex-1" />
-            <span className="text-slate-400 text-xs">تا</span>
-            <PersianDateInput value={sharePeriodEnd} onChange={setSharePeriodEnd} className="flex-1" />
-          </div>
-        )}
-
-        {showSharePanel && (
-          <div className="bg-primary-50/50 rounded-xl p-3 mb-3 text-xs text-slate-600 leading-relaxed">
-            <strong className="text-primary-700">فرمول محاسبه:</strong> سود خالص = کل کارکرد پزشک - کل هزینه لابراتوار آن
-            پزشک
-            <br />
-            سهم پزشک = سود خالص × (درصد سهم ÷ ۱۰۰) — سهم مدیر/مالک = سود خالص کل - مجموع سهم پزشکان
-          </div>
-        )}
-
-        {doctors.length === 0 ? (
-          <EmptyState
-            icon={<Stethoscope size={56} />}
-            title="پزشکی ثبت نشده است"
-            description="برای سهم‌بندی، ابتدا یک پزشک با نقش «پزشک» اضافه کنید"
-          />
-        ) : showSharePanel && shareResults.length > 0 ? (
-          <div className="space-y-3">
-            {shareResults
-              .filter((result) => result.unpricedTreatmentCount > 0)
-              .map((result) => (
-                <p key={result.doctorId} role="alert" className="text-xs text-error-600">
-                  {result.doctorName}: {formatNumber(result.unpricedTreatmentCount)} درمان انجام‌شده قیمت معتبر ندارد و
-                  در کارکرد محاسبه نشده است. مبلغ نهایی این درمان‌ها را تکمیل کنید.
-                </p>
-              ))}
-            {/* Summary */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">کل کارکرد</div>
-                <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatCurrency(shareSummary.totalProduction)} ت</div>
-              </div>
-              <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">کل لابراتوار</div>
-                <div className="text-sm font-bold text-error-600 dark:text-rose-400">{formatCurrency(shareSummary.totalLabCost)} ت</div>
-              </div>
-              <div className="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">سود خالص</div>
-                <div className="text-sm font-bold text-success-600 dark:text-emerald-400">{formatCurrency(shareSummary.totalNet)} ت</div>
-              </div>
-              <div className="bg-primary-50 dark:bg-primary-950/40 rounded-xl p-3">
-                <div className="text-xs text-primary-600 dark:text-primary-400 mb-1">سهم {shareSummary.ownerName}</div>
-                <div className="text-sm font-bold text-primary-700 dark:text-primary-300">{formatCurrency(shareSummary.clinicShare)} ت</div>
-              </div>
-            </div>
-
-            {/* Per-doctor breakdown */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-xs text-slate-500 border-b border-slate-200">
-                    <th className="text-right py-2 px-2">پزشک</th>
-                    <th className="text-right py-2 px-2">کارکرد</th>
-                    <th className="text-right py-2 px-2">لابراتوار</th>
-                    <th className="text-right py-2 px-2">سود خالص</th>
-                    <th className="text-right py-2 px-2">فرمول</th>
-                    <th className="text-right py-2 px-2">سهم پزشک</th>
-                    <th className="text-right py-2 px-2">مانده تسویه</th>
-                    <th className="text-right py-2 px-2">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shareResults.map((r) => (
-                    <tr key={r.doctorId} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-2 px-2 font-medium text-slate-800">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            h.tap()
-                            navigate('/treatments', { state: { doctorFilter: r.doctorName } })
-                          }}
-                          className="hover:text-primary-600 dark:hover:text-primary-400 font-bold transition-colors text-right"
-                          title="مشاهده درمان‌های ثبت‌شده این پزشک"
-                        >
-                          {r.doctorName}
-                        </button>
-                      </td>
-                      <td className="py-2 px-2 text-slate-600">{formatCurrency(r.totalProduction)} ت</td>
-                      <td className="py-2 px-2 text-error-600">{formatCurrency(r.totalLabCost)} ت</td>
-                      <td className="py-2 px-2 text-success-600 font-medium">{formatCurrency(r.netProduction)} ت</td>
-                      <td className="py-2 px-2 text-xs text-slate-500">
-                        {r.shareType === 'net_split'
-                          ? `خالص × ${toPersianDigits(r.sharePercentage)}٪`
-                          : r.shareType === 'percentage'
-                            ? `کارکرد × ${toPersianDigits(r.sharePercentage)}٪`
-                            : 'مبلغ ثابت'}
-                      </td>
-                      <td className="py-2 px-2 font-bold text-primary-700">{formatCurrency(r.shareAmount)} ت</td>
-                      <td className="py-2 px-2 text-xs">
-                        {r.settlementSummary.isPeriodClosed ? (
-                          <Badge color="slate">دوره بسته شده</Badge>
-                        ) : r.settlementSummary.isFullySettled ? (
-                          <Badge color="success">تسویه کامل</Badge>
-                        ) : (
-                          <span className="font-bold text-amber-700">
-                            {formatCurrency(r.settlementSummary.unpaidBalance)} ت
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2 px-2">
-                        <div className="flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => handleSettleShare(r)}
-                            disabled={
-                              r.shareAmount <= 0 ||
-                              r.settlementSummary.isFullySettled ||
-                              r.settlementSummary.isPeriodClosed
-                            }
-                          >
-                            ثبت تسویه
-                          </Button>
-                          {r.settlementSummary.isFullySettled && !r.settlementSummary.isPeriodClosed && (
-                            <Button size="sm" variant="ghost" onClick={() => handleCloseDoctorPeriod(r)}>
-                              <Lock size={12} className="inline ml-1" /> بستن ماه
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ) : showSharePanel ? (
-          <EmptyState
-            icon={<Calculator size={56} />}
-            title="هنوز محاسبه نشده است"
-            description="روی دکمه «محاسبه سهم» کلیک کنید"
-          />
-        ) : (
-          <p className="text-sm text-slate-500">
-            {formatNumber(doctors.length)} پزشک ثبت شده است. برای مشاهده سهم‌بندی، پنل را باز کنید.
-          </p>
-        )}
-      </Card>
-
-      {/* Audit Trail & Security Panel (HIPAA & Clinical Audit) */}
-      <Card className="p-5 border-slate-200/80">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Shield size={20} className="text-emerald-600" />
-            <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                ردپای امنیتی و ممیزی رویدادها (Audit Trail)
-                <Badge color="slate">{toPersianDigits(auditLogs.length)} رخداد اخیر</Badge>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                ثبت غیرقابل دستکاری کلیه تراکنش‌ها، تغییرات پرونده‌ها و دسترسی‌های پرسنل
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {showAuditPanel && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={loadAuditLogs}
-                  disabled={loadingAudit}
-                  title="تازه‌سازی لاگ‌ها"
-                >
-                  <RotateCcw size={14} className={loadingAudit ? 'animate-spin' : ''} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={async () => {
-                    h.tap()
-                    chimes.playPop()
-                    const json = await exportAuditLogsAsJson()
-                    const blob = new Blob([json], { type: 'application/json' })
-                    const url = URL.createObjectURL(blob)
-                    const a = document.createElement('a')
-                    a.href = url
-                    a.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.json`
-                    document.body.appendChild(a)
-                    a.click()
-                    document.body.removeChild(a)
-                    URL.revokeObjectURL(url)
-                  }}
-                  title="دانلود لاگ‌های ممیزی"
-                >
-                  <Download size={14} />
-                </Button>
-              </>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                h.tap()
-                chimes.playPop()
-                setShowAuditPanel(!showAuditPanel)
-              }}
-            >
-              {showAuditPanel ? (
-                <ChevronUp size={14} className="inline ml-1" />
-              ) : (
-                <ChevronDown size={14} className="inline ml-1" />
-              )}
-              {showAuditPanel ? 'بستن ردپا' : 'مشاهده لاگ‌های ممیزی'}
-            </Button>
-          </div>
-        </div>
-
-        {showAuditPanel && (
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 space-y-3 animate-fade-in">
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={auditSearchQuery}
-                  onChange={(e) => setAuditSearchQuery(e.target.value)}
-                  placeholder="جستجو در شرح رویدادها، نام کاربر، یا شناسه رکورد..."
-                  className="w-full pr-8 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-primary-400"
-                />
-              </div>
-            </div>
-
-            {loadingAudit ? (
-              <div className="space-y-2" aria-busy="true" aria-live="polite">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="skeleton h-14 rounded-xl" />
-                ))}
-              </div>
-            ) : auditLogs.length === 0 ? (
-              <div className="text-center py-6 text-xs text-slate-400">
-                هنوز هیچ رویدادی در لاگ ممیزی امنیتی ثبت نشده است.
-              </div>
-            ) : (
-              <div className="overflow-x-auto border border-slate-100 dark:border-slate-700/60 rounded-xl">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 border-b border-slate-200 dark:border-slate-700">
-                      <th className="text-right py-2 px-3">زمان و تاریخ</th>
-                      <th className="text-right py-2 px-3">عملیات</th>
-                      <th className="text-right py-2 px-3">بخش / جدول</th>
-                      <th className="text-right py-2 px-3">شرح رویداد</th>
-                      <th className="text-right py-2 px-3">کاربر / نقش</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {auditLogs
-                      .filter((l) => {
-                        if (!auditSearchQuery.trim()) return true
-                        const q = auditSearchQuery.toLowerCase()
-                        return (
-                          l.summary?.toLowerCase().includes(q) ||
-                          l.actor_name?.toLowerCase().includes(q) ||
-                          l.table_name?.toLowerCase().includes(q) ||
-                          l.record_id?.toLowerCase().includes(q)
-                        )
-                      })
-                      .slice(0, 50)
-                      .map((log, idx) => {
-                        const opMeta = OPERATION_LABELS[log.operation] || { label: log.operation, color: 'slate' }
-                        const tblName = TABLE_PERSIAN_LABELS[log.table_name] || log.table_name
-                        return (
-                          <tr
-                            key={log.id || idx}
-                            className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
-                          >
-                            <td className="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">
-                              {toJalaliStringPretty(log.created_at.slice(0, 10))} — {log.created_at.slice(11, 16)}
-                            </td>
-                            <td className="py-2 px-3 whitespace-nowrap">
-                              <Badge color={opMeta.color}>{opMeta.label}</Badge>
-                            </td>
-                            <td className="py-2 px-3 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                              {tblName}
-                            </td>
-                            <td className="py-2 px-3 text-slate-800 dark:text-slate-200">{log.summary}</td>
-                            <td className="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-slate-400">
-                              <span className="font-bold text-slate-700 dark:text-slate-300">{log.actor_name}</span>
-                              {log.actor_role && (
-                                <span className="text-2xs text-slate-400 mr-1">({log.actor_role})</span>
-                              )}
-                            </td>
-                          </tr>
-                        )
-                      })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-      </Card>
+      {/* Revenue Share Panel shown immediately when '٪ سهم‌بندی' tab is active */}
+      {staffActiveTab === 'shares' && revenueShareCard}
 
       <div data-testid="floot-staff-pills">
         <EnterpriseChipToolbar
@@ -1955,6 +1813,162 @@ export default function Staff() {
           </Card>
         </div>
       )}
+
+      {staffActiveTab !== 'shares' && revenueShareCard}
+
+      {/* Audit Trail & Security Panel (HIPAA & Clinical Audit) */}
+      <Card className="p-5 border-slate-200/80">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Shield size={20} className="text-emerald-600" />
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                ردپای امنیتی و ممیزی رویدادها (Audit Trail)
+                <Badge color="slate">{toPersianDigits(auditLogs.length)} رخداد اخیر</Badge>
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                ثبت غیرقابل دستکاری کلیه تراکنش‌ها، تغییرات پرونده‌ها و دسترسی‌های پرسنل
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {showAuditPanel && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={loadAuditLogs}
+                  disabled={loadingAudit}
+                  title="تازه‌سازی لاگ‌ها"
+                >
+                  <RotateCcw size={14} className={loadingAudit ? 'animate-spin' : ''} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={async () => {
+                    h.tap()
+                    chimes.playPop()
+                    const json = await exportAuditLogsAsJson()
+                    const blob = new Blob([json], { type: 'application/json' })
+                    const url = URL.createObjectURL(blob)
+                    const a = document.createElement('a')
+                    a.href = url
+                    a.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.json`
+                    document.body.appendChild(a)
+                    a.click()
+                    document.body.removeChild(a)
+                    URL.revokeObjectURL(url)
+                  }}
+                  title="دانلود لاگ‌های ممیزی"
+                >
+                  <Download size={14} />
+                </Button>
+              </>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                h.tap()
+                chimes.playPop()
+                setShowAuditPanel(!showAuditPanel)
+              }}
+            >
+              {showAuditPanel ? (
+                <ChevronUp size={14} className="inline ml-1" />
+              ) : (
+                <ChevronDown size={14} className="inline ml-1" />
+              )}
+              {showAuditPanel ? 'بستن ردپا' : 'مشاهده لاگ‌های ممیزی'}
+            </Button>
+          </div>
+        </div>
+
+        {showAuditPanel && (
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 space-y-3 animate-fade-in">
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={auditSearchQuery}
+                  onChange={(e) => setAuditSearchQuery(e.target.value)}
+                  placeholder="جستجو در شرح رویدادها، نام کاربر، یا شناسه رکورد..."
+                  className="w-full pr-8 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-primary-400"
+                />
+              </div>
+            </div>
+
+            {loadingAudit ? (
+              <div className="space-y-2" aria-busy="true" aria-live="polite">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="skeleton h-14 rounded-xl" />
+                ))}
+              </div>
+            ) : auditLogs.length === 0 ? (
+              <div className="text-center py-6 text-xs text-slate-400">
+                هنوز هیچ رویدادی در لاگ ممیزی امنیتی ثبت نشده است.
+              </div>
+            ) : (
+              <div className="overflow-x-auto border border-slate-100 dark:border-slate-700/60 rounded-xl">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 border-b border-slate-200 dark:border-slate-700">
+                      <th className="text-right py-2 px-3">زمان و تاریخ</th>
+                      <th className="text-right py-2 px-3">عملیات</th>
+                      <th className="text-right py-2 px-3">بخش / جدول</th>
+                      <th className="text-right py-2 px-3">شرح رویداد</th>
+                      <th className="text-right py-2 px-3">کاربر / نقش</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {auditLogs
+                      .filter((l) => {
+                        if (!auditSearchQuery.trim()) return true
+                        const q = auditSearchQuery.toLowerCase()
+                        return (
+                          l.summary?.toLowerCase().includes(q) ||
+                          l.actor_name?.toLowerCase().includes(q) ||
+                          l.table_name?.toLowerCase().includes(q) ||
+                          l.record_id?.toLowerCase().includes(q)
+                        )
+                      })
+                      .slice(0, 50)
+                      .map((log, idx) => {
+                        const opMeta = OPERATION_LABELS[log.operation] || { label: log.operation, color: 'slate' }
+                        const tblName = TABLE_PERSIAN_LABELS[log.table_name] || log.table_name
+                        return (
+                          <tr
+                            key={log.id || idx}
+                            className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
+                          >
+                            <td className="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">
+                              {toJalaliStringPretty(log.created_at.slice(0, 10))} — {log.created_at.slice(11, 16)}
+                            </td>
+                            <td className="py-2 px-3 whitespace-nowrap">
+                              <Badge color={opMeta.color}>{opMeta.label}</Badge>
+                            </td>
+                            <td className="py-2 px-3 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                              {tblName}
+                            </td>
+                            <td className="py-2 px-3 text-slate-800 dark:text-slate-200">{log.summary}</td>
+                            <td className="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                              <span className="font-bold text-slate-700 dark:text-slate-300">{log.actor_name}</span>
+                              {log.actor_role && (
+                                <span className="text-2xs text-slate-400 mr-1">({log.actor_role})</span>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
 
       {/* Create/Edit Modal */}
       <Wizard

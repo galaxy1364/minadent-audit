@@ -3584,4 +3584,28 @@ select {
     padding-top: 1.25rem !important;
     padding-bottom: 1.25rem !important;
   }
+
+  /* Tighten vertical stack gaps on mobile so cards sit higher above the fold across all modules */
+  :where(#root) main .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  :where(#root) main .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+  :where(#root) main .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.45rem !important;
+  }
+
+  /* Hide verbose hero pill badges on mobile (<640px) while keeping title + CTAs clear */
+  :where(#root) .obsidian-hero-banner h1 + span {
+    display: none !important;
+  }
+
+  /* Prevent 2-line label wrapping inside 4-col mobile quick-stats strips */
+  :where(#root) [data-testid$="-quick-stats"] > * {
+    min-width: 0;
+  }
+  :where(#root) [data-testid$="-quick-stats"] > * > span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
+  }
 }

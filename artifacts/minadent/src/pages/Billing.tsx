@@ -4551,7 +4551,7 @@ export default function Billing() {
             </div>
           </div>
 
-          {/* Left (End in RTL): Action Buttons */}
+          {/* Left (End in RTL): Action Buttons (single row on mobile) */}
           <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-start sm:justify-end">
             <button
               type="button"
@@ -4560,10 +4560,10 @@ export default function Billing() {
                 setPaymentWizardStep(0)
                 setPaymentModalOpen(true)
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
-              aria-label="ثبت جدید تراکنش"
+              className="min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0 touch-manipulation"
+              aria-label="ثبت پرداخت"
             >
-              <Plus size={15} strokeWidth={2.6} /> <span>+ ثبت جدید پرداخت</span>
+              <Plus size={14} strokeWidth={2.6} /> <span>ثبت پرداخت</span>
             </button>
 
             {/* Dentify Pro POS & Invoice Quick Buttons */}
@@ -4575,7 +4575,7 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyPaymentModalOpen(true)
               }}
-              className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+              className="min-h-[44px] px-2.5 sm:px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="ثبت پرداخت کارتخوان POS / نقد"
             >
               <CreditCard size={14} className="text-emerald-600 dark:text-emerald-400" />
@@ -4590,11 +4590,11 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+              className="min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="صدور و چاپ فاکتور رسمی"
             >
               <Printer size={14} className="text-amber-600 dark:text-amber-400" />
-              <span>فاکتور رسمی</span>
+              <span>فاکتور<span className="hidden sm:inline"> رسمی</span></span>
             </button>
           </div>
         </div>

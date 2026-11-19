@@ -164,6 +164,7 @@ export default function Reminders() {
   const [filter, setFilter] = useState<'all' | ReminderItem['category']>('all')
   const [timingFilter, setTimingFilter] = useState<'all' | 'today' | 'overdue' | 'pending'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
 
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
   const [pushSubscribed, setPushSubscribed] = useState(false)
@@ -1804,9 +1805,9 @@ export default function Reminders() {
       </div>
 
       {/* Main Filter & ViewMode Toolbar */}
-      <Card className="p-4">
+      <Card className="p-2.5 sm:p-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
             <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={searchQuery}
@@ -1825,6 +1826,23 @@ export default function Reminders() {
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setShowMobileSearch((v) => !v)
+            }}
+            aria-label="جستجو"
+            aria-expanded={showMobileSearch}
+            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
+              showMobileSearch || searchQuery
+                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <Search size={17} />
+          </button>
 
           {/* Dual View Modes Toggler: Grid vs Table */}
           <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">

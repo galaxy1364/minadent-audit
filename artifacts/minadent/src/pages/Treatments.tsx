@@ -1955,8 +1955,8 @@ export default function Treatments() {
         </button>
       </div>
 
-      {/* Search Bar matching Photo 4 & 9 */}
-      <div className={`relative ${showSearch ? 'block' : 'block'}`}>
+      {/* Search Bar matching Photo 4 & 9 (collapsible on mobile) */}
+      <div className={`relative ${showSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
         <input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}

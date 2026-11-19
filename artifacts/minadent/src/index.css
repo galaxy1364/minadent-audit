@@ -3487,3 +3487,24 @@ select {
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 16px 40px rgba(10, 13, 20, 0.24) !important;
 }
+
+/* Mobile Data-First Density: shorter hero cards, concise text, data higher on screen */
+@media (max-width: 639px) {
+  :where(#root) .obsidian-hero-banner {
+    padding: 0.65rem 0.85rem !important;
+    border-radius: 18px !important;
+    gap: 0.5rem !important;
+  }
+  :where(#root) .obsidian-hero-banner p {
+    display: none;
+  }
+  :where(#root) .obsidian-hero-banner h1,
+  :where(#root) .obsidian-hero-banner h2 {
+    font-size: 0.95rem !important;
+    line-height: 1.35 !important;
+  }
+  :where(#root) .clinical-bento-card,
+  :where(#root) .module-surface {
+    border-radius: 16px !important;
+  }
+}

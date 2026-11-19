@@ -73,4 +73,18 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(css).toContain('.clinical-mobile-dock')
     expect(css).toContain('.clinical-bento-card')
   })
+
+  it('6. locks mobile data-first compact hero density and collapsible mobile search in core modules', () => {
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).toContain('@media (max-width: 639px)')
+    expect(css).toContain('.obsidian-hero-banner p')
+    for (const file of ['Billing.tsx', 'Reminders.tsx', 'Insurance.tsx', 'Prescriptions.tsx', 'Radiology.tsx', 'Staff.tsx']) {
+      const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
+      expect(src).toContain('showMobileSearch')
+    }
+    for (const file of ['Appointments.tsx', 'Treatments.tsx']) {
+      const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
+      expect(src).toContain('showSearch')
+    }
+  })
 })

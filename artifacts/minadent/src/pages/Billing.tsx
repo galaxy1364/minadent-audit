@@ -281,6 +281,7 @@ export default function Billing() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
   const [filterMethod, setFilterMethod] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
   const [filterChequeStatus, setFilterChequeStatus] = useState('')
@@ -1846,9 +1847,9 @@ export default function Billing() {
         />
       </div>
 
-      {/* Main Toolbar: Search + ViewMode (Grid/Table) + Filter + New Payment */}
+      {/* Main Toolbar: Collapsible Mobile Search + ViewMode (Grid/Table) + Filter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
-        <div className="relative flex-1 min-w-0">
+        <div className={`relative flex-1 min-w-0 ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
           <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             value={searchQuery}
@@ -1860,6 +1861,22 @@ export default function Billing() {
         </div>
 
         <div className="flex items-center gap-2 justify-between sm:justify-end shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setShowMobileSearch((v) => !v)
+            }}
+            aria-label="جستجو"
+            aria-expanded={showMobileSearch}
+            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
+              showMobileSearch || searchQuery
+                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <Search size={17} />
+          </button>
           {/* Dual View Modes Toggler: Grid vs Table */}
           <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
             <button

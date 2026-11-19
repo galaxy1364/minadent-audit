@@ -110,6 +110,7 @@ export default function Radiology() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
   const [filterType, setFilterType] = useState('')
 
   // Batch Selection & ZIP export
@@ -1009,9 +1010,9 @@ export default function Radiology() {
       </div>
 
       {/* Filters Toolbar */}
-      <Card className="p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+      <Card className="p-2.5 sm:p-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className={`relative flex-1 min-w-[200px] ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
             <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={searchQuery}
@@ -1021,6 +1022,23 @@ export default function Radiology() {
               className="w-full pr-10 pl-3 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              setShowMobileSearch((v) => !v)
+            }}
+            aria-label="جستجو"
+            aria-expanded={showMobileSearch}
+            className={`sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale touch-manipulation ${
+              showMobileSearch || searchQuery
+                ? 'bg-primary-600 text-white border-primary-600 shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <Search size={17} />
+          </button>
 
           <select
             value={filterType}

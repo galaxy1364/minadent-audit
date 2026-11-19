@@ -1058,33 +1058,20 @@ export default function Prescriptions() {
                     </button>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                            if (p.patient_id)
-                              navigate(`/patients/${p.patient_id}`, { state: { initialTab: 'treatments' } })
-                          }}
-                          className="font-black text-sm text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 cursor-pointer truncate"
-                          title="مشاهده پرونده کامل بیمار"
+                        <span
+                          className="font-black text-sm text-slate-800 dark:text-slate-100 truncate"
+                          title={patientName(p)}
                         >
                           {patientName(p)}
-                        </button>
+                        </span>
                         {pat?.file_number && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              if (p.patient_id) navigate(`/patients/${p.patient_id}`)
-                            }}
+                          <span
                             title="شماره پرونده بیمار"
-                            className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
+                            className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold shrink-0"
                             dir="ltr"
                           >
                             {toPersianDigits(pat.file_number)}
-                          </button>
+                          </span>
                         )}
                       </div>
                       <p className="text-2xs text-slate-500 truncate mt-0.5">

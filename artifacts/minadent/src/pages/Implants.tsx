@@ -1623,33 +1623,20 @@ export default function Implants() {
                     </button>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                            if (c.patient_id)
-                              navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
-                          }}
-                          className="font-black text-sm text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer truncate"
-                          title="مشاهده پرونده کامل بیمار"
+                        <span
+                          className="font-black text-sm text-slate-800 dark:text-slate-100 truncate"
+                          title={patientName(c)}
                         >
                           {patientName(c)}
-                        </button>
+                        </span>
                         {p?.file_number && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                              if (c.patient_id) navigate(`/patients/${c.patient_id}`)
-                            }}
+                          <span
                             title="شماره پرونده بیمار"
-                            className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
+                            className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold shrink-0"
                             dir="ltr"
                           >
                             {toPersianDigits(p.file_number)}
-                          </button>
+                          </span>
                         )}
                       </div>
                       <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
@@ -1709,62 +1696,24 @@ export default function Implants() {
 
                 {/* Row 3: Compact Inline Cost Bar + Milestone Chain */}
                 <div className="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar py-1 px-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 text-2xs">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      h.tap()
-                      if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
-                    }}
-                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                    title="مشاهده درمان‌ها در پرونده بیمار"
-                  >
+                  <span className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md">
                     <span className="text-slate-400">کل:</span>
                     <span className="font-black text-slate-800 dark:text-slate-100 tabular-nums">
                       {formatCurrency(totalCaseCost)} ت
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      h.tap()
-                      if (c.patient_id)
-                        navigate(`/patients/${c.patient_id}`, {
-                          state: { initialTab: 'payments', focusSection: 'section-payments-ledger' },
-                        })
-                    }}
-                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
-                    title="مشاهده صورت‌حساب پرداختی‌ها"
-                  >
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md">
                     <span className="text-slate-400">پرداخت:</span>
                     <span className="font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
                       {formatCurrency(paidCaseAmount)} ت
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      h.tap()
-                      if (c.patient_id) {
-                        navigate(`/patients/${c.patient_id}`, {
-                          state: {
-                            initialTab: 'payments',
-                            openPaymentModal: remaining > 0,
-                            focusSection: 'section-settlement',
-                          },
-                        })
-                      }
-                    }}
-                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
-                    title={remaining > 0 ? 'تسویه حساب مستقیم این مانده' : 'وضعیت تسویه'}
-                  >
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md">
                     <span className="text-slate-400">مانده:</span>
-                    <span className={`font-black tabular-nums ${remaining > 0 ? 'text-rose-600 underline' : 'text-slate-600 dark:text-slate-300'}`}>
+                    <span className={`font-black tabular-nums ${remaining > 0 ? 'text-rose-600' : 'text-slate-600 dark:text-slate-300'}`}>
                       {formatCurrency(remaining)} ت
                     </span>
-                  </button>
+                  </span>
                 </div>
 
                 {/* Compact Osseointegration Timeline */}

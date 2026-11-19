@@ -1127,50 +1127,31 @@ export default function Radiology() {
                         </div>
                       </div>
 
-                      <div className="flex-1 min-w-0 space-y-1" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              h.tap()
-                              if (img.patient_id) navigate(`/patients/${img.patient_id}`)
-                            }}
-                            className="text-sm font-black text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right cursor-pointer truncate"
-                            title="مشاهده پرونده کامل بیمار"
+                          <span
+                            className="text-sm font-black text-slate-800 dark:text-slate-100 truncate"
+                            title={pName}
                           >
                             {pName}
-                          </button>
+                          </span>
                           {pat?.file_number && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                h.tap()
-                                if (img.patient_id) navigate(`/patients/${img.patient_id}`)
-                              }}
+                            <span
                               title="شماره پرونده بیمار"
-                              className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
+                              className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold shrink-0"
                               dir="ltr"
                             >
                               #{toPersianDigits(pat.file_number)}
-                            </button>
+                            </span>
                           )}
                         </div>
 
                         <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-slate-400">
                           <span>
                             {img.tooth_number ? (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  h.tap()
-                                  if (img.patient_id)
-                                    navigate(`/patients/${img.patient_id}`, { state: { initialTab: 'teeth' } })
-                                }}
-                                className="text-primary-600 dark:text-primary-400 hover:underline font-bold cursor-pointer"
-                                title="مشاهده چارت دندانی"
-                              >
+                              <span className="text-primary-600 dark:text-primary-400 font-bold">
                                 دندان {toothLabel(img.tooth_number)}
-                              </button>
+                              </span>
                             ) : (
                               <span className="text-slate-400">-</span>
                             )}
@@ -1220,6 +1201,21 @@ export default function Radiology() {
                         <Eye size={14} />
                         <span>مشاهده</span>
                       </button>
+
+                      {img.patient_id && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            navigate(`/patients/${img.patient_id}`)
+                          }}
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 flex items-center justify-center transition-all press-scale cursor-pointer"
+                          title="مشاهده پرونده کامل بیمار"
+                          aria-label={`پرونده ${pName}`}
+                        >
+                          <User size={15} />
+                        </button>
+                      )}
 
                       {/* Direct 1-Click Phone Dialer */}
                       {pat?.phone && (

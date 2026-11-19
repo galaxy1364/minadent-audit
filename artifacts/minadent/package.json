@@ -1,6 +1,6 @@
 {
   "name": "@workspace/minadent",
-  "version": "3.8.146",
+  "version": "3.8.147",
   "private": true,
   "type": "module",
   "scripts": {

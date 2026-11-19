@@ -89,6 +89,14 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
 
     const nestedDrawerSrc = readFileSync(resolve(SRC_DIR, 'components/FlootNestedDrawer.tsx'), 'utf8')
     expect(nestedDrawerSrc).toContain('from-teal-500/15')
+
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).not.toContain('rgba(12, 15, 22, 0.95)')
+    expect(css).toContain('animation: liquid-flow 12s ease-in-out infinite !important')
+    expect(css).toContain('animation: liquid-flow 10s ease-in-out infinite !important')
+
+    const layoutSrc = readFileSync(resolve(SRC_DIR, 'components/Layout.tsx'), 'utf8')
+    expect(layoutSrc).toContain('bg-white text-teal-900 border border-white/80')
   })
 
   it('6. locks mobile data-first compact hero density and collapsible mobile search in core modules', () => {

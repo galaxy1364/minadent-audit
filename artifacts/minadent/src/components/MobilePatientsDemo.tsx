@@ -639,7 +639,7 @@ export function MobilePatientsDemo({
             }}
             className="p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 active:scale-95 border border-white/10 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-stone-300 block truncate">کل پرونده‌ها</span>
+            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">کل پرونده‌ها</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.totalPatients)} بیمار
             </span>
@@ -654,7 +654,7 @@ export function MobilePatientsDemo({
             }}
             className="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/20 active:scale-95 border border-rose-400/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-rose-200 block truncate">بدهکاران مالی</span>
+            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">بدهکاران مالی</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.debtorsCount)} نفر
             </span>
@@ -669,7 +669,7 @@ export function MobilePatientsDemo({
             }}
             className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/15 active:scale-95 border border-amber-300/20 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-amber-200 block truncate">دارای طرح درمان</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">دارای طرح درمان</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.vipCount)} پرونده
             </span>
@@ -684,7 +684,7 @@ export function MobilePatientsDemo({
             }}
             className="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/20 active:scale-95 border border-emerald-400/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-3xs sm:text-2xs font-bold text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">وضعیت ثبت دیجیتال</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               ۱۰۰٪ FDI
             </span>
@@ -813,7 +813,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('all')
           }}
-          className={`shrink-0 px-4 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 px-4 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'all'
               ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-400'
@@ -827,7 +827,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('debtors')
           }}
-          className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'debtors'
               ? 'bg-rose-500 text-white shadow-sm shadow-rose-500/25'
               : 'bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60'
@@ -842,7 +842,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('settled')
           }}
-          className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'settled'
               ? 'bg-emerald-600 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60'
@@ -856,7 +856,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('plans')
           }}
-          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'plans'
               ? 'bg-sky-500 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-900/60'
@@ -871,7 +871,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('cheques')
           }}
-          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'cheques'
               ? 'bg-amber-500 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60'
@@ -886,7 +886,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('sensitive')
           }}
-          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'sensitive'
               ? 'bg-rose-600 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60'
@@ -901,7 +901,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('implants')
           }}
-          className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'implants'
               ? 'bg-indigo-500 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/60'
@@ -915,7 +915,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('lab')
           }}
-          className={`shrink-0 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'lab'
               ? 'bg-cyan-500 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-900/60'
@@ -929,7 +929,7 @@ export function MobilePatientsDemo({
             h.select()
             setFilterChip('vip')
           }}
-          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold transition-all press-scale ${
+          className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'vip'
               ? 'bg-purple-500 text-white shadow-sm'
               : 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900/60'
@@ -970,13 +970,13 @@ export function MobilePatientsDemo({
                   <h3 className="text-xs sm:text-sm font-black leading-tight text-slate-900 dark:text-slate-100 truncate">
                     {card.title}
                   </h3>
-                  <p className="text-3xs sm:text-2xs font-medium text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                  <p className="text-2xs sm:text-2xs font-medium text-slate-600 dark:text-slate-300 truncate mt-0.5">
                     {card.sub}
                   </p>
                 </div>
               </div>
               <span
-                className={`concept-icon self-start text-3xs font-black px-2 py-0.5 rounded-lg ${patientConcepts[card.concept].color}`}
+                className={`concept-icon self-start text-2xs font-black px-2 py-0.5 rounded-lg ${patientConcepts[card.concept].color}`}
               >
                 {card.badge}
               </span>
@@ -1001,10 +1001,10 @@ export function MobilePatientsDemo({
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">پذیرش سریع بیمار جدید</h3>
-                    <p className="text-3xs text-slate-400">ثبت آنی و افتتاح پرونده بالینی و مالی</p>
+                    <p className="text-2xs text-slate-400">ثبت آنی و افتتاح پرونده بالینی و مالی</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-3xs font-bold">
+                <span className="px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-2xs font-bold">
                   فرم هوشمند
                 </span>
               </div>
@@ -1098,10 +1098,10 @@ export function MobilePatientsDemo({
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">رادار ریسک سیستمیک و سوابق پزشکی</h3>
-                    <p className="text-3xs text-slate-400">غربالگری ۶ ریسک حیاتی دندانپزشکی بالینی</p>
+                    <p className="text-2xs text-slate-400">غربالگری ۶ ریسک حیاتی دندانپزشکی بالینی</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-3xs font-black">
+                <span className="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-2xs font-black">
                   ایمنی بالینی
                 </span>
               </div>
@@ -1112,7 +1112,7 @@ export function MobilePatientsDemo({
                     <span className="text-xs font-bold text-amber-900 dark:text-amber-200">دیابت و قند خون (HbA1c)</span>
                     <AlertTriangle size={15} className="text-amber-600" />
                   </div>
-                  <p className="text-3xs text-amber-800/80 dark:text-amber-300/80 mt-1">
+                  <p className="text-2xs text-amber-800/80 dark:text-amber-300/80 mt-1">
                     ارزیابی تاخیر در بهبود زخم، عفونت‌های پریودنتال و موفقیت استئواینتگریشن ایمپلنت
                   </p>
                 </div>
@@ -1122,7 +1122,7 @@ export function MobilePatientsDemo({
                     <span className="text-xs font-bold text-rose-900 dark:text-rose-200">فشار خون و بیماری قلبی</span>
                     <Activity size={15} className="text-rose-600" />
                   </div>
-                  <p className="text-3xs text-rose-800/80 dark:text-rose-300/80 mt-1">
+                  <p className="text-2xs text-rose-800/80 dark:text-rose-300/80 mt-1">
                     کنترل فشار خون قبل از تجویز بی‌حسی حاوی اپی‌نفرین و پروپوفیلکسی اندوکاردیت
                   </p>
                 </div>
@@ -1132,7 +1132,7 @@ export function MobilePatientsDemo({
                     <span className="text-xs font-bold text-purple-900 dark:text-purple-200">حساسیت به پنی‌سیلین و بی‌حسی</span>
                     <Shield size={15} className="text-purple-600" />
                   </div>
-                  <p className="text-3xs text-purple-800/80 dark:text-purple-300/80 mt-1">
+                  <p className="text-2xs text-purple-800/80 dark:text-purple-300/80 mt-1">
                     جایگزینی آنتی‌بیوتیک با کلیندامایسین/آزیترومایسین و بی‌حسی مپیواکائین
                   </p>
                 </div>
@@ -1142,7 +1142,7 @@ export function MobilePatientsDemo({
                     <span className="text-xs font-bold text-sky-900 dark:text-sky-200">داروهای ضد انعقاد و شاخص INR</span>
                     <Activity size={15} className="text-sky-600" />
                   </div>
-                  <p className="text-3xs text-sky-800/80 dark:text-sky-300/80 mt-1">
+                  <p className="text-2xs text-sky-800/80 dark:text-sky-300/80 mt-1">
                     بررسی سطح INR برای جراحی‌های دهان و دندان و هماهنگی با پزشک معالج
                   </p>
                 </div>
@@ -1163,10 +1163,10 @@ export function MobilePatientsDemo({
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">مدارک بالینی، رضایت‌نامه‌ها و OPG</h3>
-                    <p className="text-3xs text-slate-400">بایگانی دیجیتال اسناد و رادیولوژی تخصصی</p>
+                    <p className="text-2xs text-slate-400">بایگانی دیجیتال اسناد و رادیولوژی تخصصی</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-3xs font-black">
+                <span className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-2xs font-black">
                   اسناد دیجیتال
                 </span>
               </div>
@@ -1179,7 +1179,7 @@ export function MobilePatientsDemo({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
-                      <p className="text-3xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">فرم استاندارد نظام پزشکی</p>
+                      <p className="text-2xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">فرم استاندارد نظام پزشکی</p>
                     </div>
                   </div>
                   <button
@@ -1187,7 +1187,7 @@ export function MobilePatientsDemo({
                       h.tap()
                       showToast('info', 'پیش‌نمایش فرم رضایت عمومی باز شد')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-2xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
                     <Printer size={13} />
                     <span>چاپ</span>
@@ -1201,7 +1201,7 @@ export function MobilePatientsDemo({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
-                      <p className="text-3xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">پروتکل توافق پیوند استخوان و فیکسچر</p>
+                      <p className="text-2xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">پروتکل توافق پیوند استخوان و فیکسچر</p>
                     </div>
                   </div>
                   <button
@@ -1209,7 +1209,7 @@ export function MobilePatientsDemo({
                       h.tap()
                       showToast('info', 'پیش‌نمایش فرم جراحی ایمپلنت باز شد')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-2xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
                     <Printer size={13} />
                     <span>چاپ</span>
@@ -1223,7 +1223,7 @@ export function MobilePatientsDemo({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">بایگانی رادیولوژی و پردازش OPG</h4>
-                      <p className="text-3xs text-cyan-700/80 dark:text-cyan-300/80 font-bold mt-0.5">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
+                      <p className="text-2xs text-cyan-700/80 dark:text-cyan-300/80 font-bold mt-0.5">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
                     </div>
                   </div>
                   <button
@@ -1231,7 +1231,7 @@ export function MobilePatientsDemo({
                       h.tap()
                       navigate('/imaging')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white text-3xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white text-2xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
                   >
                     <Camera size={13} />
                     <span>مرکز گرافی</span>
@@ -1250,7 +1250,7 @@ export function MobilePatientsDemo({
                     <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 leading-tight">بیماران</h2>
                     <span className="text-xs font-black text-slate-800 dark:text-slate-200 sr-only">لیست بیماران</span>
                   </div>
-                  <span className="text-3xs sm:text-2xs text-slate-400 dark:text-slate-500 font-medium">
+                  <span className="text-2xs sm:text-2xs text-slate-400 dark:text-slate-500 font-medium">
                     {toPersianDigits(activeList.length)} رکورد ثبت‌شده
                   </span>
                 </div>
@@ -1309,25 +1309,25 @@ export function MobilePatientsDemo({
                     className="hidden sm:grid grid-cols-4 gap-2 text-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs"
                   >
                     <div>
-                      <span className="text-3xs text-slate-400 block">کل پرونده‌ها</span>
+                      <span className="text-2xs text-slate-400 block">کل پرونده‌ها</span>
                       <strong className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 mt-0.5 block">
                         {toPersianDigits(metrics.totalPatients)}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-3xs text-slate-400 block">درمان‌های جاری</span>
+                      <span className="text-2xs text-slate-400 block">درمان‌های جاری</span>
                       <strong className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">
                         {toPersianDigits(treatments.length || 6)}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-3xs text-slate-400 block">بدهکاران</span>
+                      <span className="text-2xs text-slate-400 block">بدهکاران</span>
                       <strong className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400 mt-0.5 block">
                         {toPersianDigits(metrics.debtorsCount)} نفر
                       </strong>
                     </div>
                     <div>
-                      <span className="text-3xs text-slate-400 block">مانده مطالبات</span>
+                      <span className="text-2xs text-slate-400 block">مانده مطالبات</span>
                       <strong className="text-xs sm:text-sm font-mono font-black text-rose-600 dark:text-rose-400 mt-0.5 block" dir="ltr">
                         {formatCurrency(metrics.totalDebt)} ت
                       </strong>
@@ -1335,17 +1335,17 @@ export function MobilePatientsDemo({
                   </div>
 
                   {visiblePatients.map((patient, index) => {
-                    const fin = patientFinances.get(patient.id) || { balance: index === 1 ? 16500000 : 0, paid: 0, totalCost: 0 }
-                    const isDebtor = fin.balance > 0 || index === 1
+                    const fin = patientFinances.get(patient.id) || { balance: 0, paid: 0, totalCost: 0 }
+                    const isDebtor = fin.balance > 0
                     const summary = clinicalSummary.get(patient.id)
-                    const treatmentCount = summary?.items.length || (index === 0 ? 1 : 3)
-                    const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : (index === 0 ? 'س' : 'ع')
-                    const fileCode = patient.file_number ? `D-${patient.file_number}` : (index === 0 ? 'D-1049' : `D-${1048 + index}`)
+                    const treatmentCount = summary?.items.length || 0
+                    const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
+                    const fileCode = patient.file_number ? `D-${patient.file_number}` : `D-${1000 + index}`
                     const isActiveCard = activeCardPatientId === patient.id
 
                     const displayPhone = privacyMode
                       ? maskPhoneNumber(patient.phone || '09123456789')
-                      : toPersianDigits(patient.phone || (index === 0 ? '۰۹۳۵۱۲۳۴۵۶۷' : '۰۹۱۲۳۴۵۶۷۸۹'))
+                      : toPersianDigits(patient.phone || '۰۹۱۲۳۴۵۶۷۸۹')
 
                     return (
                       <div
@@ -1353,7 +1353,7 @@ export function MobilePatientsDemo({
                         data-testid="floot-patient-card"
                         style={patientRecordStyle(patient.id)}
                         dir="rtl"
-                        className="clinical-card-pro flex flex-col gap-3 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm hover:border-teal-400 transition-all select-none"
+                        className="clinical-bento-card clinical-card-pro flex flex-col gap-1.5 rounded-2xl p-2.5 sm:p-3.5 shadow-sm hover:border-teal-400 transition-all select-none"
                       >
                         {/* ── Active Top Action Banner (True RTL: Quick Actions on Right, Close on Left) ── */}
                         {isActiveCard && (
@@ -1947,7 +1947,7 @@ export function MobilePatientsDemo({
 
                         {isDebtor && <PatientDebtBar patientId={p.id} balance={fin} variant="compact" />}
                         {clinical && (
-                          <div className="flex flex-wrap items-center gap-1 text-3xs font-bold leading-5">
+                          <div className="flex flex-wrap items-center gap-1 text-2xs font-bold leading-5">
                             {clinical.cheques.inFlight.count > 0 && (
                               <span className="px-2 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
                                 چک در جریان {toPersianDigits(clinical.cheques.inFlight.count)} ·{' '}
@@ -2057,7 +2057,7 @@ export function MobilePatientsDemo({
                                     h.tap()
                                     chimes.playPop()
                                   }}
-                                  className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-2xs font-bold"
+                                  className="raised-surface icon-blink px-2 min-h-[44px] rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-2xs font-bold"
                                 >
                                   <PhoneCall size={14} />
                                   <span>تماس</span>
@@ -2068,7 +2068,7 @@ export function MobilePatientsDemo({
                                     h.tap()
                                     chimes.playPop()
                                   }}
-                                  className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center gap-1 text-2xs font-bold"
+                                  className="raised-surface icon-blink px-2 min-h-[44px] rounded-xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center gap-1 text-2xs font-bold"
                                 >
                                   <MessageSquare size={14} />
                                   <span>پیامک</span>
@@ -2086,7 +2086,7 @@ export function MobilePatientsDemo({
                                   },
                                 })
                               }}
-                              className="appointment-primary raised-surface icon-blink px-2 min-h-[38px] rounded-xl flex items-center gap-1 text-2xs font-bold"
+                              className="appointment-primary raised-surface icon-blink px-2 min-h-[44px] rounded-xl flex items-center gap-1 text-2xs font-bold"
                             >
                               <Calendar size={14} />
                               <span>+ نوبت</span>
@@ -2102,7 +2102,7 @@ export function MobilePatientsDemo({
                               }}
                               title="ویرایش پرونده بیمار"
                               aria-label="ویرایش پرونده بیمار"
-                              className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1 text-2xs font-bold press-scale"
+                              className="raised-surface icon-blink px-2 min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1 text-2xs font-bold press-scale"
                             >
                               <Edit2 size={14} />
                               <span>ویرایش</span>
@@ -2116,7 +2116,7 @@ export function MobilePatientsDemo({
                                 }}
                                 title="غیرفعال کردن پرونده بیمار"
                                 aria-label="غیرفعال کردن پرونده بیمار"
-                                className="raised-surface icon-blink px-2 min-h-[38px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1 text-2xs font-bold press-scale"
+                                className="raised-surface icon-blink px-2 min-h-[44px] rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1 text-2xs font-bold press-scale"
                               >
                                 <Archive size={14} />
                                 <span>بایگانی</span>
@@ -2127,7 +2127,7 @@ export function MobilePatientsDemo({
                                 h.tap()
                                 navigate(`/patients/${p.id}`)
                               }}
-                              className="file-action breathing-surface px-2 min-h-[38px] rounded-xl flex items-center gap-1 text-2xs font-bold press-scale"
+                              className="file-action breathing-surface px-2 min-h-[44px] rounded-xl flex items-center gap-1 text-2xs font-bold press-scale"
                             >
                               <FileSearch size={14} />
                               <span>پرونده</span>

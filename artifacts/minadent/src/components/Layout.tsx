@@ -871,12 +871,12 @@ export function BottomTabBar() {
                   className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
                 >
                   {active ? (
-                    <div className="px-3 py-1.5 rounded-2xl bg-gradient-to-l from-emerald-500/25 via-amber-400/15 to-emerald-500/20 border border-amber-300/35 text-amber-200 flex items-center gap-1.5 font-bold shadow-sm transition-all duration-200">
-                      <Icon size={18} strokeWidth={2.2} />
-                      <span className="tab-bar-label text-2xs font-bold leading-none text-white">{item.label}</span>
+                    <div className="px-2.5 py-1.5 rounded-2xl bg-white text-teal-900 border border-white/80 flex items-center gap-1.5 font-black shadow-md transition-all duration-200">
+                      <Icon size={18} strokeWidth={2.3} />
+                      <span className="tab-bar-label text-2xs font-black leading-none text-teal-950">{item.label}</span>
                       {w && w.count > 0 && (
                         <span
-                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center"
+                          className="min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-2xs font-black flex items-center justify-center"
                           style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                           aria-label={`${w.count} کار باز`}
                         >
@@ -885,18 +885,18 @@ export function BottomTabBar() {
                       )}
                     </div>
                   ) : (
-                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
-                      <Icon size={19} strokeWidth={1.9} />
+                    <div className="relative flex flex-col items-center justify-center gap-0.5 text-white/90 group-hover:text-white transition-colors py-0.5 px-0.5">
+                      <Icon size={19} strokeWidth={2} />
                       {w && w.count > 0 && (
                         <span
-                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-3xs font-black flex items-center justify-center"
+                          className="absolute -top-1 -left-1 min-w-[15px] h-[15px] px-0.5 rounded-full text-white text-2xs font-black flex items-center justify-center"
                           style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                           aria-label={`${w.count} کار باز`}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
+                      <span className="tab-bar-label text-[10px] leading-tight font-bold text-white/90 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -914,14 +914,14 @@ export function BottomTabBar() {
               className="flex-1 flex flex-col items-center justify-center transition-all-smooth press-scale group min-h-[48px] touch-manipulation"
             >
               {isMoreActive ? (
-                <div className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center gap-1 font-bold transition-all duration-200">
-                  <MoreHorizontal size={18} strokeWidth={2.2} />
-                  <span className="tab-bar-label text-2xs font-bold leading-none text-white">بیشتر</span>
+                <div className="px-2.5 py-1.5 rounded-xl bg-white text-teal-900 border border-white/80 flex items-center gap-1 font-black shadow-md transition-all duration-200">
+                  <MoreHorizontal size={18} strokeWidth={2.3} />
+                  <span className="tab-bar-label text-2xs font-black leading-none text-teal-950">بیشتر</span>
                 </div>
               ) : (
-                <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
-                  <MoreHorizontal size={19} strokeWidth={1.9} />
-                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
+                <div className="relative flex flex-col items-center justify-center gap-0.5 text-white/90 group-hover:text-white transition-colors py-0.5 px-0.5">
+                  <MoreHorizontal size={19} strokeWidth={2} />
+                  <span className="tab-bar-label text-[10px] leading-tight font-bold text-white/90 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>

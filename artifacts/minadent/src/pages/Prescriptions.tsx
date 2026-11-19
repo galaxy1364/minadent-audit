@@ -1038,7 +1038,7 @@ export default function Prescriptions() {
               <Card
                 key={p.id}
                 data-testid="floot-prescription-card"
-                className="p-2.5 sm:p-3.5 rounded-2xl hover:card-shadow-lg transition-all-smooth space-y-1.5"
+                className="p-2.5 sm:p-3.5 rounded-2xl hover:card-shadow-lg transition-all-smooth space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1057,7 +1057,7 @@ export default function Prescriptions() {
                       {initials}
                     </button>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <button
                           type="button"
                           onClick={(e) => {

@@ -1116,6 +1116,9 @@ export default function Radiology() {
                         ) : (
                           <Image size={26} className="text-slate-400" />
                         )}
+                        <div className="absolute bottom-1 right-1 pointer-events-none">
+                          <Badge color={meta.color}>{meta.label}</Badge>
+                        </div>
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-colors">
                           <ZoomIn
                             size={18}
@@ -1125,37 +1128,32 @@ export default function Radiology() {
                       </div>
 
                       <div className="flex-1 min-w-0 space-y-1" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              if (img.patient_id) navigate(`/patients/${img.patient_id}`)
+                            }}
+                            className="text-sm font-black text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right cursor-pointer truncate"
+                            title="مشاهده پرونده کامل بیمار"
+                          >
+                            {pName}
+                          </button>
+                          {pat?.file_number && (
                             <button
                               type="button"
                               onClick={() => {
                                 h.tap()
                                 if (img.patient_id) navigate(`/patients/${img.patient_id}`)
                               }}
-                              className="text-sm font-black text-slate-800 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 hover:underline text-right cursor-pointer truncate"
-                              title="مشاهده پرونده کامل بیمار"
+                              title="شماره پرونده بیمار"
+                              className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
+                              dir="ltr"
                             >
-                              {pName}
+                              #{toPersianDigits(pat.file_number)}
                             </button>
-                            {pat?.file_number && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  h.tap()
-                                  if (img.patient_id) navigate(`/patients/${img.patient_id}`)
-                                }}
-                                title="شماره پرونده بیمار"
-                                className="inline-flex items-center px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-2xs font-mono font-bold cursor-pointer shrink-0"
-                                dir="ltr"
-                              >
-                                #{toPersianDigits(pat.file_number)}
-                              </button>
-                            )}
-                          </div>
-                          <div className="shrink-0">
-                            <Badge color={meta.color}>{meta.label}</Badge>
-                          </div>
+                          )}
                         </div>
 
                         <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-slate-400">

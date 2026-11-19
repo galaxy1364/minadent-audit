@@ -1602,7 +1602,7 @@ export default function Implants() {
                   h.tap()
                   setSelectedDossierCase(c)
                 }}
-                className="p-2.5 sm:p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all-smooth cursor-pointer space-y-1.5"
+                className="p-2.5 sm:p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all-smooth cursor-pointer space-y-1"
               >
                 {/* Row 1: Identity + Stage */}
                 <div className="flex items-center justify-between gap-2">
@@ -1622,7 +1622,7 @@ export default function Implants() {
                       {initials}
                     </button>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1661,14 +1661,16 @@ export default function Implants() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="shrink-0">
                     <Badge color={meta.color}>{meta.label}</Badge>
-                    <Badge color={successMeta.color}>{successMeta.label}</Badge>
                   </div>
                 </div>
 
                 {/* Row 2: Single-Row Scrollable Specs Strip */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-2xs py-0.5">
+                  <span className="shrink-0">
+                    <Badge color={successMeta.color}>{successMeta.label}</Badge>
+                  </span>
                   <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0">
                     {getBrandLabel(c.brand)} {c.model || ''}
                   </span>
@@ -1705,8 +1707,8 @@ export default function Implants() {
                   )}
                 </div>
 
-                {/* Row 3: Compact 3-Col Cost Bar + Milestone Chain */}
-                <div className="grid grid-cols-3 gap-1 py-1 px-1.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                {/* Row 3: Compact Inline Cost Bar + Milestone Chain */}
+                <div className="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar py-1 px-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 text-2xs">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1714,13 +1716,13 @@ export default function Implants() {
                       h.tap()
                       if (c.patient_id) navigate(`/patients/${c.patient_id}`, { state: { initialTab: 'treatments' } })
                     }}
-                    className="text-right px-1 py-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     title="مشاهده درمان‌ها در پرونده بیمار"
                   >
-                    <p className="text-2xs text-slate-400 leading-none">کل هزینه</p>
-                    <p className="text-xs font-black text-slate-800 dark:text-slate-100 tabular-nums truncate mt-0.5">
+                    <span className="text-slate-400">کل:</span>
+                    <span className="font-black text-slate-800 dark:text-slate-100 tabular-nums">
                       {formatCurrency(totalCaseCost)} ت
-                    </p>
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -1732,13 +1734,13 @@ export default function Implants() {
                           state: { initialTab: 'payments', focusSection: 'section-payments-ledger' },
                         })
                     }}
-                    className="text-right px-1 py-0 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
                     title="مشاهده صورت‌حساب پرداختی‌ها"
                   >
-                    <p className="text-2xs text-slate-400 leading-none">پرداختی</p>
-                    <p className="text-xs font-black text-emerald-700 dark:text-emerald-400 tabular-nums truncate mt-0.5">
+                    <span className="text-slate-400">پرداخت:</span>
+                    <span className="font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
                       {formatCurrency(paidCaseAmount)} ت
-                    </p>
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -1755,13 +1757,13 @@ export default function Implants() {
                         })
                       }
                     }}
-                    className="text-right px-1 py-0 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                    className="shrink-0 whitespace-nowrap flex items-center gap-1 px-1 py-0.5 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                     title={remaining > 0 ? 'تسویه حساب مستقیم این مانده' : 'وضعیت تسویه'}
                   >
-                    <p className="text-2xs text-slate-400 leading-none">باقی‌مانده</p>
-                    <p className={`text-xs font-black tabular-nums truncate mt-0.5 ${remaining > 0 ? 'text-rose-600 underline' : 'text-slate-600 dark:text-slate-300'}`}>
+                    <span className="text-slate-400">مانده:</span>
+                    <span className={`font-black tabular-nums ${remaining > 0 ? 'text-rose-600 underline' : 'text-slate-600 dark:text-slate-300'}`}>
                       {formatCurrency(remaining)} ت
-                    </p>
+                    </span>
                   </button>
                 </div>
 

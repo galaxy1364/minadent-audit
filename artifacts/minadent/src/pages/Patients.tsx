@@ -16,6 +16,7 @@ import {
 } from '../lib/api'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { toPersianDigits } from '../lib/persianDate'
+import { formatDoctorTitle } from '../lib/doctorName'
 import {
   Patient,
   PatientInput,
@@ -846,7 +847,7 @@ export default function Patients() {
                   label="پزشک اصلی"
                   value={formData.primary_doctor_id}
                   onChange={(v) => setFormData((p) => ({ ...p, primary_doctor_id: v }))}
-                  options={doctors.map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))}
+                  options={doctors.map((d) => ({ value: d.id, label: formatDoctorTitle(d.name || d.specialty, 'پزشک') }))}
                   placeholder="بدون پزشک اصلی"
                 />
                 <Input

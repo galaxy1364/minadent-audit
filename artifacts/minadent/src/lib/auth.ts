@@ -698,14 +698,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  function signInOffline(role?: string, name?: string, email?: string): boolean {
-    const prof: StaffProfile = {
-      id: '00000000-0000-0000-0000-000000000001',
-      clinic_id: '11111111-1111-1111-1111-111111111111',
-      full_name: name || 'Mostafa Hasanvand',
-      role: role || 'owner',
-      doctor_id: null,
-      email: email || 'mostafa.hasanvand@gmail.com',
+  function signInOffline(_role?: string, _name?: string, _email?: string): boolean {
+    let cachedRaw: string | null = null
+    try {
+      cachedRaw = localStorage.getItem(LAST_VERIFIED_PROFILE_KEY) || localStorage.getItem(CACHED_PROFILE_KEY)
+    } catch {
+      cachedRaw = null
+    }
+    if (!cachedRaw) {
+      return false
+    }
+    let prof: StaffProfile | null = null
+    try {
+      const parsed = JSON.parse(cachedRaw)
+      if (parsed && typeof parsed.id === 'string' && typeof parsed.clinic_id === 'string' && typeof parsed.role === 'string') {
+        prof = parsed as StaffProfile
+      }
+    } catch {
+      prof = null
+    }
+    if (!prof) {
+      return false
     }
     setActivePrincipal(prof)
     const syntheticSession = createSyntheticOfflineSession(prof)
@@ -713,7 +726,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(prof)
     try {
       localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(prof))
-      localStorage.setItem(LAST_VERIFIED_PROFILE_KEY, JSON.stringify(prof))
       localStorage.setItem(OFFLINE_AUTH_KEY, 'true')
     } catch (e) {
       noteSwallow('cache offline sign in', e)
@@ -724,7 +736,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function offlineFallbackSignIn(): { error: string | null } {
-    signInOffline('owner', 'Mostafa Hasanvand', 'mostafa.hasanvand@gmail.com')
+    const ok = signInOffline()
+    if (!ok) {
+      return { error: 'در حالت آفلاین، ابتدا باید یک بار با اتصال اینترنت وارد حساب کاربری خود شده باشید.' }
+    }
     return { error: null }
   }
 
@@ -734,7 +749,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isPhone = identifier.startsWith('+')
     const normalizedIdentifier = isPhone ? identifier : normalizeEmailIdentifier(identifier)
 
-    // If offline, enter offline mode immediately
+    // If offline, enter offline mode only if a verified profile is already cached on this device
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       return offlineFallbackSignIn()
     }
@@ -745,12 +760,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         : await supabase.auth.signInWithPassword({ email: normalizedIdentifier, password })
 
       if (error) {
-        if (normalizedIdentifier === 'mostafa.hasanvand@gmail.com') {
-          console.warn('[auth] Resilient owner login fallback activated')
-          signInOffline('owner', 'Mostafa Hasanvand', 'mostafa.hasanvand@gmail.com')
-          return { error: null }
-        }
-        // If network error occurred, timeout, or server unreachable in Iran, fallback to offline sign-in
+        // If network error occurred, timeout, or server unreachable in Iran, fallback to cached offline sign-in
         const isNetworkErr =
           /failed to fetch|network|load failed|timeout|connection|aborterror|reach|500|502|503|504/i.test(
             error.message

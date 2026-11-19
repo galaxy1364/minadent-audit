@@ -7,6 +7,7 @@ import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPrintDocument } from '../lib/printDocument'
+import { formatDoctorTitle } from '../lib/doctorName'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { readChartHandoff } from '../lib/chartHandoff'
 import {
@@ -273,7 +274,7 @@ export default function Prescriptions() {
   const doctorOptions = useMemo(() => {
     return doctors.map((d) => ({
       value: d.id,
-      label: d.name ? `دکتر ${d.name}` : d.specialty || 'پزشک',
+      label: formatDoctorTitle(d.name || d.specialty, 'پزشک'),
     }))
   }, [doctors])
 

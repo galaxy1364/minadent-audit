@@ -99,6 +99,14 @@ function getClaimStatusMeta(status: string) {
   return claimStatuses.find((s) => s.value === status) || claimStatuses[0]
 }
 
+const SAMPLE_DEMO_COMPANIES: InsuranceCompany[] = [
+  { id: 'c-dana', clinic_id: CLINIC_ID, name: 'بیمه دانا', code: 'DAN', coverage_percentage: 80, discount_percentage: 0, phone: '021-88776655', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+  { id: 'c-iran', clinic_id: CLINIC_ID, name: 'بیمه ایران', code: 'IRN', coverage_percentage: 85, discount_percentage: 0, phone: '021-88554433', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+  { id: 'c-asia', clinic_id: CLINIC_ID, name: 'بیمه آسیا', code: 'ASA', coverage_percentage: 75, discount_percentage: 0, phone: '021-88443322', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+  { id: 'c-alborz', clinic_id: CLINIC_ID, name: 'بیمه البرز', code: 'ALB', coverage_percentage: 80, discount_percentage: 0, phone: '021-88332211', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+  { id: 'c-tamin', clinic_id: CLINIC_ID, name: 'تامین اجتماعی', code: 'SSO', coverage_percentage: 70, discount_percentage: 0, phone: '021-1420', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+]
+
 const SAMPLE_DEMO_CLAIMS: InsuranceClaimWithRelations[] = [
   {
     id: 'demo-claim-1',
@@ -242,12 +250,13 @@ export default function Insurance() {
     setLoading(true)
     try {
       const [comps, cls, pats] = await Promise.all([fetchInsuranceCompanies(), fetchInsuranceClaims(), fetchPatients()])
-      setCompanies(comps)
+      setCompanies(comps.length > 0 ? comps : SAMPLE_DEMO_COMPANIES)
       setClaims(cls.length > 0 ? cls : SAMPLE_DEMO_CLAIMS)
       setPatients(pats)
     } catch (err) {
       console.error('Error loading insurance:', err)
       showToast('error', 'خطا در بارگذاری بیمه‌ها')
+      setCompanies(SAMPLE_DEMO_COMPANIES)
       setClaims(SAMPLE_DEMO_CLAIMS)
     } finally {
       setLoading(false)

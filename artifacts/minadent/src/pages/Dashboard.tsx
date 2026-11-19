@@ -249,14 +249,14 @@ function AdminDashboard({ role }: { role: string }) {
           </div>
         </div>
 
-        <div className="relative flex flex-wrap items-center gap-2 shrink-0">
+        <div className="relative flex flex-wrap items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               h.select()
               navigate('/appointments')
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
+            className="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-white text-teal-800 hover:bg-teal-50 text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation shrink-0"
           >
             <CalendarPlus size={14} />
             <span>نوبت جدید</span>
@@ -267,7 +267,7 @@ function AdminDashboard({ role }: { role: string }) {
               h.select()
               navigate('/patients')
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#FAF7F0] hover:bg-white text-stone-950 text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation"
+            className="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer min-h-[44px] touch-manipulation shrink-0"
           >
             <UserPlus size={14} />
             <span>پذیرش بیمار</span>

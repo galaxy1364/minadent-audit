@@ -65,10 +65,12 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(layout).not.toContain('overflow-x-hidden')
   })
 
-  it('5. locks Obsidian & Ivory neo-bank palette tokens in index.css', () => {
+  it('5. locks Luminous Liquid & Ivory neo-bank palette tokens in index.css', () => {
     const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
     expect(css.toLowerCase()).toContain('#f8f4ec')
-    expect(css.toLowerCase()).toContain('#0d111a')
+    expect(css.toLowerCase()).toContain('#0d9488')
+    expect(css.toLowerCase()).toContain('#0284c7')
+    expect(css).toContain('liquid-flow')
     expect(css).toContain('.obsidian-hero-banner')
     expect(css).toContain('.clinical-mobile-dock')
     expect(css).toContain('.clinical-bento-card')

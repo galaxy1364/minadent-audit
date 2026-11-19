@@ -1500,13 +1500,15 @@ export function MobilePatientsDemo({
                           </div>
                         </div>
 
-                        {/* ── Amber Medical Conditions Alert (True RTL: Icon on Right, Text on Left) ── */}
-                        <div className="px-3 py-2 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-black flex items-center justify-start gap-2 shadow-2xs text-right">
-                          <AlertTriangle size={15} className="text-amber-600 shrink-0" />
-                          <span className="truncate">
-                            سوابق پزشکی: {patient.medical_conditions || patient.allergies || 'سابقه خاصی ثبت نشده'}
-                          </span>
-                        </div>
+                        {/* ── Amber Medical Conditions Alert (only when patient actually has conditions/allergies) ── */}
+                        {(patient.medical_conditions || patient.allergies) && (
+                          <div className="px-2.5 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-bold flex items-center justify-start gap-1.5 shadow-2xs text-right">
+                            <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+                            <span className="truncate">
+                              سوابق پزشکی: {patient.medical_conditions || patient.allergies}
+                            </span>
+                          </div>
+                        )}
 
                         {/* ── 4 Clinical Status Chips (2x2 on Mobile Phones for Zero Stacking, 4-col on Tablet/Desktop) ── */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
@@ -1550,7 +1552,7 @@ export function MobilePatientsDemo({
                             className="min-h-[44px] py-2 px-2.5 rounded-xl bg-sky-50/70 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                           >
                             <Activity size={14} className="text-sky-600 shrink-0" />
-                            <span className="truncate">ایمپلنت ({toPersianDigits(patientImplantsMap.get(patient.id) || (index === 0 ? 0 : 1))})</span>
+                            <span className="truncate">ایمپلنت ({toPersianDigits(patientImplantsMap.get(patient.id) || 0)})</span>
                           </button>
 
                           {/* Chip 4: خط روند */}
@@ -1568,8 +1570,8 @@ export function MobilePatientsDemo({
                           </button>
                         </div>
 
-                        {/* ── 360-Degree Patient Dossier Pathway Box (Obsidian & Ivory 2×2 Mobile Grid) ── */}
-                        <div className="p-3 rounded-2xl bg-stone-100/80 dark:bg-slate-800/50 border border-stone-200/80 dark:border-slate-700/60 space-y-2.5">
+                        {/* ── 360-Degree Patient Dossier Pathway Box (desktop visible, mobile collapsed until expanded) ── */}
+                        <div className={`${expandedClinicalCardId === patient.id ? 'block' : 'hidden sm:block'} p-2.5 sm:p-3 rounded-2xl bg-stone-100/80 dark:bg-slate-800/50 border border-stone-200/80 dark:border-slate-700/60 space-y-2`}>
                           <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
                             <span className="font-black text-stone-800 dark:text-slate-100 flex items-center gap-1.5">
                               <Sparkles size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />

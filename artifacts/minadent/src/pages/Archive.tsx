@@ -468,7 +468,10 @@ export default function Archive() {
         className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
       >
         <div className="p-3 rounded-2xl bg-amber-100/90 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200/60 dark:border-amber-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">کل رکوردهای بایگانی</span>
+          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+            <span className="sm:hidden">کل بایگانی</span>
+            <span className="hidden sm:inline">کل رکوردهای بایگانی</span>
+          </span>
           <span className="text-base font-black font-mono">
             {toPersianDigits(patients.length + staff.length + companies.length + implantCases.length + labs.length + configRows.length)}
           </span>
@@ -482,7 +485,10 @@ export default function Archive() {
           <span className="text-base font-black font-mono">{toPersianDigits(staff.length + labs.length)}</span>
         </div>
         <div className="p-3 rounded-2xl bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">ایمپلنت، بیمه و تنظیمات</span>
+          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">
+            <span className="sm:hidden">سایر موارد</span>
+            <span className="hidden sm:inline">ایمپلنت، بیمه و تنظیمات</span>
+          </span>
           <span className="text-base font-black font-mono">
             {toPersianDigits(implantCases.length + companies.length + configRows.length)}
           </span>

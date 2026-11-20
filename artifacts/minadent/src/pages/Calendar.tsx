@@ -301,7 +301,6 @@ export default function CalendarPage() {
               }}
               className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/40 press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
-              <Plus size={15} strokeWidth={2.6} />
               <span>+ نوبت‌دهی جدید</span>
             </button>
           </div>
@@ -314,19 +313,31 @@ export default function CalendarPage() {
         className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
       >
         <div className="p-3 rounded-2xl bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200 border border-purple-200/60 dark:border-purple-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">کل رویدادهای تقویم</span>
+          <span className="text-xs font-bold text-purple-900 dark:text-purple-300">
+            <span className="sm:hidden">رویدادها</span>
+            <span className="hidden sm:inline">کل رویدادهای تقویم</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(allEvents.length)} رویداد</span>
         </div>
         <div className="p-3 rounded-2xl bg-teal-100/90 text-teal-950 dark:bg-teal-950/60 dark:text-teal-200 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">نوبت‌های بیماران</span>
+          <span className="text-xs font-bold text-teal-900 dark:text-teal-300">
+            <span className="sm:hidden">نوبت‌ها</span>
+            <span className="hidden sm:inline">نوبت‌های بیماران</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(appointments.length)} نوبت</span>
         </div>
         <div className="p-3 rounded-2xl bg-amber-100/90 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200/60 dark:border-amber-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">کارهای لابراتوار</span>
+          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+            <span className="sm:hidden">لابراتوار</span>
+            <span className="hidden sm:inline">کارهای لابراتوار</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(labOrders.length)} سفارش</span>
         </div>
         <div className="p-3 rounded-2xl bg-rose-100/90 text-rose-950 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200/60 dark:border-rose-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-rose-900 dark:text-rose-300">جراحی‌های ایمپلنت</span>
+          <span className="text-xs font-bold text-rose-900 dark:text-rose-300">
+            <span className="sm:hidden">ایمپلنت‌ها</span>
+            <span className="hidden sm:inline">جراحی‌های ایمپلنت</span>
+          </span>
           <span className="text-base font-black font-mono">{toPersianDigits(implantCases.length)} کیس</span>
         </div>
       </div>

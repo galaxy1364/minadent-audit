@@ -509,7 +509,6 @@ export default function Inventory() {
               className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="افزودن اقلام جدید"
             >
-              <Plus size={16} strokeWidth={2.6} />
               <span>+ اقلام جدید</span>
             </button>
           </div>
@@ -537,7 +536,10 @@ export default function Inventory() {
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">ارزش ریالی موجودی</span>
+          <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">
+            <span className="sm:hidden">ارزش انبار</span>
+            <span className="hidden sm:inline">ارزش ریالی موجودی</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
             {formatCurrency(stats.totalValue)} <span className="text-2xs font-medium">ت</span>
           </span>
@@ -677,7 +679,55 @@ export default function Inventory() {
                 }
               />
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                {/* Compact Mobile Cards (zero clipped columns / zero horizontal table scroll) */}
+                <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/70">
+                  {filteredItems.map((i) => {
+                    const stock = getStockStatus(i)
+                    return (
+                      <div
+                        key={i.id}
+                        data-testid="floot-inventory-mobile-card"
+                        onClick={() => openEditModal(i)}
+                        className="p-3 flex items-start justify-between gap-2.5 active:bg-slate-50 dark:active:bg-slate-800/40 cursor-pointer"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-xs text-slate-900 dark:text-slate-100 leading-snug">
+                              {i.name}
+                            </span>
+                            {i.brand && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-2xs font-semibold text-slate-600 dark:text-slate-300">
+                                {i.brand}
+                              </span>
+                            )}
+                          </div>
+                          {i.supplier && (
+                            <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">
+                              تأمین‌کننده: {i.supplier}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 text-2xs font-mono text-slate-600 dark:text-slate-300">
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {formatNumber(i.quantity ?? 0)} {getUnitLabel(i.unit)}
+                            </span>
+                            {i.unit_cost ? (
+                              <>
+                                <span className="text-slate-300 dark:text-slate-600">•</span>
+                                <span>{formatCurrency(i.unit_cost)} ت</span>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-1.5 shrink-0">
+                          <Badge color={stock.color}>{stock.label}</Badge>
+                          <span className="text-2xs text-slate-400">حداقل: {formatNumber(i.min_quantity ?? 0)}</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="hidden md:block overflow-x-auto no-scrollbar">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50">
@@ -801,6 +851,7 @@ export default function Inventory() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </Card>
 

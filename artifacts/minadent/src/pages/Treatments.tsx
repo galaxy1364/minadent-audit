@@ -4207,7 +4207,13 @@ export default function Treatments() {
         open={dentifyPalmerModalOpen}
         onClose={() => setDentifyPalmerModalOpen(false)}
         patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
-        fileNumber={selectedDentifyPatient?.file_number ? `D-${selectedDentifyPatient.file_number}` : 'D-1048'}
+        fileNumber={
+          selectedDentifyPatient?.file_number
+            ? selectedDentifyPatient.file_number.startsWith('MD-')
+              ? `#${selectedDentifyPatient.file_number}`
+              : `D-${selectedDentifyPatient.file_number}`
+            : 'D-1048'
+        }
         onSaveTreatment={() => {
           setDentifyPalmerModalOpen(false)
           loadData()

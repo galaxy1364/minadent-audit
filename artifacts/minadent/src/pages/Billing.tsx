@@ -4999,7 +4999,7 @@ export default function Billing() {
         open={dentifyPaymentModalOpen}
         onClose={() => setDentifyPaymentModalOpen(false)}
         patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={selectedDentifyPatient?.file_number ? `D-${selectedDentifyPatient.file_number}` : 'D-1048'}
+        patientFileCode={selectedDentifyPatient?.file_number ? (selectedDentifyPatient.file_number.startsWith('MD-') ? `#${selectedDentifyPatient.file_number}` : `D-${selectedDentifyPatient.file_number}`) : 'D-1048'}
         onSuccess={() => {
           setDentifyPaymentModalOpen(false)
           loadData()
@@ -5010,7 +5010,7 @@ export default function Billing() {
         open={dentifyInvoiceModalOpen}
         onClose={() => setDentifyInvoiceModalOpen(false)}
         patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={selectedDentifyPatient?.file_number ? `D-${selectedDentifyPatient.file_number}` : 'D-1048'}
+        patientFileCode={selectedDentifyPatient?.file_number ? (selectedDentifyPatient.file_number.startsWith('MD-') ? `#${selectedDentifyPatient.file_number}` : `D-${selectedDentifyPatient.file_number}`) : 'D-1048'}
         nationalId={selectedDentifyPatient?.national_id || '0012847591'}
         phone={selectedDentifyPatient?.phone || '09123456789'}
       />

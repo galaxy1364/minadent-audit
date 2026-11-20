@@ -1918,25 +1918,37 @@ export default function Reports() {
         className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
       >
         <div className="p-3 rounded-2xl bg-indigo-100/90 text-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-200 border border-indigo-200/60 dark:border-indigo-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">درآمد وصول‌شده کل</span>
+          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">
+            <span className="sm:hidden">وصولی</span>
+            <span className="hidden sm:inline">درآمد وصول‌شده کل</span>
+          </span>
           <span className="text-base font-black font-mono">
             {formatCurrency(revenueStats.totalRevenue)} ت
           </span>
         </div>
         <div className="p-3 rounded-2xl bg-rose-100/90 text-rose-950 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200/60 dark:border-rose-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-rose-900 dark:text-rose-300">هزینه‌های کلینیک</span>
+          <span className="text-xs font-bold text-rose-900 dark:text-rose-300">
+            <span className="sm:hidden">هزینه‌ها</span>
+            <span className="hidden sm:inline">هزینه‌های کلینیک</span>
+          </span>
           <span className="text-base font-black font-mono">
             {formatCurrency(revenueStats.totalExpenses)} ت
           </span>
         </div>
         <div className="p-3 rounded-2xl bg-emerald-100/90 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-200 border border-emerald-200/60 dark:border-emerald-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">سود خالص عملیاتی</span>
+          <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
+            <span className="sm:hidden">سود خالص</span>
+            <span className="hidden sm:inline">سود خالص عملیاتی</span>
+          </span>
           <span className="text-base font-black font-mono">
             {formatCurrency(revenueStats.profit)} ت
           </span>
         </div>
         <div className="p-3 rounded-2xl bg-sky-100/90 text-sky-950 dark:bg-sky-950/60 dark:text-sky-200 border border-sky-200/60 dark:border-sky-800/50 flex items-center justify-between shadow-xs">
-          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">کل بیماران پذیرش‌شده</span>
+          <span className="text-xs font-bold text-sky-900 dark:text-sky-300">
+            <span className="sm:hidden">بیماران</span>
+            <span className="hidden sm:inline">کل بیماران پذیرش‌شده</span>
+          </span>
           <span className="text-base font-black font-mono">
             {toPersianDigits(patientStats.total)} بیمار
           </span>

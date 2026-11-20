@@ -1099,7 +1099,7 @@ export function Tabs({
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
-          className={`flex-1 flex gap-1.5 overflow-x-auto tabs-scroll-container scroll-smooth py-0 sm:py-1 px-0.5 select-none ${
+          className={`flex-1 flex gap-1.5 overflow-x-auto no-scrollbar tabs-scroll-container scroll-smooth py-0 sm:py-1 px-0.5 select-none ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >

@@ -254,4 +254,19 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       expect(src, `${file} must carry app-modal-overlay`).toContain('app-modal-overlay')
     }
   })
+
+  it('16. locks MoreDrawer route auto-close, Tabs no-scrollbar, dark-mode hero CTA contrast, and Inventory mobile cards', () => {
+    const layoutSrc = readFileSync(resolve(SRC_DIR, 'components/Layout.tsx'), 'utf8')
+    expect(layoutSrc).toContain('setMoreOpen(false)')
+    expect(layoutSrc).toContain('[location.pathname]')
+
+    const uiSrc = readFileSync(resolve(SRC_DIR, 'components/ui.tsx'), 'utf8')
+    expect(uiSrc).toContain('no-scrollbar tabs-scroll-container')
+
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).toContain('.dark :where(#root) .obsidian-hero-banner button.bg-white')
+
+    const invSrc = readFileSync(resolve(PAGES_DIR, 'Inventory.tsx'), 'utf8')
+    expect(invSrc).toContain('floot-inventory-mobile-card')
+  })
 })

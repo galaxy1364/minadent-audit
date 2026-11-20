@@ -7847,7 +7847,7 @@ export default function PatientDetail() {
               open={dentifyPalmerModalOpen}
               onClose={() => setDentifyPalmerModalOpen(false)}
               patientName={`${patient.first_name} ${patient.last_name}`}
-              fileNumber={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
+              fileNumber={patient.file_number ? (patient.file_number.startsWith('MD-') ? `#${patient.file_number}` : `D-${patient.file_number}`) : 'D-1048'}
               onSaveTreatment={() => {
                 setDentifyPalmerModalOpen(false)
                 loadTabData()
@@ -7858,7 +7858,7 @@ export default function PatientDetail() {
               open={dentifyInvoiceModalOpen}
               onClose={() => setDentifyInvoiceModalOpen(false)}
               patientName={`${patient.first_name} ${patient.last_name}`}
-              patientFileCode={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
+              patientFileCode={patient.file_number ? (patient.file_number.startsWith('MD-') ? `#${patient.file_number}` : `D-${patient.file_number}`) : 'D-1048'}
               nationalId={patient.national_id || '0012847591'}
               phone={patient.phone || '09123456789'}
             />
@@ -7867,7 +7867,7 @@ export default function PatientDetail() {
               open={dentifyPaymentModalOpen}
               onClose={() => setDentifyPaymentModalOpen(false)}
               patientName={`${patient.first_name} ${patient.last_name}`}
-              patientFileCode={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
+              patientFileCode={patient.file_number ? (patient.file_number.startsWith('MD-') ? `#${patient.file_number}` : `D-${patient.file_number}`) : 'D-1048'}
               onSuccess={() => {
                 setDentifyPaymentModalOpen(false)
                 loadTabData()
@@ -7878,7 +7878,7 @@ export default function PatientDetail() {
               open={dentifyRxModalOpen}
               onClose={() => setDentifyRxModalOpen(false)}
               patientName={`${patient.first_name} ${patient.last_name}`}
-              patientFileCode={patient.file_number ? `D-${patient.file_number}` : 'D-1048'}
+              patientFileCode={patient.file_number ? (patient.file_number.startsWith('MD-') ? `#${patient.file_number}` : `D-${patient.file_number}`) : 'D-1048'}
               nationalId={patient.national_id || '0012847591'}
               phone={patient.phone || '09123456789'}
               allergies={patient.allergies || ''}

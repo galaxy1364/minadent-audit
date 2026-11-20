@@ -1510,7 +1510,7 @@ export default function Prescriptions() {
         open={dentifyRxModalOpen}
         onClose={() => setDentifyRxModalOpen(false)}
         patientName={dentifyRxPatient ? `${dentifyRxPatient.first_name} ${dentifyRxPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={dentifyRxPatient?.file_number ? `D-${dentifyRxPatient.file_number}` : 'D-1048'}
+        patientFileCode={dentifyRxPatient?.file_number ? (dentifyRxPatient.file_number.startsWith('MD-') ? `#${dentifyRxPatient.file_number}` : `D-${dentifyRxPatient.file_number}`) : 'D-1048'}
         nationalId={dentifyRxPatient?.national_id || '0012847591'}
         phone={dentifyRxPatient?.phone || '09123456789'}
         allergies={dentifyRxPatient?.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}

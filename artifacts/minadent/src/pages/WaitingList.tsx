@@ -767,14 +767,12 @@ export default function WaitingList() {
                       </button>
 
                       {pat?.file_number && (
-                        <button
-                          type="button"
-                          onClick={() => e.patient_id && navigate(`/patients/${e.patient_id}`)}
+                        <span
                           title="شماره پرونده بیمار"
-                          className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-2xs font-bold hover:bg-teal-50 hover:text-teal-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-2xs font-bold shrink-0"
                         >
                           #{toPersianDigits(pat.file_number)}
-                        </button>
+                        </span>
                       )}
 
                       <Badge color={pColor}>{pLabel}</Badge>
@@ -939,7 +937,6 @@ export default function WaitingList() {
               className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
               aria-label="افزودن به لیست انتظار"
             >
-              <Plus size={16} strokeWidth={2.6} />
               <span>+ نوبت انتظار جدید</span>
             </button>
           </div>
@@ -955,7 +952,10 @@ export default function WaitingList() {
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">فوری و اورژانسی</span>
+          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">
+            <span className="sm:hidden">اورژانسی</span>
+            <span className="hidden sm:inline">فوری و اورژانسی</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
             {toPersianDigits(stats.urgent)} <span className="text-2xs font-medium">مورد</span>
           </span>

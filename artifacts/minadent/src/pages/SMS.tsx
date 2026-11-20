@@ -394,7 +394,10 @@ export default function SMS() {
       {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (Visible on Mobile & Desktop) ═══ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="sms-quick-stats">
         <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-100/90 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">پیام‌های خوانده‌نشده</span>
+          <span className="text-2xs font-extrabold text-rose-800 dark:text-rose-300 mb-0.5">
+            <span className="sm:hidden">خوانده‌نشده</span>
+            <span className="hidden sm:inline">پیام‌های خوانده‌نشده</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-rose-950 dark:text-rose-100 font-mono">
             {toPersianDigits(unreadCount)} <span className="text-2xs font-medium">پیام</span>
           </span>
@@ -406,13 +409,19 @@ export default function SMS() {
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-100/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">پیامک‌های تحویل‌شده</span>
+          <span className="text-2xs font-extrabold text-emerald-800 dark:text-emerald-300 mb-0.5">
+            <span className="sm:hidden">تحویل‌شده</span>
+            <span className="hidden sm:inline">پیامک‌های تحویل‌شده</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-emerald-950 dark:text-emerald-100 font-mono">
             {toPersianDigits(deliveryLogs.filter((l) => l.status === 'delivered').length)} <span className="text-2xs font-medium">پیامک</span>
           </span>
         </div>
         <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 flex flex-col items-center justify-center text-center shadow-xs">
-          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">قالب‌های فعال پیامک</span>
+          <span className="text-2xs font-extrabold text-purple-800 dark:text-purple-300 mb-0.5">
+            <span className="sm:hidden">قالب‌ها</span>
+            <span className="hidden sm:inline">قالب‌های فعال پیامک</span>
+          </span>
           <span className="text-base sm:text-xl font-black text-purple-950 dark:text-purple-100 font-mono">
             {toPersianDigits(templates.length)} <span className="text-2xs font-medium">قالب</span>
           </span>

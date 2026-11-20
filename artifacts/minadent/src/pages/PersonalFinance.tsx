@@ -378,7 +378,6 @@ export default function PersonalFinance() {
               onClick={openCreate}
               className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center justify-center gap-1.5 shrink-0 touch-manipulation"
             >
-              <Plus size={16} strokeWidth={2.8} />
               <span>+ ثبت تعهد مالی جدید</span>
             </button>
           </div>
@@ -386,17 +385,23 @@ export default function PersonalFinance() {
 
         {/* 4 Live Personal Finance Capsules (Obsidian Glass) */}
         <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
-          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between">
-            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">مانده بدهی فعال</span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
-              {formatCurrency(stats.totalOwed)} تومان
+          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between min-w-0 overflow-hidden">
+            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">
+              <span className="sm:hidden">بدهی فعال</span>
+              <span className="hidden sm:inline">مانده بدهی فعال</span>
+            </span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums max-w-full">
+              {formatCurrency(stats.totalOwed)} <span className="sm:hidden">ت</span><span className="hidden sm:inline">تومان</span>
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">کل پرداخت‌شده</span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
-              {formatCurrency(stats.totalPaid)} تومان
+          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between min-w-0 overflow-hidden">
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">
+              <span className="sm:hidden">پرداخت‌شده</span>
+              <span className="hidden sm:inline">کل پرداخت‌شده</span>
+            </span>
+            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums max-w-full">
+              {formatCurrency(stats.totalPaid)} <span className="sm:hidden">ت</span><span className="hidden sm:inline">تومان</span>
             </span>
           </div>
 

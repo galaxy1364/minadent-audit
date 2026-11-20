@@ -710,8 +710,8 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       {item.label}
                     </p>
 
-                    {/* Corner arrow badge */}
-                    <div className="corner-arrow-badge text-slate-400 group-hover:text-primary-600 transition-colors">
+                    {/* Corner arrow badge (desktop only so 3-col mobile titles never overlap) */}
+                    <div className="corner-arrow-badge hidden sm:flex text-slate-400 group-hover:text-primary-600 transition-colors">
                       <ArrowUpRight size={10} strokeWidth={2.5} />
                     </div>
                   </button>
@@ -819,6 +819,11 @@ export function BottomTabBar() {
   const { profile, signOut } = useAuth()
   const [moreOpen, setMoreOpen] = useState(false)
   const openWork = useOpenWorkCounts()
+
+  // Auto-close MoreDrawer whenever route changes (deep-link, browser back/forward, or programmatic navigation)
+  useEffect(() => {
+    setMoreOpen(false)
+  }, [location.pathname])
   const isActive = (path: string) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path))
   const effectiveRole = profile?.role || undefined
   const visiblePrimary = primaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))

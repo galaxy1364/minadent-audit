@@ -3383,11 +3383,16 @@ select {
 }
 
 .dark :where(#root) :is(.module-surface, .card-tactile-3d, .gemini-ambient-card) {
-  background: linear-gradient(180deg, rgba(18, 22, 31, 0.95) 0%, rgba(11, 14, 20, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--module-color, #0d9488) 14%, #0f172a) 0%,
+    rgba(15, 23, 42, 0.96) 55%,
+    rgba(11, 14, 20, 0.98) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 10px 28px rgba(0, 0, 0, 0.42);
+    0 10px 28px rgba(0, 0, 0, 0.42) !important;
 }
 
 :where(#root) :is(.module-surface, .card-tactile-3d, .gemini-ambient-card)::before {
@@ -3643,13 +3648,15 @@ select {
   }
 }
 
-/* Dark mode: preserve crisp light-pill CTA contrast inside obsidian hero banners (e.g. Dashboard 'نوبت جدید') */
+/* Dark mode: preserve crisp light-pill CTA contrast inside obsidian hero banners and bottom dock */
 .dark :where(#root) .obsidian-hero-banner button.bg-white,
-.dark :where(#root) .obsidian-hero-banner a.bg-white {
+.dark :where(#root) .obsidian-hero-banner a.bg-white,
+.dark :where(#root) .clinical-mobile-dock button.bg-white {
   background-color: rgba(255, 255, 255, 0.96) !important;
-  color: #0f172a !important;
+  color: #064e3b !important;
 }
 .dark :where(#root) .obsidian-hero-banner button.bg-white svg,
-.dark :where(#root) .obsidian-hero-banner a.bg-white svg {
+.dark :where(#root) .obsidian-hero-banner a.bg-white svg,
+.dark :where(#root) .clinical-mobile-dock button.bg-white svg {
   color: #0f766e !important;
 }

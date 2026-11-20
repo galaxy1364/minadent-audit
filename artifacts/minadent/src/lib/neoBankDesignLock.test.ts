@@ -269,4 +269,13 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     const invSrc = readFileSync(resolve(PAGES_DIR, 'Inventory.tsx'), 'utf8')
     expect(invSrc).toContain('floot-inventory-mobile-card')
   })
+
+  it('17. locks dark-mode obsidian surface override (!important) and dark-mode bottom dock bg-white contrast', () => {
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    const darkSurfaceIdx = css.indexOf('.dark :where(#root) :is(.module-surface, .card-tactile-3d, .gemini-ambient-card)')
+    expect(darkSurfaceIdx).toBeGreaterThan(-1)
+    const darkSurfaceBlock = css.slice(darkSurfaceIdx, darkSurfaceIdx + 420)
+    expect(darkSurfaceBlock).toContain('!important')
+    expect(css).toContain('.dark :where(#root) .clinical-mobile-dock button.bg-white')
+  })
 })

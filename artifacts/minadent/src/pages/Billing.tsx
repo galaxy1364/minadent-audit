@@ -1965,7 +1965,7 @@ export default function Billing() {
                     <button
                       type="button"
                       onClick={() => handlePrintReceipt(p)}
-                      className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-primary-600 bg-slate-50 hover:bg-primary-50 transition-colors cursor-pointer touch-manipulation"
+                      className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-primary-600 dark:text-teal-300 bg-slate-50 dark:bg-slate-800 hover:bg-primary-50 dark:hover:bg-slate-700 transition-colors cursor-pointer touch-manipulation"
                     >
                       <Printer size={12} /> چاپ رسید
                     </button>

@@ -701,7 +701,7 @@ export function MobilePatientsDemo({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو با نام، تلفن یا کد ملی..."
-              className="w-full bg-transparent text-base sm:text-xs font-bold text-white placeholder:text-stone-400 focus:outline-none"
+              className="w-full bg-transparent text-base sm:text-xs font-bold text-white placeholder:text-stone-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 rounded-lg"
             />
             {searchQuery && (
               <button

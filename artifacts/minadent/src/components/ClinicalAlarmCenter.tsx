@@ -285,7 +285,7 @@ export function ClinicalAlarmCenter({ open, onClose }: ClinicalAlarmCenterProps)
       aria-labelledby="alarm-center-title"
     >
       {/* Backdrop click to close */}
-      <div className="absolute inset-0" onClick={onClose} />
+      <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
 
       {/* Drawer content */}
       <div className="relative w-full max-w-md h-full clinical-bento-card rounded-none shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-left duration-300">

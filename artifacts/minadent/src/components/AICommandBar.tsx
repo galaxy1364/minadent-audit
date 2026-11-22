@@ -503,7 +503,7 @@ export default function AICommandBar() {
               onChange={(e) => handleParse(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="جستجو یا دستور… مثلا: احمدی — یا — بیمار جدید اضافه کن"
-              className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-100 bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-100 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
             {/* Voice button */}
             <button

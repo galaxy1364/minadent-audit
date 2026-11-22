@@ -71,8 +71,8 @@ const DOCTORS = [
 export function DentifyProPalmerChartModal({
   open,
   onClose,
-  patientName = 'علی مرادی',
-  fileNumber = 'D-1048',
+  patientName = 'بیمار انتخاب‌نشده',
+  fileNumber = '—',
   onSaveTreatment,
 }: DentifyProPalmerChartModalProps) {
   // Tooth selection: Quadrant and Number

@@ -556,7 +556,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
-        className={`w-full ${sizes[size]} clinical-bento-card backdrop-blur-2xl shadow-2xl overflow-y-auto focus:outline-none ${
+        className={`w-full ${sizes[size]} clinical-bento-card backdrop-blur-2xl shadow-2xl overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 ${
           isFull
             ? 'h-[100dvh] rounded-none fullmodal-in'
             : 'rounded-t-3xl sm:rounded-3xl min-h-[50dvh] sm:min-h-0 max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200 pb-safe sm:pb-0 flex flex-col justify-between'

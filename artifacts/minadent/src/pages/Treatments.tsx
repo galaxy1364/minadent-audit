@@ -1959,7 +1959,7 @@ export default function Treatments() {
           className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border ${
             showSearch
               ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-              : 'bg-white text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-slate-50 shadow-2xs'
+              : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 shadow-2xs'
           }`}
           aria-label="جستجوی درمان بر اساس نام بیمار یا رویه"
           title="جستجو در درمان‌ها"
@@ -2405,7 +2405,7 @@ export default function Treatments() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50">
+                    <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70">
                       <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">کد</th>
                       <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">نام رویه</th>
                       <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">دسته</th>
@@ -2708,7 +2708,7 @@ export default function Treatments() {
             </div>
 
             {/* Info bar */}
-            <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-slate-50">
+            <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
               <Badge color={getEncounterStatusMeta(detailEnc.status).color}>
                 {getEncounterStatusMeta(detailEnc.status).label}
               </Badge>
@@ -2971,7 +2971,7 @@ export default function Treatments() {
                   {encounterTreatments.map((t) => (
                     <div
                       key={t.id}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-slate-200 transition-all-smooth"
+                      className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 transition-all-smooth"
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -3048,7 +3048,7 @@ export default function Treatments() {
                 referral stays: nothing else offers that path. */}
             {encounterTreatments.length > 0 &&
               encounterTreatments.some((t) => /ایمپلنت|implant/i.test(t.procedure_name || '')) && (
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 space-y-2.5">
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">مرحله‌ی بعد</p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -3500,7 +3500,7 @@ export default function Treatments() {
                     only at the moment of commit. */}
                 {insuranceSplit && (
                   <div
-                    className={`rounded-xl p-3 border ${insuranceSplit.primaryCapped || insuranceSplit.supplementaryCapped ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}
+                    className={`rounded-xl p-3 border ${insuranceSplit.primaryCapped || insuranceSplit.supplementaryCapped ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'}`}
                   >
                     <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
                       {insuranceSplit.primaryShare > 0 && (

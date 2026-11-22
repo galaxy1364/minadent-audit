@@ -2410,13 +2410,13 @@ export default function Appointments() {
                               value={quickPatient.first_name}
                               onChange={(e) => setQuickPatient((p) => ({ ...p, first_name: e.target.value }))}
                               placeholder="نام"
-                              className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                              className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                             />
                             <input
                               value={quickPatient.last_name}
                               onChange={(e) => setQuickPatient((p) => ({ ...p, last_name: e.target.value }))}
                               placeholder="نام خانوادگی"
-                              className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                              className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
                             />
                           </div>
                           <input
@@ -2548,7 +2548,7 @@ export default function Appointments() {
                   />
                 )}
                 {units.filter((u) => u.is_active).length === 0 ? (
-                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center">
                     <p className="text-xs text-slate-500 mb-2">
                       یونیتی ثبت نشده — این فیلد اختیاری است، می‌توانید بعداً از تنظیمات اضافه کنید.
                     </p>
@@ -2769,7 +2769,7 @@ export default function Appointments() {
                 </div>
                 {/* Recurring appointment (for multi-session treatments) */}
                 {!editingAppt && (
-                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
                     <p className="text-xs font-semibold text-slate-500 mb-2">تکرار نوبت (برای درمان‌های چندجلسه‌ای)</p>
                     <div className="grid grid-cols-4 gap-1.5">
                       {(

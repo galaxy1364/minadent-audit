@@ -51,15 +51,15 @@ export function DentifyProPatientModal({
 
   if (!open || !patient) return null
 
-  const fullName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'علی مرادی'
-  const initialLetter = patient.first_name ? patient.first_name.charAt(0) : 'ع'
+  const fullName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار انتخاب‌نشده'
+  const initialLetter = patient.first_name ? patient.first_name.charAt(0) : 'ب'
   const fileCode = patient.file_number
     ? patient.file_number.startsWith('MD-')
       ? `#${patient.file_number}`
       : `D-${patient.file_number}`
-    : 'D-1048'
-  const nationalCode = patient.national_id || '۰۰۱۲۸۴۷۵۹۱'
-  const phone = patient.phone || '۰۹۱۲۳۴۵۶۷۸۹'
+    : '—'
+  const nationalCode = patient.national_id || '—'
+  const phone = patient.phone || '—'
 
   // Medical conditions/alerts
   const medicalAlerts =

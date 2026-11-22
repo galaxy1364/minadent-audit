@@ -144,7 +144,7 @@ export function OrthognathicStudio({
                 setLeFortAdvancementMm(4)
               }
             }}
-            className="bg-white/20 text-white text-xs font-bold p-2 rounded-xl backdrop-blur-md border border-white/30 focus:outline-none"
+            className="bg-white/20 text-white text-xs font-bold p-2 rounded-xl backdrop-blur-md border border-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <option value="CLASS_II_RETROGNATHIC" className="text-slate-900">
               کلاس ۲ اسکلتی (رتروگناتیک مندیبل)

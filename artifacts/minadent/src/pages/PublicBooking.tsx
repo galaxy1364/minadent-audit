@@ -145,7 +145,7 @@ export default function PublicBooking() {
           </div>
 
           {/* کارت کد رهگیری */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between">
+          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 flex items-center justify-between">
             <div className="text-right">
               <span className="text-2xs text-slate-400 block">کد رهگیری نوبت:</span>
               <span className="font-mono font-black text-slate-800 text-base tracking-wider">{trackingCode}</span>
@@ -294,7 +294,7 @@ export default function PublicBooking() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="09xxxxxxxxx"
               dir="ltr"
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base text-left focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-base text-left focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
 
@@ -330,7 +330,7 @@ export default function PublicBooking() {
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               placeholder="مثلاً: درد دندان، مشاوره ایمپلنت..."
-              className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+              className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
 

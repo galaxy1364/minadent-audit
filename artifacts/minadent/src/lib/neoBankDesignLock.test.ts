@@ -278,4 +278,30 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(darkSurfaceBlock).toContain('!important')
     expect(css).toContain('.dark :where(#root) .clinical-mobile-dock button.bg-white')
   })
+
+  it('18. locks Phase 1 clinical safety, WCAG focus-visible rings, and mobile GPU animation opt-out', () => {
+    const patientModals = [
+      'DentifyProImplantProtocolModal.tsx',
+      'DentifyProInvoiceModal.tsx',
+      'DentifyProLabWorkOrderModal.tsx',
+      'DentifyProPalmerChartModal.tsx',
+      'DentifyProPatientModal.tsx',
+      'DentifyProPaymentModal.tsx',
+      'DentifyProPrescriptionModal.tsx',
+    ]
+    for (const file of patientModals) {
+      const src = readFileSync(resolve(SRC_DIR, 'components', file), 'utf8')
+      expect(src, `${file} must not default to fake patient 'علی مرادی'`).not.toContain("= 'علی مرادی'")
+      expect(src, `${file} must not default to fake file code 'D-1048'`).not.toContain("= 'D-1048'")
+    }
+
+    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    expect(css).toContain('@media (max-width: 767px)')
+    expect(css).toContain('animation: none !important')
+
+    for (const file of ['AICommandBar.tsx', 'CommandPalette.tsx', 'Layout.tsx', 'ui.tsx']) {
+      const src = readFileSync(resolve(SRC_DIR, 'components', file), 'utf8')
+      expect(src, `${file} must keep focus-visible rings`).toContain('focus-visible:ring-2')
+    }
+  })
 })

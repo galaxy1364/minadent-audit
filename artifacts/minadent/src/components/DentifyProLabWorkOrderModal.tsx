@@ -39,9 +39,9 @@ export interface DentifyProLabWorkOrderModalProps {
 export function DentifyProLabWorkOrderModal({
   open,
   onClose,
-  patientName = 'علی مرادی',
-  patientFileCode = 'D-1048',
-  doctorName = 'دکتر مهدی امیری',
+  patientName = 'بیمار انتخاب‌نشده',
+  patientFileCode = '—',
+  doctorName = 'پزشک معالج',
   labName = 'لابراتوار دیجیتال پیشرو',
   toothCode = 'UR6',
   workType = 'روکش تمام زیرکونیا',

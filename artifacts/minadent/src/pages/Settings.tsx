@@ -1731,7 +1731,7 @@ export default function Settings() {
               <RefreshCw size={18} className="text-primary-600" /> وضعیت سینک
             </h2>
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
                 <div className="flex items-center gap-2">
                   <div
                     className={`w-2.5 h-2.5 rounded-full ${syncStatus === 'online' ? 'bg-success-500 animate-pulse' : syncStatus === 'syncing' ? 'bg-primary-500 animate-pulse' : syncStatus === 'offline' ? 'bg-warning-500' : 'bg-error-500'}`}

@@ -176,7 +176,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
               }
             }}
             placeholder="جستجوی ماژول، تنظیمات یا فرمان سریع... (مثلاً: بیماران، نوبت، مالی)"
-            className="flex-1 bg-transparent text-sm font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-lg"
           />
           <button
             type="button"

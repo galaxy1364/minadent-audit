@@ -227,7 +227,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
       className="app-modal-overlay fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={executing ? undefined : onClose}
     >
-      <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-md" onClick={executing ? undefined : onClose} />
+      <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-md" aria-hidden="true" onClick={executing ? undefined : onClose} />
 
       <div
         ref={panelRef}

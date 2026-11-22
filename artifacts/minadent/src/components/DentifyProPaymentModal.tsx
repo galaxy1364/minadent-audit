@@ -32,8 +32,8 @@ export interface DentifyProPaymentModalProps {
 export function DentifyProPaymentModal({
   open,
   onClose,
-  patientName = 'علی مرادی',
-  patientFileCode = 'D-1048',
+  patientName = 'بیمار انتخاب‌نشده',
+  patientFileCode = '—',
   currentDebt = 16500000,
   onSuccess,
 }: DentifyProPaymentModalProps) {
@@ -129,7 +129,7 @@ export function DentifyProPaymentModal({
             <div className="relative">
               <select
                 disabled
-                className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none"
+                className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
               >
                 <option>{`${patientName} (${patientFileCode})`}</option>
               </select>

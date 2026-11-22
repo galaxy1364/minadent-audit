@@ -48,10 +48,10 @@ const STAGES = [
 export function DentifyProImplantProtocolModal({
   open,
   onClose,
-  patientName = 'علی مرادی',
-  patientFileCode = 'D-1048',
+  patientName = 'بیمار انتخاب‌نشده',
+  patientFileCode = '—',
   toothCode = 'UR6',
-  doctorName = 'دکتر مهدی امیری',
+  doctorName = 'پزشک معالج',
   brandName = 'استراومن (Straumann BLX)',
   modelName = 'SLActive Ø4.0 x 10mm',
   diameter = '۴.۰',

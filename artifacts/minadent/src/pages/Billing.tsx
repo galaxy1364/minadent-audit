@@ -2056,7 +2056,7 @@ export default function Billing() {
                           },
                         })
                       }}
-                      className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-500 bg-slate-50 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer touch-manipulation"
+                      className="shrink-0 whitespace-nowrap min-h-[44px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 hover:text-error-600 dark:hover:text-rose-400 hover:bg-error-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer touch-manipulation"
                     >
                       <Ban size={12} /> لغو پرداخت
                     </button>
@@ -2189,7 +2189,7 @@ export default function Billing() {
               <Badge color="success">فعال</Badge>
             </div>
             <div className="grid grid-cols-2 gap-2.5 mb-4">
-              <div className="p-3 rounded-xl bg-slate-50">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
                 <p className="text-2xs text-slate-400">موجودی اولیه</p>
                 <p className="text-sm font-extrabold text-slate-700">{formatCurrency(openSession.opening_balance)} ت</p>
               </div>
@@ -2995,7 +2995,7 @@ export default function Billing() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50">
+                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70">
                     <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">دسته‌بندی</th>
                     <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">مبلغ</th>
                     <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">تاریخ</th>
@@ -3526,7 +3526,7 @@ export default function Billing() {
                   const fin = patientBalancesMap.get(paymentForm.patient_id)
                   if (!fin) return null
                   return (
-                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-slate-500">کل هزینه‌ی درمان</span>
                         <span className="font-bold text-slate-700">{formatCurrency(fin.totalCost)} ت</span>

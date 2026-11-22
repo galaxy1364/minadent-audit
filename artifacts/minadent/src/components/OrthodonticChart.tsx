@@ -520,7 +520,7 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
                 value={formData.doctor_id || ''}
                 onChange={(e) => updateField('doctor_id', e.target.value || null)}
                 aria-label="پزشک معالج / متخصص"
-                className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
+                className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-md"
               >
                 <option value="">(انتخاب پزشک ارتودنتیست)</option>
                 {doctors.map((d) => (
@@ -540,7 +540,7 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
                 value={formData.treatment_stage}
                 onChange={(e) => updateField('treatment_stage', e.target.value as OrthoTreatmentStage)}
                 aria-label="مرحله بالینی درمان"
-                className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
+                className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-md"
               >
                 {Object.entries(TREATMENT_STAGE_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>

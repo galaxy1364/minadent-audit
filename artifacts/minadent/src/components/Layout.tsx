@@ -733,7 +733,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="جستجوی خدمات"
                   placeholder="جستجو در همه بخش‌ها..."
-                  className="w-full bg-transparent text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 text-xs font-bold outline-none px-2"
+                  className="w-full bg-transparent text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-full px-2"
                 />
                 {searchQuery && (
                   <button

@@ -348,7 +348,9 @@ export default function Login() {
                     chimes.playPop()
                     try {
                       sessionStorage.setItem('minadent-demo-mode', '1')
-                    } catch (_) {}
+                    } catch {
+                      /* sessionStorage may be unavailable */
+                    }
                     window.location.href = window.location.origin + window.location.pathname + '?demo=1'
                   }}
                   className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-white/10 font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"

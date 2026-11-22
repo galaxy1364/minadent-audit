@@ -45,7 +45,7 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
         if (/(<button|<a\s|role="button")/.test(lines[i])) {
           const block = lines.slice(i, Math.min(i + 10, lines.length)).join(' ')
           if (/role="switch"/.test(block)) continue
-          const m = block.match(/className=\{?["'`]([^"'`\}]+)/)
+          const m = block.match(/className=\{?["'`]([^"'`}]+)/)
           const cls = m ? m[1] : ''
           if (
             /(min-h-\[3[0-9]|min-h-\[4[0-3])/.test(cls) &&

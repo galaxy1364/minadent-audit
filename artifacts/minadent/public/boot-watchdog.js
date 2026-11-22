@@ -24,7 +24,7 @@
       } else {
         window.location.reload(true);
       }
-    } catch (_) {
+    } catch {
       window.location.reload(true);
     }
   }
@@ -39,7 +39,7 @@
       var lastReload = 0;
       try {
         lastReload = parseInt(sessionStorage.getItem('minadent_boot_reload_ts') || '0', 10);
-      } catch (_) {}
+      } catch { /* ignore storage errors */ }
       if (now - lastReload > 12000) {
         purgeCachesAndReload();
       }

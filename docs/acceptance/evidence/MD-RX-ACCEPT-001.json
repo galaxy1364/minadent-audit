@@ -1,0 +1,19 @@
+{
+  "controlId": "MD-RX-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:31:40Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch3-acceptance.spec.ts (MD-RX-ACCEPT-001 desktop 7.5s + iphone 8.5s, PASSED)",
+    "artifacts/minadent/src/lib/electronicPrescription.test.ts (9/9 PASSED)",
+    "artifacts/minadent/src/lib/electronicPrescription.fhir.test.ts (2/2 PASSED)",
+    "artifacts/minadent/src/lib/patientMedicationGuide.test.ts (5/5 PASSED)"
+  ],
+  "independentReadbackVerification": {
+    "prescriptionId": "RX-ACC-1",
+    "diagnosis": "پریودنتیت حاد آزمون پذیرش",
+    "status": "active",
+    "medicationCountAfterReload": 2
+  }
+}

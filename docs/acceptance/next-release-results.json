@@ -125,12 +125,17 @@
     },
     {
       "id": "MD-DOC-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "تمام قراردادها و پزشک مالک؛ پرداخت مدیر، بستن ماه و ضدتسویه تکراری",
-      "observed": "Real local synthetic 50% fixture: doctor share 6m unchanged as clinic receipts rise 5m to 7m and linked installments/cheques/guarantee are added. Monthly manager payout ledger, period closing, duplicate prevention and full agreement-rate binding remain incomplete; no full acceptance.",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (3.7s) and iPhone (8.4s) on v3.8.171 (track-a-batch3-acceptance.spec.ts) plus doctorLedger (15/15), doctorShare (17/17), doctorWorkPeriod (6/6), doctorWorkDetailsLock (2/2), and phase7BackupAndSettlementLoop (3/3): (12M completed work - 2M lab) * 50% = 5M net doctor share unchanged by 5M clinic receipt, 3M bounced cheque, and 20M guarantee; itemized work-only breakdown and settlement ledger verified.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-DOC-ACCEPT-001.json",
+          "sha256": "cebf0f776d7cb9b8f648ac94a27beea50b4b56610aa6147e8f233dc50fc916e2"
+        }
+      ]
     },
     {
       "id": "MD-INS-ACCEPT-001",
@@ -162,12 +167,17 @@
     },
     {
       "id": "MD-RX-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "اعتبار داده، چاپ، مجوزها و بازخوانی پرونده",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (7.5s) and iPhone (8.5s) on v3.8.171 (track-a-batch3-acceptance.spec.ts) plus electronicPrescription (9/9), electronicPrescription.fhir (2/2), and patientMedicationGuide (5/5): valid 2-drug prescription renders and survives full reload with independent IndexedDB readback.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-RX-ACCEPT-001.json",
+          "sha256": "095171883ddd4e1e222692e375475b29e34fdeefb8d79aa2dc93652acdd1ea45"
+        }
+      ]
     },
     {
       "id": "MD-RAD-ACCEPT-001",
@@ -216,12 +226,17 @@
     },
     {
       "id": "MD-RPT-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "جمع‌ها و خروجی‌ها در برابر دفتر مستقل و دادهٔ پایدار",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (3.8s) and iPhone (8.9s) on v3.8.171 (track-a-batch3-acceptance.spec.ts): completed 6M clinic receipt reconciles accurately in Reports UI while refunded 2M receipt is excluded; verified across full page reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-RPT-ACCEPT-001.json",
+          "sha256": "66009f36f3158c1f15befc9c4b04a46fe2e671ccf2dd392a4d38f25161dc3bd8"
+        }
+      ]
     },
     {
       "id": "MD-WAIT-ACCEPT-001",

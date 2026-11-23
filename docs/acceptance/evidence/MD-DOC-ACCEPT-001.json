@@ -1,0 +1,26 @@
+{
+  "controlId": "MD-DOC-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:31:40Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch3-acceptance.spec.ts (MD-DOC-ACCEPT-001 desktop 3.7s + iphone 8.4s, PASSED)",
+    "artifacts/minadent/src/lib/doctorLedger.test.ts (15/15 PASSED)",
+    "artifacts/minadent/src/lib/doctorShare.test.ts (17/17 PASSED)",
+    "artifacts/minadent/src/lib/doctorWorkPeriod.test.ts (6/6 PASSED)",
+    "artifacts/minadent/src/lib/doctorWorkDetailsLock.test.ts (2/2 PASSED)",
+    "artifacts/minadent/src/lib/phase7BackupAndSettlementLoop.test.ts (3/3 PASSED)"
+  ],
+  "independentDualLedgerVerification": {
+    "completedWorkGross": 12000000,
+    "labDeduction": 2000000,
+    "netWorkBasis": 10000000,
+    "agreedCommissionRate": 0.5,
+    "expectedDoctorShare": 5000000,
+    "clinicReceiptIgnored": 5000000,
+    "bouncedChequeIgnored": 3000000,
+    "guaranteeChequeIgnored": 20000000,
+    "itemizedWorkDetailsPanelVerified": true
+  }
+}

@@ -364,17 +364,22 @@ function SyncIndicator() {
           showToast('info', 'دستگاه در حالت آفلاین است — اتصال اینترنت را بررسی کنید')
           return
         }
-        void syncNow(true).then((res) => {
-          if (res.success) {
-            if (res.pulled > 0 || res.pushed > 0) {
-              showToast('success', `همگام‌سازی کامل شد (${res.pulled} دریافت، ${res.pushed} ارسال)`)
+        showToast('info', 'در حال همگام‌سازی کامل با سرور...')
+        void syncNow(true)
+          .then((res) => {
+            if (res.success) {
+              if (res.pulled > 0 || res.pushed > 0) {
+                showToast('success', `همگام‌سازی کامل شد (${res.pulled} دریافت، ${res.pushed} ارسال)`)
+              } else {
+                showToast('success', 'همگام‌سازی کامل شد — تمام داده‌ها به‌روز هستند')
+              }
             } else {
-              showToast('success', 'همگام‌سازی کامل شد — تمام داده‌ها به‌روز هستند')
+              showToast('error', res.errors[0] || 'همگام‌سازی با سرور انجام نشد')
             }
-          } else {
-            showToast('error', res.errors[0] || 'همگام‌سازی با سرور انجام نشد')
-          }
-        })
+          })
+          .catch((err) => {
+            showToast('error', err instanceof Error ? err.message : 'خطا در همگام‌سازی با سرور')
+          })
       }}
       aria-label={label}
       title={label}
@@ -1695,7 +1700,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
             </button>
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
-            <div className="hidden sm:flex items-center">
+            <div className="flex items-center">
               <SyncIndicator />
             </div>
             <LogoutButton />

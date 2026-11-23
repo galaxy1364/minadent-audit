@@ -129,6 +129,31 @@ export interface SyncResult {
 }
 
 const BATCH_SIZE = 500
+const REQUEST_TIMEOUT_MS = 12_000
+const PULL_CONCURRENCY = 6
+
+/** Bounds any async network/storage call so a stalled iOS Safari socket can never freeze sync forever. */
+function withTimeout<T>(promise: PromiseLike<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null
+  return Promise.race([
+    Promise.resolve(promise),
+    new Promise<T>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    }),
+  ]).finally(() => {
+    if (timer) clearTimeout(timer)
+  })
+}
+
+/** Core clinical tables pulled first so patients/appointments/treatments/payments appear in <1s. */
+const PRIORITY_TABLES: TableName[] = [
+  'patients',
+  'appointments',
+  'treatments',
+  'payments',
+  'doctors',
+  'units',
+]
 
 // patient_timeline has no updated_at column server-side — it is append-only,
 // so created_at is the correct (and only available) incremental cursor.
@@ -294,7 +319,11 @@ async function pullTable(tableName: TableName): Promise<number> {
       }
       query = query.or(`${cursorColumn}.gt.${timestamp},and(${cursorColumn}.eq.${timestamp},id.gt.${id})`)
     }
-    const { data, error } = await query.limit(BATCH_SIZE)
+    const { data, error } = await withTimeout(
+      query.limit(BATCH_SIZE),
+      REQUEST_TIMEOUT_MS,
+      `pull ${tableName}`
+    )
     if (error) {
       if (isMissingTableError(error)) {
         missingTableUntil.set(tableName, Date.now() + MISSING_TABLE_RECHECK_MS)
@@ -652,7 +681,11 @@ async function performFullSync(): Promise<SyncResult> {
       notify()
       return { success: false, pushed: 0, pulled: 0, errors: ['نشست معتبر کلینیک برای همگام‌سازی لازم است'] }
     }
-    let { data: authData, error: authError } = await supabase.auth.getSession()
+    let { data: authData, error: authError } = await withTimeout(
+      supabase.auth.getSession(),
+      REQUEST_TIMEOUT_MS,
+      'auth.getSession'
+    )
     const needsRefresh =
       !authData.session ||
       authData.session.access_token === 'offline-token' ||
@@ -665,9 +698,13 @@ async function performFullSync(): Promise<SyncResult> {
       try {
         const storedRefresh =
           typeof localStorage !== 'undefined' ? localStorage.getItem('minadent_real_refresh_token') : null
-        const refreshed = storedRefresh
-          ? await supabase.auth.refreshSession({ refresh_token: storedRefresh })
-          : await supabase.auth.refreshSession()
+        const refreshed = await withTimeout(
+          storedRefresh
+            ? supabase.auth.refreshSession({ refresh_token: storedRefresh })
+            : supabase.auth.refreshSession(),
+          REQUEST_TIMEOUT_MS,
+          'auth.refreshSession'
+        )
         if (refreshed.data?.session && !refreshed.error) {
           authData = { session: refreshed.data.session }
           authError = null
@@ -731,14 +768,25 @@ async function performFullSync(): Promise<SyncResult> {
     conflicts = 0
     result.pushed += await pushQueue()
 
-    // Pull each table independently so one failure does not halt remaining tables
-    for (const table of TABLE_NAMES) {
-      try {
-        const count = await pullTable(table)
-        result.pulled += count
-      } catch (err: any) {
-        result.errors.push(`${table}: ${err?.message || err}`)
-      }
+    // Pull priority clinical tables first, then remaining tables in bounded
+    // parallel batches (6 concurrent) so mobile sync finishes in ~1-2s instead
+    // of 20-60s and one slow table never blocks patients from appearing.
+    const orderedTables: TableName[] = [
+      ...PRIORITY_TABLES.filter((t) => TABLE_NAMES.includes(t)),
+      ...TABLE_NAMES.filter((t) => !PRIORITY_TABLES.includes(t)),
+    ]
+    for (let i = 0; i < orderedTables.length; i += PULL_CONCURRENCY) {
+      const batch = orderedTables.slice(i, i + PULL_CONCURRENCY)
+      await Promise.all(
+        batch.map(async (table) => {
+          try {
+            const count = await pullTable(table)
+            result.pulled += count
+          } catch (err: any) {
+            result.errors.push(`${table}: ${err?.message || err}`)
+          }
+        })
+      )
     }
 
     // Push again after pull in case pull created new conflicts

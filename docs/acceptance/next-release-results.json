@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+  "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
   "cases": [
     {
       "id": "MD-PAT-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "CRUD، تکراری، بایگانی و پیوست با بازخوانی مستقل",
       "observed": "Verified in Chromium Desktop (3.5s) and iPhone (8.2s) on v3.8.171 (track-a-batch1-acceptance.spec.ts) plus patientUtils (14/14), patientCapacity (2/2), and patientTreatmentGroups (7/7): patient create, notes edit, archive state, and independent IndexedDB readback survive full page reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-PAT-ACCEPT-001.json",
-          "sha256": "96cdc76a78a9780353c3bd8795341efe1813d501b4abd7613abf7b46af5443f9"
+          "sha256": "1f98f1c034faba8a4659ab54ae45fc6613eb5f3e68c2dfca21102d0d0ae49523"
         }
       ]
     },
@@ -29,13 +29,13 @@
       "id": "MD-TRT-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "برنامه‌ریزی تا تکمیل/لغو، قیمت، تاریخ قطعی و سابقه",
       "observed": "Verified in Chromium Desktop (4.2s) and iPhone (8.3s) on v3.8.171 (track-a-batch1-acceptance.spec.ts) plus treatmentPlan (19/19), treatmentWizardFlow (22/22), and bulkTreatment (24/24): 8M completed + 3M planned = 11M active (4M cancelled excluded); cancelling planned drops balance to 8M after full reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-TRT-ACCEPT-001.json",
-          "sha256": "04203c26a7c7c29bd8c10710b101203199f55cf48a46e26e565ce438e7813eed"
+          "sha256": "eed4fa90ebb4720b47bfc892e3a466cfdb4e057fa45cb0d895de63fed2d912b5"
         }
       ]
     },
@@ -43,13 +43,13 @@
       "id": "MD-LAB-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "تمام مراحل، بازسازی/برگشت، هزینه و ارسال تکراری",
       "observed": "Verified in Chromium Desktop (8.4s) and iPhone (12.4s) on v3.8.171 (track-a-batch2-acceptance.spec.ts) plus labShelf (33/33), labHandoff (16/16), and labCourierTracking (5/5): order lifecycle in_progress->ready, remake order tracking, and 2.4M lab cost persist independently across reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-LAB-ACCEPT-001.json",
-          "sha256": "4f3b706ddea8774445811f5f063e01b0d72dcc936efb0c3b2e059c43c598e9df"
+          "sha256": "7a5f733da670aa7eb66625dde4992e49f82486cad6265217a0f967de381553a8"
         }
       ]
     },
@@ -57,13 +57,13 @@
       "id": "MD-IMP-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "گردش جراحی تا پروتز، قطعات/لات و سهم بدون دوباره‌شماری",
       "observed": "Verified in Chromium Desktop (8.1s) and iPhone (12.0s) on v3.8.171 (track-a-batch2-acceptance.spec.ts) plus implants (23/23), implantCosting (41/41), implantMilestones (28/28), and implantPassport (5/5): surgery->prosthesis stage, component lot traceability (LOT-STR-2026), and non-double-counted 25M cost survive reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-IMP-ACCEPT-001.json",
-          "sha256": "40903d9616096613add247a87e05de75c0afe6bda1a43fca9ed5c0d4c81e9431"
+          "sha256": "adeae6999fd9f34e7ef306d85dcad881f12061711e69dd6f66e1f0d9661e76d6"
         }
       ]
     },
@@ -71,13 +71,13 @@
       "id": "MD-FIN-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "دریافت/استرداد، تطبیق مستقل، ضدثبت تکراری و ممیزی",
-      "observed": "Verified in Chromium browser on v3.8.168 (financial-acceptance-controls.spec.ts) plus independent finance (21/21), duplicatePayment (16/16), and auditLogger (6/6) suites: 10M treatment - 4M completed receipt = 6M debt; refunded (2M) and cancelled (1.5M) excluded.",
+      "observed": "Re-verified in Chromium browser on v3.8.171 (financial-acceptance-controls.spec.ts, 5.6s) plus independent finance (21/21), duplicatePayment (16/16), and auditLogger (6/6) suites: 10M treatment - 4M completed receipt = 6M debt; refunded (2M) and cancelled (1.5M) excluded.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-FIN-ACCEPT-001.json",
-          "sha256": "1ffa6d5ed086f66a15dda421d228716755a09cd1572a739d04cd452420d1f31a"
+          "sha256": "3a4f12db0213ab3a852f5a6b6c98ce506f2ef2931507224e9fef7178266ec56b"
         }
       ]
     },
@@ -85,13 +85,13 @@
       "id": "MD-INST-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "وصول جزئی/معوق/تسویه زودتر و تطبیق اصل قرارداد",
       "observed": "Verified in Chromium Desktop (7.5s) and iPhone (8.3s) on v3.8.171 (track-a-batch1-acceptance.spec.ts) plus installments (31/31): 12M principal - (2M down + 2.5M paid installment) = 7.5M remaining with overdue installment visible; early 7.5M settlement reconciles exact principal to 0 balance.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-INST-ACCEPT-001.json",
-          "sha256": "32ffebdd4498fdee5221d58a9f3e4e5c9ceb2a466938713b3b92a190da9844ec"
+          "sha256": "dadcf17eec585daa56df440350990f35eb3059adb31aca5bdb08e9f797c9eda6"
         }
       ]
     },
@@ -99,13 +99,13 @@
       "id": "MD-CHQ-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "وصول/برگشت/ابطال/جایگزینی و یک بار ثبت اثر مالی",
-      "observed": "Verified in Chromium browser on v3.8.168 (financial-acceptance-controls.spec.ts) plus chequeLifecycle (11/11), chequeValidation (23/23), and chequeSummary (13/13): cleared 3M payment cheque counted exactly once (debt 7M); bounced (2M) and cancelled (1M) excluded.",
+      "observed": "Re-verified in Chromium browser on v3.8.171 (financial-acceptance-controls.spec.ts, 5.4s) plus chequeLifecycle (11/11), chequeValidation (23/23), and chequeSummary (13/13): cleared 3M payment cheque counted exactly once (debt 7M); bounced (2M) and cancelled (1M) excluded.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-CHQ-ACCEPT-001.json",
-          "sha256": "8169d9058a3992f420890f1a2eb85c74500aca279f3466a1179f819fffa02ebc"
+          "sha256": "9bbb7ef7c4ffff789e42c92a8e2c385f7773298b6c373e47971689e52f31f475"
         }
       ]
     },
@@ -113,13 +113,13 @@
       "id": "MD-GUA-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "ضمانت درآمد نیست؛ استرداد واقعی و اقساط/ایمپلنت",
-      "observed": "Verified in Chromium browser on v3.8.168 (financial-acceptance-controls.spec.ts, guarantee-reminder.spec.ts, doctor-work-independence.spec.ts): 20M held guarantee cheque never counted as revenue; debt stays 10M; collateral return reminder appears only after actual 10M completed clinic receipt.",
+      "observed": "Re-verified in Chromium browser on v3.8.171 (financial-acceptance-controls.spec.ts 6.5s + guarantee-reminder.spec.ts 4.3s): 20M held guarantee cheque never counted as revenue; debt stays 10M; collateral return reminder appears only after actual 10M completed clinic receipt.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-GUA-ACCEPT-001.json",
-          "sha256": "da9dcf2e68a92dd26bc97f362b35eaf258802aa61b2ff4001502765ef1f8ea93"
+          "sha256": "dc25671b4172a0970514b86c37fbfce10609c320167d7a833faf73db1cad0f23"
         }
       ]
     },
@@ -127,13 +127,13 @@
       "id": "MD-DOC-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "تمام قراردادها و پزشک مالک؛ پرداخت مدیر، بستن ماه و ضدتسویه تکراری",
       "observed": "Verified in Chromium Desktop (3.7s) and iPhone (8.4s) on v3.8.171 (track-a-batch3-acceptance.spec.ts) plus doctorLedger (15/15), doctorShare (17/17), doctorWorkPeriod (6/6), doctorWorkDetailsLock (2/2), and phase7BackupAndSettlementLoop (3/3): (12M completed work - 2M lab) * 50% = 5M net doctor share unchanged by 5M clinic receipt, 3M bounced cheque, and 20M guarantee; itemized work-only breakdown and settlement ledger verified.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-DOC-ACCEPT-001.json",
-          "sha256": "cebf0f776d7cb9b8f648ac94a27beea50b4b56610aa6147e8f233dc50fc916e2"
+          "sha256": "203a4d9deb2a2a1cd21c1236e339087f89859f7b50335989c2c99575fa7c3607"
         }
       ]
     },
@@ -141,13 +141,13 @@
       "id": "MD-INS-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "مطالبه/رد/اصلاح، سهم بیمار/بیمه و تطبیق مستقل",
       "observed": "Verified in Chromium Desktop (8.3s) and iPhone (11.8s) on v3.8.171 (track-a-batch2-acceptance.spec.ts) plus insurance (51/51): approved 3.5M claim and rejected->resubmitted claim persist and reconcile independently across reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-INS-ACCEPT-001.json",
-          "sha256": "e8f9db2f544c17f3acba7c85e873409ee9ef2a621d0da0d5f6710aa624b45e4b"
+          "sha256": "72ab607295ea8e75b451648fc992f4f3a4331582d543064e1ba691db499d39b0"
         }
       ]
     },
@@ -155,13 +155,13 @@
       "id": "MD-INV-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "مصرف/برگشت هم‌زمان، موجودی، انقضا و لات",
       "observed": "Verified in Chromium Desktop (7.9s) and iPhone (11.7s) on v3.8.171 (track-a-batch2-acceptance.spec.ts): stock consumption (12->9) and return (9->10), lot (LOT-INV-99), and expiry (2026-12-30) persist accurately across reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-INV-ACCEPT-001.json",
-          "sha256": "b16d04a7a119808ab15a5226db9739aeb6bc77b07d28412f5c63365f5ab1d512"
+          "sha256": "dc162c0a43bac68878ea3b7c182370e6c25703325ccdeb0739f47df6c452518b"
         }
       ]
     },
@@ -169,13 +169,13 @@
       "id": "MD-RX-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "اعتبار داده، چاپ، مجوزها و بازخوانی پرونده",
       "observed": "Verified in Chromium Desktop (7.5s) and iPhone (8.5s) on v3.8.171 (track-a-batch3-acceptance.spec.ts) plus electronicPrescription (9/9), electronicPrescription.fhir (2/2), and patientMedicationGuide (5/5): valid 2-drug prescription renders and survives full reload with independent IndexedDB readback.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-RX-ACCEPT-001.json",
-          "sha256": "095171883ddd4e1e222692e375475b29e34fdeefb8d79aa2dc93652acdd1ea45"
+          "sha256": "e9958efd6e8a8f62fd82d3f6319df132dbc3a6e483b371ad1174d05c61d321af"
         }
       ]
     },
@@ -228,13 +228,13 @@
       "id": "MD-RPT-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "جمع‌ها و خروجی‌ها در برابر دفتر مستقل و دادهٔ پایدار",
       "observed": "Verified in Chromium Desktop (3.8s) and iPhone (8.9s) on v3.8.171 (track-a-batch3-acceptance.spec.ts): completed 6M clinic receipt reconciles accurately in Reports UI while refunded 2M receipt is excluded; verified across full page reload.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-RPT-ACCEPT-001.json",
-          "sha256": "66009f36f3158c1f15befc9c4b04a46fe2e671ccf2dd392a4d38f25161dc3bd8"
+          "sha256": "1adc4347a7589024a972b14f78fd11ff062650f9b81cde791d029dc02582a226"
         }
       ]
     },
@@ -287,13 +287,13 @@
       "id": "MD-LOCAL50K-ACCEPT-001",
       "status": "passed",
       "environment": "local_browser",
-      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+      "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
       "expected": "۵۰هزار پرونده با سابقه مرتبط، رسانه، مقادیر مستقل و p95/p99",
-      "observed": "Verified locally in Chromium IndexedDB on v3.8.168: 50,000 patients + 14,000 related rows (64,000 total) persisted and read back in 10,683ms; DOM strictly bounded to 50 rendered cards; 10-point search p95=74ms, p99=74ms (target <2000ms); pagination verified. Local browser only, not server staging.",
+      "observed": "Re-verified locally in Chromium IndexedDB on v3.8.171 (18.9s): 50,000 patients + 14,000 related rows (64,000 total) persisted and read back in 11,842ms; DOM strictly bounded to 50 rendered cards; 10-point search p95=73ms, p99=73ms (target <2000ms). Local browser only, not server staging.",
       "evidence": [
         {
           "path": "docs/acceptance/evidence/MD-LOCAL50K-ACCEPT-001.json",
-          "sha256": "4584c85fc9f40e28223d22b02e5c0e0f97b84c2d890dfcee1becbd1a2c40c82b"
+          "sha256": "09a20d2618af54bb2e8f9f5234a8acf49f46013dbba786c601c654fe91ff323c"
         }
       ]
     },

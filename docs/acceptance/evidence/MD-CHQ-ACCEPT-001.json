@@ -1,18 +1,18 @@
 {
   "controlId": "MD-CHQ-ACCEPT-001",
-  "version": "3.8.168",
-  "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
-  "executedAt": "2026-11-23T14:30:30Z",
+  "version": "3.8.171",
+  "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
+  "executedAt": "2026-11-23T20:39:07Z",
   "environment": "local_browser",
   "specs": [
-    "artifacts/minadent/e2e/financial-acceptance-controls.spec.ts (MD-CHQ-ACCEPT-001, 5.2s, PASSED)",
+    "artifacts/minadent/e2e/financial-acceptance-controls.spec.ts (MD-CHQ-ACCEPT-001, 5.4s, PASSED)",
     "artifacts/minadent/src/lib/chequeLifecycle.test.ts (11/11 PASSED)",
     "artifacts/minadent/src/lib/chequeValidation.test.ts (23/23 PASSED)",
     "artifacts/minadent/src/lib/chequeSummary.test.ts (13/13 PASSED)"
   ],
   "independentLedgerVerification": {
     "completedTreatment": 10000000,
-    "clearedChequeSingleEffect": 3000000,
+    "clearedChequeCountedOnce": 3000000,
     "bouncedChequeExcluded": 2000000,
     "cancelledChequeExcluded": 1000000,
     "expectedDebt": 7000000,

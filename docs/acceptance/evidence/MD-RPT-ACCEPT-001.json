@@ -1,7 +1,7 @@
 {
   "controlId": "MD-RPT-ACCEPT-001",
   "version": "3.8.171",
-  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
   "executedAt": "2026-11-23T20:31:40Z",
   "environment": "local_browser",
   "specs": [

@@ -357,7 +357,7 @@ function SyncIndicator() {
       onClick={() => {
         h.tap()
         if (hasFailed) navigate('/settings')
-        else if (isOnline) syncNow()
+        else if (isOnline) void syncNow(true)
       }}
       aria-label={label}
       title={label}
@@ -1381,7 +1381,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
       cleanupPolling()
       cleanupRealtime()
     }
-  }, [])
+  }, [profile?.id, profile?.clinic_id])
 
   // Immediate cloud pull on app foreground / screen unlock.
   // This is the MOST IMPORTANT sync trigger for mobile:

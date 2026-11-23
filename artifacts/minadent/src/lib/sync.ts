@@ -19,6 +19,7 @@ let failedCount = 0
 let lastSyncAt: string | null = null
 let syncTimer: ReturnType<typeof setTimeout> | null = null
 let activeRun: Promise<SyncResult> | null = null
+let followUpSyncRequested = false
 let maintenanceCount = 0
 let maintenanceTail: Promise<unknown> = Promise.resolve()
 let syncClinicId = ''
@@ -89,7 +90,23 @@ async function refreshPendingCount() {
   notify()
 }
 
-import { notifyDataChanged } from './realtimeSync'
+import { broadcastDataChange, isRealtimeActive, notifyDataChanged } from './realtimeSync'
+
+/**
+ * Clock-skew & late-arrival safety window (5 minutes).
+ * If Device A's clock is slightly behind Device B (or an insert was queued
+ * offline and committed later), stepping the incremental pull cursor back by
+ * 5 minutes guarantees `pullTable` never permanently skips it. `bulkPut` is
+ * strictly idempotent by primary key.
+ */
+const PULL_LOOKBACK_MS = 5 * 60 * 1000
+
+function getSafeLookbackCursor(lastSync: string | undefined): string {
+  if (!lastSync) return ''
+  const parsed = Date.parse(lastSync)
+  if (Number.isNaN(parsed)) return lastSync
+  return new Date(Math.max(0, parsed - PULL_LOOKBACK_MS)).toISOString()
+}
 
 export interface SyncResult {
   success: boolean
@@ -237,6 +254,7 @@ async function pullTable(tableName: TableName): Promise<number> {
   const metaKey = `${clinicId}:${tableName}`
   const meta = await db.sync_meta.get(metaKey)
   const lastSync = meta?.last_sync_at
+  const queryCursor = getSafeLookbackCursor(lastSync)
   const cursorColumn = INCREMENTAL_COLUMN[tableName] || 'updated_at'
   const table = (db as any)[tableName]
   let pageCursor: { timestamp: string; id: string } | null = null
@@ -252,8 +270,9 @@ async function pullTable(tableName: TableName): Promise<number> {
       .eq('clinic_id', clinicId)
       .order(cursorColumn, { ascending: true })
       .order('id', { ascending: true })
-    // Re-read the boundary timestamp on each tick, including equal-time late arrivals.
-    if (lastSync) query = query.gte(cursorColumn, lastSync)
+    // Re-read with a 5-minute clock-skew safety window so late arrivals or
+    // slightly-skewed mobile/desktop clocks can never be permanently skipped.
+    if (queryCursor) query = query.gte(cursorColumn, queryCursor)
     if (pageCursor) {
       const { timestamp, id } = pageCursor
       // Cursor values are server data; still reject query syntax rather than interpolate it.
@@ -351,18 +370,24 @@ async function pushQueue(): Promise<number> {
       if (entry.operation === 'insert') {
         // MOD-SYNC-010 | Write without the version column for tables whose
         // server copy does not have it yet.
-        //
-        // Sending `sync_version` to a table without that column is a hard
-        // 42703, so the write can never succeed no matter how often it is
-        // retried. Dropping the field costs the conflict check on those tables
-        // — but it is the difference between "this record reaches the server
-        // and we say we lost the check" and "this record never leaves the
-        // device". The entry still goes through the park-and-report path the
-        // first time, so the missing protection is stated out loud rather than
-        // assumed.
-        const body = tablesWithoutSyncVersion.has(entry.table_name) ? withoutSyncVersion(payload) : payload
+        // Stamp fresh `updated_at` on push so offline-created records arrive
+        // ahead of other devices' incremental pull cursors and are never skipped.
+        const rawBody = tablesWithoutSyncVersion.has(entry.table_name) ? withoutSyncVersion(payload) : payload
+        const freshUpdatedAt = nowISO()
+        const body =
+          rawBody &&
+          typeof rawBody === 'object' &&
+          INCREMENTAL_COLUMN[entry.table_name as TableName] !== 'created_at'
+            ? { ...rawBody, updated_at: freshUpdatedAt }
+            : rawBody
         const { error } = await supabase.from(entry.table_name).upsert(body, { onConflict: 'id' })
         if (error) throw error
+        if (body && typeof body === 'object' && 'updated_at' in body) {
+          const localTable = (db as any)[entry.table_name]
+          if (typeof localTable?.update === 'function') {
+            await Promise.resolve(localTable.update(entry.record_id, { updated_at: freshUpdatedAt })).catch(() => {})
+          }
+        }
       } else if (entry.operation === 'update') {
         // MOD-SYNC-009 | Optimistic concurrency on the update path.
         //
@@ -444,6 +469,16 @@ async function pushQueue(): Promise<number> {
       }
       if (entry.id) await db.sync_queue.delete(entry.id)
       pushedCount++
+      // Broadcast invalidation AFTER the write is durably committed on Supabase
+      // so peer devices (iPhone/Android/Doctor/Receptionist) pull the newly
+      // landed row immediately instead of racing ahead of the push.
+      try {
+        if (typeof broadcastDataChange === 'function') {
+          broadcastDataChange(entry.table_name, entry.operation, entry.record_id)
+        }
+      } catch {
+        /* non-critical */
+      }
       // MOD-SYNC-010 | `tablesWithoutSyncVersion` is deliberately NOT cleared
       // here, and there is no other removal path in the session.
       //
@@ -563,13 +598,22 @@ async function fullSync(): Promise<SyncResult> {
   if (maintenanceCount > 0) {
     return { success: false, pushed: 0, pulled: 0, errors: ['بازیابی یا نگهداری داده در حال انجام است'] }
   }
-  if (activeRun) return activeRun
+  if (activeRun) {
+    followUpSyncRequested = true
+    return activeRun
+  }
   const run = performFullSync()
   activeRun = run
   try {
     return await run
   } finally {
     if (activeRun === run) activeRun = null
+    if (followUpSyncRequested && maintenanceCount === 0) {
+      followUpSyncRequested = false
+      if (typeof navigator === 'undefined' || navigator.onLine) {
+        enqueueSync(150)
+      }
+    }
   }
 }
 
@@ -764,14 +808,25 @@ export async function initialSync(): Promise<SyncResult> {
   }
 }
 
-export async function syncNow(): Promise<SyncResult> {
+export async function syncNow(forceReconcile = false): Promise<SyncResult> {
   // An invalidation may arrive after the active pass already read its table.
   // Wait for that pass, then request a fresh one instead of returning stale work.
   if (activeRun) await activeRun
+  if (forceReconcile && CLINIC_ID) {
+    // Full cloud reconcile: clear incremental cursors for the active clinic so
+    // any record created on another device (even offline hours ago) is pulled.
+    for (const table of TABLE_NAMES) {
+      await db.sync_meta.put({ table_name: `${CLINIC_ID}:${table}`, last_sync_at: '' })
+    }
+  }
   return await fullSync()
 }
 
-export function enqueueSync(delay = 1000): void {
+export function enqueueSync(delay = 150): void {
+  if (activeRun) {
+    followUpSyncRequested = true
+    return
+  }
   if (syncTimer) clearTimeout(syncTimer)
   syncTimer = setTimeout(() => fullSync(), delay)
 }
@@ -826,7 +881,7 @@ export async function queueOperation(
       await refreshPendingCount()
       void logAudit(tableName, operation, recordId)
       notifyDataChanged(tableName, operation, recordId, data)
-      if (typeof navigator !== 'undefined' && navigator.onLine) enqueueSync(1000)
+      if (typeof navigator !== 'undefined' && navigator.onLine) enqueueSync(150)
     })
   // A caller may be composing a larger atomic ledger write. Observers and
   // audit logging must neither see a rollback nor inherit its limited stores.
@@ -863,14 +918,21 @@ export function initSyncEngine(): () => void {
   window.addEventListener('focus', handleVisibility)
   document.addEventListener('visibilitychange', handleVisibility)
 
+  let lastPollAt = 0
   const interval = setInterval(() => {
     // Prevent mobile battery drain & overheating: pause periodic polling when app is in the background.
     // When foregrounded, visibilitychange/focus instantly triggers fullSync().
     if (typeof document !== 'undefined' && document.hidden) return
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return
+    const now = Date.now()
+    // Adaptive sync cadence: 8s fast-poll when Realtime WebSocket is disconnected
+    // (e.g. mobile Safari or flaky cellular), 30s heartbeat when Realtime is live.
+    const cadenceMs = isRealtimeActive() ? 30000 : 8000
+    if (now - lastPollAt >= cadenceMs) {
+      lastPollAt = now
       fullSync()
     }
-  }, 30000)
+  }, 4000)
 
   return () => {
     window.removeEventListener('online', handleOnline)

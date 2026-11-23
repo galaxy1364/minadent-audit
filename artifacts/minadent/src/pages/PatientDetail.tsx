@@ -71,6 +71,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { tileThemes, getHashColor } from '../lib/colors'
+import { useDataRefresh } from '../lib/realtimeSync'
 import {
   fetchPatient,
   updatePatient,
@@ -763,6 +764,27 @@ export default function PatientDetail() {
   useEffect(() => {
     loadTabData()
   }, [loadTabData])
+
+  // Live cross-device refresh: when a doctor adds a treatment/prescription or
+  // receptionist records a payment on another device, this dossier updates immediately.
+  useDataRefresh(
+    [
+      'patients',
+      'treatments',
+      'payments',
+      'appointments',
+      'lab_orders',
+      'implant_cases',
+      'prescriptions',
+      'cheques',
+      'installments',
+      'radiology_images',
+      'tooth_records',
+    ],
+    () => {
+      void Promise.all([loadPatient(), loadTabData()])
+    }
+  )
 
   // ===========================================================================
   // Handlers

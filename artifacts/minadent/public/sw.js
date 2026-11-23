@@ -5,13 +5,15 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v3.8.160'
+const CACHE_NAME = 'minadent-v3.8.161'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/apple-touch-icon.png',
   '/apple-touch-icon-precomposed.png',
+  '/favicon-32.png',
   '/icon-192.png',
+  '/icon-maskable-192.png',
   '/icon-512.png',
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
 ]
@@ -72,9 +74,17 @@ self.addEventListener('message', (event) => {
   }
 })
 
-// Push notifications handling for clinical alerts, reminders, and bounced cheques
+// Push notifications handling for clinical alerts, reminders, and bounced cheques.
+// Always displays the official Minadent brand logo (icon + badge) and updates the
+// Home Screen app badge so mobile users receive persistent live alerts.
 self.addEventListener('push', (event) => {
-  let data = { title: 'مینادنت — کلینیک دندانپزشکی', body: 'اعلان جدید در سامانه ثبت شد', url: '/#/reminders' }
+  let data = {
+    title: 'مینادنتال — سامانه هوشمند کلینیک',
+    body: 'اعلان جدید در سامانه ثبت شد',
+    url: '/#/reminders',
+    tag: 'minadent-live-alert',
+    badgeCount: 1,
+  }
   try {
     if (event.data) {
       const parsed = event.data.json()
@@ -87,14 +97,49 @@ self.addEventListener('push', (event) => {
   }
   const options = {
     body: data.body,
-    icon: '/icon-192.png',
-    badge: '/favicon-32.png',
+    icon: data.icon || '/icon-192.png',
+    badge: data.badge || '/icon-192.png',
+    tag: data.tag || 'minadent-live-alert',
+    renotify: true,
+    timestamp: Date.now(),
     dir: 'rtl',
     lang: 'fa',
-    data: data.url || '/#/reminders',
-    vibrate: [150, 50, 150],
+    data: { url: data.url || '/#/reminders' },
+    vibrate: [180, 70, 180],
+    actions: [{ action: 'open', title: 'مشاهده در مینادنتال', icon: '/icon-192.png' }],
   }
-  event.waitUntil(self.registration.showNotification(data.title, options))
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(data.title, options),
+      self.navigator && typeof self.navigator.setAppBadge === 'function'
+        ? self.navigator.setAppBadge(Number(data.badgeCount) || 1).catch(() => {})
+        : Promise.resolve(),
+    ])
+  )
+})
+
+// Keep live push subscriptions alive when Android/iOS rotates endpoints in the background.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const appKey = event.oldSubscription?.options?.applicationServerKey
+        const renewed = appKey
+          ? await self.registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: appKey,
+            })
+          : await self.registration.pushManager.getSubscription()
+        if (!renewed) return
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        for (const client of clients) {
+          client.postMessage({ type: 'PUSH_SUBSCRIPTION_CHANGED', subscription: renewed.toJSON() })
+        }
+      } catch {
+        // Client will silently re-sync on next app launch via ensureLivePushSubscription().
+      }
+    })()
+  )
 })
 
 // Tapping a reminder notification focuses an already-open tab if one
@@ -102,18 +147,25 @@ self.addEventListener('push', (event) => {
 // behavior so the notification actually leads somewhere useful.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const targetUrl = event.notification.data || '/#/reminders'
+  const rawData = event.notification.data
+  const rawUrl = typeof rawData === 'string' ? rawData : rawData?.url || '/#/reminders'
+  const targetUrl = new URL(rawUrl, self.location.origin).href
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ('focus' in client) {
-          client.focus()
-          if ('navigate' in client && targetUrl) client.navigate(targetUrl)
-          return
+    Promise.all([
+      self.navigator && typeof self.navigator.clearAppBadge === 'function'
+        ? self.navigator.clearAppBadge().catch(() => {})
+        : Promise.resolve(),
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            client.focus()
+            if ('navigate' in client && targetUrl) client.navigate(targetUrl)
+            return
+          }
         }
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl)
-    })
+        if (self.clients.openWindow) return self.clients.openWindow(targetUrl)
+      }),
+    ])
   )
 })
 

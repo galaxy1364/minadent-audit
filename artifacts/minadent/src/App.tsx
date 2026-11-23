@@ -5,6 +5,12 @@ import { initialSync } from './lib/sync'
 import { runAutoBackupIfNeeded } from './lib/autoBackup'
 import { DemoBanner } from './components/DemoBanner'
 import { logError } from './lib/errorLog'
+import { isDemoMode } from './lib/demoMode'
+import {
+  attachPushSubscriptionChangeListener,
+  clearAppNotificationBadge,
+  ensureLivePushSubscription,
+} from './lib/notifications'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -99,6 +105,21 @@ function SyncOnMount() {
     if (!profile) return
     void initialSync().catch((error) => console.warn('[sync] initial refresh failed', error))
     void runAutoBackupIfNeeded()
+    clearAppNotificationBadge()
+    if (isDemoMode()) return
+    void ensureLivePushSubscription()
+    const detachPush = attachPushSubscriptionChangeListener()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        clearAppNotificationBadge()
+        void ensureLivePushSubscription()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      detachPush()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [profile])
   return null
 }

@@ -15,6 +15,10 @@
 //    of any open tab.
 import { supabase } from './supabase'
 
+/** Official Minadent app logo assets shown on every OS / mobile push notification. */
+export const NOTIFICATION_LOGO_ICON = '/icon-192.png'
+export const NOTIFICATION_LOGO_BADGE = '/icon-192.png'
+
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
   if (!('Notification' in window)) return 'denied'
   if (Notification.permission === 'granted' || Notification.permission === 'denied') return Notification.permission
@@ -26,24 +30,45 @@ export function getNotificationPermission(): NotificationPermission | 'unsupport
   return Notification.permission
 }
 
-export async function showReminderNotification(title: string, body: string, tag: string) {
+export async function showReminderNotification(
+  title: string,
+  body: string,
+  tag: string,
+  url: string = '/#/reminders'
+) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return
+  const options: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
+    body,
+    tag,
+    icon: NOTIFICATION_LOGO_ICON,
+    badge: NOTIFICATION_LOGO_BADGE,
+    dir: 'rtl',
+    lang: 'fa',
+    renotify: true,
+    vibrate: [180, 70, 180],
+    data: { url },
+  }
   try {
     if ('serviceWorker' in navigator) {
       const reg = await navigator.serviceWorker.ready
-      await reg.showNotification(title, {
-        body,
-        tag,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
-        dir: 'rtl',
-        lang: 'fa',
-      } as NotificationOptions)
+      await reg.showNotification(title, options)
     } else {
-      new Notification(title, { body, tag })
+      new Notification(title, options)
     }
   } catch {
     /* notification failed silently — non-critical */
+  }
+}
+
+/** Clears the Home Screen PWA unread badge when the user opens or returns to the app. */
+export function clearAppNotificationBadge(): void {
+  try {
+    const nav = navigator as Navigator & { clearAppBadge?: () => Promise<void> }
+    if (typeof nav.clearAppBadge === 'function') {
+      void nav.clearAppBadge().catch(() => {})
+    }
+  } catch {
+    /* badge API unsupported */
   }
 }
 
@@ -188,6 +213,65 @@ export async function subscribeToPush(): Promise<{ ok: boolean; error?: string }
   } catch (e: any) {
     return { ok: false, error: e?.message || 'ثبت اعلان‌های Push ناموفق بود' }
   }
+}
+
+/**
+ * Silent keep-alive for phones/browsers where the user has ALREADY granted
+ * notification permission: renews any rotated/expired PushSubscription and
+ * refreshes `last_seen_at` in Supabase so live notifications never silently die.
+ * Never prompts for permission if the user has not opted in.
+ */
+export async function ensureLivePushSubscription(): Promise<{ active: boolean }> {
+  if (!isPushSupported() || Notification.permission !== 'granted') {
+    return { active: false }
+  }
+  try {
+    const { data: userData } = await supabase.auth.getUser()
+    const userId = userData?.user?.id
+    if (!userId) return { active: false }
+
+    const reg = await navigator.serviceWorker.ready
+    let sub = await reg.pushManager.getSubscription()
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      })
+    }
+    const json = sub.toJSON()
+    if (!sub.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+      return { active: false }
+    }
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        user_id: userId,
+        endpoint: sub.endpoint,
+        p256dh: json.keys.p256dh,
+        auth_key: json.keys.auth,
+        user_agent: navigator.userAgent,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: 'endpoint' }
+    )
+    return { active: !error }
+  } catch {
+    return { active: false }
+  }
+}
+
+/** Listens for service-worker PUSH_SUBSCRIPTION_CHANGED broadcasts and re-syncs
+ * the rotated endpoint to Supabase immediately. Returns an unsubscribe cleanup. */
+export function attachPushSubscriptionChangeListener(): () => void {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return () => {}
+  }
+  const onMessage = (event: MessageEvent) => {
+    if (event.data?.type === 'PUSH_SUBSCRIPTION_CHANGED') {
+      void ensureLivePushSubscription()
+    }
+  }
+  navigator.serviceWorker.addEventListener('message', onMessage)
+  return () => navigator.serviceWorker.removeEventListener('message', onMessage)
 }
 
 /** Opts this device out: unsubscribes from the browser's push service and

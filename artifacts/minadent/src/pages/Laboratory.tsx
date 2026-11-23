@@ -1982,7 +1982,7 @@ export default function Laboratory() {
                     // date staff already deliberately chose or edited.
                     const suggested =
                       !orderForm.deadline && !editingOrder
-                        ? new Date(Date.now() + (typicalTurnaroundDays[v] ?? 7) * 86400000).toISOString().slice(0, 10)
+                        ? clinicLocalDate(new Date(Date.now() + (typicalTurnaroundDays[v] ?? 7) * 86400000))
                         : orderForm.deadline
                     setOrderForm((p) => ({ ...p, work_type: v, deadline: suggested }))
                   }}

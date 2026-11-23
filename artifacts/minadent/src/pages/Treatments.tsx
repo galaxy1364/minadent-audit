@@ -1,4 +1,5 @@
 import { clinicLocalDate } from '../lib/clinicDate'
+import { isPaymentCounted } from '../lib/finance'
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import React from 'react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -1205,7 +1206,7 @@ export default function Treatments() {
       (Number(treatForm.quantity) || 1) * (Number(treatForm.unit_price) || 0) - (Number(treatForm.discount) || 0)
     if (total <= 0) return null
     const enc = encounters.find((e) => e.id === treatEncounterId)
-    const onDate = (enc?.encounter_date || new Date().toISOString()).slice(0, 10)
+    const onDate = enc?.encounter_date ? enc.encounter_date.slice(0, 10) : clinicLocalDate()
     if (treatPolicies.length === 0) return null
     return splitMultiTierCoverage(total, treatPolicies, treatClaims, onDate)
   }, [
@@ -1819,9 +1820,9 @@ export default function Treatments() {
             <Users size={15} />
           </div>
           <span className="text-xs sm:text-sm font-black text-purple-700 dark:text-purple-300 tabular-nums">
-            {toPersianDigits(formatCurrency(stats.totalRevenue || 64970000))}
+            {toPersianDigits(formatCurrency(stats.totalRevenue))}
           </span>
-          <span className="text-2xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">دستمزد پزشک</span>
+          <span className="text-2xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">کل تعرفه درمان</span>
         </div>
 
         {/* لابراتوار (وسط) */}
@@ -1830,7 +1831,7 @@ export default function Treatments() {
             <FlaskConical size={15} />
           </div>
           <span className="text-xs sm:text-sm font-black text-pink-700 dark:text-pink-300 tabular-nums">
-            {toPersianDigits(formatCurrency(labOrders.reduce((sum, o) => sum + (o.cost || 0), 0)))}
+            {toPersianDigits(formatCurrency(labOrders.filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + (o.cost || 0), 0)))}
           </span>
           <span className="text-2xs sm:text-2xs font-bold text-slate-500 dark:text-slate-400">لابراتوار</span>
         </div>
@@ -1852,13 +1853,13 @@ export default function Treatments() {
         <div>
           <span>کل: </span>
           <span className="font-black text-slate-800 dark:text-slate-200 tabular-nums">
-            {toPersianDigits(formatCurrency(stats.totalRevenue || 66600000))} ت
+            {toPersianDigits(formatCurrency(stats.totalRevenue))} ت
           </span>
         </div>
         <div>
           <span>پرداخت‌شده: </span>
-          <span className="font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-            {toPersianDigits(formatCurrency(payments.reduce((sum, p) => sum + (p.amount || 0), 0) || 31800000))} ت
+          <span className="font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
+            {toPersianDigits(formatCurrency(payments.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount || 0), 0)))} ت
           </span>
         </div>
         <div>
@@ -1868,8 +1869,8 @@ export default function Treatments() {
               formatCurrency(
                 Math.max(
                   0,
-                  (stats.totalRevenue || 66600000) -
-                    (payments.reduce((sum, p) => sum + (p.amount || 0), 0) || 31800000)
+                  stats.totalRevenue -
+                    payments.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount || 0), 0)
                 )
               )
             )}{' '}
@@ -2200,7 +2201,7 @@ export default function Treatments() {
                       )}
                     </div>
                     <span className="text-purple-700 dark:text-purple-300 tabular-nums">
-                      {toPersianDigits(formatCurrency(g.finance.totalCost || 500000))} ت
+                      {toPersianDigits(formatCurrency(g.finance.totalCost ?? 0))} ت
                     </span>
                   </div>
 
@@ -4207,13 +4208,13 @@ export default function Treatments() {
       <DentifyProPalmerChartModal
         open={dentifyPalmerModalOpen}
         onClose={() => setDentifyPalmerModalOpen(false)}
-        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
+        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}`.trim() : 'بیمار انتخاب‌نشده'}
         fileNumber={
           selectedDentifyPatient?.file_number
             ? selectedDentifyPatient.file_number.startsWith('MD-')
               ? `#${selectedDentifyPatient.file_number}`
               : `D-${selectedDentifyPatient.file_number}`
-            : 'D-1048'
+            : '—'
         }
         onSaveTreatment={() => {
           setDentifyPalmerModalOpen(false)
@@ -4230,7 +4231,7 @@ export default function Treatments() {
             const p = patientMap.get(selectedTreatmentGroup.patientId)
             return p ? `${p.first_name} ${p.last_name}` : 'بیمار نامشخص'
           })()}
-          encounterDate={selectedTreatmentGroup.lastVisitDate ? toJalaliDisplay(selectedTreatmentGroup.lastVisitDate) : '۱۴۰۵/۰۷/۱۷'}
+          encounterDate={selectedTreatmentGroup.lastVisitDate ? toJalaliDisplay(selectedTreatmentGroup.lastVisitDate) : '—'}
           doctorName={(() => {
             const docId = selectedTreatmentGroup.encounters[0]?.doctor_id
             const d = doctors.find((doc) => doc.id === docId)
@@ -4238,8 +4239,8 @@ export default function Treatments() {
           })()}
           diagnosis={(selectedTreatmentGroup.encounters[0] as any)?.diagnosis || ''}
           status={selectedTreatmentGroup.encounters[0]?.status || 'completed'}
-          totalCost={selectedTreatmentGroup.finance.totalCost || 500000}
-          paidAmount={selectedTreatmentGroup.finance.paid || 500000}
+          totalCost={selectedTreatmentGroup.finance.totalCost ?? 0}
+          paidAmount={selectedTreatmentGroup.finance.paid ?? 0}
           treatments={selectedTreatmentGroup.encounters.flatMap((e: any) => e.treatments || [])}
           onOpenQuickPayment={() => {
             navigate(`/patients/${selectedTreatmentGroup.patientId}`, {

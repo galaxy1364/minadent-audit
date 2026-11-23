@@ -1,4 +1,5 @@
 // WaitingList.tsx - Persian RTL Dental Clinic Waiting List Management
+import { clinicLocalDate } from '../lib/clinicDate'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -369,7 +370,7 @@ export default function WaitingList() {
       confirmLabel: 'ایجاد نوبت در تقویم',
       onConfirm: async () => {
         try {
-          const today = new Date().toISOString().split('T')[0]
+          const today = clinicLocalDate()
           const startDate = e.preferred_date || today
           const startTime = e.preferred_time || '09:00'
           const endTime = addMinutes(startTime, 30)

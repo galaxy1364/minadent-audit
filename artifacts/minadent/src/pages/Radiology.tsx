@@ -1,4 +1,5 @@
 // Radiology.tsx - Persian RTL Dental Clinic Radiology Management
+import { clinicLocalDate } from '../lib/clinicDate'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -164,7 +165,7 @@ export default function Radiology() {
       tooth_number: '',
       image_url: '',
       description: '',
-      taken_at: new Date().toISOString().split('T')[0],
+      taken_at: clinicLocalDate(),
       notes: '',
     })
     setUploadWizardStep(0)
@@ -225,7 +226,7 @@ export default function Radiology() {
         includeHtmlPortfolio: true,
         onProgress: (_curr, _tot, msg) => setZipProgressText(msg),
       })
-      const filename = `Radiology_Archive_${fallbackPatient.file_number || 'Export'}_${toJalaliString(new Date().toISOString()).replace(/\//g, '-')}.zip`
+      const filename = `Radiology_Archive_${fallbackPatient.file_number || 'Export'}_${toJalaliString(clinicLocalDate()).replace(/\//g, '-')}.zip`
       downloadBlob(blob, filename)
       chimes.playSuccess()
       showToast('success', `آرشیو ZIP با موفقیت دانلود شد (${toPersianDigits(targetImages.length)} تصویر)`)

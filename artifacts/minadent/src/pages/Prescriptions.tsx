@@ -1,4 +1,5 @@
 // Prescriptions.tsx - Persian RTL Dental Clinic Prescriptions Management
+import { clinicLocalDate } from '../lib/clinicDate'
 import React from 'react'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { GlyphPrescriptions } from '../components/ModuleGlyphs'
@@ -8,7 +9,7 @@ import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { buildPrintDocument } from '../lib/printDocument'
+import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { readChartHandoff } from '../lib/chartHandoff'
@@ -267,9 +268,9 @@ export default function Prescriptions() {
     const total = prescriptions.length
     const active = prescriptions.filter((p) => p.status === 'active').length
     const completed = prescriptions.filter((p) => p.status === 'completed').length
+    const nowInfo = getJalaliMonthYear(clinicLocalDate())
     const thisMonth = prescriptions.filter((p) => {
       const info = getJalaliMonthYear(p.created_at)
-      const nowInfo = getJalaliMonthYear(new Date().toISOString())
       return info.year === nowInfo.year && info.month === nowInfo.month
     }).length
     return { total, active, completed, thisMonth }
@@ -345,12 +346,14 @@ export default function Prescriptions() {
         .footer { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; }
         @media print { body { padding: 12px; } }
       `
+    const safePatientName = escapeHtml(patientName(p))
+    const safeDoctorName = escapeHtml(doctorName(p))
     const rxBody = `
         <div class="header"><h1>کلینیک دندانپزشکی مینا</h1><p>نسخه‌ی دارویی</p></div>
         <div class="meta">
-          <span><b>بیمار:</b> ${patientName(p)}</span>
-          <span><b>پزشک:</b> ${doctorName(p)}</span>
-          <span><b>تاریخ:</b> ${toJalaliStringPretty(p.created_at)}</span>
+          <span><b>بیمار:</b> ${safePatientName}</span>
+          <span><b>پزشک:</b> ${safeDoctorName}</span>
+          <span><b>تاریخ:</b> ${escapeHtml(toJalaliStringPretty(p.created_at))}</span>
         </div>
         ${trackingBadge ? `<div style="margin-bottom: 16px;">${trackingBadge}</div>` : ''}
         <table>
@@ -358,19 +361,21 @@ export default function Prescriptions() {
           <tbody>
             ${items
               .map((m, i) => {
-                const irc = m.irc_code || 'IRC-1228' + (100000000000 + i * 11111111).toString().slice(0, 12)
+                const ircHtml = m.irc_code
+                  ? `<span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">${escapeHtml(toPersianDigits(m.irc_code))}</span>`
+                  : `<span style="color: #64748b;">ثبت نشده</span>`
                 return `<tr>
                 <td>${toPersianDigits(i + 1)}</td>
-                <td><b>${m.name || '-'}</b></td>
-                <td dir="ltr" style="font-family: monospace; font-size: 11px; text-align: center;"><span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">${toPersianDigits(irc)}</span></td>
-                <td>${m.dose || '-'}</td>
-                <td>${m.frequency || '-'}</td>
+                <td><b>${escapeHtml(m.name || '-')}</b></td>
+                <td dir="ltr" style="font-family: monospace; font-size: 11px; text-align: center;">${ircHtml}</td>
+                <td>${escapeHtml(m.dose || '-')}</td>
+                <td>${escapeHtml(m.frequency || '-')}</td>
               </tr>`
               })
               .join('')}
           </tbody>
         </table>
-        ${p.notes ? `<div class="notes"><b>یادداشت:</b> ${p.notes}</div>` : ''}
+        ${p.notes ? `<div class="notes"><b>یادداشت:</b> ${escapeHtml(p.notes)}</div>` : ''}
         <div class="footer"><span>مینادنت — سیستم مدیریت کلینیک</span><span>امضا و مهر پزشک</span></div>
       `
     win.document.write(buildPrintDocument({ title: `نسخه — ${patientName(p)}`, styles: rxStyles, bodyHtml: rxBody }))
@@ -391,13 +396,11 @@ export default function Prescriptions() {
   const handleCopyFhirR4 = (p: PrescriptionWithRelations) => {
     h.tap()
     try {
-      const pat = patientMap.get(p.patient_id) || {
-        id: p.patient_id,
-        first_name: 'بیمار',
-        last_name: 'کلینیک',
-        national_id: '0000000000',
-        birth_date: '1990-01-01',
-        gender: 'male',
+      const pat = patientMap.get(p.patient_id)
+      if (!pat) {
+        chimes.playWarning()
+        showToast('error', 'اطلاعات پرونده بیمار برای خروجی استاندارد FHIR R4 یافت نشد')
+        return
       }
       const doc = p.doctor || { id: p.doctor_id || 'doc-1', name: doctorName(p), specialty: 'دندانپزشک' }
       const bundle = exportPrescriptionToFhirCollection(p, pat as any, doc as any)
@@ -999,7 +1002,7 @@ export default function Prescriptions() {
             h.confirm()
             openCreateModal()
           }}
-          className="px-4 py-2 min-h-[44px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
+          className="px-4 py-2 min-h-[44px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
           aria-label="افزودن"
         >
           <Plus size={16} strokeWidth={2.6} />
@@ -1511,13 +1514,13 @@ export default function Prescriptions() {
       <DentifyProPrescriptionModal
         open={dentifyRxModalOpen}
         onClose={() => setDentifyRxModalOpen(false)}
-        patientName={dentifyRxPatient ? `${dentifyRxPatient.first_name} ${dentifyRxPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={dentifyRxPatient?.file_number ? (dentifyRxPatient.file_number.startsWith('MD-') ? `#${dentifyRxPatient.file_number}` : `D-${dentifyRxPatient.file_number}`) : 'D-1048'}
-        nationalId={dentifyRxPatient?.national_id || '0012847591'}
-        phone={dentifyRxPatient?.phone || '09123456789'}
-        allergies={dentifyRxPatient?.allergies || 'دیابت کنترل شده، حساسیت به پنی‌سیلین'}
-        doctorName="دکتر مهدی امیری"
-        doctorMedicalCode="۱۲۸۴۷"
+        patientName={dentifyRxPatient ? `${dentifyRxPatient.first_name} ${dentifyRxPatient.last_name}`.trim() : 'بیمار انتخاب‌نشده'}
+        patientFileCode={dentifyRxPatient?.file_number ? (dentifyRxPatient.file_number.startsWith('MD-') ? `#${dentifyRxPatient.file_number}` : `D-${dentifyRxPatient.file_number}`) : '—'}
+        nationalId={dentifyRxPatient?.national_id || '—'}
+        phone={dentifyRxPatient?.phone || '—'}
+        allergies={dentifyRxPatient?.allergies || 'حساسیت دارویی ثبت نشده'}
+        doctorName={doctors[0] ? formatDoctorTitle(doctors[0].name || doctors[0].specialty, 'پزشک') : 'پزشک معالج'}
+        doctorMedicalCode={doctors[0]?.medical_council_number || doctors[0]?.license_number || '—'}
         onSuccess={() => loadData()}
       />
     </div>

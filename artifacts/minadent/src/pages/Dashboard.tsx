@@ -34,10 +34,13 @@ import {
   fetchAppointments,
   fetchPatients,
   fetchPayments,
+  fetchTreatments,
   fetchLabOrders,
   fetchImplantCases,
   fetchCheques,
 } from '../lib/api'
+import { calcAllPatientBalances } from '../lib/finance'
+import { subscribeSync } from '../lib/sync'
 import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import type {
   AppointmentWithRelations,
@@ -98,6 +101,7 @@ function AdminDashboard({ role }: { role: string }) {
   const [labWorkOrderOpen, setLabWorkOrderOpen] = useState(false)
 
   const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [_totalOutstanding, setTotalOutstanding] = useState(0)
   const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
@@ -107,23 +111,27 @@ function AdminDashboard({ role }: { role: string }) {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (isRefresh = false, silent = false) => {
+    if (isRefresh && !silent) setRefreshing(true)
     try {
-      const [statsData, apptsData, patientsData, paymentsData, implantsData, labsData, chequesData] =
+      const [statsData, apptsData, patientsData, pays, trts, implCases, labsData, chequesData] =
         await Promise.all([
           fetchDashboardStats(),
           fetchAppointments(),
           fetchPatients(),
           fetchPayments(),
+          fetchTreatments(),
           fetchImplantCases(),
           fetchLabOrders(),
           fetchCheques(),
         ])
+      const { totalOutstanding } = calcAllPatientBalances(pays, trts, implCases)
+      setTotalOutstanding(totalOutstanding)
       setStats(statsData)
       setAppointments(apptsData)
       setPatients(patientsData)
-      setPayments(paymentsData)
-      setImplantCases(implantsData)
+      setPayments(pays)
+      setImplantCases(implCases)
       setLabOrders(labsData)
       setCheques(chequesData)
     } catch (err) {
@@ -138,10 +146,20 @@ function AdminDashboard({ role }: { role: string }) {
     loadData()
   }, [loadData])
 
+  // Auto-refresh Dashboard silently after background cloud sync finishes (MOD-FIX-021)
+  useEffect(() => {
+    let last = ''
+    return subscribeSync((status) => {
+      if (last === 'syncing' && status !== 'syncing') {
+        loadData(true, true)
+      }
+      last = status
+    })
+  }, [loadData])
+
   const handleRefresh = useCallback(async () => {
-    setRefreshing(true)
     h.tap()
-    await loadData()
+    await loadData(true)
   }, [loadData])
 
   const ptr = usePullToRefresh(handleRefresh)

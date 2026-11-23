@@ -5,13 +5,14 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v3.8.178'
+const CACHE_NAME = 'minadent-v3.8.179'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/apple-touch-icon.png',
   '/apple-touch-icon-precomposed.png',
   '/favicon-32.png',
+  '/badge-96.png',
   '/icon-192.png',
   '/icon-maskable-192.png',
   '/icon-512.png',
@@ -98,7 +99,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body,
     icon: data.icon || '/icon-192.png',
-    badge: data.badge || '/icon-192.png',
+    badge: data.badge || '/badge-96.png',
     tag: data.tag || 'minadent-live-alert',
     renotify: true,
     timestamp: Date.now(),

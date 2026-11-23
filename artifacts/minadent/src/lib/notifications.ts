@@ -17,7 +17,7 @@ import { supabase } from './supabase'
 
 /** Official Minadent app logo assets shown on every OS / mobile push notification. */
 export const NOTIFICATION_LOGO_ICON = '/icon-192.png'
-export const NOTIFICATION_LOGO_BADGE = '/icon-192.png'
+export const NOTIFICATION_LOGO_BADGE = '/badge-96.png'
 
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
   if (!('Notification' in window)) return 'denied'

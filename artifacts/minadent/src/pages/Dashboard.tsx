@@ -40,7 +40,7 @@ import {
   fetchImplantCases,
   fetchCheques,
 } from '../lib/api'
-import { calcAllPatientBalances } from '../lib/finance'
+import { calcAllPatientBalances, isPaymentCounted } from '../lib/finance'
 import { subscribeSync } from '../lib/sync'
 import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import type {
@@ -176,22 +176,25 @@ function AdminDashboard({ role }: { role: string }) {
 
   const todayRevenue = useMemo(() => {
     return payments
-      .filter((p) => (p.payment_date || '').slice(0, 10) === todayStr && (p as any).type !== 'refund')
+      .filter((p) => (p.payment_date || '').slice(0, 10) === todayStr && isPaymentCounted(p))
       .reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
   }, [payments, todayStr])
 
   const pendingLabsCount = useMemo(
-    () => labOrders.filter((l) => l.status !== 'delivered' && l.status !== 'received').length,
+    () => labOrders.filter((l) => l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled').length,
     [labOrders]
   )
 
   const activeImplantsCount = useMemo(
-    () => implantCases.filter((c) => (c as any).status !== 'completed').length,
+    () => implantCases.filter((c) => c.stage !== 'completed' && c.success_status !== 'failed').length,
     [implantCases]
   )
 
   const dueChequesCount = useMemo(
-    () => cheques.filter((c) => c.status === 'pending' || c.status === 'bounced').length,
+    () =>
+      cheques.filter(
+        (c) => (c.purpose || 'payment') !== 'guarantee' && (c.status === 'pending' || c.status === 'bounced'),
+      ).length,
     [cheques]
   )
 
@@ -440,7 +443,16 @@ function AdminDashboard({ role }: { role: string }) {
             </span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-            <div className="h-full rounded-full bg-cyan-500 w-1/2" />
+            <div
+              className="h-full rounded-full bg-cyan-600 transition-all duration-300"
+              style={{
+                width: `${
+                  pendingLabsCount + activeImplantsCount > 0
+                    ? Math.min(100, Math.max(15, Math.round((pendingLabsCount / (pendingLabsCount + activeImplantsCount)) * 100)))
+                    : 0
+                }%`,
+              }}
+            />
           </div>
         </button>
       </section>
@@ -497,7 +509,7 @@ function AdminDashboard({ role }: { role: string }) {
                 <button
                   type="button"
                   onClick={() => navigate('/appointments')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition-colors touch-manipulation"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer transition-colors touch-manipulation"
                 >
                   <Plus size={13} />
                   مدیریت نوبت‌ها
@@ -554,7 +566,7 @@ function AdminDashboard({ role }: { role: string }) {
             <button
               type="button"
               onClick={() => navigate('/appointments')}
-              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer min-h-[44px] px-2 inline-flex items-center touch-manipulation"
+              className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer min-h-[44px] px-2 inline-flex items-center touch-manipulation"
             >
               مشاهده تقویم کامل ←
             </button>

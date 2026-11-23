@@ -17,20 +17,22 @@ describe('Always-Live Mobile Push Notifications & Brand Logo Lock', () => {
     vi.restoreAllMocks()
   })
 
-  it('locks official Minadent logo icon & badge constants to /icon-192.png', () => {
+  it('locks official Minadent logo icon (/icon-192.png) & transparent monochrome Android badge (/badge-96.png)', () => {
     expect(NOTIFICATION_LOGO_ICON).toBe('/icon-192.png')
-    expect(NOTIFICATION_LOGO_BADGE).toBe('/icon-192.png')
+    expect(NOTIFICATION_LOGO_BADGE).toBe('/badge-96.png')
     expect(fs.existsSync(path.resolve(process.cwd(), 'public/icon-192.png'))).toBe(true)
+    expect(fs.existsSync(path.resolve(process.cwd(), 'public/badge-96.png'))).toBe(true)
     expect(fs.existsSync(path.resolve(process.cwd(), 'public/favicon-32.png'))).toBe(true)
   })
 
   it('precaches brand logo icons and enforces logo icon/badge + pushsubscriptionchange + App Badge in public/sw.js', () => {
     const sw = fs.readFileSync(swPath, 'utf8')
     expect(sw).toContain("'/icon-192.png'")
+    expect(sw).toContain("'/badge-96.png'")
     expect(sw).toContain("'/icon-maskable-192.png'")
     expect(sw).toContain("'/favicon-32.png'")
     expect(sw).toContain("icon: data.icon || '/icon-192.png'")
-    expect(sw).toContain("badge: data.badge || '/icon-192.png'")
+    expect(sw).toContain("badge: data.badge || '/badge-96.png'")
     expect(sw).toContain("self.addEventListener('pushsubscriptionchange'")
     expect(sw).toContain("self.addEventListener('sync'")
     expect(sw).toContain("self.addEventListener('periodicsync'")
@@ -75,7 +77,7 @@ describe('Always-Live Mobile Push Notifications & Brand Logo Lock', () => {
         body: 'ساعت ۱۶:۳۰ — دکتر امیری',
         tag: 'apt-123',
         icon: '/icon-192.png',
-        badge: '/icon-192.png',
+        badge: '/badge-96.png',
         dir: 'rtl',
         lang: 'fa',
         data: { url: '/#/appointments' },

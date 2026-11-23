@@ -54,7 +54,20 @@ describe('Enterprise Cross-Device Multi-Role Sync Lock', () => {
     const sync = fs.readFileSync(syncPath, 'utf8')
     expect(sync).toContain('table.bulkGet(')
     expect(sync).toContain('if (changed.length)')
-    for (const page of ['Appointments.tsx', 'Calendar.tsx', 'Implants.tsx', 'Laboratory.tsx', 'Reminders.tsx']) {
+    for (const page of [
+      'Appointments.tsx',
+      'Calendar.tsx',
+      'Implants.tsx',
+      'Laboratory.tsx',
+      'Reminders.tsx',
+      'Prescriptions.tsx',
+      'Insurance.tsx',
+      'Inventory.tsx',
+      'WaitingList.tsx',
+      'Staff.tsx',
+      'Reports.tsx',
+      'Radiology.tsx',
+    ]) {
       const src = fs.readFileSync(path.resolve(process.cwd(), 'src/pages', page), 'utf8')
       expect(src, `${page} must use silent refresh in useDataRefresh`).toMatch(/\(\)\s*=>\s*loadData\(true\)/)
     }

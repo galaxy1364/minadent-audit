@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
 import {
   TrendingUp,
@@ -176,8 +177,8 @@ export default function Reports() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [pays, pats, encs, trets, procs, appts, exps, implCases, docs] = await Promise.all([
         fetchPayments(),
@@ -210,6 +211,10 @@ export default function Reports() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(
+    ['payments', 'patients', 'encounters', 'treatments', 'appointments', 'expenses', 'implant_cases', 'doctors'],
+    () => loadData(true)
+  )
 
   const ptr = usePullToRefresh(async () => {
     await loadData()

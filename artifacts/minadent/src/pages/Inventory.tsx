@@ -1,6 +1,7 @@
 // Inventory.tsx - Persian RTL Dental Clinic Inventory Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { PageCardSkeletonList } from '../components/PageSkeletonShell'
 import {
@@ -126,8 +127,8 @@ export default function Inventory() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [its, cats] = await Promise.all([fetchInventoryItems(), fetchInventoryCategories()])
       setItems(its)
@@ -143,6 +144,7 @@ export default function Inventory() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['inventory_items', 'inventory_categories'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

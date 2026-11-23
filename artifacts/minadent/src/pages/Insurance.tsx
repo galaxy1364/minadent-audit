@@ -4,6 +4,7 @@ import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 // Insurance.tsx - Persian RTL Dental Clinic Insurance Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Shield,
@@ -249,8 +250,8 @@ export default function Insurance() {
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
   const companyMap = useMemo(() => new Map(companies.map((c) => [c.id, c])), [companies])
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [comps, cls, pats] = await Promise.all([fetchInsuranceCompanies(), fetchInsuranceClaims(), fetchPatients()])
       setCompanies(comps.length > 0 ? comps : SAMPLE_DEMO_COMPANIES)
@@ -269,6 +270,7 @@ export default function Insurance() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['insurance_companies', 'insurance_claims', 'patient_policies', 'patients'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

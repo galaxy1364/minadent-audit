@@ -1,6 +1,7 @@
 // WaitingList.tsx - Persian RTL Dental Clinic Waiting List Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { PageCardSkeletonList } from '../components/PageSkeletonShell'
@@ -157,8 +158,8 @@ export default function WaitingList() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [wl, pats, docs, uts] = await Promise.all([
         fetchWaitingList(),
@@ -181,6 +182,7 @@ export default function WaitingList() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['waiting_list', 'patients', 'appointments', 'doctors', 'units'], () => loadData(true))
 
   const ptr = usePullToRefresh(async () => {
     await loadData()

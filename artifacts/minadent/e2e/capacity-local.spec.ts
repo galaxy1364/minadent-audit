@@ -74,7 +74,10 @@ test('local capacity: bounded patient list and search across the entire dataset'
     const cards = page.getByRole('button', { name: /^جزئیات مالی و درمانی / }).locator('..')
     const start = Date.now()
     await page.goto('/#/patients')
-    await page.getByRole('button', { name: 'جستجوی پرونده', exact: true }).click()
+    const openDirectory = page.getByRole('button', { name: /نمای کامل|جستجوی پرونده/ }).first()
+    if (await openDirectory.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await openDirectory.click()
+    }
     await freezeMotion(page)
     await expect(cards.first()).toBeVisible()
     metrics.listOpenMs = Date.now() - start

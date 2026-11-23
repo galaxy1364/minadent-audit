@@ -1,6 +1,7 @@
 // Radiology.tsx - Persian RTL Dental Clinic Radiology Management
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
 import { useNavigate } from 'react-router-dom'
 import { GlyphRadiology } from '../components/ModuleGlyphs'
@@ -398,8 +399,8 @@ export default function Radiology() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [imgs, pats] = await Promise.all([fetchRadiologyImages(), fetchPatients()])
       // Archived images stay out of the active gallery — fully
@@ -417,6 +418,7 @@ export default function Radiology() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['radiology_images', 'patients'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

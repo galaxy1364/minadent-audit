@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { GlyphPrescriptions } from '../components/ModuleGlyphs'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
@@ -172,8 +173,8 @@ export default function Prescriptions() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [prescs, pats, docs] = await Promise.all([fetchPrescriptions(), fetchPatients(), fetchDoctors()])
       setPrescriptions(prescs)
@@ -190,6 +191,7 @@ export default function Prescriptions() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['prescriptions', 'patients', 'doctors'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

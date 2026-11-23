@@ -1,6 +1,7 @@
 // Staff.tsx - Persian RTL Dental Clinic Staff Management with Doctor Revenue Sharing
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
+import { useDataRefresh } from '../lib/realtimeSync'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -308,8 +309,8 @@ export default function Staff() {
     login_password: '',
   })
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [s, enc, labs, trts, loginStatuses, clinical] = await Promise.all([
         fetchStaff(),
@@ -336,6 +337,7 @@ export default function Staff() {
   useEffect(() => {
     loadData()
   }, [loadData])
+  useDataRefresh(['staff', 'doctors', 'treatments', 'lab_orders', 'encounters'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

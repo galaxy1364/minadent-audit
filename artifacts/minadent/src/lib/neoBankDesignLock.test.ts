@@ -364,5 +364,9 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
 
     const manifest = readFileSync(resolve(SRC_DIR, '../public/manifest.json'), 'utf8')
     expect(manifest).toContain('"theme_color": "#0d9488"')
+
+    const mobileCss = readFileSync(resolve(SRC_DIR, 'styles/mobile-and-dark-polish.css'), 'utf8')
+    expect(mobileCss).not.toContain('0.68rem')
+    expect(mobileCss).toContain('font-size: 11px !important')
   })
 })

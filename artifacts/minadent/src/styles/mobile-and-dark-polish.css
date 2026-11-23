@@ -34,8 +34,8 @@
   }
   :where(#root) .obsidian-hero-banner .grid-cols-2 > * span,
   :where(#root) [data-testid$="-quick-stats"] > * span {
-    font-size: 0.68rem !important;
-    line-height: 1.2 !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
   }
   /* Hide redundant mobile section subheaders (Title + N records + duplicate + Add button) */
   :where(#root) [data-testid$="-section-header"] {

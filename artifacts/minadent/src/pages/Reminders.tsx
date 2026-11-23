@@ -1801,25 +1801,25 @@ export default function Reminders() {
 
           <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
             <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-center sm:text-right">
-              <span className="text-[10px] sm:text-2xs text-slate-500 block truncate">بیماران وفادار</span>
+              <span className="text-[11px] sm:text-2xs text-slate-500 block truncate">بیماران وفادار</span>
               <p className="text-xs sm:text-base font-extrabold text-emerald-600 mt-0.5">
                 {toPersianDigits(retentionSummary.loyalCount)}
               </p>
             </div>
             <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-center sm:text-right">
-              <span className="text-[10px] sm:text-2xs text-slate-500 block truncate">پایدار و عادی</span>
+              <span className="text-[11px] sm:text-2xs text-slate-500 block truncate">پایدار و عادی</span>
               <p className="text-xs sm:text-base font-extrabold text-primary-600 mt-0.5">
                 {toPersianDigits(retentionSummary.stableCount)}
               </p>
             </div>
             <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-amber-200/60 dark:border-amber-900/40 text-center sm:text-right">
-              <span className="text-[10px] sm:text-2xs text-amber-600 block truncate">در معرض ریزش</span>
+              <span className="text-[11px] sm:text-2xs text-amber-600 block truncate">در معرض ریزش</span>
               <p className="text-xs sm:text-base font-extrabold text-amber-600 mt-0.5">
                 {toPersianDigits(retentionSummary.atRiskCount)}
               </p>
             </div>
             <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-200/60 dark:border-rose-900/40 text-center sm:text-right">
-              <span className="text-[10px] sm:text-2xs text-rose-600 block truncate">ریزش‌کرده (بازگشت)</span>
+              <span className="text-[11px] sm:text-2xs text-rose-600 block truncate">ریزش‌کرده (بازگشت)</span>
               <p className="text-xs sm:text-base font-extrabold text-rose-600 mt-0.5">
                 {toPersianDigits(retentionSummary.churnedCount)}
               </p>

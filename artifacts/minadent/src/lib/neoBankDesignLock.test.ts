@@ -304,4 +304,21 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       expect(src, `${file} must keep focus-visible rings`).toContain('focus-visible:ring-2')
     }
   })
+
+  it('19. locks Phase 2 typography floor (>=11px), zero sub-11px classes, MultiChairGrid no-scrollbar, and Billing mobile expense cards', () => {
+    const twConfig = readFileSync(resolve(SRC_DIR, '../tailwind.config.js'), 'utf8')
+    expect(twConfig).toContain("'3xs': ['11px'")
+    expect(twConfig).not.toContain("'3xs': ['10px'")
+
+    for (const rel of ['pages/Dashboard.tsx', 'pages/Reminders.tsx', 'components/Layout.tsx']) {
+      const src = readFileSync(resolve(SRC_DIR, rel), 'utf8')
+      expect(src, `${rel} must not contain sub-11px text-[7..10px]`).not.toMatch(/text-\[(7|8|9|10)px\]/)
+    }
+
+    const gridSrc = readFileSync(resolve(SRC_DIR, 'components/MultiChairGrid.tsx'), 'utf8')
+    expect(gridSrc).toContain('overflow-x-auto no-scrollbar')
+
+    const billSrc = readFileSync(resolve(PAGES_DIR, 'Billing.tsx'), 'utf8')
+    expect(billSrc).toContain('floot-expense-mobile-card')
+  })
 })

@@ -24,8 +24,8 @@ export default {
         // heavily for badges/meta labels across the app. Named here so the
         // scale is documented and finite instead of scattered `text-[Npx]`
         // arbitrary values.
-        '2xs': ['11px', { lineHeight: '14px' }],
-        '3xs': ['10px', { lineHeight: '13px' }],
+        '2xs': ['11.5px', { lineHeight: '15px' }],
+        '3xs': ['11px', { lineHeight: '15px' }],
         '4xs': ['9px', { lineHeight: '12px' }],
       },
       fontFamily: {

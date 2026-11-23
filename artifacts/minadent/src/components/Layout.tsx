@@ -902,7 +902,7 @@ export function BottomTabBar() {
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-[10px] leading-tight font-bold text-white/90 group-hover:text-white">
+                      <span className="tab-bar-label text-[11px] leading-tight font-bold text-white/90 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -927,7 +927,7 @@ export function BottomTabBar() {
               ) : (
                 <div className="relative flex flex-col items-center justify-center gap-0.5 text-white/90 group-hover:text-white transition-colors py-0.5 px-0.5">
                   <MoreHorizontal size={19} strokeWidth={2} />
-                  <span className="tab-bar-label text-[10px] leading-tight font-bold text-white/90 group-hover:text-white">
+                  <span className="tab-bar-label text-[11px] leading-tight font-bold text-white/90 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>
@@ -980,7 +980,7 @@ export function BottomTabBar() {
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}
                         </span>
                       )}
-                      <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
+                      <span className="tab-bar-label text-[11px] leading-tight font-medium text-slate-400 group-hover:text-white">
                         {item.label}
                       </span>
                     </div>
@@ -1005,7 +1005,7 @@ export function BottomTabBar() {
               ) : (
                 <div className="relative flex flex-col items-center justify-center gap-0.5 text-slate-400 group-hover:text-white transition-colors py-0.5 px-0.5">
                   <MoreHorizontal size={19} strokeWidth={1.9} />
-                  <span className="tab-bar-label text-[10px] leading-tight font-medium text-slate-400 group-hover:text-white">
+                  <span className="tab-bar-label text-[11px] leading-tight font-medium text-slate-400 group-hover:text-white">
                     بیشتر
                   </span>
                 </div>
@@ -1222,7 +1222,7 @@ function DesktopSidebar({
               <span className="block text-sm font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                 مینادنتال پرو
               </span>
-              <span className="block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                 Clinical Obsidian v{APP_VERSION}
               </span>
             </div>
@@ -1261,7 +1261,7 @@ function DesktopSidebar({
             {!collapsed && <span className="font-medium">جستجوی سریع...</span>}
           </span>
           {!collapsed && (
-            <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono text-slate-500">
+            <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-slate-500">
               ⌘K
             </kbd>
           )}
@@ -1278,7 +1278,7 @@ function DesktopSidebar({
           return (
             <div key={group.title} className="space-y-1">
               {!collapsed && (
-                <p className="px-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                <p className="px-2.5 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                   {group.title}
                 </p>
               )}
@@ -1319,7 +1319,7 @@ function DesktopSidebar({
                       </span>
                       {!collapsed && w && w.count > 0 && (
                         <span
-                          className="min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0"
+                          className="min-w-[18px] h-[18px] px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0"
                           style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                         >
                           {w.count > 99 ? '+۹۹' : toPersianDigits(w.count)}

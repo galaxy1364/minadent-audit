@@ -192,8 +192,8 @@ export function MultiChairGrid({
       </div>
 
       {/* Operatory Grid Table */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[650px]">
+      <div className="overflow-x-auto no-scrollbar">
+        <div className="min-w-[540px] sm:min-w-[650px]">
           {/* Header Row */}
           <div className="grid grid-cols-[70px_repeat(auto-fit,minmax(180px,1fr))] border-b border-slate-200 dark:border-slate-800 pb-2">
             <div className="text-xs font-bold text-slate-400 text-center self-end pb-1">ساعت</div>

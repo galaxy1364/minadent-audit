@@ -2992,26 +2992,73 @@ export default function Billing() {
           </Card>
         ) : (
           <Card className="p-0 overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Compact Mobile Expense Cards (zero horizontal scroll) */}
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/70">
+              {expenses
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+                .map((e) => (
+                  <div
+                    key={e.id}
+                    data-testid="floot-expense-mobile-card"
+                    className="p-3 flex items-center justify-between gap-2.5"
+                  >
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate">
+                          {e.category}
+                        </span>
+                        <span className="text-2xs text-slate-400 shrink-0">
+                          {e.date ? toJalaliDisplay(e.date) : '-'}
+                        </span>
+                      </div>
+                      <p className="text-xs font-black text-error-600 dark:text-rose-400 font-mono">
+                        {formatCurrency(e.amount)} ت
+                      </p>
+                      {e.description && (
+                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">{e.description}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditExpense(e)}
+                        aria-label={`ویرایش هزینه ${e.category}`}
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800 rounded-xl transition-colors touch-manipulation"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExpense(e)}
+                        aria-label={`غیرفعال کردن هزینه ${e.category}`}
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-error-600 hover:bg-error-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors touch-manipulation"
+                      >
+                        <Archive size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto no-scrollbar">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70">
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">دسته‌بندی</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">مبلغ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">تاریخ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">توضیحات</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500"></th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">دسته‌بندی</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">مبلغ</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">تاریخ</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">توضیحات</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {expenses
                     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
                     .map((e) => (
-                      <tr key={e.id} className="border-b border-slate-50 hover:bg-slate-50 transition-all-smooth">
-                        <td className="px-4 py-3 font-medium text-slate-800">{e.category}</td>
-                        <td className="px-4 py-3 text-error-600 font-bold">{formatCurrency(e.amount)} ت</td>
-                        <td className="px-4 py-3 text-slate-600">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
-                        <td className="px-4 py-3 text-slate-500 max-w-[200px] truncate">{e.description || '-'}</td>
+                      <tr key={e.id} className="border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all-smooth">
+                        <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">{e.category}</td>
+                        <td className="px-4 py-3 text-error-600 dark:text-rose-400 font-bold">{formatCurrency(e.amount)} ت</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-[200px] truncate">{e.description || '-'}</td>
                         <td className="px-4 py-3">
                           <button
                             onClick={() => openEditExpense(e)}

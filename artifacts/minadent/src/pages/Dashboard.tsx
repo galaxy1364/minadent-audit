@@ -572,7 +572,7 @@ function AdminDashboard({ role }: { role: string }) {
                     </div>
                     <div className="min-w-0">
                       <p className="text-2xs font-bold text-slate-900 dark:text-slate-100 truncate">{m.label}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{m.sub}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{m.sub}</p>
                     </div>
                   </button>
                 )
@@ -692,7 +692,7 @@ function AdminDashboard({ role }: { role: string }) {
             </button>
           </div>
 
-          <div className="pt-2 mt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+          <div className="pt-2 mt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
             <span>نسخه هسته: {APP_VERSION}</span>
             <button
               type="button"

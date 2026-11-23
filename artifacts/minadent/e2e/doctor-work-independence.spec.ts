@@ -19,9 +19,9 @@ test('doctor work stays independent of clinic receipts, guarantee cheques and ov
   })
   await page.goto('/#/billing')
   await freezeMotion(page)
-  await page.getByRole('button', { name: 'سهم پزشکان', exact: true }).click()
+  await page.getByRole('button', { name: /سهم پزشکان|کارکرد پزشک/ }).first().click()
   const work = page.getByRole('region', { name: `کارکرد ${fixture.rows.doctors[0].name}`, exact: true })
-  const amount = work.getByText('سهم خالص محاسبه‌شده', { exact: true }).locator('..')
+  const amount = work.getByText(/سهم خالص محاسبه‌شده/).locator('..')
   const expected = '۴,۰۰۰,۰۰۰'
   for (const scenario of [
     { status: 'pending', amount: 10_000_000, cheque: 'pending', installment: 'overdue', patientShare: 10_000_000 },

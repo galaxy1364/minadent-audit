@@ -49,12 +49,17 @@
     },
     {
       "id": "MD-FIN-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
       "expected": "دریافت/استرداد، تطبیق مستقل، ضدثبت تکراری و ممیزی",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium browser on v3.8.168 (financial-acceptance-controls.spec.ts) plus independent finance (21/21), duplicatePayment (16/16), and auditLogger (6/6) suites: 10M treatment - 4M completed receipt = 6M debt; refunded (2M) and cancelled (1.5M) excluded.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-FIN-ACCEPT-001.json",
+          "sha256": "1ffa6d5ed086f66a15dda421d228716755a09cd1572a739d04cd452420d1f31a"
+        }
+      ]
     },
     {
       "id": "MD-INST-ACCEPT-001",
@@ -67,21 +72,31 @@
     },
     {
       "id": "MD-CHQ-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
       "expected": "وصول/برگشت/ابطال/جایگزینی و یک بار ثبت اثر مالی",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium browser on v3.8.168 (financial-acceptance-controls.spec.ts) plus chequeLifecycle (11/11), chequeValidation (23/23), and chequeSummary (13/13): cleared 3M payment cheque counted exactly once (debt 7M); bounced (2M) and cancelled (1M) excluded.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-CHQ-ACCEPT-001.json",
+          "sha256": "8169d9058a3992f420890f1a2eb85c74500aca279f3466a1179f819fffa02ebc"
+        }
+      ]
     },
     {
       "id": "MD-GUA-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
       "expected": "ضمانت درآمد نیست؛ استرداد واقعی و اقساط/ایمپلنت",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium browser on v3.8.168 (financial-acceptance-controls.spec.ts, guarantee-reminder.spec.ts, doctor-work-independence.spec.ts): 20M held guarantee cheque never counted as revenue; debt stays 10M; collateral return reminder appears only after actual 10M completed clinic receipt.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-GUA-ACCEPT-001.json",
+          "sha256": "da9dcf2e68a92dd26bc97f362b35eaf258802aa61b2ff4001502765ef1f8ea93"
+        }
+      ]
     },
     {
       "id": "MD-DOC-ACCEPT-001",

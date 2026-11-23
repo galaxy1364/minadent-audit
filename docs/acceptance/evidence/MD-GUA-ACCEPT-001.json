@@ -1,0 +1,20 @@
+{
+  "controlId": "MD-GUA-ACCEPT-001",
+  "version": "3.8.168",
+  "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+  "executedAt": "2026-11-23T14:30:30Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/financial-acceptance-controls.spec.ts (MD-GUA-ACCEPT-001, 6.2s, PASSED)",
+    "artifacts/minadent/e2e/guarantee-reminder.spec.ts (6.2s, PASSED)",
+    "artifacts/minadent/e2e/doctor-work-independence.spec.ts (11.1s, PASSED)"
+  ],
+  "independentLedgerVerification": {
+    "completedTreatment": 10000000,
+    "guaranteeChequeHeldExcludedFromRevenue": 20000000,
+    "debtBeforeSettlement": 10000000,
+    "returnReminderBeforeSettlement": false,
+    "completedClinicReceipt": 10000000,
+    "returnReminderAfterSettlement": true
+  }
+}

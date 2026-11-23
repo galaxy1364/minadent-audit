@@ -587,9 +587,9 @@ export default function PatientDetail() {
   // Data Fetching
   // ===========================================================================
 
-  const loadPatient = useCallback(async () => {
+  const loadPatient = useCallback(async (silent = false) => {
     if (!id) return
-    setLoading(true)
+    if (!silent) setLoading(true)
     try {
       const [fetchedPatient, docs, all] = await Promise.all([fetchPatient(id), fetchDoctors(), fetchPatients()])
       let p = fetchedPatient
@@ -782,7 +782,7 @@ export default function PatientDetail() {
       'tooth_records',
     ],
     () => {
-      void Promise.all([loadPatient(), loadTabData()])
+      void Promise.all([loadPatient(true), loadTabData()])
     }
   )
 

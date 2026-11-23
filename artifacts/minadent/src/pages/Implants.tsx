@@ -335,8 +335,8 @@ export default function Implants() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [cs, pats, docs, invItems, lines, orders, pmts, trts, chqs] = await Promise.all([
         fetchImplantCases(),
@@ -376,7 +376,7 @@ export default function Implants() {
   }, [loadData])
   useDataRefresh(
     ['implant_cases', 'patients', 'doctors', 'inventory_items', 'lab_orders', 'payments', 'treatments', 'cheques'],
-    loadData
+    () => loadData(true)
   )
 
   // Arrived here from a treatment session that included an implant

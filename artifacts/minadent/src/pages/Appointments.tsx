@@ -334,8 +334,8 @@ export default function Appointments() {
     implants: ImplantCase[]
   }>({ treatments: [], payments: [], implants: [] })
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [a, p, d, u, br, sch, tr, pay, imp, labs] = await Promise.all([
         fetchAppointments(),
@@ -369,7 +369,9 @@ export default function Appointments() {
   }, [loadData])
 
   // Real-time automatic refresh across devices, tabs, and operatory rooms
-  useDataRefresh(['appointments', 'patients', 'treatments', 'payments', 'encounters', 'doctor_schedules'], loadData)
+  useDataRefresh(['appointments', 'patients', 'treatments', 'payments', 'encounters', 'doctor_schedules'], () =>
+    loadData(true)
+  )
 
   const todayStr = new Date().toISOString().slice(0, 10)
   const tomorrowStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10)

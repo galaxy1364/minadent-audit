@@ -243,8 +243,8 @@ export default function Reminders() {
     },
   }
 
-  const loadData = useCallback(() => {
-    setLoading(true)
+  const loadData = useCallback((silent = false) => {
+    if (!silent) setLoading(true)
     const today = new Date().toISOString().slice(0, 10)
     const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
 
@@ -581,7 +581,7 @@ export default function Reminders() {
       'treatments',
       'payments',
     ],
-    loadData
+    () => loadData(true)
   )
   const ptr = usePullToRefresh(async () => {
     await loadData()

@@ -337,8 +337,32 @@ async function pullTable(tableName: TableName): Promise<number> {
     const pendingIds = await pendingRecordIdsFor(tableName)
     const safe = data.filter((row: any) => !pendingIds.has(String(row.id)))
     if (safe.length) {
-      await table.bulkPut(safe)
-      received += safe.length
+      // Diff against local IndexedDB rows so unchanged rows returned by the
+      // 5-minute clock-skew lookback window never trigger redundant Dexie
+      // writes or UI refreshes ("screen flicker") on mobile/desktop.
+      let changed = safe
+      if (typeof table?.bulkGet === 'function') {
+        try {
+          const existingRows: any[] = await table.bulkGet(safe.map((row: any) => row.id))
+          changed = safe.filter((row: any, idx: number) => {
+            const existing = existingRows[idx]
+            if (!existing) return true
+            if (existing.updated_at !== row.updated_at) return true
+            if (existing.sync_version !== row.sync_version) return true
+            try {
+              return JSON.stringify(existing) !== JSON.stringify(row)
+            } catch {
+              return true
+            }
+          })
+        } catch {
+          changed = safe
+        }
+      }
+      if (changed.length) {
+        await table.bulkPut(changed)
+        received += changed.length
+      }
     }
     const last = data[data.length - 1]
     const timestamp = last[cursorColumn] || last.created_at || ''

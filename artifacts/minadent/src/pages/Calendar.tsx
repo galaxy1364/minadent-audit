@@ -72,8 +72,8 @@ export default function CalendarPage() {
   const [doctorSchedules, setDoctorSchedules] = useState<DoctorSchedule[]>([])
   const [selectedDate, setSelectedDate] = useState(todayLocalISO())
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [appts, labs, ph, impl, pats, docs, scs] = await Promise.all([
         fetchAppointments(),
@@ -100,7 +100,7 @@ export default function CalendarPage() {
     loadData()
   }, [loadData])
 
-  useDataRefresh(['appointments', 'lab_orders', 'treatments', 'patients'], loadData)
+  useDataRefresh(['appointments', 'lab_orders', 'treatments', 'patients'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

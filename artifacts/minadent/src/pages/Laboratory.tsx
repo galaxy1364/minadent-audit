@@ -300,8 +300,8 @@ export default function Laboratory() {
   // Data Fetching
   // ===========================================================================
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const [orders, l, pats, docs, trts, pays, impl, chqs] = await Promise.all([
         fetchLabOrders(),
@@ -339,7 +339,7 @@ export default function Laboratory() {
   useEffect(() => {
     loadData()
   }, [loadData])
-  useDataRefresh(['lab_orders', 'patients', 'doctors'], loadData)
+  useDataRefresh(['lab_orders', 'patients', 'doctors'], () => loadData(true))
   const ptr = usePullToRefresh(async () => {
     await loadData()
   })

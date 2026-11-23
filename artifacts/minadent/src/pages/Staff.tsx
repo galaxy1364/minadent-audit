@@ -543,7 +543,7 @@ export default function Staff() {
         }
         settlementInFlightRef.current.add(idempotencyKey)
         try {
-          const todayIso = new Date().toISOString().slice(0, 10)
+          const todayIso = clinicLocalDate()
           await createExpense({
             clinic_id: CLINIC_ID,
             category: 'سهم پزشک',
@@ -1865,7 +1865,7 @@ export default function Staff() {
                     const url = URL.createObjectURL(blob)
                     const a = document.createElement('a')
                     a.href = url
-                    a.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.json`
+                    a.download = `audit-logs-${clinicLocalDate()}.json`
                     document.body.appendChild(a)
                     a.click()
                     document.body.removeChild(a)

@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 // Settings.tsx — Full management: doctors, units, procedures, SMS, packages, categories
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
@@ -575,7 +576,7 @@ export default function Settings() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `minadent-backup-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `minadent-backup-${clinicLocalDate()}.json`
       a.click()
       URL.revokeObjectURL(url)
       showToast('success', 'فایل پشتیبان دانلود شد')
@@ -639,7 +640,7 @@ export default function Settings() {
       const blob = new Blob([JSON.stringify(encryptedContainer, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
-      const todayDate = new Date().toISOString().slice(0, 10)
+      const todayDate = clinicLocalDate()
       a.href = url
       a.download = `minadent-encrypted-${todayDate}.minasafe`
       a.click()
@@ -3457,7 +3458,7 @@ function AuditLogTab() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `audit-log-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `audit-log-${clinicLocalDate()}.json`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)

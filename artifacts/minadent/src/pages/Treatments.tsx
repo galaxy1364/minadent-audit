@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import React from 'react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -284,7 +285,7 @@ export default function Treatments() {
   const [encForm, setEncForm] = useState({
     patient_id: '',
     doctor_id: '',
-    encounter_date: new Date().toISOString().slice(0, 10),
+    encounter_date: clinicLocalDate(),
     chief_complaint: '',
     diagnosis: '',
     treatment_plan: '',
@@ -868,7 +869,7 @@ export default function Treatments() {
       const newEnc = await createEncounter({
         patient_id: quickTreatPatientId,
         doctor_id: quickTreatDoctorId || null,
-        encounter_date: new Date().toISOString().slice(0, 10),
+        encounter_date: clinicLocalDate(),
         chief_complaint: null,
         diagnosis: null,
         treatment_plan: null,
@@ -953,7 +954,7 @@ export default function Treatments() {
     setEncForm({
       patient_id: e.patient_id,
       doctor_id: e.doctor_id || '',
-      encounter_date: e.encounter_date || new Date().toISOString().slice(0, 10),
+      encounter_date: e.encounter_date || clinicLocalDate(),
       chief_complaint: e.chief_complaint || '',
       diagnosis: e.diagnosis || '',
       treatment_plan: e.treatment_plan || '',

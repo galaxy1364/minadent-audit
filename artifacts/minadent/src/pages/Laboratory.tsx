@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
@@ -423,7 +424,7 @@ export default function Laboratory() {
   }
 
   /** یک بار در هر رندر — تا دو مقایسه در یک صفحه به دو «امروز» نرسند. */
-  const todayISO = () => new Date().toISOString().slice(0, 10)
+  const todayISO = () => clinicLocalDate()
 
   /**
    * MOD-FIX-018: a deadline is a day, not an instant. The old comparison
@@ -684,7 +685,7 @@ export default function Laboratory() {
     setOrderModalOpen(true)
   }
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = clinicLocalDate()
 
   /** Cases the lab has finished that have not reached the patient yet.
    * This is where work quietly rots: the lab is done, so it drops off
@@ -964,7 +965,7 @@ export default function Laboratory() {
    */
   const advanceClinicStep = async (order: LabOrder, step: string) => {
     h.tap()
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     try {
       if (step === 'sent') {
         await updateLabOrder(order.id, { sent_at: today, status: 'ordered' } as never)
@@ -2077,7 +2078,7 @@ export default function Laboratory() {
                       deadline: v,
                       // Pre-fill a chase reminder two days ahead, but never
                       // overwrite one the operator already chose.
-                      alarm_date: p.alarm_date || suggestAlarmDate(v, new Date().toISOString().slice(0, 10)) || '',
+                      alarm_date: p.alarm_date || suggestAlarmDate(v, clinicLocalDate()) || '',
                     }))
                   }
                 />

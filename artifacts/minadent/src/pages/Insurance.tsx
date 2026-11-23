@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 import { useViewMode } from '../hooks/useViewMode'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 
@@ -670,7 +671,7 @@ export default function Insurance() {
             reference: c.claim_number || null,
             notes: `تسویه بیمه — ${c.company?.name || 'شرکت بیمه'}`,
             status: 'completed',
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
             created_by: null,
           })
           await updateInsuranceClaim(c.id, { payment_recorded_at: new Date().toISOString() })

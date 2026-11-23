@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import {
@@ -302,7 +303,7 @@ export default function PublicBooking() {
             <label className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1.5">
               <Calendar size={14} /> تاریخ ترجیحی (اختیاری)
             </label>
-            <PersianCalendar selectedDate={date || new Date().toISOString().slice(0, 10)} onDateSelect={setDate} />
+            <PersianCalendar selectedDate={date || clinicLocalDate()} onDateSelect={setDate} />
             {date && <p className="text-xs text-primary-600 mt-1.5">انتخاب‌شده: {toJalaliStringPretty(date)}</p>}
           </div>
 

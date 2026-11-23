@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 // Implants.tsx - Persian RTL Dental Clinic Implant Cases Management
 import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
@@ -430,7 +431,7 @@ export default function Implants() {
   // ===========================================================================
 
   const quickCounts = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     let surgery = 0,
       healing = 0,
       lab = 0,
@@ -450,7 +451,7 @@ export default function Implants() {
   }, [cases])
 
   const filteredCases = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     return cases.filter((c) => {
       if (searchQuery) {
         const name = c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : ''
@@ -489,7 +490,7 @@ export default function Implants() {
   const stats = useMemo(() => {
     const total = cases.length
     // MOD-FIX-023: from what happened, not from the manually-bumped column.
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     const phases = cases.map((c) => implantPhase(c as never, today))
     const inSurgery = phases.filter((p) => p === 'surgery_done').length
     const healing = phases.filter((p) => p === 'healing').length
@@ -592,7 +593,7 @@ export default function Implants() {
    */
   const advanceImplantStep = async (c: ImplantCaseWithRelations, step: string) => {
     h.tap()
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     try {
       if (step === 'surgery_booked' || step === 'impression') {
         labNav('/appointments', {
@@ -743,7 +744,7 @@ export default function Implants() {
             clinic_id: CLINIC_ID,
             category: 'دستمزد جراحی ایمپلنت',
             amount,
-            date: new Date().toISOString().slice(0, 10),
+            date: clinicLocalDate(),
             payment_method: 'cash',
             description: `دستمزد جراحی ایمپلنت — ${patientName(c)} — دکتر ${doctorName}`,
           })
@@ -778,7 +779,7 @@ export default function Implants() {
             clinic_id: CLINIC_ID,
             category: 'دستمزد پروتز ایمپلنت',
             amount,
-            date: new Date().toISOString().slice(0, 10),
+            date: clinicLocalDate(),
             payment_method: 'cash',
             description: `دستمزد پروتز ایمپلنت — ${patientName(c)} — دکتر ${doctorName}`,
           })
@@ -993,7 +994,7 @@ export default function Implants() {
    * keeps its own hue; a late case turns its done-portion red.
    */
   const renderTimeline = (c: ImplantCaseWithRelations) => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     const chain = implantMilestones(c as never, today)
     const next = nextImplantAction(c as never, today)
     const doneCount = chain.filter((m) => m.done).length
@@ -1099,7 +1100,7 @@ export default function Implants() {
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
           {casePagination.items.map((c) => {
-            const today = new Date().toISOString().slice(0, 10)
+            const today = clinicLocalDate()
             const meta = getStageMeta(implantPhase(c as never, today))
             const successMeta = getSuccessMeta(c.success_status)
             const total = caseTotal(
@@ -1593,7 +1594,7 @@ export default function Implants() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-4">
           {casePagination.items.map((c) => {
             // MOD-FIX-023: the badge says what the chain says, not the column.
-            const meta = getStageMeta(implantPhase(c as never, new Date().toISOString().slice(0, 10)))
+            const meta = getStageMeta(implantPhase(c as never, clinicLocalDate()))
             const successMeta = getSuccessMeta(c.success_status)
             const totalCaseCost = caseTotal(
               c.total_cost,

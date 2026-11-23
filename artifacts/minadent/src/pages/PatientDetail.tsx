@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 // PatientDetail.tsx - Persian RTL Dental Clinic Patient Detail Page
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
@@ -501,7 +502,7 @@ export default function PatientDetail() {
     bank_name: '',
     cheque_number: '',
     sayad_id: '',
-    due_date: new Date().toISOString().slice(0, 10),
+    due_date: clinicLocalDate(),
     drawer_name: '',
     notes: '',
     isGuarantee: false,
@@ -513,7 +514,7 @@ export default function PatientDetail() {
   const [transferForm, setTransferForm] = useState<ChequeTransferDraft>({
     transferred_to_name: '',
     transferred_to_type: 'laboratory',
-    transferred_date: new Date().toISOString().slice(0, 10),
+    transferred_date: clinicLocalDate(),
     transferred_notes: '',
   })
   const [savingTransfer, setSavingTransfer] = useState(false)
@@ -522,7 +523,7 @@ export default function PatientDetail() {
   const [guaranteeReturnModalOpen, setGuaranteeReturnModalOpen] = useState(false)
   const [chequeToReturn, setChequeToReturn] = useState<Cheque | null>(null)
   const [guaranteeReturnForm, setGuaranteeReturnForm] = useState<GuaranteeReturnDraft>({
-    guarantee_returned_at: new Date().toISOString().slice(0, 10),
+    guarantee_returned_at: clinicLocalDate(),
     guarantee_return_notes: '',
   })
   const [savingGuaranteeReturn, setSavingGuaranteeReturn] = useState(false)
@@ -532,7 +533,7 @@ export default function PatientDetail() {
   const [planForm, setPlanForm] = useState({
     total_amount: '',
     number_of_installments: 3,
-    start_date: new Date().toISOString().slice(0, 10),
+    start_date: clinicLocalDate(),
     notes: '',
     guarantee_sayad_id: '',
     guarantee_bank: '',
@@ -1441,7 +1442,7 @@ export default function PatientDetail() {
         amount: numAmount,
         payment_method: paymentForm.method,
         status: 'completed',
-        payment_date: new Date().toISOString().slice(0, 10),
+        payment_date: clinicLocalDate(),
         notes: paymentForm.notes.trim() || null,
         treatment_id: paymentForm.treatment_id || null,
         doctor_id: paymentForm.doctor_id || null,
@@ -1485,7 +1486,7 @@ export default function PatientDetail() {
         amount: numAmount,
         payment_method: 'card', // PC-POS is always card
         status: 'completed',
-        payment_date: new Date().toISOString().slice(0, 10),
+        payment_date: clinicLocalDate(),
         notes: (paymentForm.notes.trim() ? paymentForm.notes.trim() + ' - ' : '') + 'پرداخت از طریق PC-POS',
         treatment_id: paymentForm.treatment_id || null,
         doctor_id: paymentForm.doctor_id || null,
@@ -1512,7 +1513,7 @@ export default function PatientDetail() {
       bank_name: '',
       cheque_number: '',
       sayad_id: '',
-      due_date: new Date().toISOString().slice(0, 10),
+      due_date: clinicLocalDate(),
       drawer_name: `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim(),
       notes: '',
       isGuarantee: false,
@@ -1550,7 +1551,7 @@ export default function PatientDetail() {
         branch: null,
         cheque_number: chequeForm.cheque_number.trim() || null,
         account_number: null,
-        issue_date: new Date().toISOString().slice(0, 10),
+        issue_date: clinicLocalDate(),
         due_date: chequeForm.due_date,
         payee_name: chequeForm.drawer_name.trim() || `${patient.first_name} ${patient.last_name}`,
         sayad_id: cleanSayad || null,
@@ -1580,7 +1581,7 @@ export default function PatientDetail() {
     setPlanForm({
       total_amount: '',
       number_of_installments: 3,
-      start_date: new Date().toISOString().slice(0, 10),
+      start_date: clinicLocalDate(),
       notes: '',
       guarantee_sayad_id: '',
       guarantee_bank: '',
@@ -1614,7 +1615,7 @@ export default function PatientDetail() {
               branch: null,
               cheque_number: planForm.guarantee_cheque_num.trim() || null,
               account_number: null,
-              issue_date: new Date().toISOString().slice(0, 10),
+              issue_date: clinicLocalDate(),
               due_date: schedule[schedule.length - 1]?.due_date || planForm.start_date,
               payee_name: `${patient.first_name} ${patient.last_name}`,
               sayad_id: cleanSayad || null,
@@ -1681,7 +1682,7 @@ export default function PatientDetail() {
         try {
           await updateInstallment(installment.id, {
             status: 'paid',
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
           })
           await createPayment({
             clinic_id: '',
@@ -1695,7 +1696,7 @@ export default function PatientDetail() {
             amount: installment.amount || 0,
             payment_method: 'card',
             status: 'completed',
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
             notes: `پرداخت قسط شماره ${installment.installment_number} (طرح اقساط)`,
           })
           h.confirm()
@@ -1742,7 +1743,7 @@ export default function PatientDetail() {
             amount: cheque.amount || 0,
             payment_method: 'cheque',
             status: 'completed',
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
             notes: `وصول چک صیادی ${cheque.bank_name || ''} - شماره ${cheque.cheque_number || ''}`,
           })
           h.confirm()
@@ -1792,7 +1793,7 @@ export default function PatientDetail() {
     setTransferForm({
       transferred_to_name: cheque.transferred_to_name || '',
       transferred_to_type: cheque.transferred_to_type || 'laboratory',
-      transferred_date: cheque.transferred_date || new Date().toISOString().slice(0, 10),
+      transferred_date: cheque.transferred_date || clinicLocalDate(),
       transferred_notes: cheque.transferred_notes || '',
     })
     setTransferModalOpen(true)
@@ -1832,7 +1833,7 @@ export default function PatientDetail() {
     h.tap()
     setChequeToReturn(cheque)
     setGuaranteeReturnForm({
-      guarantee_returned_at: cheque.guarantee_returned_at || new Date().toISOString().slice(0, 10),
+      guarantee_returned_at: cheque.guarantee_returned_at || clinicLocalDate(),
       guarantee_return_notes: cheque.guarantee_return_notes || '',
     })
     setGuaranteeReturnModalOpen(true)
@@ -3674,7 +3675,7 @@ export default function PatientDetail() {
   // ===========================================================================
 
   const renderPhases = () => {
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     const planGroups = groupPhasesByPlan(phases)
     const hasMultiplePlans = planGroups.length > 1
 
@@ -4087,7 +4088,7 @@ export default function PatientDetail() {
         </Card>
       )
     }
-    const now = new Date().toISOString().slice(0, 10)
+    const now = clinicLocalDate()
     const upcoming = appointments.filter((a) => a.date >= now).sort((a, b) => a.date.localeCompare(b.date))
     const past = appointments.filter((a) => a.date < now).sort((a, b) => b.date.localeCompare(a.date))
     return (
@@ -6637,7 +6638,7 @@ export default function PatientDetail() {
                       const payload = {
                         patient_id: patient.id,
                         doctor_id: docId,
-                        exam_date: new Date().toISOString().slice(0, 10),
+                        exam_date: clinicLocalDate(),
                         teeth_data: teethData,
                         notes,
                       }

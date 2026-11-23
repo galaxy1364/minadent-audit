@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 // PersonalFinance.tsx — مالی شخصی: وام، اجاره، چک شخصی، بدهی
 // Deliberately separate from Billing.tsx (clinic business finances) —
 // this tracks the owner's personal financial obligations.
@@ -105,7 +106,7 @@ export default function PersonalFinance() {
   })
 
   const itemsForTab = useMemo(() => {
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     return items.filter((i) => {
       if (i.item_type !== tab) return false
       if (statusFilter === 'active' && i.status !== 'active') return false
@@ -129,7 +130,7 @@ export default function PersonalFinance() {
 
   const tabStatusCounts = useMemo(() => {
     const tabItems = items.filter((i) => i.item_type === tab)
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     return {
       all: tabItems.length,
       active: tabItems.filter((i) => i.status === 'active').length,
@@ -146,7 +147,7 @@ export default function PersonalFinance() {
       .filter((i) => i.status === 'active')
       .reduce((s, i) => s + (i.total_amount - i.paid_amount), 0)
     const totalPaid = items.reduce((s, i) => s + i.paid_amount, 0)
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     const overdueCount = items.filter(
       (i) => i.status === 'overdue' || (i.due_date && i.due_date < todayStr && i.status === 'active')
     ).length
@@ -567,7 +568,7 @@ export default function PersonalFinance() {
                 const remaining = item.total_amount - item.paid_amount
                 const progress = item.total_amount > 0 ? Math.min(100, (item.paid_amount / item.total_amount) * 100) : 0
                 const meta = statusMeta[item.status] || statusMeta.active
-                const todayStr = new Date().toISOString().slice(0, 10)
+                const todayStr = clinicLocalDate()
                 const isOverdue = item.due_date && item.due_date < todayStr && item.status === 'active'
 
                 return (

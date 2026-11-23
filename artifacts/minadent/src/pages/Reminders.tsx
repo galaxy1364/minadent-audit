@@ -1,3 +1,4 @@
+import { clinicLocalDate } from '../lib/clinicDate'
 import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
@@ -245,7 +246,7 @@ export default function Reminders() {
 
   const loadData = useCallback((silent = false) => {
     if (!silent) setLoading(true)
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
 
     return Promise.all([
@@ -783,7 +784,7 @@ export default function Reminders() {
   const openCreateModal = () => {
     h.tap()
     setEditingReminder(null)
-    setForm({ patient_id: '', title: '', amount: '', due_date: new Date().toISOString().slice(0, 10), notes: '' })
+    setForm({ patient_id: '', title: '', amount: '', due_date: clinicLocalDate(), notes: '' })
     setModalOpen(true)
   }
 

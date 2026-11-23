@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatDoctorTitle } from '../lib/doctorName'
+import { clinicLocalDate } from '../lib/clinicDate'
 import {
   Plus,
   RefreshCw,
@@ -163,7 +164,7 @@ function AdminDashboard({ role }: { role: string }) {
   }, [loadData])
 
   const ptr = usePullToRefresh(handleRefresh)
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), [])
+  const todayStr = useMemo(() => clinicLocalDate(), [])
 
   const todayAppointments = useMemo(
     () =>

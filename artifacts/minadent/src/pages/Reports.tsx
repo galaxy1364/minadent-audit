@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
+import { clinicLocalDate } from '../lib/clinicDate'
 import {
   TrendingUp,
   Users,
@@ -493,7 +494,7 @@ export default function Reports() {
   const agingData = useMemo(() => {
     const { byPatient } = calcAllPatientBalances(payments, treatments, implantCases)
     const encMap = new Map(encounters.map((e) => [e.id, e]))
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     const daysSince = (dateStr: string) =>
       Math.floor((new Date(todayStr).getTime() - new Date(dateStr).getTime()) / 86400000)
 
@@ -709,7 +710,7 @@ export default function Reports() {
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = `${filename}-${new Date().toISOString().slice(0, 10)}.csv`
+        a.download = `${filename}-${clinicLocalDate()}.csv`
         a.click()
         URL.revokeObjectURL(url)
         chimes.playSuccess()
@@ -767,7 +768,7 @@ export default function Reports() {
     const win = window.open('', '_blank', 'width=900,height=1000')
     if (!win) return
 
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     const nowTime = new Date().toTimeString().slice(0, 5)
 
     const reportStyles = `

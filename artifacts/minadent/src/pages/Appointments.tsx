@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { GlyphAppointments } from '../components/ModuleGlyphs'
+import { clinicLocalDate } from '../lib/clinicDate'
 import {
   Calendar,
   Clock,
@@ -208,7 +209,7 @@ export default function Appointments() {
   const [searchQuery, setSearchQuery] = useState('')
   const [showSearch, setShowSearch] = useState(false)
   const [viewMode, setViewMode] = useState<'list' | 'calendar' | 'operatory'>('list')
-  const [selectedCalDate, setSelectedCalDate] = useState(new Date().toISOString().slice(0, 10))
+  const [selectedCalDate, setSelectedCalDate] = useState(clinicLocalDate())
   const [cancelModalAppt, setCancelModalAppt] = useState<AppointmentWithRelations | null>(null)
   const [cancelReason, setCancelReason] = useState<string>(CANCELLATION_REASONS[0].label)
   const [cancelNote, setCancelNote] = useState<string>('')
@@ -301,7 +302,7 @@ export default function Appointments() {
     patient_id: '',
     doctor_id: '',
     unit_id: '',
-    date: new Date().toISOString().slice(0, 10),
+    date: clinicLocalDate(),
     start_time: '09:00',
     end_time: '09:30',
     type: 'consultation',
@@ -373,8 +374,8 @@ export default function Appointments() {
     loadData(true)
   )
 
-  const todayStr = new Date().toISOString().slice(0, 10)
-  const tomorrowStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  const todayStr = clinicLocalDate()
+  const tomorrowStr = clinicLocalDate(new Date(Date.now() + 86400000))
 
   const todaySummary = useMemo(() => {
     const todayList = appointments.filter((a) => a.date === todayStr)

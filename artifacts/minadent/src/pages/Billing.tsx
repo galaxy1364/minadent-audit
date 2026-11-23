@@ -3,6 +3,7 @@ import { ListPagination, useListPagination } from '../components/ListPagination'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
 import { GlyphBilling } from '../components/ModuleGlyphs'
+import { clinicLocalDate } from '../lib/clinicDate'
 
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -315,7 +316,7 @@ export default function Billing() {
     reference: '',
     notes: '',
     status: 'completed',
-    payment_date: new Date().toISOString().slice(0, 10),
+    payment_date: clinicLocalDate(),
     pos_bank_name: 'saman',
     pos_rrn: '',
     pos_terminal_id: '',
@@ -334,8 +335,8 @@ export default function Billing() {
     branch: '',
     cheque_number: '',
     account_number: '',
-    issue_date: new Date().toISOString().slice(0, 10),
-    due_date: new Date().toISOString().slice(0, 10),
+    issue_date: clinicLocalDate(),
+    due_date: clinicLocalDate(),
     payee_name: '',
     sayad_id: '',
     sayad_status: 'white' as SayadCreditStatus,
@@ -353,7 +354,7 @@ export default function Billing() {
   const [transferForm, setTransferForm] = useState<ChequeTransferDraft>({
     transferred_to_name: '',
     transferred_to_type: 'laboratory',
-    transferred_date: new Date().toISOString().slice(0, 10),
+    transferred_date: clinicLocalDate(),
     transferred_notes: '',
   })
   const [savingTransfer, setSavingTransfer] = useState(false)
@@ -362,7 +363,7 @@ export default function Billing() {
   const [guaranteeReturnModalOpen, setGuaranteeReturnModalOpen] = useState(false)
   const [chequeToReturn, setChequeToReturn] = useState<Cheque | null>(null)
   const [guaranteeReturnForm, setGuaranteeReturnForm] = useState<GuaranteeReturnDraft>({
-    guarantee_returned_at: new Date().toISOString().slice(0, 10),
+    guarantee_returned_at: clinicLocalDate(),
     guarantee_return_notes: '',
   })
   const [savingGuaranteeReturn, setSavingGuaranteeReturn] = useState(false)
@@ -399,7 +400,7 @@ export default function Billing() {
     encounter_id: '',
     total_amount: '',
     installment_count: '3',
-    start_date: new Date().toISOString().slice(0, 10),
+    start_date: clinicLocalDate(),
     notes: '',
     // Guarantee cheque — always required, covers the full remaining
     // balance, separate from the (cash-only) monthly installments.
@@ -408,7 +409,7 @@ export default function Billing() {
     guarantee_cheque_number: '',
     guarantee_account_number: '',
     guarantee_sayad_id: '',
-    guarantee_issue_date: new Date().toISOString().slice(0, 10),
+    guarantee_issue_date: clinicLocalDate(),
     guarantee_due_date: '',
     guarantee_payee_name: '',
   })
@@ -421,7 +422,7 @@ export default function Billing() {
     category: '',
     amount: '',
     description: '',
-    date: new Date().toISOString().slice(0, 10),
+    date: clinicLocalDate(),
     payment_method: 'cash',
   })
 
@@ -1132,7 +1133,7 @@ export default function Billing() {
     setTransferForm({
       transferred_to_name: cheque.transferred_to_name || '',
       transferred_to_type: cheque.transferred_to_type || 'laboratory',
-      transferred_date: cheque.transferred_date || new Date().toISOString().slice(0, 10),
+      transferred_date: cheque.transferred_date || clinicLocalDate(),
       transferred_notes: cheque.transferred_notes || '',
     })
     setTransferModalOpen(true)
@@ -1169,7 +1170,7 @@ export default function Billing() {
           reference: plan.creditPaymentToCreate.reference,
           notes: plan.creditPaymentToCreate.notes || null,
           status: plan.creditPaymentToCreate.status,
-          payment_date: new Date().toISOString().slice(0, 10),
+          payment_date: clinicLocalDate(),
           created_by: null,
         })
       }
@@ -1190,7 +1191,7 @@ export default function Billing() {
     h.tap()
     setChequeToReturn(cheque)
     setGuaranteeReturnForm({
-      guarantee_returned_at: cheque.guarantee_returned_at || new Date().toISOString().slice(0, 10),
+      guarantee_returned_at: cheque.guarantee_returned_at || clinicLocalDate(),
       guarantee_return_notes: cheque.guarantee_return_notes || '',
     })
     setGuaranteeReturnModalOpen(true)
@@ -1268,13 +1269,13 @@ export default function Billing() {
               reference: plan.creditPaymentToCreate.reference,
               notes: plan.creditPaymentToCreate.notes || `وصول چک شماره ${cheque.cheque_number || '-'}`,
               status: plan.creditPaymentToCreate.status,
-              payment_date: new Date().toISOString().slice(0, 10),
+              payment_date: clinicLocalDate(),
               created_by: null,
             })
             if (cheque.installment_id) {
               await updateInstallment(cheque.installment_id, {
                 status: 'paid',
-                payment_date: new Date().toISOString().slice(0, 10),
+                payment_date: clinicLocalDate(),
               })
             }
           }
@@ -1287,7 +1288,7 @@ export default function Billing() {
               reference: plan.reversalPaymentToCreate.reference,
               notes: plan.reversalPaymentToCreate.notes || `سند معکوس برگشت چک شماره ${cheque.cheque_number || '-'}`,
               status: plan.reversalPaymentToCreate.status,
-              payment_date: new Date().toISOString().slice(0, 10),
+              payment_date: clinicLocalDate(),
               created_by: null,
             })
           }
@@ -1320,14 +1321,14 @@ export default function Billing() {
           value: `قسط ${toPersianDigits(installment.installment_number)} — ${formatCurrency(installment.amount)} ت`,
           highlight: true,
         },
-        { label: 'تاریخ', value: toJalaliDisplay(new Date().toISOString().slice(0, 10)) },
+        { label: 'تاریخ', value: toJalaliDisplay(clinicLocalDate()) },
       ],
       confirmLabel: 'تایید پرداخت',
       onConfirm: async () => {
         try {
           await updateInstallment(installment.id, {
             status: 'paid',
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
           })
           // Same fix as cheques/insurance: an installment's own status
           // field isn't what calcPatientBalance reads — without a real
@@ -1341,7 +1342,7 @@ export default function Billing() {
             reference: null,
             notes: `پرداخت قسط ${installment.installment_number} از طرح قسطی`,
             status: 'completed',
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
             created_by: null,
           })
           // If every installment in this plan is now paid, the plan
@@ -2638,7 +2639,7 @@ export default function Billing() {
   // ===========================================================================
 
   const renderPlansTab = () => {
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = clinicLocalDate()
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -2896,7 +2897,7 @@ export default function Billing() {
       category: '',
       amount: '',
       description: '',
-      date: new Date().toISOString().slice(0, 10),
+      date: clinicLocalDate(),
       payment_method: 'cash',
     })
     setExpenseWizardStep(0)
@@ -4983,7 +4984,7 @@ export default function Billing() {
                   cheque_number: instChequeForm.cheque_number,
                   account_number: instChequeForm.account_number || null,
                   sayad_id: toEnglishDigits(instChequeForm.sayad_id || '').trim() || null,
-                  issue_date: new Date().toISOString().slice(0, 10),
+                  issue_date: clinicLocalDate(),
                   due_date: instChequeForm.due_date,
                   payee_name: instChequeForm.payee_name || null,
                   status: 'pending',

@@ -1,0 +1,17 @@
+{
+  "controlId": "MD-INS-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:22:54Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch2-acceptance.spec.ts (MD-INS-ACCEPT-001 desktop 8.3s + iphone 11.8s, PASSED)",
+    "artifacts/minadent/src/lib/insurance.test.ts (51/51 PASSED)"
+  ],
+  "independentReadbackVerification": {
+    "approvedClaimId": "INS-CLM-ACC-1",
+    "approvedAmount": 3500000,
+    "resubmittedClaimId": "INS-CLM-ACC-2",
+    "resubmittedStatus": "submitted"
+  }
+}

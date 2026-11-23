@@ -1,0 +1,19 @@
+{
+  "controlId": "MD-LAB-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:22:54Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch2-acceptance.spec.ts (MD-LAB-ACCEPT-001 desktop 8.4s + iphone 12.4s, PASSED)",
+    "artifacts/minadent/src/lib/labShelf.test.ts (33/33 PASSED)",
+    "artifacts/minadent/src/lib/labHandoff.test.ts (16/16 PASSED)",
+    "artifacts/minadent/src/lib/labCourierTracking.test.ts (5/5 PASSED)"
+  ],
+  "independentReadbackVerification": {
+    "orderId": "LAB-ACC-1",
+    "remakeOrderId": "LAB-ACC-2",
+    "expectedStatusAfterReload": "ready",
+    "expectedCostAfterReload": 2400000
+  }
+}

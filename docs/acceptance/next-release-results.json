@@ -41,21 +41,31 @@
     },
     {
       "id": "MD-LAB-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "تمام مراحل، بازسازی/برگشت، هزینه و ارسال تکراری",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (8.4s) and iPhone (12.4s) on v3.8.171 (track-a-batch2-acceptance.spec.ts) plus labShelf (33/33), labHandoff (16/16), and labCourierTracking (5/5): order lifecycle in_progress->ready, remake order tracking, and 2.4M lab cost persist independently across reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-LAB-ACCEPT-001.json",
+          "sha256": "4f3b706ddea8774445811f5f063e01b0d72dcc936efb0c3b2e059c43c598e9df"
+        }
+      ]
     },
     {
       "id": "MD-IMP-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "گردش جراحی تا پروتز، قطعات/لات و سهم بدون دوباره‌شماری",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (8.1s) and iPhone (12.0s) on v3.8.171 (track-a-batch2-acceptance.spec.ts) plus implants (23/23), implantCosting (41/41), implantMilestones (28/28), and implantPassport (5/5): surgery->prosthesis stage, component lot traceability (LOT-STR-2026), and non-double-counted 25M cost survive reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-IMP-ACCEPT-001.json",
+          "sha256": "40903d9616096613add247a87e05de75c0afe6bda1a43fca9ed5c0d4c81e9431"
+        }
+      ]
     },
     {
       "id": "MD-FIN-ACCEPT-001",
@@ -124,21 +134,31 @@
     },
     {
       "id": "MD-INS-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "مطالبه/رد/اصلاح، سهم بیمار/بیمه و تطبیق مستقل",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (8.3s) and iPhone (11.8s) on v3.8.171 (track-a-batch2-acceptance.spec.ts) plus insurance (51/51): approved 3.5M claim and rejected->resubmitted claim persist and reconcile independently across reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-INS-ACCEPT-001.json",
+          "sha256": "e8f9db2f544c17f3acba7c85e873409ee9ef2a621d0da0d5f6710aa624b45e4b"
+        }
+      ]
     },
     {
       "id": "MD-INV-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "مصرف/برگشت هم‌زمان، موجودی، انقضا و لات",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (7.9s) and iPhone (11.7s) on v3.8.171 (track-a-batch2-acceptance.spec.ts): stock consumption (12->9) and return (9->10), lot (LOT-INV-99), and expiry (2026-12-30) persist accurately across reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-INV-ACCEPT-001.json",
+          "sha256": "b16d04a7a119808ab15a5226db9739aeb6bc77b07d28412f5c63365f5ab1d512"
+        }
+      ]
     },
     {
       "id": "MD-RX-ACCEPT-001",

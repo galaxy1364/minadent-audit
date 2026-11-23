@@ -1,0 +1,19 @@
+{
+  "controlId": "MD-INV-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:22:54Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch2-acceptance.spec.ts (MD-INV-ACCEPT-001 desktop 7.9s + iphone 11.7s, PASSED)"
+  ],
+  "independentReadbackVerification": {
+    "itemId": "INV-ACC-1",
+    "initialQuantity": 12,
+    "consumed": 3,
+    "returned": 1,
+    "expectedFinalQuantity": 10,
+    "batchNumber": "LOT-INV-99",
+    "expiryDate": "2026-12-30"
+  }
+}

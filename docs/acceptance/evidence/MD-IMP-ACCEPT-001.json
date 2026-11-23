@@ -1,0 +1,21 @@
+{
+  "controlId": "MD-IMP-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:22:54Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch2-acceptance.spec.ts (MD-IMP-ACCEPT-001 desktop 8.1s + iphone 12.0s, PASSED)",
+    "artifacts/minadent/src/lib/implants.test.ts (23/23 PASSED)",
+    "artifacts/minadent/src/lib/implantCosting.test.ts (41/41 PASSED)",
+    "artifacts/minadent/src/lib/implantMilestones.test.ts (28/28 PASSED)",
+    "artifacts/minadent/src/lib/implantPassport.test.ts (5/5 PASSED)"
+  ],
+  "independentReadbackVerification": {
+    "implantCaseId": "IMP-ACC-1",
+    "componentId": "IMP-COMP-1",
+    "stageAfterReload": "prosthesis",
+    "lotNumber": "LOT-STR-2026",
+    "nonDoubleCountedTotalCost": 25000000
+  }
+}

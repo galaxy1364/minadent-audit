@@ -798,11 +798,11 @@ select {
 }
 .sticky-below-header {
   position: sticky;
-  top: var(--app-header-measured-h, var(--app-header-h));
+  top: 0;
 }
 @media (min-width: 640px) {
   .sticky-below-header {
-    top: var(--app-header-measured-h, var(--app-header-h-sm));
+    top: 0;
   }
 }
 .pb-safe {

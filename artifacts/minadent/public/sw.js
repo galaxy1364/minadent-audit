@@ -5,7 +5,7 @@
 // means users keep getting an old JS bundle after a deploy, which can
 // leave the app failing to load entirely when the cached HTML and the
 // new assets no longer match.
-const CACHE_NAME = 'minadent-v3.8.166'
+const CACHE_NAME = 'minadent-v3.8.167'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -140,6 +140,33 @@ self.addEventListener('pushsubscriptionchange', (event) => {
       }
     })()
   )
+})
+
+// Background Sync & Periodic Background Sync (Android Chrome / Desktop PWA):
+// Wakes the service worker even when the app is closed so pending writes flush
+// and reminders stay live without missing a single alert.
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'minadent-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        for (const client of clients) {
+          client.postMessage({ type: 'BACKGROUND_SYNC_WAKE', tag: event.tag })
+        }
+      })
+    )
+  }
+})
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'minadent-reminders-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        for (const client of clients) {
+          client.postMessage({ type: 'BACKGROUND_SYNC_WAKE', tag: event.tag })
+        }
+      })
+    )
+  }
 })
 
 // Tapping a reminder notification focuses an already-open tab if one

@@ -165,6 +165,12 @@ import {
 import {
   listClinicPushSubscriptions,
   adminRevokePushSubscription,
+  subscribeToPush,
+  unsubscribeFromPush,
+  getExistingPushSubscription,
+  isPushSupported,
+  getIOSPushUnavailableReason,
+  showReminderNotification,
   type ClinicPushSubscription,
 } from '../lib/notifications'
 import { APP_VERSION, AUDIT_RELEASE_ID, BUILD_DATE } from '../lib/appVersion'
@@ -1601,8 +1607,10 @@ export default function Settings() {
 
       {/* ═══ Universal iOS 27 Fullscreen Subview (کلیک روی هر بخش فول‌صفحه باز می‌شود) ═══ */}
       {subView !== 'general' && (
-        <div className="fixed inset-0 z-[45] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-200" data-testid="ios27-settings-fullscreen-subview">
+        <div className="fixed inset-0 z-[60] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-200" data-testid="ios27-settings-fullscreen-subview">
           <SubViewHeader
+            sticky={false}
+            className="shrink-0 pt-safe rounded-none"
             title={
               subView === 'doctors' ? 'پزشکان و یونیت‌ها' :
               subView === 'procedures' ? 'رویه‌ها و تعرفه‌ها' :
@@ -3577,17 +3585,76 @@ function PushDevicesTab() {
   const [subs, setSubs] = useState<ClinicPushSubscription[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [thisDeviceActive, setThisDeviceActive] = useState(false)
+  const [togglingThisDevice, setTogglingThisDevice] = useState(false)
+  const pushSupported = isPushSupported()
+  const iosReason = getIOSPushUnavailableReason()
 
   const load = () => {
     setLoading(true)
-    listClinicPushSubscriptions()
-      .then(setSubs)
-      .catch(() => showToast('error', 'خطا در بارگذاری لیست دستگاه‌ها'))
+    Promise.all([
+      listClinicPushSubscriptions().catch(() => [] as ClinicPushSubscription[]),
+      getExistingPushSubscription().catch(() => null),
+    ])
+      .then(([list, existing]) => {
+        setSubs(list)
+        setThisDeviceActive(Boolean(existing))
+      })
       .finally(() => setLoading(false))
   }
   useEffect(() => {
     load()
   }, [])
+
+  const handleToggleThisDevice = async () => {
+    setTogglingThisDevice(true)
+    try {
+      if (thisDeviceActive) {
+        const res = await unsubscribeFromPush()
+        if (res.ok) {
+          setThisDeviceActive(false)
+          showToast('info', 'اعلان زنده روی این گوشی غیرفعال شد')
+          load()
+        } else {
+          showToast('error', res.error || 'خطا در غیرفعال‌سازی اعلان')
+        }
+      } else {
+        const res = await subscribeToPush()
+        if (res.ok) {
+          setThisDeviceActive(true)
+          h.success()
+          showToast('success', 'این گوشی به یادآوری و اعلان زنده مینادنتال متصل شد ✓')
+          await showReminderNotification(
+            'مینادنتال — اعلان زنده فعال شد',
+            'یادآوری نوبت‌ها، چک‌ها و هشدارهای بالینی حتی در پس‌زمینه روی این گوشی ارسال می‌شود.',
+            'minadent-push-activated',
+            '/#/reminders'
+          )
+          load()
+        } else {
+          h.error()
+          showToast('error', res.error || 'فعال‌سازی اعلان روی این دستگاه ناموفق بود')
+        }
+      }
+    } finally {
+      setTogglingThisDevice(false)
+    }
+  }
+
+  const handleTestNotification = async () => {
+    if (!thisDeviceActive) {
+      showToast('info', 'ابتدا دکمه «فعال‌سازی اعلان زنده روی این گوشی» را بزنید')
+      return
+    }
+    await showReminderNotification(
+      'مینادنتال — تست اعلان زنده با لوگو',
+      'اعلان‌های یادآوری و بالینی با لوگوی رسمی مینادنتال روی این گوشی فعال و آماده است ✓',
+      `minadent-test-${Date.now()}`,
+      '/#/reminders'
+    )
+    h.success()
+    showToast('success', 'اعلان آزمایشی با لوگوی مینادنتال به این گوشی ارسال شد')
+  }
 
   const handleRevoke = async (sub: ClinicPushSubscription) => {
     const label = `${sub.owner_name || 'کاربر'} (${summarizeUserAgent(sub.user_agent)})`
@@ -3610,6 +3677,54 @@ function PushDevicesTab() {
 
   return (
     <div className="space-y-4">
+      <Card className="p-5 border-teal-200/80 dark:border-teal-800/60 bg-gradient-to-br from-teal-50/60 via-white to-cyan-50/40 dark:from-teal-950/30 dark:via-slate-900 dark:to-cyan-950/20">
+        <div className="flex items-start justify-between gap-3 mb-2">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Smartphone size={18} className="text-teal-600 dark:text-teal-400" /> اتصال این گوشی (آیفون / اندروید) به یادآوری زنده
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+              با فعال‌سازی این بخش، اعلان‌های یادآوری، نوبت‌ها و چک‌ها با <strong>لوگوی رسمی مینادنتال</strong> حتی زمانی که برنامه بسته است یا گوشی قفل است به این دستگاه ارسال می‌شود.
+            </p>
+          </div>
+          <Badge color={thisDeviceActive ? 'success' : 'secondary'}>
+            {thisDeviceActive ? 'متصل و زنده' : 'غیرفعال'}
+          </Badge>
+        </div>
+
+        {iosReason === 'needs_home_screen' && (
+          <div className="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+            <strong>راهنمای آیفون (iOS):</strong> در آیفون برای دریافت اعلان در پس‌زمینه، ابتدا در Safari دکمه <strong>Share (اشتراک‌گذاری)</strong> را بزنید، گزینه <strong>Add to Home Screen</strong> را انتخاب کنید و سپس برنامه را از آیکون روی صفحهٔ اصلی باز کرده و دکمهٔ زیر را بزنید.
+          </div>
+        )}
+
+        {iosReason === 'needs_ios_update' && (
+          <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+            اعلان‌های پس‌زمینهٔ آیفون نیازمند iOS نسخه ۱۶.۴ یا بالاتر است.
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2.5 mt-4">
+          <Button
+            variant={thisDeviceActive ? 'secondary' : 'primary'}
+            size="sm"
+            disabled={togglingThisDevice || !pushSupported}
+            onClick={handleToggleThisDevice}
+          >
+            {togglingThisDevice
+              ? 'در حال تنظیم...'
+              : thisDeviceActive
+                ? 'قطع اعلان روی این گوشی'
+                : 'فعال‌سازی اعلان زنده روی این گوشی'}
+          </Button>
+          {thisDeviceActive && (
+            <Button variant="secondary" size="sm" onClick={handleTestNotification}>
+              ارسال اعلان آزمایشی با لوگو
+            </Button>
+          )}
+        </div>
+      </Card>
+
       <Card className="p-5">
         <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-1">
           <Smartphone size={18} className="text-cyan-600" /> دستگاه‌های ثبت‌شده برای اعلان‌های Push

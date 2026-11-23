@@ -4953,7 +4953,7 @@ export default function PatientDetail() {
 
         {/* Sticky Batch Actions Bar */}
         {selectedRadIds.size > 0 && (
-          <div className="sticky top-20 z-20 flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/95 text-white shadow-xl backdrop-blur-md border border-slate-700/60 flex-wrap">
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/95 text-white shadow-xl backdrop-blur-md border border-slate-700/60 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-primary-400 animate-pulse" />
               <span className="text-xs font-bold">{toPersianDigits(selectedRadIds.size)} تصویر انتخاب شده</span>

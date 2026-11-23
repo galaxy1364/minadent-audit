@@ -1826,6 +1826,7 @@ export function MobilePatientsDemo({
               const styleMeta = FULLSCREEN_COLORS[fsMeta.color]
               return (
                 <SubViewHeader
+                  sticky={false}
                   title={fsMeta.title}
                   subtitle={fsMeta.subtitle}
                   badge={toPersianDigits(activeList.length)}
@@ -1839,7 +1840,7 @@ export function MobilePatientsDemo({
                   icon={<IconComponent size={20} />}
                   iconColor={styleMeta.color}
                   iconBg={styleMeta.bg}
-                  className="pt-safe"
+                  className="shrink-0 pt-safe rounded-none"
                 />
               )
             })()}

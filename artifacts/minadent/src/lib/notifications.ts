@@ -170,6 +170,32 @@ export async function getExistingPushSubscription(): Promise<PushSubscription | 
   }
 }
 
+/**
+ * Registers Android/Chrome Background Sync & Periodic Background Sync tags
+ * when supported by the browser so the Service Worker stays alive in the
+ * background. On iOS Safari PWA, server-delivered VAPID Web Push handles
+ * closed-app wakeups instead.
+ */
+export async function registerBackgroundSyncCapabilities(): Promise<void> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
+  try {
+    const reg = (await navigator.serviceWorker.ready) as ServiceWorkerRegistration & {
+      sync?: { register: (tag: string) => Promise<void> }
+      periodicSync?: { register: (tag: string, options: { minInterval: number }) => Promise<void> }
+    }
+    if (reg.sync && typeof reg.sync.register === 'function') {
+      await reg.sync.register('minadent-sync').catch(() => {})
+    }
+    if (reg.periodicSync && typeof reg.periodicSync.register === 'function') {
+      await reg.periodicSync
+        .register('minadent-reminders-sync', { minInterval: 15 * 60 * 1000 })
+        .catch(() => {})
+    }
+  } catch {
+    /* unsupported in this browser — Web Push remains active */
+  }
+}
+
 /** Opts this device in to real push: requests notification permission,
  * subscribes via the browser's push service, and stores the subscription
  * server-side so send-daily-reminders/send-clinical-reminders/send-push
@@ -209,6 +235,7 @@ export async function subscribeToPush(): Promise<{ ok: boolean; error?: string }
     )
     if (error) throw error
 
+    void registerBackgroundSyncCapabilities()
     return { ok: true }
   } catch (e: any) {
     return { ok: false, error: e?.message || 'ثبت اعلان‌های Push ناموفق بود' }
@@ -253,6 +280,7 @@ export async function ensureLivePushSubscription(): Promise<{ active: boolean }>
       },
       { onConflict: 'endpoint' }
     )
+    if (!error) void registerBackgroundSyncCapabilities()
     return { active: !error }
   } catch {
     return { active: false }

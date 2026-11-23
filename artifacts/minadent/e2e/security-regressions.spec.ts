@@ -12,7 +12,7 @@ test('offline owner identifier cannot create an authenticated session', async ({
   await page.locator('input[type="email"]').fill('mostafa.hasanvand@gmail.com')
   await page.locator('input[type="password"]').fill('wrong-password')
   await page.locator('button[type="submit"]').click()
-  await expect(page.getByText(/ورود جدید به اتصال اینترنت/)).toBeVisible()
+  await expect(page.getByText(/ورود جدید به اتصال اینترنت|در حالت آفلاین، ابتدا باید یک بار با اتصال اینترنت/)).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('minadent_cached_profile'))).toBeNull()
 })
 

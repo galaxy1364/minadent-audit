@@ -286,7 +286,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!query || typeof query.maybeSingle !== 'function') {
             return null
           }
-          const res = await query.maybeSingle()
+          const PROFILE_QUERY_TIMEOUT_MS = 3500
+          let queryTimer: ReturnType<typeof setTimeout> | undefined
+          const res = await Promise.race([
+            query.maybeSingle(),
+            new Promise<{ data: null; error: { message: string; status: number } }>((resolve) => {
+              queryTimer = setTimeout(
+                () => resolve({ data: null, error: { message: 'profile query timeout', status: 504 } }),
+                PROFILE_QUERY_TIMEOUT_MS,
+              )
+            }),
+          ]).finally(() => {
+            if (queryTimer) clearTimeout(queryTimer)
+          })
           data = res?.data ?? null
           error = res?.error ?? null
           if (epoch !== authEpoch.current) return null
@@ -607,6 +619,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!settled) {
         settled = true
         setLoading(false)
+        setProfileLoading(false)
       }
     }
     const budget = setTimeout(clearGate, STARTUP_BUDGET_MS)

@@ -1,0 +1,104 @@
+/* ============================================================================
+   Minadent Modular Layer — Mobile Density, 60fps GPU Opt-Out & Dark-Mode Polish
+   Extracted from monolithic index.css (Phase 3 CSS Architecture).
+   Imported immediately after index.css in main.tsx to preserve exact cascade.
+   ============================================================================ */
+
+/* Mobile Data-First Density: shorter hero cards, concise text, data higher on screen */
+@media (max-width: 639px) {
+  :where(#root) .obsidian-hero-banner {
+    padding: 0.5rem 0.7rem !important;
+    border-radius: 16px !important;
+    gap: 0.35rem !important;
+  }
+  :where(#root) .obsidian-hero-banner p {
+    display: none;
+  }
+  :where(#root) .obsidian-hero-banner h1,
+  :where(#root) .obsidian-hero-banner h2 {
+    font-size: 0.9rem !important;
+    line-height: 1.3 !important;
+  }
+  /* Collapse 2x2 hero stat grids into a single 4-column micro-strip on mobile */
+  :where(#root) .obsidian-hero-banner .grid-cols-2,
+  :where(#root) [data-testid$="-quick-stats"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.25rem !important;
+    margin-top: 0.35rem !important;
+    padding-top: 0.35rem !important;
+  }
+  :where(#root) .obsidian-hero-banner .grid-cols-2 > *,
+  :where(#root) [data-testid$="-quick-stats"] > * {
+    padding: 0.3rem 0.35rem !important;
+    border-radius: 10px !important;
+  }
+  :where(#root) .obsidian-hero-banner .grid-cols-2 > * span,
+  :where(#root) [data-testid$="-quick-stats"] > * span {
+    font-size: 0.68rem !important;
+    line-height: 1.2 !important;
+  }
+  /* Hide redundant mobile section subheaders (Title + N records + duplicate + Add button) */
+  :where(#root) [data-testid$="-section-header"] {
+    display: none !important;
+  }
+  :where(#root) .clinical-bento-card,
+  :where(#root) .module-surface {
+    border-radius: 16px !important;
+  }
+
+  /* Compact EmptyState cards on mobile so zero-result states never consume 300px+ */
+  .module-surface .py-12 {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  /* Tighten vertical stack gaps on mobile so cards sit higher above the fold across all modules */
+  :where(#root) main .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  :where(#root) main .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+  :where(#root) main .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.45rem !important;
+  }
+
+  /* Hide verbose hero pill badges on mobile (<640px) while keeping title + CTAs clear */
+  :where(#root) .obsidian-hero-banner h1 + span {
+    display: none !important;
+  }
+
+  /* Prevent 2-line label wrapping inside 4-col mobile quick-stats strips */
+  :where(#root) [data-testid$="-quick-stats"] > * {
+    min-width: 0;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 0.15rem !important;
+  }
+  :where(#root) [data-testid$="-quick-stats"] > * > span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
+  }
+}
+
+/* Mobile GPU/Battery Optimization: disable continuous liquid-flow background repainting on mobile cards */
+@media (max-width: 767px) {
+  :where(#root) :is(.module-surface, .card-tactile-3d, .gemini-ambient-card) {
+    animation: none !important;
+    background-size: 100% 100% !important;
+  }
+}
+
+/* Dark mode: preserve crisp light-pill CTA contrast inside obsidian hero banners and bottom dock */
+.dark :where(#root) .obsidian-hero-banner button.bg-white,
+.dark :where(#root) .obsidian-hero-banner a.bg-white,
+.dark :where(#root) .clinical-mobile-dock button.bg-white {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  color: #064e3b !important;
+}
+.dark :where(#root) .obsidian-hero-banner button.bg-white svg,
+.dark :where(#root) .obsidian-hero-banner a.bg-white svg,
+.dark :where(#root) .clinical-mobile-dock button.bg-white svg {
+  color: #0f766e !important;
+}

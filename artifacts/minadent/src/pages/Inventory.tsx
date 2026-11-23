@@ -656,7 +656,6 @@ export default function Inventory() {
             onClick={openCreateModal}
             className="px-2.5 py-1 rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 dark:hover:bg-teal-900/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
           >
-            <Plus size={13} strokeWidth={2.6} />
             <span>+ افزودن</span>
           </button>
         </div>

@@ -100,7 +100,10 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
   })
 
   it('6. locks mobile data-first compact hero density and collapsible mobile search in core modules', () => {
-    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    const css =
+      readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8') +
+      '\n' +
+      readFileSync(resolve(SRC_DIR, 'styles/mobile-and-dark-polish.css'), 'utf8')
     expect(css).toContain('@media (max-width: 639px)')
     expect(css).toContain('.obsidian-hero-banner p')
     for (const file of ['Billing.tsx', 'Reminders.tsx', 'Insurance.tsx', 'Prescriptions.tsx', 'Radiology.tsx', 'Staff.tsx']) {
@@ -150,7 +153,10 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
       expect(src).toContain('EnterpriseChipToolbar')
     }
-    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    const css =
+      readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8') +
+      '\n' +
+      readFileSync(resolve(SRC_DIR, 'styles/mobile-and-dark-polish.css'), 'utf8')
     expect(css).toContain('grid-template-columns: repeat(4, minmax(0, 1fr)) !important')
     expect(css).toContain('[data-testid$="-section-header"]')
   })
@@ -263,7 +269,10 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     const uiSrc = readFileSync(resolve(SRC_DIR, 'components/ui.tsx'), 'utf8')
     expect(uiSrc).toContain('no-scrollbar tabs-scroll-container')
 
-    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    const css =
+      readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8') +
+      '\n' +
+      readFileSync(resolve(SRC_DIR, 'styles/mobile-and-dark-polish.css'), 'utf8')
     expect(css).toContain('.dark :where(#root) .obsidian-hero-banner button.bg-white')
 
     const invSrc = readFileSync(resolve(PAGES_DIR, 'Inventory.tsx'), 'utf8')
@@ -271,7 +280,10 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
   })
 
   it('17. locks dark-mode obsidian surface override (!important) and dark-mode bottom dock bg-white contrast', () => {
-    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    const css =
+      readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8') +
+      '\n' +
+      readFileSync(resolve(SRC_DIR, 'styles/mobile-and-dark-polish.css'), 'utf8')
     const darkSurfaceIdx = css.indexOf('.dark :where(#root) :is(.module-surface, .card-tactile-3d, .gemini-ambient-card)')
     expect(darkSurfaceIdx).toBeGreaterThan(-1)
     const darkSurfaceBlock = css.slice(darkSurfaceIdx, darkSurfaceIdx + 420)
@@ -295,7 +307,7 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       expect(src, `${file} must not default to fake file code 'D-1048'`).not.toContain("= 'D-1048'")
     }
 
-    const css = readFileSync(resolve(SRC_DIR, 'index.css'), 'utf8')
+    const css = readFileSync(resolve(SRC_DIR, 'styles/mobile-and-dark-polish.css'), 'utf8')
     expect(css).toContain('@media (max-width: 767px)')
     expect(css).toContain('animation: none !important')
 
@@ -320,5 +332,15 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
 
     const billSrc = readFileSync(resolve(PAGES_DIR, 'Billing.tsx'), 'utf8')
     expect(billSrc).toContain('floot-expense-mobile-card')
+  })
+
+  it('20. locks Phase 3 modular CSS layer (mobile-and-dark-polish.css) and shared PageSkeletonShell primitives', () => {
+    const mainSrc = readFileSync(resolve(SRC_DIR, 'main.tsx'), 'utf8')
+    expect(mainSrc).toContain("import './styles/mobile-and-dark-polish.css'")
+
+    const shellSrc = readFileSync(resolve(SRC_DIR, 'components/PageSkeletonShell.tsx'), 'utf8')
+    expect(shellSrc).toContain('export function ResponsiveStatStrip')
+    expect(shellSrc).toContain('export function PageCardSkeletonList')
+    expect(shellSrc).toContain('aria-busy="true"')
   })
 })

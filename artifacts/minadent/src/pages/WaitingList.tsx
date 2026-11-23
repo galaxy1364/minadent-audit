@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
+import { PageCardSkeletonList } from '../components/PageSkeletonShell'
 import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -875,13 +876,9 @@ export default function WaitingList() {
 
   if (loading) {
     return (
-      <div className="space-y-4" aria-busy="true" aria-live="polite">
+      <div className="space-y-4">
         <div className="skeleton h-12 rounded-xl" />
-        <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
-        </div>
+        <PageCardSkeletonList count={4} label="در حال بارگذاری لیست انتظار..." />
       </div>
     )
   }

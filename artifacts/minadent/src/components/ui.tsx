@@ -573,7 +573,7 @@ export function Modal({
           className={`flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100/80 dark:border-slate-800/80 sticky top-0 bg-gradient-to-l from-teal-500/10 via-sky-500/10 to-indigo-500/10 dark:from-teal-900/30 dark:via-slate-900/95 dark:to-slate-900/95 backdrop-blur-md z-10 ${isFull ? '' : 'sm:rounded-t-3xl'}`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <h2 id={titleId} className="text-sm sm:text-base font-black text-slate-850 dark:text-slate-100 truncate">
+            <h2 id={titleId} className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 truncate">
               {title}
             </h2>
           </div>
@@ -1079,7 +1079,7 @@ export function Tabs({
 
   return (
     <div className={`relative group/tabs z-20 ${className}`} ref={containerRef}>
-      <div className="relative flex items-center gap-1.5 p-1 sm:p-1.5 bg-gradient-to-r from-slate-100/90 via-white/80 to-slate-100/90 dark:from-slate-850/90 dark:via-slate-800/90 dark:to-slate-850/90 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+      <div className="relative flex items-center gap-1.5 p-1 sm:p-1.5 bg-gradient-to-r from-slate-100/90 via-white/80 to-slate-100/90 dark:from-slate-900/95 dark:via-slate-800/90 dark:to-slate-900/95 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
         {/* Scroll Left Button (Rightwards in RTL) */}
         <button
           type="button"
@@ -1210,7 +1210,7 @@ export function Tabs({
               aria-label="دسترسی سریع به بخش‌های پرونده"
             >
               {/* Modal Header */}
-              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/80 dark:bg-slate-850/80">
+              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/80 dark:bg-slate-900/80">
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-xl bg-primary-100 dark:bg-primary-950/60 flex items-center justify-center text-primary-600 dark:text-primary-400">
                     <Layers size={18} />

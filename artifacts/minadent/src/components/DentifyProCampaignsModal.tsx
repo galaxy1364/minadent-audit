@@ -8,10 +8,6 @@ import {
   Copy,
   Gift,
   Users,
-  Calendar,
-  Sparkles,
-  Percent,
-  Search,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'

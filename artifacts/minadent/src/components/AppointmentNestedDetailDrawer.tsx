@@ -4,21 +4,16 @@
 import React, { useState } from 'react'
 import {
   Calendar,
-  Clock,
   User,
   Phone,
   MessageSquare,
-  CheckCircle2,
-  AlertCircle,
   Armchair,
   Stethoscope,
   ChevronRight,
   Send,
   CalendarClock,
-  XCircle,
   X,
   CreditCard,
-  FileText,
   Sparkles,
 } from 'lucide-react'
 import { AppointmentWithRelations } from '../types'

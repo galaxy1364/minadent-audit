@@ -93,12 +93,12 @@
 /* Dark mode: preserve crisp light-pill CTA contrast inside obsidian hero banners and bottom dock */
 .dark :where(#root) .obsidian-hero-banner button.bg-white,
 .dark :where(#root) .obsidian-hero-banner a.bg-white,
-.dark :where(#root) .clinical-mobile-dock button.bg-white {
+.dark :where(#root) .clinical-mobile-dock .bg-white {
   background-color: rgba(255, 255, 255, 0.96) !important;
   color: #064e3b !important;
 }
 .dark :where(#root) .obsidian-hero-banner button.bg-white svg,
 .dark :where(#root) .obsidian-hero-banner a.bg-white svg,
-.dark :where(#root) .clinical-mobile-dock button.bg-white svg {
+.dark :where(#root) .clinical-mobile-dock .bg-white svg {
   color: #0f766e !important;
 }

@@ -288,7 +288,7 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(darkSurfaceIdx).toBeGreaterThan(-1)
     const darkSurfaceBlock = css.slice(darkSurfaceIdx, darkSurfaceIdx + 420)
     expect(darkSurfaceBlock).toContain('!important')
-    expect(css).toContain('.dark :where(#root) .clinical-mobile-dock button.bg-white')
+    expect(css).toContain('.dark :where(#root) .clinical-mobile-dock .bg-white')
   })
 
   it('18. locks Phase 1 clinical safety, WCAG focus-visible rings, and mobile GPU animation opt-out', () => {
@@ -342,5 +342,15 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
     expect(shellSrc).toContain('export function ResponsiveStatStrip')
     expect(shellSrc).toContain('export function PageCardSkeletonList')
     expect(shellSrc).toContain('aria-busy="true"')
+  })
+
+  it('21. locks Phase 4 dark-mode Tabs container fix (no invalid slate-850) and PageCardSkeletonList adoption', () => {
+    const uiSrc = readFileSync(resolve(SRC_DIR, 'components/ui.tsx'), 'utf8')
+    expect(uiSrc).not.toContain('slate-850')
+
+    for (const file of ['Inventory.tsx', 'WaitingList.tsx']) {
+      const src = readFileSync(resolve(PAGES_DIR, file), 'utf8')
+      expect(src, `${file} must use shared PageCardSkeletonList`).toContain('PageCardSkeletonList')
+    }
   })
 })

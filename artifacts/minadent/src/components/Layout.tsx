@@ -1222,7 +1222,7 @@ function DesktopSidebar({
               <span className="block text-sm font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                 مینادنتال پرو
               </span>
-              <span className="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                 Clinical Obsidian v{APP_VERSION}
               </span>
             </div>

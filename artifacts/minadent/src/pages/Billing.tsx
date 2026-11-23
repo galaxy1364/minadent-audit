@@ -106,7 +106,12 @@ import {
 } from '../lib/api'
 import { buildDoctorShareConfigFromRecord, calculateDoctorShare } from '../lib/doctorShare'
 import { buildDoctorSettlementSummary, type DoctorSettlementEntry } from '../lib/doctorSettlementLedger'
-import { currentDoctorWorkMonth, validateDoctorWorkPeriod } from '../lib/doctorWorkPeriod'
+import {
+  currentDoctorWorkMonth,
+  doctorWorkDate,
+  treatmentEarnedDate,
+  validateDoctorWorkPeriod,
+} from '../lib/doctorWorkPeriod'
 import { buildSchedule, splitAmount, planProgress, reconcilePlan } from '../lib/installments'
 import { checkOverpayment } from '../lib/finance'
 import {
@@ -261,6 +266,7 @@ export default function Billing() {
   const [activeTab, setActiveTab] = useState('payments')
   const [doctorWorkPeriod, setDoctorWorkPeriod] = useState(() => currentDoctorWorkMonth())
   const [doctorAllTime, setDoctorAllTime] = useState(false)
+  const [expandedDoctorWorkId, setExpandedDoctorWorkId] = useState<string | null>(null)
 
   // Dentify Pro Unified Modals
   const [dentifyPaymentModalOpen, setDentifyPaymentModalOpen] = useState(false)
@@ -3283,7 +3289,30 @@ export default function Billing() {
                 earnedShare: breakdown.finalDoctorShare,
                 entries: docSettlementEntries,
               })
-          return { doc, breakdown, role, shareConfig, settlementSummary }
+          const inPeriod = (dateStr: string | null) => {
+            if (doctorAllTime) return true
+            if (!dateStr) return false
+            return dateStr >= doctorWorkPeriod.start && dateStr <= doctorWorkPeriod.end
+          }
+          // Pure work-only details for this doctor: strictly completed treatments
+          // and non-cancelled lab orders in the selected period. Never mixes
+          // patient receipts, debt, installments, payment cheques, or guarantees.
+          const workTreatments = treatments
+            .filter(
+              (t) =>
+                t.doctor_id === doc.id &&
+                t.status === 'completed' &&
+                inPeriod(treatmentEarnedDate(t as { completed_at?: string | null; created_at?: string | null }))
+            )
+            .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
+          const workLabOrders = labOrders.filter(
+            (lo) =>
+              lo.doctor_id === doc.id &&
+              lo.status !== 'cancelled' &&
+              Number(lo.cost || 0) > 0 &&
+              inPeriod(doctorWorkDate(lo.created_at))
+          )
+          return { doc, breakdown, role, shareConfig, settlementSummary, workTreatments, workLabOrders }
         })
 
     const totalPayable = shareCards.reduce((sum, item) => sum + item.breakdown.finalDoctorShare, 0)
@@ -3395,7 +3424,9 @@ export default function Billing() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {shareCards.map(({ doc, breakdown, role, settlementSummary }) => (
+            {shareCards.map(({ doc, breakdown, role, settlementSummary, workTreatments, workLabOrders }) => {
+              const isWorkExpanded = expandedDoctorWorkId === doc.id
+              return (
               <Card
                 key={doc.id}
                 role="region"
@@ -3494,8 +3525,91 @@ export default function Billing() {
                     </div>
                   </div>
                 )}
+
+                {/* Pure work-only itemized details (no clinic receivables, installments, cheques, or guarantees) */}
+                <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    type="button"
+                    data-testid={`doctor-work-details-toggle-${doc.id}`}
+                    aria-expanded={isWorkExpanded}
+                    onClick={() => {
+                      h.tap()
+                      setExpandedDoctorWorkId(isWorkExpanded ? null : doc.id)
+                    }}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer touch-manipulation"
+                  >
+                    <span>
+                      جزئیات کارکرد پزشک ({toPersianDigits(workTreatments.length)} درمان انجام‌شده
+                      {workLabOrders.length > 0 ? ` · ${toPersianDigits(workLabOrders.length)} لابراتوار` : ''})
+                    </span>
+                    <span className="text-teal-700 dark:text-teal-300 font-extrabold">
+                      {isWorkExpanded ? 'بستن' : 'مشاهده جزئیات'}
+                    </span>
+                  </button>
+
+                  {isWorkExpanded && (
+                    <div
+                      data-testid={`doctor-work-details-panel-${doc.id}`}
+                      className="mt-2.5 space-y-2.5 text-xs"
+                    >
+                      <p className="text-2xs text-slate-500 dark:text-slate-400">
+                        فهرست زیر صرفاً کارکرد درمانی تکمیل‌شده و کسورات قراردادی همین پزشک است و هیچ ارتباطی با وصول، اقساط، چک یا طلب مطب ندارد.
+                      </p>
+                      {workTreatments.length === 0 ? (
+                        <p className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-center">
+                          در این بازه درمان تکمیل‌شده‌ای برای این پزشک ثبت نشده است.
+                        </p>
+                      ) : (
+                        <div className="space-y-1.5 max-h-64 overflow-y-auto no-scrollbar">
+                          {workTreatments.map((t) => {
+                            const tooth = t.tooth_number ? ` · دندان ${toothLabel(t.tooth_number)}` : ''
+                            return (
+                              <div
+                                key={t.id}
+                                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60"
+                              >
+                                <div className="min-w-0">
+                                  <p className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                                    {t.procedure_name || 'خدمت درمانی'}
+                                    {tooth}
+                                  </p>
+                                  <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">
+                                    {getPatientName(t.patient_id)} · {toJalaliDisplay(treatmentEarnedDate(t as { completed_at?: string | null; created_at?: string | null }) || '')}
+                                  </p>
+                                </div>
+                                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0" dir="ltr">
+                                  {formatCurrency(Number(t.total_price) || 0)} ت
+                                </span>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {workLabOrders.length > 0 && (
+                        <div className="space-y-1 pt-1">
+                          <p className="text-2xs font-bold text-rose-700 dark:text-rose-300">کسورات لابراتوار همین دوره:</p>
+                          {workLabOrders.map((lo) => (
+                            <div
+                              key={lo.id}
+                              className="flex items-center justify-between gap-2 p-2 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-800/50"
+                            >
+                              <span className="truncate text-slate-700 dark:text-slate-200">
+                                {lo.work_type || 'سفارش لابراتوار'} — {getPatientName(lo.patient_id)}
+                              </span>
+                              <span className="font-mono font-bold text-rose-700 dark:text-rose-300 shrink-0" dir="ltr">
+                                − {formatCurrency(Number(lo.cost) || 0)} ت
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </Card>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

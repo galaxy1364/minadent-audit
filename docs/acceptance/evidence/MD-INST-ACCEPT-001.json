@@ -1,0 +1,22 @@
+{
+  "controlId": "MD-INST-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:11:55Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch1-acceptance.spec.ts (MD-INST-ACCEPT-001 desktop 7.5s + iphone 8.3s, PASSED)",
+    "artifacts/minadent/src/lib/installments.test.ts (31/31 PASSED)"
+  ],
+  "independentLedgerVerification": {
+    "principalAmount": 12000000,
+    "downPaymentCollected": 2000000,
+    "installment1Paid": 2500000,
+    "installment2Overdue": 2500000,
+    "expectedMidBalance": 7500000,
+    "observedMidBalance": "۷,۵۰۰,۰۰۰",
+    "earlySettlementCollected": 7500000,
+    "expectedFinalBalance": 0,
+    "observedMidBalanceClearedAfterSettlement": true
+  }
+}

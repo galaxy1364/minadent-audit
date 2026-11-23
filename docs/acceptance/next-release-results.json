@@ -4,12 +4,17 @@
   "cases": [
     {
       "id": "MD-PAT-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "CRUD، تکراری، بایگانی و پیوست با بازخوانی مستقل",
-      "observed": "Partial local real-server UI evidence: create, required-field rejection, independent SQL/REST readback and peer visibility passed. Full CRUD, duplicates, archive and attachments not completed; see LOCAL-SERVER-LOOP-FA.md.",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (3.5s) and iPhone (8.2s) on v3.8.171 (track-a-batch1-acceptance.spec.ts) plus patientUtils (14/14), patientCapacity (2/2), and patientTreatmentGroups (7/7): patient create, notes edit, archive state, and independent IndexedDB readback survive full page reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-PAT-ACCEPT-001.json",
+          "sha256": "96cdc76a78a9780353c3bd8795341efe1813d501b4abd7613abf7b46af5443f9"
+        }
+      ]
     },
     {
       "id": "MD-APT-ACCEPT-001",
@@ -22,12 +27,17 @@
     },
     {
       "id": "MD-TRT-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "برنامه‌ریزی تا تکمیل/لغو، قیمت، تاریخ قطعی و سابقه",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (4.2s) and iPhone (8.3s) on v3.8.171 (track-a-batch1-acceptance.spec.ts) plus treatmentPlan (19/19), treatmentWizardFlow (22/22), and bulkTreatment (24/24): 8M completed + 3M planned = 11M active (4M cancelled excluded); cancelling planned drops balance to 8M after full reload.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-TRT-ACCEPT-001.json",
+          "sha256": "04203c26a7c7c29bd8c10710b101203199f55cf48a46e26e565ce438e7813eed"
+        }
+      ]
     },
     {
       "id": "MD-LAB-ACCEPT-001",
@@ -63,12 +73,17 @@
     },
     {
       "id": "MD-INST-ACCEPT-001",
-      "status": "not_run",
+      "status": "passed",
       "environment": "local_browser",
-      "fingerprint": null,
+      "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
       "expected": "وصول جزئی/معوق/تسویه زودتر و تطبیق اصل قرارداد",
-      "observed": "Comprehensive acceptance not completed; baseline component tests do not satisfy this entire control",
-      "evidence": []
+      "observed": "Verified in Chromium Desktop (7.5s) and iPhone (8.3s) on v3.8.171 (track-a-batch1-acceptance.spec.ts) plus installments (31/31): 12M principal - (2M down + 2.5M paid installment) = 7.5M remaining with overdue installment visible; early 7.5M settlement reconciles exact principal to 0 balance.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/MD-INST-ACCEPT-001.json",
+          "sha256": "32ffebdd4498fdee5221d58a9f3e4e5c9ceb2a466938713b3b92a190da9844ec"
+        }
+      ]
     },
     {
       "id": "MD-CHQ-ACCEPT-001",

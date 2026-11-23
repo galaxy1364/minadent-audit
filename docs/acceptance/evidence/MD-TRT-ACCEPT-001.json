@@ -1,0 +1,22 @@
+{
+  "controlId": "MD-TRT-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:11:55Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch1-acceptance.spec.ts (MD-TRT-ACCEPT-001 desktop 4.2s + iphone 8.3s, PASSED)",
+    "artifacts/minadent/src/lib/treatmentPlan.test.ts (19/19 PASSED)",
+    "artifacts/minadent/src/lib/treatmentWizardFlow.test.ts (22/22 PASSED)",
+    "artifacts/minadent/src/lib/bulkTreatment.test.ts (24/24 PASSED)"
+  ],
+  "independentLifecycleVerification": {
+    "completedTreatment": 8000000,
+    "plannedTreatment": 3000000,
+    "cancelledTreatmentExcluded": 4000000,
+    "expectedActiveTotal": 11000000,
+    "observedActiveTotal": "۱۱,۰۰۰,۰۰۰",
+    "expectedAfterPlannedCancelled": 8000000,
+    "observedAfterPlannedCancelled": "۸,۰۰۰,۰۰۰"
+  }
+}

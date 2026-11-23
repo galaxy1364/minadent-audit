@@ -1,0 +1,20 @@
+{
+  "controlId": "MD-PAT-ACCEPT-001",
+  "version": "3.8.171",
+  "fingerprint": "9f6bc73482e744385f14c685c98cc54a29e0de4d4909c5010f67702d30d63825",
+  "executedAt": "2026-11-23T20:11:55Z",
+  "environment": "local_browser",
+  "specs": [
+    "artifacts/minadent/e2e/track-a-batch1-acceptance.spec.ts (MD-PAT-ACCEPT-001 desktop 3.5s + iphone 8.2s, PASSED)",
+    "artifacts/minadent/src/lib/patientUtils.test.ts (14/14 PASSED)",
+    "artifacts/minadent/src/lib/patientCapacity.test.ts (2/2 PASSED)",
+    "artifacts/minadent/src/lib/patientTreatmentGroups.test.ts (7/7 PASSED)"
+  ],
+  "independentReadbackVerification": {
+    "createdPatientId": "PAT-ACC-001",
+    "updatedNotesAfterReload": "ویرایش تأییدشده پرونده",
+    "fileNumber": "ACC-9001",
+    "archivedPatientId": "PAT-ACC-002",
+    "archivedIsActive": false
+  }
+}

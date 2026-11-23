@@ -1307,9 +1307,10 @@ export default function Settings() {
           <div className="space-y-3.5 text-right">
             {/* نام کلینیک */}
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">نام کلینیک</label>
+              <label htmlFor="settings-clinic-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300">نام کلینیک</label>
               <div className="relative flex items-center">
                 <input
+                  id="settings-clinic-name"
                   type="text"
                   value={generalForm.clinic_name}
                   onChange={(e) => setGeneralForm({ ...generalForm, clinic_name: e.target.value })}
@@ -1322,9 +1323,10 @@ export default function Settings() {
 
             {/* تلفن کلینیک */}
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">تلفن کلینیک</label>
+              <label htmlFor="settings-clinic-phone" className="block text-xs font-bold text-slate-700 dark:text-slate-300">تلفن کلینیک</label>
               <div className="relative flex items-center">
                 <input
+                  id="settings-clinic-phone"
                   type="tel"
                   dir="ltr"
                   value={generalForm.phone}
@@ -1338,9 +1340,10 @@ export default function Settings() {
 
             {/* آدرس کلینیک */}
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">آدرس کلینیک</label>
+              <label htmlFor="settings-clinic-address" className="block text-xs font-bold text-slate-700 dark:text-slate-300">آدرس کلینیک</label>
               <div className="relative flex items-center">
                 <input
+                  id="settings-clinic-address"
                   type="text"
                   value={generalForm.address}
                   onChange={(e) => setGeneralForm({ ...generalForm, address: e.target.value })}
@@ -1353,9 +1356,10 @@ export default function Settings() {
 
             {/* واحد پول */}
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">واحد پول</label>
+              <label htmlFor="settings-clinic-currency" className="block text-xs font-bold text-slate-700 dark:text-slate-300">واحد پول</label>
               <div className="relative flex items-center">
                 <input
+                  id="settings-clinic-currency"
                   type="text"
                   value={generalForm.currency || 'تومان'}
                   onChange={(e) => setGeneralForm({ ...generalForm, currency: e.target.value })}
@@ -1368,9 +1372,10 @@ export default function Settings() {
 
             {/* مدت پیش‌فرض نوبت (دقیقه) */}
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">مدت پیش‌فرض نوبت (دقیقه)</label>
+              <label htmlFor="settings-default-duration" className="block text-xs font-bold text-slate-700 dark:text-slate-300">مدت پیش‌فرض نوبت (دقیقه)</label>
               <div className="relative flex items-center">
                 <input
+                  id="settings-default-duration"
                   type="number"
                   dir="ltr"
                   value={generalForm.default_duration || '30'}
@@ -1384,8 +1389,9 @@ export default function Settings() {
 
             {/* ایمیل (اختیاری) */}
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">ایمیل کلینیک</label>
+              <label htmlFor="settings-clinic-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">ایمیل کلینیک</label>
               <input
+                id="settings-clinic-email"
                 type="email"
                 dir="ltr"
                 value={generalForm.email}

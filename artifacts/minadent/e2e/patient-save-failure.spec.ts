@@ -4,10 +4,10 @@ import { signInWithDemoData } from './support/harness'
 test('a failed patient write stays retryable and never announces success', async ({ page }) => {
   await signInWithDemoData(page)
   await page.goto('/#/patients')
-  await page.getByRole('button', { name: 'پذیرش', exact: true }).click()
+  await page.getByRole('button', { name: /افزودن بیمار جدید|پذیرش بیمار جدید/ }).first().click()
   await page.getByPlaceholder('نام', { exact: true }).fill('آزمون خطای ذخیره')
-  await page.getByPlaceholder('نام خانوادگی').fill('آزمایشی')
-  await page.getByPlaceholder('کد ملی').fill('0099999999')
+  await page.getByPlaceholder('نام خانوادگی', { exact: true }).fill('آزمایشی')
+  await page.getByPlaceholder('کد ملی', { exact: true }).fill('0099999999')
   await page.getByPlaceholder('09xxxxxxxxx').fill('09000000000')
   await page.evaluate(() => {
     const original = IDBObjectStore.prototype.put

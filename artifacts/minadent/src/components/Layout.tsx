@@ -127,7 +127,7 @@ function DarkModeToggle() {
       }}
       aria-label={dark ? 'حالت روشن' : 'حالت تاریک'}
       title={dark ? 'تغییر به حالت روشن' : 'تغییر به حالت شب / تاریک'}
-      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-amber-400 shadow-xs hover:scale-105 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
     >
       {dark ? <Sun size={17} strokeWidth={2.4} className="drop-shadow-xs" /> : <Moon size={17} strokeWidth={2.4} className="drop-shadow-xs" />}
     </button>
@@ -383,7 +383,7 @@ function SyncIndicator() {
       }}
       aria-label={label}
       title={label}
-      className={`relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation ${
+      className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation ${
         hasFailed
           ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-100/60 dark:hover:bg-rose-950/50'
           : isOnline
@@ -1067,7 +1067,7 @@ function LogoutButton() {
         }}
         aria-label="خروج از حساب کاربری"
         title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
+        className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
       >
         <LogOut size={16} strokeWidth={2.4} />
       </button>
@@ -1095,7 +1095,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation"
+      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation"
     >
       <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
@@ -1528,7 +1528,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         style={{ transform: 'translateZ(0)', willChange: 'transform' }}
         role="banner"
       >
-        <div className="flex items-center justify-between px-2 sm:px-5 h-[48px] sm:h-[56px] w-full max-w-full gap-1.5 sm:gap-3">
+        <div className="flex items-center justify-between px-1.5 sm:px-5 h-[48px] sm:h-[56px] w-full max-w-full gap-1 sm:gap-3">
           {isPatientDetailRoute ? (
             <button
               onClick={() => {
@@ -1542,17 +1542,17 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               <span className="hidden sm:inline">فهرست بیماران</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
               {/* Mobile Logo (Desktop uses Sidebar) */}
               <button
                 onClick={() => {
                   h.tap()
                   navigate('/')
                 }}
-                className="flex lg:hidden items-center justify-center gap-2 min-w-[44px] min-h-[44px] p-1 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group touch-manipulation"
+                className="flex lg:hidden items-center justify-center gap-1.5 w-9 sm:w-11 min-h-[44px] p-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group touch-manipulation"
                 title="کلینیک دندانپزشکی مینادنتال"
               >
-                <MinadentLogo size={32} className="shrink-0 group-hover:scale-105 transition-transform" />
+                <MinadentLogo size={30} className="shrink-0 group-hover:scale-105 transition-transform" />
                 <div className="text-right flex items-center gap-1">
                   <span className="hidden sm:inline text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug select-none">
                     مینادنتال
@@ -1574,7 +1574,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
               {/* Integrated Single-Dock Role & Account Chip */}
               <div
-                className="relative flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 transition select-none shrink-0"
+                className="relative flex items-center gap-0.5 px-1 sm:px-2.5 py-0.5 sm:py-1 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 transition select-none shrink-0"
                 data-testid="floot-account-bar"
               >
                 <div className="sr-only">
@@ -1585,7 +1585,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  className="flex items-center gap-1 cursor-pointer bg-transparent border-0 py-1 px-1.5 min-h-[44px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap shrink-0"
+                  className="flex items-center gap-0.5 sm:gap-1 cursor-pointer bg-transparent border-0 py-1 px-1 sm:px-1.5 min-h-[44px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap shrink-0"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()
@@ -1662,7 +1662,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
           )}
 
           {/* Action Cluster */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1671,7 +1671,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               }}
               aria-label="جستجوی سریع"
               title="جستجوی سریع (Ctrl+K)"
-              className="flex lg:hidden items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
+              className="flex lg:hidden items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer touch-manipulation shrink-0"
             >
               <Search size={15} />
             </button>

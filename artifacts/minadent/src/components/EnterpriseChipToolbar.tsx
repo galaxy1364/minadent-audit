@@ -133,7 +133,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
   onToggleFilters,
   extraEnd,
   paletteOffset = 0,
-  compactControlsMenu = false,
+  compactControlsMenu = true,
   activeFilterCount = 0,
   filterContent,
 }) => {
@@ -159,35 +159,45 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
     }
   }, [controlsMenuOpen])
 
-  const effectiveActiveCount = activeFilterCount || (searchQuery ? 1 : 0)
+  const hasAnyControls = Boolean(
+    onSearchChange ||
+      onToggleSearch ||
+      (viewMode && onViewModeChange) ||
+      filterContent ||
+      onToggleFilters,
+  )
+  const effectiveActiveCount =
+    activeFilterCount || (searchQuery ? 1 : 0) + (showFilters ? 1 : 0)
 
   return (
     <div ref={containerRef} className="space-y-2 w-full relative">
       <div className="flex items-center gap-1.5 w-full">
         {/* Compact Unified Vertical Dropdown Trigger OR Legacy Inline Controls */}
         {compactControlsMenu ? (
-          <div className="shrink-0">
-            <button
-              type="button"
-              data-testid="billing-unified-controls-trigger"
-              onClick={() => setControlsMenuOpen((prev) => !prev)}
-              aria-label="جستجو، فیلتر و نمای نمایش"
-              aria-expanded={controlsMenuOpen}
-              title="جستجو، فیلتر و نمای نمایش"
-              className={`relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale cursor-pointer touch-manipulation ${
-                controlsMenuOpen || effectiveActiveCount > 0
-                  ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              <SlidersHorizontal size={17} strokeWidth={2.2} />
-              {effectiveActiveCount > 0 && (
-                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center border border-white dark:border-slate-900">
-                  {effectiveActiveCount}
-                </span>
-              )}
-            </button>
-          </div>
+          hasAnyControls ? (
+            <div className="shrink-0">
+              <button
+                type="button"
+                data-testid="unified-chip-controls-trigger"
+                onClick={() => setControlsMenuOpen((prev) => !prev)}
+                aria-label="جستجو، فیلتر و نمای نمایش"
+                aria-expanded={controlsMenuOpen}
+                title="جستجو، فیلتر و نمای نمایش"
+                className={`relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale cursor-pointer touch-manipulation ${
+                  controlsMenuOpen || effectiveActiveCount > 0
+                    ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <SlidersHorizontal size={17} strokeWidth={2.2} />
+                {effectiveActiveCount > 0 && (
+                  <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center border border-white dark:border-slate-900">
+                    {effectiveActiveCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          ) : null
         ) : (
         <div className="flex items-center gap-1 shrink-0">
           {onToggleSearch && (
@@ -290,9 +300,9 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
       </div>
 
       {/* Unified Vertical Dropdown Panel (Search + View Mode + Filters) */}
-      {compactControlsMenu && controlsMenuOpen && (
+      {compactControlsMenu && hasAnyControls && controlsMenuOpen && (
         <div
-          data-testid="billing-unified-controls-panel"
+          data-testid="unified-chip-controls-panel"
           className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xl space-y-3.5 animate-in fade-in slide-in-from-top-1 duration-150 z-30"
         >
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
@@ -370,6 +380,30 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
           {filterContent && (
             <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
               {filterContent}
+            </div>
+          )}
+
+          {!filterContent && onToggleFilters && (
+            <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleFilters()
+                  setControlsMenuOpen(false)
+                }}
+                aria-expanded={showFilters}
+                className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center justify-between text-xs font-bold border transition-all cursor-pointer ${
+                  showFilters
+                    ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                    : 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800 hover:bg-violet-100'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <Filter size={15} />
+                  <span>{showFilters ? 'بستن فیلترهای پیشرفته' : 'باز کردن فیلترهای پیشرفته'}</span>
+                </span>
+                <span className="text-[11px] opacity-85">{showFilters ? 'فعال' : 'نمایش'}</span>
+              </button>
             </div>
           )}
         </div>

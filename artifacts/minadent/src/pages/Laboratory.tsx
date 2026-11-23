@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { GlyphLaboratory } from '../components/ModuleGlyphs'
+import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
 import { usePullToRefresh } from '../lib/usePullToRefresh'
@@ -2467,101 +2468,43 @@ export default function Laboratory() {
         </div>
       </div>
 
-      {/* Floot Capsule Filter Pills (Colorful Non-Repeating Jewel Palettes + Inline Search, ViewMode & Filter) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-2xs" data-testid="floot-lab-pills">
-        <button
-          type="button"
-          onClick={() => {
+      {/* Unified Enterprise Chip Toolbar (Compact Vertical Dropdown + Colorful Non-Repeating Chip Rail) */}
+      <div data-testid="floot-lab-pills">
+        <EnterpriseChipToolbar
+          paletteOffset={4}
+          activeFilterCount={(searchQuery ? 1 : 0) + (filterLab ? 1 : 0) + (filterStatus ? 1 : 0)}
+          chips={[
+            { key: 'orders', label: 'همه سفارش‌ها', count: toPersianDigits(stats.total), color: 'indigo' },
+            { key: 'sent', label: 'ارسال‌شده', count: toPersianDigits(stats.total), color: 'sky' },
+            { key: 'in_progress', label: 'در حال ساخت', count: toPersianDigits(stats.inProgress), color: 'amber' },
+            { key: 'ready', label: 'آماده تحویل', count: toPersianDigits(stats.readyCount), color: 'emerald' },
+            { key: 'delivered', label: 'تحویل بیمار', count: toPersianDigits(stats.deliveredCount), color: 'violet' },
+            { key: 'labs', label: 'لابراتوارها', count: toPersianDigits(labs.length), color: 'rose' },
+          ]}
+          activeKey={view === 'labs' ? 'labs' : quickFilter === 'all' ? 'orders' : quickFilter}
+          onSelect={(key) => {
+            h.select()
+            if (key === 'labs') {
+              setView('labs')
+            } else {
+              setView('orders')
+              setQuickFilter(key === 'orders' || key === 'sent' ? 'all' : (key as any))
+            }
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="جستجوی سفارش، بیمار، نوع کار یا لابراتوار..."
+          searchAriaLabel="جستجوی لابراتوار"
+          showSearch={showMobileSearch}
+          onToggleSearch={() => {
             h.tap()
             setShowMobileSearch((v) => !v)
           }}
-          aria-label="جستجو"
-          className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border shrink-0 press-scale cursor-pointer touch-manipulation ${
-            showMobileSearch || searchQuery
-              ? 'bg-slate-900 text-white border-slate-900'
-              : 'bg-sky-50 text-sky-700 border-sky-200'
-          }`}
-        >
-          <Search size={16} />
-        </button>
-        <div className="flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleViewModeChange('grid')}
-            aria-label="نمای کارتی"
-            title="نمای کارتی"
-            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale ${
-              viewMode === 'grid'
-                ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-            }`}
-          >
-            <LayoutGrid size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleViewModeChange('table')}
-            aria-label="نمای جدولی"
-            title="نمای جدولی"
-            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-all press-scale ${
-              viewMode === 'table'
-                ? 'bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-            }`}
-          >
-            <List size={16} />
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowFilters(!showFilters)}
-          aria-label="فیلتر پیشرفته"
-          className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border shrink-0 transition-all press-scale ${
-            showFilters || filterLab || filterStatus
-              ? 'bg-purple-600 text-white border-purple-600'
-              : 'bg-purple-50 text-purple-700 border-purple-200'
-          }`}
-        >
-          <Filter size={16} />
-        </button>
-        {[
-          { key: 'orders', label: 'همه سفارش‌ها', ariaLabel: 'همه', count: stats.total, idle: 'bg-indigo-50 text-indigo-800 border-indigo-200', active: 'bg-indigo-600 text-white border-indigo-600' },
-          { key: 'sent', label: 'ارسال‌شده', ariaLabel: 'ارسال‌شده', count: stats.total, idle: 'bg-sky-50 text-sky-800 border-sky-200', active: 'bg-sky-600 text-white border-sky-600' },
-          { key: 'in_progress', label: 'در حال ساخت', ariaLabel: 'در حال ساخت', count: stats.inProgress, idle: 'bg-amber-50 text-amber-800 border-amber-200', active: 'bg-amber-600 text-white border-amber-600' },
-          { key: 'ready', label: 'آماده تحویل', ariaLabel: 'دریافت‌شده', count: stats.readyCount, idle: 'bg-emerald-50 text-emerald-800 border-emerald-200', active: 'bg-emerald-600 text-white border-emerald-600' },
-          { key: 'delivered', label: 'تحویل بیمار', ariaLabel: 'تحویل بیمار', count: stats.deliveredCount, idle: 'bg-violet-50 text-violet-800 border-violet-200', active: 'bg-violet-600 text-white border-violet-600' },
-          { key: 'labs', label: 'لابراتوارها', ariaLabel: 'لابراتوارها', count: labs.length, idle: 'bg-rose-50 text-rose-800 border-rose-200', active: 'bg-rose-600 text-white border-rose-600' },
-        ].map((pill) => {
-          const isActive =
-            pill.key === 'labs'
-              ? view === 'labs'
-              : view === 'orders' &&
-                (pill.key === 'orders' ? quickFilter === 'all' : quickFilter === pill.key)
-          return (
-            <button
-              key={pill.key}
-              type="button"
-              aria-label={pill.ariaLabel}
-              onClick={() => {
-                h.select()
-                if (pill.key === 'labs') {
-                  setView('labs')
-                } else {
-                  setView('orders')
-                  setQuickFilter(pill.key === 'orders' || pill.key === 'sent' ? 'all' : (pill.key as any))
-                }
-              }}
-              className={`shrink-0 px-3 py-2 min-h-[44px] rounded-xl text-xs font-black border transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
-                isActive ? `${pill.active} shadow-sm` : pill.idle
-              }`}
-            >
-              <span>{pill.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-2xs font-mono font-black ${isActive ? 'bg-white/25 text-white' : 'bg-white/80 text-current'}`}>
-                {toPersianDigits(pill.count)}
-              </span>
-            </button>
-          )
-        })}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+          showFilters={showFilters}
+          onToggleFilters={() => setShowFilters(!showFilters)}
+        />
       </div>
 
       {/* Floot Section Subheader (True RTL: Title on Right, Active Badge on Left) */}

@@ -1,8 +1,8 @@
 {
   "controlId": "MD-LOCAL50K-ACCEPT-001",
-  "version": "3.8.171",
-  "fingerprint": "e97e7d4643d3e43343b235636cd1e14af6d20ce6020a6d03b6c12e8ae608bed1",
-  "executedAt": "2026-11-23T20:41:36Z",
+  "version": "3.8.177",
+  "fingerprint": "5bc65d46cf81b170228aad892b256964987f4bc15783a488f0b1d4bfa5976b2f",
+  "executedAt": "2026-11-23T22:20:18Z",
   "environment": "local_browser",
   "note": "Local Chromium IndexedDB and intercepted HTTP only; never equates to server staging capacity.",
   "specs": [
@@ -18,22 +18,22 @@
       "manual_reminders": 5000
     },
     "totalRowsPersisted": 64000,
-    "seedMs": 11842,
-    "listOpenMs": 3876,
+    "seedMs": 29743,
+    "listOpenMs": 4984,
     "renderedPatientCards": 50,
-    "searchP95Ms": 73,
-    "searchP99Ms": 73,
+    "searchP95Ms": 62,
+    "searchP99Ms": 62,
     "searchSamplesMs": [
-      67,
+      62,
+      51,
+      46,
+      38,
+      48,
       54,
+      48,
       52,
-      73,
-      66,
-      65,
-      67,
-      59,
-      57,
-      48
+      52,
+      37
     ]
   }
 }

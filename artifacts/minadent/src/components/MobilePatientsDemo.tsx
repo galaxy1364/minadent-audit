@@ -815,7 +815,7 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 px-4 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'all'
-              ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25'
+              ? 'bg-emerald-700 text-white shadow-sm shadow-emerald-700/25'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-400'
           }`}
         >
@@ -888,8 +888,8 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 flex items-center gap-1 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold transition-all press-scale ${
             filterChip === 'sensitive'
-              ? 'bg-rose-600 text-white shadow-sm'
-              : 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60'
+              ? 'bg-rose-700 text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60'
           }`}
         >
           <AlertCircle size={13} />

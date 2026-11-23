@@ -806,9 +806,9 @@ export function Tabs({
     }
   > = {
     teal: {
-      activeBg: 'bg-teal-600 text-white shadow-teal-500/25',
+      activeBg: 'bg-teal-700 text-white shadow-teal-700/25',
       activeText: 'text-white',
-      activeBorder: 'border-teal-500',
+      activeBorder: 'border-teal-600',
       iconColor: 'text-teal-600 dark:text-teal-400',
       inactiveBg: 'bg-teal-50/90 dark:bg-teal-950/40',
       inactiveBorder: 'border-teal-200/90 dark:border-teal-800/60',
@@ -839,10 +839,10 @@ export function Tabs({
       badgeInactive: 'bg-purple-200/70 dark:bg-purple-800/60 text-purple-900 dark:text-purple-100',
     },
     amber: {
-      activeBg: 'bg-amber-600 text-white shadow-amber-500/25',
+      activeBg: 'bg-amber-700 text-white shadow-amber-700/25',
       activeText: 'text-white',
-      activeBorder: 'border-amber-500',
-      iconColor: 'text-amber-600 dark:text-amber-400',
+      activeBorder: 'border-amber-600',
+      iconColor: 'text-amber-700 dark:text-amber-400',
       inactiveBg: 'bg-amber-50/90 dark:bg-amber-950/40',
       inactiveBorder: 'border-amber-200/90 dark:border-amber-800/60',
       inactiveText: 'text-amber-800 dark:text-amber-200',
@@ -850,9 +850,9 @@ export function Tabs({
       badgeInactive: 'bg-amber-200/70 dark:bg-amber-800/60 text-amber-900 dark:text-amber-100',
     },
     emerald: {
-      activeBg: 'bg-emerald-600 text-white shadow-emerald-500/25',
+      activeBg: 'bg-emerald-700 text-white shadow-emerald-700/25',
       activeText: 'text-white',
-      activeBorder: 'border-emerald-500',
+      activeBorder: 'border-emerald-600',
       iconColor: 'text-emerald-600 dark:text-emerald-400',
       inactiveBg: 'bg-emerald-50/90 dark:bg-emerald-950/40',
       inactiveBorder: 'border-emerald-200/90 dark:border-emerald-800/60',
@@ -927,9 +927,9 @@ export function Tabs({
       badgeInactive: 'bg-orange-200/70 dark:bg-orange-800/60 text-orange-900 dark:text-orange-100',
     },
     lime: {
-      activeBg: 'bg-lime-600 text-white shadow-lime-500/25',
+      activeBg: 'bg-lime-700 text-white shadow-lime-700/25',
       activeText: 'text-white',
-      activeBorder: 'border-lime-500',
+      activeBorder: 'border-lime-600',
       iconColor: 'text-lime-700 dark:text-lime-400',
       inactiveBg: 'bg-lime-50/90 dark:bg-lime-950/40',
       inactiveBorder: 'border-lime-200/90 dark:border-lime-800/60',
@@ -938,9 +938,9 @@ export function Tabs({
       badgeInactive: 'bg-lime-200/70 dark:bg-lime-800/60 text-lime-950 dark:text-lime-100',
     },
     mint: {
-      activeBg: 'bg-emerald-500 text-white shadow-emerald-500/25',
+      activeBg: 'bg-emerald-700 text-white shadow-emerald-700/25',
       activeText: 'text-white',
-      activeBorder: 'border-emerald-400',
+      activeBorder: 'border-emerald-600',
       iconColor: 'text-emerald-600 dark:text-emerald-400',
       inactiveBg: 'bg-emerald-50/80 dark:bg-emerald-950/30',
       inactiveBorder: 'border-emerald-200/90 dark:border-emerald-800/60',

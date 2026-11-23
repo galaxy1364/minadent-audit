@@ -116,7 +116,7 @@ import { AppointmentNestedDetailDrawer } from '../components/AppointmentNestedDe
 import { DentifyProSelfBookingModal } from '../components/DentifyProSelfBookingModal'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { MultiChairGrid } from '../components/MultiChairGrid'
-import { buildPrintDocument } from '../lib/printDocument'
+import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { detectSpecialty, CANCELLATION_REASONS } from '../lib/appointmentColorMap'
 import { tileThemes, getHashColor } from '../lib/colors'
 import {
@@ -208,6 +208,8 @@ export default function Appointments() {
   const [activeFilter, setActiveFilter] = useState('today')
   const [searchQuery, setSearchQuery] = useState('')
   const [showSearch, setShowSearch] = useState(false)
+  const [filterDoctorId, setFilterDoctorId] = useState('')
+  const [filterUnitId, setFilterUnitId] = useState('')
   const [viewMode, setViewMode] = useState<'list' | 'calendar' | 'operatory'>('list')
   const [selectedCalDate, setSelectedCalDate] = useState(clinicLocalDate())
   const [cancelModalAppt, setCancelModalAppt] = useState<AppointmentWithRelations | null>(null)
@@ -255,6 +257,7 @@ export default function Appointments() {
   useEffect(() => {
     const st = routerLocation.state as {
       quickStartPatientId?: string
+      patientId?: string
       quickStartDoctorId?: string | null
       quickStartDate?: string
       openWizard?: boolean
@@ -263,14 +266,15 @@ export default function Appointments() {
       implantStep?: string
     } | null
     if (!st) return
+    const incomingPatientId = st.quickStartPatientId || st.patientId
     // Capture the origin before replaceState consumes the one-shot navigation payload.
-    setReturnToPatientId(st.quickStartPatientId ?? null)
+    setReturnToPatientId(incomingPatientId ?? null)
 
     if (st.quickStartDate) {
       setSelectedCalDate(st.quickStartDate)
     }
 
-    if (st.quickStartPatientId || st.openWizard || st.quickStartDoctorId) {
+    if (incomingPatientId || st.openWizard || st.quickStartDoctorId) {
       const implantStep = st.implantStep
       const typeAndNote =
         implantStep === 'surgery_booked'
@@ -283,7 +287,7 @@ export default function Appointments() {
 
       setWizardData((w) => ({
         ...w,
-        patient_id: st.quickStartPatientId || w.patient_id,
+        patient_id: incomingPatientId || w.patient_id,
         doctor_id: st.quickStartDoctorId || w.doctor_id,
         date: st.quickStartDate || w.date,
         ...typeAndNote,
@@ -291,7 +295,7 @@ export default function Appointments() {
       setPendingLabOrderId(st.labOrderId ?? null)
       setPendingImplant(st.implantCaseId && implantStep ? { caseId: st.implantCaseId, step: implantStep } : null)
       setEditingAppt(null)
-      setWizardStep(st.quickStartDoctorId ? 2 : st.quickStartPatientId ? 1 : 0)
+      setWizardStep(st.quickStartDoctorId ? 2 : incomingPatientId ? 1 : 0)
       setWizardOpen(true)
     }
     // Clearing history state stops the wizard reopening on back-navigation.
@@ -403,10 +407,16 @@ export default function Appointments() {
     else if (activeFilter === 'week') {
       const now = new Date()
       const ws = new Date(now)
-      ws.setDate(now.getDate() - now.getDay())
+      ws.setDate(now.getDate() - ((now.getDay() + 1) % 7))
       const we = new Date(ws)
       we.setDate(ws.getDate() + 6)
-      list = list.filter((a) => a.date >= ws.toISOString().slice(0, 10) && a.date <= we.toISOString().slice(0, 10))
+      list = list.filter((a) => a.date >= clinicLocalDate(ws) && a.date <= clinicLocalDate(we))
+    }
+    if (filterDoctorId) {
+      list = list.filter((a) => a.doctor_id === filterDoctorId)
+    }
+    if (filterUnitId) {
+      list = list.filter((a) => a.unit_id === filterUnitId)
     }
     if (searchQuery) {
       const q = searchQuery.toLowerCase().trim()
@@ -460,18 +470,18 @@ export default function Appointments() {
       }
       return a.start_time.localeCompare(b.start_time)
     })
-  }, [appointments, activeFilter, searchQuery, todayStr, tomorrowStr, patientBalances])
+  }, [appointments, activeFilter, searchQuery, filterDoctorId, filterUnitId, todayStr, tomorrowStr, patientBalances])
 
   const filterCounts = useMemo(() => {
     const todayCount = appointments.filter((a) => a.date === todayStr).length
     const tomorrowCount = appointments.filter((a) => a.date === tomorrowStr).length
     const now = new Date()
     const ws = new Date(now)
-    ws.setDate(now.getDate() - now.getDay())
+    ws.setDate(now.getDate() - ((now.getDay() + 1) % 7))
     const we = new Date(ws)
     we.setDate(ws.getDate() + 6)
-    const wsStr = ws.toISOString().slice(0, 10)
-    const weStr = we.toISOString().slice(0, 10)
+    const wsStr = clinicLocalDate(ws)
+    const weStr = clinicLocalDate(we)
     const weekCount = appointments.filter((a) => a.date >= wsStr && a.date <= weStr).length
     return {
       today: todayCount,
@@ -1468,7 +1478,7 @@ export default function Appointments() {
             }}
             className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
               viewMode === 'operatory'
-                ? 'bg-indigo-600 text-white shadow-xs font-black'
+                ? 'bg-indigo-700 text-white shadow-xs font-black'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
@@ -1476,7 +1486,7 @@ export default function Appointments() {
           </button>
         </div>
 
-        {/* Action icons on left (Search & Print) */}
+        {/* Action icons on left (Unified Search/Filter Drawer & Print) */}
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
@@ -1484,15 +1494,20 @@ export default function Appointments() {
               h.tap()
               setShowSearch(!showSearch)
             }}
-            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border touch-manipulation ${
-              showSearch
-                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+            className={`relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer border touch-manipulation ${
+              showSearch || Boolean(searchQuery) || Boolean(filterDoctorId) || Boolean(filterUnitId)
+                ? 'bg-purple-700 text-white border-purple-700 shadow-xs'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border-slate-200/90 dark:border-slate-700 shadow-xs'
             }`}
-            aria-label="جستجوی نوبت بر اساس نام بیمار"
-            title="جستجو در نوبت‌ها"
+            aria-label="جستجو و فیلتر نوبت‌ها"
+            title="جستجو و فیلتر پزشک/یونیت"
           >
             <Search size={15} strokeWidth={2.4} />
+            {(searchQuery ? 1 : 0) + (filterDoctorId ? 1 : 0) + (filterUnitId ? 1 : 0) > 0 && (
+              <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center border border-white dark:border-slate-900">
+                {toPersianDigits((searchQuery ? 1 : 0) + (filterDoctorId ? 1 : 0) + (filterUnitId ? 1 : 0))}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -1503,11 +1518,12 @@ export default function Appointments() {
                 .sort((a, b) => a.start_time.localeCompare(b.start_time))
               const rows = todayAppts
                 .map((a) => {
-                  const p = a.patient ? `${a.patient.first_name} ${a.patient.last_name}` : 'نامشخص'
-                  const d = a.doctor?.name ? `دکتر ${a.doctor.name.replace(/^(دکتر\s+)+/g, '')}` : '—'
-                  const t = getType(a.type).label
-                  const s = getStatus(a.status).label
-                  return `<tr><td>${toPersianDigits(a.start_time)}</td><td>${p}</td><td>${d}</td><td>${t}</td><td>${s}</td><td>${a.unit?.name || '—'}</td></tr>`
+                  const p = escapeHtml(a.patient ? `${a.patient.first_name} ${a.patient.last_name}` : 'نامشخص')
+                  const d = escapeHtml(a.doctor?.name ? `دکتر ${a.doctor.name.replace(/^(دکتر\s+)+/g, '')}` : '—')
+                  const t = escapeHtml(getType(a.type).label)
+                  const s = escapeHtml(getStatus(a.status).label)
+                  const u = escapeHtml(a.unit?.name || '—')
+                  return `<tr><td>${toPersianDigits(a.start_time)}</td><td>${p}</td><td>${d}</td><td>${t}</td><td>${s}</td><td>${u}</td></tr>`
                 })
                 .join('')
               const doc = buildPrintDocument({
@@ -1546,22 +1562,66 @@ export default function Appointments() {
       </div>
 
       {showSearch && (
-        <div className="relative">
-          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجوی نوبت بر اساس نام بیمار، کد ملی، شماره موبایل یا پزشک..."
-            aria-label="جستجوی نوبت بر اساس نام بیمار"
-            className="w-full min-h-[44px] pr-10 pl-9 py-2.5 rounded-2xl border border-purple-200/80 dark:border-purple-800/60 bg-white/95 dark:bg-slate-900 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-400 shadow-xs"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-              aria-label="پاک کردن متن جستجو"
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-lg space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="relative">
+            <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جستجوی نوبت بر اساس نام بیمار، کد ملی، شماره موبایل یا پزشک..."
+              aria-label="جستجوی نوبت بر اساس نام بیمار"
+              className="w-full min-h-[44px] pr-10 pl-9 py-2.5 rounded-xl border border-purple-200/80 dark:border-purple-800/60 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-400"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center absolute left-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                aria-label="پاک کردن متن جستجو"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select
+              aria-label="فیلتر بر اساس پزشک"
+              value={filterDoctorId}
+              onChange={(e) => setFilterDoctorId(e.target.value)}
+              className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100"
             >
-              <X size={14} />
+              <option value="">همه پزشکان</option>
+              {doctors.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {doc.name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="فیلتر بر اساس یونیت"
+              value={filterUnitId}
+              onChange={(e) => setFilterUnitId(e.target.value)}
+              className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100"
+            >
+              <option value="">همه یونیت‌ها</option>
+              {units.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {(searchQuery || filterDoctorId || filterUnitId) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('')
+                setFilterDoctorId('')
+                setFilterUnitId('')
+              }}
+              className="w-full min-h-[44px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold cursor-pointer"
+            >
+              پاک کردن فیلترها
             </button>
           )}
         </div>
@@ -1606,11 +1666,11 @@ export default function Appointments() {
                 type="button"
                 onClick={() => {
                   h.tap()
-                  const d = new Date(selectedCalDate)
-                  d.setDate(d.getDate() - 1)
-                  setSelectedCalDate(d.toISOString().slice(0, 10))
+                  const d = new Date(`${selectedCalDate}T12:00:00Z`)
+                  d.setUTCDate(d.getUTCDate() - 1)
+                  setSelectedCalDate(clinicLocalDate(d))
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
                 title="روز قبل"
               >
                 روز قبل
@@ -1621,7 +1681,7 @@ export default function Appointments() {
                   h.tap()
                   setSelectedCalDate(todayStr)
                 }}
-                className="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 hover:bg-purple-200 text-xs font-black text-purple-700 dark:text-purple-300 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 hover:bg-purple-200 text-xs font-black text-purple-700 dark:text-purple-300 transition-colors cursor-pointer"
                 title="رفتن به امروز"
               >
                 امروز
@@ -1630,11 +1690,11 @@ export default function Appointments() {
                 type="button"
                 onClick={() => {
                   h.tap()
-                  const d = new Date(selectedCalDate)
-                  d.setDate(d.getDate() + 1)
-                  setSelectedCalDate(d.toISOString().slice(0, 10))
+                  const d = new Date(`${selectedCalDate}T12:00:00Z`)
+                  d.setUTCDate(d.getUTCDate() + 1)
+                  setSelectedCalDate(clinicLocalDate(d))
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
                 title="روز بعد"
               >
                 روز بعد

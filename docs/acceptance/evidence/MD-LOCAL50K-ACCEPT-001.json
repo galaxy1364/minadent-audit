@@ -1,0 +1,29 @@
+{
+  "controlId": "MD-LOCAL50K-ACCEPT-001",
+  "version": "3.8.168",
+  "fingerprint": "fae8d5558fd1d89c1f938e6505e606645212477eec13fd761a0446e825c42771",
+  "executedAt": "2026-11-23T13:30:21Z",
+  "environment": "local_browser",
+  "note": "Local synthetic IndexedDB capacity benchmark only; does not substitute for MD-SERVER50K-ACCEPT-001 on a separate staging server.",
+  "spec": "artifacts/minadent/e2e/capacity-local.spec.ts",
+  "project": "desktop (Chromium)",
+  "metrics": {
+    "patients": 50000,
+    "rows": {
+      "patients": 50000,
+      "treatments": 5000,
+      "payments": 2000,
+      "lab_orders": 1000,
+      "implant_cases": 1000,
+      "manual_reminders": 5000
+    },
+    "seedMs": 10683,
+    "listOpenMs": 3925,
+    "renderedPatientCards": 50,
+    "searchMs": 77,
+    "searchSamplesMs": [70, 74, 63, 59, 46, 43, 52, 43, 64, 42],
+    "searchP95Ms": 74,
+    "searchP99Ms": 74,
+    "paginationVerified": true
+  }
+}

@@ -254,9 +254,22 @@ async function pullTable(tableName: TableName): Promise<number> {
   const metaKey = `${clinicId}:${tableName}`
   const meta = await db.sync_meta.get(metaKey)
   const lastSync = meta?.last_sync_at
-  const queryCursor = getSafeLookbackCursor(lastSync)
   const cursorColumn = INCREMENTAL_COLUMN[tableName] || 'updated_at'
   const table = (db as any)[tableName]
+  // Self-healing empty-table recovery (especially for iOS Safari / iOS PWA where
+  // IndexedDB may be empty while sync_meta holds a cursor): if this device has
+  // zero local rows for the active clinic in a table, ignore the incremental
+  // cursor and pull the full table from Supabase.
+  let effectiveLastSync = lastSync
+  if (effectiveLastSync && typeof table?.where === 'function') {
+    try {
+      const localCount = await table.where('clinic_id').equals(clinicId).count()
+      if (localCount === 0) effectiveLastSync = ''
+    } catch {
+      /* index unavailable in mock/legacy store — keep incremental cursor */
+    }
+  }
+  const queryCursor = getSafeLookbackCursor(effectiveLastSync)
   let pageCursor: { timestamp: string; id: string } | null = null
   let maxCursor = lastSync || ''
   let received = 0
@@ -639,7 +652,31 @@ async function performFullSync(): Promise<SyncResult> {
       notify()
       return { success: false, pushed: 0, pulled: 0, errors: ['نشست معتبر کلینیک برای همگام‌سازی لازم است'] }
     }
-    const { data: authData, error: authError } = await supabase.auth.getSession()
+    let { data: authData, error: authError } = await supabase.auth.getSession()
+    const needsRefresh =
+      !authData.session ||
+      authData.session.access_token === 'offline-token' ||
+      (typeof authData.session.expires_at === 'number' && authData.session.expires_at * 1000 < Date.now() + 60_000)
+
+    // iOS Safari / iOS PWA suspends background JS timers when the phone sleeps,
+    // which can leave an expired JWT or offline-token on wake. Explicitly revive
+    // the Supabase session before giving up on sync.
+    if (needsRefresh && typeof supabase.auth.refreshSession === 'function') {
+      try {
+        const storedRefresh =
+          typeof localStorage !== 'undefined' ? localStorage.getItem('minadent_real_refresh_token') : null
+        const refreshed = storedRefresh
+          ? await supabase.auth.refreshSession({ refresh_token: storedRefresh })
+          : await supabase.auth.refreshSession()
+        if (refreshed.data?.session && !refreshed.error) {
+          authData = { session: refreshed.data.session }
+          authError = null
+        }
+      } catch {
+        /* fall through to strict session guard below */
+      }
+    }
+
     if (
       authError ||
       !authData.session ||
@@ -648,7 +685,12 @@ async function performFullSync(): Promise<SyncResult> {
     ) {
       currentStatus = 'idle'
       notify()
-      return { success: false, pushed: 0, pulled: 0, errors: ['ورود معتبر سرور برای همگام‌سازی لازم است'] }
+      return {
+        success: false,
+        pushed: 0,
+        pulled: 0,
+        errors: ['نشست سرور روی این دستگاه منقضی یا آفلاین است — لطفاً یک بار خروج و ورود مجدد انجام دهید'],
+      }
     }
     if (getActivePrincipal()?.id !== principal.id || CLINIC_ID !== principal.clinic_id) {
       currentStatus = 'idle'

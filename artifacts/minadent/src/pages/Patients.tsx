@@ -15,6 +15,7 @@ import {
   fetchAllInstallments,
 } from '../lib/api'
 import { useDataRefresh } from '../lib/realtimeSync'
+import { syncNow } from '../lib/sync'
 import { toPersianDigits } from '../lib/persianDate'
 import { formatDoctorTitle } from '../lib/doctorName'
 import {
@@ -504,6 +505,7 @@ export default function Patients() {
   }
 
   const ptr = usePullToRefresh(async () => {
+    await syncNow(true).catch(() => {})
     await loadData()
   })
 

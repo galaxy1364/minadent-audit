@@ -16,7 +16,7 @@ describe('Enterprise Cross-Device Multi-Role Sync Lock', () => {
   it('protects against laptop/iPhone/Android clock skew and late offline inserts', () => {
     const sync = fs.readFileSync(syncPath, 'utf8')
     expect(sync).toContain('PULL_LOOKBACK_MS')
-    expect(sync).toContain('getSafeLookbackCursor(lastSync)')
+    expect(sync).toContain('getSafeLookbackCursor(effectiveLastSync)')
     expect(sync).toContain('freshUpdatedAt = nowISO()')
     expect(sync).toContain('syncNow(forceReconcile = false)')
   })
@@ -40,5 +40,13 @@ describe('Enterprise Cross-Device Multi-Role Sync Lock', () => {
     expect(detail).toContain("'patients'")
     expect(detail).toContain("'treatments'")
     expect(detail).toContain("'payments'")
+  })
+
+  it('self-heals empty local tables and revives sleeping iOS Safari JWT sessions automatically', () => {
+    const sync = fs.readFileSync(syncPath, 'utf8')
+    const patients = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Patients.tsx'), 'utf8')
+    expect(sync).toContain('if (localCount === 0) effectiveLastSync = ')
+    expect(sync).toContain('supabase.auth.refreshSession')
+    expect(patients).toContain('await syncNow(true)')
   })
 })

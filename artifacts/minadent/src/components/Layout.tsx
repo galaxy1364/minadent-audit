@@ -356,8 +356,25 @@ function SyncIndicator() {
       data-testid="dock-cloud-wifi-status"
       onClick={() => {
         h.tap()
-        if (hasFailed) navigate('/settings')
-        else if (isOnline) void syncNow(true)
+        if (hasFailed) {
+          navigate('/settings')
+          return
+        }
+        if (!isOnline) {
+          showToast('info', 'دستگاه در حالت آفلاین است — اتصال اینترنت را بررسی کنید')
+          return
+        }
+        void syncNow(true).then((res) => {
+          if (res.success) {
+            if (res.pulled > 0 || res.pushed > 0) {
+              showToast('success', `همگام‌سازی کامل شد (${res.pulled} دریافت، ${res.pushed} ارسال)`)
+            } else {
+              showToast('success', 'همگام‌سازی کامل شد — تمام داده‌ها به‌روز هستند')
+            }
+          } else {
+            showToast('error', res.errors[0] || 'همگام‌سازی با سرور انجام نشد')
+          }
+        })
       }}
       aria-label={label}
       title={label}

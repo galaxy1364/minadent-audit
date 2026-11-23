@@ -45,8 +45,11 @@ import {
   MoreVertical,
   Sparkles,
   FlaskConical,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
+import { buildPrintDocument } from '../lib/printDocument'
 import { isPaymentCounted } from '../lib/finance'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -196,6 +199,8 @@ export function MobilePatientsDemo({
   // Full-screen drilldown state
   const [activeFullScreen, setActiveFullScreen] = useState<FullScreenView>('none')
   const [filterChip, setFilterChip] = useState<FilterChip>('all')
+  const [sortBy, setSortBy] = useState<'newest' | 'debt_desc' | 'name_asc' | 'medical_risk'>('newest')
+  const [filterPanelOpen, setFilterPanelOpen] = useState(false)
   const [moduleTab, setModuleTab] = useState<'directory' | 'quick_intake' | 'medical_history' | 'consents'>('directory')
   const [showSearchBar, setShowSearchBar] = useState(false)
   const [intakeSuccess, setIntakeSuccess] = useState(false)
@@ -224,7 +229,36 @@ export function MobilePatientsDemo({
   const [qrKioskModalOpen, setQrKioskModalOpen] = useState(false)
   const [expandedClinicalCardId, setExpandedClinicalCardId] = useState<string | null>(null)
   const [activeCardPatientId, setActiveCardPatientId] = useState<string | null>(null)
-  const todayISO = new Date().toISOString().slice(0, 10)
+  const todayISO = clinicLocalDate()
+
+  const printConsentForm = (kind: 'general' | 'implant') => {
+    const isImplant = kind === 'implant'
+    const title = isImplant ? 'رضایت‌نامه جراحی و کاشت ایمپلنت دندانی' : 'رضایت‌نامه عمومی درمان دندانپزشکی'
+    const bodyHtml = `
+      <div style="max-width:720px;margin:0 auto;font-family:Tahoma,Arial,sans-serif;line-height:2;color:#0f172a;padding:20px;">
+        <h1 style="text-align:center;font-size:18px;border-bottom:2px solid #0d9488;padding-bottom:10px;margin-bottom:18px;">${title}</h1>
+        <p style="font-size:13px;">اینجانب ................................. فرزند ...................... به شماره ملی .............................. با آگاهی کامل از ماهیت درمان ${isImplant ? 'جراحی کاشت ایمپلنت، پیوند استخوان/سینوس‌لیفت و پروتز' : 'دندانپزشکی، گزینه‌های جایگزین و مراقبت‌های پس از درمان'}، رضایت آگاهانه خود را جهت انجام مراحل درمانی توسط پزشک معالج اعلام می‌نمایم.</p>
+        <p style="font-size:13px;">همچنین متعهد می‌گردم کلیه سوابق پزشکی، داروهای مصرفی، حساسیت‌های دارویی، سابقه دیابت، فشار خون و داروهای ضدانعقاد را صادقانه اعلام کرده باشم.</p>
+        <div style="display:flex;justify-content:space-between;margin-top:48px;font-size:13px;">
+          <div>نام و امضای بیمار / ولی قانونی: ........................</div>
+          <div>تاریخ: ${toPersianDigits(todayISO)}</div>
+        </div>
+      </div>`
+    const html = buildPrintDocument({
+      title,
+      styles: 'body{margin:0;padding:28px;background:#fff;}',
+      bodyHtml,
+      shareText: `${title} — کلینیک دندانپزشکی مینادنتال`,
+    })
+    const win = window.open('', '_blank')
+    if (win) {
+      win.document.open()
+      win.document.write(html)
+      win.document.close()
+    } else {
+      showToast('info', 'لطفاً باز شدن پنجره چاپ (Popup) را در مرورگر مجاز کنید')
+    }
+  }
 
   const clinicalSummary = useMemo(() => {
     const map = new Map<
@@ -418,12 +452,21 @@ export function MobilePatientsDemo({
       })
     }
 
+    if (sortBy === 'debt_desc') {
+      list = [...list].sort((a, b) => (patientFinances.get(b.id)?.balance || 0) - (patientFinances.get(a.id)?.balance || 0))
+    } else if (sortBy === 'name_asc') {
+      list = [...list].sort((a, b) => `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`, 'fa'))
+    } else if (sortBy === 'medical_risk') {
+      list = [...list].sort((a, b) => Number(isPatientSensitive(b)) - Number(isPatientSensitive(a)))
+    }
+
     return list
   }, [
     patients,
     activeFullScreen,
     filterChip,
     searchQuery,
+    sortBy,
     patientFinances,
     patientPlansMap,
     patientChequesMap,
@@ -438,7 +481,7 @@ export function MobilePatientsDemo({
   const visiblePatients = activeList.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
   useEffect(() => {
     setPatientPage(0)
-  }, [activeFullScreen, filterChip, searchQuery, patients.length])
+  }, [activeFullScreen, filterChip, searchQuery, sortBy, patients.length])
 
   const hubCards: {
     id: FullScreenView
@@ -669,9 +712,9 @@ export function MobilePatientsDemo({
             }}
             className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/15 active:scale-95 border border-amber-300/20 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">دارای طرح درمان</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">دارای طرح اقساط</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
-              {toPersianDigits(metrics.vipCount)} پرونده
+              {toPersianDigits(metrics.withPlansCount)} پرونده
             </span>
           </button>
 
@@ -728,13 +771,37 @@ export function MobilePatientsDemo({
       >
         <button
           type="button"
+          data-testid="patients-unified-controls-trigger"
+          onClick={() => {
+            h.tap()
+            setFilterPanelOpen((v) => !v)
+          }}
+          aria-label="جستجو، فیلتر و مرتب‌سازی بیماران"
+          aria-expanded={filterPanelOpen}
+          title="جستجو، فیلتر و مرتب‌سازی بیماران"
+          className={`relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 border transition-all press-scale cursor-pointer touch-manipulation ${
+            filterPanelOpen || filterChip !== 'all' || sortBy !== 'newest' || Boolean(searchQuery)
+              ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 shadow-2xs'
+          }`}
+        >
+          <SlidersHorizontal size={16} strokeWidth={2.2} />
+          {((filterChip !== 'all' ? 1 : 0) + (sortBy !== 'newest' ? 1 : 0) + (searchQuery ? 1 : 0)) > 0 && (
+            <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center border border-white dark:border-slate-900">
+              {toPersianDigits((filterChip !== 'all' ? 1 : 0) + (sortBy !== 'newest' ? 1 : 0) + (searchQuery ? 1 : 0))}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
           onClick={() => {
             h.select()
             setModuleTab('directory')
           }}
           className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'directory'
-              ? 'bg-indigo-600 text-white border border-indigo-600 font-black shadow-sm'
+              ? 'bg-indigo-700 text-white border border-indigo-700 font-black shadow-sm'
               : 'bg-indigo-50/90 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 border border-indigo-200/80 dark:border-indigo-800/60 font-bold'
           }`}
         >
@@ -749,7 +816,7 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'quick_intake'
-              ? 'bg-emerald-600 text-white border border-emerald-600 font-black shadow-sm'
+              ? 'bg-emerald-700 text-white border border-emerald-700 font-black shadow-sm'
               : 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 border border-emerald-200/80 dark:border-emerald-800/60 font-bold'
           }`}
         >
@@ -764,7 +831,7 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'medical_history'
-              ? 'bg-rose-600 text-white border border-rose-600 font-black shadow-sm'
+              ? 'bg-rose-700 text-white border border-rose-700 font-black shadow-sm'
               : 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 hover:bg-rose-100 border border-rose-200/80 dark:border-rose-800/60 font-bold'
           }`}
         >
@@ -779,7 +846,7 @@ export function MobilePatientsDemo({
           }}
           className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
             moduleTab === 'consents'
-              ? 'bg-violet-600 text-white border border-violet-600 font-black shadow-sm'
+              ? 'bg-violet-700 text-white border border-violet-700 font-black shadow-sm'
               : 'bg-violet-50/90 dark:bg-violet-950/40 text-violet-800 dark:text-violet-200 hover:bg-violet-100 border border-violet-200/80 dark:border-violet-800/60 font-bold'
           }`}
         >
@@ -795,13 +862,117 @@ export function MobilePatientsDemo({
           aria-label="جستجوی بیماران"
           className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 border transition-all cursor-pointer touch-manipulation ${
             showSearchBar
-              ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+              ? 'bg-sky-700 text-white border-sky-700 shadow-sm'
               : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800 hover:bg-sky-100 shadow-2xs'
           }`}
         >
           <Search size={16} />
         </button>
       </div>
+
+      {/* Unified Vertical Filter + Sort + Search Drawer (Mobile & Desktop) */}
+      {filterPanelOpen && (
+        <div
+          data-testid="patients-unified-controls-panel"
+          className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xl space-y-3.5 animate-in fade-in slide-in-from-top-1 duration-150"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <SlidersHorizontal size={14} className="text-teal-700 dark:text-teal-400" />
+              فیلتر پیشرفته و مرتب‌سازی بیماران
+            </span>
+            <button
+              type="button"
+              onClick={() => setFilterPanelOpen(false)}
+              aria-label="بستن پنل فیلتر بیماران"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">مرتب‌سازی هوشمند</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {(
+                [
+                  { key: 'newest', label: 'جدیدترین' },
+                  { key: 'debt_desc', label: 'بیشترین بدهی' },
+                  { key: 'name_asc', label: 'حروف الفبا' },
+                  { key: 'medical_risk', label: 'هشدار پزشکی' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => {
+                    h.select()
+                    setSortBy(opt.key)
+                  }}
+                  className={`min-h-[44px] px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    sortBy === opt.key
+                      ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">دسته‌بندی پرونده‌ها</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { key: 'all', label: `همه (${toPersianDigits(metrics.totalPatients)})` },
+                  { key: 'debtors', label: `بدهکار (${toPersianDigits(metrics.debtorsCount)})` },
+                  { key: 'settled', label: `تسویه (${toPersianDigits(Math.max(0, metrics.totalPatients - metrics.debtorsCount))})` },
+                  { key: 'plans', label: `اقساطی (${toPersianDigits(metrics.withPlansCount)})` },
+                  { key: 'cheques', label: `چک‌دار (${toPersianDigits(metrics.withChequesCount)})` },
+                  { key: 'sensitive', label: `هشدار پزشکی (${toPersianDigits(metrics.withSensitivityCount)})` },
+                  { key: 'implants', label: `ایمپلنت (${toPersianDigits(metrics.withImplantsCount)})` },
+                  { key: 'lab', label: `لابراتوار (${toPersianDigits(metrics.withLabCount)})` },
+                  { key: 'vip', label: `VIP (${toPersianDigits(metrics.vipCount)})` },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    h.select()
+                    setModuleTab('directory')
+                    setFilterChip(item.key)
+                  }}
+                  className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    filterChip === item.key
+                      ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {(filterChip !== 'all' || sortBy !== 'newest' || Boolean(searchQuery)) && (
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setFilterChip('all')
+                setSortBy('newest')
+                setSearchQuery('')
+              }}
+              className="w-full min-h-[44px] rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold cursor-pointer"
+            >
+              پاک کردن تمام فیلترها و مرتب‌سازی
+            </button>
+          )}
+        </div>
+      )}
 
       {/* ── 2. TOP HORIZONTAL CATEGORY CHIP RAIL (نمایش دسکتاپ برای دسترسی سریع) ── */}
       <div
@@ -1185,11 +1356,11 @@ export function MobilePatientsDemo({
                   <button
                     onClick={() => {
                       h.tap()
-                      showToast('info', 'پیش‌نمایش فرم رضایت عمومی باز شد')
+                      printConsentForm('general')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-2xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
                   >
-                    <Printer size={13} />
+                    <Printer size={14} />
                     <span>چاپ</span>
                   </button>
                 </div>
@@ -1207,11 +1378,11 @@ export function MobilePatientsDemo({
                   <button
                     onClick={() => {
                       h.tap()
-                      showToast('info', 'پیش‌نمایش فرم جراحی ایمپلنت باز شد')
+                      printConsentForm('implant')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-2xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
                   >
-                    <Printer size={13} />
+                    <Printer size={14} />
                     <span>چاپ</span>
                   </button>
                 </div>
@@ -1229,11 +1400,11 @@ export function MobilePatientsDemo({
                   <button
                     onClick={() => {
                       h.tap()
-                      navigate('/imaging')
+                      navigate('/radiology')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white text-2xs font-black shadow-xs flex items-center gap-1 press-scale cursor-pointer shrink-0"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
                   >
-                    <Camera size={13} />
+                    <Camera size={14} />
                     <span>مرکز گرافی</span>
                   </button>
                 </div>
@@ -1316,8 +1487,8 @@ export function MobilePatientsDemo({
                     </div>
                     <div>
                       <span className="text-2xs text-slate-400 block">درمان‌های جاری</span>
-                      <strong className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">
-                        {toPersianDigits(treatments.length || 6)}
+                      <strong className="text-xs sm:text-sm font-black text-emerald-700 dark:text-emerald-400 mt-0.5 block">
+                        {toPersianDigits(treatments.length)}
                       </strong>
                     </div>
                     <div>
@@ -1347,9 +1518,11 @@ export function MobilePatientsDemo({
                       : `D-${toPersianDigits(1000 + index)}`
                     const isActiveCard = activeCardPatientId === patient.id
 
-                    const displayPhone = privacyMode
-                      ? maskPhoneNumber(patient.phone || '09123456789')
-                      : toPersianDigits(patient.phone || '۰۹۱۲۳۴۵۶۷۸۹')
+                    const displayPhone = patient.phone
+                      ? privacyMode
+                        ? maskPhoneNumber(patient.phone)
+                        : toPersianDigits(patient.phone)
+                      : 'شماره ثبت نشده'
 
                     return (
                       <div
@@ -1382,7 +1555,7 @@ export function MobilePatientsDemo({
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   h.tap()
-                                  navigate('/appointments')
+                                  navigate('/appointments', { state: { patientId: patient.id } })
                                 }}
                                 className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-full bg-[#CCFF00] hover:bg-[#B8E600] text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer touch-manipulation"
                               >
@@ -1390,17 +1563,19 @@ export function MobilePatientsDemo({
                                 <span>نوبت جدید</span>
                               </button>
 
-                              <a
-                                href={`tel:${patient.phone || '09123456789'}`}
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  h.tap()
-                                }}
-                                className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs flex items-center gap-1.5 transition-all touch-manipulation"
-                              >
-                                <Phone size={13} />
-                                <span>تماس</span>
-                              </a>
+                              {patient.phone && (
+                                <a
+                                  href={`tel:${patient.phone}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    h.tap()
+                                  }}
+                                  className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs flex items-center gap-1.5 transition-all touch-manipulation"
+                                >
+                                  <Phone size={13} />
+                                  <span>تماس</span>
+                                </a>
+                              )}
                             </div>
 
                             <button

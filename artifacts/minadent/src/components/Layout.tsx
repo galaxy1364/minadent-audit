@@ -1454,7 +1454,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   const isPatientDetailRoute = location.pathname.startsWith('/patients/') && location.pathname !== '/patients'
   const displayRole = (r: string | null | undefined): string => {
-    if (!r || r === 'owner' || r === 'manager') return 'مدیر کلینیک'
+    if (!r || r === 'owner' || r === 'manager') return 'مدیر'
     if (r === 'doctor') return 'پزشک'
     if (r === 'receptionist') return 'پذیرش'
     if (r === 'assistant') return 'دستیار'
@@ -1585,7 +1585,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  className="flex items-center gap-1 sm:gap-1.5 cursor-pointer bg-transparent border-0 py-1 px-1.5 min-h-[44px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap"
+                  className="flex items-center gap-1 cursor-pointer bg-transparent border-0 py-1 px-1.5 min-h-[44px] text-inherit font-inherit active:scale-95 transition-all touch-manipulation whitespace-nowrap shrink-0"
                   data-testid="floot-role-selector"
                   onClick={() => {
                     h.tap()

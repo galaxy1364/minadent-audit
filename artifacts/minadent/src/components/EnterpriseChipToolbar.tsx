@@ -1,5 +1,5 @@
-import React from 'react'
-import { Filter, LayoutGrid, List, Search, X } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { Filter, LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react'
 
 export type ChipColorKey =
   | 'emerald'
@@ -109,6 +109,12 @@ interface EnterpriseChipToolbarProps {
   extraEnd?: React.ReactNode
   /** Offset into ORDERED_COLORS so each module gets a distinct starting palette */
   paletteOffset?: number
+  /** Collapse Search + ViewMode + Filter into one compact icon button with a vertical dropdown panel */
+  compactControlsMenu?: boolean
+  /** Count of active search/filter criteria shown as a badge on the compact trigger icon */
+  activeFilterCount?: number
+  /** Optional advanced filter controls rendered inside the vertical dropdown panel */
+  filterContent?: React.ReactNode
 }
 
 export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
@@ -127,13 +133,62 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
   onToggleFilters,
   extraEnd,
   paletteOffset = 0,
+  compactControlsMenu = false,
+  activeFilterCount = 0,
+  filterContent,
 }) => {
+  const [controlsMenuOpen, setControlsMenuOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
   const searchOpen = showSearch || Boolean(searchQuery)
 
+  useEffect(() => {
+    if (!controlsMenuOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setControlsMenuOpen(false)
+    }
+    const onPointerDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setControlsMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onPointerDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onPointerDown)
+    }
+  }, [controlsMenuOpen])
+
+  const effectiveActiveCount = activeFilterCount || (searchQuery ? 1 : 0)
+
   return (
-    <div className="space-y-2 w-full">
+    <div ref={containerRef} className="space-y-2 w-full relative">
       <div className="flex items-center gap-1.5 w-full">
-        {/* Inline Compact Controls: Search + ViewMode + Filter (pinned at start for instant 1-tap access) */}
+        {/* Compact Unified Vertical Dropdown Trigger OR Legacy Inline Controls */}
+        {compactControlsMenu ? (
+          <div className="shrink-0">
+            <button
+              type="button"
+              data-testid="billing-unified-controls-trigger"
+              onClick={() => setControlsMenuOpen((prev) => !prev)}
+              aria-label="جستجو، فیلتر و نمای نمایش"
+              aria-expanded={controlsMenuOpen}
+              title="جستجو، فیلتر و نمای نمایش"
+              className={`relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border transition-all press-scale cursor-pointer touch-manipulation ${
+                controlsMenuOpen || effectiveActiveCount > 0
+                  ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
+            >
+              <SlidersHorizontal size={17} strokeWidth={2.2} />
+              {effectiveActiveCount > 0 && (
+                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center border border-white dark:border-slate-900">
+                  {effectiveActiveCount}
+                </span>
+              )}
+            </button>
+          </div>
+        ) : (
         <div className="flex items-center gap-1 shrink-0">
           {onToggleSearch && (
             <button
@@ -200,6 +255,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
             </button>
           )}
         </div>
+        )}
 
         {/* Scrollable Non-Repeating Colorful Chip Rail */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
@@ -233,8 +289,94 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
         </div>
       </div>
 
-      {/* Collapsible 16px Search Input (Always in DOM for instant search/test accessibility, hidden on mobile until toggled) */}
-      {onSearchChange && (
+      {/* Unified Vertical Dropdown Panel (Search + View Mode + Filters) */}
+      {compactControlsMenu && controlsMenuOpen && (
+        <div
+          data-testid="billing-unified-controls-panel"
+          className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-xl space-y-3.5 animate-in fade-in slide-in-from-top-1 duration-150 z-30"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <SlidersHorizontal size={14} className="text-teal-600 dark:text-teal-400" />
+              جستجو، فیلتر و حالت نمایش
+            </span>
+            <button
+              type="button"
+              onClick={() => setControlsMenuOpen(false)}
+              aria-label="بستن پنل فیلتر"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <X size={15} />
+            </button>
+          </div>
+
+          {onSearchChange && (
+            <div className="relative w-full">
+              <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={searchPlaceholder}
+                aria-label={searchAriaLabel}
+                className="w-full pr-10 pl-10 py-2 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="پاک کردن جستجو"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          )}
+
+          {viewMode && onViewModeChange && (
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">مدل نمایش</p>
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+                <button
+                  type="button"
+                  onClick={() => onViewModeChange('grid')}
+                  aria-label="نمای کارتی"
+                  className={`min-h-[44px] rounded-lg flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    viewMode === 'grid'
+                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <LayoutGrid size={15} />
+                  <span>نمای کارتی</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onViewModeChange('table')}
+                  aria-label="نمای جدولی"
+                  className={`min-h-[44px] rounded-lg flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    viewMode === 'table'
+                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <List size={15} />
+                  <span>نمای جدولی</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {filterContent && (
+            <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+              {filterContent}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Collapsible 16px Search Input (Legacy mode only) */}
+      {!compactControlsMenu && onSearchChange && (
         <div className={`relative w-full ${searchOpen ? 'block' : 'hidden sm:block'}`}>
           <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input

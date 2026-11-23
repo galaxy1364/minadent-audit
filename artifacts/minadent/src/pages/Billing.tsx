@@ -1771,6 +1771,8 @@ export default function Billing() {
       {/* Quick Status Filter Pills (Horizontal Dock-Scroll Rail matching Global Standard) */}
       <EnterpriseChipToolbar
         paletteOffset={0}
+        compactControlsMenu
+        activeFilterCount={(searchQuery ? 1 : 0) + (filterMethod ? 1 : 0) + (filterStatus ? 1 : 0)}
         chips={[
           { key: 'all', label: 'همه پرداخت‌ها', count: toPersianDigits(payments.length), color: 'teal' },
           { key: 'card', label: 'کارتخوان POS', count: toPersianDigits(payments.filter((p) => p.payment_method === 'card').length), icon: <CreditCard size={14} />, color: 'indigo' },
@@ -1789,18 +1791,42 @@ export default function Billing() {
         onSearchChange={setSearchQuery}
         searchPlaceholder="جستجوی نام بیمار یا پرونده..."
         searchAriaLabel="جستجوی نام بیمار یا پرونده"
-        showSearch={showMobileSearch}
-        onToggleSearch={() => {
-          h.tap()
-          setShowMobileSearch((v) => !v)
-        }}
         viewMode={viewMode}
         onViewModeChange={handleViewModeChange}
-        showFilters={showFilters}
-        onToggleFilters={() => {
-          h.tap()
-          setShowFilters((v) => !v)
-        }}
+        filterContent={
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Select
+                label="روش پرداخت"
+                value={filterMethod}
+                onChange={setFilterMethod}
+                options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))}
+                placeholder="همه روش‌ها"
+              />
+              <Select
+                label="وضعیت"
+                value={filterStatus}
+                onChange={setFilterStatus}
+                options={paymentStatuses.map((s) => ({ value: s.value, label: s.label }))}
+                placeholder="همه وضعیت‌ها"
+              />
+            </div>
+            {(searchQuery || filterMethod || filterStatus) && (
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setSearchQuery('')
+                  setFilterMethod('')
+                  setFilterStatus('')
+                }}
+                className="w-full min-h-[44px] rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
+              >
+                پاک کردن تمام فیلترها
+              </button>
+            )}
+          </div>
+        }
         extraEnd={
           <Button
             onClick={() => {
@@ -1813,27 +1839,6 @@ export default function Billing() {
           </Button>
         }
       />
-
-      {showFilters && (
-        <Card className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Select
-              label="روش پرداخت"
-              value={filterMethod}
-              onChange={setFilterMethod}
-              options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))}
-              placeholder="همه روش‌ها"
-            />
-            <Select
-              label="وضعیت"
-              value={filterStatus}
-              onChange={setFilterStatus}
-              options={paymentStatuses.map((s) => ({ value: s.value, label: s.label }))}
-              placeholder="همه وضعیت‌ها"
-            />
-          </div>
-        </Card>
-      )}
 
       {/* Content: Empty vs Table vs Grid */}
       {filteredPayments.length === 0 ? (

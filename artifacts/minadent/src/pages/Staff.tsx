@@ -1429,7 +1429,7 @@ export default function Staff() {
               />
             </Card>
           ) : (
-            <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
+            <div className="overflow-x-auto no-scrollbar border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
               <table className="w-full text-xs text-right">
                 <thead>
                   <tr className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold">
@@ -1922,7 +1922,7 @@ export default function Staff() {
                 هنوز هیچ رویدادی در لاگ ممیزی امنیتی ثبت نشده است.
               </div>
             ) : (
-              <div className="overflow-x-auto border border-slate-100 dark:border-slate-700/60 rounded-xl">
+              <div className="overflow-x-auto no-scrollbar border border-slate-100 dark:border-slate-700/60 rounded-xl">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 border-b border-slate-200 dark:border-slate-700">

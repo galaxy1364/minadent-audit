@@ -353,4 +353,16 @@ describe('Neo-Bank Design System Lock (Dimensions, Layout & Colors across all 26
       expect(src, `${file} must use shared PageCardSkeletonList`).toContain('PageCardSkeletonList')
     }
   })
+
+  it('22. locks Phase 5 no-scrollbar table containers in Reports & Staff and brand-aligned PWA manifest', () => {
+    const reportsSrc = readFileSync(resolve(PAGES_DIR, 'Reports.tsx'), 'utf8')
+    expect(reportsSrc).not.toContain('overflow-x-auto rounded-2xl')
+    expect(reportsSrc).toContain('overflow-x-auto no-scrollbar rounded-2xl')
+
+    const staffSrc = readFileSync(resolve(PAGES_DIR, 'Staff.tsx'), 'utf8')
+    expect(staffSrc).toContain('overflow-x-auto no-scrollbar')
+
+    const manifest = readFileSync(resolve(SRC_DIR, '../public/manifest.json'), 'utf8')
+    expect(manifest).toContain('"theme_color": "#0d9488"')
+  })
 })

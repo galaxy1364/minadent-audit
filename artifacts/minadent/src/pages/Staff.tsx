@@ -77,6 +77,7 @@ import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components
 import { ROLES } from '../lib/permissions'
 import { scoreFields } from '../lib/fuzzySearch'
 import { useViewMode } from '../hooks/useViewMode'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -223,11 +224,8 @@ export default function Staff() {
   const [showSharePanel, setShowSharePanel] = useState(false)
   const [shareResults, setShareResults] = useState<ShareResult[]>([])
   const [calculating, setCalculating] = useState(false)
-  const monthStart = () => {
-    const d = new Date()
-    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10)
-  }
-  const todayStr = () => new Date().toISOString().slice(0, 10)
+  const todayStr = () => clinicLocalDate()
+  const monthStart = () => `${clinicLocalDate().slice(0, 8)}01`
   const [sharePeriodStart, setSharePeriodStart] = useState(monthStart())
   const [sharePeriodEnd, setSharePeriodEnd] = useState(todayStr())
   // MD-DOC-SETTLE-TENANT-013: ledger rows are device-local; only the active clinic's rows may be used.

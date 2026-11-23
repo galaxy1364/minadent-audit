@@ -267,6 +267,10 @@ class MinadentDB extends Dexie {
       perio_plastic_cases: 'id, clinic_id, patient_id, exam_date, tooth_fdi, doctor_id',
       tscan_recordings: 'id, clinic_id, patient_id, recording_date, doctor_id',
     })
+    // v17: Compound index [clinic_id+status] for O(log N) open cash-register session lookup
+    this.version(17).stores({
+      cash_register_sessions: 'id, clinic_id, status, [clinic_id+status], opened_at',
+    })
   }
 }
 

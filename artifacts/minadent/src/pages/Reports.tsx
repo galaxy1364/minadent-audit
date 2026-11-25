@@ -71,7 +71,7 @@ import {
   toJalaliDisplay,
   formatTime,
 } from '../lib/persianDate'
-import { buildPrintDocument } from '../lib/printDocument'
+import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { Payment, Patient, Encounter, Treatment, Procedure, Appointment, Expense, Doctor } from '../types'
@@ -453,7 +453,7 @@ export default function Reports() {
     for (let i = 0; i < 7; i++) {
       const d = new Date(weekStart)
       d.setDate(weekStart.getDate() + i)
-      const dateStr = d.toISOString().slice(0, 10)
+      const dateStr = clinicLocalDate(d)
       const count = appointments.filter((a) => a.date === dateStr).length
       days.push({ day: weekdayShort[i], count })
     }
@@ -661,13 +661,13 @@ export default function Reports() {
           <p style="margin: 4px 0 0; font-size: 11px; color: #64748b;">رسید دریافت وجه و تسویه‌حساب امور مالی</p>
         </div>
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px;">
-          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">نام و نشان بیمار:</td><td style="font-weight: bold; text-align: left;">${patName}</td></tr>
-          ${pat?.file_number ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شماره پرونده:</td><td style="text-align: left; font-family: monospace;">#${pat.file_number}</td></tr>` : ''}
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">نام و نشان بیمار:</td><td style="font-weight: bold; text-align: left;">${escapeHtml(patName)}</td></tr>
+          ${pat?.file_number ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شماره پرونده:</td><td style="text-align: left; font-family: monospace;">#${escapeHtml(pat.file_number)}</td></tr>` : ''}
           <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">مبلغ پرداختی:</td><td style="font-weight: bold; text-align: left; color: #059669; font-size: 14px;">${formatCurrency(p.amount)} تومان</td></tr>
-          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شیوه تسویه:</td><td style="text-align: left;">${methodLabels[p.payment_method] || p.payment_method}</td></tr>
-          ${p.pos_rrn ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شماره مرجع شاپرک (RRN):</td><td style="text-align: left; font-family: monospace;" dir="ltr">${p.pos_rrn}</td></tr>` : ''}
-          ${p.reference ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">کد ارجاع / شناسه:</td><td style="text-align: left; font-family: monospace;" dir="ltr">${p.reference}</td></tr>` : ''}
-          <tr><td style="padding: 6px 0; color: #64748b;">تاریخ ثبت تراکنش:</td><td style="text-align: left;">${toJalaliStringPretty(p.payment_date)}</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شیوه تسویه:</td><td style="text-align: left;">${escapeHtml(methodLabels[p.payment_method] || p.payment_method)}</td></tr>
+          ${p.pos_rrn ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">شماره مرجع شاپرک (RRN):</td><td style="text-align: left; font-family: monospace;" dir="ltr">${escapeHtml(p.pos_rrn)}</td></tr>` : ''}
+          ${p.reference ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748b;">کد ارجاع / شناسه:</td><td style="text-align: left; font-family: monospace;" dir="ltr">${escapeHtml(p.reference)}</td></tr>` : ''}
+          <tr><td style="padding: 6px 0; color: #64748b;">تاریخ ثبت تراکنش:</td><td style="text-align: left;">${escapeHtml(toJalaliStringPretty(p.payment_date))}</td></tr>
         </table>
         <div style="text-align: center; border-top: 2px dashed #cbd5e1; padding-top: 12px; font-size: 11px; color: #94a3b8;">
           تاییدیه واحد حسابداری و پذیرش — کلینیک مینادنت

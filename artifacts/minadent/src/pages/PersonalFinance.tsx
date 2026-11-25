@@ -169,7 +169,7 @@ export default function PersonalFinance() {
         ? (() => {
             const d = new Date()
             d.setMonth(d.getMonth() + 1)
-            return d.toISOString().slice(0, 10)
+            return clinicLocalDate(d)
           })()
         : ''
     setForm({ ...emptyForm, due_date: suggestedDue })
@@ -289,7 +289,7 @@ export default function PersonalFinance() {
     h.tap()
     const nextDue = item.due_date ? new Date(item.due_date) : new Date()
     nextDue.setMonth(nextDue.getMonth() + 1)
-    const nextDueStr = nextDue.toISOString().slice(0, 10)
+    const nextDueStr = clinicLocalDate(nextDue)
     const newPaid = item.paid_amount + (item.monthly_amount || 0)
     const isNowComplete = newPaid >= item.total_amount
     confirmAction({

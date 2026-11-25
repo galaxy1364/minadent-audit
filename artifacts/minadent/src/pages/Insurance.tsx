@@ -1329,7 +1329,7 @@ export default function Insurance() {
             <span className="hidden sm:inline">کل مطالبات ارسالی به بیمه</span>
           </span>
           <span className="text-base sm:text-xl font-black text-sky-950 dark:text-sky-100 font-mono">
-            {formatCurrency(claimStats.totalAmount || 6345000)} <span className="text-2xs font-medium">تومان</span>
+            {formatCurrency(claimStats.totalAmount)} <span className="text-2xs font-medium">تومان</span>
           </span>
         </div>
 

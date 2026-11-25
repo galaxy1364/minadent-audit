@@ -67,66 +67,13 @@ export interface SmsDeliveryLog {
 
 const STORAGE_KEY_SMS_LOGS = 'minadent_sms_delivery_logs'
 
-// نمونه‌های اولیه لاگ جهت نمایش زنده وضعیت در صورت خالی بودن حافظه
-const INITIAL_DEMO_LOGS: SmsDeliveryLog[] = [
-  {
-    id: 'log-1',
-    recipientName: 'رضا کمالی',
-    recipientPhone: '09121112233',
-    message: 'یادآوری: نوبت ویزیت ارتودنسی شما برای فردا ساعت ۱۷:۰۰ تنظیم شده است.',
-    type: 'appointment_reminder',
-    status: 'delivered',
-    statusText: 'تحویل داده شد به گوشی',
-    sentAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    deliveredAt: new Date(Date.now() - 1000 * 60 * 43).toISOString(),
-    carrier: 'همراه اول',
-  },
-  {
-    id: 'log-2',
-    recipientName: 'مریم حسینی',
-    recipientPhone: '09353334455',
-    message: 'طرح تخفیف بهاره جرم‌گیری و بلیچینگ ویژه بیماران محترم کلینیک مینادنت.',
-    type: 'campaign',
-    status: 'delivered',
-    statusText: 'تحویل داده شد به گوشی',
-    sentAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-    deliveredAt: new Date(Date.now() - 1000 * 60 * 118).toISOString(),
-    carrier: 'ایرانسل',
-  },
-  {
-    id: 'log-3',
-    recipientName: 'سارا صادقی',
-    recipientPhone: '09124445566',
-    message: 'رسید پرداخت: قسط درمان با موفقیت در سیستم ثبت گردید.',
-    type: 'payment_receipt',
-    status: 'queued',
-    statusText: 'در صف ارسال دکل مخابرات',
-    sentAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
-    carrier: 'همراه اول',
-  },
-  {
-    id: 'log-4',
-    recipientName: 'علی رضایی',
-    recipientPhone: '09198887766',
-    message: 'سلام آقای رضایی، پیگیری وضعیت بهبودی پس از جراحی ایمپلنت دیروز.',
-    type: 'follow_up',
-    status: 'failed',
-    statusText: 'بلک‌لیست تبلیغاتی گیرنده (عدم دریافت)',
-    sentAt: new Date(Date.now() - 1000 * 60 * 300).toISOString(),
-    carrier: 'رایتل',
-  },
-]
-
 function getStoredSmsLogs(): SmsDeliveryLog[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_SMS_LOGS)
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY_SMS_LOGS, JSON.stringify(INITIAL_DEMO_LOGS))
-      return INITIAL_DEMO_LOGS
-    }
+    if (!raw) return []
     return JSON.parse(raw) as SmsDeliveryLog[]
   } catch {
-    return INITIAL_DEMO_LOGS
+    return []
   }
 }
 
@@ -1323,7 +1270,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
               }}
               className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all-smooth flex items-center gap-1.5 shrink-0 press-scale cursor-pointer ${
                 isActive
-                  ? 'bg-teal-600 text-white shadow-sm ring-2 ring-teal-600/30'
+                  ? 'bg-teal-700 text-white shadow-sm ring-2 ring-teal-700/30'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200/80 dark:border-slate-700'
               }`}
             >

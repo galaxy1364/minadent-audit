@@ -14,7 +14,7 @@ import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel, toothCode } from '../lib/toothLabel'
-import { buildPrintDocument } from '../lib/printDocument'
+import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import { resolveAttribution, attributableTreatments, treatmentRemaining } from '../lib/paymentAttribution'
@@ -653,8 +653,8 @@ export default function Billing() {
     const data: { month: string; revenue: number }[] = []
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-      const monthStart = d.toISOString().slice(0, 10)
-      const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().slice(0, 10)
+      const monthStart = clinicLocalDate(d)
+      const monthEnd = clinicLocalDate(new Date(d.getFullYear(), d.getMonth() + 1, 0))
       const monthRevenue = payments
         .filter((p) => p.status === 'completed' && p.payment_date >= monthStart && p.payment_date <= monthEnd)
         .reduce((sum, p) => sum + p.amount, 0)
@@ -1551,23 +1551,20 @@ export default function Billing() {
         <div class="header"><h1>کلینیک دندانپزشکی مینا</h1><p>رسید پرداخت</p></div>
         <div class="amount">${formatCurrency(p.amount)} تومان</div>
         <table>
-          <tr><td>بیمار</td><td>${getPatientName(p.patient_id)}</td></tr>
+          <tr><td>بیمار</td><td>${escapeHtml(getPatientName(p.patient_id))}</td></tr>
           ${(() => {
             const a = resolveAttribution(p, treatments as never, doctors as never)
             const rows: string[] = []
-            // MOD-FEAT-032: the receipt uses the portable code. A box-drawing
-            // bracket is a font gamble on a printer and on whatever reads a
-            // shared receipt; UR۱ survives both.
             if (a.procedureName)
               rows.push(
-                `<tr><td>بابت</td><td>${a.procedureName}${a.toothNumber ? ` — دندان ${toothCode(a.toothNumber)}` : ''}</td></tr>`
+                `<tr><td>بابت</td><td>${escapeHtml(a.procedureName)}${a.toothNumber ? ` — دندان ${escapeHtml(toothCode(a.toothNumber))}` : ''}</td></tr>`
               )
-            if (a.doctorName) rows.push(`<tr><td>پزشک</td><td>${formatDoctorTitle(a.doctorName)}</td></tr>`)
+            if (a.doctorName) rows.push(`<tr><td>پزشک</td><td>${escapeHtml(formatDoctorTitle(a.doctorName))}</td></tr>`)
             return rows.join('')
           })()}
-          <tr><td>روش پرداخت</td><td>${methodMeta.label}</td></tr>
-          <tr><td>تاریخ</td><td>${toJalaliStringPretty(p.payment_date)}</td></tr>
-          ${p.reference ? `<tr><td>شماره مرجع</td><td dir="ltr">${p.reference}</td></tr>` : ''}
+          <tr><td>روش پرداخت</td><td>${escapeHtml(methodMeta.label)}</td></tr>
+          <tr><td>تاریخ</td><td>${escapeHtml(toJalaliStringPretty(p.payment_date))}</td></tr>
+          ${p.reference ? `<tr><td>شماره مرجع</td><td dir="ltr">${escapeHtml(p.reference)}</td></tr>` : ''}
         </table>
         <div class="footer"><span>مینادنت — سیستم مدیریت کلینیک</span><span>مهر و امضا</span></div>
       `
@@ -5165,8 +5162,8 @@ export default function Billing() {
       <DentifyProPaymentModal
         open={dentifyPaymentModalOpen}
         onClose={() => setDentifyPaymentModalOpen(false)}
-        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={selectedDentifyPatient?.file_number ? (selectedDentifyPatient.file_number.startsWith('MD-') ? `#${selectedDentifyPatient.file_number}` : `D-${selectedDentifyPatient.file_number}`) : 'D-1048'}
+        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}`.trim() : 'بیمار انتخاب‌نشده'}
+        patientFileCode={selectedDentifyPatient?.file_number ? (selectedDentifyPatient.file_number.startsWith('MD-') ? `#${selectedDentifyPatient.file_number}` : `D-${selectedDentifyPatient.file_number}`) : '—'}
         onSuccess={() => {
           setDentifyPaymentModalOpen(false)
           loadData()
@@ -5176,10 +5173,10 @@ export default function Billing() {
       <DentifyProInvoiceModal
         open={dentifyInvoiceModalOpen}
         onClose={() => setDentifyInvoiceModalOpen(false)}
-        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}` : 'علی مرادی'}
-        patientFileCode={selectedDentifyPatient?.file_number ? (selectedDentifyPatient.file_number.startsWith('MD-') ? `#${selectedDentifyPatient.file_number}` : `D-${selectedDentifyPatient.file_number}`) : 'D-1048'}
-        nationalId={selectedDentifyPatient?.national_id || '0012847591'}
-        phone={selectedDentifyPatient?.phone || '09123456789'}
+        patientName={selectedDentifyPatient ? `${selectedDentifyPatient.first_name} ${selectedDentifyPatient.last_name}`.trim() : 'بیمار انتخاب‌نشده'}
+        patientFileCode={selectedDentifyPatient?.file_number ? (selectedDentifyPatient.file_number.startsWith('MD-') ? `#${selectedDentifyPatient.file_number}` : `D-${selectedDentifyPatient.file_number}`) : '—'}
+        nationalId={selectedDentifyPatient?.national_id || '—'}
+        phone={selectedDentifyPatient?.phone || '—'}
       />
 
       {ConfirmActionModal}

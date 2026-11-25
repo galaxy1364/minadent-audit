@@ -247,7 +247,7 @@ export default function Reminders() {
   const loadData = useCallback((silent = false) => {
     if (!silent) setLoading(true)
     const today = clinicLocalDate()
-    const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
+    const weekAgo = clinicLocalDate(new Date(Date.now() - 7 * 86400000))
 
     return Promise.all([
       fetchCheques(),
@@ -509,46 +509,6 @@ export default function Reminders() {
               smsTemplate: hr.smsMessage,
               priority: hr.priority,
             })
-          }
-
-          // Fallback demo reminders matching Photo 5 & 6 if list has fewer than 3 items
-          if (list.length < 3) {
-            list.push(
-              {
-                id: 'demo-rem-lab-1',
-                category: 'lab',
-                title: 'یادآوری تحویل کار لابراتوار (UR5 علی مرادی)',
-                patientName: 'علی مرادی',
-                dueDate: today,
-                daysLeft: 0,
-                actionNeeded: 'نوبت بیمار فردا ساعت ۱۶:۳۰ است. روکش زیرکونیا آماده و در مطب دریافت شده است.',
-                smsTemplate: 'بیمار گرامی علی مرادی، روکش زیرکونیا دندان شما آماده تحویل در کلینیک مینادنتال می‌باشد.',
-                priority: 1,
-              },
-              {
-                id: 'demo-rem-cheque-2',
-                category: 'cheque',
-                title: 'یادآوری سررسید چک صیادی (۱۰ میلیون تومان)',
-                patientName: 'سارا رضایی',
-                dueDate: today,
-                daysLeft: 3,
-                amount: 10000000,
-                actionNeeded: 'چک صیادی شماره ۷۳۰۱۸۴۹۲۱۶۴۸۵۲۱۰ در تاریخ ۲۵ آبان سررسید می‌شود (۳ روز قبل طبق تنظیمات).',
-                smsTemplate: 'خانم سارا رضایی، چک صیادی به مبلغ ۱۰,۰۰۰,۰۰۰ تومان در تاریخ ۲۵ آبان سررسید می‌شود.',
-                priority: 2,
-              },
-              {
-                id: 'demo-rem-implant-3',
-                category: 'implant',
-                title: 'پیگیری پس از جراحی ایمپلنت دندان ۶',
-                patientName: 'محمد حسینی',
-                dueDate: today,
-                daysLeft: 0,
-                actionNeeded: 'ارسال دستورات پس از جراحی، شستشو با کلرهگزیدین و استعلام وضعیت درد و خونریزی بیمار.',
-                smsTemplate: 'جناب محمد حسینی، جهت پیگیری روند بهبودی جراحی ایمپلنت دندان ۶ و دستورات دارویی کلینیک مینادنتال.',
-                priority: 1,
-              }
-            )
           }
 
           // Multi-level sorting: Primary by priority ascending (1 = highest urgency), secondary by daysLeft

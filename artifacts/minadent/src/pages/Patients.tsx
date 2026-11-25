@@ -562,22 +562,38 @@ export default function Patients() {
         onDeactivate={handleDelete}
       />
 
-      {/* Modal */}
+      {/* Modal — Progressive Disclosure Registration (Global Dental SaaS Standard) */}
       {modalOpen && (
         <Modal
           open={modalOpen}
           onClose={() => setModalOpen(false)}
-          title={editingPatient ? 'ویرایش بیمار' : 'بیمار جدید'}
-          size="full"
+          title={editingPatient ? 'ویرایش پرونده بیمار' : 'پذیرش بیمار جدید'}
+          size="lg"
+          footer={
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  h.cancel()
+                  setModalOpen(false)
+                }}
+              >
+                انصراف
+              </Button>
+              <Button variant="primary" onClick={handleSave} disabled={saving}>
+                {saving ? <Spinner size={16} /> : 'پیش‌نمایش و تایید'}
+              </Button>
+            </div>
+          }
         >
           <div className="space-y-4">
-            {/* ── File number at top, always editable ── */}
-            <div className="clinical-bento-card flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50/90 to-sky-50/80 dark:from-teal-950/40 dark:to-sky-950/30 border border-teal-100 dark:border-teal-800/60">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white shadow-md flex-shrink-0">
-                <FileText size={20} />
+            {/* ── Section 1 (Always Visible): Fast 15-Second Core Intake ── */}
+            <div className="clinical-bento-card flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-br from-teal-50/90 to-sky-50/80 dark:from-teal-950/40 dark:to-sky-950/30 border border-teal-100 dark:border-teal-800/60">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                <FileText size={18} />
               </div>
               <div className="flex-1">
-                <label className="block text-2xs font-bold text-teal-700 dark:text-teal-300 mb-1 uppercase tracking-wider">
+                <label className="block text-2xs font-bold text-teal-800 dark:text-teal-300 mb-1">
                   شماره پرونده
                 </label>
                 <input
@@ -588,20 +604,17 @@ export default function Patients() {
                   }}
                   placeholder="شماره پرونده"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-xl border border-teal-200 dark:border-teal-700/70 bg-white dark:bg-slate-900 text-lg font-extrabold text-teal-800 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-teal-200 dark:border-teal-700/70 bg-white dark:bg-slate-900 text-base font-extrabold text-teal-900 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
               {!editingPatient && !formData.file_number_manual && (
-                <span className="text-2xs text-teal-600 font-medium whitespace-nowrap">خودکار پیشنهاد شد</span>
+                <span className="text-2xs text-teal-700 dark:text-teal-300 font-bold whitespace-nowrap">پیشنهاد خودکار</span>
               )}
             </div>
-            <div>
-              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات شخصی</h3>
-              <PatientPhotoUpload
-                value={formData.avatar_url}
-                onChange={(url) => setFormData((p) => ({ ...p, avatar_url: url }))}
-              />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h3 className="text-xs font-black text-slate-800 dark:text-slate-100">۱. هویت و تماس ضروری (الزامی برای پذیرش)</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="نام *"
                   value={formData.first_name}
@@ -615,32 +628,17 @@ export default function Patients() {
                   placeholder="نام خانوادگی"
                 />
                 <Input
-                  label="کد ملی *"
-                  value={formData.national_id}
-                  onChange={(v) => setFormData((p) => ({ ...p, national_id: v }))}
-                  placeholder="کد ملی"
-                  dir="ltr"
-                />
-                <Input
-                  label="تلفن *"
+                  label="تلفن همراه *"
                   value={formData.phone}
                   onChange={(v) => setFormData((p) => ({ ...p, phone: v }))}
                   placeholder="09xxxxxxxxx"
                   dir="ltr"
                 />
                 <Input
-                  label="شماره منزل"
-                  value={formData.phone2}
-                  onChange={(v) => setFormData((p) => ({ ...p, phone2: v }))}
-                  placeholder="تلفن ثابت منزل"
-                  dir="ltr"
-                />
-                <Input
-                  label="ایمیل"
-                  type="email"
-                  value={formData.email}
-                  onChange={(v) => setFormData((p) => ({ ...p, email: v }))}
-                  placeholder="email@example.com"
+                  label="کد ملی *"
+                  value={formData.national_id}
+                  onChange={(v) => setFormData((p) => ({ ...p, national_id: v }))}
+                  placeholder="کد ملی ۱۰ رقمی"
                   dir="ltr"
                 />
                 <PersianDateInput
@@ -656,6 +654,13 @@ export default function Patients() {
                   placeholder="انتخاب"
                 />
                 <Select
+                  label="پزشک اصلی"
+                  value={formData.primary_doctor_id}
+                  onChange={(v) => setFormData((p) => ({ ...p, primary_doctor_id: v }))}
+                  options={doctors.map((d) => ({ value: d.id, label: formatDoctorTitle(d.name || d.specialty, 'پزشک') }))}
+                  placeholder="بدون پزشک اصلی"
+                />
+                <Select
                   label="گروه خونی"
                   value={formData.blood_type}
                   onChange={(v) => setFormData((p) => ({ ...p, blood_type: v }))}
@@ -664,257 +669,279 @@ export default function Patients() {
                 />
               </div>
             </div>
-            <div>
-              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">آدرس</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Input
-                  label="استان"
-                  value={formData.province}
-                  onChange={(v) => setFormData((p) => ({ ...p, province: v }))}
-                  placeholder="استان"
-                />
-                <Input
-                  label="شهر"
-                  value={formData.city}
-                  onChange={(v) => setFormData((p) => ({ ...p, city: v }))}
-                  placeholder="شهر"
-                />
-                <Input
-                  label="کد پستی"
-                  value={formData.postal_code}
-                  onChange={(v) => setFormData((p) => ({ ...p, postal_code: v }))}
-                  placeholder="کد پستی"
-                  dir="ltr"
-                />
-                <Input
-                  label="آدرس کامل"
-                  value={formData.address}
-                  onChange={(v) => setFormData((p) => ({ ...p, address: v }))}
-                  placeholder="آدرس"
-                  className="md:col-span-3"
-                />
-              </div>
-            </div>
-            <div>
-              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات پزشکی</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Textarea
-                  label="تاریخچه پزشکی"
-                  value={formData.medical_history}
-                  onChange={(v) => setFormData((p) => ({ ...p, medical_history: v }))}
-                  placeholder="بیماری‌های قبلی..."
-                  rows={2}
-                />
-                <Textarea
-                  label="حساسیت‌ها"
-                  value={formData.allergies}
-                  onChange={(v) => setFormData((p) => ({ ...p, allergies: v }))}
-                  placeholder="حساسیت به دارو، غذا و..."
-                  rows={2}
-                />
-                <Textarea
-                  label="داروهای مصرفی"
-                  value={formData.medications}
-                  onChange={(v) => setFormData((p) => ({ ...p, medications: v }))}
-                  placeholder="داروهای فعلی..."
-                  rows={2}
-                />
-                <Textarea
-                  label="بیماری‌های زمینه‌ای"
-                  value={formData.medical_conditions}
-                  onChange={(v) => setFormData((p) => ({ ...p, medical_conditions: v }))}
-                  placeholder="بیماری‌های زمینه‌ای..."
-                  rows={2}
-                />
-              </div>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50 space-y-3">
-              <h3 className="text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
-                <AlertCircle size={14} className="text-rose-600" />
-                غربالگری بالینی و عوامل پرخطر دندانپزشکی (استاندارد ADA / نظام پزشکی)
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(formData.anticoagulant_use)}
-                      onChange={(e) => setFormData((p) => ({ ...p, anticoagulant_use: e.target.checked }))}
-                      className="w-4 h-4 rounded text-rose-600 focus:ring-rose-400"
-                    />
-                    مصرف داروی ضد انعقاد
-                  </label>
-                  <Input
-                    label="آخرین مقدار INR"
-                    value={formData.inr_value}
-                    onChange={(v) => setFormData((p) => ({ ...p, inr_value: v }))}
-                    placeholder="مثال: ۲.۵"
-                    dir="ltr"
+
+            {/* ── Section 2 (Progressive Disclosure): Medical Alerts & ADA High-Risk Screening ── */}
+            <details
+              open={Boolean(
+                formData.allergies ||
+                  formData.medical_conditions ||
+                  formData.medications ||
+                  formData.medical_history ||
+                  formData.anticoagulant_use ||
+                  formData.bisphosphonate_use ||
+                  formData.endocarditis_prophylaxis
+              )}
+              className="group rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 overflow-hidden"
+            >
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-4 py-3 min-h-[48px] text-xs font-black text-rose-900 dark:text-rose-200 select-none">
+                <span className="flex items-center gap-2">
+                  <AlertCircle size={15} className="text-rose-600 shrink-0" />
+                  <span>۲. سوابق پزشکی، حساسیت دارویی و غربالگری ADA</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-2xs font-bold">
+                  باز / بسته ▾
+                </span>
+              </summary>
+              <div className="p-3.5 pt-1 space-y-3 border-t border-rose-200/60 dark:border-rose-900/40">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Textarea
+                    label="حساسیت‌ها (آلرژی دارویی / بی‌حسی)"
+                    value={formData.allergies}
+                    onChange={(v) => setFormData((p) => ({ ...p, allergies: v }))}
+                    placeholder="حساسیت به پنی‌سیلین، لیدوکائین و..."
+                    rows={2}
+                  />
+                  <Textarea
+                    label="بیماری‌های زمینه‌ای"
+                    value={formData.medical_conditions}
+                    onChange={(v) => setFormData((p) => ({ ...p, medical_conditions: v }))}
+                    placeholder="دیابت، فشار خون، قلبی و..."
+                    rows={2}
+                  />
+                  <Textarea
+                    label="داروهای مصرفی"
+                    value={formData.medications}
+                    onChange={(v) => setFormData((p) => ({ ...p, medications: v }))}
+                    placeholder="داروهای فعلی..."
+                    rows={2}
+                  />
+                  <Textarea
+                    label="تاریخچه پزشکی"
+                    value={formData.medical_history}
+                    onChange={(v) => setFormData((p) => ({ ...p, medical_history: v }))}
+                    placeholder="جراحی‌ها و سوابق قبلی..."
+                    rows={2}
                   />
                 </div>
-
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(formData.bisphosphonate_use)}
-                      onChange={(e) => setFormData((p) => ({ ...p, bisphosphonate_use: e.target.checked }))}
-                      className="w-4 h-4 rounded text-rose-600 focus:ring-rose-400"
-                    />
-                    مصرف بیس‌فسفونات‌ها
-                  </label>
-                  <p className="text-2xs text-slate-500">ریسک استئونکروز فک در جراحی و ایمپلنت</p>
-                </div>
-
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(formData.endocarditis_prophylaxis)}
-                      onChange={(e) => setFormData((p) => ({ ...p, endocarditis_prophylaxis: e.target.checked }))}
-                      className="w-4 h-4 rounded text-rose-600 focus:ring-rose-400"
-                    />
-                    ریسک اندوکاردیت
-                  </label>
-                  <p className="text-2xs text-slate-500">ضرورت پروفیلاکسی آنتی‌بیوتیک پیش از ویزیت</p>
-                </div>
-
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
-                  <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.anticoagulant_use)}
+                        onChange={(e) => setFormData((p) => ({ ...p, anticoagulant_use: e.target.checked }))}
+                        className="w-4 h-4 rounded text-rose-600 focus:ring-rose-400"
+                      />
+                      مصرف داروی ضد انعقاد
+                    </label>
                     <Input
-                      label="فشار سیستول"
-                      value={formData.bp_systolic}
-                      onChange={(v) => setFormData((p) => ({ ...p, bp_systolic: v }))}
-                      placeholder="۱۲۰"
-                      dir="ltr"
-                    />
-                    <Input
-                      label="فشار دیاستول"
-                      value={formData.bp_diastolic}
-                      onChange={(v) => setFormData((p) => ({ ...p, bp_diastolic: v }))}
-                      placeholder="۸۰"
+                      label="آخرین مقدار INR"
+                      value={formData.inr_value}
+                      onChange={(v) => setFormData((p) => ({ ...p, inr_value: v }))}
+                      placeholder="مثال: ۲.۵"
                       dir="ltr"
                     />
                   </div>
-                </div>
 
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.bisphosphonate_use)}
+                        onChange={(e) => setFormData((p) => ({ ...p, bisphosphonate_use: e.target.checked }))}
+                        className="w-4 h-4 rounded text-rose-600 focus:ring-rose-400"
+                      />
+                      مصرف بیس‌فسفونات‌ها
+                    </label>
+                    <p className="text-2xs text-slate-500">ریسک استئونکروز فک در جراحی و ایمپلنت</p>
+                  </div>
+
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.endocarditis_prophylaxis)}
+                        onChange={(e) => setFormData((p) => ({ ...p, endocarditis_prophylaxis: e.target.checked }))}
+                        className="w-4 h-4 rounded text-rose-600 focus:ring-rose-400"
+                      />
+                      ریسک اندوکاردیت
+                    </label>
+                    <p className="text-2xs text-slate-500">ضرورت پروفیلاکسی آنتی‌بیوتیک پیش از ویزیت</p>
+                  </div>
+
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input
+                        label="فشار سیستول"
+                        value={formData.bp_systolic}
+                        onChange={(v) => setFormData((p) => ({ ...p, bp_systolic: v }))}
+                        placeholder="۱۲۰"
+                        dir="ltr"
+                      />
+                      <Input
+                        label="فشار دیاستول"
+                        value={formData.bp_diastolic}
+                        onChange={(v) => setFormData((p) => ({ ...p, bp_diastolic: v }))}
+                        placeholder="۸۰"
+                        dir="ltr"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                    <Input
+                      label="دیابت: شاخص HbA1c (%)"
+                      value={formData.diabetes_hba1c}
+                      onChange={(v) => setFormData((p) => ({ ...p, diabetes_hba1c: v }))}
+                      placeholder="مثال: ۷.۲"
+                      dir="ltr"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
+                    <Select
+                      label="وضعیت بارداری"
+                      value={formData.pregnancy_trimester}
+                      onChange={(v) => setFormData((p) => ({ ...p, pregnancy_trimester: v }))}
+                      options={[
+                        { value: '', label: 'عدم بارداری / نامشخص' },
+                        { value: '1', label: 'سه‌ماهه اول (ترایمستر ۱)' },
+                        { value: '2', label: 'سه‌ماهه دوم (ترایمستر ۲)' },
+                        { value: '3', label: 'سه‌ماهه سوم (ترایمستر ۳)' },
+                      ]}
+                    />
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            {/* ── Section 3 (Progressive Disclosure): Insurance, Family, Address & Optional Metadata ── */}
+            <details
+              open={Boolean(editingPatient && (formData.insurance_info || formData.address || formData.family_head_id || formData.notes))}
+              className="group rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 overflow-hidden"
+            >
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-4 py-3 min-h-[48px] text-xs font-black text-slate-800 dark:text-slate-100 select-none">
+                <span className="flex items-center gap-2">
+                  <Shield size={15} className="text-teal-700 dark:text-teal-400 shrink-0" />
+                  <span>۳. بیمه، سرپرست خانواده، آدرس و اطلاعات تکمیلی (اختیاری)</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-2xs font-bold">
+                  باز / بسته ▾
+                </span>
+              </summary>
+              <div className="p-3.5 pt-2 space-y-4 border-t border-slate-200/70 dark:border-slate-800">
+                <PatientPhotoUpload
+                  value={formData.avatar_url}
+                  onChange={(url) => setFormData((p) => ({ ...p, avatar_url: url }))}
+                />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <Input
-                    label="دیابت: شاخص HbA1c (%)"
-                    value={formData.diabetes_hba1c}
-                    onChange={(v) => setFormData((p) => ({ ...p, diabetes_hba1c: v }))}
-                    placeholder="مثال: ۷.۲"
+                    label="نام بیمه"
+                    value={formData.insurance_info}
+                    onChange={(v) => setFormData((p) => ({ ...p, insurance_info: v }))}
+                    placeholder="نام بیمه"
+                  />
+                  <Input
+                    label="شماره بیمه"
+                    value={formData.insurance_number}
+                    onChange={(v) => setFormData((p) => ({ ...p, insurance_number: v }))}
+                    placeholder="شماره بیمه"
                     dir="ltr"
                   />
-                </div>
-
-                <div className="space-y-1.5 p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/40">
                   <Select
-                    label="وضعیت بارداری"
-                    value={formData.pregnancy_trimester}
-                    onChange={(v) => setFormData((p) => ({ ...p, pregnancy_trimester: v }))}
+                    label="سطح VIP"
+                    value={formData.vip_level}
+                    onChange={(v) => setFormData((p) => ({ ...p, vip_level: v }))}
+                    options={vipLevels.map((v) => ({ value: String(v.value), label: v.label }))}
+                  />
+                  <Input
+                    label="شماره منزل"
+                    value={formData.phone2}
+                    onChange={(v) => setFormData((p) => ({ ...p, phone2: v }))}
+                    placeholder="تلفن ثابت منزل"
+                    dir="ltr"
+                  />
+                  <Input
+                    label="ایمیل"
+                    type="email"
+                    value={formData.email}
+                    onChange={(v) => setFormData((p) => ({ ...p, email: v }))}
+                    placeholder="email@example.com"
+                    dir="ltr"
+                  />
+                  <Select
+                    label="نحوه آشنایی"
+                    value={formData.referral_source}
+                    onChange={(v) => setFormData((p) => ({ ...p, referral_source: v }))}
                     options={[
-                      { value: '', label: 'عدم بارداری / نامشخص' },
-                      { value: '1', label: 'سه‌ماهه اول (ترایمستر ۱)' },
-                      { value: '2', label: 'سه‌ماهه دوم (ترایمستر ۲)' },
-                      { value: '3', label: 'سه‌ماهه سوم (ترایمستر ۳)' },
+                      { value: 'instagram', label: 'اینستاگرام' },
+                      { value: 'google', label: 'جستجوی گوگل' },
+                      { value: 'referral', label: 'معرفی توسط بیمار دیگر' },
+                      { value: 'walk_in', label: 'مراجعه‌ی حضوری' },
+                      { value: 'website', label: 'وب‌سایت' },
+                      { value: 'other', label: 'سایر' },
+                    ]}
+                    placeholder="انتخاب..."
+                  />
+                  <Input
+                    label="استان"
+                    value={formData.province}
+                    onChange={(v) => setFormData((p) => ({ ...p, province: v }))}
+                    placeholder="استان"
+                  />
+                  <Input
+                    label="شهر"
+                    value={formData.city}
+                    onChange={(v) => setFormData((p) => ({ ...p, city: v }))}
+                    placeholder="شهر"
+                  />
+                  <Input
+                    label="کد پستی"
+                    value={formData.postal_code}
+                    onChange={(v) => setFormData((p) => ({ ...p, postal_code: v }))}
+                    placeholder="کد پستی"
+                    dir="ltr"
+                  />
+                  <Input
+                    label="آدرس کامل"
+                    value={formData.address}
+                    onChange={(v) => setFormData((p) => ({ ...p, address: v }))}
+                    placeholder="آدرس"
+                    className="md:col-span-3"
+                  />
+                  <Input
+                    label="برچسب‌ها"
+                    value={formData.tags}
+                    onChange={(v) => setFormData((p) => ({ ...p, tags: v }))}
+                    placeholder="برچسب۱, برچسب۲"
+                  />
+                  <Select
+                    label="وضعیت پرونده"
+                    value={formData.is_active}
+                    onChange={(v) => setFormData((p) => ({ ...p, is_active: v }))}
+                    options={[
+                      { value: 'true', label: 'فعال' },
+                      { value: 'false', label: 'غیرفعال' },
                     ]}
                   />
                 </div>
-              </div>
-            </div>
-            <div>
-              <h3 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">بیمه و دسته‌بندی</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Input
-                  label="اطلاعات بیمه"
-                  value={formData.insurance_info}
-                  onChange={(v) => setFormData((p) => ({ ...p, insurance_info: v }))}
-                  placeholder="نام بیمه"
-                />
-                <Input
-                  label="شماره بیمه"
-                  value={formData.insurance_number}
-                  onChange={(v) => setFormData((p) => ({ ...p, insurance_number: v }))}
-                  placeholder="شماره بیمه"
-                  dir="ltr"
-                />
-                <Select
-                  label="سطح VIP"
-                  value={formData.vip_level}
-                  onChange={(v) => setFormData((p) => ({ ...p, vip_level: v }))}
-                  options={vipLevels.map((v) => ({ value: String(v.value), label: v.label }))}
-                />
-                <Select
-                  label="پزشک اصلی"
-                  value={formData.primary_doctor_id}
-                  onChange={(v) => setFormData((p) => ({ ...p, primary_doctor_id: v }))}
-                  options={doctors.map((d) => ({ value: d.id, label: formatDoctorTitle(d.name || d.specialty, 'پزشک') }))}
-                  placeholder="بدون پزشک اصلی"
-                />
-                <Input
-                  label="برچسب‌ها"
-                  value={formData.tags}
-                  onChange={(v) => setFormData((p) => ({ ...p, tags: v }))}
-                  placeholder="برچسب۱, برچسب۲"
-                />
-                <Select
-                  label="وضعیت"
-                  value={formData.is_active}
-                  onChange={(v) => setFormData((p) => ({ ...p, is_active: v }))}
-                  options={[
-                    { value: 'true', label: 'فعال' },
-                    { value: 'false', label: 'غیرفعال' },
-                  ]}
-                />
-                <Select
-                  label="چطور با ما آشنا شدید؟"
-                  value={formData.referral_source}
-                  onChange={(v) => setFormData((p) => ({ ...p, referral_source: v }))}
-                  options={[
-                    { value: 'instagram', label: 'اینستاگرام' },
-                    { value: 'google', label: 'جستجوی گوگل' },
-                    { value: 'referral', label: 'معرفی توسط بیمار دیگر' },
-                    { value: 'walk_in', label: 'مراجعه‌ی حضوری' },
-                    { value: 'website', label: 'وب‌سایت' },
-                    { value: 'other', label: 'سایر' },
-                  ]}
-                  placeholder="انتخاب..."
+                <div>
+                  <PatientSelect
+                    label="سرپرست خانواده (جهت تجمیع حساب)"
+                    value={formData.family_head_id || ''}
+                    onChange={(v) => setFormData((p) => ({ ...p, family_head_id: v }))}
+                    patients={patients.filter((p) => p.id !== editingPatient?.id)}
+                    placeholder="بدون سرپرست (حساب مستقل)"
+                  />
+                </div>
+                <Textarea
+                  label="یادداشت"
+                  value={formData.notes}
+                  onChange={(v) => setFormData((p) => ({ ...p, notes: v }))}
+                  placeholder="یادداشت‌های بیمار..."
                 />
               </div>
-              <div className="mt-3">
-                <PatientSelect
-                  label="سرپرست خانواده (جهت تجمیع حساب)"
-                  value={formData.family_head_id || ''}
-                  onChange={(v) => setFormData((p) => ({ ...p, family_head_id: v }))}
-                  patients={patients.filter((p) => p.id !== editingPatient?.id)} // Cannot be their own head
-                  placeholder="بدون سرپرست (حساب مستقل)"
-                />
-                <p className="text-2xs text-slate-500 mt-1">
-                  با انتخاب سرپرست خانواده، مانده حساب این بیمار با سرپرست او تجمیع می‌شود.
-                </p>
-              </div>
-            </div>
-            <Textarea
-              label="یادداشت"
-              value={formData.notes}
-              onChange={(v) => setFormData((p) => ({ ...p, notes: v }))}
-              placeholder="یادداشت‌های بیمار..."
-            />
-            <div className="flex gap-2 justify-end pt-2 border-t border-slate-100">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  h.cancel()
-                  setModalOpen(false)
-                }}
-              >
-                انصراف
-              </Button>
-              <Button variant="primary" onClick={handleSave} disabled={saving}>
-                {saving ? <Spinner size={16} /> : 'پیش‌نمایش و تایید'}
-              </Button>
-            </div>
+            </details>
           </div>
         </Modal>
       )}

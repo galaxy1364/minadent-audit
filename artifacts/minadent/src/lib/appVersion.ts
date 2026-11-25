@@ -3,9 +3,9 @@
  * Synchronized automatically with package.json and public/version.json
  * by scripts/sync-version.mjs.
  */
-export const APP_VERSION = '3.8.182'
+export const APP_VERSION = '3.8.183'
 export const BUILD_DATE = '2026-11-25'
-export const BUILD_TIMESTAMP = 1795633873166
+export const BUILD_TIMESTAMP = 1795635183721
 export const AUDIT_RELEASE_ID = 'MD-AUDIT-20261106-63'
 export const AUDIT_LOOP_PHASES = [
   'MD-FIN-LOOP-01',

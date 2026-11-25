@@ -47,6 +47,9 @@ import {
   Phone,
   Coins,
   Calendar,
+  Search,
+  X,
+  ChevronDown,
 } from 'lucide-react'
 import { encryptClinicBackup, decryptClinicBackup, type EncryptedBackupContainer } from '../lib/encryptedBackup'
 import {
@@ -276,6 +279,8 @@ export default function Settings() {
     },
   ])
   const [newPromoModal, setNewPromoModal] = useState(false)
+  const [settingsSearch, setSettingsSearch] = useState('')
+  const [clinicInfoOpen, setClinicInfoOpen] = useState(false)
   const [newPromoForm, setNewPromoForm] = useState({
     title: '',
     description: '',
@@ -1199,18 +1204,22 @@ export default function Settings() {
                     <div className="flex-1 min-w-0">{renderItem(item)}</div>
                     <div className="flex gap-1 flex-shrink-0">
                       <button
+                        type="button"
                         onClick={() => onEdit(item)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                        aria-label="ویرایش آیتم"
+                        title="ویرایش"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-primary-700 hover:bg-primary-50 dark:hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
                       >
-                        <Edit2 size={14} />
+                        <Edit2 size={15} />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onDelete(item)}
                         aria-label="غیرفعال کردن"
                         title="غیرفعال کردن"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-error-600 hover:bg-error-50 transition-colors"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-error-600 hover:bg-error-50 dark:hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
                       >
-                        <Archive size={14} />
+                        <Archive size={15} />
                       </button>
                     </div>
                   </div>
@@ -1225,7 +1234,7 @@ export default function Settings() {
 
   if (loading)
     return (
-      <div className="space-y-4 max-w-2xl mx-auto" aria-busy="true" aria-live="polite">
+      <div className="space-y-4 max-w-4xl mx-auto px-1 sm:px-2" aria-busy="true" aria-live="polite">
         <div className="skeleton h-10 w-48 rounded-xl" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
           {[0, 1, 2, 3].map((i) => (
@@ -1243,11 +1252,11 @@ export default function Settings() {
 
   return (
     <div
-      className="space-y-4 max-w-2xl mx-auto"
+      className="space-y-4 max-w-4xl mx-auto px-1 sm:px-2"
     >
       {/* ═══ Obsidian & Ivory Pro Settings Hero Card ═══ */}
       <div
-        className="obsidian-hero-banner relative overflow-hidden p-4 sm:p-5 space-y-4"
+        className="obsidian-hero-banner relative overflow-hidden p-4 sm:p-5 space-y-3"
         data-testid="dentalcare-settings-hero"
       >
         <div className="flex items-center justify-between gap-3">
@@ -1256,28 +1265,14 @@ export default function Settings() {
               <SettingsIcon size={20} strokeWidth={2.2} />
             </div>
             <div className="text-right flex-1 min-w-0">
-              <h1 className="text-base sm:text-xl font-black text-white">تنظیمات</h1>
-              <p className="text-xs text-stone-300/85 mt-0.5">پیکربندی کلینیک و تبلیغات</p>
+              <h1 className="text-base sm:text-xl font-black text-white">تنظیمات و پیکربندی کلینیک</h1>
+              <p className="text-xs text-stone-300/85 mt-0.5">مدیریت یکپارچه پزشکان، تعرفه‌ها، پشتیبان‌گیری، امنیت و اعلان‌ها</p>
             </div>
           </div>
         </div>
 
-        {/* Segmented Switch: کلینیک / تبلیغات (Photo 7 & Photo 9) */}
+        {/* Segmented Switch: کلینیک / تبلیغات */}
         <div className="grid grid-cols-2 p-1 rounded-2xl bg-white/10 border border-white/10 gap-1" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSettingsTab === 'promotions'}
-            onClick={() => {
-              h.select()
-              setActiveSettingsTab('promotions')
-              setSubView('general')
-            }}
-            className={`flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${activeSettingsTab === 'promotions' ? 'bg-[#FAF7F0] text-stone-950 shadow-sm' : 'text-stone-300 hover:text-white'}`}
-          >
-            <Megaphone size={16} />
-            <span>تبلیغات</span>
-          </button>
           <button
             type="button"
             role="tab"
@@ -1290,128 +1285,193 @@ export default function Settings() {
             className={`flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${activeSettingsTab === 'clinic' ? 'bg-[#FAF7F0] text-stone-950 shadow-sm' : 'text-stone-300 hover:text-white'}`}
           >
             <Building2 size={16} />
-            <span>کلینیک</span>
+            <span>کلینیک و بخش‌ها</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSettingsTab === 'promotions'}
+            onClick={() => {
+              h.select()
+              setActiveSettingsTab('promotions')
+              setSubView('general')
+            }}
+            className={`flex items-center justify-center gap-2 min-h-[44px] py-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${activeSettingsTab === 'promotions' ? 'bg-[#FAF7F0] text-stone-950 shadow-sm' : 'text-stone-300 hover:text-white'}`}
+          >
+            <Megaphone size={16} />
+            <span>تبلیغات و اطلاعیه‌ها</span>
           </button>
         </div>
+
+        {/* Live Settings Quick-Search */}
+        {activeSettingsTab === 'clinic' && (
+          <div className="flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-2xl bg-white/10 border border-amber-300/25 focus-within:border-emerald-400">
+            <Search size={16} className="text-amber-300 shrink-0" />
+            <input
+              type="text"
+              aria-label="جستجو در بخش‌های تنظیمات"
+              value={settingsSearch}
+              onChange={(e) => setSettingsSearch(e.target.value)}
+              placeholder="جستجوی سریع بخش‌ها (مثلاً: پشتیبان، پزشک، کارتخوان، نقش‌ها...)"
+              className="w-full bg-transparent text-base sm:text-xs font-bold text-white placeholder:text-stone-400 focus:outline-none"
+            />
+            {settingsSearch && (
+              <button
+                type="button"
+                onClick={() => setSettingsSearch('')}
+                aria-label="پاک کردن جستجوی تنظیمات"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-300 hover:text-white cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* ═══ Photo 7: Clinic Info Tab (اطلاعات کلینیک) ═══ */}
+      {/* ═══ Progressive-Disclosure Clinic Identity Card (Collapsed by Default so 16 Sections Stay Above Fold!) ═══ */}
       {activeSettingsTab === 'clinic' && subView === 'general' && (
-        <Card className="p-5 sm:p-6 rounded-3xl bg-slate-50/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4" data-testid="clinic-info-section">
-          <div className="pb-2 border-b border-slate-200/60 dark:border-slate-800/60 text-right">
-            <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
-              اطلاعات کلینیک
-            </h2>
-            <p className="text-2xs text-slate-500">پیکربندی هویت و تماس مرکز درمانی</p>
-          </div>
-
-          <div className="space-y-3.5 text-right">
-            {/* نام کلینیک */}
-            <div className="space-y-1">
-              <label htmlFor="settings-clinic-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300">نام کلینیک</label>
-              <div className="relative flex items-center">
-                <input
-                  id="settings-clinic-name"
-                  type="text"
-                  value={generalForm.clinic_name}
-                  onChange={(e) => setGeneralForm({ ...generalForm, clinic_name: e.target.value })}
-                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
-                  placeholder="کلینیک دندانپزشکی دکتر مینا مازندرانی"
-                />
-                <Building2 size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+        <Card className="p-3.5 sm:p-4 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-3" data-testid="clinic-info-section">
+          <button
+            type="button"
+            aria-expanded={clinicInfoOpen}
+            onClick={() => {
+              h.tap()
+              setClinicInfoOpen((v) => !v)
+            }}
+            className="w-full min-h-[48px] flex items-center justify-between gap-3 text-right cursor-pointer touch-manipulation"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 flex items-center justify-center shrink-0">
+                <Building2 size={18} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
+                  مشخصات کلینیک و هویت مرکز
+                </h2>
+                <p className="text-2xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  {generalForm.clinic_name || 'نام ثبت‌نشده'}
+                  {generalForm.phone ? ` • ${toPersianDigits(generalForm.phone)}` : ''}
+                  {` • نوبت پیش‌فرض: ${toPersianDigits(generalForm.default_duration || '30')} دقیقه`}
+                </p>
               </div>
             </div>
+            <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
+              <span>{clinicInfoOpen ? 'بستن فرم' : 'ویرایش'}</span>
+              <ChevronDown size={15} className={`transition-transform ${clinicInfoOpen ? 'rotate-180' : ''}`} />
+            </span>
+          </button>
 
-            {/* تلفن کلینیک */}
-            <div className="space-y-1">
-              <label htmlFor="settings-clinic-phone" className="block text-xs font-bold text-slate-700 dark:text-slate-300">تلفن کلینیک</label>
-              <div className="relative flex items-center">
-                <input
-                  id="settings-clinic-phone"
-                  type="tel"
-                  dir="ltr"
-                  value={generalForm.phone}
-                  onChange={(e) => setGeneralForm({ ...generalForm, phone: e.target.value })}
-                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
-                  placeholder="09105306142"
-                />
-                <Phone size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+          {clinicInfoOpen && (
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3.5 text-right animate-in fade-in duration-150">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* نام کلینیک */}
+                <div className="space-y-1">
+                  <label htmlFor="settings-clinic-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300">نام کلینیک</label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="settings-clinic-name"
+                      type="text"
+                      value={generalForm.clinic_name}
+                      onChange={(e) => setGeneralForm({ ...generalForm, clinic_name: e.target.value })}
+                      className="w-full min-h-[44px] pl-3 pr-10 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                      placeholder="کلینیک دندانپزشکی دکتر مینا مازندرانی"
+                    />
+                    <Building2 size={17} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* تلفن کلینیک */}
+                <div className="space-y-1">
+                  <label htmlFor="settings-clinic-phone" className="block text-xs font-bold text-slate-700 dark:text-slate-300">تلفن کلینیک</label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="settings-clinic-phone"
+                      type="tel"
+                      dir="ltr"
+                      value={generalForm.phone}
+                      onChange={(e) => setGeneralForm({ ...generalForm, phone: e.target.value })}
+                      className="w-full min-h-[44px] pl-3 pr-10 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                      placeholder="021..."
+                    />
+                    <Phone size={17} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* واحد پول */}
+                <div className="space-y-1">
+                  <label htmlFor="settings-clinic-currency" className="block text-xs font-bold text-slate-700 dark:text-slate-300">واحد پول</label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="settings-clinic-currency"
+                      type="text"
+                      value={generalForm.currency || 'تومان'}
+                      onChange={(e) => setGeneralForm({ ...generalForm, currency: e.target.value })}
+                      className="w-full min-h-[44px] pl-3 pr-10 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                      placeholder="تومان"
+                    />
+                    <Coins size={17} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* مدت پیش‌فرض نوبت (دقیقه) */}
+                <div className="space-y-1">
+                  <label htmlFor="settings-default-duration" className="block text-xs font-bold text-slate-700 dark:text-slate-300">مدت پیش‌فرض نوبت (دقیقه)</label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="settings-default-duration"
+                      type="number"
+                      dir="ltr"
+                      value={generalForm.default_duration || '30'}
+                      onChange={(e) => setGeneralForm({ ...generalForm, default_duration: e.target.value })}
+                      className="w-full min-h-[44px] pl-3 pr-10 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                      placeholder="30"
+                    />
+                    <Calendar size={17} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* آدرس کلینیک */}
+                <div className="space-y-1 sm:col-span-2">
+                  <label htmlFor="settings-clinic-address" className="block text-xs font-bold text-slate-700 dark:text-slate-300">آدرس کلینیک</label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="settings-clinic-address"
+                      type="text"
+                      value={generalForm.address}
+                      onChange={(e) => setGeneralForm({ ...generalForm, address: e.target.value })}
+                      className="w-full min-h-[44px] pl-3 pr-10 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
+                      placeholder="آدرس"
+                    />
+                    <MapPin size={17} className="absolute right-3.5 text-slate-400 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* ایمیل (اختیاری) */}
+                <div className="space-y-1 sm:col-span-2">
+                  <label htmlFor="settings-clinic-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">ایمیل کلینیک</label>
+                  <input
+                    id="settings-clinic-email"
+                    type="email"
+                    dir="ltr"
+                    value={generalForm.email}
+                    onChange={(e) => setGeneralForm({ ...generalForm, email: e.target.value })}
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right placeholder:text-right"
+                    placeholder="email@example.com"
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* آدرس کلینیک */}
-            <div className="space-y-1">
-              <label htmlFor="settings-clinic-address" className="block text-xs font-bold text-slate-700 dark:text-slate-300">آدرس کلینیک</label>
-              <div className="relative flex items-center">
-                <input
-                  id="settings-clinic-address"
-                  type="text"
-                  value={generalForm.address}
-                  onChange={(e) => setGeneralForm({ ...generalForm, address: e.target.value })}
-                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
-                  placeholder="آدرس"
-                />
-                <MapPin size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
-              </div>
+              <button
+                type="button"
+                onClick={handleSaveGeneral}
+                className="w-full min-h-[48px] py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-sm flex items-center justify-center gap-2 shadow-sm transition-all press-scale cursor-pointer"
+              >
+                <Save size={18} />
+                <span>ذخیره تنظیمات</span>
+              </button>
             </div>
-
-            {/* واحد پول */}
-            <div className="space-y-1">
-              <label htmlFor="settings-clinic-currency" className="block text-xs font-bold text-slate-700 dark:text-slate-300">واحد پول</label>
-              <div className="relative flex items-center">
-                <input
-                  id="settings-clinic-currency"
-                  type="text"
-                  value={generalForm.currency || 'تومان'}
-                  onChange={(e) => setGeneralForm({ ...generalForm, currency: e.target.value })}
-                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
-                  placeholder="تومان"
-                />
-                <Coins size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-
-            {/* مدت پیش‌فرض نوبت (دقیقه) */}
-            <div className="space-y-1">
-              <label htmlFor="settings-default-duration" className="block text-xs font-bold text-slate-700 dark:text-slate-300">مدت پیش‌فرض نوبت (دقیقه)</label>
-              <div className="relative flex items-center">
-                <input
-                  id="settings-default-duration"
-                  type="number"
-                  dir="ltr"
-                  value={generalForm.default_duration || '30'}
-                  onChange={(e) => setGeneralForm({ ...generalForm, default_duration: e.target.value })}
-                  className="w-full min-h-[44px] pl-3 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
-                  placeholder="30"
-                />
-                <Calendar size={18} className="absolute right-3.5 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-
-            {/* ایمیل (اختیاری) */}
-            <div className="space-y-1">
-              <label htmlFor="settings-clinic-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">ایمیل کلینیک</label>
-              <input
-                id="settings-clinic-email"
-                type="email"
-                dir="ltr"
-                value={generalForm.email}
-                onChange={(e) => setGeneralForm({ ...generalForm, email: e.target.value })}
-                className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right placeholder:text-right"
-                placeholder="email@example.com"
-              />
-            </div>
-
-            {/* دکمه ذخیره تنظیمات (Photo 7) */}
-            <button
-              type="button"
-              onClick={handleSaveGeneral}
-              className="w-full py-3.5 rounded-2xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-md transition-all press-scale cursor-pointer"
-            >
-              <Save size={18} />
-              <span>ذخیره تنظیمات</span>
-            </button>
-          </div>
+          )}
         </Card>
       )}
 
@@ -1564,53 +1624,83 @@ export default function Settings() {
         </div>
       )}
 
-      {/* ═══ Advanced Settings Bento Hub ═══ */}
-      <div className="pt-2">
-        <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 mb-2.5 text-right px-1">
-          بخش‌های پیشرفته تنظیمات (دسترسی تمام‌صفحه iOS 27)
-        </h3>
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5" data-testid="settings-tabs-grid">
+      {/* ═══ Categorized Global-Standard Settings Hub (4 Clear Operational Domains + Search) ═══ */}
+      {activeSettingsTab === 'clinic' && (
+        <div className="space-y-4 pt-1" data-testid="settings-tabs-grid">
           {[
-            { key: 'doctors', label: 'پزشکان و یونیت‌ها', icon: <Stethoscope size={18} />, color: '#2563eb' },
-            { key: 'procedures', label: 'رویه‌ها', icon: <ListOrdered size={18} />, color: '#d97706' },
-            { key: 'backup', label: 'پشتیبان', icon: <Cloud size={18} />, color: '#0891b2' },
-            { key: 'appearance', label: 'ظاهر و شفافیت', icon: <Sparkles size={18} />, color: '#7c3aed' },
-            { key: 'haptics', label: 'لرزش و صدا', icon: <Vibrate size={18} />, color: '#c026d3' },
-            { key: 'app_lock', label: 'قفل امنیتی', icon: <Fingerprint size={18} />, color: '#e11d48' },
-            { key: 'file_number', label: 'شماره پرونده', icon: <Hash size={18} />, color: '#475569' },
-            { key: 'pos', label: 'کارتخوان (POS)', icon: <CreditCard size={18} />, color: '#16a34a' },
-            { key: 'packages', label: 'پکیج درمان', icon: <Package size={18} />, color: '#ea580c' },
-            { key: 'categories', label: 'دسته‌بندی انبار', icon: <Tag size={18} />, color: '#0284c7' },
-            { key: 'errors', label: 'گزارش خطاها', icon: <AlertTriangle size={18} />, color: '#dc2626' },
-            { key: 'audit', label: 'گزارش فعالیت‌ها', icon: <History size={18} />, color: '#4338ca' },
-            { key: 'rbac', label: 'دسترسی نقش‌ها', icon: <Shield size={18} />, color: '#9d174d' },
-            { key: 'devices', label: 'دستگاه‌های اعلان', icon: <Smartphone size={18} />, color: '#0e7490' },
-            { key: 'failed_sync', label: 'همگام‌سازی ناموفق', icon: <CloudOff size={18} />, color: '#b45309' },
-            { key: 'updates', label: 'به‌روزرسانی', icon: <Sparkles size={18} />, color: '#059669' },
-          ]
-            .filter(
-              (t) =>
-                t.key === 'updates' || canOpenSettingsSection(profile?.role, t.key as SettingsSection)
+            {
+              groupTitle: '۱. بالینی، پزشکان و تعرفه‌ها',
+              items: [
+                { key: 'doctors', label: 'پزشکان و یونیت‌ها', icon: <Stethoscope size={18} />, color: '#2563eb' },
+                { key: 'procedures', label: 'رویه‌ها و تعرفه', icon: <ListOrdered size={18} />, color: '#d97706' },
+                { key: 'packages', label: 'پکیج درمان', icon: <Package size={18} />, color: '#ea580c' },
+                { key: 'file_number', label: 'شماره پرونده', icon: <Hash size={18} />, color: '#475569' },
+                { key: 'categories', label: 'دسته‌بندی انبار', icon: <Tag size={18} />, color: '#0284c7' },
+              ],
+            },
+            {
+              groupTitle: '۲. سخت‌افزار، اعلان‌ها و تجربه کاربری',
+              items: [
+                { key: 'pos', label: 'کارتخوان (POS)', icon: <CreditCard size={18} />, color: '#16a34a' },
+                { key: 'devices', label: 'دستگاه‌های اعلان', icon: <Smartphone size={18} />, color: '#0e7490' },
+                { key: 'appearance', label: 'ظاهر و شفافیت', icon: <Sparkles size={18} />, color: '#7c3aed' },
+                { key: 'haptics', label: 'لرزش و صدا', icon: <Vibrate size={18} />, color: '#c026d3' },
+              ],
+            },
+            {
+              groupTitle: '۳. پشتیبان‌گیری، امنیت و دسترسی نقش‌ها',
+              items: [
+                { key: 'backup', label: 'پشتیبان و بازیابی', icon: <Cloud size={18} />, color: '#0891b2' },
+                { key: 'app_lock', label: 'قفل امنیتی', icon: <Fingerprint size={18} />, color: '#e11d48' },
+                { key: 'rbac', label: 'دسترسی نقش‌ها', icon: <Shield size={18} />, color: '#9d174d' },
+                { key: 'updates', label: 'به‌روزرسانی', icon: <Sparkles size={18} />, color: '#059669' },
+              ],
+            },
+            {
+              groupTitle: '۴. پایش سیستم و عیب‌یابی',
+              items: [
+                { key: 'audit', label: 'گزارش فعالیت‌ها', icon: <History size={18} />, color: '#4338ca' },
+                { key: 'failed_sync', label: 'همگام‌سازی ناموفق', icon: <CloudOff size={18} />, color: '#b45309' },
+                { key: 'errors', label: 'گزارش خطاها', icon: <AlertTriangle size={18} />, color: '#dc2626' },
+              ],
+            },
+          ].map((group) => {
+            const visibleItems = group.items.filter((t) => {
+              const allowed = t.key === 'updates' || canOpenSettingsSection(profile?.role, t.key as SettingsSection)
+              if (!allowed) return false
+              if (!settingsSearch.trim()) return true
+              return t.label.toLowerCase().includes(settingsSearch.trim().toLowerCase())
+            })
+            if (visibleItems.length === 0) return null
+            return (
+              <div key={group.groupTitle} className="space-y-2">
+                <h3 className="text-xs font-black text-slate-600 dark:text-slate-300 text-right px-1">
+                  {group.groupTitle}
+                </h3>
+                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5">
+                  {visibleItems.map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => {
+                        h.select()
+                        setSubView(t.key as SettingsSection)
+                        setActiveFullScreenSection(t.key as SettingsSection)
+                      }}
+                      aria-pressed={subView === t.key}
+                      className={`settings-tab flex flex-col items-center justify-center gap-1.5 min-h-[64px] sm:min-h-[70px] rounded-2xl p-2.5 text-2xs font-extrabold leading-tight text-center press-scale transition-all cursor-pointer touch-manipulation ${subView === t.key ? 'settings-tab-active' : ''}`}
+                      style={{ '--tab-color': t.color } as React.CSSProperties}
+                    >
+                      {t.icon}
+                      <span className="line-clamp-2 leading-tight break-words text-center">{t.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             )
-            .map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => {
-                  h.select()
-                  setSubView(t.key as SettingsSection)
-                  setActiveFullScreenSection(t.key as SettingsSection)
-                }}
-                aria-pressed={subView === t.key}
-                className={`settings-tab flex flex-col items-center justify-center gap-1.5 min-h-[62px] sm:min-h-[68px] rounded-2xl p-2 text-2xs sm:text-2xs font-extrabold leading-tight text-center press-scale transition-all ${subView === t.key ? 'settings-tab-active' : ''}`}
-                style={{ '--tab-color': t.color } as React.CSSProperties}
-              >
-                {t.icon}
-                <span className="line-clamp-2 leading-tight break-words text-center">{t.label}</span>
-              </button>
-            ))}
+          })}
         </div>
-      </div>
+      )}
 
       {/* ═══ Universal iOS 27 Fullscreen Subview (کلیک روی هر بخش فول‌صفحه باز می‌شود) ═══ */}
       {subView !== 'general' && (
@@ -1643,7 +1733,7 @@ export default function Settings() {
             }}
             backLabel="بازگشت به تنظیمات"
           />
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-28 max-w-2xl mx-auto w-full space-y-4">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-28 max-w-4xl mx-auto w-full space-y-4">
 
       {/* Doctors & Units Tab */}
       {subView === 'doctors' && canOpenSettingsSection(profile?.role, 'doctors') && (
@@ -2265,7 +2355,7 @@ export default function Settings() {
         open={doctorModal}
         onClose={() => setDoctorModal(false)}
         title={editingDoctor ? 'ویرایش پزشک' : 'پزشک جدید'}
-        size="full"
+        size="lg"
       >
         <div className="space-y-3">
           <Input
@@ -2393,7 +2483,7 @@ export default function Settings() {
         open={unitModal}
         onClose={() => setUnitModal(false)}
         title={editingUnit ? 'ویرایش یونیت' : 'یونیت جدید'}
-        size="full"
+        size="md"
       >
         <div className="space-y-3">
           <Input
@@ -2434,7 +2524,7 @@ export default function Settings() {
         open={procModal}
         onClose={() => setProcModal(false)}
         title={editingProc ? 'ویرایش رویه' : 'رویه جدید'}
-        size="full"
+        size="md"
       >
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
@@ -2496,7 +2586,7 @@ export default function Settings() {
         open={pkgModal}
         onClose={() => setPkgModal(false)}
         title={editingPkg ? 'ویرایش پکیج' : 'پکیج درمانی جدید'}
-        size="full"
+        size="md"
       >
         <div className="space-y-3">
           <Input
@@ -2552,7 +2642,7 @@ export default function Settings() {
         open={catModal}
         onClose={() => setCatModal(false)}
         title={editingCat ? 'ویرایش دسته‌بندی' : 'دسته‌بندی جدید'}
-        size="full"
+        size="md"
       >
         <div className="space-y-3">
           <Input

@@ -1438,30 +1438,33 @@ export default function Billing() {
    * Collapsed by default rather than removed: the charts are genuinely
    * useful, just not on every visit.
    */
-  const renderCharts = () => (
-    <Card className="p-0 overflow-hidden">
-      <button
-        type="button"
-        onClick={() => {
-          h.tap()
-          setChartsOpen((o) => !o)
-        }}
-        aria-expanded={chartsOpen}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-right"
-      >
-        <span className="inline-flex items-center gap-2 text-xs font-bold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/40 border border-primary-200/70 dark:border-primary-800/60 rounded-full px-3 py-1.5 w-fit">
-          <TrendingUp size={14} className="text-primary-600" />
-          نمودار درآمد
-        </span>
-        <ChevronDown
-          size={18}
-          className={`text-slate-400 shrink-0 transition-transform ${chartsOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
+  const renderCharts = () => {
+    if (activeTab === 'shares') return null
+    return (
+      <Card className="p-0 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => {
+            h.tap()
+            setChartsOpen((o) => !o)
+          }}
+          aria-expanded={chartsOpen}
+          className="w-full flex items-center justify-between gap-2 px-4 py-3 text-right"
+        >
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/40 border border-primary-200/70 dark:border-primary-800/60 rounded-full px-3 py-1.5 w-fit">
+            <TrendingUp size={14} className="text-primary-600" />
+            نمودار درآمد
+          </span>
+          <ChevronDown
+            size={18}
+            className={`text-slate-400 shrink-0 transition-transform ${chartsOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
 
-      {chartsOpen && <div className="px-3 pb-3">{renderChartBodies()}</div>}
-    </Card>
-  )
+        {chartsOpen && <div className="px-3 pb-3">{renderChartBodies()}</div>}
+      </Card>
+    )
+  }
 
   const renderChartBodies = () => (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -4599,17 +4602,17 @@ export default function Billing() {
                 setSelectedDentifyPatient(clinicalPatients[0] || null)
                 setDentifyInvoiceModalOpen(true)
               }}
-              className="min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+              className="min-h-[44px] px-2.5 sm:px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-white/20 text-xs font-black flex items-center gap-1 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
               title="صدور و چاپ فاکتور رسمی"
             >
-              <Printer size={14} className="text-amber-600 dark:text-amber-400" />
+              <Printer size={14} className="text-amber-300" />
               <span>فاکتور<span className="hidden sm:inline"> رسمی</span></span>
             </button>
           </div>
         </div>
 
-        {/* 4 Clinical Capacity Capsules */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 text-right">
+        {/* 4 Clinical Capacity Capsules (Obsidian Frosted Glass — Consistent with Dashboard & Patients) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
           <button
             type="button"
             onClick={() => {
@@ -4617,13 +4620,13 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('all')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/20 active:scale-95 border border-emerald-400/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-2xs sm:text-xs font-black text-emerald-700 dark:text-emerald-300 block truncate">
+            <span className="text-2xs font-bold text-emerald-200 block truncate">
               <span className="sm:hidden">وصولی ماه</span>
               <span className="hidden sm:inline">وصولی ماه جاری</span>
             </span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {formatCurrency(stats.monthlyRevenue)} ت
             </span>
           </button>
@@ -4632,16 +4635,15 @@ export default function Billing() {
             type="button"
             onClick={() => {
               h.tap()
-              setActiveTab('payments')
-              setQuickFilter('debtors')
+              setActiveTab('balances')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/20 active:scale-95 border border-rose-400/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-rose-700 dark:text-rose-300 block truncate">
+            <span className="text-2xs font-bold text-rose-200 block truncate">
               <span className="sm:hidden">مطالبات</span>
               <span className="hidden sm:inline">مطالبات باز بیماران</span>
             </span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {formatCurrency(stats.outstandingBalance)} ت
             </span>
           </button>
@@ -4652,17 +4654,17 @@ export default function Billing() {
               h.tap()
               setActiveTab('cheques')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-amber-400/12 hover:bg-amber-400/20 active:scale-95 border border-amber-300/25 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-amber-700 dark:text-amber-300 block truncate">
+            <span className="text-2xs font-bold text-amber-200 block truncate">
               <span className="sm:hidden">چک‌ها</span>
               <span className="hidden sm:inline">چک‌های نزد صندوق</span>
             </span>
             <div className="flex items-center justify-between gap-1 mt-0.5">
-              <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono truncate">
+              <span className="text-base sm:text-xl font-black text-white font-mono truncate tabular-nums">
                 {formatCurrency(stats.pendingChequeAmount)} ت
               </span>
-              <span className="text-2xs font-black text-amber-700 dark:text-amber-300 font-mono shrink-0">
+              <span className="text-2xs font-black text-amber-200 font-mono shrink-0">
                 {toPersianDigits(stats.pendingCheques)} فقره
               </span>
             </div>
@@ -4675,26 +4677,28 @@ export default function Billing() {
               setActiveTab('payments')
               setQuickFilter('all')
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-95 border border-slate-200/80 dark:border-slate-700/80 text-right transition-all cursor-pointer flex flex-col justify-between"
+            className="p-2.5 rounded-xl bg-white/[0.07] hover:bg-white/12 active:scale-95 border border-white/15 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-2xs sm:text-2xs font-extrabold text-indigo-700 dark:text-indigo-300 block truncate">
+            <span className="text-2xs font-bold text-stone-300 block truncate">
               <span className="sm:hidden">تراکنش‌ها</span>
               <span className="hidden sm:inline">کل تراکنش‌ها</span>
             </span>
-            <span className="text-base sm:text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate">
+            <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(payments.length)} رکورد
             </span>
           </button>
         </div>
       </div>
 
-      {/* 5-Tab Segmented Capsule Control (Obsidian & Ivory Pro) */}
+      {/* Unified 7-Tab Segmented Financial Workspace Rail (Replaces Dual Desktop/Mobile Tab Bars) */}
       <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-billing-pills">
         {[
-          { key: 'payments', label: 'تراکنش‌ها', icon: <Wallet size={15} /> },
-          { key: 'plans', label: 'طرح اقساط', alt: 'اقساط', icon: <Calendar size={15} /> },
-          { key: 'cheques', label: 'صندوق صیادی', alt: 'چک‌ها', icon: <FileText size={15} /> },
-          { key: 'promissory', label: 'سفته', icon: <Receipt size={15} /> },
+          { key: 'payments', label: 'تراکنش‌ها', icon: <CreditCard size={15} /> },
+          { key: 'register', label: 'صندوق دریافت', icon: <Wallet size={15} /> },
+          { key: 'cheques', label: 'صندوق صیادی', alt: 'سفته', icon: <FileText size={15} /> },
+          { key: 'plans', label: 'طرح اقساط', icon: <Calendar size={15} /> },
+          { key: 'balances', label: 'مانده بیماران', icon: <Wallet size={15} /> },
+          { key: 'expenses', label: 'هزینه‌ها', icon: <Receipt size={15} /> },
           { key: 'shares', label: 'کارکرد پزشک', icon: <Users size={15} /> },
         ].map((tab) => {
           const isActive = activeTab === tab.key
@@ -4704,15 +4708,11 @@ export default function Billing() {
               type="button"
               onClick={() => {
                 h.select()
-                if (tab.key === 'promissory') {
-                  setActiveTab('cheques')
-                } else {
-                  setActiveTab(tab.key as any)
-                }
+                setActiveTab(tab.key as any)
               }}
-              className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
+              className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
+                  ? 'bg-gradient-to-r from-teal-700 via-sky-700 to-indigo-700 text-white border border-teal-400/40 shadow-sm font-black'
                   : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
               }`}
             >
@@ -4775,58 +4775,67 @@ export default function Billing() {
         </div>
       </div>
 
-      {/* 2 Stat Cards Side by Side (Photo 6 Match: هزینه کل / درآمد کل on Desktop) */}
-      <div className="hidden sm:grid grid-cols-2 gap-3">
-        {/* هزینه کل (چپ در RTL) */}
-        <div className="clinical-bento-card p-4 rounded-3xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
-            <span>هزینه کل</span>
-            <TrendingDown size={16} className="text-rose-500" />
-          </div>
-          <p className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400 mt-2 tabular-nums">
-            {toPersianDigits(formatCurrency(stats.totalExpenses))}
-          </p>
-        </div>
-
-        {/* درآمد کل (راست در RTL) */}
-        <div className="clinical-bento-card p-4 rounded-3xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
-            <span>درآمد کل</span>
-            <TrendingUp size={16} className="text-emerald-500" />
-          </div>
-          <p className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">
-            {toPersianDigits(formatCurrency(stats.totalRevenue))}
-          </p>
-        </div>
-      </div>
-
-      {/* Full-Width Net Profit/Loss Card (Photo 6 Match: سود / زیان خالص on Desktop) */}
-      {(() => {
-        const netProfit = (stats?.totalRevenue || 0) - (stats?.totalExpenses || 0)
-        return (
-          <div className="hidden sm:block clinical-bento-card p-4 sm:p-5 rounded-3xl border-rose-300/80 dark:border-rose-900/80 relative overflow-hidden">
-            <div className="h-1 bg-rose-500 rounded-full w-full mb-3" />
-            <div className="flex items-center justify-between gap-3">
-              <div className="space-y-1 text-right">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">سود / زیان خالص</span>
-                <p
-                  className={`text-xl sm:text-2xl font-black tabular-nums ${
-                    netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
-                  }`}
-                >
-                  {netProfit < 0 ? '-' : '+'}
-                  {toPersianDigits(formatCurrency(Math.abs(netProfit)))}
-                </p>
+      {/* Progressive-Disclosure Clinic Ledger Summary (Strict Dual-Ledger Isolation: hidden on Doctor Shares tab) */}
+      {activeTab !== 'shares' &&
+        (() => {
+          const netProfit = (stats?.totalRevenue || 0) - (stats?.totalExpenses || 0)
+          const todayISO = clinicLocalDate()
+          const todayIn = payments
+            .filter((p) => p.status === 'completed' && (p.payment_date || '').slice(0, 10) === todayISO)
+            .reduce((s, p) => s + (p.amount || 0), 0)
+          const todayOut = expenses
+            .filter((e) => (e.date || '').slice(0, 10) === todayISO)
+            .reduce((s, e) => s + (e.amount || 0), 0)
+          return (
+            <details className="group clinical-bento-card rounded-2xl overflow-hidden">
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-4 py-2.5 min-h-[46px] text-xs font-black text-slate-800 dark:text-slate-100 select-none">
+                <span className="flex items-center gap-2">
+                  <TrendingUp size={15} className="text-emerald-600 shrink-0" />
+                  <span>خلاصه تراز درآمد و هزینه دفتر کلینیک</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`font-mono font-black tabular-nums ${
+                      netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
+                    {netProfit < 0 ? '-' : '+'}
+                    {toPersianDigits(formatCurrency(Math.abs(netProfit)))} ت
+                  </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-2xs font-bold">
+                    جزئیات ▾
+                  </span>
+                </div>
+              </summary>
+              <div className="p-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-right">
+                <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <span className="text-2xs font-bold text-emerald-800 dark:text-emerald-300 block">درآمد کل وصولی</span>
+                  <strong className="text-xs sm:text-sm font-black text-emerald-700 dark:text-emerald-300 font-mono tabular-nums mt-0.5 block">
+                    {toPersianDigits(formatCurrency(stats.totalRevenue))} ت
+                  </strong>
+                </div>
+                <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50">
+                  <span className="text-2xs font-bold text-rose-800 dark:text-rose-300 block">هزینه کل کلینیک</span>
+                  <strong className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-300 font-mono tabular-nums mt-0.5 block">
+                    {toPersianDigits(formatCurrency(stats.totalExpenses))} ت
+                  </strong>
+                </div>
+                <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50">
+                  <span className="text-2xs font-bold text-teal-800 dark:text-teal-300 block">وصولی امروز</span>
+                  <strong className="text-xs sm:text-sm font-black text-teal-800 dark:text-teal-200 font-mono tabular-nums mt-0.5 block">
+                    +{toPersianDigits(formatCurrency(todayIn))} ت
+                  </strong>
+                </div>
+                <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50">
+                  <span className="text-2xs font-bold text-amber-800 dark:text-amber-300 block">هزینه امروز</span>
+                  <strong className="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-200 font-mono tabular-nums mt-0.5 block">
+                    -{toPersianDigits(formatCurrency(todayOut))} ت
+                  </strong>
+                </div>
               </div>
-              <div className="flex flex-col items-start gap-1 text-2xs font-bold text-slate-400">
-                <span>امروز</span>
-                <span className="text-emerald-500">۰+</span>
-                <span className="text-rose-500">۰-</span>
-              </div>
-            </div>
-          </div>
-        )
-      })()}
+            </details>
+          )
+        })()}
 
       {/* Hidden backward-compatible container for legacy test hooks */}
       <div data-testid="qbank-financial-hero" className="hidden" aria-hidden="true" />
@@ -4836,6 +4845,7 @@ export default function Billing() {
         open={!!financeOverviewPatientId}
         onClose={() => setFinanceOverviewPatientId(null)}
         title="نمای کلی مالی بیمار"
+        size="lg"
       >
         {financeOverviewPatientId && (
           <PatientFinanceOverview
@@ -4861,7 +4871,9 @@ export default function Billing() {
         )}
       </Modal>
 
-      <div className="hidden sm:block">
+      {renderCharts()}
+
+      <div className="sr-only">
         <Tabs
           tabs={tabs}
           active={activeTab}
@@ -4885,7 +4897,7 @@ export default function Billing() {
       {renderPlanModal()}
       {renderExpenseModal()}
 
-      <Modal open={!!rescheduleInstallment} onClose={() => setRescheduleInstallment(null)} title="تغییر موعد قسط">
+      <Modal open={!!rescheduleInstallment} onClose={() => setRescheduleInstallment(null)} title="تغییر موعد قسط" size="md">
         <div className="space-y-3 p-1">
           {rescheduleInstallment && (
             <p className="text-xs text-slate-500">
@@ -4918,7 +4930,7 @@ export default function Billing() {
         </div>
       </Modal>
 
-      <Modal open={!!chequeInstallment} onClose={() => setChequeInstallment(null)} title="ثبت قسط با چک">
+      <Modal open={!!chequeInstallment} onClose={() => setChequeInstallment(null)} title="ثبت قسط با چک" size="md">
         <div className="space-y-3 p-1">
           {chequeInstallment && (
             <p className="text-xs text-slate-500">
@@ -5016,6 +5028,7 @@ export default function Billing() {
           setTransferModalOpen(false)
         }}
         title="خرج کردن و واگذاری چک به غیر"
+        size="md"
       >
         {chequeToTransfer && (
           <div className="space-y-4 p-1">
@@ -5106,6 +5119,7 @@ export default function Billing() {
           setGuaranteeReturnModalOpen(false)
         }}
         title="استرداد چک ضمانت به بیمار"
+        size="md"
       >
         {chequeToReturn && (
           <div className="space-y-4 p-1">

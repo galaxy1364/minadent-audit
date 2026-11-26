@@ -19,20 +19,20 @@
     font-size: 0.9rem !important;
     line-height: 1.3 !important;
   }
-  /* Collapse 2x2 hero stat grids into a single 4-column micro-strip on mobile */
-  :where(#root) .obsidian-hero-banner .grid-cols-2,
+  /* Collapse 2x2 hero stat grids into a single 4-column micro-strip on mobile (excluding action grids & currency KPIs) */
+  :where(#root) .obsidian-hero-banner .grid-cols-2:not(.patient-action-grid):not([data-keep-2col="true"]),
   :where(#root) [data-testid$="-quick-stats"] {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 0.25rem !important;
     margin-top: 0.35rem !important;
     padding-top: 0.35rem !important;
   }
-  :where(#root) .obsidian-hero-banner .grid-cols-2 > *,
+  :where(#root) .obsidian-hero-banner .grid-cols-2:not(.patient-action-grid):not([data-keep-2col="true"]) > *,
   :where(#root) [data-testid$="-quick-stats"] > * {
     padding: 0.3rem 0.35rem !important;
     border-radius: 10px !important;
   }
-  :where(#root) .obsidian-hero-banner .grid-cols-2 > * span,
+  :where(#root) .obsidian-hero-banner .grid-cols-2:not(.patient-action-grid):not([data-keep-2col="true"]) > * span,
   :where(#root) [data-testid$="-quick-stats"] > * span {
     font-size: 11px !important;
     line-height: 1.25 !important;

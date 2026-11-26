@@ -1960,8 +1960,8 @@ export default function Billing() {
                     </div>
                   )}
 
-                  {/* Row 3: Single-Row Non-Wrapping Horizontal Action Rail */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                  {/* Row 3: Responsive Wrapping Action Bar (zero clipped buttons on 390px mobile) */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800">
                     {(patientBalancesMap.get(p.patient_id)?.balance ?? 0) > 0 && (
                       <button
                         type="button"
@@ -4612,7 +4612,10 @@ export default function Billing() {
         </div>
 
         {/* 4 Clinical Capacity Capsules (Obsidian Frosted Glass — Consistent with Dashboard & Patients) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
+        <div
+          data-keep-2col="true"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right"
+        >
           <button
             type="button"
             onClick={() => {
@@ -4793,16 +4796,16 @@ export default function Billing() {
                   <TrendingUp size={15} className="text-emerald-600 shrink-0" />
                   <span>خلاصه تراز درآمد و هزینه دفتر کلینیک</span>
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <span
-                    className={`font-mono font-black tabular-nums ${
+                    className={`font-mono font-black tabular-nums whitespace-nowrap ${
                       netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
                     {netProfit < 0 ? '-' : '+'}
                     {toPersianDigits(formatCurrency(Math.abs(netProfit)))} ت
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-2xs font-bold">
+                  <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-2xs font-bold whitespace-nowrap shrink-0">
                     جزئیات ▾
                   </span>
                 </div>

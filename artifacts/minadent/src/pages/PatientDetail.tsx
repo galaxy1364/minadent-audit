@@ -6342,15 +6342,15 @@ export default function PatientDetail() {
                 setMainTab(t.id)
                 setSubView(null)
               }}
-              className={`flex-1 min-w-[70px] py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-black transition-all press-scale cursor-pointer ${
+              className={`flex-1 min-w-0 min-h-[44px] py-2 px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-black whitespace-nowrap transition-all press-scale cursor-pointer touch-manipulation ${
                 active
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-750'
               }`}
               aria-label={t.label}
             >
-              <Icon size={16} strokeWidth={active ? 2.6 : 2} className="shrink-0" />
-              <span>{t.label}</span>
+              <Icon size={15} strokeWidth={active ? 2.6 : 2} className="shrink-0" />
+              <span className="truncate">{t.label}</span>
             </button>
           )
         })}

@@ -384,7 +384,7 @@ function SyncIndicator() {
       }}
       aria-label={label}
       title={label}
-      className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation ${
+      className={`relative flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-full active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation ${
         hasFailed
           ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-100/60 dark:hover:bg-rose-950/50'
           : isOnline
@@ -1096,7 +1096,7 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
         hasUrgent ? `مرکز آلارم — ${toPersianDigits(bundle.total)} هشدار فعال` : 'مرکز آلارم و هشدارهای بالینی'
       }
       title={hasUrgent ? `${toPersianDigits(bundle.total)} هشدار فعال بالینی و مالی` : 'مرکز آلارم و هشدارها'}
-      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation"
+      className="relative flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 active:scale-95 transition-all press-scale shrink-0 cursor-pointer overflow-visible touch-manipulation"
     >
       <Bell size={17} strokeWidth={2.4} />
       {hasUrgent && (
@@ -1550,7 +1550,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                   h.tap()
                   navigate('/')
                 }}
-                className="flex lg:hidden items-center justify-center gap-1.5 w-9 sm:w-11 min-h-[44px] p-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group touch-manipulation"
+                className="flex lg:hidden items-center justify-center gap-1.5 min-w-[44px] w-auto min-h-[44px] px-1.5 py-0.5 rounded-xl hover:opacity-90 active:scale-95 transition-all press-scale shrink-0 group touch-manipulation"
                 title="کلینیک دندانپزشکی مینادنتال"
               >
                 <MinadentLogo size={30} className="shrink-0 group-hover:scale-105 transition-transform" />

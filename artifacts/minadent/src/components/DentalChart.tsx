@@ -1229,7 +1229,7 @@ export default function DentalChart({
             </div>
             <div
               dir="ltr"
-              className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full [overscroll-behavior-x:contain]"
+              className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full touch-pan-x [overscroll-behavior-x:contain]"
             >
               {jawView !== 'UL' && (
                 <div className="flex items-center gap-0.5 shrink-0">
@@ -1277,7 +1277,7 @@ export default function DentalChart({
             </div>
             <div
               dir="ltr"
-              className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full [overscroll-behavior-x:contain]"
+              className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full touch-pan-x [overscroll-behavior-x:contain]"
             >
               {jawView !== 'LL' && (
                 <div className="flex items-center gap-0.5 shrink-0">
@@ -1313,7 +1313,7 @@ export default function DentalChart({
             <div className={jawView === 'all' ? 'mb-4' : ''}>
               <div
                 dir="ltr"
-                className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full [overscroll-behavior-x:contain]"
+                className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full touch-pan-x [overscroll-behavior-x:contain]"
               >
                 {jawView !== 'UL' && (
                   <div className="flex items-center gap-0.5 shrink-0">
@@ -1341,7 +1341,7 @@ export default function DentalChart({
             <div>
               <div
                 dir="ltr"
-                className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full [overscroll-behavior-x:contain]"
+                className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-1 px-1 py-1 sm:overflow-x-auto dock-scroll w-full touch-pan-x [overscroll-behavior-x:contain]"
               >
                 {jawView !== 'LL' && (
                   <div className="flex items-center gap-0.5 shrink-0">

@@ -47,6 +47,7 @@ import type {
   AppointmentWithRelations,
   Patient,
   Payment,
+  Treatment,
   DashboardStats,
   LabOrder,
   ImplantCase,
@@ -106,6 +107,7 @@ function AdminDashboard({ role }: { role: string }) {
   const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
+  const [treatments, setTreatments] = useState<Treatment[]>([])
   const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [cheques, setCheques] = useState<Cheque[]>([])
@@ -132,6 +134,7 @@ function AdminDashboard({ role }: { role: string }) {
       setAppointments(apptsData)
       setPatients(patientsData)
       setPayments(pays)
+      setTreatments(trts)
       setImplantCases(implCases)
       setLabOrders(labsData)
       setCheques(chequesData)
@@ -184,6 +187,46 @@ function AdminDashboard({ role }: { role: string }) {
     () => labOrders.filter((l) => l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled').length,
     [labOrders]
   )
+
+  const openLabPatientIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const l of labOrders) {
+      if (l.patient_id && l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled') {
+        ids.add(l.patient_id)
+      }
+    }
+    return ids
+  }, [labOrders])
+
+  const tomorrowStr = useMemo(
+    () => clinicLocalDate(new Date(Date.now() + 86400000)),
+    []
+  )
+
+  const tomorrowLabConflictCount = useMemo(
+    () =>
+      appointments.filter(
+        (a) =>
+          ((a as any).appointment_date || a.date) === tomorrowStr &&
+          a.status !== 'cancelled' &&
+          a.status !== 'no_show' &&
+          a.patient_id &&
+          openLabPatientIds.has(a.patient_id)
+      ).length,
+    [appointments, tomorrowStr, openLabPatientIds]
+  )
+
+  const unscheduledPlannedCount = useMemo(() => {
+    const upcomingPatientIds = new Set(
+      appointments
+        .filter((a) => ((a as any).appointment_date || a.date || '') >= todayStr && a.status !== 'cancelled')
+        .map((a) => a.patient_id)
+        .filter(Boolean)
+    )
+    return treatments.filter(
+      (t) => t.status === 'planned' && t.patient_id && !upcomingPatientIds.has(t.patient_id)
+    ).length
+  }, [treatments, appointments, todayStr])
 
   const activeImplantsCount = useMemo(
     () => implantCases.filter((c) => c.stage !== 'completed' && c.success_status !== 'failed').length,
@@ -525,36 +568,44 @@ function AdminDashboard({ role }: { role: string }) {
                     : pat?.full_name || pat?.name || 'بیمار'
                 const rawDoc = (appt.doctor as any)?.full_name || (appt.doctor as any)?.name || ''
                 const doctorName = formatDoctorTitle(rawDoc, 'پزشک کلینیک')
-                const noteText = (appt as any).chief_complaint || appt.notes || ''
-                return (
-                  <button
-                    key={appt.id}
-                    type="button"
-                    onClick={() => {
-                      h.tap()
-                      if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
-                      else navigate('/appointments')
-                    }}
-                    className="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 border border-slate-200/60 dark:border-white/[0.06] transition-colors text-right cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-2xs font-black text-slate-800 dark:text-slate-100 tabular-nums shrink-0">
-                        {toPersianDigits(appt.start_time || '--:--')}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {privacyMode ? '•••• ••••' : patientName}
-                        </p>
-                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">
-                          {doctorName} {noteText ? `· ${noteText}` : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <span className={`px-2 py-0.5 rounded-full text-2xs font-bold border shrink-0 ${st.cls}`}>
-                      {st.label}
-                    </span>
-                  </button>
-                )
+                    const noteText = (appt as any).chief_complaint || appt.notes || ''
+                    const hasPendingLab = Boolean(appt.patient_id && openLabPatientIds.has(appt.patient_id))
+                    return (
+                      <button
+                        key={appt.id}
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          if (appt.patient_id) navigate(`/patients/${appt.patient_id}`)
+                          else navigate('/appointments')
+                        }}
+                        className="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 border border-slate-200/60 dark:border-white/[0.06] transition-colors text-right cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-2xs font-black text-slate-800 dark:text-slate-100 tabular-nums shrink-0">
+                            {toPersianDigits(appt.start_time || '--:--')}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                {privacyMode ? '•••• ••••' : patientName}
+                              </p>
+                              {hasPendingLab && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300/60 dark:border-amber-800 text-[11px] font-bold shrink-0">
+                                  لاب باز
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">
+                              {doctorName} {noteText ? `· ${noteText}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`px-2 py-0.5 rounded-full text-2xs font-bold border shrink-0 ${st.cls}`}>
+                          {st.label}
+                        </span>
+                      </button>
+                    )
               })
             )}
           </div>
@@ -662,6 +713,42 @@ function AdminDashboard({ role }: { role: string }) {
           </div>
 
           <div className="mt-2.5 space-y-2 flex-1 min-h-0 overflow-y-auto">
+            {tomorrowLabConflictCount > 0 && (
+              <button
+                type="button"
+                onClick={() => navigate('/laboratory')}
+                className="w-full min-h-[44px] flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-right cursor-pointer hover:bg-rose-500/15 active:scale-[0.99] touch-manipulation transition-all"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertCircle size={15} className="text-rose-600 shrink-0" />
+                  <span className="text-2xs font-bold text-rose-900 dark:text-rose-200 truncate">
+                    نوبت فردا با کار لابراتوار نرسیده
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-2xs font-black tabular-nums shrink-0">
+                  {toPersianDigits(tomorrowLabConflictCount)}
+                </span>
+              </button>
+            )}
+
+            {unscheduledPlannedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => navigate('/treatments')}
+                className="w-full min-h-[44px] flex items-center justify-between p-2.5 rounded-xl bg-indigo-500/8 border border-indigo-500/20 text-right cursor-pointer hover:bg-indigo-500/12 active:scale-[0.99] touch-manipulation transition-all"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <CalendarPlus size={15} className="text-indigo-600 shrink-0" />
+                  <span className="text-2xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                    طرح درمان بدون نوبت بعدی
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 text-2xs font-black tabular-nums shrink-0">
+                  {toPersianDigits(unscheduledPlannedCount)}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => navigate('/billing')}

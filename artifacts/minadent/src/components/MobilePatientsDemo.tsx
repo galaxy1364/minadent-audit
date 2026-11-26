@@ -633,6 +633,23 @@ export function MobilePatientsDemo({
       showToast('error', 'لطفاً نام و نام خانوادگی را وارد نمایید')
       return
     }
+    const cleanNid = intakeNationalId.trim()
+    const cleanPhone = intakePhone.trim()
+    if (cleanNid) {
+      const dupNid = patients.find((p) => (p.national_id || '').trim() === cleanNid)
+      if (dupNid) {
+        chimes.playWarning()
+        h.error()
+        showToast('error', `این کد ملی قبلاً برای «${dupNid.first_name} ${dupNid.last_name}» ثبت شده است`)
+        return
+      }
+    }
+    if (cleanPhone) {
+      const dupPhone = patients.find((p) => (p.phone || '').trim() === cleanPhone)
+      if (dupPhone) {
+        showToast('info', `توجه: این شماره تلفن قبلاً برای «${dupPhone.first_name} ${dupPhone.last_name}» ثبت شده است`)
+      }
+    }
     setIntakeSaving(true)
     try {
       const payload: PatientInput = {

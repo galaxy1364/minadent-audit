@@ -257,30 +257,30 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
             first.focus()
           }
         }}
-        className="relative w-full sm:max-w-md clinical-bento-card rounded-t-dialog sm:rounded-dialog shadow-2xl overflow-hidden wizard-enter"
+        className="relative w-full sm:max-w-md h-[92dvh] sm:h-auto sm:max-h-[90dvh] flex flex-col clinical-bento-card rounded-t-dialog sm:rounded-dialog shadow-2xl overflow-hidden wizard-enter"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ── Header with gradient + glass ── */}
-        <div className={`relative px-6 pt-6 pb-5 ${meta.bg} overflow-hidden`}>
+        {/* ── Header with gradient + glass (Compact iOS 27) ── */}
+        <div className={`relative px-4 pt-3.5 pb-3 sm:px-6 sm:pt-5 sm:pb-4 shrink-0 ${meta.bg} overflow-hidden`}>
           {/* Decorative blur orbs */}
           <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-white/30 dark:bg-white/10 blur-2xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 rounded-full bg-white/20 dark:bg-white/5 blur-xl" />
 
           <div className="relative flex items-center gap-3">
             <div
-              className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-white shadow-lg press-scale-lg ring-4 ring-white/50 dark:ring-white/20`}
+              className={`w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-white shadow-lg press-scale-lg ring-4 ring-white/50 dark:ring-white/20 shrink-0`}
             >
               {step === 'done' ? (
-                <Check size={28} />
+                <Check size={24} />
               ) : step === 'executing' ? (
-                <Loader2 size={28} className="animate-spin" />
+                <Loader2 size={24} className="animate-spin" />
               ) : (
                 meta.icon
               )}
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <p className={`text-3xs font-bold uppercase tracking-wider ${meta.text}`}>{meta.label}</p>
-              <h3 className="text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-tight truncate">
                 {config.title}
               </h3>
             </div>
@@ -292,7 +292,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
                   onClose()
                 }}
                 aria-label="بستن"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/70 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-all press-scale touch-manipulation"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/70 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-all press-scale touch-manipulation shrink-0"
               >
                 <X size={18} strokeWidth={2.4} />
               </button>
@@ -301,7 +301,7 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
           {/* ── Step progress dots ── */}
           {step !== 'done' && (
-            <div className="relative flex items-center gap-1.5 mt-4">
+            <div className="relative flex items-center gap-1.5 mt-2.5 sm:mt-3.5">
               {stepOrder.slice(0, 3).map((s, i) => {
                 const idx = i
                 const isCurrent = idx === currentStepIdx
@@ -323,69 +323,74 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
 
         {/* ── Error banner ── */}
         {error && (
-          <div className="mx-6 mt-4 flex items-center gap-2 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 wizard-slide-up">
+          <div className="mx-4 sm:mx-6 mt-3 shrink-0 flex items-center gap-2 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 wizard-slide-up">
             <AlertTriangle size={16} className="text-rose-600 dark:text-rose-400 flex-shrink-0" />
             <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">{error}</p>
           </div>
         )}
 
-        {/* ── Step: Preview ── */}
+        {/* ── Step: Preview (Zero-scroll 2-column compact summary + sticky footer) ── */}
         {step === 'preview' && (
-          <div className="px-6 py-5 max-h-[45vh] overflow-y-auto wizard-slide-up">
-            <div className="flex items-center gap-2 mb-3">
-              <Eye size={14} className="text-slate-400" />
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                پیش‌نمایش اطلاعات
-              </p>
-            </div>
-            <div className="space-y-2">
-              {config.fields.map((f, i) => (
-                <div
-                  key={i}
-                  className={`flex items-center gap-3 p-3.5 rounded-2xl field-stagger ${f.highlight ? `${meta.bg} border ${meta.ring} ring-1` : 'bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800'}`}
-                  style={{ animationDelay: `${i * 60}ms` }}
-                >
-                  {f.icon && (
-                    <div className={`flex-shrink-0 ${f.highlight ? meta.text : 'text-slate-400 dark:text-slate-500'}`}>
-                      {f.icon}
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-3xs text-slate-500 dark:text-slate-400 font-medium">{f.label}</p>
-                    <p
-                      className={`text-sm font-bold ${f.highlight ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-200'} truncate`}
-                    >
-                      {f.value}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {config.warning && (
-              <div
-                className="flex items-start gap-2 mt-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 wizard-slide-up"
-                style={{ animationDelay: `${config.fields.length * 60}ms` }}
-              >
-                <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">{config.warning}</p>
+          <div className="flex flex-col flex-1 min-h-0 wizard-slide-up">
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
+              <div className="flex items-center gap-1.5 mb-2.5">
+                <Eye size={14} className="text-slate-400" />
+                <p className="text-2xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  پیش‌نمایش اطلاعات
+                </p>
               </div>
-            )}
+              <div className="grid grid-cols-2 gap-2">
+                {config.fields.map((f, i) => {
+                  const isWide = Boolean(f.highlight) || (typeof f.value === 'string' && f.value.length > 26)
+                  return (
+                    <div
+                      key={i}
+                      className={`flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl field-stagger ${isWide ? 'col-span-2' : 'col-span-1'} ${f.highlight ? `${meta.bg} border ${meta.ring} ring-1` : 'bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800'}`}
+                      style={{ animationDelay: `${i * 40}ms` }}
+                    >
+                      {f.icon && (
+                        <div className={`flex-shrink-0 ${f.highlight ? meta.text : 'text-slate-400 dark:text-slate-500'}`}>
+                          {f.icon}
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-3xs text-slate-500 dark:text-slate-400 font-medium leading-tight">{f.label}</p>
+                        <p
+                          className={`text-xs sm:text-sm font-bold ${f.highlight ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-200'} truncate mt-0.5`}
+                        >
+                          {f.value}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
 
-            <div className="flex gap-2 mt-5">
+              {config.warning && (
+                <div
+                  className="flex items-start gap-2 mt-2.5 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 wizard-slide-up"
+                  style={{ animationDelay: `${config.fields.length * 40}ms` }}
+                >
+                  <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">{config.warning}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="shrink-0 flex gap-2 px-4 py-3 sm:px-6 sm:py-4 pb-safe border-t border-slate-200/70 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
               <button
                 onClick={() => {
                   h.cancel()
                   chimes.playPop()
                   onClose()
                 }}
-                className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth press-scale touch-manipulation"
+                className="flex-1 min-h-[46px] py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all-smooth press-scale touch-manipulation"
               >
                 انصراف
               </button>
               <button
                 onClick={goToConfirm}
-                className={`flex-1 py-3.5 rounded-2xl font-bold text-sm text-white transition-all-smooth press-scale bg-gradient-to-br ${meta.color} shadow-lg touch-manipulation`}
+                className={`flex-1 min-h-[46px] py-3 rounded-2xl font-bold text-sm text-white transition-all-smooth press-scale bg-gradient-to-br ${meta.color} shadow-lg touch-manipulation`}
               >
                 ادامه و تایید
               </button>
@@ -393,35 +398,37 @@ export function ConfirmAction({ config, onClose }: { config: ConfirmActionConfig
           </div>
         )}
 
-        {/* ── Step: Confirm (hold-to-commit) ── */}
+        {/* ── Step: Confirm (hold-to-commit — always centered & visible without scroll) ── */}
         {step === 'confirm' && (
-          <div className="px-6 py-6 wizard-slide-up">
-            <div className="flex flex-col items-center text-center mb-5">
-              <div
-                className={`w-16 h-16 rounded-full ${meta.bg} flex items-center justify-center mb-3 ring-4 ring-white dark:ring-slate-800 shadow-lg`}
-              >
-                <ShieldCheck size={28} className={meta.text} />
-              </div>
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">تایید نهایی</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-[260px]">
-                برای ثبت قطعی، دکمه را فشار داده و نگه دارید
-              </p>
-            </div>
-
-            {/* Mini summary */}
-            <div className="flex flex-wrap gap-1.5 mb-5 justify-center">
-              {config.fields.slice(0, 3).map((f, i) => (
-                <span
-                  key={i}
-                  className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-3xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60"
+          <div className="flex flex-col flex-1 justify-between px-4 py-4 sm:px-6 sm:py-5 pb-safe wizard-slide-up overflow-y-auto">
+            <div className="my-auto">
+              <div className="flex flex-col items-center text-center mb-4">
+                <div
+                  className={`w-14 h-14 rounded-full ${meta.bg} flex items-center justify-center mb-2.5 ring-4 ring-white dark:ring-slate-800 shadow-lg`}
                 >
-                  {f.label}: {typeof f.value === 'string' ? f.value : '...'}
-                </span>
-              ))}
+                  <ShieldCheck size={26} className={meta.text} />
+                </div>
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">تایید نهایی</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-[260px]">
+                  برای ثبت قطعی، دکمه زیر را فشار داده و نگه دارید
+                </p>
+              </div>
+
+              {/* Mini summary */}
+              <div className="flex flex-wrap gap-1.5 mb-5 justify-center">
+                {config.fields.slice(0, 4).map((f, i) => (
+                  <span
+                    key={i}
+                    className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-3xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60"
+                  >
+                    {f.label}: {typeof f.value === 'string' ? f.value : '...'}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Hold-to-commit button */}
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onPointerDown={startHold}

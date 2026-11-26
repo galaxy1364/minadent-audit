@@ -7603,30 +7603,40 @@ export default function PatientDetail() {
           </div>
         </Modal>
 
-        {/* Edit Patient Modal with Full Clinical Triage Screening */}
+        {/* Edit Patient Modal — Compact iOS 27 Progressive Disclosure with Sticky Footer */}
         <Modal
           open={editModalOpen}
           onClose={() => setEditModalOpen(false)}
           title="ویرایش پرونده و اطلاعات بیمار"
           size="full"
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setEditModalOpen(false)}>
+                انصراف
+              </Button>
+              <Button variant="primary" onClick={handleSavePatient} disabled={saving}>
+                {saving ? <Spinner size={16} /> : 'ذخیره تغییرات پرونده'}
+              </Button>
+            </div>
+          }
         >
-          <div className="space-y-4 max-h-[80vh] overflow-y-auto p-1">
+          <div className="space-y-3 p-0.5">
             {/* File number badge */}
-            <div className="patient-file-badge flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
-              <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold">
-                <FileText size={20} />
+            <div className="patient-file-badge flex items-center gap-2.5 p-2.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
+              <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold shrink-0">
+                <FileText size={18} />
               </div>
-              <div>
-                <span className="text-2xs font-bold text-teal-800 dark:text-teal-300">شماره پرونده بالینی بیمار:</span>
-                <p className="text-base font-extrabold text-teal-900 dark:text-teal-100 font-mono">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-2xs font-bold text-teal-800 dark:text-teal-300">شماره پرونده:</span>
+                <p className="text-sm font-extrabold text-teal-900 dark:text-teal-100 font-mono">
                   {patient?.file_number || 'بدون شماره پرونده'}
                 </p>
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات هویتی و تماس</h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <h4 className="text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">۱. اطلاعات هویتی و تماس</h4>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                 <Input
                   label="نام *"
                   value={formData.first_name}
@@ -7693,9 +7703,13 @@ export default function PatientDetail() {
               </div>
             </div>
 
-            <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">نشانی و سکونت</h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <details className="group rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/70 overflow-hidden">
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-black text-slate-700 dark:text-slate-200 select-none">
+                <span>۲. نشانی و سکونت</span>
+                <span className="text-2xs font-bold text-slate-400 group-open:hidden">باز کردن ▾</span>
+                <span className="text-2xs font-bold text-teal-600 hidden group-open:inline">بستن ▴</span>
+              </summary>
+              <div className="p-3 pt-1 grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                 <Input
                   label="استان"
                   value={formData.province}
@@ -7720,14 +7734,22 @@ export default function PatientDetail() {
                   value={formData.address}
                   onChange={(v) => setFormData((p) => ({ ...p, address: v }))}
                   placeholder="آدرس دقیق..."
-                  className="md:col-span-3"
+                  className="col-span-2 md:col-span-3"
                 />
               </div>
-            </div>
+            </details>
 
-            <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">سوابق پزشکی و دارویی</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <details className="group rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 overflow-hidden">
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-black text-rose-900 dark:text-rose-200 select-none">
+                <span className="flex items-center gap-1.5">
+                  <AlertCircle size={14} className="text-rose-600 shrink-0" />
+                  <span>۳. سوابق پزشکی، آلرژی و غربالگری ADA</span>
+                </span>
+                <span className="text-2xs font-bold text-rose-500 group-open:hidden">باز کردن ▾</span>
+                <span className="text-2xs font-bold text-rose-700 hidden group-open:inline">بستن ▴</span>
+              </summary>
+              <div className="p-3 pt-1 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <Textarea
                   label="تاریخچه پزشکی"
                   value={formData.medical_history}
@@ -7757,7 +7779,6 @@ export default function PatientDetail() {
                   rows={2}
                 />
               </div>
-            </div>
 
             {/* Clinical Triage & High-Risk Factors (استاندارد بین‌المللی ADA CDT / نظام پزشکی) */}
             <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 space-y-3">
@@ -7859,19 +7880,26 @@ export default function PatientDetail() {
                 </div>
               </div>
             </div>
+            </div>
+            </details>
 
-            <div>
-              <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">
-                تنظیمات پرونده و پزشک اولیه
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <details className="group rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/70 overflow-hidden">
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-black text-slate-700 dark:text-slate-200 select-none">
+                <span>۴. تنظیمات پرونده، پزشک و VIP</span>
+                <span className="text-2xs font-bold text-slate-400 group-open:hidden">باز کردن ▾</span>
+                <span className="text-2xs font-bold text-teal-600 hidden group-open:inline">بستن ▴</span>
+              </summary>
+              <div className="p-3 pt-1 grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                 <Select
                   label="پزشک معالج اصلی"
                   value={formData.primary_doctor_id}
                   onChange={(v) => setFormData((p) => ({ ...p, primary_doctor_id: v }))}
                   options={doctors
                     .filter((d) => d.is_active)
-                    .map((d) => ({ value: d.id, label: `دکتر ${d.name || d.specialty || 'پزشک'}` }))}
+                    .map((d) => ({
+                      value: d.id,
+                      label: `دکتر ${(d.name || d.specialty || 'پزشک').replace(/^(دکتر\s+)+/g, '')}`,
+                    }))}
                   placeholder="انتخاب پزشک معالج..."
                 />
                 <Select
@@ -7890,26 +7918,18 @@ export default function PatientDetail() {
                   value={formData.tags}
                   onChange={(v) => setFormData((p) => ({ ...p, tags: v }))}
                   placeholder="ایمپلنت، ارتودنسی، ارجاعی..."
+                  className="col-span-2 md:col-span-1"
                 />
                 <Textarea
                   label="یادداشت‌های اختصاصی پرونده"
                   value={formData.notes}
                   onChange={(v) => setFormData((p) => ({ ...p, notes: v }))}
                   placeholder="توضیحات اختصاصی برای پذیرش و منشی..."
-                  className="md:col-span-3"
+                  className="col-span-2 md:col-span-3"
                   rows={2}
                 />
               </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
-              <Button variant="secondary" onClick={() => setEditModalOpen(false)}>
-                انصراف
-              </Button>
-              <Button variant="primary" onClick={handleSavePatient} disabled={saving}>
-                {saving ? <Spinner size={16} /> : 'ذخیره تغییرات پرونده'}
-              </Button>
-            </div>
+            </details>
           </div>
         </Modal>
 

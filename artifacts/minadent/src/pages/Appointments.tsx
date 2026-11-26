@@ -743,7 +743,7 @@ export default function Appointments() {
       },
       {
         label: 'پزشک',
-        value: doctor ? `دکتر ${doctor.name || doctor.specialty || 'پزشک'}` : '—',
+        value: doctor ? `دکتر ${(doctor.name || doctor.specialty || 'پزشک').replace(/^(دکتر\s+)+/g, '')}` : '—',
         icon: <Stethoscope size={16} />,
       },
       { label: 'تاریخ', value: toJalaliStringPretty(wizardData.date), icon: <Calendar size={16} /> },

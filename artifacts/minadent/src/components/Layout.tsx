@@ -632,7 +632,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         <div
           className="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto rounded-t-[32px] shadow-2xl pb-safe drawer-in flex flex-col overflow-hidden border-t border-white/80 dark:border-slate-700/80"
           style={{
-            maxHeight: '90dvh',
+            maxHeight: '96dvh',
             background: 'linear-gradient(165deg, rgba(255,255,255,0.98), rgba(248,250,252,0.96))',
           }}
           onClick={(e) => e.stopPropagation()}
@@ -640,20 +640,20 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="dark:bg-slate-900/98 absolute inset-0 -z-10 dark:block hidden" />
 
           {/* Grab Handle */}
-          <div className="flex justify-center pt-3 pb-1 shrink-0">
-            <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
+          <div className="flex justify-center pt-2 pb-0.5 shrink-0">
+            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
           </div>
 
-          {/* Header & Close matching Floot */}
-          <div className="flex items-center justify-between px-5 pt-2 pb-3 shrink-0">
+          {/* Header & Close matching iOS 27 Fullscreen App Library */}
+          <div className="flex items-center justify-between px-4 pt-1 pb-2 shrink-0">
             <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 بیشتر • همه بخش‌ها
                 <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300">
                   {toPersianDigits(filteredModules.length)} ماژول
                 </span>
               </h3>
-              <p className="text-2xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="hidden sm:block text-2xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
                 دسترسی به تمام ماژول‌ها و ابزارهای یکپارچه مطب
               </p>
             </div>
@@ -671,7 +671,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
           {/* Categorized Filter Chips */}
           <div
-            className="flex items-center gap-1.5 px-5 pb-3 shrink-0 overflow-x-auto no-scrollbar"
+            className="flex items-center gap-1.5 px-4 pb-2 shrink-0 overflow-x-auto no-scrollbar"
             role="group"
             aria-label="فیلتر دسته‌بندی خدمات"
           >
@@ -693,8 +693,8 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             ))}
           </div>
 
-          {/* Modules Grid — 3-col Bento Grid matching Floot */}
-          <div className="grid grid-cols-3 gap-2 px-4 pb-3 overflow-y-auto min-h-0 flex-1">
+          {/* Modules Grid — 4-col compact iOS 27 App Library on mobile (all 17 modules visible with ZERO scroll) */}
+          <div className="grid grid-cols-4 sm:grid-cols-3 gap-1.5 sm:gap-2 px-3 sm:px-4 pb-2 overflow-y-auto min-h-0 flex-1 content-start">
             {filteredModules.length === 0 ? (
               <div className="col-span-full text-center py-12">
                 <Search size={32} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
@@ -716,27 +716,22 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       navigate(item.path)
                       onClose()
                     }}
-                    className={`${pastelClass} relative min-h-[96px] p-2.5 rounded-2xl sm:rounded-3xl transition-all press-scale flex flex-col items-center justify-center text-center group touch-manipulation shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 ${
+                    className={`${pastelClass} relative min-h-[70px] sm:min-h-[92px] px-1 py-2 sm:p-2.5 rounded-2xl sm:rounded-3xl transition-all press-scale flex flex-col items-center justify-center text-center group touch-manipulation shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 ${
                       active ? 'ring-2 ring-primary-500/70 shadow-md' : ''
                     }`}
                   >
                     {/* Centered White Icon Container */}
                     <div
-                      className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center group-hover:scale-110 transition-transform"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-xs flex items-center justify-center group-hover:scale-110 transition-transform"
                       style={{ color: item.color }}
                     >
-                      <Icon size={24} strokeWidth={2.2} />
+                      <Icon size={20} strokeWidth={2.2} />
                     </div>
 
-                    {/* Title */}
-                    <p className="text-2xs sm:text-xs font-black text-slate-800 dark:text-slate-100 truncate w-full mt-1.5 leading-tight">
+                    {/* Title (zero overlapping corner icon on mobile) */}
+                    <p className="text-[10.5px] sm:text-xs font-black text-slate-800 dark:text-slate-100 truncate w-full mt-1 sm:mt-1.5 leading-tight px-0.5">
                       {item.label}
                     </p>
-
-                    {/* Corner arrow badge (desktop only so 3-col mobile titles never overlap) */}
-                    <div className="corner-arrow-badge hidden sm:flex text-slate-400 group-hover:text-primary-600 transition-colors">
-                      <ArrowUpRight size={10} strokeWidth={2.5} />
-                    </div>
                   </button>
                 )
               })

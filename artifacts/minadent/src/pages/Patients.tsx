@@ -612,9 +612,9 @@ export default function Patients() {
               )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <div className="p-3 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
               <h3 className="text-xs font-black text-slate-800 dark:text-slate-100">۱. هویت و تماس ضروری (الزامی برای پذیرش)</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                 <Input
                   label="نام *"
                   value={formData.first_name}
@@ -670,17 +670,8 @@ export default function Patients() {
               </div>
             </div>
 
-            {/* ── Section 2 (Progressive Disclosure): Medical Alerts & ADA High-Risk Screening ── */}
+            {/* ── Section 2 (Progressive Disclosure — collapsed by default for at-a-glance iOS 27 density) ── */}
             <details
-              open={Boolean(
-                formData.allergies ||
-                  formData.medical_conditions ||
-                  formData.medications ||
-                  formData.medical_history ||
-                  formData.anticoagulant_use ||
-                  formData.bisphosphonate_use ||
-                  formData.endocarditis_prophylaxis
-              )}
               className="group rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 overflow-hidden"
             >
               <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-4 py-3 min-h-[48px] text-xs font-black text-rose-900 dark:text-rose-200 select-none">

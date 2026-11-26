@@ -6,6 +6,7 @@ import { Card, Button, Badge, showToast } from './ui'
 import { h } from '../lib/haptics'
 import { createTScanRecording } from '../lib/api'
 import { clinicLocalDate } from '../lib/clinicDate'
+import { escapeHtml } from '../lib/printDocument'
 import { Sliders, AlertTriangle, CheckCircle2, Zap, Clock, Copy, Printer, Save, Loader2, Target } from 'lucide-react'
 
 interface TScanOcclusionStudioProps {
@@ -211,7 +212,7 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
     const html = `
       <html dir="rtl" lang="fa">
         <head>
-          <title>آنالیز دیجیتال اکلوژن T-Scan — ${patientName}</title>
+          <title>آنالیز دیجیتال اکلوژن T-Scan — ${escapeHtml(patientName)}</title>
           <style>
             body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; background: #fff; line-height: 1.6; }
             .header { border-bottom: 3px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -230,7 +231,7 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
               <p style="margin: 4px 0 0 0; color: #64748b; font-size: 13px;">پایش زمان دیسکلوژن (DTR) و تداخل‌های اکلوزال عضلات جونده</p>
             </div>
             <div style="text-align: left;">
-              <span style="font-size: 14px; font-weight: bold;">بیمار: ${patientName}</span>
+              <span style="font-size: 14px; font-weight: bold;">بیمار: ${escapeHtml(patientName)}</span>
             </div>
           </div>
 
@@ -238,12 +239,12 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
             <div class="card">
               <div class="card-title">توزیع نیروی دوطرفه فک (Bilateral Balance)</div>
               <p>سمت چپ: <strong>${leftSideForcePercent.toFixed(1)}٪</strong> | سمت راست: <strong>${rightSideForcePercent.toFixed(1)}٪</strong></p>
-              <p>${report.forceBalanceStatusFa}</p>
+              <p>${escapeHtml(report.forceBalanceStatusFa)}</p>
             </div>
             <div class="card">
               <div class="card-title">زمان دیسکلوژن طرفی (Disclusion Time)</div>
               <p>لترال راست: <strong>${rightLateralDtSec.toFixed(2)}s</strong> | لترال چپ: <strong>${leftLateralDtSec.toFixed(2)}s</strong></p>
-              <p>${report.disclusionTimeDiagnosisFa}</p>
+              <p>${escapeHtml(report.disclusionTimeDiagnosisFa)}</p>
             </div>
           </div>
 
@@ -252,7 +253,7 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
               ? `
             <div class="warn">
               <strong>هشدارهای ترومای اکلوزال و آسیب بافتی:</strong><br/>
-              ${report.occlusalTraumaRiskAlertsFa.map((a) => `• ${a}`).join('<br/>')}
+              ${report.occlusalTraumaRiskAlertsFa.map((a) => `• ${escapeHtml(a)}`).join('<br/>')}
             </div>
           `
               : ''
@@ -264,7 +265,7 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
               report.clinicalCoronoplastyGuidanceFa.length > 0
                 ? `
               <ul>
-                ${report.clinicalCoronoplastyGuidanceFa.map((g) => `<li>${g}</li>`).join('')}
+                ${report.clinicalCoronoplastyGuidanceFa.map((g) => `<li>${escapeHtml(g)}</li>`).join('')}
               </ul>
             `
                 : '<p>نیازی به تراش انتخابی اکلوژن وجود ندارد؛ تماس‌ها کاملاً فیزیولوژیک هستند.</p>'

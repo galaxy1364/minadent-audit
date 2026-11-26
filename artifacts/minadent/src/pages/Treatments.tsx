@@ -702,9 +702,15 @@ export default function Treatments() {
   // count toward a file, and a file with no matching visit drops out.
   const patientGroups = useMemo(() => {
     const encForGroups = filterStatus ? encounters.filter((e) => e.status === filterStatus) : encounters
+    const matchingPatientIds = filterStatus
+      ? new Set([
+          ...encForGroups.map((e) => e.patient_id),
+          ...treatments.filter((t) => t.status === filterStatus).map((t) => t.patient_id),
+        ])
+      : null
     const groups = groupPatientTreatments({
       encounters: encForGroups,
-      treatments,
+      treatments: matchingPatientIds ? treatments.filter((t) => matchingPatientIds.has(t.patient_id)) : treatments,
       payments,
       implantCases,
       cheques,
@@ -1734,7 +1740,8 @@ export default function Treatments() {
               title="چارت دندانی پالمر (پالمر ۴ ربع)"
             >
               <Layers size={14} className="text-amber-300" />
-              <span>چارت پالمر ۴ ربع</span>
+              <span className="sm:hidden">چارت پالمر</span>
+              <span className="hidden sm:inline">چارت پالمر ۴ ربع</span>
             </button>
           </div>
         </div>
@@ -2072,7 +2079,7 @@ export default function Treatments() {
                 title="پرونده‌ای یافت نشد"
                 description="با شروع درمان، پرونده‌ی بیمار خودکار ساخته می‌شود"
                 action={
-                  <Button onClick={openQuickTreatModal} className="flex items-center gap-1.5">
+                  <Button onClick={openQuickTreatModal} className="inline-flex items-center justify-center gap-1.5 mx-auto">
                     <Stethoscope size={16} /> شروع درمان
                   </Button>
                 }

@@ -5,6 +5,7 @@ import { evaluatePeriodontalPlasticSurgery, PeriodontalPlasticReport } from '../
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
+import { escapeHtml } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { createPerioPlasticCase } from '../lib/api'
 import {
@@ -111,7 +112,7 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
     const html = `
       <html dir="rtl" lang="fa">
         <head>
-          <title>طرح جراحی پلاستیک پریودنتال — ${patientName}</title>
+          <title>طرح جراحی پلاستیک پریودنتال — ${escapeHtml(patientName)}</title>
           <style>
             body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; background: #fff; line-height: 1.6; }
             .header { border-bottom: 3px solid #059669; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -133,23 +134,23 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
               <p style="margin: 4px 0 0 0; color: #64748b; font-size: 13px;">استاندارد کایرو ۲۰۱۱ و تکنیک‌های پیشرفته تونل MCAT و پیوند بافت همبند (SCTG)</p>
             </div>
             <div style="text-align: left;">
-              <span style="font-size: 14px; font-weight: bold;">بیمار: ${patientName}</span><br/>
-              <span style="font-size: 12px; color: #64748b;">دندان انتخابی: ${toothFdi}</span>
+              <span style="font-size: 14px; font-weight: bold;">بیمار: ${escapeHtml(patientName)}</span><br/>
+              <span style="font-size: 12px; color: #64748b;">دندان انتخابی: ${escapeHtml(String(toothFdi))}</span>
             </div>
           </div>
 
           <div class="card">
             <div class="card-title">تشخیص رده‌بندی کایرو (Cairo Recession Type)</div>
-            <p><strong>${report.cairoClassification}:</strong> ${report.cairoDescriptionFa}</p>
-            <p><strong>پیش‌بینی پوشش ریشه (Predictability):</strong> ${report.rootCoveragePredictabilityFa}</p>
+            <p><strong>${escapeHtml(report.cairoClassification)}:</strong> ${escapeHtml(report.cairoDescriptionFa)}</p>
+            <p><strong>پیش‌بینی پوشش ریشه (Predictability):</strong> ${escapeHtml(report.rootCoveragePredictabilityFa)}</p>
           </div>
 
           <div class="card">
             <div class="card-title">روش جراحی و فلاپ انتخابی</div>
-            <p><strong>تکنیک جراحی:</strong> ${report.approachNameFa}</p>
-            <p><strong>محل برداشت پیوند (Donor Site):</strong> ${report.donorSiteSelectionFa}</p>
-            <p><strong>آماده‌سازی سطح ریشه:</strong> ${report.rootSurfaceConditioningFa}</p>
-            <p><strong>تغییر فنوتیپ بافتی:</strong> ${report.phenotypeModificationGuidanceFa}</p>
+            <p><strong>تکنیک جراحی:</strong> ${escapeHtml(report.approachNameFa)}</p>
+            <p><strong>محل برداشت پیوند (Donor Site):</strong> ${escapeHtml(report.donorSiteSelectionFa)}</p>
+            <p><strong>آماده‌سازی سطح ریشه:</strong> ${escapeHtml(report.rootSurfaceConditioningFa)}</p>
+            <p><strong>تغییر فنوتیپ بافتی:</strong> ${escapeHtml(report.phenotypeModificationGuidanceFa)}</p>
           </div>
 
           ${
@@ -157,7 +158,7 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
               ? `
             <div class="warn">
               <strong>هشدارها و الزامات جراحی:</strong><br/>
-              ${report.surgicalPrecautionsFa.map((p) => `• ${p}`).join('<br/>')}
+              ${report.surgicalPrecautionsFa.map((p) => `• ${escapeHtml(p)}`).join('<br/>')}
             </div>
           `
               : ''

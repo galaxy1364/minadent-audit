@@ -17,6 +17,7 @@ import {
 } from '../types'
 import { toPersianDigits, toJalaliStringPretty } from './persianDate'
 import { calculateAge } from './patientUtils'
+import { escapeHtml } from './printDocument'
 
 // ============================================================================
 // Clinical Dictionaries & Persian Terminology
@@ -464,10 +465,10 @@ export function generateOrthoReportHtml(exam: OrthoExam, patient?: Patient | nul
 
       <!-- Patient & Doctor Meta -->
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 12px;">
-        <div>نام بیمار: <b>${patientName}</b></div>
-        <div>شماره پرونده: <b>${patient && patient.file_number ? toPersianDigits(patient.file_number) : '—'}</b></div>
-        <div>پزشک معالج: <b>${doctorName}</b></div>
-        <div>مرحله درمان: <b>${TREATMENT_STAGE_LABELS[exam.treatment_stage] || '—'}</b></div>
+        <div>نام بیمار: <b>${escapeHtml(patientName)}</b></div>
+        <div>شماره پرونده: <b>${patient && patient.file_number ? escapeHtml(toPersianDigits(patient.file_number)) : '—'}</b></div>
+        <div>پزشک معالج: <b>${escapeHtml(doctorName)}</b></div>
+        <div>مرحله درمان: <b>${escapeHtml(TREATMENT_STAGE_LABELS[exam.treatment_stage] || '—')}</b></div>
       </div>
 
       <!-- Complexity & Key Highlights Banner -->
@@ -584,8 +585,8 @@ export function generateOrthoReportHtml(exam: OrthoExam, patient?: Patient | nul
 
       <!-- Appliance & Plan -->
       <div style="border: 1px dashed #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 24px; font-size: 11px;">
-        <div style="margin-bottom: 4px;"><b>دستگاه ارتودنسی پیشنهادی / فعال:</b> ${APPLIANCE_TYPE_LABELS[exam.appliance_type] || '—'}</div>
-        ${exam.notes ? `<div><b>یادداشت‌ها و پلن اختصاصی درمان:</b> ${exam.notes}</div>` : ''}
+        <div style="margin-bottom: 4px;"><b>دستگاه ارتودنسی پیشنهادی / فعال:</b> ${escapeHtml(APPLIANCE_TYPE_LABELS[exam.appliance_type] || '—')}</div>
+        ${exam.notes ? `<div><b>یادداشت‌ها و پلن اختصاصی درمان:</b> ${escapeHtml(exam.notes)}</div>` : ''}
       </div>
 
       <!-- Signatures Footer -->
@@ -596,7 +597,7 @@ export function generateOrthoReportHtml(exam: OrthoExam, patient?: Patient | nul
         </div>
         <div style="text-align: center;">
           <div>مهر و امضای متخصص ارتودنسی:</div>
-          <div style="margin-top: 10px; font-weight: bold; color: #1e293b;">${doctorName}</div>
+          <div style="margin-top: 10px; font-weight: bold; color: #1e293b;">${escapeHtml(doctorName)}</div>
           <div style="margin-top: 25px; color: #94a3b8;">..........................................</div>
         </div>
       </div>

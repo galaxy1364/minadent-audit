@@ -19,6 +19,7 @@ import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import { escapeHtml } from '../lib/printDocument'
 
 export interface DentifyProImplantProtocolModalProps {
   open: boolean
@@ -85,7 +86,7 @@ export function DentifyProImplantProtocolModal({
       <html dir="rtl" lang="fa">
       <head>
         <meta charset="utf-8">
-        <title>شناسنامه کاشت ایمپلنت - ${patientName}</title>
+        <title>شناسنامه کاشت ایمپلنت - ${escapeHtml(patientName)}</title>
         <style>
           body { font-family: Tahoma, Vazirmatn, sans-serif; padding: 24px; color: #1e293b; line-height: 1.6; }
           .header { border-bottom: 2px solid #0891b2; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -103,30 +104,30 @@ export function DentifyProImplantProtocolModal({
         <div class="header">
           <div>
             <div class="title">شناسنامه رسمی کاشت ایمپلنت (Dental Implant Passport)</div>
-            <div>کلینیک تخصصی دندانپزشکی مینادنتال • ${doctorName}</div>
+            <div>کلینیک تخصصی دندانپزشکی مینادنتال • ${escapeHtml(doctorName)}</div>
           </div>
           <div style="text-align: left; font-size: 12px;">
-            <div>شماره پرونده: <strong>${patientFileCode}</strong></div>
-            <div>دندان: <strong>${toothCode}</strong></div>
+            <div>شماره پرونده: <strong>${escapeHtml(patientFileCode)}</strong></div>
+            <div>دندان: <strong>${escapeHtml(toothCode)}</strong></div>
           </div>
         </div>
         <div class="patient-box">
-          <div>بیمار: <strong>${patientName}</strong></div>
-          <div>برند فیکسچر: <strong>${brandName}</strong></div>
-          <div>LOT: <strong>${lotNumber}</strong></div>
+          <div>بیمار: <strong>${escapeHtml(patientName)}</strong></div>
+          <div>برند فیکسچر: <strong>${escapeHtml(brandName)}</strong></div>
+          <div>LOT: <strong>${escapeHtml(lotNumber)}</strong></div>
         </div>
         <table class="table">
           <tr>
             <th>قطر فیکسچر (Diameter)</th>
-            <td>Ø ${diameter} mm</td>
+            <td>Ø ${escapeHtml(String(diameter))} mm</td>
             <th>طول فیکسچر (Length)</th>
-            <td>${length} mm</td>
+            <td>${escapeHtml(String(length))} mm</td>
           </tr>
           <tr>
             <th>تورک جایگذاری (Torque)</th>
-            <td>${torque} N.cm</td>
+            <td>${escapeHtml(String(torque))} N.cm</td>
             <th>شاخص ثبات (ISQ)</th>
-            <td>${isq} ISQ</td>
+            <td>${escapeHtml(String(isq))} ISQ</td>
           </tr>
           <tr>
             <th>پیوند استخوان (Bone Graft)</th>
@@ -139,13 +140,13 @@ export function DentifyProImplantProtocolModal({
           ${STAGES.map(
             (s) => `
             <div>
-              <strong>${s.id}. ${s.name}</strong>: ${s.id <= activeStage ? '✓ تکمیل/در حال اجرا' : 'در انتظار'}
+              <strong>${s.id}. ${escapeHtml(s.name)}</strong>: ${s.id <= activeStage ? '✓ تکمیل/در حال اجرا' : 'در انتظار'}
             </div>
           `
           ).join('')}
         </div>
         <div style="font-size: 13px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px;">
-          <strong>توضیحات جراحی:</strong> ${notes}
+          <strong>توضیحات جراحی:</strong> ${escapeHtml(notes)}
         </div>
         <div class="footer">
           <div>سامانه جامع بالینی مینادنتال • تضمین اصالت قطعات و گارانتی فیکسچر</div>

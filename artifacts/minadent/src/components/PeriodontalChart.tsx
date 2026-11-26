@@ -12,7 +12,7 @@ import { toothLabel } from '../lib/toothLabel'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { Card, Button, Badge, showToast } from './ui'
 import { Activity, Droplet, Save, Printer, Scissors } from 'lucide-react'
-import { buildPrintDocument } from '../lib/printDocument'
+import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { PeriodontalPlasticStudio } from './PeriodontalPlasticStudio'
@@ -125,7 +125,7 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
     const bodyHtml = `
       <div class="header">
         <h1 class="title">گزارش تخصصی چارت پریودنتال ۶ نقطه‌ای</h1>
-        <p style="font-size: 13px; margin-top: 4px;">بیمار: <b>${patientName}</b> | تاریخ: ${toJalaliStringPretty(new Date().toISOString())}</p>
+        <p style="font-size: 13px; margin-top: 4px;">بیمار: <b>${escapeHtml(patientName)}</b> | تاریخ: ${toJalaliStringPretty(new Date().toISOString())}</p>
       </div>
 
       <div class="stats-box">

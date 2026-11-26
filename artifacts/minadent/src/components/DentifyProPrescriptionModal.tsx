@@ -18,6 +18,7 @@ import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import { escapeHtml } from '../lib/printDocument'
 import { exportPrescriptionToFhirCollection } from '../lib/electronicPrescription'
 
 export interface DentifyProPrescriptionModalProps {
@@ -171,7 +172,7 @@ export function DentifyProPrescriptionModal({
       <html dir="rtl" lang="fa">
       <head>
         <meta charset="utf-8">
-        <title>نسخه رسمی دارویی - ${patientName}</title>
+        <title>نسخه رسمی دارویی - ${escapeHtml(patientName)}</title>
         <style>
           body { font-family: Tahoma, Vazirmatn, sans-serif; padding: 24px; color: #1e293b; line-height: 1.6; }
           .header { border-bottom: 2px solid #0d9488; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -188,17 +189,17 @@ export function DentifyProPrescriptionModal({
         <div class="header">
           <div>
             <div class="title">کلینیک تخصصی دندانپزشکی مینادنتال</div>
-            <div>${doctorName} • جراح و دندانپزشک (ن.پ: ${toPersianDigits(doctorMedicalCode)})</div>
+            <div>${escapeHtml(doctorName)} • جراح و دندانپزشک (ن.پ: ${escapeHtml(toPersianDigits(doctorMedicalCode))})</div>
           </div>
           <div style="text-align: left; font-size: 12px;">
-            <div>کد رهگیری: <strong>${trackingCode}</strong></div>
-            <div>سامانه: ${insuranceSystem}</div>
+            <div>کد رهگیری: <strong>${escapeHtml(trackingCode)}</strong></div>
+            <div>سامانه: ${escapeHtml(insuranceSystem)}</div>
           </div>
         </div>
         <div class="patient-box">
-          <div>نام بیمار: <strong>${patientName}</strong> (${patientFileCode})</div>
-          <div>کد ملی: ${toPersianDigits(nationalId)}</div>
-          <div>تلفن: ${toPersianDigits(phone)}</div>
+          <div>نام بیمار: <strong>${escapeHtml(patientName)}</strong> (${escapeHtml(patientFileCode)})</div>
+          <div>کد ملی: ${escapeHtml(toPersianDigits(nationalId))}</div>
+          <div>تلفن: ${escapeHtml(toPersianDigits(phone))}</div>
         </div>
         <table class="meds-table">
           <thead>
@@ -215,9 +216,9 @@ export function DentifyProPrescriptionModal({
                 (m, i) => `
               <tr>
                 <td>${toPersianDigits(i + 1)}</td>
-                <td><strong>${m.name}</strong></td>
-                <td>${m.dose}</td>
-                <td>${m.frequency} - ${m.instructions}</td>
+                <td><strong>${escapeHtml(m.name)}</strong></td>
+                <td>${escapeHtml(m.dose)}</td>
+                <td>${escapeHtml(m.frequency)} - ${escapeHtml(m.instructions)}</td>
               </tr>
             `
               )

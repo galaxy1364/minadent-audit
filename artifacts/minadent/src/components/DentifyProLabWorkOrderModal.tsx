@@ -18,6 +18,7 @@ import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import { escapeHtml } from '../lib/printDocument'
 
 export interface DentifyProLabWorkOrderModalProps {
   open: boolean
@@ -82,7 +83,7 @@ export function DentifyProLabWorkOrderModal({
       <html dir="rtl" lang="fa">
       <head>
         <meta charset="utf-8">
-        <title>برگه سفارش کار لابراتوار - ${patientName}</title>
+        <title>برگه سفارش کار لابراتوار - ${escapeHtml(patientName)}</title>
         <style>
           body { font-family: Tahoma, Vazirmatn, sans-serif; padding: 24px; color: #1e293b; line-height: 1.6; }
           .header { border-bottom: 2px solid #7c3aed; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -99,40 +100,40 @@ export function DentifyProLabWorkOrderModal({
         <div class="header">
           <div>
             <div class="title">حواله رسمی سفارش کار لابراتوار دندانسازی</div>
-            <div>کلینیک تخصصی دندانپزشکی مینادنتال • ${doctorName}</div>
+            <div>کلینیک تخصصی دندانپزشکی مینادنتال • ${escapeHtml(doctorName)}</div>
           </div>
           <div style="text-align: left; font-size: 12px;">
-            <div>شماره سفارش: <strong>${orderBarcode}</strong></div>
-            <div>تاریخ تحویل: <strong>${selectedDueDate}</strong></div>
+            <div>شماره سفارش: <strong>${escapeHtml(orderBarcode)}</strong></div>
+            <div>تاریخ تحویل: <strong>${escapeHtml(selectedDueDate)}</strong></div>
           </div>
         </div>
         <div class="patient-box">
-          <div>بیمار: <strong>${selectedPatient}</strong></div>
-          <div>لابراتوار مقصد: <strong>${selectedLab}</strong></div>
-          <div>دندان: <strong>${selectedToothPosition}</strong></div>
+          <div>بیمار: <strong>${escapeHtml(selectedPatient)}</strong></div>
+          <div>لابراتوار مقصد: <strong>${escapeHtml(selectedLab)}</strong></div>
+          <div>دندان: <strong>${escapeHtml(selectedToothPosition)}</strong></div>
         </div>
         <table class="table">
           <tr>
             <th>نوع پروتز</th>
-            <td>${selectedWorkType}</td>
+            <td>${escapeHtml(selectedWorkType)}</td>
             <th>جنس متریال</th>
-            <td>${selectedMaterial}</td>
+            <td>${escapeHtml(selectedMaterial)}</td>
           </tr>
           <tr>
             <th>شید رنگ VITA</th>
-            <td><strong>${selectedShade}</strong></td>
+            <td><strong>${escapeHtml(selectedShade)}</strong></td>
             <th>محل قفسه</th>
-            <td>${shelfLocationState}</td>
+            <td>${escapeHtml(shelfLocationState)}</td>
           </tr>
           <tr>
             <th>لابراتوار همکار</th>
-            <td>${selectedLab}</td>
+            <td>${escapeHtml(selectedLab)}</td>
             <th>هزینه ساخت</th>
             <td>${formatCurrency(Number(orderCost) || 0)} تومان</td>
           </tr>
         </table>
         <div style="font-size: 13px; background: #faf5ff; border: 1px solid #f3e8ff; padding: 10px; border-radius: 6px;">
-          <strong>توضیحات و دستورات فنی لابراتوار:</strong> ${instructions}
+          <strong>توضیحات و دستورات فنی لابراتوار:</strong> ${escapeHtml(instructions)}
         </div>
         <div class="footer">
           <div>سامانه جامع بالینی مینادنتال • بخش لابراتوار و کنترل کیفی پروتز</div>

@@ -1252,7 +1252,7 @@ export default function Settings() {
 
   return (
     <div
-      className="space-y-4 max-w-4xl mx-auto px-1 sm:px-2"
+      className="space-y-4 w-full min-w-0 max-w-4xl mx-auto px-1 sm:px-2 [overflow-x:clip]"
     >
       {/* ═══ Obsidian & Ivory Pro Settings Hero Card ═══ */}
       <div
@@ -1677,7 +1677,7 @@ export default function Settings() {
                 <h3 className="text-xs font-black text-slate-600 dark:text-slate-300 text-right px-1">
                   {group.groupTitle}
                 </h3>
-                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5">
+                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5 w-full min-w-0">
                   {visibleItems.map((t) => (
                     <button
                       key={t.key}
@@ -1688,7 +1688,7 @@ export default function Settings() {
                         setActiveFullScreenSection(t.key as SettingsSection)
                       }}
                       aria-pressed={subView === t.key}
-                      className={`settings-tab flex flex-col items-center justify-center gap-1.5 min-h-[64px] sm:min-h-[70px] rounded-2xl p-2.5 text-2xs font-extrabold leading-tight text-center press-scale transition-all cursor-pointer touch-manipulation ${subView === t.key ? 'settings-tab-active' : ''}`}
+                      className={`settings-tab min-w-0 flex flex-col items-center justify-center gap-1.5 min-h-[64px] sm:min-h-[70px] rounded-2xl p-2 sm:p-2.5 text-2xs font-extrabold leading-tight text-center press-scale transition-all cursor-pointer touch-manipulation ${subView === t.key ? 'settings-tab-active' : ''}`}
                       style={{ '--tab-color': t.color } as React.CSSProperties}
                     >
                       {t.icon}

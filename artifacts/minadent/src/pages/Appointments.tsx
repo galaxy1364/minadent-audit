@@ -1425,7 +1425,7 @@ export default function Appointments() {
       {/* ── Floot Segmented Navigation & Filter Rails (Obsidian & Ivory Pro) ── */}
       <div className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-sm" data-testid="floot-appointments-pills">
         {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم شمسی -> همه نوبت‌ها -> پزشکان و یونیت‌ها) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-3 flex-1 justify-start" data-testid="dentalcare-appointments-nav">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x [overscroll-behavior-x:contain] py-0.5 pe-3 flex-1 min-w-0 justify-start" data-testid="dentalcare-appointments-nav">
           <button
             type="button"
             onClick={() => {
@@ -2034,7 +2034,7 @@ export default function Appointments() {
                     </div>
 
                     {/* Quick status & workflow buttons */}
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                       {cardCleanPhone && (
                         <a
                           href={`tel:${cardCleanPhone}`}

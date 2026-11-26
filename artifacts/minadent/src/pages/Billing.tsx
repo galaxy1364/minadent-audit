@@ -323,6 +323,7 @@ export default function Billing() {
     card_last4: '',
   })
   const [posCommunicating, setPosCommunicating] = useState(false)
+  const [ledgerSummaryOpen, setLedgerSummaryOpen] = useState(false)
 
   // Cheque modal
   const [chequeModalOpen, setChequeModalOpen] = useState(false)
@@ -4782,7 +4783,7 @@ export default function Billing() {
         </div>
       </div>
 
-      {/* Progressive-Disclosure Clinic Ledger Summary (Strict Dual-Ledger Isolation: hidden on Doctor Shares tab) */}
+      {/* Focused-Overlay Clinic Ledger Summary Trigger (Strict Dual-Ledger Isolation: hidden on Doctor Shares tab) */}
       {activeTab !== 'shares' &&
         (() => {
           const netProfit = (stats?.totalRevenue || 0) - (stats?.totalExpenses || 0)
@@ -4794,11 +4795,18 @@ export default function Billing() {
             .filter((e) => (e.date || '').slice(0, 10) === todayISO)
             .reduce((s, e) => s + (e.amount || 0), 0)
           return (
-            <details className="group clinical-bento-card rounded-2xl overflow-hidden">
-              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 px-4 py-2.5 min-h-[46px] text-xs font-black text-slate-800 dark:text-slate-100 select-none">
-                <span className="flex items-center gap-2">
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  h.tap()
+                  setLedgerSummaryOpen(true)
+                }}
+                className="w-full clinical-bento-card rounded-2xl cursor-pointer flex items-center justify-between gap-2 px-4 py-2.5 min-h-[46px] text-xs font-black text-slate-800 dark:text-slate-100 select-none hover:border-emerald-300 dark:hover:border-emerald-700 transition-all press-scale touch-manipulation"
+              >
+                <span className="flex items-center gap-2 min-w-0">
                   <TrendingUp size={15} className="text-emerald-600 shrink-0" />
-                  <span>خلاصه تراز درآمد و هزینه دفتر کلینیک</span>
+                  <span className="truncate">خلاصه تراز درآمد و هزینه دفتر کلینیک</span>
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
                   <span
@@ -4810,37 +4818,45 @@ export default function Billing() {
                     {toPersianDigits(formatCurrency(Math.abs(netProfit)))} ت
                   </span>
                   <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-2xs font-bold whitespace-nowrap shrink-0">
-                    جزئیات ▾
+                    مشاهده ↗
                   </span>
                 </div>
-              </summary>
-              <div className="p-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-right">
-                <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-                  <span className="text-2xs font-bold text-emerald-800 dark:text-emerald-300 block">درآمد کل وصولی</span>
-                  <strong className="text-xs sm:text-sm font-black text-emerald-700 dark:text-emerald-300 font-mono tabular-nums mt-0.5 block">
-                    {toPersianDigits(formatCurrency(stats.totalRevenue))} ت
-                  </strong>
+              </button>
+
+              <Modal
+                open={ledgerSummaryOpen}
+                onClose={() => setLedgerSummaryOpen(false)}
+                title="خلاصه تراز درآمد و هزینه دفتر کلینیک"
+                size="lg"
+              >
+                <div className="grid grid-cols-2 gap-3 text-right py-1">
+                  <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/50">
+                    <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">درآمد کل وصولی</span>
+                    <strong className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-300 font-mono tabular-nums mt-1 block">
+                      {toPersianDigits(formatCurrency(stats.totalRevenue))} ت
+                    </strong>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-800/50">
+                    <span className="text-xs font-bold text-rose-800 dark:text-rose-300 block">هزینه کل کلینیک</span>
+                    <strong className="text-base sm:text-lg font-black text-rose-600 dark:text-rose-300 font-mono tabular-nums mt-1 block">
+                      {toPersianDigits(formatCurrency(stats.totalExpenses))} ت
+                    </strong>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/35 border border-teal-200/80 dark:border-teal-800/50">
+                    <span className="text-xs font-bold text-teal-800 dark:text-teal-300 block">وصولی امروز</span>
+                    <strong className="text-base sm:text-lg font-black text-teal-800 dark:text-teal-200 font-mono tabular-nums mt-1 block">
+                      +{toPersianDigits(formatCurrency(todayIn))} ت
+                    </strong>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/50">
+                    <span className="text-xs font-bold text-amber-800 dark:text-amber-300 block">هزینه امروز</span>
+                    <strong className="text-base sm:text-lg font-black text-amber-800 dark:text-amber-200 font-mono tabular-nums mt-1 block">
+                      -{toPersianDigits(formatCurrency(todayOut))} ت
+                    </strong>
+                  </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50">
-                  <span className="text-2xs font-bold text-rose-800 dark:text-rose-300 block">هزینه کل کلینیک</span>
-                  <strong className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-300 font-mono tabular-nums mt-0.5 block">
-                    {toPersianDigits(formatCurrency(stats.totalExpenses))} ت
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50">
-                  <span className="text-2xs font-bold text-teal-800 dark:text-teal-300 block">وصولی امروز</span>
-                  <strong className="text-xs sm:text-sm font-black text-teal-800 dark:text-teal-200 font-mono tabular-nums mt-0.5 block">
-                    +{toPersianDigits(formatCurrency(todayIn))} ت
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50">
-                  <span className="text-2xs font-bold text-amber-800 dark:text-amber-300 block">هزینه امروز</span>
-                  <strong className="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-200 font-mono tabular-nums mt-0.5 block">
-                    -{toPersianDigits(formatCurrency(todayOut))} ت
-                  </strong>
-                </div>
-              </div>
-            </details>
+              </Modal>
+            </>
           )
         })()}
 

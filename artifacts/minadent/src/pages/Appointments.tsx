@@ -1284,9 +1284,9 @@ export default function Appointments() {
             <button
               onClick={() => openWizard()}
               className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-sm press-scale cursor-pointer flex items-center gap-1.5 shrink-0 touch-manipulation"
-              aria-label="ثبت جدید نوبت"
+              aria-label="ثبت نوبت جدید"
             >
-              <span className="hidden sm:inline">+ ثبت جدید نوبت</span>
+              <span className="hidden sm:inline">+ ثبت نوبت جدید</span>
               <span className="sm:hidden">+ نوبت جدید</span>
             </button>
             <button
@@ -3025,9 +3025,14 @@ export default function Appointments() {
               </div>
             )}
 
-            {/* Navigation — sticky bottom bar */}
-            <div className="sticky bottom-0 -mx-4 sm:-mx-6 mt-6 px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3 pb-safe">
-              <Button variant="secondary" onClick={wizardPrev} disabled={wizardStep === 0}>
+            {/* Navigation — sticky bottom bar with spacious single-line buttons */}
+            <div className="sticky bottom-0 -mx-3.5 sm:-mx-6 mt-5 px-3.5 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3 pb-safe">
+              <Button
+                variant="secondary"
+                onClick={wizardPrev}
+                disabled={wizardStep === 0}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px] px-4 rounded-xl font-bold"
+              >
                 <ChevronRight size={16} /> قبلی
               </Button>
               <div className="flex items-center gap-1.5">
@@ -3039,11 +3044,19 @@ export default function Appointments() {
                 ))}
               </div>
               {wizardStep < 3 ? (
-                <Button variant="primary" onClick={wizardNext}>
+                <Button
+                  variant="primary"
+                  onClick={wizardNext}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px] px-5 rounded-xl font-black"
+                >
                   بعدی <ChevronLeft size={16} />
                 </Button>
               ) : (
-                <Button variant="primary" onClick={wizardSave}>
+                <Button
+                  variant="primary"
+                  onClick={wizardSave}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px] px-5 rounded-xl font-black"
+                >
                   <CheckCircle2 size={16} /> ثبت نوبت
                 </Button>
               )}

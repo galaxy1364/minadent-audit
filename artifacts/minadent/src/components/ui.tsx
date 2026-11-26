@@ -533,7 +533,7 @@ export function Modal({
     md: 'max-w-lg',
     lg: 'max-w-2xl',
     xl: 'max-w-4xl',
-    full: 'max-w-none',
+    full: 'sm:max-w-4xl',
   }
   const isFull = size === 'full'
   // Rendered via portal directly under <body> so this overlay is always
@@ -556,21 +556,21 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
-        className={`w-full ${sizes[size]} clinical-bento-card backdrop-blur-2xl shadow-2xl overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 ${
+        className={`w-full ${sizes[size]} clinical-bento-card backdrop-blur-2xl shadow-2xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 flex flex-col ${
           isFull
-            ? 'h-[100dvh] rounded-none fullmodal-in'
-            : 'rounded-t-3xl sm:rounded-3xl min-h-[50dvh] sm:min-h-0 max-h-[92dvh] sm:max-h-[90vh] transition-transform duration-200 pb-safe sm:pb-0 flex flex-col justify-between'
+            ? 'h-[100dvh] sm:h-auto sm:max-h-[90vh] rounded-none sm:rounded-3xl fullmodal-in'
+            : 'rounded-t-3xl sm:rounded-3xl min-h-[50dvh] sm:min-h-0 max-h-[94dvh] sm:max-h-[90vh] transition-transform duration-200'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Grab Handle Indicator */}
         {!isFull && (
-          <div className="w-full flex justify-center pt-3 pb-1 sm:hidden" aria-hidden="true">
+          <div className="w-full flex justify-center pt-2.5 pb-0.5 sm:hidden shrink-0" aria-hidden="true">
             <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full opacity-80" />
           </div>
         )}
         <div
-          className={`flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100/80 dark:border-slate-800/80 sticky top-0 bg-gradient-to-l from-teal-500/10 via-sky-500/10 to-indigo-500/10 dark:from-teal-900/30 dark:via-slate-900/95 dark:to-slate-900/95 backdrop-blur-md z-10 ${isFull ? '' : 'sm:rounded-t-3xl'}`}
+          className={`flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100/80 dark:border-slate-800/80 shrink-0 bg-gradient-to-l from-teal-500/10 via-sky-500/10 to-indigo-500/10 dark:from-teal-900/30 dark:via-slate-900/95 dark:to-slate-900/95 backdrop-blur-md z-10 sm:rounded-t-3xl`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <h2 id={titleId} className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 truncate">
@@ -589,12 +589,12 @@ export function Modal({
           </button>
         </div>
         <div
-          className={`${isFull ? 'p-3.5 sm:p-6 max-w-3xl mx-auto' : 'px-3.5 sm:px-6 py-3'} ${isFull && !footer ? 'pb-safe' : ''}`}
+          className={`flex-1 min-h-0 overflow-y-auto ${isFull ? 'p-3.5 sm:p-6' : 'px-3.5 sm:px-6 py-3'} ${!footer ? 'pb-safe' : ''}`}
         >
-          {children}
+          <div className={isFull ? 'max-w-3xl mx-auto' : undefined}>{children}</div>
         </div>
         {footer && (
-          <div className="sticky bottom-0 px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 pb-safe">
+          <div className="shrink-0 px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-700 pb-safe sm:rounded-b-3xl">
             <div className="max-w-3xl mx-auto">{footer}</div>
           </div>
         )}

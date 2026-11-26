@@ -29,6 +29,7 @@ import {
   List,
   Phone,
   ShieldCheck,
+  ArrowLeftRight,
 } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
 import { fetchRadiologyImages, fetchPatients, createRadiologyImage, updateRadiologyImage } from '../lib/api'
@@ -62,6 +63,7 @@ import { ToothArchSelect } from '../components/ToothArchSelect'
 import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { DentalRadiologyViewer } from '../components/DentalRadiologyViewer'
+import { BeforeAfterViewer } from '../components/BeforeAfterViewer'
 import { toothLabel } from '../lib/toothLabel'
 import { chimes } from '../lib/chimes'
 import { h } from '../lib/haptics'
@@ -126,10 +128,21 @@ export default function Radiology() {
   const [zipProgressText, setZipProgressText] = useState('')
   const [savingBatchRad, setSavingBatchRad] = useState(false)
 
-  // Detail modal
+  // Detail modal & Before/After radiograph comparison
   const [selectedImage, setSelectedImage] = useState<RadiologyImage | null>(null)
+  const [compareMode, setCompareMode] = useState(false)
+  const [compareTargetId, setCompareTargetId] = useState<string>('')
+
+  const siblingRadiographs = useMemo(() => {
+    if (!selectedImage?.patient_id) return []
+    return images
+      .filter((img) => img.patient_id === selectedImage.patient_id && img.id !== selectedImage.id && Boolean(img.image_url))
+      .sort((a, b) => (a.taken_at || a.created_at).localeCompare(b.taken_at || b.created_at))
+  }, [images, selectedImage])
 
   useEffect(() => {
+    setCompareMode(false)
+    setCompareTargetId('')
     if (!selectedImage) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedImage(null)
@@ -1360,13 +1373,73 @@ export default function Radiology() {
           size="xl"
         >
           <div className="space-y-4">
-            {/* Diagnostic Radiology Viewer */}
+            {/* Before/After Comparison Switcher when patient has sibling radiographs */}
+            {selectedImage.image_url && siblingRadiographs.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70 px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={compareMode ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => {
+                      h.tap()
+                      setCompareMode((prev) => !prev)
+                    }}
+                  >
+                    <ArrowLeftRight size={14} className="inline ml-1" />
+                    {compareMode ? 'بازگشت به نمایشگر تشخیصی' : `مقایسه قبل و بعد (${toPersianDigits(siblingRadiographs.length)} تصویر دیگر)`}
+                  </Button>
+                </div>
+                {compareMode && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-slate-500 dark:text-slate-400">مقایسه با:</span>
+                    <select
+                      aria-label="انتخاب تصویر رادیولوژی برای مقایسه"
+                      value={compareTargetId || siblingRadiographs[0]?.id || ''}
+                      onChange={(e) => setCompareTargetId(e.target.value)}
+                      className="min-h-[44px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    >
+                      {siblingRadiographs.map((sib) => (
+                        <option key={sib.id} value={sib.id}>
+                          {getTypeMeta(sib.image_type).label} — {toJalaliDisplay(sib.taken_at || sib.created_at)}
+                          {sib.tooth_number ? ` (دندان ${toothLabel(sib.tooth_number)})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Diagnostic Radiology Viewer or Chronological Before/After Comparison */}
             {selectedImage.image_url ? (
-              <DentalRadiologyViewer
-                imageUrl={selectedImage.image_url}
-                title={`${patientName(selectedImage)} — ${getTypeMeta(selectedImage.image_type).label}`}
-                toothNumber={selectedImage.tooth_number}
-              />
+              compareMode && siblingRadiographs.length > 0 ? (
+                (() => {
+                  const targetImg =
+                    siblingRadiographs.find((img) => img.id === compareTargetId) || siblingRadiographs[0]
+                  const selectedDateKey = selectedImage.taken_at || selectedImage.created_at
+                  const targetDateKey = targetImg.taken_at || targetImg.created_at
+                  const isTargetEarlier = targetDateKey <= selectedDateKey
+                  const beforeImg = isTargetEarlier ? targetImg : selectedImage
+                  const afterImg = isTargetEarlier ? selectedImage : targetImg
+                  return (
+                    <BeforeAfterViewer
+                      beforeUrl={beforeImg.image_url!}
+                      afterUrl={afterImg.image_url!}
+                      title={`مقایسه رادیولوژی — ${patientName(selectedImage)}`}
+                      procedureName={`${getTypeMeta(beforeImg.image_type).label} ↔ ${getTypeMeta(afterImg.image_type).label}`}
+                      beforeDate={toJalaliDisplay(beforeImg.taken_at || beforeImg.created_at)}
+                      afterDate={toJalaliDisplay(afterImg.taken_at || afterImg.created_at)}
+                      onClose={() => setCompareMode(false)}
+                    />
+                  )
+                })()
+              ) : (
+                <DentalRadiologyViewer
+                  imageUrl={selectedImage.image_url}
+                  title={`${patientName(selectedImage)} — ${getTypeMeta(selectedImage.image_type).label}`}
+                  toothNumber={selectedImage.tooth_number}
+                />
+              )
             ) : (
               <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-xl flex items-center justify-center overflow-hidden">
                 <Image size={48} className="text-slate-400" />

@@ -882,7 +882,7 @@ export function MobilePatientsDemo({
       {/* ── 2. FLOOT 4-SEGMENTED TABS RAIL (Obsidian & Ivory Pro) ── */}
       <div
         data-testid="floot-patient-tabs"
-        className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs"
+        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-1.5 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs"
       >
         <button
           type="button"

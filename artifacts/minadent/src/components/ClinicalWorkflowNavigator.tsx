@@ -155,9 +155,8 @@ export function ClinicalWorkflowNavigator({
           <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate">
             روند استاندارد بالینی بیمار
           </h2>
-          <span className="hidden sm:inline-block text-3xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-            مرحله {toPersianDigits(activeIndex + 1)} از {toPersianDigits(CLINICAL_WORKFLOW_STEPS.length)}:{' '}
-            {activeStep.title}
+          <span className="inline-block text-3xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+            {toPersianDigits(activeIndex + 1)}/{toPersianDigits(CLINICAL_WORKFLOW_STEPS.length)}
           </span>
         </div>
 
@@ -170,7 +169,7 @@ export function ClinicalWorkflowNavigator({
               scroll('right')
             }}
             aria-label="پیمایش روند به راست"
-            className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center transition-all press-scale touch-manipulation"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center transition-all press-scale touch-manipulation"
           >
             <ChevronRight size={16} />
           </button>
@@ -181,7 +180,7 @@ export function ClinicalWorkflowNavigator({
               scroll('left')
             }}
             aria-label="پیمایش روند به چپ"
-            className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center transition-all press-scale touch-manipulation"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center transition-all press-scale touch-manipulation"
           >
             <ChevronLeft size={16} />
           </button>
@@ -194,7 +193,7 @@ export function ClinicalWorkflowNavigator({
         tabIndex={0}
         role="tablist"
         aria-label="مراحل روند بالینی"
-        className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar py-1 px-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-xl"
+        className="flex items-center gap-2 overflow-x-auto dock-scroll no-scrollbar touch-pan-x [overscroll-behavior-x:contain] py-1 px-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-xl"
       >
         {CLINICAL_WORKFLOW_STEPS.map((step, index) => {
           const Icon = step.icon

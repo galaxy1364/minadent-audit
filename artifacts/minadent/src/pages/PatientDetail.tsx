@@ -2574,8 +2574,8 @@ export default function PatientDetail() {
           </div>
 
           {/* ═══ Tier 3: One-Stop Obsidian Glass Clinical Actions ═══ */}
-          <div className="pt-1.5 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:block">
-            <div className="patient-action-grid contents sm:grid sm:grid-cols-4 sm:gap-2.5 [&>button]:shrink-0 [&>button]:whitespace-nowrap sm:[&>button]:w-full [&>button]:min-h-[44px] [&>button]:px-3 [&>button]:flex-row">
+          <div className="pt-1.5 border-t border-white/10">
+            <div className="patient-action-grid grid grid-cols-2 sm:grid-cols-4 gap-2 [&>button]:w-full [&>button]:min-h-[44px] [&>button]:px-2.5 [&>button]:flex-row">
               {/* New Appointment */}
               <button
                 type="button"

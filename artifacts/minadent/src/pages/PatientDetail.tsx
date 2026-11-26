@@ -5643,7 +5643,7 @@ export default function PatientDetail() {
                     h.tap()
                     setSelectedRadImage(img)
                   }}
-                  className="group relative flex flex-col p-3 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80 shadow-xs hover:shadow-md transition-all-smooth cursor-pointer press-scale overflow-hidden"
+                  className="group relative flex flex-col p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-xs hover:shadow-md transition-all-smooth cursor-pointer press-scale overflow-hidden"
                 >
                   {/* Image Thumbnail Container */}
                   <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center mb-2.5">
@@ -7767,7 +7767,7 @@ export default function PatientDetail() {
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-rose-100 dark:border-rose-900/40">
                   <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
                     <input
                       type="checkbox"
@@ -7786,7 +7786,7 @@ export default function PatientDetail() {
                   />
                 </div>
 
-                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-rose-100 dark:border-rose-900/40">
                   <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
                     <input
                       type="checkbox"
@@ -7799,7 +7799,7 @@ export default function PatientDetail() {
                   <p className="text-2xs text-slate-500 leading-relaxed">ریسک استئونکروز فک (ONJ) در کشیدن و ایمپلنت</p>
                 </div>
 
-                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-rose-100 dark:border-rose-900/40">
                   <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
                     <input
                       type="checkbox"
@@ -7814,7 +7814,7 @@ export default function PatientDetail() {
                   </p>
                 </div>
 
-                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-rose-100 dark:border-rose-900/40">
                   <div className="grid grid-cols-2 gap-2">
                     <Input
                       label="فشار سیستول (mmHg)"
@@ -7833,7 +7833,7 @@ export default function PatientDetail() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-rose-100 dark:border-rose-900/40">
                   <Input
                     label="قند خون سه‌ماهه (HbA1c ٪)"
                     value={formData.diabetes_hba1c}
@@ -7844,7 +7844,7 @@ export default function PatientDetail() {
                   <p className="text-2xs text-slate-500">کنترل التیام زخم و استئواینتگریشن ایمپلنت</p>
                 </div>
 
-                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-rose-100 dark:border-rose-900/40">
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-rose-100 dark:border-rose-900/40">
                   <Select
                     label="سه‌ماهه بارداری"
                     value={formData.pregnancy_trimester}

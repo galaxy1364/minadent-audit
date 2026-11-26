@@ -2009,7 +2009,7 @@ export default function Reminders() {
                           {profile.riskFactors.map((rf, rIdx) => (
                             <span
                               key={rIdx}
-                              className="text-2xs bg-white dark:bg-slate-850 px-2 py-0.5 rounded-lg text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/40"
+                              className="text-2xs bg-white dark:bg-slate-800 px-2 py-0.5 rounded-lg text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/40"
                             >
                               • {rf}
                             </span>
@@ -2018,7 +2018,7 @@ export default function Reminders() {
                       </div>
                     )}
 
-                    <div className="mt-2 text-2xs text-slate-500 dark:text-slate-400 flex items-center gap-1 bg-white/60 dark:bg-slate-850/60 p-2 rounded-xl">
+                    <div className="mt-2 text-2xs text-slate-500 dark:text-slate-400 flex items-center gap-1 bg-white/60 dark:bg-slate-800/60 p-2 rounded-xl">
                       <span className="font-bold text-teal-600 dark:text-teal-400 shrink-0">
                         اقدام پیشنهادی هوش بالینی:
                       </span>

@@ -1881,11 +1881,11 @@ export default function Treatments() {
 
       {/* ── Segmented Navigation & Filter Rails (Obsidian & Ivory Pro) ── */}
       <div
-        className="flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
+        className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
         data-testid="floot-treatment-pills"
       >
         {/* Sub-tabs Capsule Pills in RTL Order (طرح درمان -> چارت FDI -> در حال انجام -> درمان‌های تکمیل‌شده) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-2 flex-1 justify-start">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 py-0.5 flex-1 min-w-0 justify-start">
           <button
             type="button"
             onClick={() => {

@@ -1293,12 +1293,12 @@ export default function Reminders() {
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-sm sm:text-lg font-black tracking-tight text-white">مرکز یادآوری و آلارم</h1>
                 <div
-                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shadow-2xs cursor-pointer hover:bg-emerald-500/30 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 shadow-2xs cursor-pointer hover:bg-amber-500/30 transition-colors"
                   onClick={() => setSmsSettingsModalOpen(true)}
-                  title="اعتبار شارژ پنل پیامک خدماتی"
+                  title="وضعیت اتصال پنل پیامک خدماتی"
                 >
-                  <span className="text-2xs font-bold">شارژ پیامک:</span>
-                  <span className="text-2xs font-black font-mono">۲,۸۵۰</span>
+                  <span className="text-2xs font-bold">پنل پیامک:</span>
+                  <span className="text-2xs font-black">تنظیمات اتصال</span>
                 </div>
               </div>
               <p className="text-2xs sm:text-xs text-stone-300/85 font-semibold mt-0.5">
@@ -1377,7 +1377,7 @@ export default function Reminders() {
               <span className="hidden sm:inline">ریکال و بازگشت بیمار</span>
             </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
-              {toPersianDigits(categoryCounts.hygiene || 0)} جرم‌گیری / معاینه
+              {toPersianDigits(categoryCounts.hygiene || 0)} ریکال
             </span>
           </div>
         </div>
@@ -1386,7 +1386,7 @@ export default function Reminders() {
       {/* Quick Action Pills (Daylight Pro Standard) */}
       <div
         data-testid="floot-reminders-pills"
-        className="flex items-center gap-1.5 overflow-x-auto scrollbar-none p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-xs"
+        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto scrollbar-none p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
       >
         <button
           type="button"
@@ -1394,14 +1394,14 @@ export default function Reminders() {
             h.tap()
             setFilter('all')
           }}
-          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 touch-manipulation ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 press-scale cursor-pointer transition-all shadow-xs shrink-0 touch-manipulation ${
             filter === 'all'
               ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
               : 'bg-[#FFFDF9] dark:bg-slate-900/90 text-stone-800 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700/80 font-bold shadow-2xs'
           }`}
         >
           <Bell size={14} />
-          <span>آلارم‌های هوشمند ({toPersianDigits(items.length || 5)})</span>
+          <span>آلارم‌های هوشمند ({toPersianDigits(items.length)})</span>
         </button>
 
         <button
@@ -1422,7 +1422,7 @@ export default function Reminders() {
             h.tap()
             setSmsSettingsModalOpen(true)
           }}
-          className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-50 transition-colors shrink-0"
+          className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-50 transition-colors shrink-0 touch-manipulation"
           data-testid="reminders-sms-settings-button"
         >
           <Send size={14} className="text-sky-600" />
@@ -1435,7 +1435,7 @@ export default function Reminders() {
             h.tap()
             setDeliveryLogsOpen((v) => !v)
           }}
-          className="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-200 transition-colors shrink-0"
+          className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 press-scale cursor-pointer hover:bg-slate-200 transition-colors shrink-0 touch-manipulation"
           data-testid="reminders-campaigns-button"
         >
           <FileCheck size={14} className="text-slate-500" />
@@ -1631,7 +1631,7 @@ export default function Reminders() {
       <ListPagination pagination={reminderPagination} label="یادآوری‌ها" />
 
       {/* Dual-Ledger Separation Banner (Clinic Receivables vs Independent Doctor Work Settlement) */}
-      <div className="grid grid-cols-2 gap-1.5 sm:gap-3" data-testid="dual-ledger-reminders-banner">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3" data-testid="dual-ledger-reminders-banner">
         <Card className="p-2 sm:p-4 border border-blue-200/80 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/20">
           <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
             <span className="text-[11px] sm:text-xs font-extrabold text-blue-800 dark:text-blue-200 flex items-center gap-1 truncate">

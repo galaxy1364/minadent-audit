@@ -110,5 +110,25 @@ test.describe('Global 4-Viewport Layout & Ergonomics Live Audit', () => {
     expect(findings.filter((f) => f.overflowPx > 0)).toEqual([])
     expect(findings.filter((f) => f.sub16Inputs.length > 0)).toEqual([])
     expect(findings.filter((f) => f.sub44Buttons.length > 0)).toEqual([])
+
+    // Verify Settings clinical subview ("پزشکان و یونیت‌ها") portals above header & mobile dock on iPhone
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#/settings')
+    await waitForAppReady(page)
+    await page.getByRole('button', { name: /پزشکان و یونیت‌ها/ }).click()
+    const subview = page.getByTestId('ios27-settings-fullscreen-subview')
+    await expect(subview).toBeVisible()
+    const subviewState = await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="ios27-settings-fullscreen-subview"]')
+      const backBtn = el?.querySelector('button[aria-label="بازگشت به تنظیمات"], button')
+      const rect = backBtn?.getBoundingClientRect()
+      const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null
+      return {
+        isBodyDirectChild: el?.parentElement === document.body,
+        topCoveredByHeader: Boolean(hit && !el?.contains(hit)),
+      }
+    })
+    expect(subviewState.isBodyDirectChild).toBe(true)
+    expect(subviewState.topCoveredByHeader).toBe(false)
   })
 })

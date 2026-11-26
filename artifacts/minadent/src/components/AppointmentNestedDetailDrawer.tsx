@@ -2,6 +2,7 @@
 // Zero Nested Drawers: All scheduling, clinical handoff, telephony, and SMS actions on a single flat canvas.
 
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Calendar,
   User,
@@ -78,15 +79,15 @@ export function AppointmentNestedDetailDrawer({
     onClose()
   }
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
+      className="app-modal-overlay fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
       data-testid="appointment-nested-detail-drawer"
       dir="rtl"
     >
       <div
-        className="w-full sm:max-w-xl max-h-[92vh] sm:max-h-[88vh] clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-right select-none animate-in slide-in-from-bottom duration-250"
+        className="w-full sm:max-w-xl max-h-[90dvh] sm:max-h-[88dvh] pb-safe clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-right select-none animate-in slide-in-from-bottom duration-250"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Grab Handle for Mobile */}
@@ -263,7 +264,7 @@ export function AppointmentNestedDetailDrawer({
               </div>
 
               {/* Status Progression Pipeline */}
-              <div className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-850/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-slate-800 dark:text-slate-200">
                     تغییر سریع وضعیت بیمار
@@ -435,7 +436,7 @@ export function AppointmentNestedDetailDrawer({
               h.tap()
               onClose()
             }}
-            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-black text-xs transition cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-black text-xs transition cursor-pointer touch-manipulation"
           >
             بستن
           </button>
@@ -443,4 +444,6 @@ export function AppointmentNestedDetailDrawer({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent
 }

@@ -1703,8 +1703,10 @@ export default function Settings() {
       )}
 
       {/* ═══ Universal iOS 27 Fullscreen Subview (کلیک روی هر بخش فول‌صفحه باز می‌شود) ═══ */}
-      {subView !== 'general' && (
-        <div className="fixed inset-0 z-[60] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-200" data-testid="ios27-settings-fullscreen-subview">
+      {subView !== 'general' &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[45] bg-slate-50 dark:bg-slate-950 flex flex-col animate-in fade-in slide-in-from-bottom duration-200 pb-safe" data-testid="ios27-settings-fullscreen-subview">
           <SubViewHeader
             sticky={false}
             className="shrink-0 pt-safe rounded-none"
@@ -2347,8 +2349,9 @@ export default function Settings() {
       )}
 
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* ── Modals ── */}
       <Modal

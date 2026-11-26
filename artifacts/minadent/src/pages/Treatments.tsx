@@ -2102,7 +2102,19 @@ export default function Treatments() {
                   : colorTokens.secondary[300]
               const theme = tileThemes[getHashColor(g.patientId)]
               const staggerDelay = Math.min(idx, 15) * 0.05
-              const primaryStatus = g.encounters[0]?.status || (settled ? 'completed' : 'in_progress')
+              const patTreats = treatments.filter(
+                (t) => t.patient_id === g.patientId || g.encounters.some((e) => e.id === t.encounter_id)
+              )
+              const activePatTreats = patTreats.filter((t) => t.status !== 'cancelled')
+              const derivedTreatStatus =
+                filterStatus === 'completed'
+                  ? 'completed'
+                  : activePatTreats.length > 0 && activePatTreats.every((t) => t.status === 'completed')
+                    ? 'completed'
+                    : activePatTreats.some((t) => t.status === 'in_progress')
+                      ? 'in_progress'
+                      : activePatTreats[0]?.status || 'in_progress'
+              const primaryStatus = g.encounters[0]?.status || derivedTreatStatus
               const statusLabel =
                 primaryStatus === 'completed'
                   ? 'تکمیل‌شده'
@@ -2119,10 +2131,6 @@ export default function Treatments() {
                     : primaryStatus === 'planned'
                       ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/80'
                       : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80'
-
-              const patTreats = treatments.filter(
-                (t) => t.patient_id === g.patientId || g.encounters.some((e) => e.id === t.encounter_id)
-              )
               const firstTreat = patTreats[0]
               const proc = (firstTreat as any)?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
               const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'ثبت درمان'

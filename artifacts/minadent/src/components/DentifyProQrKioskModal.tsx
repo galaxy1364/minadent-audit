@@ -55,7 +55,7 @@ export function DentifyProQrKioskModal({
       data-testid="dentify-pro-qr-kiosk-modal"
     >
       <div
-        className="w-full max-w-md clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up text-center"
+        className="w-full max-w-md clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[85dvh] pb-safe transition-transform animate-slide-up text-center"
         dir="rtl"
       >
         {/* Header matching Photo 9 */}
@@ -66,7 +66,7 @@ export function DentifyProQrKioskModal({
               h.cancel()
               onClose()
             }}
-            className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer touch-manipulation"
             aria-label="بستن پنجره"
           >
             <X size={20} />

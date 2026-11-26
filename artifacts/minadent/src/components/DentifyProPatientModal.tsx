@@ -87,7 +87,7 @@ export function DentifyProPatientModal({
       data-testid="dentify-pro-patient-modal"
     >
       <div
-        className="w-full max-w-xl clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up"
+        className="w-full max-w-xl clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[85dvh] pb-safe transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Modal Header (True RTL: Avatar + Identity on Right, Close on Left) */}

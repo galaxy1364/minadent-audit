@@ -308,7 +308,7 @@ export function DentifyProPrescriptionModal({
       className="app-modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
-        className="w-full max-w-2xl clinical-bento-card rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-right select-none"
+        className="w-full max-w-2xl clinical-bento-card rounded-3xl shadow-2xl flex flex-col max-h-[90dvh] pb-safe overflow-hidden text-right select-none"
         data-testid="dentify-pro-prescription-modal"
       >
         {/* Top Header */}

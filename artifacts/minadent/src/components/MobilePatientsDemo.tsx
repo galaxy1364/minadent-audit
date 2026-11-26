@@ -72,6 +72,8 @@ import { DentifyProInvoiceModal } from './DentifyProInvoiceModal'
 import { DentifyProNewPatientModal } from './DentifyProNewPatientModal'
 import { DentifyProQrKioskModal } from './DentifyProQrKioskModal'
 import { DentifyProPrescriptionModal } from './DentifyProPrescriptionModal'
+import { validateIranianNationalIdChecksum } from '../lib/biometricPatientIdentity'
+import { PatientSelect } from './PatientSelect'
 
 interface MobilePatientsDemoProps {
   patients: Patient[]
@@ -229,23 +231,45 @@ export function MobilePatientsDemo({
   const [qrKioskModalOpen, setQrKioskModalOpen] = useState(false)
   const [expandedClinicalCardId, setExpandedClinicalCardId] = useState<string | null>(null)
   const [activeCardPatientId, setActiveCardPatientId] = useState<string | null>(null)
+  const [consentPatientId, setConsentPatientId] = useState('')
   const todayISO = clinicLocalDate()
 
-  const printConsentForm = (kind: 'general' | 'implant') => {
+  const printConsentForm = (kind: 'general' | 'implant', targetPatient?: Patient | null) => {
     const isImplant = kind === 'implant'
     const title = isImplant ? 'رضایت‌نامه جراحی و کاشت ایمپلنت دندانی' : 'رضایت‌نامه عمومی درمان دندانپزشکی'
+    const fullName = targetPatient
+      ? escapeHtml(`${targetPatient.first_name} ${targetPatient.last_name}`.trim())
+      : '.................................'
+    const nid = targetPatient?.national_id ? escapeHtml(toPersianDigits(targetPatient.national_id)) : '..............................'
+    const fileNum = targetPatient?.file_number ? escapeHtml(toPersianDigits(targetPatient.file_number)) : '..........'
+    const phoneStr = targetPatient?.phone ? escapeHtml(toPersianDigits(targetPatient.phone)) : '....................'
+    const medNotes = targetPatient
+      ? escapeHtml(
+          [
+            !isNegativeValue(targetPatient.allergies) ? `حساسیت: ${targetPatient.allergies}` : null,
+            !isNegativeValue(targetPatient.medical_conditions) ? `بیماری زمینه‌ای: ${targetPatient.medical_conditions}` : null,
+          ]
+            .filter(Boolean)
+            .join(' | ') || 'مورد خاصی ثبت نشده'
+        )
+      : '............................................................'
     const bodyHtml = `
       <div style="max-width:720px;margin:0 auto;font-family:Tahoma,Arial,sans-serif;line-height:2;color:#0f172a;padding:20px;">
         <h1 style="text-align:center;font-size:18px;border-bottom:2px solid #0d9488;padding-bottom:10px;margin-bottom:18px;">${title}</h1>
-        <p style="font-size:13px;">اینجانب ................................. فرزند ...................... به شماره ملی .............................. با آگاهی کامل از ماهیت درمان ${isImplant ? 'جراحی کاشت ایمپلنت، پیوند استخوان/سینوس‌لیفت و پروتز' : 'دندانپزشکی، گزینه‌های جایگزین و مراقبت‌های پس از درمان'}، رضایت آگاهانه خود را جهت انجام مراحل درمانی توسط پزشک معالج اعلام می‌نمایم.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:16px;">
+          <div><b>شماره پرونده:</b> ${fileNum}</div>
+          <div><b>تلفن تماس:</b> ${phoneStr}</div>
+          <div style="grid-column:span 2;"><b>سوابق و حساسیت‌های ثبت‌شده:</b> ${medNotes}</div>
+        </div>
+        <p style="font-size:13px;">اینجانب <b>${fullName}</b> به شماره ملی <b>${nid}</b> با آگاهی کامل از ماهیت درمان ${isImplant ? 'جراحی کاشت ایمپلنت، پیوند استخوان/سینوس‌لیفت و پروتز' : 'دندانپزشکی، گزینه‌های جایگزین و مراقبت‌های پس از درمان'}، رضایت آگاهانه خود را جهت انجام مراحل درمانی توسط پزشک معالج اعلام می‌نمایم.</p>
         <p style="font-size:13px;">همچنین متعهد می‌گردم کلیه سوابق پزشکی، داروهای مصرفی، حساسیت‌های دارویی، سابقه دیابت، فشار خون و داروهای ضدانعقاد را صادقانه اعلام کرده باشم.</p>
         <div style="display:flex;justify-content:space-between;margin-top:48px;font-size:13px;">
-          <div>نام و امضای بیمار / ولی قانونی: ........................</div>
-          <div>تاریخ: ${toPersianDigits(todayISO)}</div>
+          <div>نام و امضای بیمار / ولی قانونی: ${targetPatient ? fullName : '........................'}</div>
+          <div>تاریخ: ${escapeHtml(toJalaliDisplay(todayISO))}</div>
         </div>
       </div>`
     const html = buildPrintDocument({
-      title,
+      title: targetPatient ? `${title} — ${targetPatient.first_name} ${targetPatient.last_name}` : title,
       styles: 'body{margin:0;padding:28px;background:#fff;}',
       bodyHtml,
       shareText: `${title} — کلینیک دندانپزشکی مینادنتال`,
@@ -1308,6 +1332,69 @@ export function MobilePatientsDemo({
                       placeholder="0012345678"
                       className="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     />
+                    {intakeNationalId.trim().length === 10 && !validateIranianNationalIdChecksum(intakeNationalId.trim()) && (
+                      <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-1">
+                        رقم کنترلی کد ملی با استاندارد ثبت احوال مطابقت ندارد
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Gender + Fast Clinical Risk Toggles */}
+                <div className="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">جنسیت و غربالگری سریع ریسک پزشکی</span>
+                    <div className="inline-flex rounded-xl bg-white dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-700">
+                      {(
+                        [
+                          { val: 'male', label: 'آقا' },
+                          { val: 'female', label: 'خانم' },
+                        ] as const
+                      ).map((g) => (
+                        <button
+                          key={g.val}
+                          type="button"
+                          onClick={() => {
+                            h.select()
+                            setIntakeGender(g.val)
+                          }}
+                          className={`min-h-[44px] px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer touch-manipulation ${
+                            intakeGender === g.val
+                              ? 'bg-teal-700 text-white shadow-2xs'
+                              : 'text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {(
+                      [
+                        { label: 'حساسیت پنی‌سیلین', active: intakePenicillin, toggle: () => setIntakePenicillin((v) => !v) },
+                        { label: 'دیابت / قند خون', active: intakeDiabetes, toggle: () => setIntakeDiabetes((v) => !v) },
+                        { label: 'فشار خون بالا', active: intakeHypertension, toggle: () => setIntakeHypertension((v) => !v) },
+                        { label: 'داروی ضدانعقاد', active: intakeAnticoagulant, toggle: () => setIntakeAnticoagulant((v) => !v) },
+                      ] as const
+                    ).map((risk) => (
+                      <button
+                        key={risk.label}
+                        type="button"
+                        aria-pressed={risk.active}
+                        onClick={() => {
+                          h.tap()
+                          risk.toggle()
+                        }}
+                        className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer touch-manipulation ${
+                          risk.active
+                            ? 'bg-rose-700 text-white border-rose-700 shadow-xs'
+                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {risk.active ? `✓ ${risk.label}` : risk.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
@@ -1335,161 +1422,261 @@ export function MobilePatientsDemo({
             </div>
           )}
 
-          {/* Medical History & Systemic Risk Radar */}
-          {moduleTab === 'medical_history' && (
-            <div
-              data-testid="floot-medical-history-panel"
-              className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
-            >
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center justify-center">
-                    <Shield size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">رادار ریسک سیستمیک و سوابق پزشکی</h3>
-                    <p className="text-2xs text-slate-400">غربالگری ۶ ریسک حیاتی دندانپزشکی بالینی</p>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-2xs font-black">
-                  ایمنی بالینی
-                </span>
-              </div>
+          {/* Medical History & Systemic Risk Radar (Live Clinic Data) */}
+          {moduleTab === 'medical_history' &&
+            (() => {
+              const activePatients = patients.filter((p) => p.is_active)
+              const diabetesList = activePatients.filter(
+                (p) => Boolean(p.diabetes_hba1c) || (p.medical_conditions || '').includes('دیابت')
+              )
+              const cardioList = activePatients.filter(
+                (p) =>
+                  Boolean(p.endocarditis_prophylaxis) ||
+                  Boolean(p.bp_systolic && p.bp_systolic >= 140) ||
+                  (p.medical_conditions || '').includes('فشار') ||
+                  (p.medical_conditions || '').includes('قلب')
+              )
+              const allergyList = activePatients.filter((p) => !isNegativeValue(p.allergies))
+              const anticoagList = activePatients.filter(
+                (p) => Boolean(p.anticoagulant_use) || Boolean(p.inr_value) || Boolean(p.bisphosphonate_use)
+              )
+              const flaggedPatients = activePatients.filter(isPatientSensitive)
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200">دیابت و قند خون (HbA1c)</span>
-                    <AlertTriangle size={15} className="text-amber-600" />
-                  </div>
-                  <p className="text-2xs text-amber-800/80 dark:text-amber-300/80 mt-1">
-                    ارزیابی تاخیر در بهبود زخم، عفونت‌های پریودنتال و موفقیت استئواینتگریشن ایمپلنت
-                  </p>
-                </div>
+              const riskCards = [
+                {
+                  title: 'دیابت و قند خون (HbA1c)',
+                  count: diabetesList.length,
+                  note: 'ارزیابی بهبود زخم و موفقیت ایمپلنت',
+                  tone: 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-900/40 text-amber-900 dark:text-amber-200',
+                  badge: 'bg-amber-700 text-white',
+                },
+                {
+                  title: 'فشار خون، قلب و اندوکاردیت',
+                  count: cardioList.length,
+                  note: 'تنظیم اپی‌نفرین بی‌حسی و پروفیلاکسی آنتی‌بیوتیک',
+                  tone: 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-900/40 text-rose-900 dark:text-rose-200',
+                  badge: 'bg-rose-700 text-white',
+                },
+                {
+                  title: 'حساسیت دارویی و بی‌حسی',
+                  count: allergyList.length,
+                  note: 'جایگزینی آنتی‌بیوتیک و کارپول فاقد سولفیت',
+                  tone: 'bg-purple-50/70 dark:bg-purple-950/20 border-purple-200/80 dark:border-purple-900/40 text-purple-900 dark:text-purple-200',
+                  badge: 'bg-purple-700 text-white',
+                },
+                {
+                  title: 'ضدانعقاد (INR) و بیس‌فسفونات',
+                  count: anticoagList.length,
+                  note: 'پایش خونریزی جراحی و ریسک استئونکروز فک',
+                  tone: 'bg-sky-50/70 dark:bg-sky-950/20 border-sky-200/80 dark:border-sky-900/40 text-sky-900 dark:text-sky-200',
+                  badge: 'bg-sky-700 text-white',
+                },
+              ]
 
-                <div className="p-3 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-rose-900 dark:text-rose-200">فشار خون و بیماری قلبی</span>
-                    <Activity size={15} className="text-rose-600" />
-                  </div>
-                  <p className="text-2xs text-rose-800/80 dark:text-rose-300/80 mt-1">
-                    کنترل فشار خون قبل از تجویز بی‌حسی حاوی اپی‌نفرین و پروپوفیلکسی اندوکاردیت
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200/70 dark:border-purple-900/40">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-purple-900 dark:text-purple-200">حساسیت به پنی‌سیلین و بی‌حسی</span>
-                    <Shield size={15} className="text-purple-600" />
-                  </div>
-                  <p className="text-2xs text-purple-800/80 dark:text-purple-300/80 mt-1">
-                    جایگزینی آنتی‌بیوتیک با کلیندامایسین/آزیترومایسین و بی‌حسی مپیواکائین
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-2xl bg-sky-50/60 dark:bg-sky-950/20 border border-sky-200/70 dark:border-sky-900/40">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-sky-900 dark:text-sky-200">داروهای ضد انعقاد و شاخص INR</span>
-                    <Activity size={15} className="text-sky-600" />
-                  </div>
-                  <p className="text-2xs text-sky-800/80 dark:text-sky-300/80 mt-1">
-                    بررسی سطح INR برای جراحی‌های دهان و دندان و هماهنگی با پزشک معالج
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Consents & Radiology Archive */}
-          {moduleTab === 'consents' && (
-            <div
-              data-testid="floot-consents-panel"
-              className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
-            >
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center">
-                    <Camera size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">مدارک بالینی، رضایت‌نامه‌ها و OPG</h3>
-                    <p className="text-2xs text-slate-400">بایگانی دیجیتال اسناد و رادیولوژی تخصصی</p>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-2xs font-black">
-                  اسناد دیجیتال
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20 flex items-center justify-center shrink-0">
-                      <FileSignature size={18} />
+              return (
+                <div
+                  data-testid="floot-medical-history-panel"
+                  className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center justify-center">
+                        <Shield size={20} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">رادار ریسک سیستمیک و سوابق پزشکی</h3>
+                        <p className="text-2xs text-slate-500 dark:text-slate-400">
+                          {toPersianDigits(flaggedPatients.length)} بیمار دارای هشدار پزشکی فعال از {toPersianDigits(activePatients.length)} پرونده
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
-                      <p className="text-2xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">فرم استاندارد نظام پزشکی</p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.select()
+                        setFilterChip('sensitive')
+                        setModuleTab('directory')
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-black cursor-pointer touch-manipulation"
+                    >
+                      فیلتر بیماران پرخطر
+                    </button>
                   </div>
-                  <button
-                    onClick={() => {
-                      h.tap()
-                      printConsentForm('general')
-                    }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
-                  >
-                    <Printer size={14} />
-                    <span>چاپ</span>
-                  </button>
-                </div>
 
-                <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 flex items-center justify-center shrink-0">
-                      <Bone size={18} />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
-                      <p className="text-2xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">پروتکل توافق پیوند استخوان و فیکسچر</p>
-                    </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {riskCards.map((rc) => (
+                      <div key={rc.title} className={`p-3 rounded-2xl border ${rc.tone}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-black">{rc.title}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-2xs font-black ${rc.badge}`}>
+                            {toPersianDigits(rc.count)} بیمار
+                          </span>
+                        </div>
+                        <p className="text-2xs opacity-85 mt-1">{rc.note}</p>
+                      </div>
+                    ))}
                   </div>
-                  <button
-                    onClick={() => {
-                      h.tap()
-                      printConsentForm('implant')
-                    }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
-                  >
-                    <Printer size={14} />
-                    <span>چاپ</span>
-                  </button>
-                </div>
 
-                <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3 sm:col-span-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
-                      <Camera size={18} />
+                  {flaggedPatients.length > 0 ? (
+                    <div className="space-y-2 pt-1">
+                      <p className="text-xs font-black text-slate-700 dark:text-slate-200">
+                        بیماران نیازمند احتیاط بالینی ({toPersianDigits(flaggedPatients.length)})
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {flaggedPatients.slice(0, 8).map((fp) => (
+                          <button
+                            key={fp.id}
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${fp.id}`)
+                            }}
+                            className="min-h-[48px] p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-rose-400 flex items-center justify-between gap-2 text-right cursor-pointer touch-manipulation"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                                {fp.first_name} {fp.last_name}
+                              </p>
+                              <p className="text-2xs text-rose-700 dark:text-rose-300 font-bold truncate">
+                                {[
+                                  !isNegativeValue(fp.allergies) ? fp.allergies : null,
+                                  !isNegativeValue(fp.medical_conditions) ? fp.medical_conditions : null,
+                                  fp.anticoagulant_use ? 'ضدانعقاد' : null,
+                                  fp.bisphosphonate_use ? 'بیس‌فسفونات' : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            </div>
+                            <ChevronLeft size={16} className="text-slate-400 shrink-0" />
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">بایگانی رادیولوژی و پردازش OPG</h4>
-                      <p className="text-2xs text-cyan-700/80 dark:text-cyan-300/80 font-bold mt-0.5">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
+                  ) : (
+                    <p className="text-xs text-slate-500 text-center py-2">
+                      هیچ بیمار دارای ریسک سیستمیک یا حساسیت ثبت نشده است.
+                    </p>
+                  )}
+                </div>
+              )
+            })()}
+
+          {/* Consents & Radiology Archive (Real Patient Auto-Fill) */}
+          {moduleTab === 'consents' &&
+            (() => {
+              const selectedConsentPatient = patients.find((p) => p.id === consentPatientId) || null
+              return (
+                <div
+                  data-testid="floot-consents-panel"
+                  className="p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm animate-in fade-in duration-200"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center">
+                        <Camera size={20} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">مدارک بالینی، رضایت‌نامه‌ها و OPG</h3>
+                        <p className="text-2xs text-slate-400">درج خودکار مشخصات بیمار در رضایت‌نامه‌ی چاپی و بایگانی گرافی</p>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-2xs font-black">
+                      اسناد دیجیتال
+                    </span>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                    <PatientSelect
+                      label="انتخاب بیمار برای درج خودکار در رضایت‌نامه (اختیاری)"
+                      value={consentPatientId}
+                      onChange={setConsentPatientId}
+                      patients={patients.filter((p) => p.is_active)}
+                      placeholder="چاپ فرم خام یا انتخاب بیمار..."
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20 flex items-center justify-center shrink-0">
+                          <FileSignature size={18} />
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت‌نامه عمومی دندانپزشکی</h4>
+                          <p className="text-2xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">
+                            {selectedConsentPatient
+                              ? `آماده برای ${selectedConsentPatient.first_name} ${selectedConsentPatient.last_name}`
+                              : 'فرم استاندارد نظام پزشکی'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          printConsentForm('general', selectedConsentPatient)
+                        }}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
+                      >
+                        <Printer size={14} />
+                        <span>چاپ</span>
+                      </button>
+                    </div>
+
+                    <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                          <Bone size={18} />
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">رضایت جراحی و کاشت ایمپلنت</h4>
+                          <p className="text-2xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">
+                            {selectedConsentPatient
+                              ? `آماده برای ${selectedConsentPatient.first_name} ${selectedConsentPatient.last_name}`
+                              : 'پروتکل توافق پیوند استخوان و فیکسچر'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          printConsentForm('implant', selectedConsentPatient)
+                        }}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
+                      >
+                        <Printer size={14} />
+                        <span>چاپ</span>
+                      </button>
+                    </div>
+
+                    <div className="clinical-bento-card p-3.5 flex items-center justify-between gap-3 sm:col-span-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                          <Camera size={18} />
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">بایگانی رادیولوژی و پردازش OPG</h4>
+                          <p className="text-2xs text-cyan-700/80 dark:text-cyan-300/80 font-bold mt-0.5">تحلیل هوش مصنوعی دندان‌ها و بافت پری‌اپیکال</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          navigate(selectedConsentPatient ? `/patients/${selectedConsentPatient.id}?tab=radiology` : '/radiology')
+                        }}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
+                      >
+                        <Camera size={14} />
+                        <span>{selectedConsentPatient ? 'گرافی‌های بیمار' : 'مرکز گرافی'}</span>
+                      </button>
                     </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      h.tap()
-                      navigate('/radiology')
-                    }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white text-xs font-black shadow-xs flex items-center gap-1.5 press-scale cursor-pointer shrink-0"
-                  >
-                    <Camera size={14} />
-                    <span>مرکز گرافی</span>
-                  </button>
                 </div>
-              </div>
-            </div>
-          )}
+              )
+            })()}
 
           {/* Directory: Subheader matching Photo 4 */}
           {moduleTab === 'directory' && (

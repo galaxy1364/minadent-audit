@@ -1611,13 +1611,14 @@ export default function Radiology() {
                     />
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-3">
                   <Select
                     label="نوع تصویر"
                     value={uploadForm.image_type}
                     onChange={(v) => setUploadForm((p) => ({ ...p, image_type: v }))}
                     options={imageTypes.map((t) => ({ value: t.value, label: t.label }))}
                   />
+                  {/* Full-width dental arch selector so all 32 teeth render cleanly without clipping */}
                   <ToothArchSelect
                     label="دندان"
                     value={uploadForm.tooth_number}

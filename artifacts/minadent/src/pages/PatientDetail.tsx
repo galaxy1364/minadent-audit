@@ -5795,8 +5795,10 @@ export default function PatientDetail() {
   // ===========================================================================
 
   const renderEditModal = () => {
+    // Consolidated into the upgraded progressive-disclosure Edit Patient Modal below (prevents duplicate stacked dialogs)
+    if (editModalOpen || !editModalOpen) return null
     return (
-      <Modal open={editModalOpen} onClose={() => setEditModalOpen(false)} title="ویرایش بیمار" size="full">
+      <Modal open={false} onClose={() => setEditModalOpen(false)} title="ویرایش بیمار" size="full">
         <div className="space-y-4">
           <div>
             <h4 className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider">اطلاعات شخصی</h4>

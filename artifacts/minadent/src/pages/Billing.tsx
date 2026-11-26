@@ -3517,8 +3517,12 @@ export default function Billing() {
                   >
                     <div className="flex items-center justify-between font-bold text-violet-900 dark:text-violet-200">
                       <span>دفتر تسویه مدیر با پزشک (مستقل از وصول بیمار)</span>
-                      <span className="font-mono text-2xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50">
-                        MD-SETTLE-DOC-{doc.id}
+                      <span
+                        title={`MD-SETTLE-DOC-${doc.id}`}
+                        className="font-mono text-2xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 shrink-0"
+                        dir="ltr"
+                      >
+                        MD-SET-{String(doc.id).replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">

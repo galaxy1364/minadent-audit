@@ -15,7 +15,7 @@
  * دیده شد: هر فک یک ردیف پیوسته، برچسب ربع‌دار زیر هر دندان، و خط وسط
  * دهان بین دو نیمه.
  */
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { ToothGlyph } from './ToothGlyph'
 import { toothLabel, toothSideLabel } from '../lib/toothLabel'
 import { PalmerMark } from './PalmerMark'
@@ -53,66 +53,74 @@ export function ToothArchSelect({
   const lower = primary ? lowerRowPrimary : lowerRow
   const selected = Number(value)
 
-  const glyphSize = jawView === 'all' ? 40 : 46
+  const glyphSize = jawView === 'all' ? 36 : 42
 
-  const renderRow = (row: ToothEntry[], jaw: 'upper' | 'lower') => (
-    /* MOD-FIX-013: dir="ltr" is the whole fix for the mirrored arch.
-       A dental chart is drawn as if you are facing the patient, so the
-       patient's RIGHT belongs on the viewer's LEFT. The row data is
-       already in that order (UR8…UR1 | UL1…UL8), but the container
-       inherited dir="rtl" from the app shell, and an RTL flex row lays
-       its first item on the right — flipping the entire mouth. Mehdi
-       tapped what he read as the patient's upper right and got UL1. */
-    <div dir="ltr" className="flex items-center gap-0.5 dock-scroll overflow-x-auto py-1">
-      {row.map((t, i) => (
-        <div key={t.fdi} className="flex items-center shrink-0">
-          {/* Same midline rule as the numeric picker — one divider, at the
-              real boundary between the two sides. See MOD-FIX-006. */}
-          {isMidlineStart(row, i) && (
-            <div className="flex items-center gap-1 shrink-0 px-1">
-              <span className={`text-xl font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
-                {jaw === 'upper' ? '┘' : '┐'}
-              </span>
-              <div className="w-px h-12 bg-slate-300 dark:bg-slate-500 mx-1 shrink-0" />
-              <span className={`text-xl font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
-                {jaw === 'upper' ? '└' : '┌'}
-              </span>
-            </div>
-          )}
-          <button
-            type="button"
-            aria-label={`دندان ${toothLabel(t.fdi)}`}
-            onClick={() => {
-              chimes.playPop()
-              h.select()
-              onChange(String(t.fdi))
-            }}
-            className={`shrink-0 flex flex-col items-center rounded-lg p-0.5 transition-all-smooth press-scale ${
-              selected === t.fdi ? 'bg-primary-50 ring-2 ring-primary-400' : ''
-            }`}
-          >
-            {jaw === 'lower' && (
-              <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mb-0.5 select-none">
-                {toPersianDigits(t.palmer)}
-              </span>
+  const renderRow = (row: ToothEntry[], jaw: 'upper' | 'lower') => {
+    const desktopGridClass = primary
+      ? 'sm:grid sm:grid-cols-[repeat(5,minmax(0,1fr))_auto_repeat(5,minmax(0,1fr))] sm:overflow-visible'
+      : 'sm:grid sm:grid-cols-[repeat(8,minmax(0,1fr))_auto_repeat(8,minmax(0,1fr))] sm:overflow-visible'
+
+    return (
+      /* MOD-FIX-013: dir="ltr" is the whole fix for the mirrored arch.
+         A dental chart is drawn as if you are facing the patient, so the
+         patient's RIGHT belongs on the viewer's LEFT. On Windows/Desktop (sm+),
+         a responsive 8+1+8 (or 5+1+5) grid ensures ALL 32 teeth fit 100%
+         simultaneously with zero clipping or horizontal scroll. */
+      <div
+        dir="ltr"
+        data-testid={`tooth-arch-row-${jaw}`}
+        className={`flex items-center gap-0.5 dock-scroll overflow-x-auto touch-pan-x [overscroll-behavior-x:contain] py-1 ${desktopGridClass}`}
+      >
+        {row.map((t, i) => (
+          <React.Fragment key={t.fdi}>
+            {/* Same midline rule as the numeric picker — one divider, at the
+                real boundary between the two sides. See MOD-FIX-006. */}
+            {isMidlineStart(row, i) && (
+              <div className="flex items-center justify-center gap-0.5 sm:gap-0.5 shrink-0 px-0.5 sm:px-0.5">
+                <span className={`text-base sm:text-sm font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
+                  {jaw === 'upper' ? '┘' : '┐'}
+                </span>
+                <div className="w-px h-10 sm:h-11 bg-slate-300 dark:bg-slate-500 mx-0.5 shrink-0" />
+                <span className={`text-base sm:text-sm font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
+                  {jaw === 'upper' ? '└' : '┌'}
+                </span>
+              </div>
             )}
-            <ToothGlyph
-              number={t.fdi}
-              condition={conditions?.[t.fdi]?.condition ?? 'healthy'}
-              surfaces={conditions?.[t.fdi]?.surfaces ?? []}
-              size={glyphSize}
-              selected={selected === t.fdi}
-            />
-            {jaw === 'upper' && (
-              <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mt-0.5 select-none">
-                {toPersianDigits(t.palmer)}
-              </span>
-            )}
-          </button>
-        </div>
-      ))}
-    </div>
-  )
+            <button
+              type="button"
+              aria-label={`دندان ${toothLabel(t.fdi)}`}
+              onClick={() => {
+                chimes.playPop()
+                h.select()
+                onChange(String(t.fdi))
+              }}
+              className={`shrink-0 sm:shrink sm:w-full sm:min-w-0 flex flex-col items-center justify-center rounded-lg p-0.5 sm:px-0 sm:py-0.5 transition-all-smooth press-scale sm:[&_svg]:w-full sm:[&_svg]:max-w-[34px] sm:[&_svg]:h-auto ${
+                selected === t.fdi ? 'bg-primary-50 ring-2 ring-primary-400' : ''
+              }`}
+            >
+              {jaw === 'lower' && (
+                <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mb-0.5 select-none">
+                  {toPersianDigits(t.palmer)}
+                </span>
+              )}
+              <ToothGlyph
+                number={t.fdi}
+                condition={conditions?.[t.fdi]?.condition ?? 'healthy'}
+                surfaces={conditions?.[t.fdi]?.surfaces ?? []}
+                size={glyphSize}
+                selected={selected === t.fdi}
+              />
+              {jaw === 'upper' && (
+                <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mt-0.5 select-none">
+                  {toPersianDigits(t.palmer)}
+                </span>
+              )}
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div>

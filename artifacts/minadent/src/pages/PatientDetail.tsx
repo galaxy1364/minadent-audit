@@ -2767,8 +2767,8 @@ export default function PatientDetail() {
             </div>
 
             {/* Quick Specialized Clinical Protocols Rail */}
-            <div className="contents sm:mt-2.5 sm:pt-2 sm:border-t sm:border-slate-100 dark:sm:border-slate-800/60 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto sm:no-scrollbar sm:py-1 text-right">
-              <span className="text-2xs font-black text-purple-700 dark:text-purple-300 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی بالینی:</span>
+            <div className="mt-2.5 pt-2.5 border-t border-white/15 flex flex-wrap items-center gap-2 text-right">
+              <span className="text-2xs font-black text-amber-200 shrink-0 ml-1 whitespace-nowrap">ابزارهای ایمنی بالینی:</span>
 
               <button
                 type="button"
@@ -2776,7 +2776,7 @@ export default function PatientDetail() {
                   h.tap()
                   setAnestheticModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-amber-500/10 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800/80 hover:bg-amber-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-white/95 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/80 hover:bg-amber-50 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap shadow-2xs"
                 title="محاسبه‌گر دوز حداکثر بی‌حسی موضعی و سقف اپی‌نفرین قلبی بر اساس وزن بیمار"
                 aria-label="محاسبه‌گر دوز بی‌حسی موضعی"
               >
@@ -2790,7 +2790,7 @@ export default function PatientDetail() {
                   h.tap()
                   setEndoSafetyModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300/60 dark:border-rose-800/80 hover:bg-rose-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-white/95 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 border border-rose-200/80 dark:border-rose-800/80 hover:bg-rose-50 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap shadow-2xs"
                 title="پروتکل ایمنی شستشوی روت‌کانال، جلوگیری از تزریق ناخواسته هیپوکلریت و پیشگیری از رسوب سمی PCA"
                 aria-label="پروتکل ایمنی شستشوی روت‌کانال"
               >
@@ -2804,7 +2804,7 @@ export default function PatientDetail() {
                   h.tap()
                   setAllOnFourModalOpen(true)
                 }}
-                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-purple-500/10 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-300/60 dark:border-purple-800/80 hover:bg-purple-500/20 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-2xs font-bold bg-white/95 dark:bg-purple-950/60 text-purple-900 dark:text-purple-200 border border-purple-200/80 dark:border-purple-800/80 hover:bg-purple-50 transition-colors shrink-0 press-scale touch-manipulation cursor-pointer whitespace-nowrap shadow-2xs"
                 title="طرح درمان بازسازی کامل فک All-on-4 و All-on-6، محاسبه اسپرد AP، آستانه کانتلیور و بارگذاری فوری"
                 aria-label="بیومکانیک All-on-4 و All-on-6"
               >

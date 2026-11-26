@@ -2217,8 +2217,8 @@ export default function PatientDetail() {
               </div>
             </div>
 
-            {/* Single-Row Phone + Cheques + Financial Balance Rail */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:shrink-0 sm:self-center">
+            {/* Phone + Cheques + Financial Balance Rail */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:self-center">
               {patient.phone && (
                 <div className="shrink-0 inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/[0.08] border border-white/15 text-2xs">
                   <span className="font-mono font-bold text-white px-1.5 whitespace-nowrap" dir="ltr">

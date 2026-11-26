@@ -825,7 +825,7 @@ export function MobilePatientsDemo({
             }}
             className="p-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/15 active:scale-95 border border-amber-300/20 text-right transition-all cursor-pointer flex flex-col justify-between touch-manipulation"
           >
-            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">دارای طرح اقساط</span>
+            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block leading-tight">طرح‌های اقساط</span>
             <span className="sr-only">دارای طرح درمان</span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(metrics.withPlansCount)} پرونده
@@ -1950,8 +1950,8 @@ export function MobilePatientsDemo({
                           </div>
 
                           {/* ── Row 2: Scannable Metadata + Only Non-Zero Active Work Chips + Progressive Disclosure Toggle ── */}
-                          <div className="flex items-center justify-between gap-2 w-full">
-                            <div className="flex items-center justify-start gap-1.5 flex-nowrap overflow-x-auto no-scrollbar min-w-0 text-2xs sm:text-xs text-slate-600 dark:text-slate-400 font-bold">
+                          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 w-full">
+                            <div className="flex items-center justify-start gap-1.5 flex-wrap sm:flex-nowrap sm:overflow-x-auto no-scrollbar touch-pan-x [overscroll-behavior-x:contain] min-w-0 flex-1 text-2xs sm:text-xs text-slate-600 dark:text-slate-400 font-bold">
                               <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 whitespace-nowrap shrink-0">
                                 {patient.birth_date
                                   ? `${toPersianDigits(Math.max(1, new Date().getFullYear() - new Date(patient.birth_date).getFullYear()))} ساله`

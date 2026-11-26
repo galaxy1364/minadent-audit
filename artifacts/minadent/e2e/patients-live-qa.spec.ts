@@ -58,6 +58,7 @@ test.describe('Patients Module Live Browser QA (Desktop + Mobile)', () => {
     await firstCard.locator('button[title="مشاهده پرونده کامل ۳۶۰ درجه"]').click()
     await waitForAppReady(page)
     await expect(page.getByText('نمای کلی').first()).toBeVisible()
+    await expect(page.getByTestId('patient-overview-snapshot')).toBeVisible()
     await expect(page.getByText('بالینی').first()).toBeVisible()
     await expect(page.getByText('مالی').first()).toBeVisible()
 

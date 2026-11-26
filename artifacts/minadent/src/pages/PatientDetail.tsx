@@ -2848,8 +2848,93 @@ export default function PatientDetail() {
   const renderOverview = () => {
     if (!patient) return null
     const age = calculateAge(patient.birth_date)
+    const todayStr = clinicLocalDate()
+    const nextAppt = appointments
+      .filter((a) => ((a as any).appointment_date || a.date || '') >= todayStr && a.status !== 'cancelled')
+      .sort((a, b) => (((a as any).appointment_date || a.date || '').localeCompare((b as any).appointment_date || b.date || '')))[0]
+    const plannedTrts = treatments.filter((t) => t.status === 'planned').length
+    const completedTrts = treatments.filter((t) => t.status === 'completed').length
+    const openLabs = labOrders.filter((l) => l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled').length
+    const activeImpls = implantCases.filter((c) => c.stage !== 'completed' && c.stage !== 'cancelled').length
+
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="space-y-3">
+        {/* 360° Live Patient Snapshot Strip (Global Dental PMS Overview) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2" data-testid="patient-overview-snapshot">
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              switchTab('appointments')
+            }}
+            className="p-3 rounded-2xl bg-teal-50/80 dark:bg-teal-950/35 border border-teal-200/80 dark:border-teal-800/60 text-right hover:border-teal-400 transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-2xs font-bold text-teal-800 dark:text-teal-300 block">نوبت آتی</span>
+            <strong className="text-xs sm:text-sm font-black text-teal-950 dark:text-white mt-0.5 block truncate">
+              {nextAppt
+                ? `${toJalaliString((nextAppt as any).appointment_date || nextAppt.date || '')} · ${toPersianDigits(nextAppt.start_time || '')}`
+                : 'نوبت آتی ندارد'}
+            </strong>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              switchTab('treatments')
+            }}
+            className="p-3 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 text-right hover:border-indigo-400 transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-2xs font-bold text-indigo-800 dark:text-indigo-300 block">درمان و طرح درمان</span>
+            <strong className="text-xs sm:text-sm font-black text-indigo-950 dark:text-white mt-0.5 block truncate">
+              {toPersianDigits(completedTrts)} انجام · {toPersianDigits(plannedTrts)} طرح
+            </strong>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              switchTab(openLabs > 0 ? 'labOrders' : 'implants')
+            }}
+            className="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 text-right hover:border-amber-400 transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-2xs font-bold text-amber-800 dark:text-amber-300 block">لابراتوار و ایمپلنت</span>
+            <strong className="text-xs sm:text-sm font-black text-amber-950 dark:text-white mt-0.5 block truncate">
+              {toPersianDigits(openLabs)} لاب · {toPersianDigits(activeImpls)} ایمپلنت
+            </strong>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
+              switchTab('payments')
+            }}
+            className={`p-3 rounded-2xl border text-right transition-all cursor-pointer touch-manipulation ${
+              patientBalance.balance > 0
+                ? 'bg-rose-50/85 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800 hover:border-rose-400'
+                : 'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800 hover:border-emerald-400'
+            }`}
+          >
+            <span
+              className={`text-2xs font-bold block ${
+                patientBalance.balance > 0 ? 'text-rose-800 dark:text-rose-300' : 'text-emerald-800 dark:text-emerald-300'
+              }`}
+            >
+              تراز مالی پرونده
+            </span>
+            <strong
+              className={`text-xs sm:text-sm font-black font-mono mt-0.5 block truncate ${
+                patientBalance.balance > 0 ? 'text-rose-700 dark:text-rose-200' : 'text-emerald-800 dark:text-emerald-200'
+              }`}
+            >
+              {patientBalance.balance > 0 ? `${formatCurrency(patientBalance.balance)} ت بدهی` : 'تسویه کامل'}
+            </strong>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {/* Personal Info */}
         <OverviewAccordion
           title="اطلاعات شخصی بیمار"
@@ -3234,6 +3319,7 @@ export default function PatientDetail() {
             )}
           </OverviewAccordion>
         )}
+        </div>
       </div>
     )
   }

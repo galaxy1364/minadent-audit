@@ -130,5 +130,25 @@ test.describe('Global 4-Viewport Layout & Ergonomics Live Audit', () => {
     })
     expect(subviewState.isBodyDirectChild).toBe(true)
     expect(subviewState.topCoveredByHeader).toBe(false)
+
+    // Verify Dashboard Quick Payment modal opens on iPhone with real patient selector & zero fake defaults
+    await page.goto('/')
+    await waitForAppReady(page)
+    await page.getByRole('button', { name: 'پرداخت سریع' }).click()
+    const payModal = page.getByTestId('dentify-pro-payment-modal')
+    await expect(payModal).toBeVisible()
+    const payCheck = await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="dentify-pro-payment-modal"]')
+      const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth)
+      const select = el?.querySelector('select') as HTMLSelectElement | null
+      return {
+        isBodyDirectChild: el?.parentElement === document.body,
+        overflowPx,
+        hasEnabledPatientSelect: Boolean(select && !select.disabled),
+      }
+    })
+    expect(payCheck.isBodyDirectChild).toBe(true)
+    expect(payCheck.overflowPx).toBe(0)
+    expect(payCheck.hasEnabledPatientSelect).toBe(true)
   })
 })

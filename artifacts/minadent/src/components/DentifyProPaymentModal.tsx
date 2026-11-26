@@ -13,34 +13,43 @@ import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import type { Patient } from '../types'
 
 export interface DentifyProPaymentModalProps {
   open: boolean
   onClose: () => void
+  patientId?: string
   patientName?: string
   patientFileCode?: string
   currentDebt?: number
+  patients?: Patient[]
+  patientDebtMap?: Record<string, number>
   onSuccess?: (payment: {
+    patientId?: string
     patientName: string
     method: 'pos' | 'card_to_card' | 'cash'
     amount: number
     referenceNumber: string
     description: string
-  }) => void
+  }) => void | Promise<void>
 }
 
 export function DentifyProPaymentModal({
   open,
   onClose,
+  patientId,
   patientName = 'بیمار انتخاب‌نشده',
   patientFileCode = '—',
-  currentDebt = 16500000,
+  currentDebt = 0,
+  patients = [],
+  patientDebtMap,
   onSuccess,
 }: DentifyProPaymentModalProps) {
+  const [selectedPatientId, setSelectedPatientId] = useState<string>(patientId || '')
   const [selectedMethod, setSelectedMethod] = useState<'pos' | 'card_to_card' | 'cash'>('pos')
-  const [amountStr, setAmountStr] = useState<string>('5000000')
-  const [referenceNumber, setReferenceNumber] = useState<string>('83918247')
-  const [description, setDescription] = useState<string>('تسویه قسط درمانی / بیعانه')
+  const [amountStr, setAmountStr] = useState<string>('')
+  const [referenceNumber, setReferenceNumber] = useState<string>('')
+  const [description, setDescription] = useState<string>('تسویه درمان / بیعانه')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
@@ -48,10 +57,28 @@ export function DentifyProPaymentModal({
 
   if (!open) return null
 
+  const activePatient =
+    patients.length > 0
+      ? patients.find((p) => p.id === (selectedPatientId || patientId)) || patients[0]
+      : undefined
+  const resolvedPatientId = activePatient?.id || patientId
+  const resolvedPatientName = activePatient
+    ? `${activePatient.first_name} ${activePatient.last_name}`.trim()
+    : patientName
+  const resolvedFileCode = activePatient?.file_number || patientFileCode
+  const resolvedDebt =
+    resolvedPatientId && patientDebtMap && resolvedPatientId in patientDebtMap
+      ? patientDebtMap[resolvedPatientId]
+      : currentDebt
+
   const amountNumber = parseInt(amountStr.replace(/[^0-9]/g, ''), 10) || 0
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (patients.length > 0 && !resolvedPatientId) {
+      showToast('error', 'لطفاً بیمار را انتخاب کنید')
+      return
+    }
     if (amountNumber <= 0) {
       showToast('error', 'لطفاً مبلغ پرداختی معتبر وارد کنید')
       return
@@ -59,11 +86,11 @@ export function DentifyProPaymentModal({
 
     h.success()
     setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
+    try {
       if (onSuccess) {
-        onSuccess({
-          patientName,
+        await onSuccess({
+          patientId: resolvedPatientId,
+          patientName: resolvedPatientName,
           method: selectedMethod,
           amount: amountNumber,
           referenceNumber,
@@ -71,8 +98,14 @@ export function DentifyProPaymentModal({
         })
       }
       showToast('success', `تراکنش ${toPersianDigits(formatCurrency(amountNumber))} تومانی با موفقیت در صندوق ثبت شد`)
+      setAmountStr('')
+      setReferenceNumber('')
       onClose()
-    }, 400)
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'خطا در ثبت پرداخت')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const modalContent = (
@@ -84,7 +117,7 @@ export function DentifyProPaymentModal({
       data-testid="dentify-pro-payment-modal"
     >
       <div
-        className="w-full max-w-lg clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-transform animate-slide-up"
+        className="w-full max-w-lg clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[85dvh] pb-safe transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header Matching Photo 1 */}
@@ -112,7 +145,7 @@ export function DentifyProPaymentModal({
               h.cancel()
               onClose()
             }}
-            className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer touch-manipulation"
             aria-label="بستن پنجره"
           >
             <X size={20} />
@@ -127,12 +160,28 @@ export function DentifyProPaymentModal({
               انتخاب بیمار
             </label>
             <div className="relative">
-              <select
-                disabled
-                className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
-              >
-                <option>{`${patientName} (${patientFileCode})`}</option>
-              </select>
+              {patients.length > 0 ? (
+                <select
+                  aria-label="انتخاب بیمار"
+                  value={resolvedPatientId || ''}
+                  onChange={(e) => setSelectedPatientId(e.target.value)}
+                  className="w-full min-h-[44px] h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                >
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {`${p.first_name} ${p.last_name}${p.file_number ? ` (${p.file_number})` : ''}`}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select
+                  disabled
+                  aria-label="بیمار انتخاب‌شده"
+                  className="w-full min-h-[44px] h-12 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                >
+                  <option>{`${resolvedPatientName} (${resolvedFileCode})`}</option>
+                </select>
+              )}
             </div>
           </div>
 
@@ -219,9 +268,9 @@ export function DentifyProPaymentModal({
               type="text"
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
-              className="w-full h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full min-h-[44px] h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               dir="ltr"
-              placeholder="مثال: ۸۳۹۱۸۲۴۷"
+              placeholder="شماره پیگیری تراکنش"
             />
           </div>
 
@@ -234,8 +283,8 @@ export function DentifyProPaymentModal({
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              placeholder="تسویه قسط درمانی / بیعانه"
+              className="w-full min-h-[44px] h-12 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="تسویه درمان / بیعانه"
             />
           </div>
 
@@ -243,7 +292,7 @@ export function DentifyProPaymentModal({
           <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 flex items-center justify-between text-2xs font-bold text-amber-800 dark:text-amber-200">
             <span>مانده بدهی فعلی پرونده:</span>
             <span className="font-mono text-xs font-black">
-              {toPersianDigits(formatCurrency(currentDebt))} تومان
+              {toPersianDigits(formatCurrency(resolvedDebt))} تومان
             </span>
           </div>
 

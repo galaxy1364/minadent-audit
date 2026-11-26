@@ -39,6 +39,7 @@ import {
   fetchLabOrders,
   fetchImplantCases,
   fetchCheques,
+  createPayment,
 } from '../lib/api'
 import { calcAllPatientBalances, isPaymentCounted } from '../lib/finance'
 import { subscribeSync } from '../lib/sync'
@@ -860,7 +861,35 @@ function AdminDashboard({ role }: { role: string }) {
       <DentifyProPalmerChartModal open={palmerChartOpen} onClose={() => setPalmerChartOpen(false)} />
       <DentifyProCampaignsModal open={campaignsOpen} onClose={() => setCampaignsOpen(false)} />
       <DentifyProSmsSettingsModal open={smsSettingsOpen} onClose={() => setSmsSettingsOpen(false)} />
-      <DentifyProPaymentModal open={paymentModalOpen} onClose={() => setPaymentModalOpen(false)} />
+      <DentifyProPaymentModal
+        open={paymentModalOpen}
+        onClose={() => setPaymentModalOpen(false)}
+        patients={patients}
+        patientDebtMap={Object.fromEntries(
+          Array.from(calcAllPatientBalances(payments, treatments, implantCases).byPatient.entries()).map(
+            ([pid, bal]) => [pid, bal.balance]
+          )
+        )}
+        onSuccess={async ({ patientId, method, amount, referenceNumber, description }) => {
+          if (!patientId) return
+          await createPayment({
+            clinic_id: profile?.clinic_id || '',
+            patient_id: patientId,
+            amount,
+            payment_method: method,
+            payment_date: clinicLocalDate(),
+            reference: referenceNumber || null,
+            notes: description || null,
+            status: 'completed',
+            created_by: profile?.id || null,
+            treatment_id: null,
+            doctor_id: null,
+            encounter_id: null,
+            implant_case_id: null,
+          })
+          await loadData(false, true)
+        }}
+      />
       <DentifyProPrescriptionModal open={prescriptionModalOpen} onClose={() => setPrescriptionModalOpen(false)} />
       <DentifyProImplantProtocolModal open={implantProtocolOpen} onClose={() => setImplantProtocolOpen(false)} />
       <DentifyProLabWorkOrderModal open={labWorkOrderOpen} onClose={() => setLabWorkOrderOpen(false)} />

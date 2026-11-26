@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBackDismiss } from '../lib/useBackDismiss'
+import { clinicLocalDate } from '../lib/clinicDate'
 
 // iOS edge-swipe-back / Android back gesture closes the AI modal instead of
 // navigating the page underneath it away. A separate component so the hook
@@ -350,7 +351,7 @@ export function PersianClinicAiAssistant() {
             patient_id: patient.id,
             doctor_id: defaultDoctorId,
             unit_id: null,
-            date: parsedAction.date || new Date().toISOString().slice(0, 10),
+            date: parsedAction.date || clinicLocalDate(),
             start_time: parsedAction.time || '17:00',
             end_time: '17:30',
             duration_minutes: 30,
@@ -367,7 +368,7 @@ export function PersianClinicAiAssistant() {
             clinic_id: CLINIC_ID,
             patient_id: patient.id,
             amount: parsedAction.amount || 0,
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: clinicLocalDate(),
             payment_method: parsedAction.paymentMethod || 'card',
             reference: 'ثبت صوتی/هوشمند AI',
             created_by: null,
@@ -384,7 +385,7 @@ export function PersianClinicAiAssistant() {
         case 'create_installment_plan': {
           const total = parsedAction.amount || 10_000_000
           const count = parsedAction.installmentsCount || 4
-          const today = new Date().toISOString().slice(0, 10)
+          const today = clinicLocalDate()
           const schedule = buildSchedule(total, count, today)
 
           await createPaymentPlan(

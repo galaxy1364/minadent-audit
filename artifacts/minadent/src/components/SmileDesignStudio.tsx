@@ -5,6 +5,7 @@ import { evaluateSmileDynamics, SmileAssessmentReport, SmileArcType } from '../l
 import { analyzeDigitalSmileDesign, VitaShade } from '../lib/digitalSmileDesign'
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { h } from '../lib/haptics'
 import { createSmileDesignCase } from '../lib/api'
 import { Sparkles, Smile, CheckCircle2, Copy, Sliders, Scissors } from 'lucide-react'
@@ -119,7 +120,7 @@ export function SmileDesignStudio({
       await createSmileDesignCase({
         patient_id: patientId,
         doctor_id: null,
-        exam_date: new Date().toISOString().split('T')[0],
+        exam_date: clinicLocalDate(),
         gender,
         central_incisor_width_mm: centralWidthMm,
         central_incisor_length_mm: centralLengthMm,

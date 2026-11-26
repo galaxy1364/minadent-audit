@@ -5,6 +5,7 @@ import { evaluateDigitalOcclusion, ToothForceReading, DigitalOcclusionReport } f
 import { Card, Button, Badge, showToast } from './ui'
 import { h } from '../lib/haptics'
 import { createTScanRecording } from '../lib/api'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { Sliders, AlertTriangle, CheckCircle2, Zap, Clock, Copy, Printer, Save, Loader2, Target } from 'lucide-react'
 
 interface TScanOcclusionStudioProps {
@@ -294,7 +295,7 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
       await createTScanRecording({
         patient_id: patientId,
         doctor_id: null,
-        recording_date: new Date().toISOString().split('T')[0],
+        recording_date: clinicLocalDate(),
         left_side_force_percent: leftSideForcePercent,
         right_side_force_percent: rightSideForcePercent,
         anterior_force_percent: anteriorForcePercent,

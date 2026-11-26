@@ -12,6 +12,7 @@ import { createRadiologyImage, addTimelineEntry } from '../lib/api'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { toPersianDigits } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 
 export interface DocumentScannerModalProps {
   open: boolean
@@ -99,7 +100,7 @@ export function DocumentScannerModal({
   const [category, setCategory] = useState(initialCategory)
   const [description, setDescription] = useState('')
   const [toothNumber, setToothNumber] = useState('')
-  const [takenAt, setTakenAt] = useState(new Date().toISOString().slice(0, 10))
+  const [takenAt, setTakenAt] = useState(() => clinicLocalDate())
   const [notes, setNotes] = useState('')
 
   const [currentFile, setCurrentFile] = useState<File | null>(null)

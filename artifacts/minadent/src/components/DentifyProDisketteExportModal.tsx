@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { InsuranceClaimWithRelations } from '../types'
@@ -83,7 +84,7 @@ export function DentifyProDisketteExportModal({
 
   const generateDisketteFormat = () => {
     // Format standard text specification for Iranian health insurance claims
-    const header = `H|CLINIC_MINADENT|${new Date().toISOString().slice(0, 10)}|${claims.length}|${totalAmount}`
+    const header = `H|CLINIC_MINADENT|${clinicLocalDate()}|${claims.length}|${totalAmount}`
     const details = claims.map((c, idx) => {
       const pName = c.patient ? `${c.patient.first_name} ${c.patient.last_name}` : 'Patient'
       const nid = c.patient?.national_id || '0000000000'
@@ -99,7 +100,7 @@ export function DentifyProDisketteExportModal({
     h.confirm()
     let content = ''
     let mimeType = 'text/plain'
-    let filename = `insurance-claims-${new Date().toISOString().slice(0, 10)}`
+    let filename = `insurance-claims-${clinicLocalDate()}`
 
     if (exportFormat === 'excel') {
       content = generateCsvData()

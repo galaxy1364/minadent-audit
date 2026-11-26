@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import { evaluatePeriodontalPlasticSurgery, PeriodontalPlasticReport } from '../lib/periodontalPlasticSurgeryEngine'
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { h } from '../lib/haptics'
 import { createPerioPlasticCase } from '../lib/api'
 import {
@@ -180,7 +181,7 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
       await createPerioPlasticCase({
         patient_id: patientId,
         doctor_id: null,
-        exam_date: new Date().toISOString().split('T')[0],
+        exam_date: clinicLocalDate(),
         tooth_fdi: toothFdi,
         is_aesthetic_zone: isAestheticZone,
         buccal_recession_depth_mm: buccalRecessionDepthMm,

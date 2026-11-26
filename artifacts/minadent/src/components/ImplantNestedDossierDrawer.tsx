@@ -25,6 +25,7 @@ import { FlootNestedDrawer } from './FlootNestedDrawer'
 import { ImplantCaseWithRelations, Patient, Doctor } from '../types'
 import { toothLabel } from '../lib/toothLabel'
 import { formatCurrency, toPersianDigits, toJalaliDisplay } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { implantMilestones, nextImplantAction, implantPhase } from '../lib/implantMilestones'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
@@ -64,7 +65,7 @@ export function ImplantNestedDossierDrawer({
   const pat = patient || implantCase.patient
   const patientDisplayName = pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار نامشخص'
   const tooth = implantCase.tooth_number ? toothLabel(implantCase.tooth_number) : 'نامشخص'
-  const today = new Date().toISOString().slice(0, 10)
+  const today = clinicLocalDate()
   const milestones = implantMilestones(implantCase as never, today)
   const nextAction = nextImplantAction(implantCase as never, today)
   const phase = implantPhase(implantCase as never, today)

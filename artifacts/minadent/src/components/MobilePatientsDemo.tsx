@@ -879,10 +879,10 @@ export function MobilePatientsDemo({
         </div>
       </div>
 
-      {/* ── 2. FLOOT 4-SEGMENTED TABS RAIL (Obsidian & Ivory Pro) ── */}
+      {/* ── 2. SINGLE-LINE COMPACT 4-TAB + FILTER/SEARCH RAIL ── */}
       <div
         data-testid="floot-patient-tabs"
-        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-1.5 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs"
+        className="flex items-center gap-1 p-1 rounded-2xl bg-stone-200/70 dark:bg-slate-900/80 border border-stone-300/60 dark:border-slate-800 shadow-xs"
       >
         <button
           type="button"
@@ -908,65 +908,74 @@ export function MobilePatientsDemo({
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setModuleTab('directory')
-          }}
-          className={`shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
-            moduleTab === 'directory'
-              ? 'bg-indigo-700 text-white border border-indigo-700 font-black shadow-sm'
-              : 'bg-indigo-50/90 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 border border-indigo-200/80 dark:border-indigo-800/60 font-bold'
-          }`}
-        >
-          بیماران
-        </button>
+        <div className="grid grid-cols-4 sm:flex items-center gap-1 flex-1 min-w-0">
+          <button
+            type="button"
+            aria-label="بیماران"
+            onClick={() => {
+              h.select()
+              setModuleTab('directory')
+            }}
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all press-scale cursor-pointer touch-manipulation ${
+              moduleTab === 'directory'
+                ? 'bg-indigo-700 text-white border border-indigo-700 font-black shadow-sm'
+                : 'bg-indigo-50/90 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 border border-indigo-200/80 dark:border-indigo-800/60 font-bold'
+            }`}
+          >
+            بیماران
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setModuleTab('quick_intake')
-          }}
-          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
-            moduleTab === 'quick_intake'
-              ? 'bg-emerald-700 text-white border border-emerald-700 font-black shadow-sm'
-              : 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 border border-emerald-200/80 dark:border-emerald-800/60 font-bold'
-          }`}
-        >
-          پذیرش سریع
-        </button>
+          <button
+            type="button"
+            aria-label="پذیرش سریع"
+            onClick={() => {
+              h.select()
+              setModuleTab('quick_intake')
+            }}
+            className={`min-h-[44px] px-1.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all press-scale cursor-pointer touch-manipulation ${
+              moduleTab === 'quick_intake'
+                ? 'bg-emerald-700 text-white border border-emerald-700 font-black shadow-sm'
+                : 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 border border-emerald-200/80 dark:border-emerald-800/60 font-bold'
+            }`}
+          >
+            <span className="sm:hidden">پذیرش</span>
+            <span className="hidden sm:inline">پذیرش سریع</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setModuleTab('medical_history')
-          }}
-          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
-            moduleTab === 'medical_history'
-              ? 'bg-rose-700 text-white border border-rose-700 font-black shadow-sm'
-              : 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 hover:bg-rose-100 border border-rose-200/80 dark:border-rose-800/60 font-bold'
-          }`}
-        >
-          سوابق پزشکی
-        </button>
+          <button
+            type="button"
+            aria-label="سوابق پزشکی"
+            onClick={() => {
+              h.select()
+              setModuleTab('medical_history')
+            }}
+            className={`min-h-[44px] px-1.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all press-scale cursor-pointer touch-manipulation ${
+              moduleTab === 'medical_history'
+                ? 'bg-rose-700 text-white border border-rose-700 font-black shadow-sm'
+                : 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 hover:bg-rose-100 border border-rose-200/80 dark:border-rose-800/60 font-bold'
+            }`}
+          >
+            <span className="sm:hidden">پزشکی</span>
+            <span className="hidden sm:inline">سوابق پزشکی</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            setModuleTab('consents')
-          }}
-          className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer touch-manipulation ${
-            moduleTab === 'consents'
-              ? 'bg-violet-700 text-white border border-violet-700 font-black shadow-sm'
-              : 'bg-violet-50/90 dark:bg-violet-950/40 text-violet-800 dark:text-violet-200 hover:bg-violet-100 border border-violet-200/80 dark:border-violet-800/60 font-bold'
-          }`}
-        >
-          مدارک و رضایت
-        </button>
+          <button
+            type="button"
+            aria-label="مدارک و رضایت"
+            onClick={() => {
+              h.select()
+              setModuleTab('consents')
+            }}
+            className={`min-h-[44px] px-1.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all press-scale cursor-pointer touch-manipulation ${
+              moduleTab === 'consents'
+                ? 'bg-violet-700 text-white border border-violet-700 font-black shadow-sm'
+                : 'bg-violet-50/90 dark:bg-violet-950/40 text-violet-800 dark:text-violet-200 hover:bg-violet-100 border border-violet-200/80 dark:border-violet-800/60 font-bold'
+            }`}
+          >
+            <span className="sm:hidden">مدارک</span>
+            <span className="hidden sm:inline">مدارک و رضایت</span>
+          </button>
+        </div>
 
         <button
           type="button"

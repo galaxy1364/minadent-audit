@@ -1879,30 +1879,33 @@ export default function Treatments() {
         </div>
       </div>
 
-      {/* ── Segmented Navigation & Filter Rails (Obsidian & Ivory Pro) ── */}
+      {/* ── Single-Line Compact Segmented Navigation & Search Rail ── */}
       <div
-        className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
+        className="flex items-center justify-between gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs"
         data-testid="floot-treatment-pills"
       >
-        {/* Sub-tabs Capsule Pills in RTL Order (طرح درمان -> چارت FDI -> در حال انجام -> درمان‌های تکمیل‌شده) */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 py-0.5 flex-1 min-w-0 justify-start">
+        {/* Sub-tabs Capsule Pills in RTL Order (طرح‌ها -> چارت -> جاری -> تکمیل) */}
+        <div className="grid grid-cols-4 sm:flex items-center gap-1 flex-1 min-w-0">
           <button
             type="button"
+            aria-label="طرح درمان"
             onClick={() => {
               h.select()
               setFlootPill('treatment_plan')
               setFilterStatus('')
             }}
-            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               flootPill === 'treatment_plan' && !filterStatus
                 ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            طرح درمان
+            <span className="sm:hidden">طرح‌ها</span>
+            <span className="hidden sm:inline">طرح درمان</span>
           </button>
           <button
             type="button"
+            aria-label="چارت FDI"
             data-testid="floot-fdi-chart-pill"
             onClick={() => {
               h.tap()
@@ -1910,43 +1913,47 @@ export default function Treatments() {
               setSelectedDentifyPatient(patients[0] || null)
               setDentifyPalmerModalOpen(true)
             }}
-            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               flootPill === 'fdi_chart'
                 ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            چارت FDI
+            <span className="sm:hidden">چارت</span>
+            <span className="hidden sm:inline">چارت FDI</span>
           </button>
           <button
             type="button"
+            aria-label="در حال انجام"
             onClick={() => {
               h.select()
               setFlootPill('in_progress')
               setFilterStatus('in_progress')
             }}
-            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               filterStatus === 'in_progress'
                 ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            در حال انجام
+            <span className="sm:hidden">جاری</span>
+            <span className="hidden sm:inline">در حال انجام</span>
           </button>
           <button
             type="button"
+            aria-label="درمان‌های تکمیل‌شده"
             onClick={() => {
               h.select()
               setFlootPill('completed')
               setFilterStatus('completed')
             }}
-            className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer touch-manipulation ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               filterStatus === 'completed'
                 ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                 : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            <span className="sm:hidden">تکمیل‌شده</span>
+            <span className="sm:hidden">تکمیل</span>
             <span className="hidden sm:inline">درمان‌های تکمیل‌شده</span>
           </button>
         </div>

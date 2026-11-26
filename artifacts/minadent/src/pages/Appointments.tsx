@@ -1422,18 +1422,19 @@ export default function Appointments() {
         </div>
       )}
 
-      {/* ── Floot Segmented Navigation & Filter Rails (Obsidian & Ivory Pro) ── */}
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-sm" data-testid="floot-appointments-pills">
-        {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم شمسی -> همه نوبت‌ها -> پزشکان و یونیت‌ها) */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 py-0.5 flex-1 min-w-0 justify-start" data-testid="dentalcare-appointments-nav">
+      {/* ── Single-Line Compact Segmented Navigation & Tools Rail ── */}
+      <div className="flex items-center justify-between gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-sm" data-testid="floot-appointments-pills">
+        {/* Sub-tabs Capsule Pills in RTL Order (امروز -> تقویم -> همه -> یونیت‌ها) */}
+        <div className="grid grid-cols-4 sm:flex items-center gap-1 flex-1 min-w-0" data-testid="dentalcare-appointments-nav">
           <button
             type="button"
+            aria-label="امروز"
             onClick={() => {
               h.select()
               setViewMode('list')
               setActiveFilter('today')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               viewMode === 'list' && activeFilter === 'today'
                 ? 'bg-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
@@ -1443,51 +1444,57 @@ export default function Appointments() {
           </button>
           <button
             type="button"
+            aria-label="تقویم شمسی"
             onClick={() => {
               h.select()
               setViewMode('calendar')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               viewMode === 'calendar'
                 ? 'bg-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            تقویم شمسی
+            <span className="sm:hidden">تقویم</span>
+            <span className="hidden sm:inline">تقویم شمسی</span>
           </button>
           <button
             type="button"
+            aria-label="همه نوبت‌ها"
             onClick={() => {
               h.select()
               setViewMode('list')
               setActiveFilter('all')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               viewMode === 'list' && activeFilter === 'all'
                 ? 'bg-indigo-600 text-white shadow-xs font-black'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            همه نوبت‌ها
+            <span className="sm:hidden">همه</span>
+            <span className="hidden sm:inline">همه نوبت‌ها</span>
           </button>
           <button
             type="button"
+            aria-label="پزشکان و یونیت‌ها"
             onClick={() => {
               h.select()
               setViewMode('operatory')
             }}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+            className={`min-h-[44px] px-1.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-center whitespace-nowrap truncate transition-all cursor-pointer touch-manipulation ${
               viewMode === 'operatory'
                 ? 'bg-indigo-700 text-white shadow-xs font-black'
                 : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 font-bold'
             }`}
           >
-            پزشکان و یونیت‌ها
+            <span className="sm:hidden">یونیت‌ها</span>
+            <span className="hidden sm:inline">پزشکان و یونیت‌ها</span>
           </button>
         </div>
 
         {/* Action icons on left (Unified Search/Filter Drawer & Print) */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => {

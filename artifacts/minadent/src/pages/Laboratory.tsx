@@ -1686,8 +1686,9 @@ export default function Laboratory() {
             }
             action={
               !searchQuery && !filterStatus && !filterLab && !filterOverdue && quickFilter === 'all' ? (
-                <Button size="sm" onClick={openCreateOrderModal}>
-                  <Plus size={16} /> سفارش جدید
+                <Button size="sm" onClick={openCreateOrderModal} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <Plus size={16} className="shrink-0" />
+                  <span>سفارش جدید</span>
                 </Button>
               ) : undefined
             }

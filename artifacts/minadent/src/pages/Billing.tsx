@@ -4691,7 +4691,7 @@ export default function Billing() {
       </div>
 
       {/* Unified 7-Tab Segmented Financial Workspace Rail (Replaces Dual Desktop/Mobile Tab Bars) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-billing-pills">
+      <div className="flex items-center gap-1.5 overflow-x-auto dock-scroll no-scrollbar touch-pan-x [overscroll-behavior-x:contain] p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs" data-testid="floot-billing-pills">
         {[
           { key: 'payments', label: 'تراکنش‌ها', icon: <CreditCard size={15} /> },
           { key: 'register', label: 'صندوق دریافت', icon: <Wallet size={15} /> },
@@ -4712,7 +4712,7 @@ export default function Billing() {
               }}
               className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                 isActive
-                  ? 'bg-gradient-to-r from-teal-700 via-sky-700 to-indigo-700 text-white border border-teal-400/40 shadow-sm font-black'
+                  ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white border border-emerald-400/40 shadow-sm font-black'
                   : 'bg-[#FFFDF9] dark:bg-slate-800/80 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white border border-stone-200/90 dark:border-slate-700 font-bold'
               }`}
             >

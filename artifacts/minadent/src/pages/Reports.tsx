@@ -1981,7 +1981,7 @@ export default function Reports() {
       {/* Quick Filter Periods Rail */}
       <div
         data-testid="floot-reports-pills"
-        className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar text-xs font-medium"
+        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-0.5 no-scrollbar touch-pan-x [overscroll-behavior-x:contain] text-xs font-medium"
       >
         {[
           { key: 'all' as const, label: 'همه دوره‌ها' },
@@ -2096,11 +2096,11 @@ export default function Reports() {
               data-testid="reports-clinic-ledger-box"
               className="p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-teal-200/70 dark:border-teal-800/60 space-y-2"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="text-xs font-extrabold text-teal-800 dark:text-teal-300">
                   ۱. دفتر صندوق، بانک و هزینه‌های عملیاتی مطب
                 </span>
-                <span className="text-2xs font-mono px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">
+                <span className="text-2xs font-mono px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 whitespace-nowrap shrink-0">
                   MD-REP-CLINIC-LEDGER
                 </span>
               </div>
@@ -2139,11 +2139,11 @@ export default function Reports() {
               data-testid="reports-doctor-ledger-box"
               className="p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
                   ۲. دفتر مستقل کارکرد و تسویه پزشکان با مدیر (بدون ارتباط با پرداخت بیمار)
                 </span>
-                <span className="text-2xs font-mono px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200">
+                <span className="text-2xs font-mono px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 whitespace-nowrap shrink-0">
                   MD-REP-DOCTOR-LEDGER
                 </span>
               </div>

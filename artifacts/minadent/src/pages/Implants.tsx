@@ -1479,7 +1479,7 @@ export default function Implants() {
       {/* Unified Colorful EnterpriseChipToolbar: Search + ViewMode + Filter + Non-Repeating Stage Chips */}
       <div data-testid="floot-implants-pills">
         <EnterpriseChipToolbar
-          paletteOffset={4}
+          paletteOffset={1}
           chips={[
             { key: 'all', label: 'همه موارد', count: toPersianDigits(quickCounts.all) },
             { key: 'surgery', label: 'جراحی و فیکسچر', count: toPersianDigits(quickCounts.surgery) },

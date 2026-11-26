@@ -444,7 +444,7 @@ function AdminDashboard({ role }: { role: string }) {
           }}
           className="clinical-bento-card p-3 text-right cursor-pointer group flex flex-col justify-between gap-1.5"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <Wallet size={17} />
@@ -455,7 +455,7 @@ function AdminDashboard({ role }: { role: string }) {
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
-              {loading ? '...' : privacyMode ? '••••••' : formatCurrency(todayRevenue)}
+              {loading ? '...' : privacyMode ? '••••••' : `${toPersianDigits(formatCurrency(todayRevenue))} ت`}
             </p>
           </div>
           <p className="text-2xs text-slate-400 dark:text-slate-500 truncate">دفتر مستقل مطالبات مطب</p>

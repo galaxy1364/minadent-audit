@@ -1978,36 +1978,39 @@ export default function Reports() {
         }}
       />
 
-      {/* Quick Filter Periods Rail */}
+      {/* Quick Filter Periods Rail (Single-line compact 5-col grid on mobile, zero orphaned 2nd row) */}
       <div
         data-testid="floot-reports-pills"
-        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-0.5 no-scrollbar touch-pan-x [overscroll-behavior-x:contain] text-xs font-medium"
+        className="grid grid-cols-5 sm:flex sm:flex-nowrap items-center gap-1 sm:gap-1.5 sm:overflow-x-auto pb-0.5 no-scrollbar touch-pan-x [overscroll-behavior-x:contain] text-xs font-medium"
       >
         {[
-          { key: 'all' as const, label: 'همه دوره‌ها' },
-          { key: 'this_month' as const, label: 'این ماه' },
-          { key: 'last_month' as const, label: 'ماه قبل' },
-          { key: 'this_quarter' as const, label: '۳ ماه اخیر' },
-          { key: 'this_year' as const, label: 'امسال' },
+          { key: 'all' as const, label: 'همه دوره‌ها', shortLabel: 'همه' },
+          { key: 'this_month' as const, label: 'این ماه', shortLabel: 'این ماه' },
+          { key: 'last_month' as const, label: 'ماه قبل', shortLabel: 'ماه قبل' },
+          { key: 'this_quarter' as const, label: '۳ ماه اخیر', shortLabel: '۳ماهه' },
+          { key: 'this_year' as const, label: 'امسال', shortLabel: 'امسال' },
         ].map((period) => {
           const isActive = quickPeriod === period.key
           const count = periodCounts[period.key] || 0
           return (
             <button
               key={period.key}
+              type="button"
+              aria-label={period.label}
               onClick={() => {
                 h.select()
                 setQuickPeriod(period.key)
               }}
-              className={`shrink-0 px-3 py-1.5 min-h-[44px] rounded-xl flex items-center gap-1.5 transition-all-smooth press-scale cursor-pointer touch-manipulation ${
+              className={`min-w-0 sm:shrink-0 px-1 sm:px-3 py-1.5 min-h-[44px] rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs whitespace-nowrap transition-all-smooth press-scale cursor-pointer touch-manipulation ${
                 isActive
                   ? 'bg-gradient-to-r from-teal-600 via-sky-600 to-indigo-600 text-white border border-teal-400/40 shadow-sm font-black'
                   : 'bg-[#FFFDF9] dark:bg-slate-800 text-stone-700 dark:text-slate-300 border border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-700/60'
               }`}
             >
-              <span>{period.label}</span>
+              <span className="sm:hidden truncate">{period.shortLabel}</span>
+              <span className="hidden sm:inline">{period.label}</span>
               <span
-                className={`text-2xs px-1.5 py-0.5 rounded-full font-bold ${
+                className={`hidden sm:inline-block text-2xs px-1.5 py-0.5 rounded-full font-bold ${
                   isActive
                     ? 'bg-amber-400/20 text-amber-200'
                     : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'

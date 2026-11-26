@@ -992,9 +992,18 @@ export default function Insurance() {
                       کد ملی: {toPersianDigits(nationalId)}
                     </span>
                   </div>
-                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                    {company?.name || 'بیمه دانا'} • بیمه‌نامه: <span className="font-mono font-bold">{policyNumber}</span>
-                    {c.created_at ? ` • ${toJalaliStringPretty(c.created_at)}` : ''}
+                  <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span>{company?.name || 'بیمه دانا'}</span>
+                    <span>•</span>
+                    <span>
+                      بیمه‌نامه: <bdi dir="ltr" className="inline-block font-mono font-bold">{policyNumber}</bdi>
+                    </span>
+                    {c.created_at && (
+                      <>
+                        <span>•</span>
+                        <bdi>{toJalaliStringPretty(c.created_at)}</bdi>
+                      </>
+                    )}
                   </p>
                 </div>
 
@@ -1320,8 +1329,12 @@ export default function Insurance() {
         </div>
       </section>
 
-      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (4 Capsules) ═══ */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" data-testid="insurance-quick-stats">
+      {/* ═══ Dentify Pro Tinted Pastel Metric Capsules (2x2 on mobile for crisp multi-million currency) ═══ */}
+      <div
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"
+        data-testid="insurance-quick-stats"
+        data-keep-2col="true"
+      >
         {/* Card 1: کل مطالبات ارسالی به بیمه */}
         <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex flex-col items-center justify-center text-center shadow-xs">
           <span className="text-2xs font-extrabold text-sky-800 dark:text-sky-300 mb-0.5">
@@ -1367,9 +1380,9 @@ export default function Insurance() {
         </div>
       </div>
 
-      {/* Floot Action Tabs Strip */}
+      {/* Floot Action Tabs Strip (Single-line compact 4-col grid on mobile, zero left-edge clipping) */}
       <div
-        className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 overflow-x-auto no-scrollbar"
+        className="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60"
         data-testid="floot-insurance-pills"
       >
         <button
@@ -1378,13 +1391,15 @@ export default function Insurance() {
             h.select()
             setActiveTab('claims')
           }}
-          className={`min-h-[44px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
+          aria-label={`پرونده‌های خسارت (${toPersianDigits(claims.length)})`}
+          className={`min-h-[44px] min-w-0 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black whitespace-nowrap transition-all sm:shrink-0 cursor-pointer flex items-center justify-center touch-manipulation ${
             activeTab === 'claims'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
           }`}
         >
-          پرونده‌های خسارت ({toPersianDigits(claims.length)})
+          <span className="sm:hidden truncate">خسارت ({toPersianDigits(claims.length)})</span>
+          <span className="hidden sm:inline">پرونده‌های خسارت ({toPersianDigits(claims.length)})</span>
         </button>
 
         <button
@@ -1393,9 +1408,11 @@ export default function Insurance() {
             h.tap()
             setTariffBookletOpen(true)
           }}
-          className="min-h-[44px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
+          aria-label="کتابچه کدهای تعرفه ملی"
+          className="min-h-[44px] min-w-0 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all sm:shrink-0 cursor-pointer flex items-center justify-center touch-manipulation"
         >
-          کتابچه کدهای تعرفه ملی
+          <span className="sm:hidden truncate">تعرفه ملی</span>
+          <span className="hidden sm:inline">کتابچه کدهای تعرفه ملی</span>
         </button>
 
         <button
@@ -1404,9 +1421,11 @@ export default function Insurance() {
             h.tap()
             setDisketteModalOpen(true)
           }}
-          className="min-h-[44px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-bold transition-all shrink-0 cursor-pointer"
+          aria-label="خروجی دیسکت و اکسل"
+          className="min-h-[44px] min-w-0 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all sm:shrink-0 cursor-pointer flex items-center justify-center touch-manipulation"
         >
-          خروجی دیسکت و اکسل
+          <span className="sm:hidden truncate">دیسکت</span>
+          <span className="hidden sm:inline">خروجی دیسکت و اکسل</span>
         </button>
 
         <button
@@ -1415,13 +1434,15 @@ export default function Insurance() {
             h.select()
             setActiveTab('companies')
           }}
-          className={`min-h-[44px] px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+          aria-label="شرکت‌های بیمه"
+          className={`min-h-[44px] min-w-0 px-1 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all sm:shrink-0 cursor-pointer flex items-center justify-center touch-manipulation ${
             activeTab === 'companies'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
           }`}
         >
-          مدیریت شرکت‌ها ({toPersianDigits(companies.length)})
+          <span className="sm:hidden truncate">بیمه‌ها ({toPersianDigits(companies.length)})</span>
+          <span className="hidden sm:inline">مدیریت شرکت‌ها ({toPersianDigits(companies.length)})</span>
         </button>
       </div>
 

@@ -2454,7 +2454,9 @@ export default function Laboratory() {
               <span className="hidden sm:inline">آماده تحویل به مطب</span>
             </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
-              {toPersianDigits(stats.readyCount)} کست / پروتز
+              {toPersianDigits(stats.readyCount)}{' '}
+              <span className="sm:hidden">کست</span>
+              <span className="hidden sm:inline">کست / پروتز</span>
             </span>
           </div>
 
@@ -2464,7 +2466,9 @@ export default function Laboratory() {
               <span className="hidden sm:inline">تحویل‌شده به بیمار</span>
             </span>
             <span className="text-base sm:text-xl font-black text-white font-mono mt-0.5 block truncate tabular-nums">
-              {toPersianDigits(stats.deliveredCount)} تحویل قطعی
+              {toPersianDigits(stats.deliveredCount)}{' '}
+              <span className="sm:hidden">تحویل</span>
+              <span className="hidden sm:inline">تحویل قطعی</span>
             </span>
           </div>
         </div>

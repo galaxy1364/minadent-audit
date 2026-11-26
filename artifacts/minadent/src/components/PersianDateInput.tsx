@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { Calendar as CalIcon, X as XIcon } from 'lucide-react'
 import { PersianCalendar } from './PersianCalendar'
 import { toJalaliStringPretty } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 
@@ -69,7 +70,7 @@ export function PersianDateInput({
                 </button>
               </div>
               <PersianCalendar
-                selectedDate={value || new Date().toISOString().slice(0, 10)}
+                selectedDate={value || clinicLocalDate()}
                 onDateSelect={(d) => {
                   chimes.playSuccess()
                   h.select()

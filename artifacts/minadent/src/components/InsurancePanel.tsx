@@ -23,6 +23,7 @@ import {
 import type { PatientPolicy } from '../lib/insurance'
 import type { InsuranceClaim, InsuranceCompany } from '../types'
 import { formatNumber, toPersianDigits } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { chimes } from '../lib/chimes'
 import { h } from '../lib/haptics'
 
@@ -72,7 +73,7 @@ export function InsurancePanel({ patientId, previewCost }: Props) {
     void load()
   }, [load])
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = clinicLocalDate()
   const active = useMemo(() => policies.filter((p) => p.is_active), [policies])
 
   const draft: Partial<PatientPolicy> = {

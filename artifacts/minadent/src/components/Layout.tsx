@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { isDemoMode } from '../lib/demoMode'
 import { observeHeaderHeight } from '../lib/headerHeight'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import {
   MoreHorizontal,
@@ -814,7 +815,7 @@ function useOpenWorkCounts() {
   const [openWork, setOpenWork] = useState<Record<string, OpenWork>>({})
   useEffect(() => {
     let cancelled = false
-    const today = new Date().toISOString().slice(0, 10)
+    const today = clinicLocalDate()
     Promise.all([fetchPayments(), fetchTreatments(), fetchImplantCases(), fetchLabOrders(), fetchAppointments()])
       .then(([pays, trts, impl, labs, appts]) => {
         if (cancelled) return

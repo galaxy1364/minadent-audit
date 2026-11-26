@@ -12,6 +12,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { calcPatientBalance, isPaymentVoided, type PatientBalance } from '../lib/finance'
 import { resolveAttribution } from '../lib/paymentAttribution'
 import { toothLabelWithWord } from '../lib/toothLabel'
@@ -75,7 +76,7 @@ export function PatientFinanceOverview({
   allTreatments,
 }: PatientFinanceOverviewProps) {
   const [activeChip, setActiveChip] = useState<'all' | 'cheques' | 'installments' | 'payments' | 'treatments'>('all')
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), [])
+  const todayStr = useMemo(() => clinicLocalDate(), [])
 
   const householdProfile = useMemo(() => {
     if (!allPatients || allPatients.length === 0) return null

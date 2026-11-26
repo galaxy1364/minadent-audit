@@ -695,12 +695,12 @@ export default function Appointments() {
   // series of dates starting from wizardData.date.
   const generateRecurrenceDates = (startDate: string, recurrence: string, count: number): string[] => {
     const dates: string[] = []
-    const d = new Date(startDate)
+    const d = new Date(`${startDate}T12:00:00Z`)
     for (let i = 0; i < count; i++) {
-      dates.push(d.toISOString().slice(0, 10))
-      if (recurrence === 'weekly') d.setDate(d.getDate() + 7)
-      else if (recurrence === 'biweekly') d.setDate(d.getDate() + 14)
-      else if (recurrence === 'monthly') d.setMonth(d.getMonth() + 1)
+      dates.push(clinicLocalDate(d))
+      if (recurrence === 'weekly') d.setUTCDate(d.getUTCDate() + 7)
+      else if (recurrence === 'biweekly') d.setUTCDate(d.getUTCDate() + 14)
+      else if (recurrence === 'monthly') d.setUTCMonth(d.getUTCMonth() + 1)
     }
     return dates
   }

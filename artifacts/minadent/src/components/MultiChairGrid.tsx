@@ -2,6 +2,7 @@
 // Displays appointments in parallel columns by dental chair/unit or by doctor
 import React, { useMemo } from 'react'
 import { colorTokens } from '../lib/colorTokens'
+import { clinicLocalDate } from '../lib/clinicDate'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, ChevronLeft, Plus, Stethoscope, Armchair, Volume2, UserCheck } from 'lucide-react'
 import { AppointmentWithRelations, Unit, Doctor } from '../types'
@@ -64,13 +65,13 @@ export function MultiChairGrid({
   const changeDateByDays = (days: number) => {
     h.tap()
     chimes.playPop()
-    const d = new Date(selectedDate)
-    d.setDate(d.getDate() + days)
-    onDateChange(d.toISOString().slice(0, 10))
+    const d = new Date(`${selectedDate}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + days)
+    onDateChange(clinicLocalDate(d))
   }
 
   const isToday = useMemo(() => {
-    return selectedDate === new Date().toISOString().slice(0, 10)
+    return selectedDate === clinicLocalDate()
   }, [selectedDate])
 
   // Active columns
@@ -124,7 +125,7 @@ export function MultiChairGrid({
             onClick={() => {
               h.tap()
               chimes.playPop()
-              onDateChange(new Date().toISOString().slice(0, 10))
+              onDateChange(clinicLocalDate())
             }}
             className={`flex items-center justify-center min-h-[42px] px-3.5 rounded-xl text-xs font-extrabold transition-all press-scale ${
               isToday

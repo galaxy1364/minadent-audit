@@ -611,16 +611,47 @@ export default function Implants() {
         return
       }
       if (step === 'opg') {
-        await updateImplantCase(c.id, { opg_reminder_date: today } as never)
-        chimes.playSuccess()
-        showToast('success', 'عکس OPG ثبت شد')
+        confirmAction({
+          type: 'status',
+          title: 'تایید ثبت عکس OPG کنترل',
+          warning: 'پس از تایید نهایی، مرحله رادیوگرافی کنترل OPG به عنوان انجام‌شده در خط روند ایمپلنت ثبت می‌شود.',
+          fields: [
+            { label: 'بیمار', value: patientName(c), highlight: true },
+            { label: 'دندان', value: c.tooth_number ? toothLabel(c.tooth_number) : '—' },
+            { label: 'مرحله جدید', value: 'ثبت عکس OPG کنترل', highlight: true },
+          ],
+          confirmLabel: 'تایید ثبت OPG',
+          onConfirm: async () => {
+            await updateImplantCase(c.id, { opg_reminder_date: today } as never)
+            chimes.playSuccess()
+            showToast('success', 'عکس OPG ثبت شد')
+            await loadData()
+          },
+        })
+        return
       } else if (step === 'lab') {
         sendToLab(c)
         return
       } else if (step === 'delivered') {
-        await updateImplantCase(c.id, { crown_delivery_date: today } as never)
-        chimes.playSuccess()
-        showToast('success', 'تحویل روکش ثبت شد')
+        confirmAction({
+          type: 'status',
+          title: 'تایید نهایی تحویل روکش',
+          warning: 'آیا مطمئن هستید روکش نهایی به بیمار تحویل داده شده است؟ با تایید این مرحله، خط روند پروتز تکمیل می‌شود.',
+          fields: [
+            { label: 'بیمار', value: patientName(c), highlight: true },
+            { label: 'دندان', value: c.tooth_number ? toothLabel(c.tooth_number) : '—' },
+            { label: 'برند ایمپلنت', value: `${getBrandLabel(c.brand)} ${c.model || ''}`.trim() },
+            { label: 'مرحله نهایی', value: 'تحویل قطعی روکش به بیمار', highlight: true },
+          ],
+          confirmLabel: 'تایید تحویل روکش',
+          onConfirm: async () => {
+            await updateImplantCase(c.id, { crown_delivery_date: today } as never)
+            chimes.playSuccess()
+            showToast('success', 'تحویل روکش ثبت شد')
+            await loadData()
+          },
+        })
+        return
       }
       await loadData()
     } catch {
@@ -1016,30 +1047,32 @@ export default function Implants() {
               const isActive = !isDone && idx === effectiveActiveIndex
 
               return (
-                <div key={m.key} className="relative z-10 flex flex-col items-center">
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    if (!isDone) advanceImplantStep(c, m.key)
+                    else setSelectedDossierCase(c)
+                  }}
+                  title={isDone ? `${m.label} (تکمیل شده)` : `${m.label} — کلیک برای اقدام / تایید مرحله`}
+                  aria-label={`${m.label} (${isDone ? 'تکمیل شده' : isActive ? 'مرحله جاری' : 'در انتظار'})`}
+                  className="relative z-10 flex flex-col items-center cursor-pointer press-scale touch-manipulation p-1 -m-1"
+                >
                   {isDone ? (
-                    <div
-                      title={`${m.label} (تکمیل شده)`}
-                      className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-2xs"
-                    >
-                      <CheckCircle2 size={10} strokeWidth={2.6} />
+                    <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-2xs">
+                      <CheckCircle2 size={12} strokeWidth={2.6} />
                     </div>
                   ) : isActive ? (
-                    <div
-                      title={`${m.label} (مرحله جاری)`}
-                      className="w-4 h-4 rounded-full bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900 flex items-center justify-center font-bold shadow-xs"
-                    >
+                    <div className="w-5 h-5 rounded-full bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900 flex items-center justify-center font-bold shadow-xs">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                     </div>
                   ) : (
-                    <div
-                      title={m.label}
-                      className="w-4 h-4 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700 flex items-center justify-center"
-                    >
-                      <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+                    <div className="w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-600 border border-slate-300 dark:border-slate-600 hover:border-purple-400 flex items-center justify-center transition-colors">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
                     </div>
                   )}
-                </div>
+                </button>
               )
             })}
           </div>
@@ -1750,11 +1783,11 @@ export default function Implants() {
                   {p?.phone && (
                     <a
                       href={`tel:${p.phone.replace(/\s+/g, '')}`}
-                      className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 text-2xs sm:text-xs font-bold hover:bg-primary-100 press-scale cursor-pointer touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 press-scale cursor-pointer touch-manipulation"
                       title={`تماس با ${patientName(c)}`}
+                      aria-label={`تماس با ${patientName(c)}`}
                     >
-                      <Phone size={13} />
-                      تماس
+                      <Phone size={16} />
                     </a>
                   )}
                   {cleanPhone && (
@@ -1764,11 +1797,12 @@ export default function Implants() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-2xs sm:text-xs font-bold hover:bg-emerald-100 press-scale cursor-pointer touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 press-scale cursor-pointer touch-manipulation"
+                      title={`ارسال پیامک به ${patientName(c)}`}
+                      aria-label={`ارسال پیامک به ${patientName(c)}`}
                       onClick={() => chimes.playPop()}
                     >
-                      <MessageSquare size={13} />
-                      پیامک
+                      <MessageSquare size={16} />
                     </a>
                   )}
                   <button

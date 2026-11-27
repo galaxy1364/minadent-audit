@@ -1184,10 +1184,10 @@ export default function Radiology() {
                       </div>
                     </div>
 
-                    {/* Glove-Friendly Single-Row Quick Action Strip */}
+                    {/* Glove-Friendly Wrapping Quick Action Strip (zero clipped buttons on 1440x900) */}
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800"
+                      className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800"
                     >
                       <button
                         type="button"

@@ -1236,7 +1236,7 @@ export function MobilePatientsDemo({
       </div>
 
       {/* ── 3. COMPACT SINGLE-ROW FOCUS RIBBON (حذف شلوغی ۸ کارت بزرگ بالای لیست و دسترسی تک‌خطی) ── */}
-      <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+      <div className="hidden sm:flex sm:flex-wrap items-center gap-1.5 py-0.5">
         {hubCards.map((card) => {
           const Icon = patientConcepts[card.concept].icon
           return (

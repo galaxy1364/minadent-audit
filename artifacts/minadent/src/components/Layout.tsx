@@ -1218,7 +1218,7 @@ function DesktopSidebar({
 
   return (
     <aside
-      className={`clinical-sidebar hidden lg:flex flex-col shrink-0 h-[100dvh] transition-all duration-200 select-none z-30 ${
+      className={`clinical-sidebar hidden lg:flex flex-col shrink-0 sticky top-0 h-[100dvh] max-h-[100dvh] overflow-hidden transition-all duration-200 select-none z-30 ${
         collapsed ? 'w-[76px]' : 'w-64'
       }`}
       aria-label="منوی اصلی دسکتاپ"
@@ -1287,7 +1287,7 @@ function DesktopSidebar({
       </div>
 
       {/* Grouped Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2.5 py-1.5 space-y-2.5">
         {SIDEBAR_GROUPS.map((group) => {
           const items = group.keys
             .map((k) => modules[k])
